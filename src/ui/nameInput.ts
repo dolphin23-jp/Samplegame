@@ -5,7 +5,7 @@
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
-import { drawWindow, hit, UI } from './window';
+import { drawWindow, UI } from './window';
 
 /** 1 ページは 6 行 × 15 列（5 列ずつ 3 つのまとまり）。'　' は空きマス */
 const PAGES: { name: string; rows: string[] }[] = [
@@ -156,25 +156,32 @@ export class NameInputScene extends Scene {
       if (this.onButtons) { this.press(BUTTONS[this.col].id); return; }
       this.type(this.grid[this.page][this.row][this.col]);
     }
-    const tap = inp.tap;
-    if (!tap) return;
+    // タッチ: キーは はなしたときに 1 文字（押している キーは 光る）。けすを 長押しで ぜんぶ けす
+    const hits = g.hits;
     PAGES.forEach((_, i) => {
-      if (hit(tap, TAB.x + i * (TAB.w + 4), TAB.y, TAB.w, TAB.h) && this.page !== i) { this.page = i; g.audio.sfx('cursor'); }
+      hits.add(`name:tab:${i}`, { x: TAB.x + i * (TAB.w + 4), y: TAB.y, w: TAB.w, h: TAB.h }, {
+        tap: () => { if (this.page !== i) { this.page = i; g.audio.sfx('cursor'); } },
+      });
     });
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (!hit(tap, cellX(c), cellY(r), CELL_W, CELL_H)) continue;
-        this.row = r;
-        this.col = c;
-        this.type(this.grid[this.page][r][c]);
+        if (this.grid[this.page][r][c] === '　') continue;
+        hits.add(`name:${r}:${c}`, { x: cellX(c), y: cellY(r), w: CELL_W, h: CELL_H }, {
+          tap: () => { this.row = r; this.col = c; this.type(this.grid[this.page][r][c]); },
+        });
       }
     }
     BUTTONS.forEach((b, i) => {
-      if (!hit(tap, b.x, BTN_Y, b.w, BTN_H)) return;
-      this.row = ROWS;
-      this.col = i;
-      this.press(b.id);
+      hits.add(`name:${b.id}`, { x: b.x, y: BTN_Y, w: b.w, h: BTN_H }, {
+        tap: () => { this.row = ROWS; this.col = i; this.press(b.id); },
+        long: b.id === 'del' ? () => {
+          this.row = ROWS;
+          this.col = i;
+          if (this.chars.length) { this.chars = []; g.audio.sfx('cancel'); } else g.audio.sfx('bump');
+        } : undefined,
+      });
     });
+    hits.dispatch(inp);
   }
 
   render(ctx: CanvasRenderingContext2D): void {

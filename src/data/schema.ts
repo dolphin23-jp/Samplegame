@@ -162,6 +162,7 @@ export interface ItemData {
   battleBoost?: Partial<Record<BoostKey, number>>; // 戦闘中に使う道具
   ev?: Partial<Record<StatKeyHp, number>>; // 努力値を増やす（マイナスは減らす）
   mint?: string; // 性格補正を変える（性格 id）
+  abilityChange?: 'swap' | 'hidden'; // 特性を変える（swap: ふつうの 2 つを入れかえ / hidden: かくれた特性へ）
   repel?: number; // むしよけの歩数
   evolve?: true; // 進化の石など
   rareCandy?: true;

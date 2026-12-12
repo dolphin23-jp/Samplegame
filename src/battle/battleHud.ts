@@ -207,6 +207,20 @@ export function drawChipsRight(ctx: CanvasRenderingContext2D, font: BitmapFont, 
   }
 }
 
+/** 札を 右はしを そろえて 上から下へ ならべる（bottom を こえたら 左の列へ） */
+export function drawChipColumn(ctx: CanvasRenderingContext2D, font: BitmapFont, chips: Chip[], right: number, top: number, bottom: number): void {
+  let x = right;
+  let y = top;
+  let colW = 0;
+  for (const c of chips) {
+    const w = chipWidth(font, c);
+    if (y + CHIP_H > bottom && y > top) { x -= colW + 3; y = top; colW = 0; }
+    drawChip(ctx, font, c, x - w, y);
+    colW = Math.max(colW, w);
+    y += CHIP_H + 2;
+  }
+}
+
 /** タップできる ボタン（色つき）。on = カーソルが ある */
 export function drawColorButton(ctx: CanvasRenderingContext2D, font: BitmapFont, label: string, r: Rect, color: string, on: boolean, dim = false): void {
   fillRound(ctx, r.x, r.y, r.w, r.h, on ? '#f8e070' : '#283048', 2);

@@ -3,8 +3,10 @@
  *  - field:  つかう・もたせる・すてる（フィールドのメニューから）
  *  - battle: くすり・カプセル・せんとう・きのみ だけ。使う相手を選んで onPick（道具は減らさない。減らすのは戦闘側）
  *  - give:   持たせる道具を 1 つ選ぶ（だいじなもの・わざのまきもの以外）
- * タップだけでも、ボタンだけでも操作できる。
+ * タップだけでも、ボタンだけでも操作できる。タッチ: 行を タップで えらび、もう一度タップで けってい。
+ * 一覧は ドラッグで スクロール（はなすと すべって、行に そろって止まる）。
  */
+import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import type { FieldScene } from '../overworld/field';
@@ -22,7 +24,7 @@ import { MovePickScene, PartyScene } from './party';
 import {
   CAT_COLORS, CAT_NAMES, drawBadge, drawButton, drawMenuBg, drawTypeBadge, fillRound, hitRect, TYPE_BADGE_W, type Rect, wrapText,
 } from './summary';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
+import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
 
 export interface BagPick { item: string; target: number; moveSlot?: number }
 export interface BagOpts {
@@ -54,10 +56,11 @@ const memory = {
 };
 
 const LIST: Rect = { x: 6, y: 42, w: 400, h: 214 };
-/** 一覧に一度に見える行の数 */
-const VISIBLE = 8;
+/** 一覧に一度に見える行の数（1 行 MENU_ROW: iPad で 44pt 以上） */
+const VISIBLE = 6;
+const LIST_TOP = LIST.y + 17;
 function rowRect(r: number): Rect {
-  return { x: LIST.x + 8, y: LIST.y + 9 + r * ROW_H, w: LIST.w - 66, h: ROW_H };
+  return { x: LIST.x + 8, y: LIST_TOP + r * MENU_ROW, w: LIST.w - 66, h: MENU_ROW };
 }
 const SCROLL_UP: Rect = { x: LIST.x + LIST.w - 52, y: LIST.y + 10, w: 40, h: 40 };
 const SCROLL_DOWN: Rect = { x: LIST.x + LIST.w - 52, y: LIST.y + LIST.h - 50, w: 40, h: 40 };
@@ -73,7 +76,8 @@ export class BagScene extends Scene {
   private pockets: { id: ItemPocket; name: string; tab: string }[];
   private pocket = 0;
   private cursor = 0;
-  private top = 0;
+  /** 一覧の スクロール（top = いちばん上の行） */
+  private scroller = new Scroller(MENU_ROW);
   private sub: SubMenu | null = null;
   private busy = 0;
   private closed = false;
@@ -84,6 +88,14 @@ export class BagScene extends Scene {
     this.pockets = allow ? POCKETS.filter((p) => allow.includes(p.id)) : POCKETS;
     const last = memory.pocket[opts.mode];
     this.loadPocket(Math.max(0, this.pockets.findIndex((p) => p.id === last)));
+  }
+
+  private get top(): number {
+    return this.scroller.index;
+  }
+
+  private set top(v: number) {
+    this.scroller.index = v;
   }
 
   private get pocketId(): ItemPocket {
@@ -97,6 +109,7 @@ export class BagScene extends Scene {
   private loadPocket(i: number): void {
     this.pocket = i;
     this.cursor = memory.cursor[this.pocketId] ?? 0;
+    this.scroller.setRows(this.items().length, VISIBLE);
     this.top = memory.top[this.pocketId] ?? 0;
   }
 
@@ -115,9 +128,16 @@ export class BagScene extends Scene {
 
   /** カーソルと表示の先頭を、一覧の長さに合わせる */
   private clamp(n: number): void {
+    this.scroller.setRows(n, VISIBLE);
     this.cursor = Math.max(0, Math.min(n - 1, this.cursor));
-    this.top = Math.max(0, Math.min(Math.max(0, n - VISIBLE), this.top, this.cursor));
-    if (this.cursor >= this.top + VISIBLE) this.top = this.cursor - VISIBLE + 1;
+    if (this.scroller.moving) {
+      // ドラッグ・慣性で うごいているあいだは カーソルを 見えている行に つれていく
+      this.cursor = Math.max(this.top, Math.min(this.top + VISIBLE - 1, this.cursor, n - 1));
+      return;
+    }
+    let top = Math.max(0, Math.min(Math.max(0, n - VISIBLE), this.top, this.cursor));
+    if (this.cursor >= top + VISIBLE) top = this.cursor - VISIBLE + 1;
+    if (top !== this.top) this.top = top;
   }
 
   private scroll(d: number, n: number): void {
@@ -175,34 +195,59 @@ export class BagScene extends Scene {
     if (this.busy || this.closed) return;
     if (this.sub) { this.updateSub(); return; }
     const inp = this.game.input;
-    const tap = inp.tap;
     const list = this.items();
+    this.scroller.update();
     this.clamp(list.length);
-    if (inp.pressed('b') || hitRect(tap, BACK_BTN)) { this.game.audio.sfx('cancel'); this.finish(null); return; }
+    if (inp.pressed('b')) { this.game.audio.sfx('cancel'); this.finish(null); return; }
     const np = this.pockets.length;
-    for (let i = 0; i < np; i++) if (hitRect(tap, this.tabRect(i))) { this.setPocket(i); return; }
     if (inp.repeat('left')) { this.setPocket((this.pocket + np - 1) % np); return; }
     if (inp.repeat('right')) { this.setPocket((this.pocket + 1) % np); return; }
-    if (hitRect(tap, SCROLL_UP)) { this.scroll(-(VISIBLE - 1), list.length); return; }
-    if (hitRect(tap, SCROLL_DOWN)) { this.scroll(VISIBLE - 1, list.length); return; }
     if (list.length) {
       const prev = this.cursor;
       if (inp.repeat('down')) this.cursor = (this.cursor + 1) % list.length;
       if (inp.repeat('up')) this.cursor = (this.cursor + list.length - 1) % list.length;
-      if (prev !== this.cursor) { this.game.audio.sfx('cursor'); this.clamp(list.length); }
+      if (prev !== this.cursor) { this.game.audio.sfx('cursor'); this.scroller.vel = 0; this.clamp(list.length); }
     }
+    if (inp.pressed('a') && list.length) { this.choose(list[this.cursor].id); return; }
+    this.touch(list);
+  }
+
+  private touch(list: { id: string; count: number }[]): void {
+    const g = this.game;
+    const hits = g.hits;
+    let done = false;
+    hits.add('bag:back', BACK_BTN, { tap: () => { g.audio.sfx('cancel'); this.finish(null); done = true; } });
+    for (let i = 0; i < this.pockets.length; i++) hits.add(`bag:tab:${i}`, this.tabRect(i), { tap: () => this.setPocket(i) });
+    const drag = (d: Parameters<Scroller['drag']>[0]) => { if (list.length > VISIBLE) this.scroller.drag(d); };
+    hits.add('bag:list', LIST, { drag });
     for (let r = 0; r < VISIBLE; r++) {
       const idx = this.top + r;
-      if (idx < list.length && hitRect(tap, rowRect(r))) { this.cursor = idx; this.choose(list[idx].id); return; }
+      if (idx >= list.length) break;
+      hits.add(`bag:row:${r}`, rowRect(r), {
+        tap: () => {
+          if (done) return;
+          selectOrConfirm(g, idx, this.cursor, (k) => { this.cursor = k; }, (k) => this.choose(list[k].id));
+        },
+        drag,
+      });
     }
-    if (inp.pressed('a') && list.length) this.choose(list[this.cursor].id);
+    if (list.length > VISIBLE) {
+      hits.add('bag:up', SCROLL_UP, { tap: () => this.scroll(-(VISIBLE - 1), list.length) });
+      hits.add('bag:down', SCROLL_DOWN, { tap: () => this.scroll(VISIBLE - 1, list.length) });
+    }
+    hits.dispatch(g.input);
   }
 
   private subBox(): Rect {
     const s = this.sub!;
     const w = Math.max(96, ...s.items.map((it) => this.game.font.measure(it.label))) + 44;
-    const h = s.items.length * ROW_H + 16;
+    const h = s.items.length * MENU_ROW + 16;
     return { x: W - 6 - w, y: DESC.y - h - 2, w, h };
+  }
+
+  private subRow(i: number): Rect {
+    const b = this.subBox();
+    return { x: b.x + 6, y: b.y + 8 + i * MENU_ROW, w: b.w - 12, h: MENU_ROW };
   }
 
   private updateSub(): void {
@@ -215,7 +260,12 @@ export class BagScene extends Scene {
     if (inp.repeat('up')) s.cursor = (s.cursor + n - 1) % n;
     if (prev !== s.cursor) this.game.audio.sfx('cursor');
     let chosen = inp.pressed('a') ? s.cursor : -1;
-    for (let i = 0; i < n; i++) if (hit(inp.tap, b.x, b.y + 8 + i * ROW_H, b.w, ROW_H)) chosen = i;
+    let cancel = inp.pressed('b');
+    // タッチ: 行を タップで すぐ決める（窓の外を タップで とじる）
+    const hits = this.game.hits;
+    hits.add('bag:sub', b);
+    for (let i = 0; i < n; i++) hits.add(`bag:sub:${i}`, this.subRow(i), { tap: () => { s.cursor = i; chosen = i; } });
+    hits.dispatch(inp, () => { cancel = true; });
     if (chosen >= 0) {
       const it = s.items[chosen];
       this.sub = null;
@@ -223,7 +273,7 @@ export class BagScene extends Scene {
       it.run();
       return;
     }
-    if (inp.pressed('b') || (inp.tap && !hitRect(inp.tap, b))) {
+    if (cancel) {
       this.game.audio.sfx('cancel');
       this.sub = null;
     }
@@ -401,8 +451,12 @@ export class BagScene extends Scene {
       const b = this.subBox();
       drawWindow(ctx, b.x, b.y, b.w, b.h);
       this.sub.items.forEach((it, i) => {
-        f.draw(ctx, it.label, b.x + 30, b.y + 9 + i * ROW_H, UI.text, UI.shadow);
-        if (i === this.sub!.cursor) drawCursor(ctx, b.x + 14, b.y + 9 + i * ROW_H);
+        const r = this.subRow(i);
+        if (i === this.sub!.cursor) {
+          fillRound(ctx, r.x, r.y + 1, r.w, r.h - 2, '#fff0c0', 2);
+          drawCursor(ctx, b.x + 14, r.y + 6);
+        }
+        f.draw(ctx, it.label, b.x + 30, r.y + 6, UI.text, UI.shadow);
       });
     }
   }
@@ -414,21 +468,31 @@ export class BagScene extends Scene {
       f.draw(ctx, 'なにも ない', LIST.x + 30, LIST.y + 13, UI.dim, UI.shadow);
       return;
     }
-    for (let r = 0; r < VISIBLE; r++) {
-      const idx = this.top + r;
+    // ドラッグ中は ドット単位で ずらして描く（窓の中だけ）
+    const sc = this.scroller;
+    const first = Math.floor(sc.pos / MENU_ROW);
+    const off = Math.round(sc.pos - first * MENU_ROW);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(LIST.x + 4, LIST.y + 6, LIST.w - 8, LIST.h - 12);
+    ctx.clip();
+    for (let r = 0; r <= VISIBLE; r++) {
+      const idx = first + r;
       if (idx >= list.length) break;
-      const row = rowRect(r);
+      const base = rowRect(r);
+      const row = { ...base, y: base.y - off };
       const e = list[idx];
       const it = ITEMS[e.id];
       if (idx === this.cursor) {
-        fillRound(ctx, row.x, row.y, row.w, row.h, '#fff0c0', 2);
-        drawCursor(ctx, row.x + 6, row.y + 4, UI.accent);
+        fillRound(ctx, row.x, row.y + 1, row.w, row.h - 2, '#fff0c0', 2);
+        drawCursor(ctx, row.x + 6, row.y + 6, UI.accent);
       }
       // 戦闘中に使えない道具は うすく
       const ok = this.opts.mode !== 'battle' || isBattleItem(e.id);
-      f.draw(ctx, it.name, row.x + 20, row.y + 4, ok ? UI.text : UI.dim, UI.shadow);
-      if (it.pocket !== 'key') f.drawRight(ctx, `×${e.count}`, row.x + row.w - 4, row.y + 4, ok ? UI.text : UI.dim, UI.shadow);
+      f.draw(ctx, it.name, row.x + 20, row.y + 6, ok ? UI.text : UI.dim, UI.shadow);
+      if (it.pocket !== 'key') f.drawRight(ctx, `×${e.count}`, row.x + row.w - 4, row.y + 6, ok ? UI.text : UI.dim, UI.shadow);
     }
+    ctx.restore();
     // スクロール（▲▼ と つまみ）
     if (list.length > VISIBLE) {
       drawButton(ctx, f, '▲', SCROLL_UP, false);
@@ -439,7 +503,7 @@ export class BagScene extends Scene {
       ctx.fillStyle = UI.fillShade;
       ctx.fillRect(tx, ty, 6, th);
       const kh = Math.max(10, Math.round((th * VISIBLE) / list.length));
-      const ky = ty + Math.round(((th - kh) * this.top) / Math.max(1, list.length - VISIBLE));
+      const ky = ty + Math.round(((th - kh) * this.scroller.pos) / Math.max(1, (list.length - VISIBLE) * MENU_ROW));
       ctx.fillStyle = UI.frameInner;
       ctx.fillRect(tx, ky, 6, kh);
     }

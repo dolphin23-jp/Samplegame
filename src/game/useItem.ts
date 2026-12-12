@@ -6,6 +6,7 @@ import { MAX_LEVEL } from '../data/growth';
 import { ITEMS } from '../data/items';
 import { canLearnTm } from '../data/learnsets';
 import { MOVES } from '../data/moves';
+import { ABILITIES } from '../data/abilities';
 import { NATURE_BY_ID } from '../data/natures';
 import type { ItemData, MajorStatus, StatKeyHp } from '../data/schema';
 import type { SaveData } from '../save/save';
@@ -58,7 +59,7 @@ export function needsMoveChoice(itemId: string): boolean {
 export function targetsMonster(itemId: string): boolean {
   const it = ITEMS[itemId];
   if (!it) return false;
-  return !!(it.heal || it.healPct || it.cure || it.revive || it.pp || it.ev || it.mint || it.rareCandy || it.evolve || it.tmMove);
+  return !!(it.heal || it.healPct || it.cure || it.revive || it.pp || it.ev || it.mint || it.rareCandy || it.evolve || it.tmMove || it.abilityChange);
 }
 
 /** 戦闘中にバッグから使える道具か（カプセル・回復・状態異常・PP・能力アップ） */
@@ -123,6 +124,7 @@ function problem(m: Monster, it: ItemData, moveSlot?: number, nature?: string): 
     if (want !== undefined && !NATURE_BY_ID[want]) return NO_EFFECT;
     return want === m.nature ? NO_EFFECT : null;
   }
+  if (it.abilityChange) return abilityTarget(m, it.abilityChange) ? null : NO_EFFECT;
   if (it.ev) return evProblem(m, it.ev);
   if (it.revive) return isFainted(m) ? null : NO_EFFECT;
   if (it.pp) {
@@ -131,6 +133,24 @@ function problem(m: Monster, it: ItemData, moveSlot?: number, nature?: string): 
     return s && ppLow(s) ? null : NO_EFFECT;
   }
   return healApplies(m, it) || cureApplies(m, it) ? null : NO_EFFECT;
+}
+
+/**
+ * 特性を変える道具で なる特性（変わらないなら null）。
+ * swap: ふつうの特性が 2 つある種族で、いまの特性を もう一方へ（かくれた特性のときは 使えない）。
+ * hidden: かくれた特性のある種族で、まだ かくれた特性でないとき。
+ */
+export function abilityTarget(m: Monster, kind: 'swap' | 'hidden'): string | null {
+  const sp = speciesOf(m);
+  if (kind === 'hidden') {
+    if (!sp.hidden || m.hiddenAbility || m.ability === sp.hidden) return null;
+    return sp.hidden;
+  }
+  if (m.hiddenAbility) return null;
+  const i = sp.abilities.indexOf(m.ability);
+  if (i < 0 || sp.abilities.length < 2) return null;
+  const to = sp.abilities[i === 0 ? 1 : 0];
+  return to && to !== m.ability ? to : null;
 }
 
 /** フィールドで使って効果があるか（moveSlot を省略すると、どれかの技に効くか） */
@@ -174,6 +194,12 @@ export function useOutside(_save: SaveData, mon: Monster, itemId: string, moveSl
     const n = NATURE_BY_ID[it.mint === 'choose' ? nature! : it.mint];
     mon.nature = n.id;
     return { ok: true, text: `${name}の のうりょくの のびかたが ${n.name}と おなじに なった！` };
+  }
+  if (it.abilityChange) {
+    const to = abilityTarget(mon, it.abilityChange)!;
+    mon.ability = to;
+    if (it.abilityChange === 'hidden') mon.hiddenAbility = true;
+    return { ok: true, text: `${name}の とくせいが ${ABILITIES[to]?.name ?? to}に かわった！` };
   }
   if (it.ev) {
     const ev = it.ev;

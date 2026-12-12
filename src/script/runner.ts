@@ -18,6 +18,7 @@ import { TRAINERS } from '../world/trainers';
 import { startTrainerBattle, startWildBattle, whiteout } from '../battle/launch';
 import { playCry } from '../audio/cry';
 import type { Facing } from '../save/save';
+import { autosave, remindExport } from '../ui/exportReminder';
 
 const POCKET_NAME: Record<string, string> = {
   medicine: 'くすり', balls: 'カプセル', battle: 'せんとう', held: 'もちもの', evolution: 'しんか', key: 'だいじなもの',
@@ -27,6 +28,8 @@ const POCKET_NAME: Record<string, string> = {
 export class ScriptRunner {
   running = 0;
   readonly ctx: ScriptCtx;
+  /** イベントが ぜんぶ おわってから する こと（回復の あとの じどうレポート・バッジの あとの 書き出しの おすすめ） */
+  private after = { save: false, remind: false };
 
   constructor(private game: Game, private field: FieldScene) {
     this.ctx = this.makeCtx();
@@ -41,7 +44,15 @@ export class ScriptRunner {
     } finally {
       this.running--;
       this.game.input.clear();
+      if (this.running === 0) this.afterScripts();
     }
+  }
+
+  private afterScripts(): void {
+    const { save, remind } = this.after;
+    this.after = { save: false, remind: false };
+    if (save) void autosave(this.game);
+    if (remind) remindExport(this.game.save);
   }
 
   /** 画面を積んで、閉じるまで待つ */
@@ -93,12 +104,14 @@ export class ScriptRunner {
         save.respawn = { map: f.map.id, x: f.player.x, y: f.player.y };
         await g.audio.jingle('heal');
         await f.fadeInAsync(16);
+        this.after.save = true;
       },
       money: (n) => addMoney(save, n),
       moneyNow: () => save.money,
       badge: async (id) => {
         addBadge(save, id);
         await g.audio.jingle('badge');
+        this.after.remind = true;
       },
       badges: () => save.badges.length,
       battle: async (trainerId, opts = {}) => {
