@@ -1,0 +1,447 @@
+{
+ "mon_abekobe": {
+  "index": 76,
+  "job_id": "45e21a51-c961-4f6e-b514-243bc325d925"
+ },
+ "mon_amakakeru": {
+  "index": 83,
+  "job_id": "104aef3c-a3fc-473c-8248-921abd95e031"
+ },
+ "mon_ankoro_yamianko_shinkaiou": {
+  "index": 65,
+  "job_id": "59b5d988-7071-4157-abad-69f329c3f961",
+  "previous": [
+   "930e0331-a804-4f76-9f2a-561ade0108aa",
+   "b451d100-cfa9-4733-a9ac-4be26e5d0e68"
+  ],
+  "regenerated": true
+ },
+ "mon_birikura_dengasa": {
+  "index": 33,
+  "job_id": "b23aca7b-bf0b-41ef-95f1-f44149135619"
+ },
+ "mon_birisuzume": {
+  "index": 34,
+  "job_id": "a8d34201-f999-4ece-986a-f21ac73b5d5a"
+ },
+ "mon_bonbori_yomiakari": {
+  "index": 52,
+  "job_id": "489c8496-e7b9-4636-b3f8-84635fb6a68e"
+ },
+ "mon_chibihebi_uwabami": {
+  "job_id": "a51909fc-1499-4366-8dac-1d4a38664264",
+  "previous": [
+   "931475b3-a671-4c80-96f0-261daefcaa0f"
+  ],
+  "note": "redesigned for originality (no purple cobra hood / no fire-chick-to-kicking-bird look)"
+ },
+ "mon_chikari_hikarimai": {
+  "index": 18,
+  "job_id": "4121d058-6443-4905-bd2b-71295c654054"
+ },
+ "mon_chunpi_tsumujidori_kazamidori": {
+  "index": 3,
+  "job_id": "f8715f25-dd78-4b98-ac48-44ff1ca923d3",
+  "previous": [
+   "1e5cdad0-7ed3-4c4b-a731-6f566ef49e18"
+  ],
+  "regenerated": true
+ },
+ "mon_donmushi_korokara_kirizou": {
+  "index": 15,
+  "job_id": "dc057ad1-b8ea-483e-9f61-6ffff3313b9e"
+ },
+ "mon_dontsuku_naridaiko": {
+  "index": 32,
+  "job_id": "f140f0f7-76e7-4f40-9406-fe995375769d"
+ },
+ "mon_enzan": {
+  "index": 79,
+  "job_id": "fe211a6e-b7dc-4965-8993-e9be3b1e3c12"
+ },
+ "mon_fukumochi_ginyoku": {
+  "index": 48,
+  "job_id": "ff6c2734-f6a2-4d80-b081-5b5613eb6614"
+ },
+ "mon_fuuriri": {
+  "index": 55,
+  "job_id": "44c0d8b9-bc2f-4db3-b51f-735286c54f4d"
+ },
+ "mon_gaikouo_tekkougyo": {
+  "index": 58,
+  "job_id": "55dcc8cb-24f8-422d-b26b-f35d8098e3b3",
+  "previous": [
+   "a345b491-9f2f-4f29-a8ae-dbc82f7c109c"
+  ],
+  "regenerated": true
+ },
+ "mon_gangaze": {
+  "index": 40,
+  "job_id": "c7351cad-f0f0-4095-b008-5ab29ebf61c8"
+ },
+ "mon_ginsetsu": {
+  "index": 80,
+  "job_id": "356289b1-74ea-41a0-b0b1-9cb3986c21c8"
+ },
+ "mon_henoheno": {
+  "index": 10,
+  "job_id": "a39b0e93-6299-47f4-93fd-a8cd043cb7cb"
+ },
+ "mon_hokuchi_hiitachi_hibanagiri": {
+  "index": 1,
+  "job_id": "a3a0d3bd-9b99-428c-a4d9-ca31fcb4dcb3",
+  "previous": [
+   "56c2c3a5-8a20-4b3c-bbea-39a9c7a65123"
+  ],
+  "regenerated": true
+ },
+ "mon_horafuki": {
+  "index": 41,
+  "job_id": "a8eb2625-c0ae-49db-be95-a9c96d8f77cd"
+ },
+ "mon_horewan_hanasakainu": {
+  "index": 6,
+  "job_id": "ae5098cc-6209-4e06-a3c5-9751f9c4690c"
+ },
+ "mon_houkiboshi": {
+  "index": 75,
+  "job_id": "ac5a9989-5437-49f2-9944-a53c6fd85225"
+ },
+ "mon_ikariika": {
+  "index": 36,
+  "job_id": "0db2b226-4283-4a7f-a742-72aea692546c"
+ },
+ "mon_itomaki_ayatori": {
+  "index": 19,
+  "job_id": "108d1589-ce4c-42c9-8aeb-41bd665bf1ce"
+ },
+ "mon_jaodori": {
+  "index": 77,
+  "job_id": "9b6d5e8a-e865-452a-bc40-115249e4c070",
+  "previous": [
+   "858fcd5d-bd4d-47b2-8663-0e84f04b3393"
+  ],
+  "regenerated": true
+ },
+ "mon_jariko_kiraseki_raiseki": {
+  "index": 24,
+  "job_id": "baa576ce-4626-4893-bc71-aea72eb9eef3"
+ },
+ "mon_kagamimori": {
+  "index": 81,
+  "job_id": "7c11f650-bef0-49d4-ace9-cd891b2a53af"
+ },
+ "mon_kakehashi": {
+  "index": 85,
+  "job_id": "b90a3305-b074-4b28-a486-d0fec6867f25"
+ },
+ "mon_kamakko_kamakenpou": {
+  "job_id": "cd58a08d-d59c-44ec-851f-5be69e32366a",
+  "regenerated": true
+ },
+ "mon_kamakuran": {
+  "index": 51,
+  "job_id": "ba541518-5e30-4bf0-9fe9-973a0de97f27"
+ },
+ "mon_kanoko_nishikimori": {
+  "index": 21,
+  "job_id": "68dfb6cf-45af-436b-aeb1-e4c786399c68"
+ },
+ "mon_karasuke_hauchiwa": {
+  "index": 13,
+  "job_id": "7bd94c20-13bf-4616-83d1-3bf8181e4c29",
+  "previous": [
+   "8ce397db-09ff-438a-8892-663578a23e4b"
+  ],
+  "regenerated": true
+ },
+ "mon_kawahori_koumorigasa": {
+  "index": 25,
+  "job_id": "c4922815-240c-4dfd-b1a6-761110210285"
+ },
+ "mon_kazebukuro": {
+  "index": 70,
+  "job_id": "54fcbc55-f9fd-4422-9dea-5de08428c15e"
+ },
+ "mon_kintsugi": {
+  "index": 74,
+  "job_id": "07308c4e-b211-486e-904d-d33d600cc230"
+ },
+ "mon_kohakubane": {
+  "index": 61,
+  "job_id": "f1b72749-7bfe-489e-81f0-f5a33b57e641"
+ },
+ "mon_kokeri_hikeri": {
+  "job_id": "5076f7ad-31cd-4d49-b352-979f021149cb",
+  "previous": [
+   "ac8238d9-4401-49c3-873e-82681dcbb7d6"
+  ],
+  "note": "redesigned for originality (no purple cobra hood / no fire-chick-to-kicking-bird look)"
+ },
+ "mon_kokeshin": {
+  "index": 54,
+  "job_id": "f2621b27-e1b7-467c-a302-1df46b7f60df"
+ },
+ "mon_komaneki_fukumaneki": {
+  "index": 11,
+  "job_id": "4a1d60d7-587f-45a5-8fc4-eb0afadf6d0d"
+ },
+ "mon_konpei_kiraboshi": {
+  "index": 68,
+  "job_id": "71821232-26a1-4f7c-b642-b88b3ce2be23"
+ },
+ "mon_kororin_nebukuro": {
+  "index": 4,
+  "job_id": "ce42be1f-67fe-4fdc-b540-dac13ef63825",
+  "previous": [
+   "4dae07e5-ce03-4b49-bc95-602c9ed9b9a5"
+  ],
+  "regenerated": true
+ },
+ "mon_kosodoro_kaitou": {
+  "index": 14,
+  "job_id": "b3b44670-089c-40da-a5ac-8f81acdc6815",
+  "previous": [
+   "bfa96d04-cbaf-4d94-96c4-dca57c583fac"
+  ],
+  "regenerated": true
+ },
+ "mon_kujiko_daikichi": {
+  "index": 56,
+  "job_id": "d345a1f4-841e-4d7d-9625-8e7d0e8c7b05",
+  "previous": [
+   "02174cdf-789f-49ca-9c15-1a277aec0023"
+  ],
+  "regenerated": true
+ },
+ "mon_kumoei": {
+  "index": 82,
+  "job_id": "f7b797e2-8dad-4175-b706-58b09ee410e5"
+ },
+ "mon_matsuryu": {
+  "index": 67,
+  "job_id": "199e122d-d3cb-426f-b82c-09064aacf409"
+ },
+ "mon_mizoreko_furappe": {
+  "index": 49,
+  "job_id": "d1c5cffb-a476-4457-a0b7-7d16b1339f3e"
+ },
+ "mon_mizusashi": {
+  "index": 31,
+  "job_id": "6661f90f-40f6-40dd-a1cf-467c665fbc10",
+  "previous": [
+   "4bff90f3-81e3-4c93-9e59-0ea5bb1dea01"
+  ],
+  "regenerated": true
+ },
+ "mon_moguta_kuwamogu": {
+  "index": 8,
+  "job_id": "509df39f-a6ef-400b-ba28-7268d7839730"
+ },
+ "mon_mokumoku_raiun": {
+  "index": 69,
+  "job_id": "dcf3a662-8f36-44f4-b97b-f60a4def66c0"
+ },
+ "mon_momoppa_hagoromo": {
+  "index": 16,
+  "job_id": "e04cb3eb-a011-446d-aee3-4fb4c7e1e1e9"
+ },
+ "mon_mowatake_dokugasa": {
+  "index": 17,
+  "job_id": "4bad6c97-4398-4f0c-b547-d9e9c9b9387a"
+ },
+ "mon_nagakubi_kodairyu": {
+  "index": 60,
+  "job_id": "278ddec2-3bc1-4ae3-b2ea-4dd559758d02",
+  "previous": [
+   "a15d82ce-5159-46f3-89bd-16e13a4ccf21"
+  ],
+  "regenerated": true
+ },
+ "mon_numapyon_sumougaeru": {
+  "index": 9,
+  "job_id": "1604fae8-d5ba-41b2-a766-933471212f62"
+ },
+ "mon_onikko_kanabou": {
+  "index": 71,
+  "job_id": "a225f461-7f2a-466c-aedc-b99b94ff891b"
+ },
+ "mon_oriko_senbazuru": {
+  "index": 72,
+  "job_id": "71a84347-69bd-41c4-84a2-73864b5dcc53",
+  "previous": [
+   "699ddc20-2975-4854-9ae4-92ce2ba239c9"
+  ],
+  "regenerated": true
+ },
+ "mon_pachahashi_namihashi_narukamo": {
+  "index": 2,
+  "job_id": "f3db8ec2-4533-4c35-8b14-4cfcf16e9b4a"
+ },
+ "mon_pachibi_tamahanabi": {
+  "index": 45,
+  "job_id": "dda1e1de-aaa7-4055-8800-5383d9cb9abf"
+ },
+ "mon_pettan_kineusa": {
+  "index": 7,
+  "job_id": "e933585f-f2fe-49df-97ac-2f8cfee5f45c"
+ },
+ "mon_pokapii_yuagari": {
+  "index": 44,
+  "job_id": "8cd14e64-6fff-499b-bc2b-e516740be35f",
+  "previous": [
+   "781e6496-3f01-42f2-804c-c8bdd3871cf6"
+  ],
+  "regenerated": true
+ },
+ "mon_ponha_bakedanu_oobake": {
+  "index": 0,
+  "job_id": "524dbe5f-19a5-43fe-8931-6e37bbb36bb1",
+  "previous": [
+   "4bbaec28-1e7e-40b5-ab8a-f3c472c59599"
+  ],
+  "regenerated": true
+ },
+ "mon_runrun_tenkuuki": {
+  "index": 63,
+  "job_id": "2664befa-a686-4636-9740-1c3e35009ff0"
+ },
+ "mon_sansho_hanzaki": {
+  "index": 29,
+  "job_id": "65dbdb74-25ef-48f2-b40c-b7b01ac990d2",
+  "previous": [
+   "54a00714-6a14-491c-97e4-1aae4e6b9686"
+  ],
+  "regenerated": true
+ },
+ "mon_sebira_hibanryu": {
+  "index": 59,
+  "job_id": "dafb3e66-5cc3-4352-a232-8789073cc55f",
+  "previous": [
+   "50997685-f666-4a6b-94ca-25f40d29bed3"
+  ],
+  "regenerated": true
+ },
+ "mon_shimakujira": {
+  "index": 78,
+  "job_id": "efc700b0-7fb7-49c0-b723-62c3a1e5188d"
+ },
+ "mon_shimozaru_fubukimashira": {
+  "index": 47,
+  "job_id": "78858169-70f1-481a-b74e-8cf5a2eda6d8",
+  "previous": [
+   "86f8139e-5b45-4319-8a3d-ff85913c7540",
+   "786e0134-365a-4330-ac2b-6f33e49a2597"
+  ],
+  "regenerated": true
+ },
+ "mon_sorakko_kumotatsu_unryu": {
+  "index": 66,
+  "job_id": "23425970-e0b4-46ff-99cc-886c81b3bf11",
+  "previous": [
+   "6f5329cb-42fa-40a9-bdda-6793208ec33b",
+   "cc1fde06-f20c-4dc4-8731-c23e1e936638"
+  ],
+  "regenerated": true
+ },
+ "mon_sumikoro_okibi": {
+  "index": 42,
+  "job_id": "5f547c69-03f6-4e4f-a816-b1020fd20bec"
+ },
+ "mon_tamategame": {
+  "index": 38,
+  "job_id": "3ebb6e68-0876-41e4-98ed-29455967cdc0",
+  "previous": [
+   "de47420f-7b05-4796-994f-e06e01d08b1c"
+  ],
+  "regenerated": true
+ },
+ "mon_tekage_kageegitsune": {
+  "index": 53,
+  "job_id": "4ef4be11-6d93-484c-92eb-60d742e8ae36",
+  "previous": [
+   "55743f66-4496-4e82-8035-fde5398ac9be"
+  ],
+  "regenerated": true
+ },
+ "mon_torokkon": {
+  "index": 27,
+  "job_id": "948f1205-0bea-4101-8b96-e8871d2f7345"
+ },
+ "mon_toudaimori": {
+  "index": 35,
+  "job_id": "f8e9c65b-db2d-4e64-90f8-eedfe7346a65",
+  "previous": [
+   "dad197b4-38d2-4223-9550-7c87092f181a"
+  ],
+  "regenerated": true
+ },
+ "mon_tsuchinomiya": {
+  "index": 84,
+  "job_id": "c53c86a4-29be-4b1f-99cb-6dcb9ddd281d"
+ },
+ "mon_tsukigane": {
+  "index": 73,
+  "job_id": "74e35e43-fba7-4f10-8047-476f1652c870"
+ },
+ "mon_tsukimidango": {
+  "index": 57,
+  "job_id": "cebb1799-535a-45cf-a244-f7182d781bf2"
+ },
+ "mon_tsuraragi": {
+  "index": 50,
+  "job_id": "63211fd7-8078-4b2a-8ede-be11173d7e7c"
+ },
+ "mon_tsurugiuo": {
+  "index": 39,
+  "job_id": "cd6ac663-b26f-4518-b0bd-073393615037"
+ },
+ "mon_tsuruhashigi": {
+  "index": 28,
+  "job_id": "5df7860e-707e-42d4-8332-aba18ab3f559",
+  "previous": [
+   "c94e0310-8f81-475c-b257-e2126a329ffe"
+  ],
+  "regenerated": true
+ },
+ "mon_umimou_sangohime": {
+  "index": 37,
+  "job_id": "13f43fea-882a-4310-a47f-b710cf21698f",
+  "previous": [
+   "6a52faa4-6fb8-4132-8987-e2fdad09c26c"
+  ],
+  "regenerated": true
+ },
+ "mon_urinbo_moushishi": {
+  "index": 22,
+  "job_id": "446d519a-1c81-475c-9583-3fbbdff9e0b8"
+ },
+ "mon_urokoro_maruuroko": {
+  "index": 26,
+  "job_id": "6f1cda80-60c9-4237-9574-e17e82545e3c"
+ },
+ "mon_watabo_watagumo_watahime": {
+  "index": 5,
+  "job_id": "6349d754-ab01-4e47-b05e-78679311e422"
+ },
+ "mon_yagori_tonboryu": {
+  "index": 30,
+  "job_id": "443e9f4a-863a-42ba-bd02-a2ca2e518e40"
+ },
+ "mon_yakkodako": {
+  "index": 12,
+  "job_id": "b145b16a-09bb-49a5-bc11-58f5f2c14d19"
+ },
+ "mon_yoroiko_karamusha_oboromusha": {
+  "index": 64,
+  "job_id": "1b7d3c5d-11b3-488b-8590-2ea59dcb6f94"
+ },
+ "mon_yunohana": {
+  "index": 46,
+  "job_id": "a7147628-5542-4c1a-bea8-0dcdfd690940"
+ },
+ "mon_zenmaiko_karakurimaru": {
+  "index": 62,
+  "job_id": "bc1ad344-c2d2-4be8-b206-dc7cac084b75"
+ }
+}
