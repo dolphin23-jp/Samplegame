@@ -59,3 +59,12 @@
 {"time": "2026-12-12T15:29:27", "model": "lyria-3.5", "name": "tower", "files": ["tower.mp3"], "usage": {"promptTokenCount": 251, "candidatesTokenCount": 1444}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
 {"time": "2026-12-12T15:29:34", "model": "lyria-3.5", "name": "shrine", "files": ["shrine.mp3"], "usage": {"promptTokenCount": 228, "candidatesTokenCount": 1445}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
 {"time": "2026-12-12T15:29:37", "model": "lyria-3.5", "name": "volcano", "files": ["volcano.mp3"], "usage": {"promptTokenCount": 154, "candidatesTokenCount": 1258}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:01", "model": "lyria-3.5", "name": "lab", "files": ["lab.mp3"], "usage": {"promptTokenCount": 214, "candidatesTokenCount": 937}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:02", "model": "lyria-3.5", "name": "home", "files": ["home.mp3"], "usage": {"promptTokenCount": 204, "candidatesTokenCount": 1155}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:06", "model": "lyria-3.5", "name": "port", "files": ["port.mp3"], "usage": {"promptTokenCount": 223, "candidatesTokenCount": 1525}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:14", "model": "lyria-3.5", "name": "island", "files": ["island.mp3"], "usage": {"promptTokenCount": 249, "candidatesTokenCount": 2935}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:19", "model": "lyria-3.5", "name": "shop", "files": ["shop.mp3"], "usage": {"promptTokenCount": 201, "candidatesTokenCount": 1172}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:26", "model": "lyria-3.5", "name": "facility", "files": ["facility.mp3"], "usage": {"promptTokenCount": 232, "candidatesTokenCount": 1248}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:52:26", "model": "lyria-3.5", "name": "rival", "files": ["rival.mp3"], "usage": {"promptTokenCount": 197, "candidatesTokenCount": 1181}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:57:31", "model": "lyria-3.5", "name": "home_2", "files": ["home_2.mp3"], "usage": {"promptTokenCount": 227, "candidatesTokenCount": 1244}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}
+{"time": "2026-12-12T22:57:39", "model": "lyria-3.5", "name": "shop_2", "files": ["shop_2.mp3"], "usage": {"promptTokenCount": 235, "candidatesTokenCount": 1321}, "est_usd": 0.5, "note": "単価不明のため 1 曲 0.5 ドルで仮計上"}

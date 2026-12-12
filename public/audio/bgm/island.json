@@ -1,0 +1,12 @@
+{
+  "loopStart": 26.772608,
+  "loopEnd": 66.002449,
+  "sampleRate": 44100,
+  "loopStartSample": 1180672,
+  "loopEndSample": 2910708,
+  "matchScore": 0.9921,
+  "waveCorr": 0.7385,
+  "source": "island.mp3",
+  "model": "lyria-3.5",
+  "loudnessTarget": -16.0
+}

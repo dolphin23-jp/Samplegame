@@ -241,8 +241,9 @@ export function bgmFallback(id: string): string | null {
     legend_battle: 'leader_battle', champion_battle: 'leader_battle', final_battle: 'champion_battle',
     town: 'route1', home: 'town', city: 'town', port: 'city', lab: 'home', heal: 'town', trial: 'city', forest: 'route1', route: 'route1',
     route2: 'route', cave: 'route', sea: 'route2', island: 'sea', volcano: 'cave', snow: 'route2', ruins: 'cave', shrine: 'ruins',
-    sky: 'route2', tower: 'ruins', villain: 'cave', rival: 'route', ending: 'title', title: 'town', hq: 'villain', gate: 'route',
-    shop: 'heal', village: 'town', evolution: 'heal', bridge: 'sky', legend: 'ruins',
+    sky: 'route2', tower: 'ruins', villain: 'hq', rival: 'route', ending: 'title', title: 'town', hq: 'cave', gate: 'route',
+    shop: 'heal', village: 'town', evolution: 'heal', bridge: 'sky', legend: 'ruins', facility: 'trial',
+    // villain は専用曲を作らず、アジトの曲 hq を鳴らす（ヨイヤミ団の したっぱが こちらに気づいたときの曲も hq）
   };
   if (table[id]) return table[id];
   if (id.endsWith('_battle')) return 'wild_battle';
