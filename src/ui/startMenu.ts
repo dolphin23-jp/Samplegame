@@ -19,7 +19,7 @@ export class StartMenu extends Scene {
   }
 
   private box() {
-    return { x: W - 96, y: 4, w: 92, h: 14 * ITEMS.length + 10 };
+    return { x: W - 118, y: 6, w: 112, h: 18 * ITEMS.length + 12 };
   }
 
   update(): void {
@@ -32,7 +32,7 @@ export class StartMenu extends Scene {
     if (inp.pressed('b') || inp.pressed('start')) { g.audio.sfx('cancel'); g.scenes.pop(); return; }
     const b = this.box();
     let chosen = inp.pressed('a') ? this.cursor : -1;
-    ITEMS.forEach((_, i) => { if (hit(inp.tap, b.x, b.y + 5 + i * 14, b.w, 14)) { this.cursor = i; chosen = i; } });
+    ITEMS.forEach((_, i) => { if (hit(inp.tap, b.x, b.y + 6 + i * 18, b.w, 18)) { this.cursor = i; chosen = i; } });
     if (inp.tap && chosen < 0 && !hit(inp.tap, b.x, b.y, b.w, b.h)) { g.audio.sfx('cancel'); g.scenes.pop(); return; }
     if (chosen >= 0) this.choose(ITEMS[chosen]);
   }
@@ -83,8 +83,8 @@ export class StartMenu extends Scene {
     drawWindow(ctx, b.x, b.y, b.w, b.h);
     ITEMS.forEach((it, i) => {
       const dim = ['ずかん', 'なかま', 'バッグ'].includes(it);
-      this.game.font.draw(ctx, it, b.x + 16, b.y + 6 + i * 14, dim ? '#9898a8' : UI.text, UI.shadow);
-      if (i === this.cursor) drawCursor(ctx, b.x + 7, b.y + 8 + i * 14);
+      this.game.font.draw(ctx, it, b.x + 20, b.y + 9 + i * 18, dim ? '#9898a8' : UI.text, UI.shadow);
+      if (i === this.cursor) drawCursor(ctx, b.x + 9, b.y + 11 + i * 18);
     });
   }
 }

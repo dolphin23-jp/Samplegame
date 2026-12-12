@@ -7,7 +7,7 @@ import { LINE_H } from '../engine/font';
 import { Scene, type Game } from '../engine/scene';
 import { drawNextArrow, drawWindow, UI } from './window';
 
-export const MSG_BOX = { x: 0, y: H - 46, w: W, h: 46 };
+export const MSG_BOX = { x: 0, y: H - 52, w: W, h: 52 };
 
 export class MessageBox {
   private pages: string[][] = [];
@@ -64,7 +64,7 @@ export class MessageBox {
     drawWindow(ctx, x, y, w, h);
     const text = [...this.pageText].slice(0, this.shown).join('');
     text.split('\n').forEach((line, i) => {
-      this.game.font.draw(ctx, line, x + 12, y + 9 + i * (LINE_H + 2), UI.text, UI.shadow);
+      this.game.font.draw(ctx, line, x + 14, y + 11 + i * (LINE_H + 2), UI.text, UI.shadow);
     });
     const total = [...this.pageText].length;
     if (this.shown >= total && !this.autoClose) drawNextArrow(ctx, x + w - 16, y + h - 12, this.game.frame);

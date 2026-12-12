@@ -9,7 +9,10 @@ import { StartMenu } from '../ui/startMenu';
 import { BattleScene, type Encounter } from '../battle/battleScene';
 import { buildCharSheet, CHAR_H, CHAR_W, frameIndex, NPC_PALETTE, PLAYER_PALETTE, type Facing } from './characters';
 import { buildTestVillage, tileAt, type MapData, type MapObject } from './map';
-import { buildTileset, drawEdges, drawHouse, drawTallGrassFront, SOLID, T, TILE } from './tiles';
+import {
+  ANIM_FRAMES, buildHouse, buildPillar, buildTileset, buildTree, drawEdges, drawShadow, drawTallGrassFront,
+  HOUSE_OFF, PILLAR_OFF, SOLID, T, TILE, tileColumn, TREE_OFF,
+} from './tiles';
 
 const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
@@ -25,6 +28,8 @@ interface Mover {
 export class FieldScene extends Scene {
   private map: MapData;
   private tilesets: HTMLCanvasElement[] = [];
+  private tree!: HTMLCanvasElement;
+  private pillars: HTMLCanvasElement[] = [];
   private playerSheet!: HTMLCanvasElement;
   private npcSheet!: HTMLCanvasElement;
   private symbolImg: HTMLImageElement | null = null;
@@ -43,6 +48,8 @@ export class FieldScene extends Scene {
 
   enter(): void {
     this.tilesets = buildTileset();
+    this.tree = buildTree();
+    this.pillars = [0, 1, 2, 3].map((f) => buildPillar(f));
     this.playerSheet = buildCharSheet(PLAYER_PALETTE);
     this.npcSheet = buildCharSheet(NPC_PALETTE);
     void loadImage('sprites/monsters/runemask_field.png').then((img) => { this.symbolImg = img; });
@@ -82,7 +89,8 @@ export class FieldScene extends Scene {
     if (this.bumpCooldown > 0) this.bumpCooldown--;
 
     if (p.progress > 0) {
-      const speed = inp.down('b') ? 2 : 1;
+      // 1 マス: 歩き 16 フレーム、走り 8 フレーム
+      const speed = inp.down('b') ? TILE / 8 : TILE / 16;
       p.progress = Math.max(0, p.progress - speed);
       if (p.progress === 0) this.onStepDone();
       return;
@@ -179,72 +187,95 @@ export class FieldScene extends Scene {
   render(ctx: CanvasRenderingContext2D): void {
     if (!this.ready) return;
     const frame = this.game.frame;
-    const ts = this.tilesets[Math.floor(frame / 32) % 2];
+    const af = Math.floor(frame / 16) % ANIM_FRAMES;
+    const ts = this.tilesets[af];
+    const m = this.map;
     const [px, py] = this.pos(this.player);
-    const camX = Math.max(0, Math.min(this.map.w * TILE - W, px + TILE / 2 - W / 2));
-    const camY = Math.max(0, Math.min(this.map.h * TILE - H, py + TILE / 2 - H / 2));
+    const camX = Math.max(0, Math.min(m.w * TILE - W, px + TILE / 2 - W / 2));
+    const camY = Math.max(0, Math.min(m.h * TILE - H, py + TILE / 2 - H / 2));
     const cx = Math.round(camX);
     const cy = Math.round(camY);
     const x0 = Math.floor(cx / TILE);
     const y0 = Math.floor(cy / TILE);
-    for (let ty = y0; ty <= y0 + Math.ceil(H / TILE); ty++) {
-      for (let tx = x0; tx <= x0 + Math.ceil(W / TILE); tx++) {
-        const id = tileAt(this.map, tx, ty);
+    const x1 = x0 + Math.ceil(W / TILE);
+    const y1 = y0 + Math.ceil(H / TILE);
+    for (let ty = y0; ty <= y1; ty++) {
+      for (let tx = x0; tx <= x1; tx++) {
+        const id = tileAt(m, tx, ty);
         const sx = tx * TILE - cx;
         const sy = ty * TILE - cy;
-        ctx.drawImage(ts, id * TILE, 0, TILE, TILE, sx, sy, TILE, TILE);
-        if (id === T.WATER || id === T.PATH) {
-          drawEdges(ctx, id, sx, sy, {
-            up: tileAt(this.map, tx, ty - 1), down: tileAt(this.map, tx, ty + 1),
-            left: tileAt(this.map, tx - 1, ty), right: tileAt(this.map, tx + 1, ty),
-          });
+        ctx.drawImage(ts, tileColumn(id, tx, ty) * TILE, 0, TILE, TILE, sx, sy, TILE, TILE);
+        if (id === T.WATER || id === T.PATH || id === T.FENCE) {
+          const t = (dx: number, dy: number) => tileAt(m, tx + dx, ty + dy);
+          drawEdges(ctx, id, sx, sy, tx, ty, {
+            u: t(0, -1), d: t(0, 1), l: t(-1, 0), r: t(1, 0), ul: t(-1, -1), ur: t(1, -1), dl: t(-1, 1), dr: t(1, 1),
+          }, af);
         }
       }
     }
 
-    // 奥（上）にあるものから順に描く
+    // 奥（上）にあるものから順に描く。並び順は足元の y 座標
     type Drawable = { y: number; draw: () => void };
     const list: Drawable[] = [];
-    for (const o of this.map.objects) {
+    // 木と柱は上にはみ出すので、画面の 1 行下まで見る
+    for (let ty = y0; ty <= y1 + 1; ty++) {
+      for (let tx = x0 - 1; tx <= x1 + 1; tx++) {
+        const id = tileAt(m, tx, ty);
+        if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) continue;
+        const sx = tx * TILE - cx;
+        const sy = ty * TILE - cy;
+        if (id === T.TREE) list.push({ y: ty * TILE + TILE - 1, draw: () => ctx.drawImage(this.tree, sx + TREE_OFF.x, sy + TREE_OFF.y) });
+        else if (id === T.RUIN) list.push({ y: ty * TILE + TILE - 1, draw: () => ctx.drawImage(this.pillars[af], sx + PILLAR_OFF.x, sy + PILLAR_OFF.y) });
+      }
+    }
+    for (const o of m.objects) {
+      const ox = o.x * TILE - cx;
+      const oy = o.y * TILE - cy;
       if (o.kind === 'house') {
-        list.push({ y: (o.y + 2) * TILE, draw: () => drawHouse(ctx, o.x * TILE - cx, o.y * TILE - cy, o.roof, o.roofD, o.door) });
+        const img = buildHouse(o.roof, o.door);
+        list.push({ y: (o.y + 3) * TILE - 1, draw: () => ctx.drawImage(img, ox + HOUSE_OFF.x, oy + HOUSE_OFF.y) });
       } else if (o.kind === 'npc') {
-        list.push({ y: o.y * TILE, draw: () => this.drawChar(ctx, this.npcSheet, o.x * TILE - cx, o.y * TILE - cy, o.facing, 0) });
+        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawChar(ctx, this.npcSheet, ox, oy, o.facing, 0) });
       } else if (o.kind === 'symbol' && !this.game.save.flags[o.flag]) {
-        list.push({ y: o.y * TILE, draw: () => this.drawSymbol(ctx, o.x * TILE - cx, o.y * TILE - cy, frame) });
+        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawSymbol(ctx, ox, oy, frame) });
       }
     }
     const pl = this.player;
     const stepFrame: 0 | 1 | 2 = pl.progress > TILE / 2 ? (pl.step ? 1 : 2) : 0;
-    list.push({ y: py, draw: () => this.drawChar(ctx, this.playerSheet, px - cx, py - cy, pl.facing, stepFrame) });
+    list.push({ y: py + TILE - 2, draw: () => this.drawChar(ctx, this.playerSheet, px - cx, py - cy, pl.facing, stepFrame) });
     list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
 
     // 草むらの中にいるときは足元を草で隠す
-    if (tileAt(this.map, pl.x, pl.y) === T.TALL && pl.progress < TILE / 2) {
+    if (tileAt(m, pl.x, pl.y) === T.TALL && pl.progress < TILE / 2) {
       drawTallGrassFront(ctx, ts, pl.x * TILE - cx, pl.y * TILE - cy);
     }
   }
 
   private drawChar(ctx: CanvasRenderingContext2D, sheet: HTMLCanvasElement, x: number, y: number, f: Facing, step: 0 | 1 | 2): void {
     const i = frameIndex(f, step);
-    ctx.drawImage(sheet, i * CHAR_W, 0, CHAR_W, CHAR_H, Math.round(x), Math.round(y) - (CHAR_H - TILE) - 1, CHAR_W, CHAR_H);
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    drawShadow(ctx, rx + TILE / 2, ry + TILE - 3, 8, 3);
+    ctx.drawImage(sheet, i * CHAR_W, 0, CHAR_W, CHAR_H, rx + (TILE - CHAR_W) / 2, ry - (CHAR_H - TILE) - 2, CHAR_W, CHAR_H);
   }
 
   private drawSymbol(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number): void {
     // オーラ（つよい個体のしるし）
     const t = frame / 10;
-    ctx.fillStyle = 'rgba(120,240,255,0.25)';
+    const mx = x + TILE / 2;
+    ctx.fillStyle = 'rgba(120,240,255,0.28)';
     ctx.beginPath();
-    ctx.ellipse(x + 8, y + 13, 11 + Math.sin(t) * 1.5, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(mx, y + TILE - 3, 15 + Math.sin(t) * 2, 5, 0, 0, Math.PI * 2);
     ctx.fill();
-    for (let i = 0; i < 4; i++) {
-      const a = t * 0.6 + (i * Math.PI) / 2;
-      const sx = x + 8 + Math.cos(a) * 12;
-      const sy = y + 2 + Math.sin(a * 1.3) * 7 - ((frame + i * 15) % 60) / 6;
+    for (let i = 0; i < 6; i++) {
+      const a = t * 0.6 + (i * Math.PI) / 3;
+      const sx = mx + Math.cos(a) * 17;
+      const sy = y + 4 + Math.sin(a * 1.3) * 9 - ((frame + i * 15) % 60) / 4;
       ctx.fillStyle = i % 2 ? '#c8ffff' : '#78e8f8';
-      ctx.fillRect(Math.round(sx), Math.round(sy), 1, 1);
+      ctx.fillRect(Math.round(sx), Math.round(sy), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
     }
     const bob = Math.round(Math.sin(t * 0.8) * 1.5);
-    if (this.symbolImg) ctx.drawImage(this.symbolImg, x - 4, y - 10 + bob);
+    const img = this.symbolImg;
+    if (img) ctx.drawImage(img, Math.round(mx - img.width / 2), y + TILE - 2 - img.height + bob);
   }
 }

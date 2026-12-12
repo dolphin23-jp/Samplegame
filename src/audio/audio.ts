@@ -2,7 +2,7 @@
  * 音声エンジン（Web Audio）。
  *  - BGM: イントロ＋ループ区間（loopStart / loopEnd）で継ぎ目なく再生
  *  - BGM の「中断と再開」: バトルに入る前の曲を、終わったあと途中から再開する
- *  - ジングル: 鳴っている間 BGM を止め、終わったら戻す
+ *  - ジングル: 鳴っている間 BGM を止め、終わったら戻す。新しい BGM を鳴らすときや画面を離れるときは止める
  *  - 効果音・鳴き声: コードで合成したものを再生
  *  - iPad の Safari では最初のタップで unlock() を呼ぶ必要がある
  */
@@ -37,6 +37,7 @@ export class AudioManager {
   private jingles = new Map<string, AudioBuffer>();
   unlocked = false;
   private wantedBgm: string | null = null;
+  private jinglePlaying: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 
   constructor() {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -121,6 +122,7 @@ export class AudioManager {
     this.wantedBgm = id;
     if (!this.unlocked) return;
     if (this.playing?.id === id && opts.offset === undefined) return;
+    this.stopJingle(0.25);
     this.stopBgm(0.25);
     const track = await this.loadTrack(id);
     if (this.wantedBgm !== id) return;
@@ -180,12 +182,31 @@ export class AudioManager {
       saved = { id: cur.id, pos: this.position(cur, track) };
       this.stopBgm(0.08);
     }
+    this.stopJingle(0.05);
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
-    src.connect(this.bgmBus);
+    const gain = this.ctx.createGain();
+    src.connect(gain).connect(this.bgmBus);
+    const me = { src, gain };
+    this.jinglePlaying = me;
     src.start();
     await new Promise<void>((r) => { src.onended = () => r(); });
-    if (resume && saved && !this.playing) await this.playBgm(saved.id, { offset: saved.pos, fadeIn: 0.4 });
+    const finished = this.jinglePlaying === me;
+    if (finished) this.jinglePlaying = null;
+    // 途中で止められた（画面を離れた・別の曲が始まった）ときは BGM を戻さない
+    if (resume && finished && saved && !this.playing) await this.playBgm(saved.id, { offset: saved.pos, fadeIn: 0.4 });
+  }
+
+  /** 鳴っているジングルをフェードアウトして止める */
+  stopJingle(fadeOut = 0.4): void {
+    const j = this.jinglePlaying;
+    if (!j) return;
+    this.jinglePlaying = null;
+    const now = this.ctx.currentTime;
+    j.gain.gain.cancelScheduledValues(now);
+    j.gain.gain.setValueAtTime(j.gain.gain.value, now);
+    j.gain.gain.linearRampToValueAtTime(0, now + fadeOut);
+    j.src.stop(now + fadeOut + 0.05);
   }
 
   sfx(name: SfxName, opts: { rate?: number; gain?: number } = {}): void {

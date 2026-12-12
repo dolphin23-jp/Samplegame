@@ -4,12 +4,12 @@ import { computeLayout, H, W } from '../src/engine/screen';
 const noSafe = { top: 0, right: 0, bottom: 0, left: 0 };
 
 describe('computeLayout（画面の整数倍スケールとタッチ操作の配置）', () => {
-  it('iPad 横向き（1180×820, DPR2）では画面の下に操作ボタンを置く', () => {
+  it('iPad 横向き（1180×820, DPR2）では 4 倍で、画面の下に操作ボタンを置く', () => {
     const l = computeLayout(1180, 820, 2, true, noSafe);
     expect(l.mode).toBe('below');
     expect(Number.isInteger(l.devScale)).toBe(true);
-    expect(l.devScale).toBe(7);
-    expect(l.width).toBe((W * 7) / 2);
+    expect(l.devScale).toBe(4);
+    expect(l.width).toBe((W * 4) / 2);
     expect(l.top + l.height).toBeLessThanOrEqual(820);
   });
 
@@ -17,6 +17,12 @@ describe('computeLayout（画面の整数倍スケールとタッチ操作の配
     const l = computeLayout(1180, 820, 2, false, noSafe);
     expect(l.mode).toBe('none');
     expect(l.devScale).toBe(Math.floor(Math.min((1180 * 2) / W, (820 * 2) / H)));
+  });
+
+  it('iPad mini 横向き（1133×744）でも下に置ける', () => {
+    const l = computeLayout(1133, 744, 2, true, noSafe);
+    expect(l.mode).toBe('below');
+    expect(l.devScale).toBe(4);
   });
 
   it('縦向きの iPad でも下に置ける', () => {
