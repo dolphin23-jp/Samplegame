@@ -46,6 +46,7 @@ node tools/dev/playthrough.mjs ch0   # 本物のキー入力で 序章を通し�
 | `tools/dev/mapshot.mjs` | マップ全体を、ゲームの本当の描画で 1 枚の画像に撮る（マップ作りの確認用） |
 | `tools/dev/battleshot.mjs` | 野生戦・トレーナー戦を自動で動かして、場面ごとに画面を撮る |
 | `tools/dev/playthrough.mjs` | 本物のキー入力で通しプレイ（道は当たり判定どおりに探し、会話・選択肢・戦闘は自動）。章ごとの道すじは `tools/dev/pt/ch*.mjs`。出力は `tmp/playthrough/<章>/` |
+| `tools/dev/level_curve.mts` | 物語の順に戦ったときの レベルの伸びを ためす（`npx tsx tools/dev/level_curve.mts`、バランス調整用） |
 | `tools/dev/tsrun.mjs` | ゲームのデータ（TypeScript）を JSON に書き出す（ツールから種族データなどを使うため） |
 
 ## ライセンス

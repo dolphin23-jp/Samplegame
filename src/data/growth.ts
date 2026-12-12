@@ -31,14 +31,15 @@ export function levelForExp(g: Growth, exp: number): number {
 }
 
 /**
- * 倒した相手 1 匹ぶんの経験値（第 5 世代式）。
+ * 倒した相手 1 匹ぶんの経験値（第 5 世代式のレベル差補正）。
  * base: 相手の基礎経験値、foeLv: 相手のレベル、myLv: 自分のレベル、share: 戦っていない仲間は 0.5
+ * トレーナー戦の 1.5 倍は つけない（新しい世代と同じ）。がくしゅうのわ が つねに オンでも
+ * 試練の主と ほぼ同じレベルで 着くように するため（docs/WORLD.md §4 の レベルの目安と 合わせて ある）。
  */
-export function expGain(base: number, foeLv: number, myLv: number, opts: { trainer?: boolean; share?: number; lucky?: boolean } = {}): number {
+export function expGain(base: number, foeLv: number, myLv: number, opts: { share?: number; lucky?: boolean } = {}): number {
   const a = (base * foeLv) / 5;
   const scale = Math.pow((2 * foeLv + 10) / (foeLv + myLv + 10), 2.5);
   let exp = Math.floor(a * scale) + 1;
-  if (opts.trainer) exp = Math.floor(exp * 1.5);
   if (opts.lucky) exp = Math.floor(exp * 1.5);
   if (opts.share !== undefined) exp = Math.max(1, Math.floor(exp * opts.share));
   return exp;

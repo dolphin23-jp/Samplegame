@@ -1293,13 +1293,12 @@ export class Battle {
   private awardExp(foe: Combatant): void {
     const s = speciesOf(foe.mon);
     const party = this.sides[0].party;
-    const trainer = this.opts.kind === 'trainer';
     party.forEach((m, i) => {
       if (isFainted(m)) return;
       const fought = this.participants.has(i);
       if (!fought && !this.opts.expShare) return;
       const lucky = !!m.item && ITEMS[m.item]?.held === 'lucky_egg';
-      const gained = expGain(s.expYield, foe.mon.level, m.level, { trainer, lucky, share: fought ? undefined : 0.5 });
+      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : 0.5 });
       addEvs(m, s.evYield);
       if (m.level >= 100) return;
       const from = expProgress(m);
