@@ -41,7 +41,8 @@ export class TitleScene extends Scene {
   }
 
   enter(): void {
-    ['shiokaze', 'watabo', 'runemask'].forEach((id, k) => {
+    // 下の丘に 御三家、空に アマカケル
+    ['ponha', 'hokuchi', 'pachahashi', 'amakakeru'].forEach((id, k) => {
       loadImage(`sprites/monsters/${id}_front.png`).then((img) => { this.imgs[k] = img; }, () => {});
     });
     // フィールドの絵は先に読み込んでおく（タイトルを見ているあいだに終わる）
@@ -152,17 +153,17 @@ export class TitleScene extends Scene {
       ctx.fillRect(x, H - h, 2, 2);
     }
     // モンスター
-    const pos = [[128, 356], [320, 362], [512, 356]];
+    const pos = [[176, 352], [320, 358], [464, 352], [112, 236]];
     this.imgs.forEach((img, i) => {
       if (!img) return;
       const [cx, by] = pos[i];
-      const bob = Math.round(Math.sin(t / 25 + i) * 2);
+      const bob = Math.round(Math.sin(t / (i === 3 ? 40 : 25) + i) * (i === 3 ? 5 : 2));
       ctx.drawImage(img, Math.round(cx - img.width / 2), by - img.height + bob);
     });
     const f = this.game.font;
-    const title = 'PROJECT SAMPLEGAME';
+    const title = 'ソラツギ モンスターズ';
     f.drawScaled(ctx, title, Math.round(W / 2 - f.measure(title)), 22, 2, '#fff8e8', '#283060');
-    const sub = '〜 さとやまと そらの しま 〜（仮）';
+    const sub = '〜 さとやまと そらの しま 〜';
     f.drawOutlined(ctx, sub, Math.round(W / 2 - f.measure(sub) / 2), 70, '#f8e8a0', '#283060');
     if (this.phase === 'tap') {
       if (Math.floor(t / 30) % 2 === 0) {
@@ -178,7 +179,7 @@ export class TitleScene extends Scene {
       });
       if (this.items[this.cursor] === 'continue') this.drawInfo(ctx);
     }
-    const v = 'パイロット版 v0.0.3';
+    const v = 'v0.9';
     f.drawRight(ctx, v, W - 8, 6, '#f0f6ff', '#203040');
     if (this.fade > 0) {
       ctx.fillStyle = `rgba(16,16,24,${this.fade})`;

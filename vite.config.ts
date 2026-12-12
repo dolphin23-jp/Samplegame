@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png', 'fonts/*', 'sprites/**/*.png', 'audio/**/*'],
       manifest: {
-        name: 'Samplegame',
-        short_name: 'Samplegame',
+        name: 'ソラツギ モンスターズ',
+        short_name: 'ソラツギ',
         lang: 'ja',
         display: 'fullscreen',
         orientation: 'any',

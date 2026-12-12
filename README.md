@@ -1,10 +1,12 @@
-# Samplegame
+# ソラツギ モンスターズ 〜 さとやまと そらの しま 〜
 
-2D時代の携帯機モンスター収集RPGの手触りと、現行世代の育成・バトル設計を組み合わせた、完全オリジナルのモンスター収集RPG（個人制作）。
+2D時代の携帯機モンスター収集RPGの手触りと、現行世代の育成・バトル設計を組み合わせた、完全オリジナルのモンスター収集RPG（個人制作。リポジトリ名は Samplegame）。
 
 - 遊ぶ環境: iPad（GitHub Pages / PWA）
 - URL: https://dolphin23-jp.github.io/Samplegame/
-- 設計書: [docs/DESIGN.md](docs/DESIGN.md)
+- 設計書: [docs/DESIGN.md](docs/DESIGN.md)／世界と物語: [docs/WORLD.md](docs/WORLD.md)／進み具合: [docs/ROADMAP.md](docs/ROADMAP.md)
+
+ソラツギ地方の さとやまの村から旅立ち、8 つの試練、ヨイヤミ団、空に浮かぶアマツシマ、天空の塔の四天と空の王者までを めぐる。150 種のモンスター、101 のマップ、146 人のトレーナー。
 
 ## iPad で遊ぶ
 
@@ -21,6 +23,7 @@ npm install
 npm run dev      # 開発サーバー
 npm test         # 単体テスト（Vitest）
 npm run build    # 型チェック＋ビルド（dist/）
+node tools/dev/playthrough.mjs ch0   # 本物のキー入力で 序章を通しプレイ（ch1〜ch3 も同様）
 ```
 
 `main` ブランチに push すると、GitHub Actions がテスト・ビルドして GitHub Pages に配信する。
@@ -42,6 +45,7 @@ npm run build    # 型チェック＋ビルド（dist/）
 | `tools/pixelize/build_more_assets.sh` | 人物・トレーナー・建物・小物・地面・戦闘背景を元画像（`art/*/raw/`）から作り直す |
 | `tools/dev/mapshot.mjs` | マップ全体を、ゲームの本当の描画で 1 枚の画像に撮る（マップ作りの確認用） |
 | `tools/dev/battleshot.mjs` | 野生戦・トレーナー戦を自動で動かして、場面ごとに画面を撮る |
+| `tools/dev/playthrough.mjs` | 本物のキー入力で通しプレイ（道は当たり判定どおりに探し、会話・選択肢・戦闘は自動）。章ごとの道すじは `tools/dev/pt/ch*.mjs`。出力は `tmp/playthrough/<章>/` |
 | `tools/dev/tsrun.mjs` | ゲームのデータ（TypeScript）を JSON に書き出す（ツールから種族データなどを使うため） |
 
 ## ライセンス
