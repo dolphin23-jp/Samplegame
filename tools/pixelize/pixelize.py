@@ -126,13 +126,15 @@ def luma(c: np.ndarray) -> np.ndarray:
     return 0.299 * c[..., 0] + 0.587 * c[..., 1] + 0.114 * c[..., 2]
 
 
-def mode_downscale(idx: np.ndarray, pal: np.ndarray, size: int, coverage: float, dark_bias: float) -> np.ndarray:
-    """size×size のキャンバスに中央下寄せで多数決縮小する。透明は -1。"""
+def mode_downscale(idx: np.ndarray, pal: np.ndarray, size: int, coverage: float, dark_bias: float,
+                   height: int | None = None) -> np.ndarray:
+    """横 size × 縦 height（省略時は size）のキャンバスに、縦横比を保って収め、中央下寄せで多数決縮小する。透明は -1。"""
     h, w = idx.shape
-    scale = max(h, w) / (size - 2)  # 1px の余白を残す
+    hh = height or size
+    scale = max(w / (size - 2), h / (hh - 2))  # 1px の余白を残す
     tw, th = max(1, round(w / scale)), max(1, round(h / scale))
-    out = np.full((size, size), -1, dtype=np.int32)
-    ox, oy = (size - tw) // 2, size - th - 1  # 下寄せ（足元をそろえる）
+    out = np.full((hh, size), -1, dtype=np.int32)
+    ox, oy = (size - tw) // 2, hh - th - 1  # 下寄せ（足元をそろえる）
     weights = np.where(luma(pal) < 70, dark_bias, 1.0)
     for ty in range(th):
         y0, y1 = int(ty * scale), max(int((ty + 1) * scale), int(ty * scale) + 1)

@@ -4,8 +4,10 @@
 1. 種族データを JSON にする:   node tools/dev/tsrun.mjs src/data/species.ts SPECIES_LIST tmp/species.json
 2. 生成ジョブを作る:           monster_art.py plan tmp/species.json tmp/monster_jobs.json [--only a,b] [--skip-existing]
 3. 生成する:                   gemini_image.py tmp/monster_jobs.json art/monsters/raw --budget 30 --per-job-max 0.3 --parallel 4
-4. 切り分けてドット化する:      monster_art.py slice tmp/species.json art/monsters/raw public/sprites/monsters [--only ...]
-   （確認用の一覧 art/monsters/contact_*.png も作る）
+4. 切り分けてドット化する:      monster_art.py slice tmp/species.json art/monsters/raw public/sprites/monsters --sizes tmp/sizes.json [--only ...]
+   （大きさは src/data/sizes.ts のサイズクラス。node tools/dev/tsrun.mjs src/data/sizes.ts MONSTER_SIZES tmp/sizes.json）
+   （確認用の一覧 art/monsters/contact_*.png は tools/pixelize/monster_contact.py で作る）
+   ふつうは tools/pixelize/build_monsters.sh で 1〜4 の書き出しと切り出し・一覧までまとめて行う
 
 系統のならび: 1 種族なら左に正面・右に背面。2〜3 種族なら上の段に正面、下の段に背面（左から進化の順）。
 分岐する系統は、分岐ごとに別の 1 枚にする（たねの姿は最初の 1 枚から取る）。
@@ -20,7 +22,6 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODEL = "gemini-nano-banana-2.1"
@@ -72,7 +73,18 @@ def lines_of(species: list[dict]) -> list[list[dict]]:
     return fixed
 
 
+# パイロット（モデルの比較）で作った種族は、系統の 1 枚が無いので、その元画像から切り出す（左に正面・右に背面）
+PILOT_RAW = {
+    "mon_shiokaze": "art/pilot/raw/shiokaze_hnb21.png",
+    "mon_runemask": "art/pilot/raw/runemask_hgpt.png",
+}
+# 切り出しの格子の上限（src/data/sizes.ts の FRONT_MAX_H / BACK_MAX_H と同じ）
+FRONT_MAX_H = 88
+BACK_MAX_H = 108
+
+
 def sizes_for(line: list[dict]) -> list[int]:
+    """生成の指示に添える目安（切り出しの大きさは src/data/sizes.ts で決める）。"""
     res = []
     for s in line:
         h = float(s.get("dex", {}).get("height", 1.0))
@@ -150,6 +162,7 @@ def find_raw(rawdir: pathlib.Path, name: str) -> pathlib.Path | None:
 
 def cmd_slice(a: argparse.Namespace) -> None:
     species = load(a.species)
+    msize = load(a.sizes)
     only = set(a.only.split(",")) if a.only else None
     done_ids: set[str] = set()
     made = []
@@ -159,6 +172,8 @@ def cmd_slice(a: argparse.Namespace) -> None:
         if only and not (only & set(ids)):
             continue
         raw = find_raw(a.rawdir, job_name(ln))
+        if not raw and job_name(ln) in PILOT_RAW:
+            raw = ROOT / PILOT_RAW[job_name(ln)]
         if not raw:
             print(f"{job_name(ln)}: 生成画像がありません", file=sys.stderr)
             continue
@@ -170,8 +185,14 @@ def cmd_slice(a: argparse.Namespace) -> None:
         for old in tmp.glob("*.png"):
             old.unlink()  # 前回の切り出しを残さない
         dbg = ROOT / "tmp/monster_debug" / f"{job_name(ln)}.png"
+        z = [msize[i] for i in ids]
         return subprocess.run([sys.executable, str(ROOT / "tools/pixelize/monster_sheet.py"), str(raw), str(tmp),
-                               "--ids", ",".join(ids), "--sizes", ",".join(map(str, sizes_for(ln))), "--debug", str(dbg)],
+                               "--ids", ",".join(ids),
+                               "--sizes", ",".join(str(v["front"]) for v in z),
+                               "--back-sizes", ",".join(str(v["back"]) for v in z),
+                               "--big-sizes", ",".join(str(v["big"]) for v in z),
+                               "--max-h", str(FRONT_MAX_H), "--back-max-h", str(BACK_MAX_H),
+                               "--debug", str(dbg)],
                               capture_output=True, text=True)
 
     # 切り出しは並列に。書き出しは元の順（分岐の 1 枚目が、たねの姿を決める）
@@ -184,40 +205,15 @@ def cmd_slice(a: argparse.Namespace) -> None:
         for i in ids:
             if i in done_ids and not (only and i in only):
                 continue  # 分岐の 2 枚目以降は、たねの姿を上書きしない
-            for view in ("front", "back"):
+            for view in ("front", "back", "front_big"):
                 src = tmp / f"{i}_{view}.png"
                 if src.exists():
                     (a.outdir / src.name).write_bytes(src.read_bytes())
+                elif view == "front_big":
+                    (a.outdir / src.name).unlink(missing_ok=True)  # 強い個体でなくなった種族の古い絵
             done_ids.add(i)
             made.append(i)
-    contact(species, made, a.outdir)
-
-
-def contact(species: list[dict], ids: list[str], outdir: pathlib.Path) -> None:
-    """確認用の一覧（正面と背面、名前つき）。"""
-    if not ids:
-        return
-    names = {s["id"]: f"{s['num']:03d} {s['id']}" for s in species}
-    per = 30
-    for page in range(0, len(ids), per):
-        chunk = ids[page:page + per]
-        cols = 6
-        rows = (len(chunk) + cols - 1) // cols
-        cw, ch = 2 * 160 + 8, 160 + 18
-        sheet = Image.new("RGBA", (cols * cw, rows * ch), (180, 200, 180, 255))
-        d = ImageDraw.Draw(sheet)
-        for k, i in enumerate(chunk):
-            x, y = (k % cols) * cw, (k // cols) * ch
-            for j, view in enumerate(("front", "back")):
-                p = outdir / f"{i}_{view}.png"
-                if p.exists():
-                    im = Image.open(p).convert("RGBA")
-                    sheet.paste(im, (x + j * 164, y + 16), im)
-            d.text((x + 4, y + 2), names.get(i, i), fill=(0, 0, 0))
-        out = ROOT / "art/monsters" / f"contact_{page // per + 1:02d}.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        sheet.save(out)
-        print(f"一覧: {out}")
+    print(f"{len(made)} 種族 -> {a.outdir}")
 
 
 def main() -> None:
@@ -233,6 +229,7 @@ def main() -> None:
     s.add_argument("species", type=pathlib.Path)
     s.add_argument("rawdir", type=pathlib.Path)
     s.add_argument("outdir", type=pathlib.Path)
+    s.add_argument("--sizes", type=pathlib.Path, required=True, help="種族ごとの格子（src/data/sizes.ts の MONSTER_SIZES を JSON にしたもの）")
     s.add_argument("--only")
     s.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2)), help="並列に切り出す数")
     a = ap.parse_args()

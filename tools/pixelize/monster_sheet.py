@@ -14,12 +14,19 @@
      - 少なすぎるとき（姿どうしが触れている）は、縦のシームで割って数をそろえる
      近くの小さな塊（はなれた羽・炎など）はいちばん近い姿にまとめ、遠いもの（文字など）は捨てる
   4. 塊ごとに pixelize.py と同じ方法で減色・多数決縮小・輪郭付けをし、
-     80×80 の台紙に下寄せで置いて 2 倍（160×160）にする
+     種族ごとの大きさ（サイズクラスの格子。src/data/sizes.ts）の台紙に、縦横比を保ってめいっぱい収め、
+     下寄せ・左右中央に置いて 2 倍にする（1 ドット = 画面 2 px）
   あやしいところ（数が合わない・正面と背面の大きさが違いすぎる等）は WARN として出力する。
 
+台紙の大きさ:
+  正面   --sizes の N × N（ただし高さは --max-h まで。敵の位置で画面の上に はみ出さないように）
+  背面   --back-sizes の N × N（高さは --back-max-h まで）。省略時は --sizes と同じ
+  強い個体用の正面 --big-sizes の N（0 なら作らない）-> <id>_front_big.png
+
 使い方:
-  monster_sheet.py IN.png OUTDIR --ids a,b,c --sizes 56,68,80 [--colors 16] [--debug DEBUG.png]
-  -> OUTDIR/a_front.png, OUTDIR/a_back.png, ...
+  monster_sheet.py IN.png OUTDIR --ids a,b,c --sizes 48,60,72 [--back-sizes 60,72,84] [--big-sizes 0,0,84]
+                   [--max-h 88] [--back-max-h 108] [--colors 16] [--debug DEBUG.png]
+  -> OUTDIR/a_front.png, OUTDIR/a_back.png, ...（c_front_big.png）
 """
 from __future__ import annotations
 
@@ -34,7 +41,6 @@ from scipy import ndimage
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import pixelize as px  # noqa: E402
 
-CANVAS = 80  # ドットの台紙の大きさ（表示は 2 倍の 160）
 EIGHT = np.ones((3, 3), dtype=bool)
 
 
@@ -254,16 +260,19 @@ def row_masks(mask: np.ndarray, region: np.ndarray, need: int, grow: int, reach:
 
 
 # ---------------------------------------------------------------- sprite
-def pixel_sprite(rgb: np.ndarray, m: np.ndarray, size: int, colors: int, coverage: float, dark_bias: float) -> Image.Image:
+def quantized(rgb: np.ndarray, m: np.ndarray, colors: int) -> tuple[np.ndarray, np.ndarray]:
+    """姿の範囲だけを切り出して減色する（大きさを変えて何度でも縮小できるように）。"""
     y0, y1, x0, x1 = px.bbox(m)
-    sub_rgb, sub_m = rgb[y0:y1, x0:x1], m[y0:y1, x0:x1]
-    idx, pal = px.quantize(sub_rgb, sub_m, colors)
-    sprite = px.mode_downscale(idx, pal, size, coverage, dark_bias)
+    return px.quantize(rgb[y0:y1, x0:x1], m[y0:y1, x0:x1], colors)
+
+
+def pixel_sprite(q: tuple[np.ndarray, np.ndarray], size: int, max_h: int, coverage: float, dark_bias: float) -> Image.Image:
+    """size × min(size, max_h) ドットの台紙に、絵をめいっぱい収めて下寄せで置き、2 倍にする。"""
+    idx, pal = q
+    h = min(size, max_h) if max_h else size
+    sprite = px.mode_downscale(idx, pal, size, coverage, dark_bias, height=h)
     sprite, pal = px.outline(sprite, pal)
-    img = px.to_image(sprite, pal)
-    canvas = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
-    canvas.paste(img, ((CANVAS - size) // 2, CANVAS - size), img)
-    return canvas.resize((CANVAS * 2, CANVAS * 2), Image.NEAREST)
+    return px.to_image(sprite, pal).resize((size * 2, h * 2), Image.NEAREST)
 
 
 def check(masks: list[list[np.ndarray]], ids: list[str], warn: list[str]) -> None:
@@ -283,7 +292,11 @@ def main() -> None:
     ap.add_argument("input", type=pathlib.Path)
     ap.add_argument("outdir", type=pathlib.Path)
     ap.add_argument("--ids", required=True)
-    ap.add_argument("--sizes", default="")
+    ap.add_argument("--sizes", required=True, help="正面の台紙の大きさ（ドット。種族ごとにカンマ区切り）")
+    ap.add_argument("--back-sizes", default="", help="背面の台紙の大きさ（省略時は --sizes）")
+    ap.add_argument("--big-sizes", default="", help="強い個体用の正面（_front_big）の大きさ。0 は作らない")
+    ap.add_argument("--max-h", type=int, default=0, help="正面の台紙の高さの上限（ドット。0 は上限なし）")
+    ap.add_argument("--back-max-h", type=int, default=0, help="背面の台紙の高さの上限")
     ap.add_argument("--colors", type=int, default=16)
     ap.add_argument("--coverage", type=float, default=0.4)
     ap.add_argument("--dark-bias", type=float, default=1.6)
@@ -294,9 +307,15 @@ def main() -> None:
 
     ids = [s for s in a.ids.split(",") if s]
     n = len(ids)
-    sizes = [int(s) for s in a.sizes.split(",")] if a.sizes else [CANVAS] * n
-    if len(sizes) != n:
-        sys.exit("--sizes の数が --ids と合いません")
+    def size_list(text: str, default: list[int]) -> list[int]:
+        v = [int(t) for t in text.split(",") if t] if text else default
+        if len(v) != n:
+            sys.exit("--sizes / --back-sizes / --big-sizes の数が --ids と合いません")
+        return v
+
+    sizes = size_list(a.sizes, [])
+    back_sizes = size_list(a.back_sizes, sizes)
+    big_sizes = size_list(a.big_sizes, [0] * n)
     img = Image.open(a.input)
     rgb, mask = px.alpha_mask(img, a.key_threshold)
     mask = ndimage.binary_opening(mask, iterations=1)
@@ -321,12 +340,17 @@ def main() -> None:
     for r, view in enumerate(("front", "back")):
         for i, sid in enumerate(ids):
             m = masks[r][i]
-            out = a.outdir / f"{sid}_{view}.png"
+            outs = [(f"{sid}_{view}.png", sizes[i] if r == 0 else back_sizes[i], a.max_h if r == 0 else a.back_max_h)]
+            if r == 0 and big_sizes[i]:
+                outs.append((f"{sid}_front_big.png", big_sizes[i], a.max_h))
             if m.sum() < 50:
                 print(f"{sid}_{view}: 絵が見つかりません", file=sys.stderr)
-                out.unlink(missing_ok=True)
+                for name, _, _ in outs:
+                    (a.outdir / name).unlink(missing_ok=True)
                 continue
-            pixel_sprite(rgb, m, sizes[i], a.colors, a.coverage, a.dark_bias).save(out)
+            q = quantized(rgb, m, a.colors)
+            for name, size, max_h in outs:
+                pixel_sprite(q, size, max_h, a.coverage, a.dark_bias).save(a.outdir / name)
     print(f"{a.input.name}: {n} 種族 -> {a.outdir}")
     for w in warn:
         print(f"  WARN {a.input.name}: {w}")

@@ -947,7 +947,8 @@ export class FieldScene extends Scene {
       ctx.fillRect(Math.round(sx), Math.round(sy), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
     }
     const bob = Math.round(Math.sin(t * 0.8) * 1.5);
-    const scale = o.legend ? 0.75 : 0.5;
+    // 戦闘の絵の半分（1 ドット = 1px）。絵の大きさは種族のサイズクラスで変わる（伝説はもとから大きい）
+    const scale = 0.5;
     const w = Math.round(img.width * scale);
     const h = Math.round(img.height * scale);
     ctx.drawImage(img, Math.round(mx - w / 2), y + TILE - 2 - h + bob, w, h);

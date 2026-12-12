@@ -9,7 +9,7 @@ import { playCry } from '../audio/cry';
 import { SPECIES } from '../data/species';
 import type { Habitat, SpeciesData } from '../data/schema';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
-import { monsterSprite, type Img } from '../game/sprites';
+import { drawSpriteAt, fitScale, monsterSprite, type Img } from '../game/sprites';
 import { drawCursor, drawWindow, hit, UI } from './window';
 
 export const HABITAT_NAMES: Record<Habitat, string> = {
@@ -304,9 +304,8 @@ export class DexScene extends Scene {
   private drawSprite(ctx: CanvasRenderingContext2D, sp: SpeciesData, x: number, y: number, caught: boolean): void {
     const img = monsterSprite(sp.id, 'front');
     const pic = caught ? img : silhouette(img);
-    ctx.imageSmoothingEnabled = false;
-    // 160 ドットの絵はそのまま、仮の絵（128）も同じ枠の中央下に
-    ctx.drawImage(pic, x + Math.round((160 - pic.width) / 2), y + 160 - pic.height);
+    // 戦闘と同じ大きさ（1 ドット = 2px）で、種族どうしの大きさの差が分かるように。枠（幅 216・高さ 160）に入らない大物だけ縮める
+    drawSpriteAt(ctx, pic, x + 80, y + 158, fitScale(pic, 216, 160));
   }
 
   private renderDetail(ctx: CanvasRenderingContext2D): void {
