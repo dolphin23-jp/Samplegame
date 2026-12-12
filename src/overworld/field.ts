@@ -1,20 +1,21 @@
 /**
  * フィールド画面: マップを歩き、看板・人・建物を調べ、草むらでモンスターと出会う。
+ * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水面 → 立っている物（木・草むら・家・人など）を足元の y 順に。
  */
-import { loadImage } from '../engine/assets';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { MessageScene } from '../ui/message';
 import { StartMenu } from '../ui/startMenu';
 import { BattleScene, type Encounter } from '../battle/battleScene';
-import { buildCharSheet, CHAR_H, CHAR_W, frameIndex, NPC_PALETTE, PLAYER_PALETTE, type Facing } from './characters';
-import { buildTestVillage, tileAt, type MapData, type MapObject } from './map';
-import {
-  ANIM_FRAMES, buildHouse, buildPillar, buildTileset, buildTree, drawEdges, drawShadow, drawTallGrassFront,
-  HOUSE_OFF, PILLAR_OFF, SOLID, T, TILE, tileColumn, TREE_OFF,
-} from './tiles';
+import { CHAR_H, CHAR_W, frameIndex, type Facing } from './characters';
+import { doorStep, HOUSE_H, HOUSE_W, buildTestVillage, isBlocked, objectAt, tileAt, type MapData } from './map';
+import { hash, T, TILE } from './tiles';
+import { loadFieldArt, type FieldArt, type TreeKind } from './art';
+import { buildGround, drawWater, type Ground } from './ground';
 
 const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+/** 草むらに立つと、足元からこの高さまでが手前の草に隠れる */
+const GRASS_FRONT = 20;
 
 interface Mover {
   x: number;
@@ -25,15 +26,17 @@ interface Mover {
   step: 0 | 1;
 }
 
+type Drawable = { y: number; draw: () => void };
+
 export class FieldScene extends Scene {
   private map: MapData;
-  private tilesets: HTMLCanvasElement[] = [];
-  private tree!: HTMLCanvasElement;
-  private pillars: HTMLCanvasElement[] = [];
-  private playerSheet!: HTMLCanvasElement;
-  private npcSheet!: HTMLCanvasElement;
-  private symbolImg: HTMLImageElement | null = null;
+  private art: FieldArt | null = null;
+  private ground: Ground | null = null;
+  private scratch: HTMLCanvasElement;
+  private fences = new Map<string, HTMLCanvasElement>();
   private player: Mover;
+  /** 揺れている草むら（タイル番号 → 残りフレーム） */
+  private shaking = new Map<number, number>();
   private turnTimer = 0;
   private bumpCooldown = 0;
   private encounterGrace = 2;
@@ -44,16 +47,17 @@ export class FieldScene extends Scene {
     this.map = buildTestVillage();
     const p = game.save.player;
     this.player = { x: p.x, y: p.y, facing: p.facing, progress: 0, step: 0 };
+    this.scratch = document.createElement('canvas');
+    this.scratch.width = W;
+    this.scratch.height = H;
   }
 
   enter(): void {
-    this.tilesets = buildTileset();
-    this.tree = buildTree();
-    this.pillars = [0, 1, 2, 3].map((f) => buildPillar(f));
-    this.playerSheet = buildCharSheet(PLAYER_PALETTE);
-    this.npcSheet = buildCharSheet(NPC_PALETTE);
-    void loadImage('sprites/monsters/runemask_field.png').then((img) => { this.symbolImg = img; });
-    this.ready = true;
+    void loadFieldArt().then((art) => {
+      this.art = art;
+      this.ground = buildGround(this.map, art);
+      this.ready = true;
+    });
     this.playFieldBgm();
   }
 
@@ -66,18 +70,8 @@ export class FieldScene extends Scene {
     void this.game.audio.playBgm(bgm, { fadeIn: 0.5 });
   }
 
-  private objectAt(x: number, y: number): MapObject | undefined {
-    return this.map.objects.find((o) => {
-      if (o.kind === 'house') return x >= o.x && x < o.x + 4 && y >= o.y && y < o.y + 3;
-      if (o.kind === 'symbol' && this.game.save.flags[o.flag]) return false;
-      return o.x === x && o.y === y;
-    });
-  }
-
   private blocked(x: number, y: number): boolean {
-    if (SOLID.has(tileAt(this.map, x, y))) return true;
-    const o = this.objectAt(x, y);
-    return !!o && o.kind !== 'sign';
+    return isBlocked(this.map, x, y, this.game.save.flags);
   }
 
   update(): void {
@@ -87,6 +81,7 @@ export class FieldScene extends Scene {
     const p = this.player;
     g.save.playSeconds += 1 / 60;
     if (this.bumpCooldown > 0) this.bumpCooldown--;
+    for (const [k, v] of this.shaking) { if (v <= 1) this.shaking.delete(k); else this.shaking.set(k, v - 1); }
 
     if (p.progress > 0) {
       // 1 マス: 歩き 16 フレーム、走り 8 フレーム
@@ -125,7 +120,10 @@ export class FieldScene extends Scene {
     p.y = ny;
     p.progress = TILE;
     p.step = p.step ? 0 : 1;
-    if (tileAt(this.map, nx, ny) === T.TALL) g.audio.sfx('grass');
+    if (tileAt(this.map, nx, ny) === T.TALL) {
+      g.audio.sfx('grass');
+      this.shaking.set(ny * this.map.w + nx, 18);
+    }
   }
 
   private onStepDone(): void {
@@ -160,13 +158,14 @@ export class FieldScene extends Scene {
     const [dx, dy] = DIRS[p.facing];
     const tx = p.x + dx;
     const ty = p.y + dy;
-    const o = this.objectAt(tx, ty);
+    const o = objectAt(this.map, tx, ty, g.save.flags);
     const say = (text: string, then?: () => void) => g.scenes.push(new MessageScene(g, text, then));
     if (!o) return;
     if (o.kind === 'sign') say(o.text);
+    else if (o.kind === 'decor') { if (o.text) say(o.text); }
     else if (o.kind === 'house') {
-      const doorX = o.x + o.door;
-      if (tx === doorX && ty === o.y + 2 && p.facing === 'up') { g.audio.sfx('door'); say(o.text); }
+      const [sx, sy] = doorStep(o);
+      if (p.x === sx && p.y === sy && p.facing === 'up') { g.audio.sfx('door'); say(o.text); }
     } else if (o.kind === 'npc') {
       const opposite: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
       o.facing = opposite[p.facing];
@@ -185,97 +184,179 @@ export class FieldScene extends Scene {
   }
 
   render(ctx: CanvasRenderingContext2D): void {
-    if (!this.ready) return;
+    const art = this.art;
+    const gr = this.ground;
+    if (!this.ready || !art || !gr) {
+      ctx.fillStyle = '#101018';
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
     const frame = this.game.frame;
-    const af = Math.floor(frame / 16) % ANIM_FRAMES;
-    const ts = this.tilesets[af];
     const m = this.map;
     const [px, py] = this.pos(this.player);
-    const camX = Math.max(0, Math.min(m.w * TILE - W, px + TILE / 2 - W / 2));
-    const camY = Math.max(0, Math.min(m.h * TILE - H, py + TILE / 2 - H / 2));
-    const cx = Math.round(camX);
-    const cy = Math.round(camY);
-    const x0 = Math.floor(cx / TILE);
-    const y0 = Math.floor(cy / TILE);
-    const x1 = x0 + Math.ceil(W / TILE);
-    const y1 = y0 + Math.ceil(H / TILE);
-    for (let ty = y0; ty <= y1; ty++) {
-      for (let tx = x0; tx <= x1; tx++) {
-        const id = tileAt(m, tx, ty);
-        const sx = tx * TILE - cx;
-        const sy = ty * TILE - cy;
-        ctx.drawImage(ts, tileColumn(id, tx, ty) * TILE, 0, TILE, TILE, sx, sy, TILE, TILE);
-        if (id === T.WATER || id === T.PATH || id === T.FENCE) {
-          const t = (dx: number, dy: number) => tileAt(m, tx + dx, ty + dy);
-          drawEdges(ctx, id, sx, sy, tx, ty, {
-            u: t(0, -1), d: t(0, 1), l: t(-1, 0), r: t(1, 0), ul: t(-1, -1), ur: t(1, -1), dl: t(-1, 1), dr: t(1, 1),
-          }, af);
-        }
-      }
-    }
+    const cx = Math.round(Math.max(0, Math.min(m.w * TILE - W, px + TILE / 2 - W / 2)));
+    const cy = Math.round(Math.max(0, Math.min(m.h * TILE - H, py + TILE / 2 - H / 2)));
 
-    // 奥（上）にあるものから順に描く。並び順は足元の y 座標
-    type Drawable = { y: number; draw: () => void };
+    ctx.drawImage(gr.base, cx, cy, W, H, 0, 0, W, H);
+    drawWater(ctx, gr, art, this.scratch, cx, cy, frame, m.w);
+
+    // 立っている物を、足元の y 座標の順に描く
     const list: Drawable[] = [];
-    // 木と柱は上にはみ出すので、画面の 1 行下まで見る
-    for (let ty = y0; ty <= y1 + 1; ty++) {
-      for (let tx = x0 - 1; tx <= x1 + 1; tx++) {
+    const x0 = Math.floor(cx / TILE) - 2;
+    const x1 = Math.floor((cx + W) / TILE) + 2;
+    const y0 = Math.floor(cy / TILE) - 1;
+    const y1 = Math.floor((cy + H) / TILE) + 3; // 木や柱は上にはみ出すので、画面より下の行も見る
+    for (let ty = Math.max(0, y0); ty <= Math.min(m.h - 1, y1); ty++) {
+      for (let tx = Math.max(0, x0); tx <= Math.min(m.w - 1, x1); tx++) {
         const id = tileAt(m, tx, ty);
-        if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) continue;
         const sx = tx * TILE - cx;
         const sy = ty * TILE - cy;
-        if (id === T.TREE) list.push({ y: ty * TILE + TILE - 1, draw: () => ctx.drawImage(this.tree, sx + TREE_OFF.x, sy + TREE_OFF.y) });
-        else if (id === T.RUIN) list.push({ y: ty * TILE + TILE - 1, draw: () => ctx.drawImage(this.pillars[af], sx + PILLAR_OFF.x, sy + PILLAR_OFF.y) });
+        const foot = ty * TILE + TILE - 1;
+        if (id === T.TREE) {
+          const [img, jx, jy] = this.treeAt(art, tx, ty);
+          list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1) + jx, sy + TILE - img.height + jy) });
+        } else if (id === T.TALL) {
+          const [img, jx, jy] = this.clumpAt(art, tx, ty);
+          const dx = sx + 16 - (img.width >> 1) + jx + this.wobble(ty * m.w + tx);
+          list.push({ y: ty * TILE + 18, draw: () => ctx.drawImage(img, dx, sy + TILE + 2 + jy - img.height) });
+        } else if (id === T.ROCK) {
+          const img = art.props.rock;
+          list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height) });
+        } else if (id === T.SIGN) {
+          const img = art.props.sign;
+          list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 1 - img.height) });
+        } else if (id === T.RUIN) {
+          const img = art.pillar[Math.floor(frame / 20) % art.pillar.length];
+          list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - img.height) });
+        } else if (id === T.FENCE) {
+          const img = this.fence(tileAt(m, tx - 1, ty) === T.FENCE, tileAt(m, tx + 1, ty) === T.FENCE);
+          list.push({ y: foot - 4, draw: () => ctx.drawImage(img, sx, sy) });
+        }
       }
     }
     for (const o of m.objects) {
       const ox = o.x * TILE - cx;
       const oy = o.y * TILE - cy;
       if (o.kind === 'house') {
-        const img = buildHouse(o.roof, o.door);
-        list.push({ y: (o.y + 3) * TILE - 1, draw: () => ctx.drawImage(img, ox + HOUSE_OFF.x, oy + HOUSE_OFF.y) });
+        const img = art.houses[o.sprite];
+        const foot = (o.y + HOUSE_H) * TILE - 1;
+        list.push({ y: foot, draw: () => ctx.drawImage(img, ox + ((HOUSE_W * TILE - img.width) >> 1), oy + HOUSE_H * TILE + 3 - img.height) });
+      } else if (o.kind === 'decor') {
+        const img = art.props[o.sprite];
+        if (img) list.push({ y: o.y * TILE + TILE - 1, draw: () => ctx.drawImage(img, ox + 16 - (img.width >> 1), oy + TILE - 2 - img.height) });
       } else if (o.kind === 'npc') {
-        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawChar(ctx, this.npcSheet, ox, oy, o.facing, 0) });
+        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawChar(ctx, art.npc, ox, oy, o.facing, 0) });
       } else if (o.kind === 'symbol' && !this.game.save.flags[o.flag]) {
-        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawSymbol(ctx, ox, oy, frame) });
+        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawSymbol(ctx, art.symbol, ox, oy, frame) });
       }
     }
     const pl = this.player;
     const stepFrame: 0 | 1 | 2 = pl.progress > TILE / 2 ? (pl.step ? 1 : 2) : 0;
-    list.push({ y: py + TILE - 2, draw: () => this.drawChar(ctx, this.playerSheet, px - cx, py - cy, pl.facing, stepFrame) });
-    list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
-
-    // 草むらの中にいるときは足元を草で隠す
+    const plY = py + TILE - 2;
+    list.push({ y: plY, draw: () => this.drawChar(ctx, art.player, px - cx, py - cy, pl.facing, stepFrame) });
+    // 草むらの中にいるときは、足元を手前の草で隠す
     if (tileAt(m, pl.x, pl.y) === T.TALL && pl.progress < TILE / 2) {
-      drawTallGrassFront(ctx, ts, pl.x * TILE - cx, pl.y * TILE - cy);
+      const [img, jx, jy] = this.clumpAt(art, pl.x, pl.y);
+      const dx = pl.x * TILE - cx + 16 - (img.width >> 1) + jx + this.wobble(pl.y * m.w + pl.x);
+      const top = img.height - GRASS_FRONT;
+      list.push({
+        y: plY + 0.5,
+        draw: () => ctx.drawImage(img, 0, top, img.width, GRASS_FRONT, dx, pl.y * TILE - cy + TILE + 2 + jy - GRASS_FRONT, img.width, GRASS_FRONT),
+      });
     }
+    list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
   }
 
-  private drawChar(ctx: CanvasRenderingContext2D, sheet: HTMLCanvasElement, x: number, y: number, f: Facing, step: 0 | 1 | 2): void {
+  /** 木の種類と、森の奥の木の位置のゆらぎ（当たり判定には影響しない） */
+  private treeAt(art: FieldArt, tx: number, ty: number): [HTMLImageElement, number, number] {
+    const m = this.map;
+    const h = hash(tx, ty, 3);
+    const border = tx < 2 || ty < 2 || tx >= m.w - 2 || ty >= m.h - 2;
+    let kind: TreeKind = h < 0.22 ? 'pine' : h < 0.47 ? 'oak' : 'round';
+    if (!border && hash(tx, ty, 4) < 0.5) kind = 'sakura';
+    const inner = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => tileAt(m, tx + dx, ty + dy) === T.TREE);
+    const jx = inner ? Math.floor(hash(tx, ty, 13) * 9) - 4 : 0;
+    const jy = inner ? Math.floor(hash(tx, ty, 14) * 5) - 2 : 0;
+    return [art.trees[kind], jx, jy];
+  }
+
+  /** 草むらの株の種類と、置く位置のゆらぎ（格子に並んで見えないように） */
+  private clumpAt(art: FieldArt, tx: number, ty: number): [HTMLCanvasElement, number, number] {
+    const img = art.tall[Math.floor(hash(tx, ty, 11) * art.tall.length)];
+    return [img, Math.floor(hash(tx, ty, 12) * 7) - 3, Math.floor(hash(tx, ty, 15) * 3) - 1];
+  }
+
+  /** 草むらを通ったときの揺れ（ドット単位） */
+  private wobble(tile: number): number {
+    const v = this.shaking.get(tile);
+    if (!v) return 0;
+    return Math.round(Math.sin(v * 0.9) * (v / 9));
+  }
+
+  /** 木の柵（左右に柵が続くときは横木をつなぐ） */
+  private fence(left: boolean, right: boolean): HTMLCanvasElement {
+    const key = `${+left}${+right}`;
+    let c = this.fences.get(key);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = TILE;
+    c.height = TILE;
+    const g = c.getContext('2d')!;
+    const rail = (y: number) => {
+      const xa = left ? 0 : 12;
+      const xb = right ? TILE : 20;
+      g.fillStyle = '#3a2414';
+      g.fillRect(xa, y - 1, xb - xa, 6);
+      g.fillStyle = '#9a6838';
+      g.fillRect(xa, y, xb - xa, 4);
+      g.fillStyle = '#c89058';
+      g.fillRect(xa, y, xb - xa, 1);
+      g.fillStyle = '#6a4424';
+      g.fillRect(xa, y + 3, xb - xa, 1);
+    };
+    rail(10);
+    rail(19);
+    // 杭
+    g.fillStyle = '#3a2414';
+    g.fillRect(12, 4, 8, 26);
+    g.fillStyle = '#8a5a30';
+    g.fillRect(13, 5, 6, 24);
+    g.fillStyle = '#b88250';
+    g.fillRect(13, 5, 2, 23);
+    g.fillStyle = '#d8a868';
+    g.fillRect(13, 5, 6, 2);
+    g.fillStyle = '#5a3a1e';
+    g.fillRect(18, 7, 1, 22);
+    this.fences.set(key, c);
+    return c;
+  }
+
+  private drawChar(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, x: number, y: number, f: Facing, step: 0 | 1 | 2): void {
     const i = frameIndex(f, step);
     const rx = Math.round(x);
     const ry = Math.round(y);
-    drawShadow(ctx, rx + TILE / 2, ry + TILE - 3, 8, 3);
-    ctx.drawImage(sheet, i * CHAR_W, 0, CHAR_W, CHAR_H, rx + (TILE - CHAR_W) / 2, ry - (CHAR_H - TILE) - 2, CHAR_W, CHAR_H);
+    ctx.fillStyle = 'rgba(8,24,12,0.3)';
+    ctx.fillRect(rx + 8, ry + TILE - 4, 16, 3);
+    ctx.fillRect(rx + 10, ry + TILE - 5, 12, 5);
+    ctx.drawImage(sheet, i * CHAR_W, 0, CHAR_W, CHAR_H, rx + ((TILE - CHAR_W) >> 1), ry + TILE - CHAR_H, CHAR_W, CHAR_H);
   }
 
-  private drawSymbol(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number): void {
+  private drawSymbol(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, frame: number): void {
     // オーラ（つよい個体のしるし）
     const t = frame / 10;
     const mx = x + TILE / 2;
     ctx.fillStyle = 'rgba(120,240,255,0.28)';
     ctx.beginPath();
-    ctx.ellipse(mx, y + TILE - 3, 15 + Math.sin(t) * 2, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(mx, y + TILE - 4, 20 + Math.sin(t) * 2, 6, 0, 0, Math.PI * 2);
     ctx.fill();
-    for (let i = 0; i < 6; i++) {
-      const a = t * 0.6 + (i * Math.PI) / 3;
-      const sx = mx + Math.cos(a) * 17;
-      const sy = y + 4 + Math.sin(a * 1.3) * 9 - ((frame + i * 15) % 60) / 4;
+    for (let i = 0; i < 7; i++) {
+      const a = t * 0.6 + (i * Math.PI * 2) / 7;
+      const sx = mx + Math.cos(a) * 22;
+      const sy = y + 6 + Math.sin(a * 1.3) * 12 - ((frame + i * 15) % 60) / 3;
       ctx.fillStyle = i % 2 ? '#c8ffff' : '#78e8f8';
       ctx.fillRect(Math.round(sx), Math.round(sy), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
     }
     const bob = Math.round(Math.sin(t * 0.8) * 1.5);
-    const img = this.symbolImg;
-    if (img) ctx.drawImage(img, Math.round(mx - img.width / 2), y + TILE - 2 - img.height + bob);
+    ctx.drawImage(img, Math.round(mx - img.width / 2), y + TILE - 2 - img.height + bob);
   }
 }

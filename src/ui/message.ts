@@ -3,11 +3,12 @@
  * 単独のシーンとしても、バトル画面などに埋め込む部品としても使える。
  */
 import { H, W } from '../engine/screen';
-import { LINE_H } from '../engine/font';
 import { Scene, type Game } from '../engine/scene';
 import { drawNextArrow, drawWindow, UI } from './window';
 
-export const MSG_BOX = { x: 0, y: H - 52, w: W, h: 52 };
+export const MSG_BOX = { x: 4, y: H - 76, w: W - 8, h: 72 };
+/** メッセージの行送り（ドット） */
+const MSG_LINE = 24;
 
 export class MessageBox {
   private pages: string[][] = [];
@@ -21,7 +22,7 @@ export class MessageBox {
   constructor(private game: Game, private box = MSG_BOX) {}
 
   show(text: string, autoClose = false): void {
-    const lines = this.game.font.wrap(text, this.box.w - 24);
+    const lines = this.game.font.wrap(text, this.box.w - 40);
     this.pages = [];
     for (let i = 0; i < lines.length; i += 2) this.pages.push(lines.slice(i, i + 2));
     this.page = 0;
@@ -64,10 +65,10 @@ export class MessageBox {
     drawWindow(ctx, x, y, w, h);
     const text = [...this.pageText].slice(0, this.shown).join('');
     text.split('\n').forEach((line, i) => {
-      this.game.font.draw(ctx, line, x + 14, y + 11 + i * (LINE_H + 2), UI.text, UI.shadow);
+      this.game.font.draw(ctx, line, x + 20, y + 15 + i * MSG_LINE, UI.text, UI.shadow);
     });
     const total = [...this.pageText].length;
-    if (this.shown >= total && !this.autoClose) drawNextArrow(ctx, x + w - 16, y + h - 12, this.game.frame);
+    if (this.shown >= total && !this.autoClose) drawNextArrow(ctx, x + w - 26, y + h - 20, this.game.frame);
   }
 
   get waitingLast(): boolean {

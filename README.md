@@ -29,11 +29,14 @@ npm run build    # 型チェック＋ビルド（dist/）
 
 | ツール | 内容 |
 |---|---|
-| `tools/pixelize/pixelize.py` | 生成した画像を 80px のドット絵（正面・背面）にする |
+| `tools/pixelize/pixelize.py` | 生成したモンスターの画像を、戦闘用 160px（正面・背面）やシンボル用 48px のドット絵にする |
+| `tools/pixelize/sheet.py` | AI が描いた素材シート（木・家・小物・歩行シートなど）を、同じ縮尺・同じパレットのドット絵に切り分ける |
+| `tools/pixelize/texture.py` | 地面のテクスチャ（草・土・水）を、継ぎ目なく敷き詰められるドット絵にする |
+| `tools/pixelize/build_field_assets.sh` | フィールドの素材（`public/sprites/field/`）を元画像（`art/field/raw/`）からすべて作り直す |
 | `tools/audio/loopify.py` | BGM のループ点を検出し、AAC とループ位置の JSON を書き出す |
-| `tools/font/build_font.py` | k8x12L フォントを画像と JSON に変換する |
+| `tools/font/build_font16.py` | DotGothic16 フォントを 16 ドットの画像と JSON に変換する |
 | `tools/gen/gemini_image.py` | Gemini API で画像を生成する。月40ドルの上限を台帳で管理 |
 
 ## ライセンス
 
-- フォント k8x12L: `public/fonts/k8x12-LICENSE.txt` を参照。
+- フォント DotGothic16（SIL Open Font License 1.1）: `public/fonts/DotGothic16-OFL.txt` を参照。

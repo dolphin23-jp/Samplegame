@@ -3,7 +3,8 @@ import { loadImage } from '../engine/assets';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { FieldScene } from '../overworld/field';
-import { drawCursor, drawWindow, hit, UI } from '../ui/window';
+import { loadFieldArt } from '../overworld/art';
+import { drawCursor, drawWindow, hit, ROW_H, UI } from '../ui/window';
 import { newSave, writeSave } from '../save/save';
 
 export class TitleScene extends Scene {
@@ -20,6 +21,8 @@ export class TitleScene extends Scene {
 
   enter(): void {
     for (const id of ['shiokaze', 'watabo', 'runemask']) void loadImage(`sprites/monsters/${id}_front.png`).then((i) => this.imgs.push(i));
+    // フィールドの絵は先に読み込んでおく（タイトルを見ているあいだに終わる）
+    void loadFieldArt();
   }
 
   update(): void {
@@ -42,7 +45,7 @@ export class TitleScene extends Scene {
     if (inp.repeat('up')) this.cursor = (this.cursor + this.items.length - 1) % this.items.length;
     if (prev !== this.cursor) g.audio.sfx('cursor');
     let chosen = inp.pressed('a') ? this.cursor : -1;
-    this.items.forEach((_, i) => { if (hit(inp.tap, W / 2 - 56, 109 + i * 18, 112, 18)) chosen = i; });
+    this.items.forEach((_, i) => { if (hit(inp.tap, W / 2 - 80, 150 + i * ROW_H, 160, ROW_H)) chosen = i; });
     if (chosen < 0) return;
     g.audio.sfx('confirm');
     if (this.items[chosen] === 'はじめから') {
@@ -56,60 +59,73 @@ export class TitleScene extends Scene {
   render(ctx: CanvasRenderingContext2D): void {
     const t = this.game.frame;
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#2a3a78');
-    sky.addColorStop(0.6, '#5a8ad8');
-    sky.addColorStop(1, '#a8d8f0');
+    sky.addColorStop(0, '#22306a');
+    sky.addColorStop(0.55, '#5a8ad8');
+    sky.addColorStop(1, '#b0e0f4');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
     // 星
-    for (let i = 0; i < 70; i++) {
-      const x = (i * 73) % W;
-      const y = (i * 37) % 130;
-      if ((t / 20 + i) % 7 > 1) { ctx.fillStyle = '#e8f0ff'; ctx.fillRect(x, y, 1, 1); }
+    for (let i = 0; i < 110; i++) {
+      const x = (i * 97) % W;
+      const y = (i * 41) % 170;
+      if ((t / 20 + i) % 7 > 1) { ctx.fillStyle = i % 9 ? '#e8f0ff' : '#fff6c0'; ctx.fillRect(x, y, 1, 1); }
     }
-    // 浮遊大陸のシルエット
-    ctx.fillStyle = '#3a4a88';
+    // 浮遊大陸のシルエット（島・塔・下に垂れる岩）
+    const fy = Math.round(122 + Math.sin(t / 60) * 4);
+    ctx.fillStyle = '#34447e';
     ctx.beginPath();
-    const fy = 92 + Math.sin(t / 60) * 3;
-    ctx.ellipse(372, fy, 72, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(500, fy, 98, 17, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.beginPath(); ctx.moveTo(318, fy + 4); ctx.lineTo(372, fy + 40); ctx.lineTo(426, fy + 4); ctx.fill();
-    ctx.fillRect(348, fy - 24, 10, 24);
-    ctx.fillRect(372, fy - 32, 7, 32);
-    ctx.fillRect(390, fy - 18, 12, 18);
-    // 丘
-    ctx.fillStyle = '#4a8a58';
+    ctx.beginPath(); ctx.moveTo(426, fy + 5); ctx.lineTo(500, fy + 58); ctx.lineTo(574, fy + 5); ctx.fill();
+    ctx.fillRect(462, fy - 34, 14, 34);
+    ctx.fillRect(496, fy - 46, 10, 46);
+    ctx.fillRect(520, fy - 25, 16, 25);
+    ctx.fillStyle = '#4a5c98';
+    ctx.fillRect(498, fy - 46, 3, 46);
+    ctx.fillRect(464, fy - 34, 3, 34);
+    // 遠くの山と手前の丘
+    ctx.fillStyle = '#5a78b8';
     for (let x = 0; x < W; x += 2) {
-      const h = 64 + Math.sin(x / 60) * 12 + Math.sin(x / 17) * 3;
+      const h = 120 + Math.sin(x / 90 + 1) * 22 + Math.sin(x / 31) * 6;
       ctx.fillRect(x, H - h, 2, h);
     }
+    ctx.fillStyle = '#4a8a58';
+    for (let x = 0; x < W; x += 2) {
+      const h = 86 + Math.sin(x / 80) * 16 + Math.sin(x / 23) * 4;
+      ctx.fillRect(x, H - h, 2, h);
+    }
+    ctx.fillStyle = '#5a9a62';
+    for (let x = 0; x < W; x += 2) {
+      const h = 86 + Math.sin(x / 80) * 16 + Math.sin(x / 23) * 4;
+      ctx.fillRect(x, H - h, 2, 2);
+    }
     // モンスター
-    const pos = [[100, 262], [240, 268], [380, 262]];
+    const pos = [[128, 356], [320, 362], [512, 356]];
     this.imgs.forEach((img, i) => {
       const [cx, by] = pos[i];
       const bob = Math.round(Math.sin(t / 25 + i) * 2);
-      ctx.drawImage(img, cx - img.width / 2, by - img.height + bob);
+      ctx.drawImage(img, Math.round(cx - img.width / 2), by - img.height + bob);
     });
     const f = this.game.font;
     const title = 'PROJECT SAMPLEGAME';
-    f.draw(ctx, title, W / 2 - f.measure(title) / 2, 26, '#f8f8f8', '#283060');
+    f.drawScaled(ctx, title, Math.round(W / 2 - f.measure(title)), 22, 2, '#fff8e8', '#283060');
     const sub = '〜 さとやまと そらの しま 〜（仮）';
-    f.draw(ctx, sub, W / 2 - f.measure(sub) / 2, 46, '#f8e8a0', '#283060');
+    f.drawOutlined(ctx, sub, Math.round(W / 2 - f.measure(sub) / 2), 70, '#f8e8a0', '#283060');
     if (this.phase === 'tap') {
       if (Math.floor(t / 30) % 2 === 0) {
         const s = 'タップして スタート';
-        drawWindow(ctx, W / 2 - 64, 112, 128, 26);
-        f.draw(ctx, s, W / 2 - f.measure(s) / 2, 119, UI.text, UI.shadow);
+        drawWindow(ctx, W / 2 - 96, 150, 192, 36);
+        f.drawCenter(ctx, s, W / 2, 159, UI.text, UI.shadow);
       }
     } else {
-      drawWindow(ctx, W / 2 - 62, 104, 124, this.items.length * 18 + 14);
+      drawWindow(ctx, W / 2 - 84, 142, 168, this.items.length * ROW_H + 20);
       this.items.forEach((it, i) => {
-        f.draw(ctx, it, W / 2 - 38, 111 + i * 18, UI.text, UI.shadow);
-        if (i === this.cursor) drawCursor(ctx, W / 2 - 50, 113 + i * 18);
+        f.draw(ctx, it, W / 2 - 44, 152 + i * ROW_H, UI.text, UI.shadow);
+        if (i === this.cursor) drawCursor(ctx, W / 2 - 62, 152 + i * ROW_H);
       });
     }
-    const v = 'パイロット版 v0.0.2';
-    f.draw(ctx, v, W - f.measure(v) - 4, H - 14, '#e8f0ff', '#203040');
+    const v = 'パイロット版 v0.0.3';
+    f.drawRight(ctx, v, W - 8, 6, '#f0f6ff', '#203040');
     if (this.fade > 0) {
       ctx.fillStyle = `rgba(16,16,24,${this.fade})`;
       ctx.fillRect(0, 0, W, H);
