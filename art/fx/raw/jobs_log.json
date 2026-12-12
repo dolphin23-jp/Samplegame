@@ -1,0 +1,232 @@
+{
+ "explosion_gif": {
+  "job_id": "c3128b9f-59c5-4446-b389-8d908d805b08",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "t1_flame_strip_gpt": {
+  "job_id": "e863f495-e8b3-4b2a-83d5-b7e00a7fe417",
+  "model": "gpt_image_2_6 png 3:2",
+  "credits": 1.0
+ },
+ "t1_explosion_strip_nb21": {
+  "job_id": "8df79fda-43f5-4a53-b039-03a4b6bf152b",
+  "model": "nano_banana_2_1 21:9",
+  "credits": 1.5
+ },
+ "t1_particles_gpt": {
+  "job_id": "1342ae10-40a3-4f18-bfbd-f61a6f74a981",
+  "model": "gpt_image_2_6 png 1:1 transparent",
+  "credits": 1.0
+ },
+ "leaves_gif": {
+  "job_id": "fa3ca917-2922-4a03-b1e5-942ea520d04b",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "t2_rocks_magenta_gif": {
+  "job_id": "ecc76b95-2bcb-4935-8024-2aeb3fcf5dd0",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "slash_gif": {
+  "job_id": "1e096bdc-05cd-477b-b463-baa97624439d",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "claw_gif": {
+  "job_id": "c4fc9091-5879-406f-9b47-f4a0a8361c60",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "kick_gif": {
+  "job_id": "59646942-4ba2-497c-ba00-e8956ff892d9",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "bite_gif": {
+  "job_id": "84e265f8-57cf-4058-9fff-9c75794c3a17",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "drill_gif": {
+  "job_id": "02c9f6ad-8243-4868-b386-9eeb5e059bee",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "beam_gif": {
+  "job_id": "90c51079-09d4-463d-bebe-913a228842a8",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "splash_gif": {
+  "job_id": "b8d9dfea-3515-460a-a786-4b5fc3b3d861",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "fire_pillar_gif": {
+  "job_id": "98d39f36-aaee-4c68-8ffd-928f2dbd5054",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "embers_gif": {
+  "job_id": "409b8a78-656c-4743-84d7-8bed2c90c58d",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "punch_gif": {
+  "job_id": "1e6d1241-923b-4856-95dd-a6e0f94f5378",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "orb_gif": {
+  "job_id": "4e489831-e1a9-4b83-ab97-87eea13c3051",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "wave_gif": {
+  "job_id": "db96725d-2570-46a9-84fb-6e61066a9040",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "flame_gif": {
+  "job_id": "8198adef-c252-4aa0-b4db-3fe7863aeac7",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "lightning_gif": {
+  "job_id": "6157e037-f8e6-4f08-9b39-b0ec7e4a9432",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "sparks_gif": {
+  "job_id": "3475238f-5c1e-4e35-b506-a8de0f2d6749",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "ice_shards_gif": {
+  "job_id": "2519a89b-15bb-4555-bcdb-d3064f50df88",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "blizzard_gif": {
+  "job_id": "e13fbfa5-53e0-4848-9208-fe21c45b02d0",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "vine_gif": {
+  "job_id": "dc11b221-97ed-4966-af05-ab073462d323",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "rocks_gif": {
+  "job_id": "00e04e64-4f36-4c08-b852-4b99d53c8fc8",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "dust_gif": {
+  "job_id": "346de3f3-747d-4444-a40e-f5c69cec1688",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "quake_gif": {
+  "job_id": "781ac31d-f6f2-4fb3-9d3c-9d0fa1fb5d76",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "wind_gif": {
+  "job_id": "b582dd40-582c-49b9-a612-722516b2140c",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "poison_gif": {
+  "job_id": "5cec9863-1329-48d1-9769-31f65d0faebd",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "psychic_gif": {
+  "job_id": "6201c522-ee7d-4d69-9671-74767ff3cf92",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "ghost_gif": {
+  "job_id": "1c751a2f-3ae8-4f66-8548-ba767cd9948d",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "dark_gif": {
+  "job_id": "b1dc901d-81a1-4923-b17d-eba17dd8d198",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "sparkle_gif": {
+  "job_id": "65e52712-e0ab-4f2a-8c92-1de47d008efb",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "heal_gif": {
+  "job_id": "3d38f797-1e76-48d7-adca-9d6cb3ecd90b",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "barrier_gif": {
+  "job_id": "7157e0f0-c13e-45d0-8b30-310eef777125",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "sound_gif": {
+  "job_id": "28d77680-9386-4d39-93d5-cba4002eaf1e",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "fairy_gif": {
+  "job_id": "ec33acbd-99dd-4cce-bd46-09e745d8ed4d",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "dragon_gif": {
+  "job_id": "3c8a0331-4e5e-4119-a918-427e39f8e650",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "drain_gif": {
+  "job_id": "96b7bfd1-abc5-480e-8b4a-d5d1c8595ca2",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "stat_up_gif": {
+  "job_id": "f8a86736-69a0-4ba9-b5b3-058fcd72dad0",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "stat_down_gif": {
+  "job_id": "1438137e-b81f-453c-afaf-85830614479c",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "needles_gif": {
+  "job_id": "7e7fdd55-b317-4129-a5ba-8e8158ac6966",
+  "model": "gpt_image_2_6 gif 288",
+  "credits": 1.0
+ },
+ "steel_gif": {
+  "job_id": "fb6f5d49-e9e7-4f36-8ad0-40e3d21268b3",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "bubbles_v1_gif": {
+  "job_id": "ed1502e7-c6bc-4737-ab6c-7d8fb8977fc5",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "bubbles_gif": {
+  "job_id": "c5674ec6-bf58-4fe1-91ba-3d30fc958bb4",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ },
+ "smoke_gif": {
+  "job_id": "3f7bd953-5eb4-4026-8591-515cfd6a2176",
+  "model": "gpt_image_2_6 gif 288 transparent",
+  "credits": 1.0
+ }
+}

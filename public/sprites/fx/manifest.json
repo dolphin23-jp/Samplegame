@@ -1,0 +1,382 @@
+{
+ "slash": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3,
+  "dir": "left"
+ },
+ "claw": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3,
+  "dir": "right"
+ },
+ "punch": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3
+ },
+ "kick": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3,
+  "dir": "right"
+ },
+ "bite": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": true,
+  "peak": 4
+ },
+ "drill": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 4,
+  "dir": "right"
+ },
+ "beam": {
+  "frame": 64,
+  "frames": 8,
+  "fps": 20,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 0,
+  "dir": "right",
+  "loop": true
+ },
+ "orb": {
+  "frame": 96,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 4
+ },
+ "explosion": {
+  "frame": 192,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3
+ },
+ "wave": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 6,
+  "dir": "right"
+ },
+ "splash": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "flame": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3
+ },
+ "fire_pillar": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 5
+ },
+ "embers": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3
+ },
+ "lightning": {
+  "frame": 192,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "sparks": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": false,
+  "peak": 2
+ },
+ "ice_shards": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "blizzard": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": false,
+  "peak": 5,
+  "dir": "right"
+ },
+ "leaves": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": false,
+  "peak": 4
+ },
+ "vine": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3,
+  "dir": "right"
+ },
+ "rocks": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "dust": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "quake": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 5
+ },
+ "wind": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": true,
+  "peak": 5
+ },
+ "poison": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "psychic": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 4
+ },
+ "ghost": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3
+ },
+ "dark": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "sparkle": {
+  "frame": 96,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3
+ },
+ "heal": {
+  "frame": 128,
+  "frames": 9,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 4
+ },
+ "barrier": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 5
+ },
+ "sound": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 4,
+  "dir": "right"
+ },
+ "fairy": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3
+ },
+ "dragon": {
+  "frame": 192,
+  "frames": 10,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 5
+ },
+ "drain": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3
+ },
+ "stat_up": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "stat_down": {
+  "frame": 128,
+  "frames": 7,
+  "fps": 12,
+  "blend": "add",
+  "anchor": "bottom",
+  "tint": false,
+  "peak": 3
+ },
+ "needles": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 15,
+  "blend": "add",
+  "anchor": "center",
+  "tint": true,
+  "peak": 4,
+  "dir": "right"
+ },
+ "steel": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": false,
+  "peak": 2
+ },
+ "bubbles": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": false,
+  "peak": 3
+ },
+ "smoke": {
+  "frame": 128,
+  "frames": 8,
+  "fps": 12,
+  "blend": "normal",
+  "anchor": "center",
+  "tint": true,
+  "peak": 3
+ }
+}
