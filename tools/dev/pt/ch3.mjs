@@ -245,7 +245,7 @@ export default async function (pt) {
   });
 
   await pt.stage('postgame_rival', async () => {
-    await pt.boost(80); // カイの さいごの チームは Lv66〜70。75 だと 相性しだいで まけることが あった
+    await pt.boost(85); // カイの さいごの チームは Lv66〜70。この固定パーティは あたりにくい技が おおく、80 でも はずれが つづくと まけた
     await pt.talk('kai');
     await pt.expectFlag('ch3_rival5_done');
   });
