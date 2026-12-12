@@ -3,7 +3,8 @@ import { noise, render, tone } from './synth';
 
 export type SfxName =
   | 'cursor' | 'confirm' | 'cancel' | 'menu' | 'bump' | 'door' | 'grass' | 'encounter' | 'strongEncounter'
-  | 'hit' | 'hitSuper' | 'hitWeak' | 'faint' | 'run' | 'statUp' | 'statDown' | 'expTick' | 'ballThrow' | 'sparkle';
+  | 'hit' | 'hitSuper' | 'hitWeak' | 'faint' | 'run' | 'statUp' | 'statDown' | 'expTick' | 'ballThrow' | 'sparkle'
+  | 'jump' | 'ballShake' | 'ballClick' | 'ballOpen' | 'heal' | 'buy' | 'exclaim' | 'status' | 'shine' | 'pc' | 'thud';
 
 type Build = Parameters<typeof render>[2];
 
@@ -38,6 +39,17 @@ const DEFS: Record<SfxName, [number, Build]> = {
   expTick: [0.04, (c, o) => tone(c, o, 0, 2093, 0.025, { duty: 0.125, vol: 0.08 })],
   ballThrow: [0.35, (c, o) => tone(c, o, 0, 300, 0.3, { duty: 0.125, vol: 0.18, slideTo: 1400 })],
   sparkle: [0.4, (c, o) => { [2637, 3136, 3951, 3136].forEach((f, i) => tone(c, o, i * 0.06, f, 0.08, { duty: 0.125, vol: 0.07 })); }],
+  jump: [0.25, (c, o) => tone(c, o, 0, 300, 0.2, { duty: 0.25, vol: 0.16, slideTo: 900 })],
+  ballShake: [0.18, (c, o) => { noise(c, o, 0, 0.06, { vol: 0.2, cutoff: 2500, cutoffTo: 600 }); tone(c, o, 0.02, 180, 0.08, { type: 'triangle', vol: 0.4, slideTo: 120 }); }],
+  ballClick: [0.3, (c, o) => { tone(c, o, 0, 1760, 0.03, { duty: 0.5, vol: 0.2 }); tone(c, o, 0.05, 2637, 0.12, { duty: 0.25, vol: 0.16 }); }],
+  ballOpen: [0.4, (c, o) => { noise(c, o, 0, 0.3, { vol: 0.22, cutoff: 8000, cutoffTo: 800 }); tone(c, o, 0, 880, 0.25, { duty: 0.125, vol: 0.12, slideTo: 1760 }); }],
+  heal: [0.5, (c, o) => { [784, 988, 1175, 1568].forEach((f, i) => tone(c, o, i * 0.08, f, 0.1, { duty: 0.25, vol: 0.14 })); }],
+  buy: [0.3, (c, o) => { tone(c, o, 0, 1319, 0.06, { duty: 0.5, vol: 0.18 }); tone(c, o, 0.07, 1976, 0.14, { duty: 0.5, vol: 0.18 }); }],
+  exclaim: [0.3, (c, o) => { tone(c, o, 0, 1568, 0.08, { duty: 0.25, vol: 0.2 }); tone(c, o, 0.09, 2093, 0.14, { duty: 0.25, vol: 0.2 }); }],
+  status: [0.4, (c, o) => { for (let i = 0; i < 4; i++) tone(c, o, i * 0.07, 600 - i * 60, 0.06, { duty: 0.5, vol: 0.14 }); }],
+  shine: [0.8, (c, o) => { [3136, 3951, 4699, 3951, 3136, 3951, 4699].forEach((f, i) => tone(c, o, i * 0.07, f, 0.1, { duty: 0.125, vol: 0.06 })); }],
+  pc: [0.3, (c, o) => { tone(c, o, 0, 1047, 0.05, { duty: 0.125, vol: 0.14 }); tone(c, o, 0.06, 1568, 0.05, { duty: 0.125, vol: 0.14 }); tone(c, o, 0.12, 2093, 0.08, { duty: 0.125, vol: 0.14 }); }],
+  thud: [0.3, (c, o) => { tone(c, o, 0, 90, 0.25, { type: 'triangle', vol: 0.6, slideTo: 40 }); noise(c, o, 0, 0.12, { vol: 0.15, cutoff: 600 }); }],
 };
 
 export async function renderSfxBank(sampleRate: number): Promise<Map<string, AudioBuffer>> {

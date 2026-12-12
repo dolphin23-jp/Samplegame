@@ -1,0 +1,292 @@
+/**
+ * 世界（マップ・人・トレーナー・イベント）のデータの形。
+ * マップは文字の行で地形を書き、建物・人・道具・出入口などは objects に並べる。
+ * イベントは async 関数（ScriptCtx の命令を await しながら順に実行する）。
+ */
+import type { Facing } from '../save/save';
+
+/** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
+export type Theme =
+  | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow'
+  | 'ruins' | 'sky' | 'shrine' | 'indoor';
+
+/** 出現表の 1 行 */
+export interface EncSlot { species: string; min: number; max: number; weight: number }
+
+export interface Encounters {
+  /** 草むら（"）を歩いたとき */
+  grass?: EncSlot[];
+  /** 水の上（うしおボード）を進んだとき */
+  water?: EncSlot[];
+  /** 洞窟の床（c）を歩いたとき */
+  cave?: EncSlot[];
+}
+
+/** 出入口（踏むと別のマップへ）。建物の扉・洞窟の入口・階段・屋内の出口マット */
+export interface Warp {
+  x: number;
+  y: number;
+  to: string;
+  tx: number;
+  ty: number;
+  /** 着いたときの向き（省略時は移動していた向き） */
+  facing?: Facing;
+  /** 行き先のマップの entries の名前（指定すると tx・ty・facing より優先。章をまたぐつなぎ目に使う） */
+  entry?: string;
+}
+
+/** マップの端からとなりのマップへ歩いて移る。offset は となりのマップでの座標のずれ */
+export interface Edge { to: string; offset?: number }
+
+export type Script = (s: ScriptCtx) => Promise<void>;
+
+interface ObjBase {
+  x: number;
+  y: number;
+  /** このフラグが立っていたら出てこない */
+  hideIf?: string;
+  /** このフラグが立っていなければ出てこない */
+  showIf?: string;
+}
+
+/** 人（話しかけるとイベント。text だけなら一言しゃべる） */
+export interface NpcObj extends ObjBase {
+  kind: 'npc';
+  /** イベントで動かすときの名前 */
+  id?: string;
+  /** 歩く絵（assets.ts の NPC_SPRITES） */
+  sprite: string;
+  facing?: Facing;
+  /** still: 動かない / look: ときどき向きを変える / wander: まわりを少し歩く */
+  move?: 'still' | 'look' | 'wander';
+  text?: string;
+  script?: Script;
+}
+
+/** トレーナー（目が合うと勝負。勝ったらフラグ trainer_<id> が立つ） */
+export interface TrainerObj extends ObjBase {
+  kind: 'trainer';
+  /** trainers の id */
+  trainer: string;
+  sprite: string;
+  facing: Facing;
+  /** 見える距離（マス）。0 なら話しかけたときだけ */
+  sight: number;
+  /** 勝負のあとに話しかけたときの言葉（省略時は trainers の after） */
+  after?: string;
+}
+
+/** 落ちている道具（拾うとフラグが立つ）。hidden なら見えず、調べると見つかる */
+export interface ItemObj extends ObjBase {
+  kind: 'item';
+  item: string;
+  count?: number;
+  flag: string;
+  hidden?: boolean;
+}
+
+export interface SignObj extends ObjBase {
+  kind: 'sign';
+  text: string;
+  /** 'post': 立て札 / 'board': 掲示板 / 'none': 絵なし（壁の貼り紙など） */
+  style?: 'post' | 'board' | 'none';
+}
+
+/** 建物（BUILDINGS の大きさで通れない。door の位置は通れる出入口） */
+export interface BuildingObj extends ObjBase {
+  kind: 'building';
+  /** assets.ts の BUILDINGS */
+  sprite: string;
+  /** 扉に入ったときの行き先。省略時は入れない（「カギが かかっている」） */
+  to?: string;
+  tx?: number;
+  ty?: number;
+  /** 入れないときの言葉 */
+  locked?: string;
+}
+
+/** 置き物（たる・ベッド・本棚など）。solid なら通れない。text/script で調べられる */
+export interface DecorObj extends ObjBase {
+  kind: 'decor';
+  /** assets.ts の DECOR */
+  sprite: string;
+  solid?: boolean;
+  text?: string;
+  script?: Script;
+}
+
+/** シンボル個体（つよい野生。話しかけると勝負。倒すか捕まえるとフラグ） */
+export interface SymbolObj extends ObjBase {
+  kind: 'symbol';
+  species: string;
+  level: number;
+  flag: string;
+  text: string;
+  /** 伝説など（にげられない・BGM が変わる） */
+  legend?: boolean;
+  moves?: string[];
+}
+
+/** 踏むと動くイベント（once なら flag を立てて二度と動かない） */
+export interface TriggerObj extends ObjBase {
+  kind: 'trigger';
+  w?: number;
+  h?: number;
+  script: Script;
+}
+
+export type MapObj = NpcObj | TrainerObj | ItemObj | SignObj | BuildingObj | DecorObj | SymbolObj | TriggerObj;
+
+export interface MapDef {
+  id: string;
+  /** 入ったときに左上に出る地名 */
+  name: string;
+  theme: Theme;
+  bgm: string;
+  /** 地形（1 文字 1 マス。文字の意味は tiles.ts の CHARS） */
+  rows: string[];
+  objects?: MapObj[];
+  warps?: Warp[];
+  edges?: { n?: Edge; s?: Edge; e?: Edge; w?: Edge };
+  encounters?: Encounters;
+  /** 1 歩ごとの出会う確率（省略時 草むら 1/10、洞窟 1/14、水 1/12） */
+  rate?: number;
+  /** 戦闘背景（省略時は theme から） */
+  battleBg?: string;
+  /** かぜのはねで飛べる町（着く場所） */
+  fly?: { x: number; y: number };
+  /** 屋内（名前の表示をしない、走れる、天気なし） */
+  indoor?: boolean;
+  /** 天気（見た目と戦闘の天気） */
+  weather?: 'rain' | 'snow' | 'sand' | 'sun';
+  /** 暗い（洞窟の奥など。視界がせまくなる） */
+  dark?: boolean;
+  /** マップに入るたびに動くイベント（フラグで分岐して人を出し入れするなど） */
+  onEnter?: Script;
+  /** 町の地図の上での位置（0〜1）。省略時は地図に出ない */
+  townMap?: { x: number; y: number };
+  /** 名前つきの着く場所（ほかのマップの warps.entry から使う） */
+  entries?: Record<string, { x: number; y: number; facing?: Facing }>;
+}
+
+/** トレーナーの手持ち 1 匹 */
+export interface TrainerMon {
+  species: string;
+  level: number;
+  moves?: string[];
+  item?: string;
+  ability?: string;
+  nature?: string;
+  evs?: Partial<Record<'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe', number>>;
+}
+
+export interface TrainerDef {
+  id: string;
+  /** 肩書き（「むしあつめ」「やまあるき」「試練の主」など） */
+  cls: string;
+  name: string;
+  /** 戦闘の絵（assets.ts の TRAINER_SPRITES） */
+  sprite: string;
+  party: TrainerMon[];
+  /** 0〜3（ai.ts） */
+  ai?: 0 | 1 | 2 | 3;
+  /** 賞金の基準（最後の 1 匹のレベル × これ） */
+  prize?: number;
+  /** 目が合ったとき／話しかけたときの言葉 */
+  intro: string;
+  /** 負けたときに戦闘画面で言う言葉 */
+  lose: string;
+  /** 勝負のあとフィールドで話しかけたときの言葉 */
+  after: string;
+  /** 回復の道具（AI レベル 2 以上が使う） */
+  items?: string[];
+  /** 戦闘曲（省略時 trainer_battle） */
+  bgm?: string;
+  /** 目が合ったときの曲（省略時 なし） */
+  eyeBgm?: string;
+}
+
+/** イベントの命令（src/script/runner.ts が実装する） */
+export interface ScriptCtx {
+  /** 会話を出す（name を付けると「名前『…』」の形）。{player} {rival} は名前に置き換わる */
+  say(text: string, name?: string): Promise<void>;
+  /** はい／いいえ */
+  yesno(text: string): Promise<boolean>;
+  /** 選択肢（えらんだ番号。B でやめたら -1） */
+  choose(text: string, options: string[], cancel?: boolean): Promise<number>;
+  /** フラグ */
+  flag(f: string): boolean;
+  set(f: string, v?: boolean): void;
+  getVar(k: string): number;
+  setVar(k: string, v: number): void;
+  /** 道具をもらう（ジングルと「○○を てにいれた！」） */
+  give(item: string, count?: number): Promise<void>;
+  /** 道具を持っているか・減らす */
+  has(item: string): boolean;
+  take(item: string, count?: number): boolean;
+  /** モンスターをもらう（手持ちかボックスへ）。ニックネームはつけない */
+  giveMon(species: string, level: number, opts?: { moves?: string[]; item?: string; hidden?: boolean; shiny?: boolean }): Promise<void>;
+  /** 手持ちを全回復（いこいのいえの演出つき） */
+  heal(): Promise<void>;
+  /** お金を足す（マイナスで払う） */
+  money(n: number): void;
+  moneyNow(): number;
+  /** 試練の証をもらう（ジングルつき） */
+  badge(id: string): Promise<void>;
+  badges(): number;
+  /** トレーナー戦。勝てば true（負けたら全滅の処理をして false） */
+  battle(trainerId: string, opts?: { canLose?: boolean }): Promise<boolean>;
+  /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
+  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean }): Promise<'win' | 'caught' | 'run' | 'lose'>;
+  /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
+  move(id: string, path: string, opts?: { speed?: 1 | 2 }): Promise<void>;
+  face(id: string, dir: Facing): void;
+  /** 人を出す・消す（hideIf/showIf と別に、マップにいる間だけ） */
+  show(id: string, x?: number, y?: number): void;
+  hide(id: string): void;
+  /** 人が主人公のほうを向く */
+  faceToPlayer(id: string): void;
+  /** びっくりマーク */
+  exclaim(id: string): Promise<void>;
+  /** 別のマップへ */
+  warp(map: string, x: number, y: number, facing?: Facing): Promise<void>;
+  /** 待つ（フレーム） */
+  wait(frames: number): Promise<void>;
+  /** 画面を暗くする・明るくする */
+  fadeOut(frames?: number): Promise<void>;
+  fadeIn(frames?: number): Promise<void>;
+  /** 画面をゆらす */
+  shake(frames?: number): Promise<void>;
+  /** 曲を変える（null で止める）。restore でマップの曲に戻す */
+  bgm(id: string | null): void;
+  restoreBgm(): void;
+  jingle(name: 'victory' | 'heal' | 'item' | 'save' | 'badge' | 'evolve' | 'catch'): Promise<void>;
+  sfx(name: string): void;
+  /** モンスターの鳴き声 */
+  cry(species: string): Promise<void>;
+  /** 店 */
+  shop(stock: string[]): Promise<void>;
+  /** ボックス（いこいのいえのパソコン） */
+  pc(): Promise<void>;
+  /** 名前を入れる（主人公・ライバル） */
+  nameInput(kind: 'player' | 'rival'): Promise<void>;
+  /** 最初の 1 匹をえらぶ（3 匹から） */
+  starter(choices: string[]): Promise<string>;
+  /** 手持ちから 1 匹えらぶ（-1 はやめた） */
+  pickMon(text: string): Promise<number>;
+  /** 主人公の名前・ライバルの名前 */
+  readonly player: string;
+  readonly rival: string;
+  /** 主人公の位置と向き */
+  pos(): { x: number; y: number; facing: Facing; map: string };
+  /** 手持ちの数 */
+  partyCount(): number;
+  /** 図鑑でつかまえた数 */
+  caughtCount(): number;
+  /** エンディング（スタッフロール） */
+  credits(): Promise<void>;
+  /** 技の思い出し */
+  relearn(): Promise<void>;
+  /** 天気を変える（見た目） */
+  weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
+}

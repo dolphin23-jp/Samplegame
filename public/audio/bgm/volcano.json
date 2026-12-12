@@ -1,0 +1,12 @@
+{
+  "loopStart": 16.137846,
+  "loopEnd": 56.137823,
+  "sampleRate": 44100,
+  "loopStartSample": 711679,
+  "loopEndSample": 2475678,
+  "matchScore": 0.9654,
+  "waveCorr": 0.8443,
+  "source": "volcano.mp3",
+  "model": "lyria-3.5",
+  "loudnessTarget": -16.0
+}

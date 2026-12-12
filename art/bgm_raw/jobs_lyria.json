@@ -1,0 +1,103 @@
+[
+ {
+  "name": "title",
+  "model": "lyria-3.5",
+  "prompt": "Hopeful, grand opening title theme for a game about soaring through the sky and setting out on an adventure with monster companions. Orchestral, 112 BPM, D major. A soaring, memorable main melody on strings and French horns, sparkling glockenspiel and harp glissandi, snare rolls and timpani, warm brass chords, with a subtle bright chiptune arpeggio layered underneath. Uplifting, bright and adventurous, like wind under wings. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "town",
+  "model": "lyria-3.5",
+  "prompt": "Gentle music for a peaceful rural village surrounded by rice fields. 95 BPM, G major, warm and nostalgic, like a sunny afternoon breeze. Fingerpicked acoustic guitar, a sweet wooden flute melody, soft hand percussion and shaker, light pizzicato strings, warm bass, and a gentle square-wave chiptune harmony in the background. Relaxed, homey and friendly. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "city",
+  "model": "lyria-3.5",
+  "prompt": "Lively music for a bustling regional city. Upbeat pop at 120 BPM in F major, cheerful and confident. Funky slap bass, bright brass stabs, crisp pop drums with handclaps, electric piano chords, a catchy synth lead melody with chiptune flavor, and light string accents. Busy streets, shops and excitement, but clean and not cluttered. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "heal",
+  "model": "lyria-3.5",
+  "prompt": "Calm, soothing music for a rest house where travelers and their monster companions recover. 80 BPM, C major, gentle and comforting. A delicate music-box melody, soft warm synth pads, light celesta and harp, very soft bass. Tender, safe and peaceful. Short and simple. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 60 seconds."
+ },
+ {
+  "name": "trial",
+  "model": "lyria-3.5",
+  "prompt": "Focused, determined music for the inside of a trial hall where challengers prove their skill. 128 BPM, A minor, steady and purposeful. Crisp marching snare patterns, pulsing synth arpeggios, driving bass, staccato strings, and short brass motifs that build confidence. Tense but encouraging, like a puzzle and a challenge. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "forest",
+  "model": "lyria-3.5",
+  "prompt": "Mysterious music for a deep, whispering forest. 100 BPM, E Dorian, curious and a little magical. Marimba and soft mallets, playful woodwinds (clarinet, flute, bassoon), light pizzicato, gentle shakers and wood blocks, airy pads like rustling leaves and dappled sunlight. Wondering and slightly playful rather than scary. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "cave",
+  "model": "lyria-3.5",
+  "prompt": "Echoing music for an old mine and cave. 90 BPM, D minor, tense but adventurous. Low sustained strings and a cello ostinato, dripping water-like percussion, plucked bass, echoing mallets, distant soft brass, and a reverb-soaked synth lead. Cautious exploration with a sense of discovery, not horror. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "sea",
+  "model": "lyria-3.5",
+  "prompt": "Bright, free music for sailing and surfing across a sparkling tropical sea. 110 BPM, E-flat major, wide and breezy. Steel drums carrying the melody, sweeping strings, light acoustic guitar strums, bouncy bass, conga and shaker groove, and gentle chiptune sparkles like sunlight on waves. Open, joyful and adventurous. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "villain_battle",
+  "model": "lyria-3.5",
+  "prompt": "Battle music against a shady villain gang. 155 BPM, C minor, menacing and edgy. Gritty growling synth bass, distorted electric guitar riffs, aggressive rock drums, dark brass stabs, and a sly, sinister synth lead with chiptune bite. Dangerous but catchy. Instrumental only, no lead vocals or lyrics. Modern Japanese handheld-RPG battle music style with chiptune-orchestral hybrid timbres; punchy, clean mix, never harsh. Starts immediately at full energy with no intro. Keep one steady tempo and full intensity: main theme A, a contrasting section B, then A and B played again; no breakdown, no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "legend_battle",
+  "model": "lyria-3.5",
+  "prompt": "Battle music against a legendary sky dragon. 150 BPM, B minor, epic and awe-inspiring. Full orchestra with thundering timpani and taiko, powerful low brass, racing strings, a heroic horn melody, a majestic wordless choir pad (aah, no words), rock drums and driving bass underneath. Majestic and overwhelming, like facing a storm. Instrumental only, no lead vocals or lyrics. Modern Japanese handheld-RPG battle music style with chiptune-orchestral hybrid timbres; punchy, clean mix, never harsh. Starts immediately at full energy with no intro. Keep one steady tempo and full intensity: main theme A, a contrasting section B, then A and B played again; no breakdown, no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "ruins",
+  "model": "lyria-3.5",
+  "prompt": "Mystic music for ancient ruins with glowing runes. 85 BPM, D minor pentatonic, mysterious and reverent. Koto-like plucked strings, a breathy shakuhachi-like bamboo flute, soft temple bells, deep ambient pads, and a low frame-drum pulse. Ancient secrets and quiet wonder. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "sky",
+  "model": "lyria-3.5",
+  "prompt": "Ethereal yet heroic music for a sky island drifting above a sea of clouds, the last stage of a long journey. 100 BPM in F major with a gentle swinging 6/8 lilt. Celesta and harp ripples, a solo oboe and then soaring violins carrying a warm melody, soft horn swells, airy pad synths with a slow filter sweep, light brushed drums and a soft tambourine, and a distant chiptune bell motif. Breezy, luminous and brave. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "prompt_first_try_blocked": "Ethereal yet heroic music for a floating continent above the clouds. 105 BPM, A major, airy and majestic. Flowing harp arpeggios, lush high strings, a soft heroic horn melody, airy shimmering synth pads, light chimes, gentle drums. Wide-open sky, wind and sunlight, the feeling of a final journey. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "hq",
+  "model": "lyria-3.5",
+  "prompt": "Sneaky, menacing music for a villain gang's secret hideout. 110 BPM, F minor, tense and sly. Sneaky pizzicato strings, dark analog synth bass and pulses, ticking hi-hats, muted brass hits, and an eerie synth lead with chiptune flavor. Infiltration and suspense, a little comical but dangerous. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "ending",
+  "model": "lyria-3.5",
+  "prompt": "Emotional, nostalgic credits-roll music for the ending of the adventure. 84 BPM, C major, heartfelt and warm. Gentle solo piano states the main theme, then strings join, then the full orchestra with horns and soft drums carries the melody in a big warm statement, glowing with hope. Memories of a long journey with friends and monster companions. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 120 seconds."
+ },
+ {
+  "name": "route2",
+  "model": "lyria-3.5",
+  "prompt": "Adventurous music for a mid-game road between towns. Bright pop-orchestral at 125 BPM, B-flat major, optimistic and energetic. Bouncy pop drums, walking bass, strummed acoustic guitar, a lively string and brass melody, woodwind countermelody, glockenspiel and a light chiptune lead. Momentum and fun on the open road. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "volcano",
+  "model": "lyria-3.5",
+  "prompt": "Tense music for a volcanic island. 120 BPM, E minor, hot and dangerous. Thunderous taiko drums, distorted overdriven bass, low brass swells, fast staccato strings, shakers, and a fiery synth lead. Heat, rumbling lava and determination. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "snow",
+  "model": "lyria-3.5",
+  "prompt": "Quiet, sparkling music for a small snowy island village and the wide snowfield around it. 72 BPM in a gently swaying 3/4, A major with a wondrous Lydian touch (a raised fourth). An original, tender celesta melody over twinkling glockenspiel and soft chime bells, hushed sustained strings with delicate violin harmonics, slow rippling harp, soft pizzicato bass notes, and a faint airy synth pad like cold wind; a delicate chiptune bell sparkle echoes the melody. Gentle, cold and full of quiet wonder, like snowflakes drifting under a pale winter sky. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "tower",
+  "model": "lyria-3.5",
+  "prompt": "Solemn, majestic music for the final tower rising above the clouds, where the strongest trainers wait at the top. 88 BPM, C minor, grand and reverent with steadily mounting tension. Sustained pipe-organ chords, a soft wordless choir pad (aah, no words), a persistent pulsing low-string ostinato, rolling timpani swells, noble French horn and trombone phrases, and high tremolo violins; a faint bright chiptune arpeggio glints above like light through the clouds. The tension comes from rising harmonies and the relentless ostinato, not from getting louder: keep the volume and instrumentation steady. Not battle music: no rock drums and no fast beat. The weight of the last climb before the final challenge. Instrumental only, no lead vocals or lyrics. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "shrine",
+  "model": "lyria-3.5",
+  "prompt": "Calm, mysterious music for an old capital of shrines and paper lanterns at dusk. 76 BPM, E minor in a traditional Japanese in-scale (miyako-bushi) mode, a little melancholic and nostalgic. An original, unhurried melody on a breathy shakuhachi-like bamboo flute, answered by koto-like plucked strings with gentle pitch bends, a soft low string pad, and gentle percussion: light wood blocks, a small hand drum, and a distant temple-bell tone every few bars; a faint chiptune echo shadows the melody. Evening light fading over old wooden shrines as the lanterns begin to glow. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ },
+ {
+  "name": "island",
+  "model": "lyria-3.5",
+  "prompt": "Relaxed, bright music for a sunny tropical beach island town. 100 BPM, A major, breezy and carefree with a light, laid-back swing. A cheerful original melody on steel-drum-like mallets, ukulele-like strummed chords, marimba and soft vibraphone accents, a round warm bass, and light percussion (bongos, shaker, claves, soft rim clicks), with a gentle pad like a sea breeze and a playful chiptune counter-melody. Palm trees, warm sand, waves on the shore and a slow, happy afternoon. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds."
+ }
+]

@@ -1,0 +1,354 @@
+/**
+ * モンスターずかん。No.1〜150 の一覧（見た種族は名前、つかまえた種族はカプセルの印）と、
+ * 見たことのある種族のくわしいページ（絵・分類・タイプ・たかさ・おもさ・すみか・説明）。
+ * 説明はつかまえた種族だけ。見ただけの種族の絵は暗い影で出す。
+ */
+import { Scene, type Game } from '../engine/scene';
+import { H, W } from '../engine/screen';
+import { playCry } from '../audio/cry';
+import { SPECIES } from '../data/species';
+import type { Habitat, SpeciesData } from '../data/schema';
+import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
+import { monsterSprite, type Img } from '../game/sprites';
+import { drawCursor, drawWindow, hit, UI } from './window';
+
+export const HABITAT_NAMES: Record<Habitat, string> = {
+  village: 'さと', field: 'そうげん', forest: 'もり', cave: 'どうくつ', mountain: 'やま', river: 'かわ',
+  city: 'まち', beach: 'はまべ', sea: 'うみ', deepsea: 'ふかい うみ', volcano: 'かざん', snow: 'ゆきやま',
+  ruins: 'いせき', sky: 'そら', special: 'ふめい',
+};
+
+const LIST = { x: 244, y: 48, w: 364, h: 264, rows: 10, rowH: 24 };
+const BAR = { x: 612, y: 48, w: 24, h: 264, btn: 34 };
+const BACK = { x: W - 128, y: H - 42, w: 120, h: 36 };
+/** くわしいページのボタン */
+const DETAIL_BTNS = [
+  { id: 'cry', label: 'なきごえ', x: 264, w: 112 },
+  { id: 'prev', label: '▲まえ', x: 384, w: 76 },
+  { id: 'next', label: '▼つぎ', x: 468, w: 76 },
+] as const;
+const DETAIL_BTN_Y = 222;
+
+/** 前に見ていた位置（次に開いたとき、そこから） */
+let lastIndex = 0;
+
+/** 見ただけの種族の影（絵ごとに 1 度だけ作る） */
+const shadows = new WeakMap<Img, HTMLCanvasElement>();
+function silhouette(img: Img): HTMLCanvasElement {
+  let c = shadows.get(img);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(28,32,56,0.9)';
+    g.fillRect(0, 0, c.width, c.height);
+    shadows.set(img, c);
+  }
+  return c;
+}
+
+/** タイプの札。幅を返す */
+export function drawTypeTag(ctx: CanvasRenderingContext2D, game: Game, type: keyof typeof TYPE_NAMES, x: number, y: number): number {
+  const name = TYPE_NAMES[type];
+  const w = Math.max(64, game.font.measure(name) + 16);
+  ctx.fillStyle = '#283048';
+  ctx.fillRect(x + 1, y, w - 2, 20);
+  ctx.fillRect(x, y + 1, w, 18);
+  ctx.fillStyle = TYPE_COLORS[type];
+  ctx.fillRect(x + 1, y + 1, w - 2, 18);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fillRect(x + 2, y + 2, w - 4, 2);
+  game.font.drawCenter(ctx, name, x + w / 2, y + 2, '#ffffff', 'rgba(24,24,40,0.6)');
+  return w;
+}
+
+/** 小さなカプセルの印（つかまえた） */
+function capsuleMark(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.fillStyle = '#283048';
+  ctx.fillRect(x + 2, y, 10, 9);
+  ctx.fillRect(x, y + 2, 14, 5);
+  ctx.fillRect(x + 1, y + 1, 12, 7);
+  ctx.fillStyle = '#4888e0';
+  ctx.fillRect(x + 2, y + 2, 5, 5);
+  ctx.fillRect(x + 3, y + 1, 4, 7);
+  ctx.fillStyle = '#f8f8f0';
+  ctx.fillRect(x + 7, y + 2, 5, 5);
+  ctx.fillRect(x + 7, y + 1, 4, 7);
+  ctx.fillStyle = '#a8d0ff';
+  ctx.fillRect(x + 3, y + 2, 2, 1);
+}
+
+function button(ctx: CanvasRenderingContext2D, game: Game, label: string, x: number, y: number, w: number, h: number, enabled = true): void {
+  ctx.fillStyle = UI.frameOuter;
+  ctx.fillRect(x + 1, y, w - 2, h);
+  ctx.fillRect(x, y + 1, w, h - 2);
+  ctx.fillStyle = enabled ? UI.fill : '#c8c8d0';
+  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+  ctx.fillStyle = UI.fillShade;
+  ctx.fillRect(x + 2, y + h - 5, w - 4, 3);
+  game.font.drawCenter(ctx, label, x + w / 2, y + Math.round((h - 18) / 2), enabled ? UI.text : UI.dim, enabled ? UI.shadow : undefined);
+}
+
+export class DexScene extends Scene {
+  /** 番号順の 150 マス（まだ作っていない番号は undefined） */
+  private entries: (SpeciesData | undefined)[];
+  private seen: Set<string>;
+  private caught: Set<string>;
+  private cursor: number;
+  private top = 0;
+  private detail = false;
+
+  constructor(game: Game, private onClose?: () => void) {
+    super(game);
+    const list: SpeciesData[] = Object.values(SPECIES);
+    const byNum = new Map(list.map((s) => [s.num, s]));
+    const max = Math.max(150, ...list.map((s) => s.num));
+    this.entries = Array.from({ length: max }, (_, i) => byNum.get(i + 1));
+    this.seen = new Set(game.save.seen);
+    this.caught = new Set(game.save.caught);
+    this.cursor = Math.min(lastIndex, max - 1);
+    this.scrollTo(this.cursor);
+  }
+
+  private isSeen(i: number): boolean {
+    const s = this.entries[i];
+    return !!s && (this.seen.has(s.id) || this.caught.has(s.id));
+  }
+
+  private isCaught(i: number): boolean {
+    const s = this.entries[i];
+    return !!s && this.caught.has(s.id);
+  }
+
+  private count(set: Set<string>): number {
+    return this.entries.filter((s) => s && set.has(s.id)).length;
+  }
+
+  private scrollTo(i: number): void {
+    const n = this.entries.length;
+    this.cursor = Math.max(0, Math.min(n - 1, i));
+    if (this.cursor < this.top) this.top = this.cursor;
+    if (this.cursor >= this.top + LIST.rows) this.top = this.cursor - LIST.rows + 1;
+    this.top = Math.max(0, Math.min(n - LIST.rows, this.top));
+    lastIndex = this.cursor;
+  }
+
+  private openDetail(): void {
+    const s = this.entries[this.cursor];
+    if (!s || !this.isSeen(this.cursor)) { this.game.audio.sfx('bump'); return; }
+    this.game.audio.sfx('confirm');
+    this.detail = true;
+    void playCry(this.game, s.id);
+  }
+
+  /** くわしいページで、となりの「見た」種族へ */
+  private step(d: 1 | -1): void {
+    const n = this.entries.length;
+    for (let k = 1; k < n; k++) {
+      const i = this.cursor + d * k;
+      if (i < 0 || i >= n) break;
+      if (this.isSeen(i)) {
+        this.scrollTo(i);
+        this.game.audio.sfx('cursor');
+        void playCry(this.game, this.entries[i]!.id);
+        return;
+      }
+    }
+    this.game.audio.sfx('bump');
+  }
+
+  private close(): void {
+    this.game.audio.sfx('cancel');
+    this.game.scenes.pop();
+    this.onClose?.();
+  }
+
+  update(): void {
+    if (this.detail) this.updateDetail();
+    else this.updateList();
+  }
+
+  private updateList(): void {
+    const g = this.game;
+    const inp = g.input;
+    const n = this.entries.length;
+    const prev = this.cursor;
+    if (inp.repeat('down')) this.scrollTo((this.cursor + 1) % n);
+    if (inp.repeat('up')) this.scrollTo((this.cursor + n - 1) % n);
+    if (inp.repeat('right')) { this.top = Math.min(n - LIST.rows, this.top + LIST.rows); this.scrollTo(this.cursor + LIST.rows); }
+    if (inp.repeat('left')) { this.top = Math.max(0, this.top - LIST.rows); this.scrollTo(this.cursor - LIST.rows); }
+    if (prev !== this.cursor) g.audio.sfx('cursor');
+    if (inp.pressed('b') || inp.pressed('start')) { this.close(); return; }
+    if (inp.pressed('a')) { this.openDetail(); return; }
+    const tap = inp.tap;
+    if (!tap) return;
+    if (hit(tap, BACK.x, BACK.y, BACK.w, BACK.h)) { this.close(); return; }
+    for (let k = 0; k < LIST.rows; k++) {
+      if (!hit(tap, LIST.x, LIST.y + 10 + k * LIST.rowH, LIST.w, LIST.rowH)) continue;
+      this.scrollTo(this.top + k);
+      this.openDetail();
+      return;
+    }
+    // ▲▼ は 1 ページずつ、そのあいだの溝は その位置へ
+    if (hit(tap, BAR.x, BAR.y, BAR.w, BAR.btn)) {
+      this.top = Math.max(0, this.top - LIST.rows);
+      this.scrollTo(Math.max(0, this.cursor - LIST.rows));
+      g.audio.sfx('cursor');
+    } else if (hit(tap, BAR.x, BAR.y + BAR.h - BAR.btn, BAR.w, BAR.btn)) {
+      this.top = Math.min(n - LIST.rows, this.top + LIST.rows);
+      this.scrollTo(Math.min(n - 1, this.cursor + LIST.rows));
+      g.audio.sfx('cursor');
+    } else if (hit(tap, BAR.x - 4, BAR.y + BAR.btn, BAR.w + 8, BAR.h - BAR.btn * 2)) {
+      const f = (tap.y - BAR.y - BAR.btn) / (BAR.h - BAR.btn * 2);
+      const i = Math.round(f * (n - 1));
+      this.top = Math.max(0, Math.min(n - LIST.rows, i - Math.floor(LIST.rows / 2)));
+      this.scrollTo(i);
+      g.audio.sfx('cursor');
+    }
+  }
+
+  private updateDetail(): void {
+    const g = this.game;
+    const inp = g.input;
+    if (inp.pressed('b') || inp.pressed('start')) { g.audio.sfx('cancel'); this.detail = false; return; }
+    if (inp.repeat('up') || inp.repeat('left')) this.step(-1);
+    else if (inp.repeat('down') || inp.repeat('right')) this.step(1);
+    else if (inp.pressed('a')) void playCry(g, this.entries[this.cursor]!.id);
+    const tap = inp.tap;
+    if (!tap) return;
+    if (hit(tap, BACK.x, BACK.y, BACK.w, BACK.h)) { g.audio.sfx('cancel'); this.detail = false; return; }
+    for (const b of DETAIL_BTNS) {
+      if (!hit(tap, b.x, DETAIL_BTN_Y, b.w, 36)) continue;
+      if (b.id === 'cry') void playCry(g, this.entries[this.cursor]!.id);
+      else this.step(b.id === 'prev' ? -1 : 1);
+    }
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    // 背景（ふかい みどりの 本の いろ）
+    ctx.fillStyle = '#2e6a6c';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#347476';
+    for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < W; x += 8) ctx.fillRect(x, y, 2, 2);
+    if (this.detail) this.renderDetail(ctx);
+    else this.renderList(ctx);
+  }
+
+  private renderList(ctx: CanvasRenderingContext2D): void {
+    const g = this.game;
+    const f = g.font;
+    drawWindow(ctx, 4, 4, W - 8, 40);
+    f.draw(ctx, 'モンスターずかん', 20, 15, UI.text, UI.shadow);
+    const counts = `みつけた ${this.count(this.seen)}　つかまえた ${this.count(this.caught)}`;
+    f.drawRight(ctx, counts, W - 20, 15, UI.text, UI.shadow);
+
+    // 左: えらんでいる種族の絵
+    drawWindow(ctx, 4, 48, 236, 264);
+    const sp = this.entries[this.cursor];
+    const seen = this.isSeen(this.cursor);
+    if (sp && seen) {
+      this.drawSprite(ctx, sp, 42, 56, this.isCaught(this.cursor));
+      f.drawCenter(ctx, sp.name, 122, 238, UI.text, UI.shadow);
+    } else {
+      ctx.fillStyle = UI.fillShade;
+      ctx.fillRect(62, 76, 120, 120);
+      f.drawScaled(ctx, '？', 106, 118, 2, UI.dim);
+      f.drawCenter(ctx, '――――', 122, 238, UI.dim);
+    }
+    f.drawCenter(ctx, `No.${String(this.cursor + 1).padStart(3, '0')}`, 122, 216, UI.dim);
+    if (sp && seen) {
+      const tw = sp.types.reduce((a, t) => a + Math.max(64, f.measure(TYPE_NAMES[t]) + 16) + 6, -6);
+      let tx = Math.round(122 - tw / 2);
+      for (const t of sp.types) tx += drawTypeTag(ctx, g, t, tx, 266) + 6;
+    }
+
+    // 右: 一覧
+    drawWindow(ctx, LIST.x, LIST.y, LIST.w, LIST.h);
+    for (let k = 0; k < LIST.rows; k++) {
+      const i = this.top + k;
+      if (i >= this.entries.length) break;
+      const y = LIST.y + 13 + k * LIST.rowH;
+      const s = this.entries[i];
+      const known = this.isSeen(i);
+      if (i === this.cursor) {
+        ctx.fillStyle = '#dce8f8';
+        ctx.fillRect(LIST.x + 8, y - 3, LIST.w - 16, LIST.rowH);
+        drawCursor(ctx, LIST.x + 12, y);
+      }
+      f.draw(ctx, `No.${String(i + 1).padStart(3, '0')}`, LIST.x + 28, y, known ? UI.text : UI.dim, known ? UI.shadow : undefined);
+      if (this.isCaught(i)) capsuleMark(ctx, LIST.x + 92, y + 4);
+      f.draw(ctx, known && s ? s.name : '――――', LIST.x + 116, y, known ? UI.text : UI.dim, known ? UI.shadow : undefined);
+    }
+
+    // スクロールの棒
+    const n = this.entries.length;
+    button(ctx, g, '▲', BAR.x, BAR.y, BAR.w, BAR.btn, this.top > 0);
+    button(ctx, g, '▼', BAR.x, BAR.y + BAR.h - BAR.btn, BAR.w, BAR.btn, this.top < n - LIST.rows);
+    const ty = BAR.y + BAR.btn + 2;
+    const th = BAR.h - BAR.btn * 2 - 4;
+    ctx.fillStyle = '#1e4c4e';
+    ctx.fillRect(BAR.x + 8, ty, 8, th);
+    const kh = Math.max(12, Math.round((th * LIST.rows) / n));
+    const ky = ty + Math.round(((th - kh) * this.top) / Math.max(1, n - LIST.rows));
+    ctx.fillStyle = '#f0e8c8';
+    ctx.fillRect(BAR.x + 7, ky, 10, kh);
+
+    // 下の段
+    f.draw(ctx, 'タップ・A: くわしく　◁▷: 10ずつ', 12, BACK.y + 10, '#d8f0e8', '#183838');
+    button(ctx, g, 'もどる', BACK.x, BACK.y, BACK.w, BACK.h);
+  }
+
+  private drawSprite(ctx: CanvasRenderingContext2D, sp: SpeciesData, x: number, y: number, caught: boolean): void {
+    const img = monsterSprite(sp.id, 'front');
+    const pic = caught ? img : silhouette(img);
+    ctx.imageSmoothingEnabled = false;
+    // 160 ドットの絵はそのまま、仮の絵（128）も同じ枠の中央下に
+    ctx.drawImage(pic, x + Math.round((160 - pic.width) / 2), y + 160 - pic.height);
+  }
+
+  private renderDetail(ctx: CanvasRenderingContext2D): void {
+    const g = this.game;
+    const f = g.font;
+    const sp = this.entries[this.cursor]!;
+    const caught = this.isCaught(this.cursor);
+    // 左: 絵と名前
+    drawWindow(ctx, 4, 4, 240, 268);
+    ctx.fillStyle = '#e4eee0';
+    ctx.fillRect(14, 30, 220, 172);
+    ctx.fillStyle = '#d0e0cc';
+    ctx.fillRect(14, 170, 220, 32);
+    this.drawSprite(ctx, sp, 44, 36, caught);
+    f.draw(ctx, `No.${String(sp.num).padStart(3, '0')}`, 18, 12, UI.dim);
+    if (caught) capsuleMark(ctx, 216, 15);
+    const nw = f.measure(sp.name) * 2;
+    if (nw <= 220) f.drawScaled(ctx, sp.name, Math.round(124 - nw / 2), 210, 2, UI.text, UI.shadow);
+    else f.drawCenter(ctx, sp.name, 124, 222, UI.text, UI.shadow);
+
+    // 右: 分類・タイプ・たかさ・おもさ・すみか
+    drawWindow(ctx, 248, 4, W - 252, 268);
+    const x = 268;
+    f.draw(ctx, sp.dex.category, x, 18, UI.text, UI.shadow);
+    let tx = x;
+    for (const t of sp.types) tx += drawTypeTag(ctx, g, t, tx, 46) + 6;
+    f.draw(ctx, 'たかさ', x, 80, UI.dim);
+    f.drawRight(ctx, `${sp.dex.height.toFixed(1)}m`, x + 196, 80, UI.text, UI.shadow);
+    f.draw(ctx, 'おもさ', x, 104, UI.dim);
+    f.drawRight(ctx, `${sp.dex.weight.toFixed(1)}kg`, x + 196, 104, UI.text, UI.shadow);
+    f.draw(ctx, 'すみか', x, 136, UI.dim);
+    const places = sp.habitat.map((h) => HABITAT_NAMES[h] ?? h).join('・') || 'ふめい';
+    f.wrap(places, W - 252 - 40).slice(0, 2).forEach((line, i) => f.draw(ctx, line, x, 160 + i * 22, UI.text, UI.shadow));
+    for (const b of DETAIL_BTNS) button(ctx, g, b.label, b.x, DETAIL_BTN_Y, b.w, 36);
+
+    // 下: 説明（つかまえた種族だけ）
+    drawWindow(ctx, 4, 276, BACK.x - 8, 80);
+    if (caught) {
+      f.wrap(sp.dex.text, BACK.x - 48).slice(0, 3).forEach((line, i) => f.draw(ctx, line, 20, 286 + i * 22, UI.text, UI.shadow));
+    } else {
+      f.draw(ctx, 'つかまえると くわしい ことが わかる。', 20, 297, UI.dim);
+    }
+    button(ctx, g, 'もどる', BACK.x, BACK.y, BACK.w, BACK.h);
+  }
+}

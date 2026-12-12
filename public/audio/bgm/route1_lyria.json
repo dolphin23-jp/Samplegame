@@ -6,5 +6,7 @@
   "loopEndSample": 2817536,
   "matchScore": 0.9797,
   "waveCorr": 0.7595,
-  "source": "route1_lyria.mp3"
+  "source": "route1_lyria.mp3",
+  "loudnessTarget": -16.0,
+  "note": "2026-12-12: re-rendered from the archived raw at the same loop points, normalized to -16 LUFS (was about -12 LUFS, +0.5 dBTP)."
 }

@@ -16,6 +16,8 @@ export interface Game {
   frame: number;
   /** 設定が変わったとき（タッチ操作の表示など）に呼ぶ */
   onSettingsChanged(): void;
+  /** n フレーム待つ（イベント用） */
+  wait(frames: number): Promise<void>;
 }
 
 export abstract class Scene {

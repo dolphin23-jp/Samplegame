@@ -30,9 +30,11 @@ async function boot(): Promise<void> {
     touch.layout(layout);
   };
 
+  const timers: { at: number; fn: () => void }[] = [];
   const game: Game = {
     input, font, audio, save, frame: 0,
     scenes: new SceneStack(),
+    wait: (frames: number) => new Promise<void>((resolve) => { timers.push({ at: game.frame + Math.max(1, frames), fn: resolve }); }),
     onSettingsChanged: () => {
       audio.setVolumes(save.settings.bgmVolume, save.settings.sfxVolume);
       relayout();
@@ -57,7 +59,7 @@ async function boot(): Promise<void> {
   document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
-  audio.preload(['wild_battle', save.settings.routeBgm]);
+  audio.preload(['wild_battle', 'route1']);
   game.scenes.push(new TitleScene(game, !!saved?.savedAt));
   document.getElementById('loading')?.remove();
   relayout();
@@ -73,6 +75,9 @@ async function boot(): Promise<void> {
       input.update();
       game.scenes.update();
       game.frame++;
+      for (let i = timers.length - 1; i >= 0; i--) {
+        if (timers[i].at <= game.frame) { const t = timers.splice(i, 1)[0]; t.fn(); }
+      }
       acc -= STEP;
     }
     screen.ctx.fillStyle = '#101018';

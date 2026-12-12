@@ -1,0 +1,243 @@
+/**
+ * ゲームデータの型。種族・技・特性・道具はこの形で src/data/*.ts に書く。
+ * 効果の「仕組み」は現行世代を継承し、名前と説明文はオリジナル（設計書 §2）。
+ */
+import type { TypeId } from './types';
+
+export type StatKey = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
+export type StatKeyHp = 'hp' | StatKey;
+/** 能力ランク（攻撃〜素早さ＋命中・回避） */
+export type BoostKey = StatKey | 'acc' | 'eva';
+export type Stats = Record<StatKeyHp, number>;
+export type MajorStatus = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
+export type Weather = 'sun' | 'rain' | 'sand' | 'snow';
+export type MoveCategory = 'phys' | 'spec' | 'status';
+
+/** 技の性質（特性や持ち物の判定に使う） */
+export type MoveFlag =
+  | 'contact' // 直接攻撃
+  | 'sound' // 音
+  | 'punch' // パンチ
+  | 'bite' // かみつく
+  | 'pulse' // 波動
+  | 'slice' // 切る
+  | 'wind' // 風
+  | 'powder' // 粉
+  | 'bullet' // 弾
+  | 'thaw'; // 使うと自分のこおりが治る
+
+/**
+ * 1 つの技だけが持つ特別な効果。エンジン（src/battle/engine）が id ごとに処理する。
+ * ここにない効果は、下の汎用の項目（status・boosts・drain など）の組み合わせで表す。
+ */
+export type SpecialEffect =
+  | 'protect' // まもる（連続で使うと失敗しやすい）
+  | 'endure' // こらえる（HP1 で耐える）
+  | 'leech_seed' // やどりぎ（毎ターン 1/8 を吸う。くさタイプには無効）
+  | 'rest' // ねむって全回復（2 ターン眠る）
+  | 'roar' // 相手を交代させる（野生戦なら戦闘が終わる）
+  | 'pivot' // 攻撃のあと交代する
+  | 'fixed_level' // 自分のレベルと同じダメージ
+  | 'half_hp' // 相手の残り HP の半分のダメージ
+  | 'stealth_rock' // 相手の場に岩をまく（交代で出るたびにいわ相性のダメージ）
+  | 'spikes' // 相手の場にとげ（3 回まで重ねる。ひこう・浮いている相手には無効）
+  | 'toxic_spikes' // 相手の場に毒びし（2 回で猛毒）
+  | 'rapid_spin' // 自分の場の設置物を払い、素早さ +1
+  | 'reflect' // 5 ターン 物理ダメージ半減
+  | 'light_screen' // 5 ターン 特殊ダメージ半減
+  | 'tailwind' // 4 ターン 味方の素早さ 2 倍
+  | 'trick_room' // 5 ターン 遅い順に動く（もう一度使うと解除）
+  | 'haze' // 全員の能力ランクを元に戻す
+  | 'focus_energy' // 急所ランク +2
+  | 'belly_drum' // HP 半分と引きかえに攻撃最大
+  | 'facade' // 状態異常のとき威力 2 倍（やけどの半減もなし）
+  | 'hex' // 相手が状態異常なら威力 2 倍
+  | 'knock_off' // 相手の持ち物を落とす（持っていれば威力 1.5 倍）
+  | 'sucker_punch' // 相手が攻撃技を選んだときだけ成功（優先度は prio で指定）
+  | 'fake_out' // 出てすぐのターンだけ成功し、必ずひるませる
+  | 'gyro_ball' // 相手が速いほど強い（25×相手の素早さ÷自分の素早さ、最大 150）
+  | 'reversal' // 自分の HP が少ないほど強い
+  | 'eruption' // 自分の HP が多いほど強い（150×残りHP÷最大HP）
+  | 'venoshock' // 相手がどく状態なら威力 2 倍
+  | 'brine' // 相手の HP が半分以下なら威力 2 倍
+  | 'weather_ball' // 天気でタイプと威力が変わる
+  | 'solar_beam' // 1 ターンためて撃つ（晴れならすぐ）
+  | 'charge_turn' // 1 ターン目は空や地中に隠れ、2 ターン目に攻撃（隠れている間はほぼ当たらない）
+  | 'recharge' // 撃ったあと 1 ターン動けない
+  | 'explosion' // 自分は ひんしになる
+  | 'pain_split' // 自分と相手の HP を足して半分ずつにする
+  | 'heal_bell' // 味方全員の状態異常を治す
+  | 'taunt' // 3 ターン 変化技を出せなくする
+  | 'yawn' // 次のターンの終わりに眠らせる
+  | 'counter' // 受けた物理ダメージを 2 倍で返す
+  | 'mirror_coat' // 受けた特殊ダメージを 2 倍で返す
+  | 'weather_heal' // 回復量が天気で変わる（晴れ 2/3、雨・砂・雪 1/4、通常 1/2）
+  | 'roost' // HP を半分回復し、そのターンはひこうタイプを失う
+  | 'freeze_dry' // みずタイプにも効果ばつぐん
+  | 'acrobatics' // 持ち物がないと威力 2 倍
+  | 'payback' // 相手より後に動くと威力 2 倍
+  | 'stored_power' // 自分の能力ランクの上昇 1 段ごとに威力 +20
+  | 'foul_play' // 相手の攻撃で計算する
+  | 'body_press' // 自分の防御で計算する
+  | 'psyshock' // 特殊技だが相手の防御で計算する
+  | 'struggle' // わるあがき（技を出せないときに使う。反動 1/4）
+  | 'sleep_talk' // ねむっているときだけ、覚えている別の技をランダムに出す
+  | 'dream_eater' // ねむっている相手にだけ当たり、半分回復
+  | 'thief' // 自分が何も持っていなければ相手の持ち物を奪う
+  | 'trick' // 持ち物を入れかえる
+  | 'defog' // 両方の場の設置物と壁を払い、相手の回避 -1
+  | 'super_fang' // half_hp と同じ（別名）
+  | 'ohko'; // 使わない（一撃必殺は採用しない）
+
+export interface MoveData {
+  id: string;
+  /** オリジナルの名前（全角 8 文字以内） */
+  name: string;
+  type: TypeId;
+  cat: MoveCategory;
+  /** 威力（変化技・特殊計算は 0） */
+  power: number;
+  /** 命中（1〜100）。0 は必中 */
+  acc: number;
+  pp: number;
+  /** 優先度（-7〜+5、省略は 0） */
+  prio?: number;
+  /** 対象。省略時: 攻撃技と相手への変化技は 'foe'、自分を強化する技は 'self' */
+  target?: 'foe' | 'self' | 'field';
+  flags?: MoveFlag[];
+  /** 急所ランクの上乗せ（急所に当たりやすい技は 1） */
+  crit?: number;
+  /** 連続攻撃の回数（例: [2, 5]、[2, 2]） */
+  hits?: [number, number];
+  /** 与えたダメージのうち回復する割合（0.5 など） */
+  drain?: number;
+  /** 与えたダメージのうち反動で受ける割合（0.33 など） */
+  recoil?: number;
+  /** 自分の最大 HP に対する回復量（0.5 など） */
+  heal?: number;
+  /** 状態異常にする（変化技なら必ず、攻撃技なら statusChance % で） */
+  status?: MajorStatus;
+  statusChance?: number;
+  /** こんらんさせる確率（%。変化技は 100） */
+  confuse?: number;
+  /** ひるませる確率（%） */
+  flinch?: number;
+  /** 能力ランクの変化。boostSelf が true なら自分、false なら相手。boostChance は % （省略で 100） */
+  boosts?: Partial<Record<BoostKey, number>>;
+  boostSelf?: boolean;
+  boostChance?: number;
+  /** 天気を変える（5 ターン） */
+  weather?: Weather;
+  special?: SpecialEffect;
+  /** わざマシンの番号（ある技だけ） */
+  tm?: number;
+  /** 説明文（オリジナル。全角 40 文字程度） */
+  desc: string;
+}
+
+export interface AbilityData {
+  id: string;
+  name: string;
+  desc: string;
+}
+
+export type ItemPocket = 'medicine' | 'balls' | 'battle' | 'held' | 'evolution' | 'key' | 'tm' | 'berries';
+
+export interface ItemData {
+  id: string;
+  name: string;
+  pocket: ItemPocket;
+  /** 店での値段（売値は半分）。0 は売っていない */
+  price: number;
+  desc: string;
+  /** 効果のパラメータ（道具の種類ごとにエンジンや UI が読む） */
+  heal?: number; // HP を回復する量（9999 は全回復）
+  healPct?: number; // 最大 HP に対する割合で回復
+  cure?: MajorStatus[] | 'all' | 'conf';
+  revive?: number; // ひんしから回復する割合（0.5 / 1）
+  pp?: number; // PP を回復する量（99 は全回復）
+  ppAll?: boolean; // 全部の技の PP
+  ball?: number; // 捕獲の倍率（特別な条件は ballKind）
+  ballKind?: 'quick' | 'dusk' | 'net' | 'repeat' | 'timer' | 'heal' | 'level' | 'master' | 'luxury' | 'dive';
+  battleBoost?: Partial<Record<BoostKey, number>>; // 戦闘中に使う道具
+  ev?: Partial<Record<StatKeyHp, number>>; // 努力値を増やす（マイナスは減らす）
+  mint?: string; // 性格補正を変える（性格 id）
+  repel?: number; // むしよけの歩数
+  evolve?: true; // 進化の石など
+  rareCandy?: true;
+  tmMove?: string; // わざマシンで覚える技の id
+  /** 持ち物としての効果 id（エンジンが処理） */
+  held?: string;
+  /** 持ち物の効果の対象タイプ（タイプ強化の道具） */
+  heldType?: TypeId;
+}
+
+export type Growth = 'fast' | 'medium_fast' | 'medium_slow' | 'slow' | 'erratic' | 'fluctuating';
+
+export type EvoMethod =
+  | { to: string; level: number }
+  | { to: string; item: string }
+  | { to: string; friendship: number } // なつき度（0〜255）がこの値以上でレベルアップ
+  | { to: string; levelMove: string } // この技を覚えた状態でレベルアップ
+  | { to: string; trade: true }; // 使わない（交換進化はレベルや道具に置き換える）
+
+/** 生息地。出現表と図鑑の分布表示に使う */
+export type Habitat =
+  | 'village' | 'field' | 'forest' | 'cave' | 'mountain' | 'river' | 'city' | 'beach' | 'sea' | 'deepsea'
+  | 'volcano' | 'snow' | 'ruins' | 'sky' | 'special';
+
+export interface SpeciesForm {
+  /** 姿の名前（「〜のすがた」） */
+  name: string;
+  types?: [TypeId] | [TypeId, TypeId];
+  base?: [number, number, number, number, number, number];
+  ability?: string;
+}
+
+export interface SpeciesData {
+  /** 英小文字の id（画像ファイル名にも使う） */
+  id: string;
+  /** 図鑑番号（1〜150） */
+  num: number;
+  /** オリジナルの名前（カタカナ 6 文字以内） */
+  name: string;
+  types: [TypeId] | [TypeId, TypeId];
+  /** 種族値 [HP, 攻撃, 防御, 特攻, 特防, 素早さ] */
+  base: [number, number, number, number, number, number];
+  /** 通常の特性（1〜2 個） */
+  abilities: string[];
+  /** 隠れ特性（シンボル個体は必ずこれ） */
+  hidden?: string;
+  /** 捕まえやすさ（3〜255） */
+  catchRate: number;
+  /** 倒したときの基礎経験値 */
+  expYield: number;
+  growth: Growth;
+  /** 倒したときにもらえる努力値 */
+  evYield: Partial<Record<StatKeyHp, number>>;
+  evo?: EvoMethod[];
+  /** 進化前（図鑑の並びや卵の計算用） */
+  prevo?: string;
+  /** レベルで覚える技 [レベル, 技 id]。空なら自動生成（src/data/learnsets.ts） */
+  learnset?: [number, string][];
+  /** 自動生成の手がかり: 戦い方と、タイプ以外に覚えやすいタイプ */
+  style?: 'physical' | 'special' | 'mixed' | 'defensive' | 'support';
+  coverage?: TypeId[];
+  /** オス・メスの比率は扱わない（性別なし） */
+  habitat: Habitat[];
+  /** 出現しやすさ（common / uncommon / rare / special） */
+  rarity: 'common' | 'uncommon' | 'rare' | 'special';
+  dex: {
+    /** 分類（「〜モンスター」） */
+    category: string;
+    height: number; // m
+    weight: number; // kg
+    text: string; // 図鑑の説明（全角 60 文字程度）
+  };
+  /** 画像を描くときの指示（英語。既存作品の名前は書かない） */
+  art: string;
+  /** 一時的な姿変化（メガ進化相当）を後から足すための枠 */
+  forms?: SpeciesForm[];
+  /** 鳴き声の調整（省略で id から自動） */
+  cry?: Record<string, number | number[]>;
+}

@@ -75,7 +75,7 @@ export class AudioManager {
   }
 
   private async renderJingles(): Promise<Map<string, AudioBuffer>> {
-    const names: JingleName[] = ['victory', 'heal', 'item', 'save'];
+    const names: JingleName[] = ['victory', 'heal', 'item', 'save', 'badge', 'evolve', 'catch', 'levelup', 'trainerVictory'];
     const out = new Map<string, AudioBuffer>();
     await Promise.all(names.map(async (n) => out.set(n, await renderJingle(n, this.ctx.sampleRate))));
     return out;
@@ -90,12 +90,19 @@ export class AudioManager {
     let p = this.tracks.get(id);
     if (!p) {
       p = (async () => {
-        const [data, meta] = await Promise.all([
-          loadArrayBuffer(`audio/bgm/${id}.m4a`),
-          loadJson<{ loopStart: number; loopEnd: number }>(`audio/bgm/${id}.json`),
-        ]);
-        const buffer = await this.ctx.decodeAudioData(data);
-        return { buffer, loopStart: meta.loopStart, loopEnd: Math.min(meta.loopEnd, buffer.duration) };
+        try {
+          const [data, meta] = await Promise.all([
+            loadArrayBuffer(`audio/bgm/${id}.m4a`),
+            loadJson<{ loopStart: number; loopEnd: number }>(`audio/bgm/${id}.json`),
+          ]);
+          const buffer = await this.ctx.decodeAudioData(data);
+          return { buffer, loopStart: meta.loopStart, loopEnd: Math.min(meta.loopEnd, buffer.duration) };
+        } catch (e) {
+          // まだ作っていない曲は、似た曲で代わりに鳴らす
+          const alt = bgmFallback(id);
+          if (alt && alt !== id) return this.loadTrack(alt);
+          throw e;
+        }
       })();
       this.tracks.set(id, p);
     }
@@ -225,4 +232,19 @@ export class AudioManager {
     src.connect(g).connect(this.sfxBus);
     src.start();
   }
+}
+
+/** 曲が無いときの代わり（戦闘曲は野生戦、それ以外は道路の曲） */
+export function bgmFallback(id: string): string | null {
+  const table: Record<string, string> = {
+    trainer_battle: 'wild_battle', leader_battle: 'trainer_battle', rival_battle: 'trainer_battle', villain_battle: 'trainer_battle',
+    legend_battle: 'leader_battle', champion_battle: 'leader_battle', final_battle: 'champion_battle',
+    town: 'route1', home: 'town', city: 'town', port: 'city', lab: 'home', heal: 'town', trial: 'city', forest: 'route1', route: 'route1',
+    route2: 'route', cave: 'route', sea: 'route2', island: 'sea', volcano: 'cave', snow: 'route2', ruins: 'cave', shrine: 'ruins',
+    sky: 'route2', tower: 'ruins', villain: 'cave', rival: 'route', ending: 'title', title: 'town', hq: 'villain', gate: 'route',
+    shop: 'heal', village: 'town', evolution: 'heal', bridge: 'sky', legend: 'ruins',
+  };
+  if (table[id]) return table[id];
+  if (id.endsWith('_battle')) return 'wild_battle';
+  return id === 'route1' ? null : 'route1';
 }

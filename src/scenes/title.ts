@@ -1,28 +1,57 @@
-/** タイトル画面。最初のタップで音声を有効にし（iPad の Safari の制約）、ゲームを始める。 */
+/**
+ * タイトル画面。最初のタップで音声を有効にし（iPad の Safari の制約）、メニューを出す。
+ *  つづきから … レポートの つづきから（レポートが あるときだけ）
+ *  はじめから … あたらしく はじめる（レポートが あれば けしてよいか たずねる。せっていは のこす）
+ *  せってい   … 音の大きさ・文字の速さなど
+ * はじめの会話（名前を決める）は マップのイベントが受け持つ。
+ */
 import { loadImage } from '../engine/assets';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
+import { hasItem, playTime } from '../game/state';
 import { FieldScene } from '../overworld/field';
 import { loadFieldArt } from '../overworld/art';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from '../ui/window';
 import { newSave, writeSave } from '../save/save';
+import { ChoiceScene } from '../ui/choice';
+import { SettingsScene } from '../ui/startMenu';
+import { drawCursor, drawWindow, hit, ROW_H, UI } from '../ui/window';
+
+type Item = 'continue' | 'new' | 'settings';
+const LABEL: Record<Item, string> = { continue: 'つづきから', new: 'はじめから', settings: 'せってい' };
+
+/** メニューの まど（文字の行は y + 10 から ROW_H ごと） */
+const MENU = { x: W / 2 - 84, y: 112, w: 168 };
+/** つづきからの ときに出す レポートの なかみ */
+const INFO = { x: 20, y: 112, w: 196 };
 
 export class TitleScene extends Scene {
-  private imgs: HTMLImageElement[] = [];
+  private imgs: (HTMLImageElement | undefined)[] = [];
   private phase: 'tap' | 'menu' | 'leaving' = 'tap';
   private cursor = 0;
   private fade = 0;
-  private items: string[];
+  private items: Item[];
+  private canContinue: boolean;
 
-  constructor(game: Game, private hasSave: boolean) {
+  constructor(game: Game, hasSave: boolean) {
     super(game);
-    this.items = hasSave ? ['つづきから', 'はじめから'] : ['はじめから'];
+    const s = game.save;
+    // started を まだ持っていない セーブでも、すすめた あとが あれば つづきから を出す
+    this.canContinue = hasSave && (s.started || s.party.length > 0 || Object.keys(s.flags).length > 0);
+    this.items = this.canContinue ? ['continue', 'new', 'settings'] : ['new', 'settings'];
   }
 
   enter(): void {
-    for (const id of ['shiokaze', 'watabo', 'runemask']) void loadImage(`sprites/monsters/${id}_front.png`).then((i) => this.imgs.push(i));
+    ['shiokaze', 'watabo', 'runemask'].forEach((id, k) => {
+      loadImage(`sprites/monsters/${id}_front.png`).then((img) => { this.imgs[k] = img; }, () => {});
+    });
     // フィールドの絵は先に読み込んでおく（タイトルを見ているあいだに終わる）
     void loadFieldArt();
+    // 音声が まだ使えないときは、さいしょの タップで 鳴りはじめる
+    void this.game.audio.playBgm('title', { fadeIn: 1 });
+  }
+
+  private rowY(i: number): number {
+    return MENU.y + 10 + i * ROW_H;
   }
 
   update(): void {
@@ -40,19 +69,42 @@ export class TitleScene extends Scene {
       }
       return;
     }
+    const n = this.items.length;
     const prev = this.cursor;
-    if (inp.repeat('down')) this.cursor = (this.cursor + 1) % this.items.length;
-    if (inp.repeat('up')) this.cursor = (this.cursor + this.items.length - 1) % this.items.length;
+    if (inp.repeat('down')) this.cursor = (this.cursor + 1) % n;
+    if (inp.repeat('up')) this.cursor = (this.cursor + n - 1) % n;
     if (prev !== this.cursor) g.audio.sfx('cursor');
-    let chosen = inp.pressed('a') ? this.cursor : -1;
-    this.items.forEach((_, i) => { if (hit(inp.tap, W / 2 - 80, 150 + i * ROW_H, 160, ROW_H)) chosen = i; });
+    let chosen = inp.pressed('a') || inp.pressed('start') ? this.cursor : -1;
+    this.items.forEach((_, i) => { if (hit(inp.tap, MENU.x, this.rowY(i) - 3, MENU.w, ROW_H)) chosen = i; });
     if (chosen < 0) return;
+    this.cursor = chosen;
     g.audio.sfx('confirm');
-    if (this.items[chosen] === 'はじめから') {
-      const settings = g.save.settings;
-      Object.assign(g.save, newSave(), { settings });
-      if (this.hasSave) void writeSave(g.save);
+    const item = this.items[chosen];
+    if (item === 'settings') {
+      g.scenes.push(new SettingsScene(g, null));
+    } else if (item === 'continue') {
+      this.start(false);
+    } else if (this.canContinue) {
+      g.scenes.push(new ChoiceScene(g, 'いままでの レポートは きえてしまいます。\nよろしいですか？', ['はい', 'いいえ'], (i) => {
+        if (i === 0) this.start(true);
+      }));
+    } else {
+      this.start(true);
     }
+  }
+
+  /** フェードして フィールドへ。fresh なら あたらしい データで（せっていだけ のこす） */
+  private start(fresh: boolean): void {
+    const g = this.game;
+    if (fresh) {
+      // main.ts は はじめの save を にぎっているので、入れ物は そのままに 中身を入れかえる
+      const settings = g.save.settings;
+      Object.assign(g.save, newSave(), { settings, started: true });
+      if (this.canContinue) void writeSave(g.save);
+    } else {
+      g.save.started = true;
+    }
+    g.audio.stopBgm(0.8);
     this.phase = 'leaving';
   }
 
@@ -102,6 +154,7 @@ export class TitleScene extends Scene {
     // モンスター
     const pos = [[128, 356], [320, 362], [512, 356]];
     this.imgs.forEach((img, i) => {
+      if (!img) return;
       const [cx, by] = pos[i];
       const bob = Math.round(Math.sin(t / 25 + i) * 2);
       ctx.drawImage(img, Math.round(cx - img.width / 2), by - img.height + bob);
@@ -118,11 +171,12 @@ export class TitleScene extends Scene {
         f.drawCenter(ctx, s, W / 2, 159, UI.text, UI.shadow);
       }
     } else {
-      drawWindow(ctx, W / 2 - 84, 142, 168, this.items.length * ROW_H + 20);
+      drawWindow(ctx, MENU.x, MENU.y, MENU.w, this.items.length * ROW_H + 20);
       this.items.forEach((it, i) => {
-        f.draw(ctx, it, W / 2 - 44, 152 + i * ROW_H, UI.text, UI.shadow);
-        if (i === this.cursor) drawCursor(ctx, W / 2 - 62, 152 + i * ROW_H);
+        f.draw(ctx, LABEL[it], MENU.x + 40, this.rowY(i), UI.text, UI.shadow);
+        if (i === this.cursor) drawCursor(ctx, MENU.x + 22, this.rowY(i));
       });
+      if (this.items[this.cursor] === 'continue') this.drawInfo(ctx);
     }
     const v = 'パイロット版 v0.0.3';
     f.drawRight(ctx, v, W - 8, 6, '#f0f6ff', '#203040');
@@ -130,5 +184,20 @@ export class TitleScene extends Scene {
       ctx.fillStyle = `rgba(16,16,24,${this.fade})`;
       ctx.fillRect(0, 0, W, H);
     }
+  }
+
+  /** レポートの なかみ（なまえ・バッジ・ずかん・プレイじかん） */
+  private drawInfo(ctx: CanvasRenderingContext2D): void {
+    const s = this.game.save;
+    const f = this.game.font;
+    const rows: [string, string][] = [['なまえ', s.name], ['バッジ', `${s.badges.length}こ`]];
+    if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
+    rows.push(['プレイじかん', playTime(s)]);
+    drawWindow(ctx, INFO.x, INFO.y, INFO.w, rows.length * 22 + 18);
+    rows.forEach(([k, v], i) => {
+      const y = INFO.y + 10 + i * 22;
+      f.draw(ctx, k, INFO.x + 14, y, UI.text, UI.shadow);
+      f.drawRight(ctx, v, INFO.x + INFO.w - 14, y, UI.text, UI.shadow);
+    });
   }
 }

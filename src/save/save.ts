@@ -2,24 +2,56 @@
  * セーブデータ。IndexedDB に保存し、ファイルへの書き出し・読み込みもできる。
  * iPad の Safari はしばらく開かないサイトのデータを消すことがあるため、書き出しを保険にする。
  */
-export const SAVE_VERSION = 1;
+import type { Monster } from '../game/monster';
+
+export const SAVE_VERSION = 2;
+
+export type Facing = 'up' | 'down' | 'left' | 'right';
 
 export interface Settings {
   bgmVolume: number; // 0..1
   sfxVolume: number;
   textSpeed: 0 | 1 | 2; // おそい / ふつう / はやい
   touchControls: 'auto' | 'always' | 'hidden';
-  /** パイロット用: 道路の BGM を AI モデルごとに聴き比べる */
-  routeBgm: 'route1' | 'route1_lyria';
+  /** わざのアニメーション */
+  battleAnim: boolean;
+  /** 相手が倒れたとき、入れ替えるかたずねる（いれかえ）／たずねない（かちぬき） */
+  battleStyle: 'shift' | 'set';
 }
 
 export interface SaveData {
   version: number;
   savedAt: string | null;
   playSeconds: number;
-  player: { map: string; x: number; y: number; facing: 'up' | 'down' | 'left' | 'right' };
+  /** はじめの会話（名前を決めるところ）を済ませたか */
+  started: boolean;
+  name: string;
+  rival: string;
+  player: { map: string; x: number; y: number; facing: Facing };
+  /** 全滅したときに戻る場所（最後に立ち寄った いこいのいえ） */
+  respawn: { map: string; x: number; y: number };
+  money: number;
+  party: Monster[];
+  /** ボックス（30 匹ずつ） */
+  boxes: Monster[][];
+  bag: Record<string, number>;
+  /** 図鑑（見た・つかまえた種族の id） */
+  seen: string[];
+  caught: string[];
+  /** 試練の証（試練の id） */
+  badges: string[];
   flags: Record<string, boolean>;
+  vars: Record<string, number>;
+  /** むしよけの残り歩数 */
+  repel: number;
   settings: Settings;
+}
+
+export const BOX_COUNT = 8;
+export const BOX_SIZE = 30;
+
+export function defaultSettings(): Settings {
+  return { bgmVolume: 0.8, sfxVolume: 0.9, textSpeed: 1, touchControls: 'auto', battleAnim: true, battleStyle: 'shift' };
 }
 
 export function newSave(): SaveData {
@@ -27,9 +59,22 @@ export function newSave(): SaveData {
     version: SAVE_VERSION,
     savedAt: null,
     playSeconds: 0,
-    player: { map: 'test_village', x: 9, y: 9, facing: 'down' },
+    started: false,
+    name: 'ソラ',
+    rival: 'カイ',
+    player: { map: 'home_2f', x: 4, y: 4, facing: 'down' },
+    respawn: { map: 'satoyama', x: 10, y: 12 },
+    money: 3000,
+    party: [],
+    boxes: Array.from({ length: BOX_COUNT }, () => []),
+    bag: {},
+    seen: [],
+    caught: [],
+    badges: [],
     flags: {},
-    settings: { bgmVolume: 0.8, sfxVolume: 0.9, textSpeed: 1, touchControls: 'auto', routeBgm: 'route1' },
+    vars: {},
+    repel: 0,
+    settings: defaultSettings(),
   };
 }
 
@@ -39,13 +84,26 @@ export function migrate(raw: unknown): SaveData {
   if (!raw || typeof raw !== 'object') throw new Error('セーブデータの形式が正しくありません');
   const r = raw as Partial<SaveData>;
   if (typeof r.version !== 'number' || r.version > SAVE_VERSION) throw new Error('このバージョンでは読み込めないセーブデータです');
+  const settings = { ...base.settings, ...(r.settings ?? {}) } as Settings & { routeBgm?: string };
+  delete settings.routeBgm;
+  // v1 はパイロット版（試し歩きの村だけ）。進行は引き継がず、設定だけ残す
+  if (r.version < 2) return { ...base, settings };
+  const boxes = Array.from({ length: BOX_COUNT }, (_, i) => [...(r.boxes?.[i] ?? [])]);
   return {
     ...base,
     ...r,
     version: SAVE_VERSION,
     player: { ...base.player, ...(r.player ?? {}) },
+    respawn: { ...base.respawn, ...(r.respawn ?? {}) },
+    party: [...(r.party ?? [])],
+    boxes,
+    bag: { ...(r.bag ?? {}) },
+    seen: [...(r.seen ?? [])],
+    caught: [...(r.caught ?? [])],
+    badges: [...(r.badges ?? [])],
     flags: { ...(r.flags ?? {}) },
-    settings: { ...base.settings, ...(r.settings ?? {}) },
+    vars: { ...(r.vars ?? {}) },
+    settings,
   };
 }
 

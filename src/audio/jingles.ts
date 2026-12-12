@@ -4,7 +4,7 @@
  */
 import { noteFreq, render, tone, type Ctx } from './synth';
 
-export type JingleName = 'victory' | 'heal' | 'item' | 'save';
+export type JingleName = 'victory' | 'heal' | 'item' | 'save' | 'badge' | 'evolve' | 'catch' | 'levelup' | 'trainerVictory';
 
 interface Part { score: string; type: 'pulse' | 'triangle'; duty?: number; vol: number }
 interface Jingle { bpm: number; parts: Part[]; tail: number }
@@ -31,6 +31,45 @@ const J: Record<JingleName, Jingle> = {
       { type: 'pulse', duty: 0.5, vol: 0.18, score: 'G5:2 G5:2 G5:2 E5:2 C6:8' },
       { type: 'pulse', duty: 0.25, vol: 0.1, score: 'E5:2 E5:2 E5:2 C5:2 G5:8' },
       { type: 'triangle', vol: 0.45, score: 'C3:4 G3:4 C4:8' },
+    ],
+  },
+  badge: {
+    bpm: 132, tail: 0.6,
+    parts: [
+      { type: 'pulse', duty: 0.5, vol: 0.19, score: 'C5:2 E5:2 G5:2 C6:6 B5:2 A5:2 G5:2 | A5:4 F5:2 A5:2 C6:4 D6:4 | E6:12 R:4' },
+      { type: 'pulse', duty: 0.25, vol: 0.1, score: 'E4:2 G4:2 C5:2 E5:6 D5:2 C5:2 B4:2 | C5:4 A4:2 C5:2 E5:4 F5:4 | G5:12 R:4' },
+      { type: 'triangle', vol: 0.45, score: 'C3:4 G3:4 C4:4 G3:4 | F3:4 C4:4 G3:4 B3:4 | C4:12 R:4' },
+    ],
+  },
+  evolve: {
+    bpm: 120, tail: 0.7,
+    parts: [
+      { type: 'pulse', duty: 0.5, vol: 0.18, score: 'G4:2 A4:2 B4:2 D5:2 G5:4 F#5:2 G5:2 | A5:4 B5:4 D6:8' },
+      { type: 'pulse', duty: 0.25, vol: 0.1, score: 'D4:2 E4:2 G4:2 B4:2 D5:4 C5:2 D5:2 | E5:4 G5:4 B5:8' },
+      { type: 'triangle', vol: 0.45, score: 'G2:8 G3:8 | C3:4 D3:4 G3:8' },
+    ],
+  },
+  catch: {
+    bpm: 150, tail: 0.5,
+    parts: [
+      { type: 'pulse', duty: 0.5, vol: 0.18, score: 'E5:2 G5:2 C6:2 G5:2 E6:4 D6:2 C6:2 | D6:4 B5:4 C6:8' },
+      { type: 'pulse', duty: 0.25, vol: 0.1, score: 'C5:2 E5:2 G5:2 E5:2 C6:4 B5:2 A5:2 | B5:4 G5:4 E5:8' },
+      { type: 'triangle', vol: 0.45, score: 'C3:4 G3:4 C4:4 E3:4 | G3:4 G2:4 C3:8' },
+    ],
+  },
+  levelup: {
+    bpm: 180, tail: 0.3,
+    parts: [
+      { type: 'pulse', duty: 0.5, vol: 0.17, score: 'C5:2 E5:2 G5:2 C6:6' },
+      { type: 'triangle', vol: 0.4, score: 'C3:4 G3:4 C4:4' },
+    ],
+  },
+  trainerVictory: {
+    bpm: 150, tail: 0.6,
+    parts: [
+      { type: 'pulse', duty: 0.5, vol: 0.2, score: 'C5:2 D5:2 E5:2 G5:4 E5:2 G5:4 | A5:2 B5:2 C6:4 G5:4 E5:4 | F5:2 G5:2 A5:2 B5:2 C6:4 D6:4 | E6:8 R:8' },
+      { type: 'pulse', duty: 0.25, vol: 0.11, score: 'G4:2 B4:2 C5:2 E5:4 C5:2 E5:4 | F5:2 G5:2 A5:4 E5:4 C5:4 | D5:2 E5:2 F5:2 G5:2 A5:4 B5:4 | C6:8 R:8' },
+      { type: 'triangle', vol: 0.45, score: 'C3:4 G3:4 C4:4 G3:4 | F3:4 C4:4 E3:4 C3:4 | D3:4 A3:4 G3:4 G2:4 | C3:8 R:8' },
     ],
   },
   save: {

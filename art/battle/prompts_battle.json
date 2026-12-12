@@ -1,0 +1,22 @@
+{
+ "template": "2D pixel art battle background for a cute anime-style monster-collecting RPG, like a handheld console RPG but at higher resolution. Wide 16:9 scenery: {s}. Composition: the sky and distant scenery fill only the top 40% of the image; the horizon line sits at about 40% of the image height, and everything below it is open, flat, empty ground seen from a slightly elevated front view, receding into the distance. Crisp clean pixels, limited color palette, soft cel shading, bright appealing colors. No characters, no animals, no creatures, no people, no platforms, no circles, ovals or rings on the ground, no text, no UI, no border.",
+ "scenes": {
+  "field": "a sunny grassy meadow with gentle rolling green hills, small scattered flowers, a few distant round trees, a blue sky with fluffy white clouds",
+  "forest": "a clearing deep in a lush green forest, tall tree trunks and leafy canopy framing the sides and the background, dappled sunbeams, soft mossy grass floor",
+  "cave": "inside a dim rocky cave, brown-grey rock walls and hanging stalactites in the background, a few softly glowing blue crystals, a flat dusty stone floor",
+  "mountain": "a high rocky mountain plateau, jagged grey-brown peaks in the distance under a clear pale sky, sparse alpine grass and pebbles on flat rocky ground",
+  "city": "a bright modern city plaza, colorful buildings with many windows and a few street lamps in the background, clean grey paved ground",
+  "beach": "a sunny sandy beach, a turquoise sea with gentle white waves on the horizon, a couple of palm trees at the far edges, smooth pale sand ground",
+  "sea": "the open ocean on a clear day, deep blue water with sparkling small waves stretching to the horizon, a few distant clouds; the lower half is calm open water surface",
+  "volcano": "a volcanic crater area, dark basalt rocks, glowing orange lava flows and smoke in the background, a smoky red-orange sky, flat ash-grey ground",
+  "snow": "a snowy field, snow-covered pine trees and white mountains in the background, a pale blue sky with light snowfall, smooth flat snow ground",
+  "ruins": "ancient stone ruins, crumbling pillars and arches with faint glowing blue rune lines in the background, hanging vines, a worn flat stone floor",
+  "sky": "high above a sea of clouds, floating grassy islands with small waterfalls in the distance, a bright blue sky; the foreground is the flat grassy top of a floating island",
+  "shrine": "a quiet mountain shrine courtyard, a wooden shrine hall with a curved roof and stone lanterns in the background, red maple trees, flat raked gravel ground",
+  "indoor": "inside a cozy house, wooden walls with a bookshelf, a window and a potted plant in the background, warm lamp light, a smooth wooden floor",
+  "trial": "inside a grand arena hall, tall white marble pillars, plain hanging banners without any letters, high windows with light beams, a polished stone floor",
+  "tower": "the top of a tall white-and-gold sky tower, open bright sky with clouds far below, a low ornate railing at the far edge, a flat white stone floor",
+  "night": "a grassy meadow at night, a starry sky with a large bright moon, dark blue hills in the distance, a few glowing fireflies, moonlit grass ground"
+ },
+ "note": "field and cave were generated with an earlier template wording: the horizon line sits at about 40% of the image height; the lower half of the image is open, flat, empty ground ..."
+}

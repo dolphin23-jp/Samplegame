@@ -1,0 +1,19 @@
+{
+ "template": "Seamless tileable texture for the ground of a top-down 2D pixel art RPG map: {x}. Viewed straight from above, flat even lighting, uniform density across the whole image with no large features, no vignette, no border. Crisp pixel art with soft subtle shading and pleasant colors, in the cute style of handheld console RPGs. No text, no objects, no characters.",
+ "textures": {
+  "pave": "light grey square stone paving slabs laid in a perfectly regular grid of exactly 8 by 8 equal slabs filling the whole image edge to edge, thin darker grout lines, slight color variation between slabs, a few tiny cracks",
+  "sand": "smooth warm pale beach sand with fine grains, faint wind ripples and a few tiny pebbles",
+  "snow": "fresh soft snow, white with very soft pale blue shading, small gentle bumps and tiny sparkles",
+  "cave": "cave floor of dark grey-brown packed earth with small pebbles, faint cracks and a few tiny rocks",
+  "dirt": "dark brown soil with small pebbles, faint cracks and tiny roots",
+  "ash": "volcanic ash ground, dark charcoal grey with fine black and grey grit, small cinders and a few tiny glowing orange embers",
+  "floor": "warm honey-brown wooden floor planks running horizontally, exactly 8 rows of planks of equal height filling the image edge to edge, staggered plank joints, subtle wood grain",
+  "tilef": "clean indoor floor of cream-white square ceramic tiles in a perfectly regular grid of exactly 8 by 8 equal tiles filling the image edge to edge, thin light grey grout lines, faint glossy highlights",
+  "rock": "rough cliff rock face, grey-brown layered stone with cracks, small ledges and horizontal strata, seen straight from the front",
+  "iwall": "indoor wallpaper seen flat from the front, soft cream and pale mint vertical stripes, exactly 8 stripe repeats across the image, with a tiny repeating white flower motif",
+  "ice": "smooth pale cyan-blue ice surface with faint white cracks, frosty patches and glossy highlights",
+  "lava": "molten lava, glowing bright orange and yellow flowing streams between dark red-black cooling crust plates",
+  "cloud": "a walkable surface of soft fluffy clouds seen from above, puffy white and very pale blue cloud lumps packed tightly together",
+  "ruinfloor": "ancient temple floor of large weathered sandy-grey stone slabs in a regular grid of exactly 4 by 4 equal square slabs filling the image edge to edge, worn carved line patterns, small cracks and tiny moss patches"
+ }
+}

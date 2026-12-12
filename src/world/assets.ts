@@ -1,0 +1,70 @@
+/**
+ * 絵の一覧（マップやトレーナーのデータが使ってよい名前）。
+ * 絵がまだ無いものは、コードで描いた仮の絵や、既存の絵の色違いで代わりに表示する（art.ts）。
+ * ここに名前を足したら、tools/gen/ の生成リストにも足して、絵を作る。
+ */
+
+/** 歩くキャラ（32×48 の 12 コマ。public/sprites/field/chars/<name>.png） */
+export const NPC_SPRITES = [
+  // 主要人物
+  'player', 'kai', 'tsukumo', 'mama', 'kai_mama',
+  // 試練の主
+  'hayate', 'hotaru', 'tetsuji', 'raika', 'nagisa', 'kagari', 'miko', 'ryuzen',
+  // 四天と王者
+  'e_hyoka', 'e_gouki', 'e_yami', 'e_hime', 'champion',
+  // ヨイヤミ団
+  'yunagi', 'shigure', 'tsumuji', 'grunt_m', 'grunt_f',
+  // 町の人・トレーナー
+  'boy', 'girl', 'man', 'woman', 'oldman', 'oldwoman', 'hiker', 'swimmer_m', 'swimmer_f', 'fisher', 'scientist',
+  'worker', 'sailor', 'bugkid', 'lass', 'ace_m', 'ace_f', 'shrine', 'nurse', 'clerk', 'guard', 'mystic', 'skier',
+] as const;
+export type NpcSprite = (typeof NPC_SPRITES)[number];
+
+/** 戦闘で見せるトレーナーの絵（public/sprites/trainers/<name>.png、高さ 160 前後） */
+export const TRAINER_SPRITES = [
+  'player_back', 'kai', 'hayate', 'hotaru', 'tetsuji', 'raika', 'nagisa', 'kagari', 'miko', 'ryuzen',
+  'e_hyoka', 'e_gouki', 'e_yami', 'e_hime', 'champion', 'yunagi', 'shigure', 'tsumuji', 'grunt_m', 'grunt_f',
+  'boy', 'girl', 'hiker', 'swimmer_m', 'swimmer_f', 'fisher', 'scientist', 'worker', 'sailor', 'bugkid', 'lass',
+  'ace_m', 'ace_f', 'shrine', 'mystic', 'skier', 'oldman',
+] as const;
+
+/** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */
+export const BUILDINGS: Record<string, { w: number; h: number; door: [number, number] }> = {
+  house_red: { w: 5, h: 4, door: [2, 3] },
+  house_blue: { w: 5, h: 4, door: [2, 3] },
+  house_green: { w: 5, h: 4, door: [2, 3] },
+  house_yellow: { w: 5, h: 4, door: [2, 3] },
+  lab: { w: 7, h: 5, door: [3, 4] },
+  heal: { w: 6, h: 5, door: [3, 4] },
+  shop: { w: 5, h: 4, door: [2, 3] },
+  trial: { w: 8, h: 6, door: [4, 5] },
+  city_a: { w: 6, h: 6, door: [3, 5] },
+  city_b: { w: 6, h: 6, door: [2, 5] },
+  harbor: { w: 8, h: 4, door: [4, 3] },
+  lighthouse: { w: 3, h: 7, door: [1, 6] },
+  shrine: { w: 6, h: 5, door: [3, 4] },
+  cabin: { w: 4, h: 4, door: [2, 3] },
+  hut_snow: { w: 5, h: 4, door: [2, 3] },
+  tent: { w: 4, h: 3, door: [2, 2] },
+  gate: { w: 4, h: 3, door: [2, 2] },
+  ruin_gate: { w: 6, h: 5, door: [3, 4] },
+  tower: { w: 6, h: 8, door: [3, 7] },
+  cave_mouth: { w: 3, h: 3, door: [1, 2] },
+};
+
+/** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */
+export const DECOR = [
+  // 屋外
+  'barrel', 'firewood', 'stump', 'bush', 'ruin_broken', 'ruin_wall', 'ruin_block', 'crate', 'lamp', 'bench', 'mailbox',
+  'flowerbed', 'well', 'boat', 'buoy', 'anchor', 'statue', 'torii', 'lantern', 'snowman', 'cart', 'pickaxe_rack',
+  'rune_stone', 'boulder', 'cactus', 'shell', 'fountain', 'sign_board', 'pc_terminal',
+  // 屋内
+  'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
+  'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar',
+] as const;
+
+/** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */
+export const BATTLE_BGS = [
+  'field', 'forest', 'cave', 'mountain', 'city', 'beach', 'sea', 'volcano', 'snow', 'ruins', 'sky', 'shrine', 'indoor',
+  'trial', 'tower', 'night',
+] as const;

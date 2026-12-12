@@ -1,0 +1,104 @@
+/**
+ * フィールドから戦闘を始める入口（野生・トレーナー）と、全滅したときの処理。
+ */
+import type { Game } from '../engine/scene';
+import { createMonster, isFainted, maxHp, type Monster } from '../game/monster';
+import { healParty, markSeen } from '../game/state';
+import type { FieldScene } from '../overworld/field';
+import { MessageScene } from '../ui/message';
+import type { MapDef, TrainerDef } from '../world/types';
+import type { BattleResult } from './engine/state';
+import { BattleScene, type BattleSetup } from './battleScene';
+import type { Weather } from '../data/schema';
+
+export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
+  return new Promise((resolve) => {
+    void game.audio.pushBgm(setup.bgm);
+    game.audio.sfx(setup.legend || setup.symbol ? 'strongEncounter' : 'encounter');
+    game.scenes.push(new BattleScene(game, setup, (r) => {
+      void game.audio.popBgm();
+      resolve(r);
+    }));
+  });
+}
+
+/** マップのテーマと場所から戦闘背景を決める */
+/** 試練の主・四天・王者は専用の背景（マップの battleBg か 'trial'） */
+const BOSS_CLASS = /試練|しれん|四天|してん|王者|おうじゃ/;
+
+export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'other' = 'grass'): string {
+  if (def.battleBg) return def.battleBg;
+  if (place === 'water') return 'sea';
+  switch (def.theme) {
+    case 'village': case 'field': return 'field';
+    case 'indoor': return 'indoor';
+    default: return def.theme;
+  }
+}
+
+function mapWeather(w: Weather | null | undefined): Weather | null {
+  return w ?? null;
+}
+
+export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
+  opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean } = {}): Promise<BattleResult> {
+  const mon = createMonster(species, level, { hidden: opts.symbol, moves: opts.moves, metMap: field.map.id });
+  // シンボル個体は努力値つき（少し強い）
+  if (opts.symbol && !opts.legend) for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const) mon.evs[k] = 40;
+  mon.hp = maxHp(mon);
+  markSeen(game.save, species);
+  const r = await startBattle(game, {
+    kind: 'wild',
+    enemy: [mon],
+    bg: opts.bg ?? battleBgFor(field.map.def, opts.place ?? 'grass'),
+    bgm: opts.legend ? 'legend_battle' : 'wild_battle',
+    noRun: opts.noRun,
+    legend: opts.legend,
+    symbol: opts.symbol,
+    place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
+    weather: mapWeather(field.weather),
+  });
+  if (r === 'lose') await whiteout(game, field);
+  return r;
+}
+
+export function buildTrainerParty(tr: TrainerDef): Monster[] {
+  return tr.party.map((p) => {
+    const m = createMonster(p.species, p.level, { moves: p.moves, item: p.item ?? null, nature: p.nature, evs: p.evs, shinyChance: 0 });
+    if (p.ability) m.ability = p.ability;
+    return m;
+  });
+}
+
+export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef, opts: { canLose?: boolean } = {}): Promise<BattleResult> {
+  const enemy = buildTrainerParty(tr);
+  for (const m of enemy) markSeen(game.save, m.species);
+  return startBattle(game, {
+    kind: 'trainer',
+    enemy,
+    trainer: tr,
+    bg: BOSS_CLASS.test(tr.cls) ? (field.map.def.battleBg ?? 'trial') : battleBgFor(field.map.def),
+    bgm: tr.bgm ?? 'trainer_battle',
+    canLose: opts.canLose,
+    place: 'other',
+    weather: mapWeather(field.weather),
+  });
+}
+
+/** 全滅: お金を少し失って、最後に休んだ場所へ戻る */
+export async function whiteout(game: Game, field: FieldScene): Promise<void> {
+  const s = game.save;
+  const top = Math.max(1, ...s.party.map((m) => m.level));
+  const mult = [8, 16, 24, 36, 48, 64, 80, 100, 120][Math.min(8, s.badges.length)];
+  const lost = Math.min(s.money, top * mult);
+  s.money -= lost;
+  await new Promise<void>((r) => game.scenes.push(new MessageScene(game,
+    `${s.name}は めのまえが まっくらに なった！${lost > 0 ? `\n${lost}リン おとして しまった……` : ''}`, () => r())));
+  healParty(s);
+  await field.loadMap(s.respawn.map, s.respawn.x, s.respawn.y, 'up');
+  await new Promise<void>((r) => game.scenes.push(new MessageScene(game, 'モンスターたちは すっかり げんきに なった。\nむりを しないで いこう。', () => r())));
+}
+
+export function partyAlive(game: Game): boolean {
+  return game.save.party.some((m) => !isFainted(m));
+}
