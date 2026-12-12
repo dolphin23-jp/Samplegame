@@ -10,7 +10,7 @@ import { effectiveness, TYPE_COLORS, TYPE_NAMES, type TypeId } from '../data/typ
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { displayName, evolutionTarget, isFainted, maxPp, speciesOf, type Monster } from '../game/monster';
-import { monsterSprite, type Img } from '../game/sprites';
+import { monsterSprite, spriteBounds, type Img } from '../game/sprites';
 import { addMoney, giveMonster, hasItem, markSeen, removeItem } from '../game/state';
 import { trainerSprite } from '../game/trainerSprites';
 import { EvolutionScene } from '../scenes/evolution';
@@ -38,9 +38,18 @@ export interface BattleSetup {
   weather: Weather | null;
 }
 
-/** 画面の配置（640×360）。敵は右奥、味方は左手前。味方の足元はメッセージ欄に少し隠れる */
+/**
+ * 画面の配置（640×360）。敵は右奥、味方は左手前。x は絵の左右の中央、y は絵の下端（足元）。
+ * モンスターの絵の大きさは種族のサイズクラスで変わる（src/data/sizes.ts。96〜224px、どれも 1 ドット = 2px）。
+ * - 敵: 足元を足場の中央にそろえる。いちばん大きい絵（高さ 176px）でも画面の上と HP の枠に かからない
+ * - 味方: 背面の絵は一段大きく、下の方（ALLY_HIDE の割合）がメッセージ欄に隠れる
+ */
 const ENEMY = { x: 470, y: 180 };
-const ALLY = { x: 172, y: 300 };
+const ALLY = { x: 172, y: MSG_BOX.y };
+const ALLY_HIDE = 0.1;
+/** 足場（だ円）の中心と横の半径 */
+const ENEMY_PLAT = { x: ENEMY.x, y: ENEMY.y - 4, rx: 118 };
+const ALLY_PLAT = { x: ALLY.x, y: 288, rx: 136 };
 const INFO_W = 276;
 const ENEMY_BOX = { x: 14, y: 16, w: INFO_W, h: 60 };
 const ALLY_BOX = { x: W - INFO_W - 12, y: 192, w: INFO_W, h: 84 };
@@ -330,7 +339,6 @@ export class BattleScene extends Scene {
       const dir = side === 0 ? -1 : 1;
       this.queue(this.tween(16, (p) => { this.trainerOff[tkey] = dir * 320 * p; }), this.call(() => { this.showTrainer[tkey] = false; }));
     }
-    const base = side === 0 ? ALLY : ENEMY;
     this.queue(
       this.call(() => {
         this.setFromSnap(d, index, snap);
@@ -340,7 +348,7 @@ export class BattleScene extends Scene {
         d.scale = 0.05;
         d.white = 1;
         this.game.audio.sfx('ballOpen');
-        this.burst(side, '#ffffff', 'star', 14, base.x, base.y - 60);
+        this.burst(side, '#ffffff', 'star', 14);  // 出てくる絵の中心から
         if (side === 1) markSeen(this.game.save, snap.species);
       }),
       this.tween(12, (p) => { d.scale = 0.05 + 0.95 * p; }),
@@ -459,8 +467,8 @@ export class BattleScene extends Scene {
     const c = this.capsule;
     const sx = 120;
     const sy = 250;
-    const tx = ENEMY.x;
-    const ty = ENEMY.y - 70;
+    // 敵の絵の中心に当たり、足場に落ちる（絵の大きさで高さが変わる）
+    const { x: tx, y: ty } = this.center(1);
     const groundY = ENEMY.y - 12;
     this.queue(
       this.call(() => { c.item = item; c.visible = true; c.x = sx; c.y = sy; this.game.audio.sfx('ballThrow'); }),
@@ -475,7 +483,7 @@ export class BattleScene extends Scene {
     }
     this.queue(
       this.call(() => { this.game.audio.sfx('ballOpen'); d.white = 1; this.burst(1, '#ffffff', 'dot', 16, tx, ty); }),
-      this.tween(12, (p) => { d.scale = 1 - 0.95 * p; d.offY = -60 * p; }),
+      this.tween(12, (p) => { d.scale = 1 - 0.95 * p; d.offY = (ty - ENEMY.y) * p; }),  // カプセルの位置へ吸いこまれる
       this.call(() => { d.visible = false; d.offY = 0; }),
       this.wait(8),
       this.tween(12, (p) => { c.y = ty + (groundY - ty) * p * p; c.rot = 0; }),
@@ -546,9 +554,42 @@ export class BattleScene extends Scene {
     }
   }
 
-  private center(side: Side): { x: number; y: number } {
-    const base = side === 0 ? ALLY : ENEMY;
-    return { x: base.x, y: base.y - (side === 0 ? 90 : 70) };
+  /** その側のモンスターの絵（いま出ている種族。正面・背面・強い個体用の大きい正面） */
+  private monImg(side: Side): Img | null {
+    const snap = this.disp[side].snap;
+    if (!snap) return null;
+    const view = side === 0 ? 'back' : this.setup.symbol || this.setup.legend ? 'front_big' : 'front';
+    return monsterSprite(snap.species, view, snap.shiny);
+  }
+
+  /** 絵の下端の中央（足元）。味方は大きさに応じて下の方がメッセージ欄に隠れる */
+  private monBase(side: Side, img: Img): { x: number; y: number } {
+    return side === 1 ? ENEMY : { x: ALLY.x, y: ALLY.y + Math.round(img.height * ALLY_HIDE) };
+  }
+
+  /**
+   * モンスターの見える部分の四角（休んでいるときの位置。ゆれ・技の動き・出し入れの拡大縮小は含めない）。
+   * 味方はメッセージ欄に隠れた下の方を除く。技の演出は これと center() を基準にする。
+   */
+  monRect(side: Side): { x: number; y: number; w: number; h: number } {
+    const img = this.monImg(side);
+    if (!img) {
+      // まだ出ていない: ふつうの大きさ（M）の目安
+      const base = side === 1 ? ENEMY : ALLY;
+      return { x: base.x - 60, y: base.y - 130, w: 120, h: 126 };
+    }
+    const base = this.monBase(side, img);
+    const b = spriteBounds(img);
+    const x = Math.round(base.x - img.width / 2) + b.x;
+    const y = base.y - img.height + b.y;
+    const bottom = side === 0 ? Math.min(y + b.h, MSG_BOX.y) : y + b.h;
+    return { x, y, w: b.w, h: Math.max(1, bottom - y) };
+  }
+
+  /** モンスターの見える部分の中心（技の演出・カプセル・光の粒の基準） */
+  center(side: Side): { x: number; y: number } {
+    const r = this.monRect(side);
+    return { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
   }
 
   private burst(side: Side, color: string, shape: Particle['shape'], n: number, cx?: number, cy?: number): void {
@@ -830,8 +871,8 @@ export class BattleScene extends Scene {
       ctx.fillStyle = 'rgba(40,20,80,0.18)';
       ctx.fillRect(0, 0, W, H);
     }
-    drawPlatform(ctx, this.setup.bg, ENEMY.x, ENEMY.y - 4, 118);
-    drawPlatform(ctx, this.setup.bg, ALLY.x, ALLY.y - 12, 136);
+    drawPlatform(ctx, this.setup.bg, ENEMY_PLAT.x, ENEMY_PLAT.y, ENEMY_PLAT.rx);
+    drawPlatform(ctx, this.setup.bg, ALLY_PLAT.x, ALLY_PLAT.y, ALLY_PLAT.rx);
     this.drawTrainers(ctx);
     this.drawMon(ctx, 1);
     this.drawCapsule(ctx);
@@ -868,7 +909,7 @@ export class BattleScene extends Scene {
     }
     if (this.showTrainer.player) {
       const img = trainerSprite('player_back');
-      ctx.drawImage(img, Math.round(ALLY.x - img.width / 2 + this.trainerOff.player - 20), Math.round(ALLY.y - img.height + 10));
+      ctx.drawImage(img, Math.round(ALLY.x - img.width / 2 + this.trainerOff.player - 20), Math.round(ALLY_PLAT.y + 22 - img.height));
     }
   }
 
@@ -876,12 +917,13 @@ export class BattleScene extends Scene {
     const d = this.disp[side];
     if (!d.visible || !d.snap) return;
     if (d.flash > 0 && Math.floor(d.flash / 3) % 2 === 0) return;
-    const img = monsterSprite(d.snap.species, side === 1 ? 'front' : 'back', d.snap.shiny);
-    const base = side === 1 ? ENEMY : ALLY;
+    const img = this.monImg(side)!;
+    const base = this.monBase(side, img);
     const idle = this.mode === 'command' || this.mode === 'moves';
     const bob = idle ? Math.round(Math.sin(this.t / (side === 0 ? 16 : 22)) * (side === 0 ? 2 : 1)) : 0;
-    const w = img.width * d.scale;
-    const h = img.height * d.scale;
+    // 休んでいるときは 1 ドット = 2px のまま（拡大縮小は出し入れの演出のときだけ）
+    const w = d.scale === 1 ? img.width : Math.round(img.width * d.scale);
+    const h = d.scale === 1 ? img.height : Math.round(img.height * d.scale);
     const x = Math.round(base.x - w / 2 + d.offX);
     const y = Math.round(base.y - h + d.offY + bob);
     let src: Img = img;
@@ -891,12 +933,14 @@ export class BattleScene extends Scene {
       ctx.drawImage(src, 0, 0, img.width, vis, x, y + (img.height - vis), img.width, vis);
       return;
     }
-    // 影
-    if (d.scale > 0.5) {
-      ctx.fillStyle = 'rgba(0,0,0,0.13)';
-      ctx.beginPath(); ctx.ellipse(base.x + d.offX, base.y - 6, w * 0.3, 8, 0, 0, Math.PI * 2); ctx.fill();
+    // 足元の影（見える部分の幅に合わせる。敵だけ。味方の足元はメッセージ欄の下）
+    if (side === 1 && d.scale > 0.5) {
+      const b = spriteBounds(img);
+      const rx = Math.max(14, b.w * 0.36) * d.scale;
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.beginPath(); ctx.ellipse(base.x + d.offX, base.y - 4, rx, Math.min(10, Math.max(5, rx * 0.16)), 0, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.drawImage(src, 0, 0, img.width, img.height, x, y, Math.round(w), Math.round(h));
+    ctx.drawImage(src, 0, 0, img.width, img.height, x, y, w, h);
   }
 
   /** 白く光らせた絵（作業用のキャンバスに描く） */

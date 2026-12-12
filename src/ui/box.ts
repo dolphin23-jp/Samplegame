@@ -10,7 +10,7 @@ import { ITEMS } from '../data/items';
 import { BOX_COUNT, BOX_SIZE } from '../save/save';
 import { addItem, PARTY_MAX } from '../game/state';
 import { displayName, fullHeal, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
-import { monsterSprite, type Img } from '../game/sprites';
+import { drawSpriteAt, fitScale, monsterSprite, type Img } from '../game/sprites';
 import { ChoiceScene } from './choice';
 import { MessageScene } from './message';
 import { SummaryScene } from './summary';
@@ -439,11 +439,7 @@ export class BoxScene extends Scene {
       return;
     }
     const img = monsterSprite(m.species, 'front', m.shiny);
-    const k = Math.min(1, 120 / Math.max(img.width, img.height));
-    const dw = Math.round(img.width * k);
-    const dh = Math.round(img.height * k);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, Math.round(cx - dw / 2), 12 + 120 - dh, dw, dh);
+    drawSpriteAt(ctx, img, cx, 12 + 118, fitScale(img, INFO_WIN.w - 20, 114));
     f.drawCenter(ctx, displayName(m), cx, 138, UI.text, UI.shadow);
     f.drawCenter(ctx, isFainted(m) ? `Lv${m.level}　ひんし` : `Lv${m.level}`, cx, 158, isFainted(m) ? UI.accent : UI.text, UI.shadow);
     speciesOf(m).types.forEach((t, i) => drawTypeTag(ctx, g, t, INFO_WIN.x + 14, 182 + i * 24));

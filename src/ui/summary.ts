@@ -17,7 +17,7 @@ import {
   calcStats, displayName, EV_MAX, EV_TOTAL, expProgress, expToNext, isFainted, maxHp, maxPp, speciesOf, STAT_KEYS,
   type Monster,
 } from '../game/monster';
-import { monsterSprite } from '../game/sprites';
+import { drawSpriteAt, fitScale, monsterSprite } from '../game/sprites';
 import { STAT_NAMES, STATUS_NAMES } from '../game/useItem';
 import { drawCursor, drawWindow, hit, UI } from './window';
 
@@ -123,17 +123,14 @@ export function speciesById(id: string): SpeciesData | null {
   }
 }
 
-/** モンスターの絵（正面）を、size ドットの四角に収まるように描く。cx は中央、bottom は下端 */
+/** モンスターの絵（正面）を、size ドットの四角に収まるように描く。cx は中央、bottom は下端。
+ * 原寸より大きくはしない（小さい種族は小さいまま。枠に入らない大きい種族だけ縮める） */
 export function drawMonSprite(ctx: CanvasRenderingContext2D, species: string, shiny: boolean, cx: number, bottom: number,
   size: number, alpha = 1): void {
   const img = monsterSprite(species, 'front', shiny);
-  const k = size / Math.max(img.width, img.height, 1);
-  const w = Math.round(img.width * k);
-  const h = Math.round(img.height * k);
   const prevA = ctx.globalAlpha;
-  ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = prevA * alpha;
-  ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottom - h), w, h);
+  drawSpriteAt(ctx, img, cx, bottom, fitScale(img, size, size));
   ctx.globalAlpha = prevA;
 }
 
