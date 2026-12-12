@@ -5,7 +5,7 @@ import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import { MessageScene } from './message';
 import { showDialog } from './dom';
-import { drawCursor, drawWindow, hit, UI } from './window';
+import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
 import { exportSave, migrate, writeSave, writeSettings } from '../save/save';
 import type { FieldScene } from '../overworld/field';
 
@@ -19,7 +19,7 @@ export class StartMenu extends Scene {
   }
 
   private box() {
-    return { x: W - 118, y: 6, w: 112, h: 18 * ITEMS.length + 12 };
+    return { x: W - 168, y: 8, w: 160, h: ROW_H * ITEMS.length + 20 };
   }
 
   update(): void {
@@ -32,7 +32,7 @@ export class StartMenu extends Scene {
     if (inp.pressed('b') || inp.pressed('start')) { g.audio.sfx('cancel'); g.scenes.pop(); return; }
     const b = this.box();
     let chosen = inp.pressed('a') ? this.cursor : -1;
-    ITEMS.forEach((_, i) => { if (hit(inp.tap, b.x, b.y + 6 + i * 18, b.w, 18)) { this.cursor = i; chosen = i; } });
+    ITEMS.forEach((_, i) => { if (hit(inp.tap, b.x, b.y + 8 + i * ROW_H, b.w, ROW_H)) { this.cursor = i; chosen = i; } });
     if (inp.tap && chosen < 0 && !hit(inp.tap, b.x, b.y, b.w, b.h)) { g.audio.sfx('cancel'); g.scenes.pop(); return; }
     if (chosen >= 0) this.choose(ITEMS[chosen]);
   }
@@ -83,8 +83,8 @@ export class StartMenu extends Scene {
     drawWindow(ctx, b.x, b.y, b.w, b.h);
     ITEMS.forEach((it, i) => {
       const dim = ['ずかん', 'なかま', 'バッグ'].includes(it);
-      this.game.font.draw(ctx, it, b.x + 20, b.y + 9 + i * 18, dim ? '#9898a8' : UI.text, UI.shadow);
-      if (i === this.cursor) drawCursor(ctx, b.x + 9, b.y + 11 + i * 18);
+      this.game.font.draw(ctx, it, b.x + 30, b.y + 11 + i * ROW_H, dim ? UI.dim : UI.text, UI.shadow);
+      if (i === this.cursor) drawCursor(ctx, b.x + 14, b.y + 11 + i * ROW_H);
     });
   }
 }
@@ -125,7 +125,7 @@ export class SettingsScene extends Scene {
     if (prev !== this.cursor) g.audio.sfx('cursor');
     let d = inp.repeat('right') || inp.pressed('a') ? 1 : inp.repeat('left') ? -1 : 0;
     this.rows.forEach((_, i) => {
-      if (hit(inp.tap, 8, 30 + i * 18, W - 16, 18)) { this.cursor = i; d = inp.tap!.x > W / 2 ? 1 : -1; }
+      if (hit(inp.tap, 8, 44 + i * ROW_H, W - 16, ROW_H)) { this.cursor = i; d = inp.tap!.x > W / 2 ? 1 : -1; }
     });
     if (d) {
       this.rows[this.cursor].change(d);
@@ -139,14 +139,14 @@ export class SettingsScene extends Scene {
   }
 
   render(ctx: CanvasRenderingContext2D): void {
-    drawWindow(ctx, 4, 4, W - 8, 30 + this.rows.length * 18 + 14);
+    drawWindow(ctx, 4, 4, W - 8, 44 + this.rows.length * ROW_H + 16);
     const f = this.game.font;
-    f.draw(ctx, 'せってい（左右で かえる・B で もどる）', 14, 12, UI.text, UI.shadow);
+    f.draw(ctx, 'せってい（左右で かえる・B で もどる）', 20, 16, UI.text, UI.shadow);
     this.rows.forEach((r, i) => {
-      const y = 32 + i * 18;
-      f.draw(ctx, r.label, 22, y, UI.text, UI.shadow);
-      f.draw(ctx, `← ${r.value()} →`, 150, y, UI.text, UI.shadow);
-      if (i === this.cursor) drawCursor(ctx, 12, y + 2);
+      const y = 46 + i * ROW_H;
+      f.draw(ctx, r.label, 36, y, UI.text, UI.shadow);
+      f.draw(ctx, `← ${r.value()} →`, 230, y, UI.text, UI.shadow);
+      if (i === this.cursor) drawCursor(ctx, 20, y);
     });
   }
 }

@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { PILOT_SPECIES } from '../src/data/pilotSpecies';
-import { buildTestVillage, tileAt, type MapData } from '../src/overworld/map';
+import { buildTestVillage, doorStep, HOUSE_H, HOUSE_W, isBlocked, objectAt, tileAt, type MapData } from '../src/overworld/map';
 import { newSave } from '../src/save/save';
-import { SOLID, T } from '../src/overworld/tiles';
+import { T } from '../src/overworld/tiles';
 
-/** フィールドの当たり判定と同じ規則（家は 4×3、看板以外のオブジェクトは通れない） */
-function blocked(m: MapData, x: number, y: number): boolean {
-  if (SOLID.has(tileAt(m, x, y))) return true;
-  return m.objects.some((o) => o.kind === 'house'
-    ? x >= o.x && x < o.x + 4 && y >= o.y && y < o.y + 3
-    : o.kind !== 'sign' && o.x === x && o.y === y);
-}
+/** フィールドと同じ当たり判定 */
+const blocked = (m: MapData, x: number, y: number) => isBlocked(m, x, y);
 
 function reachable(m: MapData, sx: number, sy: number): Set<string> {
   const seen = new Set([`${sx},${sy}`]);
@@ -50,10 +45,25 @@ describe('テスト用の村マップ', () => {
     expect([...reach].some((k) => { const [x, y] = k.split(',').map(Number); return tileAt(m, x, y) === T.TALL; })).toBe(true);
   });
 
-  it('看板・NPC・シンボル・家の扉に隣接して話しかけられる', () => {
+  it('看板・NPC・シンボル・置き物・家の扉に隣接して話しかけられる', () => {
     for (const o of m.objects) {
-      if (o.kind === 'house') expect(reach.has(`${o.x + o.door},${o.y + 3}`)).toBe(true);
-      else expect(adj(reach, o.x, o.y)).toBe(true);
+      if (o.kind === 'house') {
+        const [x, y] = doorStep(o);
+        expect(reach.has(`${x},${y}`)).toBe(true);
+        expect(objectAt(m, x, y - 1)).toBe(o);
+      } else expect(adj(reach, o.x, o.y)).toBe(true);
+    }
+  });
+
+  it('家どうし・家と地形が重ならない', () => {
+    const houses = m.objects.filter((o) => o.kind === 'house');
+    for (const h of houses) {
+      for (let y = h.y; y < h.y + HOUSE_H; y++) {
+        for (let x = h.x; x < h.x + HOUSE_W; x++) {
+          expect(tileAt(m, x, y)).toBe(T.GRASS);
+          expect(objectAt(m, x, y)).toBe(h);
+        }
+      }
     }
   });
 

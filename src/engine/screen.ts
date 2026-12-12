@@ -1,10 +1,11 @@
 /**
- * 画面管理: ゲームは 480x270 の内部バッファに描き、表示用キャンバスへ整数倍で拡大する。
- * （iPad 11インチ横向きで 4倍＝1920x1080 端末ピクセル。下に操作ボタンが入る）
+ * 画面管理: ゲームは 640x360 の内部バッファに描き、表示用キャンバスへ整数倍で拡大する。
+ * （iPad 11インチ・mini 横向きで 3倍＝1920x1080 端末ピクセル、12.9/13インチで 4倍＝2560x1440。
+ *   どちらも下に操作ボタンが入る）
  * iPad の画面サイズ・向き・タッチ操作の有無から、ゲーム画面と操作ボタンの配置を決める。
  */
-export const W = 480;
-export const H = 270;
+export const W = 640;
+export const H = 360;
 
 export type ControlsMode = 'below' | 'sides' | 'overlay' | 'none';
 
@@ -24,7 +25,7 @@ export interface Layout {
 }
 
 /** 操作ボタン群が必要とする大きさ（CSS px） */
-const CTRL_BELOW_H = 172;
+const CTRL_BELOW_H = 150;
 const CTRL_SIDE_W = 150;
 
 export function computeLayout(vw: number, vh: number, dpr: number, touch: boolean,
