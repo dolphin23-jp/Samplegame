@@ -36,7 +36,7 @@
   "scientist": "A young scientist with short messy hair, large round glasses, a white lab coat, holding a clipboard, grey trousers",
   "worker": "A construction worker with an orange hard hat, an orange high-visibility vest over a blue shirt, grey work trousers, work boots",
   "sailor": "A sailor with a white sailor cap, a blue-and-white striped shirt, navy trousers, a short beard, strong arms",
-  "bugkid": "A young kid with a straw hat, a white tank top, green shorts, holding a bug net, a small insect cage on a strap",
+  "bugkid": "A young kid with messy light brown hair, a wide straw hat with a green band, a light yellow t-shirt, green shorts, holding a bug net, a small insect cage on a strap",
   "lass": "A stylish girl with long straight blonde hair and a red hairband, a white blouse with a red ribbon, a navy pleated skirt, knee socks, loafers",
   "ace_m": "An elite-looking young male trainer with neat blue hair, a sharp white-and-navy jacket, dark trousers, fingerless gloves",
   "ace_f": "An elite-looking young female trainer with a long dark red ponytail, a sharp white-and-crimson jacket, black leggings, fingerless gloves",
@@ -47,5 +47,6 @@
   "mystic": "A fortune teller woman with long silver hair, a dark purple hooded shawl, golden jewelry, a flowing violet robe, holding a small crystal ball",
   "skier": "A skier with a red ski jacket, a knit beanie with a pompom, ski goggles on the forehead, black snow pants, chunky ski boots"
  },
- "note": "tetsuji v1 (art/chars/raw/tetsuji_v1_gpt.webp, rejected) used: A burly bearded miner with a yellow helmet with a headlamp, blue denim overalls over a red shirt, heavy brown work boots, thick arms"
+ "note": "tetsuji v1 (art/chars/raw/tetsuji_v1_gpt.webp, rejected) used: A burly bearded miner with a yellow helmet with a headlamp, blue denim overalls over a red shirt, heavy brown work boots, thick arms | bugkid v1 (art/chars/raw/bugkid_v1_gpt.webp, rejected: straw hat with red band looked too close to a famous manga hero) used: A young kid with a straw hat, a white tank top, green shorts, holding a bug net, a small insect cage on a strap",
+ "model": "gpt_image_2_6 (Higgsfield), 1k, medium, background transparent, 1 credit per sheet"
 }

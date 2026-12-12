@@ -209,6 +209,10 @@ export const TSUKIMIYA_MAPS: MapDef[] = [
       { kind: 'trigger', x: 20, y: 14, w: 3, h: 1, showIf: F3.yunagiMet, hideIf: F3.rival3, script: rival3Event },
       // 道具
       { kind: 'item', x: 11, y: 7, item: 'dusk_stone', flag: 'item_tsukimiya_1', hidden: true },
+      // かがみの ほこら（つよい野生 カガミモリ）
+      { kind: 'decor', x: 10, y: 3, sprite: 'altar', solid: true, text: 'くもった ふるい かがみが まつられている。\nのぞくと だれかに みられている きがする……' },
+      { kind: 'sign', x: 12, y: 8, style: 'post', text: 'かがみの ほこら\nかがみの もりびとの ねむりを さまたげぬ こと' },
+      { kind: 'symbol', x: 6, y: 3, species: ENC.kagamimori.species, level: ENC.kagamimori.level, flag: 'sym_kagamimori', text: ENC.kagamimori.text },
       { kind: 'item', x: 6, y: 25, item: 'tm36', flag: 'item_tsukimiya_2' },
       { kind: 'item', x: 40, y: 10, item: 'pp_drop', flag: 'item_tsukimiya_3', hidden: true },
       { kind: 'item', x: 3, y: 34, item: 'drop_l', flag: 'item_tsukimiya_4' },

@@ -83,10 +83,11 @@ export function present(o: MapObj, flags: Record<string, boolean>): boolean {
 }
 
 /** 地形・建物・固い置き物で通れないか（人は含まない） */
-export function staticBlocked(m: MapData, x: number, y: number, flags: Record<string, boolean>): boolean {
+/** 動かない物で ふさがっているか。overTile=true なら床の種類（水など）は見ず、物だけを見る（なみのり・水の上の視線） */
+export function staticBlocked(m: MapData, x: number, y: number, flags: Record<string, boolean>, overTile = false): boolean {
   if (!inside(m, x, y)) return true;
   const t = m.tiles[y * m.w + x];
-  if (SOLID.has(t)) return true;
+  if (!overTile && SOLID.has(t)) return true;
   if (m.blockers[y * m.w + x]) {
     // 扉の無い建物の中は通れない。建物が消えている（フラグ）ときは通れる
     const b = (m.def.objects ?? []).find((o) => o.kind === 'building' && x >= o.x && y >= o.y

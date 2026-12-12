@@ -1,0 +1,446 @@
+#!/usr/bin/env node
+/**
+ * 本物のキー入力で ゲームを とおしで あそぶ（開発用の通しプレイ）。
+ * 道さがし（BFS）は ページの中で FieldScene.blocked を使うので、マップの当たり判定と ずれない。
+ * 会話は A で送り、選択肢は きまり（pickChoice）で選び、野生は にげる、
+ * トレーナー戦・シンボル戦は いちばん効く技（威力×相性×タイプ一致）で たたかう。
+ *
+ * 道すじは tools/dev/pt/<章>.mjs に書く（章ごとのファイル）:
+ *   export const start = { map, x, y, facing?, flags?: [], badges?: [], party?: [[species, level], ...], items?: {id: n}, money? };
+ *   export default async function (pt) { await pt.stage('なまえ', async () => { await pt.go('route1'); ... }); }
+ * 先頭に指定した章は start の状態から（start が無ければ タイトルから）、続く章は 前の章の続きから あそぶ。
+ *
+ * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed]
+ *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
+ */
+import { createServer } from 'vite';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const argv = process.argv.slice(2);
+const VALUED = new Set(['--out', '--starter', '--from']);
+const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
+const chapters = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && VALUED.has(argv[i - 1])));
+if (!chapters.length) chapters.push('ch0');
+const out = opt('--out', `tmp/playthrough/${chapters.join('_')}`);
+const starterIdx = Number(opt('--starter', '1'));
+const fromStage = opt('--from', null);
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+const logFile = path.join(out, 'log.txt');
+const log = (s) => { fs.appendFileSync(logFile, s + '\n'); console.log(s); };
+
+const server = await createServer({ logLevel: 'error', server: { port: 5500, strictPort: false } });
+await server.listen();
+const url = server.resolvedUrls.local[0];
+const base = new URL(url).pathname; // /Samplegame/
+const browser = await chromium.launch({ headless: !argv.includes('--headed') });
+const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })).newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e.stack || e)));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(`[console] ${m.text()}`); });
+const sleep = (ms) => page.waitForTimeout(ms);
+let shotNo = 0;
+const shot = async (name) => {
+  const file = path.join(out, `${String(++shotNo).padStart(3, '0')}_${name}.png`);
+  await page.locator('canvas#screen').screenshot({ path: file });
+  log(`  [shot] ${file}`);
+};
+const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+const press = async (key, ms = 120) => { await page.keyboard.press(key); await sleep(ms); };
+
+/** ページの中の道具（BFS・いまの場面のようす・状態の書きかえ） */
+function installHelpers(base) {
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const g = window.__game;
+  const stack = () => g.scenes.stack;
+  const field = () => stack().find((s) => s.constructor.name === 'FieldScene');
+  const mod = (p) => import(/* @vite-ignore */ `${base}src/${p}`);
+  window.__pt = {
+    top() {
+      const t = g.scenes.top;
+      if (!t) return { name: 'none' };
+      const r = { name: t.constructor.name, mode: t.mode ?? t.phase ?? null };
+      const box = t.box ?? t.msg;
+      if (box && box.pages) r.text = box.pages.map((p) => p.join('')).join(' / ');
+      if (t.options) { r.options = t.options; r.cursor = t.cursor; r.question = t.text; }
+      if (t.opts && t.opts.mode) r.partyMode = t.opts.mode;
+      if (t.constructor.name === 'BattleScene') {
+        r.kind = t.setup?.kind;
+        r.trainer = t.setup?.trainer ? `${t.setup.trainer.cls} ${t.setup.trainer.name}` : null;
+        r.symbol = !!(t.setup?.symbol || t.setup?.legend);
+      }
+      return r;
+    },
+    pos() {
+      const f = field();
+      if (!f || !f.map) return null;
+      const p = f.player;
+      return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
+    },
+    flags() { return g.save.flags; },
+    summary() {
+      const s = g.save;
+      return { party: s.party.map((m) => `${m.species} Lv${m.level} ${m.hp}hp`), badges: s.badges, money: s.money, caught: s.caught.length };
+    },
+    actor(id) { const f = field(); const a = f && f.actor(id); return a ? { x: a.x, y: a.y, visible: a.visible } : null; },
+    /** いちばん効く技の番号（戦闘中） */
+    async bestMove() {
+      const t = g.scenes.top;
+      const b = t.b;
+      const { MOVES } = await mod('data/moves.ts');
+      const { effectiveness } = await mod('data/types.ts');
+      const me = b.player;
+      const foe = b.enemy;
+      let best = 0;
+      let bestScore = -1;
+      me.mon.moves.forEach((slot, i) => {
+        if (!b.canUseMove(me, i)) return;
+        const m = MOVES[slot.id];
+        if (!m) return;
+        let score = m.cat === 'status' ? 1 : (m.power || 40) * effectiveness(m.type, foe.types) * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100);
+        if (m.cat !== 'status') score *= m.cat === 'phys' ? me.stats.atk : me.stats.spa;
+        if (score > bestScore) { bestScore = score; best = i; }
+      });
+      t.moveCursor = best;
+      return best;
+    },
+    /** (tx,ty) まで（adjOf なら その人の となりまで）の道 */
+    route(goals, adjOf) {
+      const f = field();
+      const m = f.map;
+      const p = f.player;
+      const key = (x, y) => y * m.w + x;
+      const goal = new Map();
+      // 出入口のマスは ふさがっていても ゴールにしてよい（ドアなど）
+      const through = new Set();
+      for (const [x, y, last, door] of goals) {
+        if (!door && f.blocked(x, y, p) && !(x === p.x && y === p.y)) continue;
+        goal.set(key(x, y), last ?? null);
+        if (door) through.add(key(x, y));
+      }
+      if (adjOf) {
+        // となりのマス（カウンターごしなら 2 マス先）から その人のほうを向く
+        for (const [d, [dx, dy]] of Object.entries(DIRS)) {
+          for (const dist of [1, 2]) {
+            const x = adjOf[0] - dx * dist;
+            const y = adjOf[1] - dy * dist;
+            if (x < 0 || y < 0 || x >= m.w || y >= m.h || (f.blocked(x, y, p) && !(x === p.x && y === p.y))) continue;
+            if (dist === 2 && m.tiles[(adjOf[1] - dy) * m.w + adjOf[0] - dx] !== 27) continue;
+            goal.set(key(x, y), d);
+          }
+        }
+      }
+      // ほかの出入口は 踏まない（思わぬ ワープを さける）
+      const warp = new Set();
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.warpAt(x, y) && !goal.has(key(x, y))) warp.add(key(x, y));
+      const prev = new Map([[key(p.x, p.y), null]]);
+      const q = [[p.x, p.y]];
+      const LEDGE = 25;
+      while (q.length) {
+        const [x, y] = q.shift();
+        const k = key(x, y);
+        if (goal.has(k)) {
+          const dirs = [];
+          let c = k;
+          while (prev.get(c)) { const [pk, d] = prev.get(c); dirs.unshift(d); c = pk; }
+          return { dirs, last: goal.get(k) };
+        }
+        for (const [d, [dx, dy]] of Object.entries(DIRS)) {
+          const nx = x + dx;
+          let ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
+          const t = m.tiles[ny * m.w + nx];
+          if (t === LEDGE) {
+            if (d !== 'down') continue;
+            ny += 1;
+            if (ny >= m.h || f.blocked(nx, ny, p)) continue;
+          } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
+          const nk = key(nx, ny);
+          if (prev.has(nk) || warp.has(nk)) continue;
+          prev.set(nk, [k, d]);
+          q.push([nx, ny]);
+        }
+      }
+      return null;
+    },
+    /** となりのマップ target へ行く入口（出入口のマス、または端のマス） */
+    exitsTo(target) {
+      const f = field();
+      const m = f.map;
+      const goals = [];
+      for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+        const w = f.warpAt(x, y);
+        if (w && w.to === target) goals.push([x, y, m.tiles[y * m.w + x] === 19 ? 'down' : null, true]);
+      }
+      const e = m.def.edges ?? {};
+      if (e.n?.to === target) for (let x = 0; x < m.w; x++) goals.push([x, 0, 'up']);
+      if (e.s?.to === target) for (let x = 0; x < m.w; x++) goals.push([x, m.h - 1, 'down']);
+      if (e.w?.to === target) for (let y = 0; y < m.h; y++) goals.push([0, y, 'left']);
+      if (e.e?.to === target) for (let y = 0; y < m.h; y++) goals.push([m.w - 1, y, 'right']);
+      return goals;
+    },
+    /** 手持ちを すべて lv 以上にして 全回復 */
+    async boost(lv) {
+      const { createMonster, fullHeal } = await mod('game/monster.ts');
+      g.save.party = g.save.party.map((m) => {
+        if (m.level >= lv) return m;
+        const n = createMonster(m.species, lv, { nature: m.nature });
+        for (const k of ['uid', 'nickname', 'friendship', 'ot', 'item', 'ball']) if (k in m) n[k] = m[k];
+        return n;
+      });
+      for (const m of g.save.party) fullHeal(m);
+    },
+    async heal() { const { fullHeal } = await mod('game/monster.ts'); for (const m of g.save.party) fullHeal(m); },
+    /** 状態を作って フィールドを その場所から はじめなおす */
+    async setState(st) {
+      const { createMonster } = await mod('game/monster.ts');
+      const s = g.save;
+      s.started = true;
+      for (const f of st.flags ?? []) s.flags[f] = true;
+      for (const b of st.badges ?? []) if (!s.badges.includes(b)) s.badges.push(b);
+      if (st.party) {
+        s.party = st.party.map(([sp, lv]) => createMonster(sp, lv));
+        for (const m of s.party) { if (!s.caught.includes(m.species)) s.caught.push(m.species); if (!s.seen.includes(m.species)) s.seen.push(m.species); }
+      }
+      if (st.money !== undefined) s.money = st.money;
+      for (const [id, n] of Object.entries(st.items ?? {})) s.bag[id] = (s.bag[id] ?? 0) + n;
+      s.player = { ...s.player, map: st.map, x: st.x, y: st.y, facing: st.facing ?? 'down' };
+      const F = field()?.constructor;
+      if (!F) throw new Error('FieldScene が ない');
+      g.scenes.reset(new F(g));
+    },
+  };
+}
+
+const top = () => page.evaluate(() => window.__pt.top());
+const pos = () => page.evaluate(() => window.__pt.pos());
+const flags = () => page.evaluate(() => window.__pt.flags());
+
+// ------------------------------------------------------------ 場面を進める
+let lastText = '';
+let battles = 0;
+const choiceRules = [];
+/** 選択肢のきまり（章のファイルから pt.choose(/問い/, '答え') で足せる。あとから足したものが優先） */
+function pickChoice(q, options) {
+  const text = `${q ?? ''}`;
+  for (const [re, ans] of choiceRules) if (re.test(text) && options.includes(ans)) return options.indexOf(ans);
+  if (/ニックネーム|なまえを つけ/.test(text)) return options.indexOf('いいえ');
+  if (/いれかえ|こうたい|とりかえ|かえますか/.test(text)) return options.indexOf('いいえ');
+  if (/セーブ|レポート/.test(text)) return options.indexOf('いいえ');
+  if (/わすれ|あきらめ/.test(text)) return options.indexOf('はい');
+  if (options.includes('はい')) return options.indexOf('はい');
+  return 0;
+}
+
+/** フィールドで ひまになるまで、会話・選択肢・戦闘を こなす */
+async function settle(limit = 3000) {
+  let lastBattle = null;
+  for (let i = 0; i < limit; i++) {
+    const t = await top();
+    if (t.text && t.text !== lastText) { lastText = t.text; log(`  「${t.text.replace(/\n/g, ' ')}」`); }
+    switch (t.name) {
+      case 'FieldScene': {
+        const p = await pos();
+        if (p && !p.busy && !p.moving) return true;
+        await sleep(50);
+        break;
+      }
+      case 'MessageScene': await press('z', 50); break;
+      case 'ChoiceScene': {
+        if (!t.options) { await press('z'); break; }
+        const want = Math.max(0, pickChoice(t.question ?? t.text, t.options));
+        await press('z', 80); // 文を出しきる
+        for (let k = 0; k < 10; k++) {
+          const c = (await top()).cursor;
+          if (c === undefined || c === want) break;
+          await press(c < want ? 'ArrowDown' : 'ArrowUp', 50);
+        }
+        log(`  ? ${t.options.join('/')} → ${t.options[want]}`);
+        await press('z', 150);
+        break;
+      }
+      case 'BattleScene': {
+        if (lastBattle !== `${t.kind}:${t.trainer}`) {
+          lastBattle = `${t.kind}:${t.trainer}`;
+          battles++;
+          log(`  ⚔ ${t.trainer ?? (t.symbol ? 'シンボル' : '野生')}`);
+          await sleep(1200);
+          await shot(`battle_${t.kind}${t.symbol ? '_symbol' : ''}`);
+        }
+        if (t.mode === 'command') {
+          await press('ArrowUp', 30); await press('ArrowLeft', 30);
+          if (t.kind === 'wild' && !t.symbol) { await press('ArrowDown', 30); await press('ArrowRight', 30); }
+          await press('z', 120);
+        } else if (t.mode === 'moves') {
+          await page.evaluate(() => window.__pt.bestMove());
+          await press('z', 120);
+        } else await press('z', 70);
+        break;
+      }
+      case 'PartyScene':
+        if (t.partyMode === 'battle') { await press('z', 200); await press('z', 250); } else await press('x', 150);
+        break;
+      case 'LearnMoveScene': await press('x', 200); break;
+      case 'NameInputScene': await press('Enter', 150); await press('z', 300); break;
+      case 'StarterScene': {
+        for (let k = 0; k < 3; k++) {
+          const c = await page.evaluate(() => window.__game.scenes.top.cursor);
+          if (c === starterIdx) break;
+          await press(c < starterIdx ? 'ArrowRight' : 'ArrowLeft', 80);
+        }
+        await sleep(300);
+        await shot('starter');
+        await press('z', 300);
+        break;
+      }
+      case 'StartMenu': case 'BagScene': case 'SummaryScene': case 'DexScene': await press('x', 150); break;
+      case 'CreditsScene': await press('z', 400); break;
+      default: await press('z', 100);
+    }
+  }
+  throw new Error(`settle: 終わらない（${JSON.stringify(await top())}）`);
+}
+
+/** 1 マス歩く（向きが違えば 向きを変えてから） */
+async function step(dir) {
+  const before = await pos();
+  await page.keyboard.down(KEY[dir]);
+  await page.waitForFunction((b) => {
+    const p = window.__pt.pos();
+    return !p || p.map !== b.map || p.x !== b.x || p.y !== b.y || window.__pt.top().name !== 'FieldScene';
+  }, before, { timeout: 1200 }).catch(() => {});
+  await page.keyboard.up(KEY[dir]);
+  await page.waitForFunction(() => { const p = window.__pt.pos(); return !p || !p.moving; }, null, { timeout: 4000 }).catch(() => {});
+}
+
+async function follow(goalsFn, label, maxTries = 15) {
+  for (let tries = 0; tries < maxTries; tries++) {
+    await settle();
+    const start = await pos();
+    const r = await page.evaluate(goalsFn);
+    if (!r) throw new Error(`${label}: 道が ない（${JSON.stringify(start)}）`);
+    let interrupted = false;
+    for (const d of r.dirs) {
+      await step(d);
+      const t = await top();
+      const p = await pos();
+      if (t.name !== 'FieldScene' || !p || p.map !== start.map || p.busy) { interrupted = true; break; }
+    }
+    if (!interrupted) return r.last;
+    await settle();
+    const p = await pos();
+    if (p.map !== start.map) return 'moved';
+  }
+  throw new Error(`${label}: たどりつけない`);
+}
+
+let skipping = !!fromStage;
+const pt = {
+  page, log, shot, sleep, press, settle, step, top, pos, flags,
+  /** 選択肢のきまりを足す（問いが re に合えば answer を選ぶ） */
+  choose(re, answer) { choiceRules.unshift([re, answer]); },
+  /** となりのマップへ（出入口・端）。そのマップに入ったら撮る */
+  async go(target, { shoot = true } = {}) {
+    const p0 = await pos();
+    if (p0.map === target) return;
+    const last = await follow(new Function(`return window.__pt.route(window.__pt.exitsTo(${JSON.stringify(target)}))`), `go ${target}`);
+    if ((await pos()).map !== target && last && last !== 'moved') await step(last);
+    await settle();
+    const p = await pos();
+    if (p.map !== target) throw new Error(`go ${target}: いまは ${p.map} (${p.x},${p.y})`);
+    log(`→ ${target} (${p.x},${p.y})`);
+    if (shoot) { await sleep(400); await shot(target); }
+  },
+  async goPath(...maps) { for (const m of maps) await pt.go(m); },
+  /** (x,y) まで歩く */
+  async walk(x, y) {
+    await follow(new Function(`return window.__pt.route([[${x},${y}]])`), `walk ${x},${y}`);
+    await settle();
+  },
+  /** (x,y) のマス（物・人）の となりへ行き、そちらを向いて A */
+  async inspect(x, y, label = `${x},${y}`) {
+    const last = await follow(new Function(`return window.__pt.route([], [${x},${y}])`), `inspect ${label}`);
+    if (last && last !== 'moved') await pt.face(last);
+    log(`🔍 ${label}`);
+    await press('z', 200);
+    await settle();
+  },
+  /** 人に話しかける */
+  async talk(id) {
+    const a = await page.evaluate((i) => window.__pt.actor(i), id);
+    if (!a) throw new Error(`talk: ${id} が いない`);
+    if (!a.visible) throw new Error(`talk: ${id} は かくれている`);
+    const last = await follow(new Function(`return window.__pt.route([], [${a.x},${a.y}])`), `talk ${id}`);
+    if (last && last !== 'moved') await pt.face(last);
+    log(`💬 ${id}`);
+    await press('z', 200);
+    await settle();
+  },
+  async face(dir) {
+    const p = await pos();
+    if (p.facing === dir) return;
+    await page.keyboard.down(KEY[dir]); await sleep(40); await page.keyboard.up(KEY[dir]); await sleep(80);
+  },
+  async expectFlag(f, want = true) {
+    const fl = await flags();
+    if (!!fl[f] !== want) throw new Error(`フラグ ${f} が ${want ? '立っていない' : '立っている'}`);
+    log(`  ✓ ${f}${want ? '' : ' (off)'}`);
+  },
+  async expectMap(id) {
+    const p = await pos();
+    if (p.map !== id) throw new Error(`マップ ${id} の はずが ${p.map}`);
+  },
+  async summary() { const s = await page.evaluate(() => window.__pt.summary()); log(`  [party] ${s.party.join(', ')} / badges ${s.badges.join(',')} / ${s.money}円 / caught ${s.caught}`); return s; },
+  /** 手持ちを lv 以上にして 全回復（バランスではなく 流れを見るため） */
+  async boost(lv) { await page.evaluate((l) => window.__pt.boost(l), lv); log(`  [boost] Lv${lv}`); },
+  async heal() { await page.evaluate(() => window.__pt.heal()); },
+  async setState(st) { await page.evaluate((s) => window.__pt.setState(s), st); await sleep(800); await settle(); log(`  [state] ${st.map} (${st.x},${st.y})`); },
+  /** 段階。--from で 途中から はじめるときは、それより前を とばす */
+  async stage(name, fn) {
+    if (skipping && name === fromStage) skipping = false;
+    if (skipping) { log(`== ${name} (skip)`); return; }
+    log(`== ${name}`);
+    await fn();
+  },
+};
+
+let failed = null;
+try {
+  await page.goto(url);
+  await page.waitForFunction(() => !!window.__game, null, { timeout: 60000 });
+  await page.evaluate(installHelpers, base);
+  let first = true;
+  for (const ch of chapters) {
+    const file = path.resolve('tools/dev/pt', `${ch}.mjs`);
+    const modu = await import(pathToFileURL(file).href);
+    log(`######## ${ch}`);
+    if (first && modu.start) {
+      // タイトルを とばして はじめる
+      await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+      await press('z', 500); await press('z', 300);
+      for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+      await settle();
+      await pt.setState(modu.start);
+    }
+    first = false;
+    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+    await modu.default(pt);
+    await pt.summary();
+  }
+} catch (e) {
+  failed = e;
+  log(`!! ${e.message}`);
+  try { log(`   top=${JSON.stringify(await top())} pos=${JSON.stringify(await pos())}`); await shot('failed'); } catch { /* */ }
+} finally {
+  log(`battles: ${battles}`);
+  if (errors.length) { log('page errors:'); for (const e of errors.slice(0, 20)) log('  ' + e); }
+  log(failed ? 'RESULT: FAIL' : 'RESULT: OK');
+  await browser.close();
+  await server.close();
+}
+process.exit(failed ? 1 : 0);

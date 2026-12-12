@@ -22,8 +22,6 @@ export const F1 = {
   /** カネヤマ坑道で シグレが 去った（ルーンのかけらを 手に入れた） */
   mineClear: 'mine_event_done',
   runeShard: 'got_rune_shard',
-  /** 化石を 1つ えらんだ */
-  fossilTaken: 'fossil_taken',
   /** 試練3 で つるはしを かりた */
   pickaxe: 'trial3_pickaxe',
 } as const;

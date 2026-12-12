@@ -137,11 +137,11 @@ const raikaTrial: Script = async (s) => {
   await s.warp('trial4', 10, 14, 'down');
 };
 
-const shopStock = ['capsule', 'good_capsule', 'drop_s', 'drop_m', 'cure_psn', 'cure_par', 'cure_slp', 'cure_brn', 'cure_frz', 'cure_all', 'revive', 'repel_s', 'repel_m', 'return_thread'];
+const shopStock = ['capsule', 'good_capsule', 'heal_capsule', 'drop_s', 'drop_m', 'cure_psn', 'cure_par', 'cure_slp', 'cure_brn', 'cure_frz', 'cure_all', 'revive', 'repel_s', 'repel_m', 'return_thread'];
 const shopMore = [
-  { badges: 4, items: ['high_capsule', 'drop_l', 'fire_stone', 'water_stone', 'thunder_stone', 'leaf_stone'] },
-  { badges: 5, items: ['net_capsule', 'dive_capsule', 'repel_l', 'x_atk', 'x_def', 'x_spe'] },
-  { badges: 6, items: ['drop_max', 'quick_capsule', 'timer_capsule', 'x_spa', 'x_spd'] },
+  { badges: 4, items: ['high_capsule', 'drop_l', 'net_capsule', 'dive_capsule', 'x_atk', 'x_def', 'x_spe'] },
+  { badges: 5, items: ['repel_l', 'quick_capsule', 'timer_capsule', 'x_spa', 'x_spd'] },
+  { badges: 6, items: ['drop_max', 'repeat_capsule', 'dusk_capsule'] },
 ];
 
 export const MAPS: MapDef[] = [
@@ -327,7 +327,7 @@ export const MAPS: MapDef[] = [
     { kind: 'npc', x: 8, y: 6, sprite: 'sailor', move: 'look', text: 'しまの いこいのいえも おなじ つくりなんだ。\nどこでも あんしんして やすめるぞ。' },
   ]),
   shopHouse('minato_shop', 'ミナトの よろずや', { to: 'minato', x: 13, y: 10 }, shopStock, shopMore, [
-    { kind: 'npc', x: 6, y: 5, sprite: 'lass', move: 'look', text: 'しんかの いしは しれんの あかしが 4つ あると\nうって もらえるのよ。 いろいろ ためさなきゃ！' },
+    { kind: 'npc', x: 6, y: 5, sprite: 'lass', move: 'look', text: 'しれんの あかしが ふえると いい カプセルを\nうって もらえるのよ。 たのしみ！' },
   ]),
   smallHouse('minato_house1', 'ふなだいくの いえ', { to: 'minato', x: 20, y: 10 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'worker', facing: 'down', move: 'still', script: async (s) => {

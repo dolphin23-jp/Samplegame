@@ -206,10 +206,9 @@ export class FieldScene extends Scene {
     if (!inside(this.map, x, y)) return true;
     if (this.actorAt(x, y, who)) return true;
     const t = tileAt(this.map, x, y);
-    if (who === this.player && this.surfing) {
-      if (SURF.has(t)) return false;
-    }
-    return staticBlocked(this.map, x, y, this.game.save.flags);
+    // なみのり中は水の上を進めるが、水の上の岩・シンボル・道具などは通れない
+    const overWater = who === this.player && this.surfing && SURF.has(t);
+    return staticBlocked(this.map, x, y, this.game.save.flags, overWater);
   }
 
   /** 人を 1 マス動かす（届いたら onDone）。動けなければ false */
@@ -419,6 +418,8 @@ export class FieldScene extends Scene {
     const p = this.player;
     const g = this.game;
     Object.assign(g.save.player, { x: p.x, y: p.y, facing: p.facing });
+    // イベントで歩かされているあいだは、出入口・イベント・視線・草むらを動かさない（イベントの重なりを防ぐ）
+    if (this.runner.running > 0) return;
     // 出入口（屋内の出口マットは、下に歩いて踏んだときだけ。入ってきた直後に戻されないように）
     const w = this.warpAt(p.x, p.y);
     if (w && (tileAt(this.map, p.x, p.y) !== T.MAT || p.facing === 'down')) {
@@ -484,6 +485,8 @@ export class FieldScene extends Scene {
       if (!o || o.kind !== 'trainer' || !a.visible || o.sight <= 0) continue;
       if (this.game.save.flags[`trainer_${o.trainer}`]) continue;
       const [dx, dy] = DIRS[a.facing];
+      // 水の上にいるトレーナー（スイマーなど）は、水の上も見通せる
+      const swimmer = SURF.has(tileAt(this.map, a.x, a.y));
       for (let k = 1; k <= o.sight; k++) {
         const x = a.x + dx * k;
         const y = a.y + dy * k;
@@ -491,7 +494,7 @@ export class FieldScene extends Scene {
           void this.runner.run(async (s) => this.trainerEncounter(s, a, o, k - 1));
           return true;
         }
-        if (this.blocked(x, y, a)) break;
+        if (this.actorAt(x, y, a) || staticBlocked(this.map, x, y, this.game.save.flags, swimmer && SURF.has(tileAt(this.map, x, y)))) break;
       }
     }
     return false;
@@ -697,7 +700,8 @@ export class FieldScene extends Scene {
         const b = BUILDINGS[o.sprite];
         const img = buildingImage(o.sprite, b.w, b.h);
         const foot = (o.y + b.h) * TILE - 1;
-        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + ((b.w * TILE - img.width) >> 1), sy + b.h * TILE + 3 - img.height) });
+        // 絵の扉は絵の真ん中にあるので、扉のマスの真ん中にそろえる（幅が偶数の建物は半マス右へ）
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + b.door[0] * TILE + (TILE >> 1) - (img.width >> 1), sy + b.h * TILE + 3 - img.height) });
       } else if (o.kind === 'decor') {
         const img = propImage(art, o.sprite);
         const flat = o.sprite === 'rug' || o.sprite === 'window';

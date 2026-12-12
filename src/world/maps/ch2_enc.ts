@@ -26,8 +26,8 @@ export const ENC: Record<string, Encounters> = {
   },
   minato: {
     grass: [
-      e('dontsuku', 20, 24, 22), e('karasuke', 20, 24, 18), e('komaneki', 20, 23, 16), e('kosodoro', 21, 24, 14),
-      e('birisuzume', 21, 25, 14), e('yakkodako', 22, 25, 10), e('toudaimori', 23, 25, 6),
+      e('dontsuku', 20, 24, 22), e('karasuke', 20, 24, 16), e('komaneki', 20, 23, 14), e('kosodoro', 21, 24, 12),
+      e('birisuzume', 21, 25, 12), e('oriko', 21, 24, 10), e('yakkodako', 22, 25, 8), e('toudaimori', 23, 25, 6),
     ],
     water: [e('umimou', 24, 28, 35), e('birikura', 24, 28, 30), e('ikariika', 25, 28, 20), e('gangaze', 25, 28, 15)],
   },

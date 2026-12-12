@@ -101,5 +101,13 @@
   ]
  },
  "player_back": "Pixel art of the hero for the battle screen of a 2D monster-collecting RPG, seen from behind: a boy with a red cap, short brown hair, a blue zip jacket and a yellow backpack, viewed from the back and slightly from the side, his right arm stretched forward as if giving a command. Show only the upper body down to the knees (the image is cropped at the knees). The reference image is his tiny walking sprite sheet: keep exactly the same design and colors, but draw him larger and more detailed with stylish anime proportions about five heads tall. Only one character, centered. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Flat solid pure magenta #FF00FF background. No text, no labels, no shadows.",
- "references": "each sheet passes the walk-sheet generation job ids of its three characters as image_references (see art/chars/prompts_walk.json); player_back passes the old player walk sheet (art/field/raw/player_sheet_gpt.webp)"
+ "references": "each sheet passes the walk-sheet generation job ids of its three characters as image_references (see art/chars/prompts_walk.json); player_back passes the old player walk sheet (art/field/raw/player_sheet_gpt.webp)",
+ "p9_retry": {
+  "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: a sturdy hiker man with a brown beard, a green bucket hat, an orange outdoor jacket, khaki shorts, a big backpack, hiking boots, waving. Center: a sporty adult male swimmer with short black hair and swim goggles pushed up on his forehead, wearing a blue sleeveless athletic rash guard top and black knee-length swim shorts, water shoes, giving a thumbs up. Right: a sporty adult female swimmer with an orange ponytail and swim goggles on her head, wearing a blue short-sleeved athletic rash guard top with white stripes and navy knee-length swim shorts, water shoes, waving cheerfully. The reference image is the tiny walking sprite of the left character (the hiker): keep the same design and colors. Draw all three with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Flat solid pure magenta #FF00FF background. No text, no labels, no ground, no shadows.",
+  "references": [
+   "hiker walk-sheet job ef95b0d7-0b5b-42b5-852c-1420dde69931"
+  ],
+  "note": "First p9 (hiker, swimmer_m, swimmer_f with swimsuits, 3 walk-sheet refs) was blocked by the provider safety filter (refunded). Retry: swimmers in rash guards + knee-length swim shorts, only the hiker reference. sheet_p9_gpt.webp is the retry."
+ },
+ "pixelize": "build_more_assets.sh trainers: cutfit --fit-h 156 --colors 28 --gap 3 (one scale per sheet, per-character palette)"
 }

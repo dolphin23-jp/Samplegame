@@ -5,5 +5,8 @@
  */
 import type { MapDef } from '../types';
 import { MAPS as MAINLAND } from './ch2_mainland';
+import { MAPS as SOUTH } from './ch2_south';
+import { MAPS as EAST } from './ch2_east';
+import { MAPS as YUKIMI } from './ch2_yukimi';
 
-export const MAPS: MapDef[] = [...MAINLAND];
+export const MAPS: MapDef[] = [...MAINLAND, ...SOUTH, ...EAST, ...YUKIMI];

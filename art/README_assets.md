@@ -1,0 +1,253 @@
+# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds)
+
+Everything below is original: prompts describe the game's own characters/places and never name existing games, franchises or characters; no text in images. Raw AI images are archived as lossless WebP (`exact=True`) under `art/<area>/raw/`; every game PNG can be rebuilt from them with
+
+```
+tools/pixelize/build_more_assets.sh [chars|trainers|buildings|props|tex|battle|all]
+```
+
+(verified: a full `all` rebuild reproduces all 176 PNGs byte-for-byte). Full prompt texts: `art/chars/prompts_walk.json`, `art/trainers/prompts_trainers.json`, `art/buildings/prompts_buildings.json`, `art/props/prompts_props.json`, `art/tex/prompts_tex.json`, `art/battle/prompts_battle.json`. Contact sheets: `art/preview/{chars_walk,trainers,buildings,props,textures,battle_bgs}.png`.
+
+## Spend
+
+| Category | Model | Jobs | Cost |
+|---|---|---|---|
+| Walk sheets (45 + 2 redraws) | Higgsfield `gpt_image_2_6` 1k medium, transparent | 47 | 47 credits |
+| Trainer portraits (12 sheets of 3 + player_back; 1 retry) | `gpt_image_2_6` 3:2 1k medium, walk-sheet jobs as image references | 13 (+1 safety-blocked, refunded) | 13 credits |
+| Buildings (7 sheets + 2 redraws) | `gpt_image_2_6` 3:2 1k medium, style ref = `house_red.png` | 9 | 9 credits |
+| Props (6 sheets + 1 redraw) | `gpt_image_2_6` 3:2 1k medium | 7 | 7 credits |
+| Battle backgrounds | Gemini `gemini-nano-banana-2.1` 16:9 (tools/gen/gemini_image.py) | 16 | $2.41 |
+| Ground textures | Gemini `gemini-nano-banana-2.1` 1:1 | 14 | $2.09 |
+| **Total** | | | **76 Higgsfield credits, ≈ $4.49 Gemini** |
+
+Per-asset cost = sheet cost ÷ objects on the sheet (walk sheet 1 credit; portrait 1/3 credit; building 1/2–1/3; prop 1/8–1/2; Gemini ≈ $0.15 each).
+
+## Walk sheets → `public/sprites/field/chars/<name>.png` (384×48, 12 frames 32×48: rows down/left/right/up × left-step/stand/right-step)
+
+Source `art/chars/raw/<name>_gpt.webp` (one character per sheet), `gpt_image_2_6`, 1 credit each. Pipeline: regrid (re-lay the 12 figures on an even 3×4 grid) → `sheet.py --grid 3x4 --fit-h <h> --colors 24 --dark-bias 1.15`.
+
+| name | source | prompt summary |
+|---|---|---|
+| kai | kai_gpt.webp | A confident 12-year-old boy rival with spiky dark teal hair, an orange hoodie, a… |
+| tsukumo | tsukumo_gpt.webp | A friendly professor in his 40s with messy grey hair tied back in a short ponytail,… |
+| mama | mama_gpt.webp | A kind young mother with a long brown ponytail, a white apron over a pale yellow dress,… |
+| kai_mama | kai_mama_gpt.webp | A cheerful mother with short dark hair, a lavender cardigan over a white blouse, a long… |
+| hayate | hayate_gpt.webp | A young woman pilot with short silver hair, aviator goggles resting on top of her head,… |
+| hotaru | hotaru_gpt.webp | A gentle 14-year-old girl with a wide straw hat, a green rain poncho, shoulder-length… |
+| tetsuji | tetsuji_v2_gpt.webp | A burly miner with a big bushy black beard, a yellow mining helmet with a headlamp, blue… |
+| raika | raika_gpt.webp | An energetic engineer girl with short yellow-blonde twin tails, a yellow-and-black… |
+| nagisa | nagisa_gpt.webp | A calm woman with long wavy aqua hair, a navy wetsuit with a flowing turquoise sarong… |
+| kagari | kagari_gpt.webp | A hot-blooded blacksmith man with spiky red-brown hair, a red headband, a red happi coat… |
+| miko | miko_gpt.webp | A mysterious girl with very long straight black hair, a white kimono top with pale… |
+| ryuzen | ryuzen_gpt.webp | An old dragon master with a long white beard and white hair, a dark blue robe, a deep… |
+| e_hyoka | e_hyoka_gpt.webp | An elegant woman with long pale blue hair, an icy blue long coat with white fur trim, a… |
+| e_gouki | e_gouki_gpt.webp | A bald muscular martial artist with a black gi, a red belt, wrapped ankles and bare… |
+| e_yami | e_yami_gpt.webp | A sly young man with a black hood, a dark mask covering his mouth, a black long coat… |
+| e_hime | e_hime_gpt.webp | A graceful lady with long wavy pink hair, a pastel pink dress with ribbons, holding a… |
+| champion | champion_gpt.webp | A tall young woman champion with wind-swept long light blonde hair, a white long coat… |
+| yunagi | yunagi_gpt.webp | A tall villain leader man with sleek dark hair, a dusk-purple long coat with a golden… |
+| shigure | shigure_gpt.webp | A villain admin woman with a dark indigo bob cut, an indigo uniform with a silver… |
+| tsumuji | tsumuji_gpt.webp | A wiry villain admin man with wild spiky green hair, goggles on his forehead, a purple… |
+| grunt_m | grunt_m_gpt.webp | A male villain grunt in a dusk-purple hooded uniform with a yellow crescent moon emblem… |
+| grunt_f | grunt_f_gpt.webp | A female villain grunt in a dusk-purple uniform with a short skirt, a purple cap with a… |
+| boy | boy_gpt.webp | A cheerful young boy with short black hair, a green t-shirt, blue shorts, white sneakers |
+| girl | girl_gpt.webp | A cheerful young girl with brown pigtails, a pink dress, red shoes |
+| man | man_gpt.webp | An ordinary adult man with short brown hair, a beige shirt with rolled sleeves, dark… |
+| woman | woman_gpt.webp | An ordinary adult woman with shoulder-length chestnut hair, a light blue blouse, a long… |
+| oldman | oldman_gpt.webp | A kind old man, bald with white hair on the sides and a white mustache, a brown vest… |
+| oldwoman | oldwoman_gpt.webp | A kind old woman with grey hair in a bun, small glasses, a purple cardigan, a long dark… |
+| hiker | hiker_gpt.webp | A sturdy hiker man with a brown beard, a green bucket hat, an orange outdoor jacket,… |
+| swimmer_m | swimmer_m_gpt.webp | A sporty young man swimmer with short black hair, swim goggles on his forehead, a… |
+| swimmer_f | swimmer_f_gpt.webp | A sporty young woman swimmer with an orange ponytail, swim goggles on her head, a blue… |
+| fisher | fisher_gpt.webp | A fisherman with a bucket hat, an olive fishing vest over a white shirt, rolled-up brown… |
+| scientist | scientist_gpt.webp | A young scientist with short messy hair, large round glasses, a white lab coat, holding… |
+| worker | worker_gpt.webp | A construction worker with an orange hard hat, an orange high-visibility vest over a… |
+| sailor | sailor_gpt.webp | A sailor with a white sailor cap, a blue-and-white striped shirt, navy trousers, a short… |
+| bugkid | bugkid_v2_gpt.webp | A young kid with messy light brown hair, a wide straw hat with a green band, a light… |
+| lass | lass_gpt.webp | A stylish girl with long straight blonde hair and a red hairband, a white blouse with a… |
+| ace_m | ace_m_gpt.webp | An elite-looking young male trainer with neat blue hair, a sharp white-and-navy jacket,… |
+| ace_f | ace_f_gpt.webp | An elite-looking young female trainer with a long dark red ponytail, a sharp… |
+| shrine | shrine_gpt.webp | A middle-aged shrine keeper man with a white robe, light blue hakama trousers, a small… |
+| nurse | nurse_gpt.webp | A heal-house attendant young woman with pink hair in a bun, a white cap with a small… |
+| clerk | clerk_gpt.webp | A friendly shop clerk young man with short brown hair, a green apron over a white shirt,… |
+| guard | guard_gpt.webp | A town guard with a navy blue uniform, a peaked cap, white gloves, black boots |
+| mystic | mystic_gpt.webp | A fortune teller woman with long silver hair, a dark purple hooded shawl, golden… |
+| skier | skier_gpt.webp | A skier with a red ski jacket, a knit beanie with a pompom, ski goggles on the forehead,… |
+
+Rejected (kept only as raw): `tetsuji_v1_gpt.webp` (red shirt + blue overalls + moustache looked like a famous plumber), `bugkid_v1_gpt.webp` (straw hat with red band looked like a famous manga hero).
+
+## Trainer portraits → `public/sprites/trainers/<name>.png` (full body, front, transparent, tallest ≈156 px)
+
+Three characters per sheet (`art/trainers/raw/sheet_pN_gpt.webp`), the characters' walk-sheet jobs as references; `cutfit --fit-h 156 --colors 28 --gap 3` (one scale per sheet, palette per character). 1 credit per sheet.
+
+| name | source | prompt summary |
+|---|---|---|
+| kai | sheet_p1_gpt.webp | a confident 12-year-old boy with spiky dark teal hair, an orange hoodie, a sky-blue… |
+| hayate | sheet_p1_gpt.webp | a young woman aviator with short silver hair, aviator goggles on her head, a brown… |
+| hotaru | sheet_p1_gpt.webp | a gentle 14-year-old girl with a wide straw hat, a green rain poncho, shoulder-length… |
+| raika | sheet_p2_gpt.webp | an energetic engineer girl with yellow-blonde twin tails, a lightning-bolt hairpin,… |
+| nagisa | sheet_p2_gpt.webp | a calm woman with long wavy aqua hair, a navy wetsuit with a flowing turquoise sarong… |
+| kagari | sheet_p2_gpt.webp | a hot-blooded blacksmith man with spiky red-brown hair, a red headband, a red happi coat… |
+| miko | sheet_p3_gpt.webp | a mysterious girl with very long straight black hair, a white kimono top with pale… |
+| ryuzen | sheet_p3_gpt.webp | an old dragon master with a long white beard and long white hair tied up, a dark blue… |
+| tetsuji | sheet_p3_gpt.webp | a burly miner with a big bushy black beard, a yellow mining helmet with a headlamp, blue… |
+| e_hyoka | sheet_p4_gpt.webp | an elegant woman with long pale blue hair, a snowflake hair ornament, an icy blue long… |
+| e_gouki | sheet_p4_gpt.webp | a bald muscular martial artist in a black gi with a red belt, bare feet, in a fighting… |
+| e_yami | sheet_p4_gpt.webp | a sly young man in a black hood with a dark mask over his mouth, a black long coat with… |
+| e_hime | sheet_p5_gpt.webp | a graceful lady with long wavy pink hair with a white rose ornament, a pastel pink… |
+| champion | sheet_p5_gpt.webp | a tall young woman champion with wind-swept long light blonde hair, a white long coat… |
+| yunagi | sheet_p5_gpt.webp | a tall villain leader man with sleek dark hair, a dusk-purple long coat with a golden… |
+| shigure | sheet_p6_gpt.webp | a villain admin woman with a dark indigo bob cut, an indigo uniform with a silver… |
+| tsumuji | sheet_p6_gpt.webp | a wiry villain admin man with wild spiky green hair, goggles on his forehead, a purple… |
+| grunt_m | sheet_p6_gpt.webp | a male villain grunt in a dusk-purple hooded uniform with a yellow crescent moon emblem… |
+| grunt_f | sheet_p7_gpt.webp | a female villain grunt in a dusk-purple uniform with a short skirt, a purple cap with a… |
+| scientist | sheet_p7_gpt.webp | a young scientist with short messy brown hair, large round glasses, a white lab coat,… |
+| worker | sheet_p7_gpt.webp | a construction worker with an orange hard hat, an orange high-visibility vest over a… |
+| boy | sheet_p8_gpt.webp | a cheerful young boy with short black hair, a green t-shirt, blue shorts, white… |
+| girl | sheet_p8_gpt.webp | a cheerful young girl with brown pigtails with pink bows, a pink dress, red shoes, waving |
+| bugkid | sheet_p8_gpt.webp | a young kid with messy light brown hair, a wide straw hat with a green band, a light… |
+| hiker | sheet_p9_gpt.webp | a sturdy hiker man with a brown beard, a green bucket hat, an orange outdoor jacket,… |
+| swimmer_m | sheet_p9_gpt.webp | sporty adult male swimmer, black hair, goggles on forehead, blue sleeveless rash guard,… |
+| swimmer_f | sheet_p9_gpt.webp | sporty adult female swimmer, orange ponytail, goggles, blue short-sleeved rash guard… |
+| fisher | sheet_p10_gpt.webp | a fisherman with a bucket hat, an olive fishing vest over a white shirt, rolled-up brown… |
+| sailor | sheet_p10_gpt.webp | a sailor with a white sailor cap, a blue-and-white striped shirt, navy trousers, a short… |
+| oldman | sheet_p10_gpt.webp | a kind old man, bald with white hair on the sides and a white mustache, a brown vest… |
+| lass | sheet_p11_gpt.webp | a stylish girl with long straight blonde hair and a red hairband, a white blouse with a… |
+| ace_m | sheet_p11_gpt.webp | an elite-looking young male trainer with neat blue hair, a sharp white-and-navy jacket,… |
+| ace_f | sheet_p11_gpt.webp | an elite-looking young female trainer with a long dark red ponytail, a sharp… |
+| shrine | sheet_p12_gpt.webp | a middle-aged shrine keeper man with a white robe, light blue hakama trousers, a small… |
+| mystic | sheet_p12_gpt.webp | a fortune teller woman with long silver hair, a dark purple hooded shawl, golden… |
+| skier | sheet_p12_gpt.webp | a young woman skier with brown hair, a red ski jacket, a knit beanie with a pompom, ski… |
+| player_back | player_back_gpt.webp | hero from behind (red cap, short brown hair, blue zip jacket, yellow backpack), cropped at the knees, arm forward; ref = player walk sheet |
+
+p9 note: the first p9 request (swimsuits, three references) was blocked by the provider's safety filter and refunded; the retry dresses the swimmers in rash guards and knee-length swim shorts and only references the hiker's walk sheet. The swimmer walk sprites still wear classic swimsuits (blue), so portrait and field outfits differ slightly.
+
+## Buildings → `public/sprites/field/buildings/<name>.png` (front view, slight top-down; width ≈ tiles×32, height ≤ tiles×32+56; entrance at bottom centre)
+
+`gpt_image_2_6` with `house_red.png` (×3 on magenta) as style reference; `cutfit` box fit, 32 colours.
+
+| name | footprint (door) | size | source | prompt summary |
+|---|---|---|---|---|
+| lab | 7×5 (3,4) | 224×185 | sheet_b1_gpt.webp | a modern research laboratory, about 1.2 times wider than tall: white walls with teal… |
+| heal | 6×5 (3,4) | 189×216 | sheet_b1_gpt.webp | a friendly monster care center, about as wide as tall: cream walls, a warm orange tiled… |
+| shop | 5×4 (2,3) | 160×174 | sheet_b9_gpt.webp | a small item shop, about as wide as tall: beige walls, a blue tiled roof, a… |
+| trial | 8×6 (4,5) | 256×186 | sheet_b3_gpt.webp | a grand trial hall for monster battles, slightly wider than tall: white stone walls with… |
+| city_a | 6×6 (3,5) | 192×228 | sheet_b8_gpt.webp | a wide three-story city apartment building, clearly wider than tall like a wide box:… |
+| city_b | 6×6 (2,5) | 192×245 | sheet_b8_gpt.webp | a wide three-story modern office building, about as wide as tall: grey concrete frame… |
+| harbor | 8×4 (4,3) | 256×141 | sheet_b5_gpt.webp | a harbor warehouse and ferry office, about 1.6 times wider than tall: corrugated… |
+| lighthouse | 3×7 (1,6) | 96×272 | sheet_b5_gpt.webp | a lighthouse, about three times taller than wide: a round tower with white and red… |
+| shrine | 6×5 (3,4) | 192×198 | sheet_b6_gpt.webp | a traditional wooden shrine hall, about as wide as tall: a dark grey curved roof with… |
+| cabin | 4×4 (2,3) | 123×184 | sheet_b2_gpt.webp | a small log cabin, a bit taller than wide: log walls, a steep green roof, a stone… |
+| hut_snow | 5×4 (2,3) | 151×184 | sheet_b2_gpt.webp | a cozy mountain hut in winter, about as wide as tall: wooden walls, a steep roof covered… |
+| tent | 4×3 (2,2) | 128×83 | sheet_b7_gpt.webp | a camping dome tent, a bit wider than tall: orange fabric with grey poles, the front… |
+| gate | 4×3 (2,2) | 128×109 | sheet_b7_gpt.webp | a small checkpoint gatehouse, a bit wider than tall: beige plaster walls, a red tiled… |
+| ruin_gate | 6×5 (3,4) | 192×193 | sheet_b6_gpt.webp | an ancient ruined stone gate, about as wide as tall: two massive weathered stone pillars… |
+| tower | 6×8 (3,7) | 192×285 | sheet_b9_gpt.webp | a stout sacred temple tower that is only a little taller than wide (height about 1.4… |
+| cave_mouth | 3×3 (1,2) | 96×78 | sheet_b7_gpt.webp | a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock… |
+
+Not used: shop from b2 (display window held a red-and-white ball resembling an existing franchise item), tower from b3 and both city buildings from b4 (far too tall for their footprints). b1 came back with an opaque white background → removed with `--flood 70`.
+
+## Props → `public/sprites/field/props/<name>.png`
+
+`gpt_image_2_6`, 6–8 props per sheet (`art/props/raw/sheet_{o1,o2,o3,i1,i2,i3,o4}_gpt.webp`); `cutfit` with a target width/height per prop, 18 colours. rug and window are flat (top view / wall window).
+
+| name | size | source | prompt summary |
+|---|---|---|---|
+| crate | 23×28 | sheet_o1_gpt.webp | a wooden crate |
+| lamp | 15×48 | sheet_o1_gpt.webp | an iron street lamp post with a glowing lamp |
+| bench | 44×30 | sheet_o1_gpt.webp | a wooden park bench |
+| mailbox | 17×30 | sheet_o1_gpt.webp | a red mailbox on a short wooden post |
+| flowerbed | 40×28 | sheet_o1_gpt.webp | a low rectangular brick flowerbed full of colorful flowers |
+| well | 40×48 | sheet_o1_gpt.webp | a stone water well with a small wooden roof and a bucket |
+| boat | 56×25 | sheet_o2_gpt.webp | a small wooden rowboat seen from the side |
+| buoy | 17×32 | sheet_o4_gpt.webp | navigation buoy: short floating cylinder with red and white stripes, small cage tower… |
+| anchor | 29×32 | sheet_o2_gpt.webp | a heavy dark iron ship anchor |
+| statue | 28×48 | sheet_o4_gpt.webp | stone statue of a small round owl-like creature with a leaf crest, on a square pedestal |
+| torii | 64×62 | sheet_o2_gpt.webp | a vermilion red shrine gate with two pillars and two black-topped crossbeams |
+| lantern | 24×40 | sheet_o2_gpt.webp | a traditional stone garden lantern |
+| snowman | 28×34 | sheet_o3_gpt.webp | a cute snowman with a red scarf and a bucket hat |
+| cart | 44×41 | sheet_o3_gpt.webp | a wooden mine cart on small iron wheels holding some ore |
+| pickaxe_rack | 50×36 | sheet_o3_gpt.webp | a wooden rack holding pickaxes and shovels |
+| rune_stone | 33×40 | sheet_o3_gpt.webp | an upright standing stone carved with glowing blue rune lines |
+| boulder | 36×33 | sheet_o3_gpt.webp | a large round grey boulder |
+| cactus | 35×36 | sheet_o3_gpt.webp | a green desert cactus with two arms |
+| shell | 20×21 | sheet_o2_gpt.webp | a pink spiral seashell |
+| fountain | 64×60 | sheet_o2_gpt.webp | a round stone fountain with splashing water, seen from the front and slightly above |
+| sign_board | 36×33 | sheet_o1_gpt.webp | a wooden notice board on two posts with blank paper notes pinned on it |
+| pc_terminal | 31×40 | sheet_o1_gpt.webp | an outdoor computer terminal kiosk with a glowing blue screen |
+| bed | 32×48 | sheet_i1_gpt.webp | a single bed with a blue blanket and a white pillow, seen from the front and above |
+| table | 48×41 | sheet_i1_gpt.webp | a small wooden dining table |
+| chair | 19×30 | sheet_i1_gpt.webp | a wooden chair |
+| bookshelf | 32×48 | sheet_i1_gpt.webp | a tall wooden bookshelf full of colorful books |
+| tv | 32×30 | sheet_i1_gpt.webp | a flat-screen TV on a low wooden stand |
+| plant | 27×36 | sheet_i1_gpt.webp | a potted leafy houseplant |
+| stove | 32×40 | sheet_i1_gpt.webp | a kitchen stove with an oven and a pot |
+| fridge | 28×48 | sheet_i1_gpt.webp | a tall white refrigerator |
+| sofa | 56×40 | sheet_i2_gpt.webp | a comfy red sofa |
+| desk | 48×44 | sheet_i2_gpt.webp | a wooden study desk with a small lamp |
+| pc | 28×26 | sheet_i2_gpt.webp | a desktop computer with a monitor and a keyboard |
+| heal_machine | 48×50 | sheet_i2_gpt.webp | a teal monster healing machine: a counter-height console with a curved glass hood and a… |
+| shelf_goods | 46×48 | sheet_i2_gpt.webp | a store shelf stocked with colorful goods, boxes and bottles |
+| counter_top | 64×23 | sheet_i2_gpt.webp | a long wooden shop counter, about three times wider than tall |
+| rug | 59×40 | sheet_i3_gpt.webp | a rectangular woven rug with a pattern, seen flat from directly above |
+| window | 32×24 | sheet_i3_gpt.webp | a wall window with a wooden frame, light blue glass panes and short curtains, seen… |
+| clock | 19×32 | sheet_i2_gpt.webp | a wooden pendulum wall clock |
+| vase | 19×26 | sheet_i2_gpt.webp | a blue ceramic vase with flowers |
+| machine | 49×44 | sheet_i3_gpt.webp | a big laboratory machine with screens, buttons and blinking lights |
+| cushion | 26×23 | sheet_i3_gpt.webp | a square floor cushion |
+| kotatsu | 48×33 | sheet_i3_gpt.webp | a low square kotatsu table with a quilted blanket |
+| altar | 48×44 | sheet_i3_gpt.webp | a small wooden shrine altar with offerings |
+
+Not used: buoy and statue from o2 (the buoy looked like an existing franchise ball; statue replaced to be safe).
+
+## Ground textures → `public/sprites/field/tex_<kind>.png` (256×256, seamless)
+
+Gemini `gemini-nano-banana-2.1`, 1024² → 256² (factor 4). Grid/stripe textures were drawn exactly periodic (128 px) by the model, so they are pixelized without the half-shift blend (`gridtex`), keeping grout lines on the 32 px map grid; the others go through `texture.py`. 2×2 tiling checks: `art/field/preview/tex_*_2x2.png`, overview `art/preview/textures.png`.
+
+| name | source | method | prompt summary |
+|---|---|---|---|
+| tex_pave | tex_pave_gnb21.webp | gridtex 12c | light grey square stone paving slabs laid in a perfectly regular grid of exactly 8 by 8… |
+| tex_sand | tex_sand_gnb21.webp | texture.py 10c | smooth warm pale beach sand with fine grains, faint wind ripples and a few tiny pebbles |
+| tex_snow | tex_snow_gnb21.webp | texture.py 8c | fresh soft snow, white with very soft pale blue shading, small gentle bumps and tiny… |
+| tex_cave | tex_cave_gnb21.webp | texture.py 10c gain 1.8 | cave floor of dark grey-brown packed earth with small pebbles, faint cracks and a few… |
+| tex_dirt | tex_dirt_gnb21.webp | texture.py 10c gain 2.5 | dark brown soil with small pebbles, faint cracks and tiny roots |
+| tex_ash | tex_ash_gnb21.webp | texture.py 7c gain 2.0 | volcanic ash ground, dark charcoal grey with fine black and grey grit, small cinders and… |
+| tex_floor | tex_floor_gnb21.webp | gridtex 10c, x blend | warm honey-brown wooden floor planks running horizontally, exactly 8 rows of planks of… |
+| tex_tilef | tex_tilef_gnb21.webp | gridtex 8c | clean indoor floor of cream-white square ceramic tiles in a perfectly regular grid of… |
+| tex_rock | tex_rock_gnb21.webp | texture.py 12c | rough cliff rock face, grey-brown layered stone with cracks, small ledges and horizontal… |
+| tex_iwall | tex_iwall_gnb21.webp | gridtex 8c | indoor wallpaper seen flat from the front, soft cream and pale mint vertical stripes,… |
+| tex_ice | tex_ice_gnb21.webp | texture.py 10c | smooth pale cyan-blue ice surface with faint white cracks, frosty patches and glossy… |
+| tex_lava | tex_lava_gnb21.webp | texture.py 12c no flatten | molten lava, glowing bright orange and yellow flowing streams between dark red-black… |
+| tex_cloud | tex_cloud_gnb21.webp | texture.py 10c | a walkable surface of soft fluffy clouds seen from above, puffy white and very pale blue… |
+| tex_ruinfloor | tex_ruinfloor_gnb21.webp | gridtex 12c | ancient temple floor of large weathered sandy-grey stone slabs in a regular grid of… |
+
+## Battle backgrounds → `public/sprites/battle/<name>.png` (640×360)
+
+Gemini `gemini-nano-banana-2.1` 16:9 (1376×768) → centre crop 16:9 → 1280×720 → 48-colour k-means → 2×2 majority → 640×360. Horizon ≈ 40 %, empty ground in the lower half, no characters/platforms/text (the game draws its own ground ovals). ≈ $0.15 each.
+
+| name | source | prompt summary |
+|---|---|---|
+| field | field_gnb21.webp | a sunny grassy meadow with gentle rolling green hills, small scattered flowers, a few… |
+| forest | forest_gnb21.webp | a clearing deep in a lush green forest, tall tree trunks and leafy canopy framing the… |
+| cave | cave_gnb21.webp | inside a dim rocky cave, brown-grey rock walls and hanging stalactites in the… |
+| mountain | mountain_gnb21.webp | a high rocky mountain plateau, jagged grey-brown peaks in the distance under a clear… |
+| city | city_gnb21.webp | a bright modern city plaza, colorful buildings with many windows and a few street lamps… |
+| beach | beach_gnb21.webp | a sunny sandy beach, a turquoise sea with gentle white waves on the horizon, a couple of… |
+| sea | sea_gnb21.webp | the open ocean on a clear day, deep blue water with sparkling small waves stretching to… |
+| volcano | volcano_gnb21.webp | a volcanic crater area, dark basalt rocks, glowing orange lava flows and smoke in the… |
+| snow | snow_gnb21.webp | a snowy field, snow-covered pine trees and white mountains in the background, a pale… |
+| ruins | ruins_gnb21.webp | ancient stone ruins, crumbling pillars and arches with faint glowing blue rune lines in… |
+| sky | sky_gnb21.webp | high above a sea of clouds, floating grassy islands with small waterfalls in the… |
+| shrine | shrine_gnb21.webp | a quiet mountain shrine courtyard, a wooden shrine hall with a curved roof and stone… |
+| indoor | indoor_gnb21.webp | inside a cozy house, wooden walls with a bookshelf, a window and a potted plant in the… |
+| trial | trial_gnb21.webp | inside a grand arena hall, tall white marble pillars, plain hanging banners without any… |
+| tower | tower_gnb21.webp | the top of a tall white-and-gold sky tower, open bright sky with clouds far below, a low… |
+| night | night_gnb21.webp | a grassy meadow at night, a starry sky with a large bright moon, dark blue hills in the… |
+
+## Quality notes
+
+- Walk sheets: a few wide poses (ryuzen's cape, raika's twin tails) touch the 32 px frame edge in side views; frames are aligned by head and feet so walking does not jitter.
+- Trainer kids (boy, girl, bugkid) are scaled like adults (tallest on their sheet = 156 px), as the brief asks for one scale per sheet.
+- Even-width buildings (heal, trial, city_a/b, harbor, shrine, ruin_gate, tower, cabin, tent, gate) have their door drawn at the image centre, i.e. straddling the door tile and its left neighbour (city_b: right neighbour); the door tile is always covered by the drawn door.
+- tent/gate/cave_mouth are shorter than their 3-tile footprint (bottom-aligned, as the game draws them).
+- cave/dirt/ash raw textures were very dark and are brightened in the build; ash is intentionally gritty.

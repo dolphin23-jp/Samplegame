@@ -39,11 +39,13 @@ export interface BattleSetup {
 }
 
 /** 画面の配置（640×360）。敵は右奥、味方は左手前。味方の足元はメッセージ欄に少し隠れる */
-const ENEMY = { x: 470, y: 196 };
+const ENEMY = { x: 470, y: 180 };
 const ALLY = { x: 172, y: 300 };
 const INFO_W = 276;
 const ENEMY_BOX = { x: 14, y: 16, w: INFO_W, h: 60 };
-const ALLY_BOX = { x: W - INFO_W - 12, y: 186, w: INFO_W, h: 84 };
+const ALLY_BOX = { x: W - INFO_W - 12, y: 192, w: INFO_W, h: 84 };
+/** 技をえらぶときの「もどる」（タップ用。味方の HP の枠と重ならない左はし） */
+const BACK_BTN = { x: MSG_BOX.x, y: MSG_BOX.y - 32, w: 70, h: 30 };
 const CMD_BOX = { x: W - 266, y: MSG_BOX.y, w: 262, h: MSG_BOX.h };
 const CMD = ['たたかう', 'バッグ', 'モンスター', 'にげる'];
 const MOVE_SPLIT = 430;
@@ -790,7 +792,7 @@ export class BattleScene extends Scene {
     if (inp.repeat('down') && this.moveCursor + 2 < n) this.moveCursor += 2;
     if (inp.repeat('up') && this.moveCursor >= 2) this.moveCursor -= 2;
     if (prev !== this.moveCursor) this.game.audio.sfx('cursor');
-    if (inp.pressed('b') || hit(inp.tap, W - 74, MSG_BOX.y - 30, 70, 28)) { this.game.audio.sfx('cancel'); this.openCommand(); return; }
+    if (inp.pressed('b') || hit(inp.tap, BACK_BTN.x, BACK_BTN.y, BACK_BTN.w, BACK_BTN.h)) { this.game.audio.sfx('cancel'); this.openCommand(); return; }
     let chosen = inp.pressed('a') ? this.moveCursor : -1;
     for (let i = 0; i < n; i++) if (hit(inp.tap, ...this.moveCell(i))) { chosen = i; this.moveCursor = i; }
     if (chosen < 0) return;
@@ -1069,8 +1071,8 @@ export class BattleScene extends Scene {
     drawWindow(ctx, b.x, b.y, MOVE_SPLIT - b.x, b.h);
     drawWindow(ctx, MOVE_SPLIT, b.y, W - 4 - MOVE_SPLIT, b.h);
     // もどるボタン（タップ用）
-    drawWindow(ctx, W - 74, b.y - 30, 70, 30);
-    f.draw(ctx, 'もどる', W - 63, b.y - 23, UI.text, UI.shadow);
+    drawWindow(ctx, BACK_BTN.x, BACK_BTN.y, BACK_BTN.w, BACK_BTN.h);
+    f.draw(ctx, 'もどる', BACK_BTN.x + 11, BACK_BTN.y + 7, UI.text, UI.shadow);
     const c = this.b.player;
     const usable = this.b.usableMoves();
     c.mon.moves.forEach((s, i) => {

@@ -36,6 +36,13 @@ npm run build    # 型チェック＋ビルド（dist/）
 | `tools/audio/loopify.py` | BGM のループ点を検出し、AAC とループ位置の JSON を書き出す |
 | `tools/font/build_font16.py` | DotGothic16 フォントを 16 ドットの画像と JSON に変換する |
 | `tools/gen/gemini_image.py` | Gemini API で画像を生成する。月40ドルの上限を台帳で管理 |
+| `tools/gen/gemini_music.py` | Gemini（Lyria）で BGM を生成する。同じ台帳で予算を管理 |
+| `tools/gen/monster_art.py` | 種族データから、進化の系統ごとのモンスター画像の生成ジョブを作り、生成した画像をスプライトに切り分ける |
+| `tools/pixelize/monster_sheet.py` | 系統ごとの 1 枚の画像（正面の段・背面の段）を、種族ごとの 160px スプライトに切り分けてドット化する |
+| `tools/pixelize/build_more_assets.sh` | 人物・トレーナー・建物・小物・地面・戦闘背景を元画像（`art/*/raw/`）から作り直す |
+| `tools/dev/mapshot.mjs` | マップ全体を、ゲームの本当の描画で 1 枚の画像に撮る（マップ作りの確認用） |
+| `tools/dev/battleshot.mjs` | 野生戦・トレーナー戦を自動で動かして、場面ごとに画面を撮る |
+| `tools/dev/tsrun.mjs` | ゲームのデータ（TypeScript）を JSON に書き出す（ツールから種族データなどを使うため） |
 
 ## ライセンス
 

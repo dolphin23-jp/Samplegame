@@ -59,6 +59,7 @@ export async function giftOnce(s: ScriptCtx, flag: string, item: string, before:
   for (const t of before) await s.say(t, name);
   await s.give(item, count);
   s.set(flag);
+  await s.say(after, name);
 }
 
 /** 落ちている道具（hidden なら見えない） */

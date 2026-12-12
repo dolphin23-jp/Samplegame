@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageDraw
 
@@ -151,6 +153,7 @@ def cmd_slice(a: argparse.Namespace) -> None:
     only = set(a.only.split(",")) if a.only else None
     done_ids: set[str] = set()
     made = []
+    todo = []
     for ln in lines_of(species):
         ids = [s["id"] for s in ln]
         if only and not (only & set(ids)):
@@ -159,11 +162,23 @@ def cmd_slice(a: argparse.Namespace) -> None:
         if not raw:
             print(f"{job_name(ln)}: 生成画像がありません", file=sys.stderr)
             continue
+        todo.append((ln, ids, raw))
+
+    def run(item: tuple) -> subprocess.CompletedProcess:
+        ln, ids, raw = item
         tmp = ROOT / "tmp/monster_slices" / job_name(ln)
+        for old in tmp.glob("*.png"):
+            old.unlink()  # 前回の切り出しを残さない
         dbg = ROOT / "tmp/monster_debug" / f"{job_name(ln)}.png"
-        r = subprocess.run([sys.executable, str(ROOT / "tools/pixelize/monster_sheet.py"), str(raw), str(tmp),
-                            "--ids", ",".join(ids), "--sizes", ",".join(map(str, sizes_for(ln))), "--debug", str(dbg)],
-                           capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(ROOT / "tools/pixelize/monster_sheet.py"), str(raw), str(tmp),
+                               "--ids", ",".join(ids), "--sizes", ",".join(map(str, sizes_for(ln))), "--debug", str(dbg)],
+                              capture_output=True, text=True)
+
+    # 切り出しは並列に。書き出しは元の順（分岐の 1 枚目が、たねの姿を決める）
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        results = list(ex.map(run, todo))
+    for (ln, ids, raw), r in zip(todo, results):
+        tmp = ROOT / "tmp/monster_slices" / job_name(ln)
         print((r.stdout + r.stderr).strip())
         a.outdir.mkdir(parents=True, exist_ok=True)
         for i in ids:
@@ -219,6 +234,7 @@ def main() -> None:
     s.add_argument("rawdir", type=pathlib.Path)
     s.add_argument("outdir", type=pathlib.Path)
     s.add_argument("--only")
+    s.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2)), help="並列に切り出す数")
     a = ap.parse_args()
     {"plan": cmd_plan, "slice": cmd_slice}[a.cmd](a)
 
