@@ -77,13 +77,13 @@ const route3: MapDef = {
   edges: { s: { to: 'komorebi', offset: 4 } },
   encounters: {
     grass: [
-      { species: 'chibihebi', min: 14, max: 17, weight: 20 },
-      { species: 'urinbo', min: 14, max: 17, weight: 16 },
-      { species: 'jariko', min: 14, max: 17, weight: 16 },
-      { species: 'urokoro', min: 15, max: 18, weight: 14 },
-      { species: 'tsumujidori', min: 15, max: 18, weight: 14 },
-      { species: 'onikko', min: 15, max: 18, weight: 12 },
-      { species: 'kazebukuro', min: 16, max: 18, weight: 8 },
+      { species: 'chibihebi', min: 19, max: 22, weight: 20 },
+      { species: 'urinbo', min: 19, max: 22, weight: 16 },
+      { species: 'jariko', min: 19, max: 21, weight: 16 },
+      { species: 'urokoro', min: 20, max: 23, weight: 14 },
+      { species: 'tsumujidori', min: 20, max: 23, weight: 14 },
+      { species: 'onikko', min: 20, max: 23, weight: 12 },
+      { species: 'kazebukuro', min: 21, max: 23, weight: 8 },
     ],
   },
 };
@@ -179,12 +179,12 @@ const mine1f: MapDef = {
   ],
   encounters: {
     cave: [
-      { species: 'kawahori', min: 14, max: 17, weight: 24 },
-      { species: 'moguta', min: 14, max: 17, weight: 20 },
-      { species: 'jariko', min: 14, max: 17, weight: 18 },
-      { species: 'urokoro', min: 15, max: 18, weight: 18 },
-      { species: 'chibihebi', min: 14, max: 17, weight: 10 },
-      { species: 'torokkon', min: 16, max: 18, weight: 10 },
+      { species: 'kawahori', min: 22, max: 25, weight: 24 },
+      { species: 'moguta', min: 22, max: 25, weight: 20 },
+      { species: 'jariko', min: 21, max: 21, weight: 18 },
+      { species: 'urokoro', min: 23, max: 26, weight: 18 },
+      { species: 'chibihebi', min: 22, max: 25, weight: 10 },
+      { species: 'torokkon', min: 24, max: 26, weight: 10 },
     ],
   },
 };
@@ -255,13 +255,13 @@ const mineB1: MapDef = {
   ],
   encounters: {
     cave: [
-      { species: 'kawahori', min: 16, max: 19, weight: 22 },
-      { species: 'jariko', min: 16, max: 19, weight: 18 },
-      { species: 'moguta', min: 16, max: 19, weight: 16 },
-      { species: 'urokoro', min: 16, max: 19, weight: 16 },
-      { species: 'torokkon', min: 17, max: 19, weight: 14 },
-      { species: 'chibihebi', min: 16, max: 18, weight: 10 },
-      { species: 'tsuruhashigi', min: 18, max: 19, weight: 4 },
+      { species: 'kawahori', min: 23, max: 26, weight: 22 },
+      { species: 'jariko', min: 21, max: 21, weight: 18 },
+      { species: 'moguta', min: 23, max: 25, weight: 16 },
+      { species: 'urokoro', min: 23, max: 26, weight: 16 },
+      { species: 'torokkon', min: 24, max: 26, weight: 14 },
+      { species: 'chibihebi', min: 23, max: 25, weight: 10 },
+      { species: 'tsuruhashigi', min: 25, max: 26, weight: 4 },
     ],
   },
 };
