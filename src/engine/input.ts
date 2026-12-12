@@ -1,6 +1,10 @@
 /**
  * 入力: キーボード・ゲームパッド・画面上のタッチボタンを、ひとつの仮想パッドにまとめる。
+ * ゲーム画面そのもののタッチ（タップ・長押し・ドラッグ）は GestureTracker がジェスチャーにして、
+ * gestures（このフレームのぶん）と pointer（いま押しているようす）で読める。
  */
+import { GestureTracker, type GestureEvent, type PointerState } from './gesture';
+
 export type Btn = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'start' | 'select';
 export const BUTTONS: Btn[] = ['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select'];
 export type Source = 'touch' | 'keyboard' | 'gamepad';
@@ -26,9 +30,10 @@ export class Input {
   private held: Record<Btn, number> = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0, start: 0, select: 0 };
   lastSource: Source = 'touch';
   onSourceChange?: (s: Source) => void;
-  /** 画面のタップ（メニュー項目の直接選択用）。ゲーム座標。1 フレームだけ有効。 */
+  /** 画面のタップ（はなしたとき。ドラッグ・長押しは のぞく）。ゲーム座標。1 フレームだけ有効。 */
   tap: { x: number; y: number } | null = null;
-  private pendingTap: { x: number; y: number } | null = null;
+  /** 画面のタッチをジェスチャーにする */
+  readonly touchGestures = new GestureTracker();
 
   constructor() {
     window.addEventListener('keydown', (e) => {
@@ -57,9 +62,39 @@ export class Input {
     if (down) { this.touch.add(b); this.latched.add(b); this.setSource('touch'); } else this.touch.delete(b);
   }
 
-  queueTap(x: number, y: number): void {
-    this.pendingTap = { x, y };
-    this.setSource('touch');
+  /** ゲーム画面に指を置いた・動かした・はなした（座標はゲーム座標。slop はドラッグとみなす距離） */
+  pointerDown(id: number, x: number, y: number, slop: number, touch: boolean): void {
+    this.touchGestures.down(id, x, y, performance.now(), slop);
+    if (touch) this.setSource('touch');
+  }
+
+  pointerMove(id: number, x: number, y: number): void {
+    this.touchGestures.move(id, x, y, performance.now());
+  }
+
+  pointerUp(id: number, x: number, y: number, cancel = false): void {
+    if (cancel) this.touchGestures.cancel(id);
+    else this.touchGestures.up(id, x, y, performance.now());
+  }
+
+  /** このフレームのジェスチャー */
+  get gestures(): readonly GestureEvent[] {
+    return this.touchGestures.events;
+  }
+
+  /** いま画面を押しているようす */
+  get pointer(): Readonly<PointerState> {
+    return this.touchGestures.state;
+  }
+
+  /** 長押しを使った（はなしても タップにしない） */
+  claimLong(): void {
+    this.touchGestures.claimLong();
+  }
+
+  /** このフレームの ジェスチャーが あるか（down は のぞく） */
+  get touched(): boolean {
+    return this.touchGestures.events.some((e) => e.kind !== 'down' && e.kind !== 'up');
   }
 
   private pollGamepad(): void {
@@ -89,8 +124,9 @@ export class Input {
     this.cur = new Set([...this.keyboard, ...this.touch, ...this.pad, ...this.latched]);
     this.latched.clear();
     for (const b of BUTTONS) this.held[b] = this.cur.has(b) ? this.held[b] + 1 : 0;
-    this.tap = this.pendingTap;
-    this.pendingTap = null;
+    this.touchGestures.tick(performance.now());
+    const t = this.touchGestures.events.find((e) => e.kind === 'tap');
+    this.tap = t ? { x: t.x, y: t.y } : null;
   }
 
   down(b: Btn): boolean { return this.cur.has(b); }
@@ -111,5 +147,9 @@ export class Input {
     this.touch.clear();
     this.cur.clear();
     this.prev.clear();
+    this.tap = null;
+    this.touchGestures.clearEvents();
+    // 押したままの指は、はなしてもタップにしない（会話が終わった直後に 次の画面を押してしまわないように）
+    this.touchGestures.consume();
   }
 }

@@ -222,6 +222,8 @@ const BTN_UP: Rect = { x: 16, y: 306, w: 56, h: 38 };
 const BTN_DOWN: Rect = { x: 78, y: 306, w: 56, h: 38 };
 const BTN_BACK: Rect = { x: 140, y: 306, w: 80, h: 38 };
 const SPRITE_AREA: Rect = { x: 38, y: 40, w: 160, h: 160 };
+/** わざのページの「わざを おもいだす」（手持ちの画面から 開いたとき） */
+const BTN_RELEARN: Rect = { x: PAGE.x + PAGE.w - 16 - 190, y: PAGE.y + PAGE.h - 50, w: 190, h: 38 };
 const LABEL = '#5868a8';
 /** ページの中の文字の左端と、値の左端 */
 const X0 = PAGE.x + 16;
@@ -236,13 +238,20 @@ function moveRow(k: number): Rect {
   return { x: PAGE.x + 8, y: PAGE.y + 10 + k * 40, w: PAGE.w - 16, h: 36 };
 }
 
+/** つよさの画面から わざを おもいださせる（手持ちの画面が わたす。たたかいの中では わたさない） */
+export interface SummaryRelearn {
+  count: (m: Monster) => number;
+  open: (index: number) => void;
+}
+
 export class SummaryScene extends Scene {
   private page = 0;
   /** わざのページで選んでいる技（-1 = 選んでいない） */
   private moveSel = -1;
   private t = 0;
 
-  constructor(game: Game, private party: Monster[], private index: number, private onClose?: () => void) {
+  constructor(game: Game, private party: Monster[], private index: number, private onClose?: () => void,
+    private relearn?: SummaryRelearn) {
     super(game);
     this.index = Math.max(0, Math.min(party.length - 1, index));
   }
@@ -282,30 +291,26 @@ export class SummaryScene extends Scene {
     this.cry();
   }
 
+  /** わざのページで「わざを おもいだす」を出すか */
+  private canRelearn(m: Monster): boolean {
+    return this.page === 2 && this.moveSel < 0 && !!this.relearn && this.relearn.count(m) > 0;
+  }
+
   update(): void {
     this.t++;
     const inp = this.game.input;
-    const tap = inp.tap;
     const m = this.mon;
     if (!m) { this.close(); return; }
-    if (hitRect(tap, BTN_BACK)) { this.close(); return; }
     if (inp.pressed('b')) {
       if (this.moveSel >= 0) { this.moveSel = -1; this.game.audio.sfx('cancel'); } else this.close();
       return;
     }
-    for (let i = 0; i < TABS.length; i++) if (hitRect(tap, tabRect(i))) { this.setPage(i); return; }
+    if (this.touch(m)) return;
     if (inp.repeat('left')) { this.setPage((this.page + TABS.length - 1) % TABS.length); return; }
     if (inp.repeat('right')) { this.setPage((this.page + 1) % TABS.length); return; }
-    if (hitRect(tap, SPRITE_AREA)) { this.cry(); return; }
     if (this.page === 2) {
       const n = m.moves.length;
-      for (let k = 0; k < n; k++) {
-        if (hitRect(tap, moveRow(k))) {
-          this.moveSel = this.moveSel === k ? -1 : k;
-          this.game.audio.sfx('cursor');
-          return;
-        }
-      }
+      if (inp.pressed('select') && this.canRelearn(m)) { this.game.audio.sfx('confirm'); this.relearn!.open(this.index); return; }
       if (this.moveSel >= 0 && n > 0) {
         const prev = this.moveSel;
         if (inp.repeat('up')) this.moveSel = (this.moveSel + n - 1) % n;
@@ -315,8 +320,32 @@ export class SummaryScene extends Scene {
       }
       if (inp.pressed('a') && n > 0) { this.moveSel = 0; this.game.audio.sfx('confirm'); return; }
     }
-    if (inp.repeat('up') || hitRect(tap, BTN_UP)) this.switchMon(-1);
-    else if (inp.repeat('down') || hitRect(tap, BTN_DOWN)) this.switchMon(1);
+    if (inp.repeat('up')) this.switchMon(-1);
+    else if (inp.repeat('down')) this.switchMon(1);
+  }
+
+  /** タップ（タブ・▲▼・もどる・絵・わざの行・おもいだす）。何かしたら true */
+  private touch(m: Monster): boolean {
+    const hits = this.game.hits;
+    let used = false;
+    const act = (fn: () => void) => () => { fn(); used = true; };
+    hits.add('sum:back', BTN_BACK, { tap: act(() => this.close()) });
+    hits.add('sum:up', BTN_UP, { tap: act(() => this.switchMon(-1)) });
+    hits.add('sum:down', BTN_DOWN, { tap: act(() => this.switchMon(1)) });
+    hits.add('sum:sprite', SPRITE_AREA, { tap: act(() => this.cry()), highlight: false });
+    for (let i = 0; i < TABS.length; i++) hits.add(`sum:tab:${i}`, tabRect(i), { tap: act(() => this.setPage(i)) });
+    if (this.page === 2) {
+      for (let k = 0; k < m.moves.length; k++) {
+        hits.add(`sum:move:${k}`, moveRow(k), {
+          tap: act(() => { this.moveSel = this.moveSel === k ? -1 : k; this.game.audio.sfx('cursor'); }),
+        });
+      }
+      if (this.canRelearn(m)) {
+        hits.add('sum:relearn', BTN_RELEARN, { tap: act(() => { this.game.audio.sfx('confirm'); this.relearn!.open(this.index); }) });
+      }
+    }
+    hits.dispatch(this.game.input);
+    return used;
   }
 
   // ------------------------------------------------------------ 描画
@@ -504,6 +533,7 @@ export class SummaryScene extends Scene {
     } else {
       f.draw(ctx, 'わざを えらぶと せつめいが でます。', X0, dy + 12, UI.dim, UI.shadow);
       f.draw(ctx, '（タップ か Aボタン）', X0, dy + 38, UI.dim, UI.shadow);
+      if (this.canRelearn(m)) drawButton(ctx, f, 'わざを おもいだす', BTN_RELEARN, false);
     }
   }
 }

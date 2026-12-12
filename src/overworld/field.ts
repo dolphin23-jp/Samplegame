@@ -24,6 +24,7 @@ import { aliveCount, hasItem } from '../game/state';
 import { isFainted } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
 import { battleBgFor, startWildBattle } from '../battle/launch';
+import { FieldTouch } from './fieldTouch';
 
 export const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const OPPOSITE: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -84,6 +85,8 @@ export class FieldScene extends Scene {
   private lastMapName = '';
   private pendingWild = false;
   private walkSteps = 0;
+  /** タッチ操作（タップした所へ歩く・スティック） */
+  readonly touch: FieldTouch;
 
   constructor(game: Game) {
     super(game);
@@ -93,6 +96,7 @@ export class FieldScene extends Scene {
     this.scratch.width = W;
     this.scratch.height = H;
     this.runner = new ScriptRunner(game, this);
+    this.touch = new FieldTouch(game, this);
   }
 
   private makeActor(id: string, obj: MapObj | null, x: number, y: number, facing: Facing, sprite: string): Actor {
@@ -108,6 +112,7 @@ export class FieldScene extends Scene {
 
   resume(): void {
     this.game.input.clear();
+    this.touch.cancel();
   }
 
   // ------------------------------------------------------------ マップの読み込み
@@ -299,6 +304,7 @@ export class FieldScene extends Scene {
     this.updateWeather();
     for (const a of this.actors) this.updateActor(a);
     this.updateActor(this.player);
+    this.touch.frame();
     if (this.player.progress > 0 || this.player.path.length || this.player.onDone) return;
     if (this.busy || this.runner.running) return;
     this.playerInput();
@@ -314,10 +320,14 @@ export class FieldScene extends Scene {
       return;
     }
     if (inp.pressed('a')) {
+      this.touch.cancel();
       this.interact();
       return;
     }
     const d = inp.dir() as Facing | null;
+    // キーボード・パッドで動かしたら タッチの道は やめる。動かしていなければ タッチの道・スティック
+    if (d) this.touch.cancel();
+    else if (this.touch.step()) return;
     if (!d) { this.turnTimer = 0; return; }
     if (d !== p.facing) {
       p.facing = d;
@@ -329,7 +339,7 @@ export class FieldScene extends Scene {
     this.tryMove(d);
   }
 
-  private tryMove(d: Facing): void {
+  tryMove(d: Facing): void {
     const g = this.game;
     const p = this.player;
     const [dx, dy] = DIRS[d];
@@ -523,7 +533,7 @@ export class FieldScene extends Scene {
   }
 
   // ------------------------------------------------------------ 調べる・話す
-  private interact(): void {
+  interact(): void {
     const g = this.game;
     const p = this.player;
     const [dx, dy] = DIRS[p.facing];
@@ -753,6 +763,7 @@ export class FieldScene extends Scene {
       }
     }
     list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
+    this.touch.render(ctx);
 
     this.drawWeather(ctx);
     if (m.def.dark) {
@@ -766,6 +777,7 @@ export class FieldScene extends Scene {
       ctx.fillRect(0, 0, W, H);
     }
     if (this.banner) this.drawBanner(ctx, this.banner.text, this.banner.t);
+    this.touch.renderUi(ctx);
     if (this.fade > 0) {
       ctx.fillStyle = `rgba(8,8,12,${this.fade})`;
       ctx.fillRect(0, 0, W, H);

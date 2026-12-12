@@ -250,7 +250,7 @@ const AMATSU_ROOMS: MapDef[] = [
   ]),
   shopHouse('amatsushima_shop', 'アマツシマの よろずや', { to: 'amatsushima', x: 32, y: 27 },
     ['high_capsule', 'quick_capsule', 'timer_capsule', 'drop_l', 'drop_max', 'drop_all', 'cure_all', 'revive', 'pp_drop', 'repel_l', 'return_thread'],
-    [{ badges: 8, items: ['revive_max', 'x_atk', 'x_def', 'x_spa', 'x_spd', 'x_spe', 'x_acc'] }],
+    [{ badges: 8, items: ['revive_max', 'x_atk', 'x_def', 'x_spa', 'x_spd', 'x_spe', 'x_acc', 'switch_bell', 'hidden_drop'] }],
     [{ kind: 'npc', x: 1, y: 5, sprite: 'mystic', facing: 'right', move: 'still', showIf: FLAGS.gameClear, script: stoneSeller }]),
   smallHouse('amatsushima_house1', 'りゅうまつりの いえ', { to: 'amatsushima', x: 7, y: 25 }, [
     { kind: 'npc', x: 5, y: 3, sprite: 'oldwoman', facing: 'down', move: 'still', script: async (s) => {

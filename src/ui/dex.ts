@@ -3,6 +3,7 @@
  * 見たことのある種族のくわしいページ（絵・分類・タイプ・たかさ・おもさ・すみか・説明）。
  * 説明はつかまえた種族だけ。見ただけの種族の絵は暗い影で出す。
  */
+import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { playCry } from '../audio/cry';
@@ -10,7 +11,7 @@ import { SPECIES } from '../data/species';
 import type { Habitat, SpeciesData } from '../data/schema';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { drawSpriteAt, fitScale, monsterSprite, type Img } from '../game/sprites';
-import { drawCursor, drawWindow, hit, UI } from './window';
+import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
 
 export const HABITAT_NAMES: Record<Habitat, string> = {
   village: 'さと', field: 'そうげん', forest: 'もり', cave: 'どうくつ', mountain: 'やま', river: 'かわ',
@@ -18,7 +19,8 @@ export const HABITAT_NAMES: Record<Habitat, string> = {
   ruins: 'いせき', sky: 'そら', special: 'ふめい',
 };
 
-const LIST = { x: 244, y: 48, w: 364, h: 264, rows: 10, rowH: 24 };
+/** 一覧（1 行 MENU_ROW: iPad で 44pt 以上。ドラッグで スクロール） */
+const LIST = { x: 244, y: 48, w: 364, h: 264, rows: 8, rowH: MENU_ROW, top: 12 };
 const BAR = { x: 612, y: 48, w: 24, h: 264, btn: 34 };
 const BACK = { x: W - 128, y: H - 42, w: 120, h: 36 };
 /** くわしいページのボタン */
@@ -98,7 +100,7 @@ export class DexScene extends Scene {
   private seen: Set<string>;
   private caught: Set<string>;
   private cursor: number;
-  private top = 0;
+  private scroller = new Scroller(LIST.rowH);
   private detail = false;
 
   constructor(game: Game, private onClose?: () => void) {
@@ -110,7 +112,17 @@ export class DexScene extends Scene {
     this.seen = new Set(game.save.seen);
     this.caught = new Set(game.save.caught);
     this.cursor = Math.min(lastIndex, max - 1);
+    this.scroller.setRows(max, LIST.rows);
     this.scrollTo(this.cursor);
+  }
+
+  /** いちばん上に見えている行 */
+  private get top(): number {
+    return this.scroller.index;
+  }
+
+  private set top(v: number) {
+    this.scroller.index = v;
   }
 
   private isSeen(i: number): boolean {
@@ -130,10 +142,22 @@ export class DexScene extends Scene {
   private scrollTo(i: number): void {
     const n = this.entries.length;
     this.cursor = Math.max(0, Math.min(n - 1, i));
-    if (this.cursor < this.top) this.top = this.cursor;
-    if (this.cursor >= this.top + LIST.rows) this.top = this.cursor - LIST.rows + 1;
-    this.top = Math.max(0, Math.min(n - LIST.rows, this.top));
+    let top = this.top;
+    if (this.cursor < top) top = this.cursor;
+    if (this.cursor >= top + LIST.rows) top = this.cursor - LIST.rows + 1;
+    top = Math.max(0, Math.min(n - LIST.rows, top));
+    if (top !== this.top || this.scroller.moving) this.top = top;
     lastIndex = this.cursor;
+  }
+
+  private rowRect(k: number): { x: number; y: number; w: number; h: number } {
+    return { x: LIST.x + 4, y: LIST.y + LIST.top + k * LIST.rowH, w: LIST.w - 8, h: LIST.rowH };
+  }
+
+  /** スクロールの棒の 溝の位置から 番号へ */
+  private barIndex(y: number): number {
+    const f = (y - BAR.y - BAR.btn) / (BAR.h - BAR.btn * 2);
+    return Math.max(0, Math.min(this.entries.length - 1, Math.round(f * (this.entries.length - 1))));
   }
 
   private openDetail(): void {
@@ -183,30 +207,43 @@ export class DexScene extends Scene {
     if (prev !== this.cursor) g.audio.sfx('cursor');
     if (inp.pressed('b') || inp.pressed('start')) { this.close(); return; }
     if (inp.pressed('a')) { this.openDetail(); return; }
-    const tap = inp.tap;
-    if (!tap) return;
-    if (hit(tap, BACK.x, BACK.y, BACK.w, BACK.h)) { this.close(); return; }
+    this.scroller.update();
+    // タッチ: 行は 1 回目で えらび 2 回目で くわしく。一覧は ドラッグで スクロール
+    const hits = g.hits;
+    const drag = (d: Parameters<Scroller['drag']>[0]) => this.scroller.drag(d);
+    hits.add('dex:back', BACK, { tap: () => this.close() });
+    hits.add('dex:list', LIST, { drag });
     for (let k = 0; k < LIST.rows; k++) {
-      if (!hit(tap, LIST.x, LIST.y + 10 + k * LIST.rowH, LIST.w, LIST.rowH)) continue;
-      this.scrollTo(this.top + k);
-      this.openDetail();
-      return;
+      const i = this.top + k;
+      if (i >= n) break;
+      hits.add(`dex:row:${k}`, this.rowRect(k), {
+        tap: () => selectOrConfirm(g, i, this.cursor, (j) => { this.cursor = j; lastIndex = j; }, () => this.openDetail()),
+        drag,
+      });
     }
-    // ▲▼ は 1 ページずつ、そのあいだの溝は その位置へ
-    if (hit(tap, BAR.x, BAR.y, BAR.w, BAR.btn)) {
-      this.top = Math.max(0, this.top - LIST.rows);
-      this.scrollTo(Math.max(0, this.cursor - LIST.rows));
-      g.audio.sfx('cursor');
-    } else if (hit(tap, BAR.x, BAR.y + BAR.h - BAR.btn, BAR.w, BAR.btn)) {
-      this.top = Math.min(n - LIST.rows, this.top + LIST.rows);
-      this.scrollTo(Math.min(n - 1, this.cursor + LIST.rows));
-      g.audio.sfx('cursor');
-    } else if (hit(tap, BAR.x - 4, BAR.y + BAR.btn, BAR.w + 8, BAR.h - BAR.btn * 2)) {
-      const f = (tap.y - BAR.y - BAR.btn) / (BAR.h - BAR.btn * 2);
-      const i = Math.round(f * (n - 1));
+    // ▲▼ は 1 ページずつ、そのあいだの溝は その位置へ（溝は ドラッグでも）
+    hits.add('dex:up', { x: BAR.x, y: BAR.y, w: BAR.w, h: BAR.btn }, {
+      tap: () => { this.top = Math.max(0, this.top - LIST.rows); this.scrollTo(Math.max(0, this.cursor - LIST.rows)); g.audio.sfx('cursor'); },
+    });
+    hits.add('dex:down', { x: BAR.x, y: BAR.y + BAR.h - BAR.btn, w: BAR.w, h: BAR.btn }, {
+      tap: () => { this.top = Math.min(n - LIST.rows, this.top + LIST.rows); this.scrollTo(Math.min(n - 1, this.cursor + LIST.rows)); g.audio.sfx('cursor'); },
+    });
+    const jump = (y: number) => {
+      const i = this.barIndex(y);
       this.top = Math.max(0, Math.min(n - LIST.rows, i - Math.floor(LIST.rows / 2)));
       this.scrollTo(i);
-      g.audio.sfx('cursor');
+    };
+    hits.add('dex:bar', { x: BAR.x - 4, y: BAR.y + BAR.btn, w: BAR.w + 8, h: BAR.h - BAR.btn * 2 }, {
+      tap: (p) => { jump(p.y); g.audio.sfx('cursor'); },
+      drag: (d) => jump(d.y),
+      highlight: false,
+    });
+    hits.dispatch(inp);
+    if (this.scroller.moving) {
+      // スクロール中は カーソルを 見えている行に つれていく
+      const top = this.top;
+      this.cursor = Math.max(top, Math.min(top + LIST.rows - 1, this.cursor));
+      lastIndex = this.cursor;
     }
   }
 
@@ -217,14 +254,17 @@ export class DexScene extends Scene {
     if (inp.repeat('up') || inp.repeat('left')) this.step(-1);
     else if (inp.repeat('down') || inp.repeat('right')) this.step(1);
     else if (inp.pressed('a')) void playCry(g, this.entries[this.cursor]!.id);
-    const tap = inp.tap;
-    if (!tap) return;
-    if (hit(tap, BACK.x, BACK.y, BACK.w, BACK.h)) { g.audio.sfx('cancel'); this.detail = false; return; }
+    const hits = g.hits;
+    hits.add('dex:back', BACK, { tap: () => { g.audio.sfx('cancel'); this.detail = false; } });
     for (const b of DETAIL_BTNS) {
-      if (!hit(tap, b.x, DETAIL_BTN_Y, b.w, 36)) continue;
-      if (b.id === 'cry') void playCry(g, this.entries[this.cursor]!.id);
-      else this.step(b.id === 'prev' ? -1 : 1);
+      hits.add(`dex:${b.id}`, { x: b.x, y: DETAIL_BTN_Y, w: b.w, h: 36 }, {
+        tap: () => {
+          if (b.id === 'cry') void playCry(g, this.entries[this.cursor]!.id);
+          else this.step(b.id === 'prev' ? -1 : 1);
+        },
+      });
     }
+    hits.dispatch(inp);
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -267,21 +307,29 @@ export class DexScene extends Scene {
 
     // 右: 一覧
     drawWindow(ctx, LIST.x, LIST.y, LIST.w, LIST.h);
-    for (let k = 0; k < LIST.rows; k++) {
-      const i = this.top + k;
+    // ドラッグ中は ドット単位で ずらして描く（窓の中だけ）
+    const first = Math.floor(this.scroller.pos / LIST.rowH);
+    const off = Math.round(this.scroller.pos - first * LIST.rowH);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(LIST.x + 4, LIST.y + 6, LIST.w - 8, LIST.h - 12);
+    ctx.clip();
+    for (let k = 0; k <= LIST.rows; k++) {
+      const i = first + k;
       if (i >= this.entries.length) break;
-      const y = LIST.y + 13 + k * LIST.rowH;
+      const y = LIST.y + LIST.top + k * LIST.rowH + 6 - off;
       const s = this.entries[i];
       const known = this.isSeen(i);
       if (i === this.cursor) {
         ctx.fillStyle = '#dce8f8';
-        ctx.fillRect(LIST.x + 8, y - 3, LIST.w - 16, LIST.rowH);
+        ctx.fillRect(LIST.x + 8, y - 5, LIST.w - 16, LIST.rowH - 2);
         drawCursor(ctx, LIST.x + 12, y);
       }
       f.draw(ctx, `No.${String(i + 1).padStart(3, '0')}`, LIST.x + 28, y, known ? UI.text : UI.dim, known ? UI.shadow : undefined);
       if (this.isCaught(i)) capsuleMark(ctx, LIST.x + 92, y + 4);
       f.draw(ctx, known && s ? s.name : '――――', LIST.x + 116, y, known ? UI.text : UI.dim, known ? UI.shadow : undefined);
     }
+    ctx.restore();
 
     // スクロールの棒
     const n = this.entries.length;
@@ -292,12 +340,12 @@ export class DexScene extends Scene {
     ctx.fillStyle = '#1e4c4e';
     ctx.fillRect(BAR.x + 8, ty, 8, th);
     const kh = Math.max(12, Math.round((th * LIST.rows) / n));
-    const ky = ty + Math.round(((th - kh) * this.top) / Math.max(1, n - LIST.rows));
+    const ky = ty + Math.round(((th - kh) * this.scroller.pos) / Math.max(1, (n - LIST.rows) * LIST.rowH));
     ctx.fillStyle = '#f0e8c8';
     ctx.fillRect(BAR.x + 7, ky, 10, kh);
 
     // 下の段
-    f.draw(ctx, 'タップ・A: くわしく　◁▷: 10ずつ', 12, BACK.y + 10, '#d8f0e8', '#183838');
+    f.draw(ctx, '2かい タップ・A: くわしく　◁▷: 8ずつ', 12, BACK.y + 10, '#d8f0e8', '#183838');
     button(ctx, g, 'もどる', BACK.x, BACK.y, BACK.w, BACK.h);
   }
 

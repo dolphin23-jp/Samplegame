@@ -14,12 +14,12 @@ import { loadFieldArt } from '../overworld/art';
 import { newSave, writeSave } from '../save/save';
 import { ChoiceScene } from '../ui/choice';
 import { SettingsScene } from '../ui/startMenu';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from '../ui/window';
+import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from '../ui/window';
 
 type Item = 'continue' | 'new' | 'settings';
 const LABEL: Record<Item, string> = { continue: 'つづきから', new: 'はじめから', settings: 'せってい' };
 
-/** メニューの まど（文字の行は y + 10 から ROW_H ごと） */
+/** メニューの まど（行は y + 8 から MENU_ROW ごと。タップで えらび もう一度で けってい） */
 const MENU = { x: W / 2 - 84, y: 112, w: 168 };
 /** つづきからの ときに出す レポートの なかみ */
 const INFO = { x: 20, y: 112, w: 196 };
@@ -51,8 +51,13 @@ export class TitleScene extends Scene {
     void this.game.audio.playBgm('title', { fadeIn: 1 });
   }
 
+  /** i 行目の 文字の y */
   private rowY(i: number): number {
-    return MENU.y + 10 + i * ROW_H;
+    return MENU.y + 14 + i * MENU_ROW;
+  }
+
+  private rowRect(i: number): { x: number; y: number; w: number; h: number } {
+    return { x: MENU.x + 6, y: MENU.y + 8 + i * MENU_ROW, w: MENU.w - 12, h: MENU_ROW };
   }
 
   update(): void {
@@ -76,7 +81,12 @@ export class TitleScene extends Scene {
     if (inp.repeat('up')) this.cursor = (this.cursor + n - 1) % n;
     if (prev !== this.cursor) g.audio.sfx('cursor');
     let chosen = inp.pressed('a') || inp.pressed('start') ? this.cursor : -1;
-    this.items.forEach((_, i) => { if (hit(inp.tap, MENU.x, this.rowY(i) - 3, MENU.w, ROW_H)) chosen = i; });
+    this.items.forEach((_, i) => {
+      g.hits.add(`title:${i}`, this.rowRect(i), {
+        tap: () => selectOrConfirm(g, i, this.cursor, (k) => { this.cursor = k; }, (k) => { chosen = k; }),
+      });
+    });
+    g.hits.dispatch(inp);
     if (chosen < 0) return;
     this.cursor = chosen;
     g.audio.sfx('confirm');
@@ -172,7 +182,7 @@ export class TitleScene extends Scene {
         f.drawCenter(ctx, s, W / 2, 159, UI.text, UI.shadow);
       }
     } else {
-      drawWindow(ctx, MENU.x, MENU.y, MENU.w, this.items.length * ROW_H + 20);
+      drawWindow(ctx, MENU.x, MENU.y, MENU.w, this.items.length * MENU_ROW + 16);
       this.items.forEach((it, i) => {
         f.draw(ctx, LABEL[it], MENU.x + 40, this.rowY(i), UI.text, UI.shadow);
         if (i === this.cursor) drawCursor(ctx, MENU.x + 22, this.rowY(i));

@@ -11,12 +11,17 @@ export type Facing = 'up' | 'down' | 'left' | 'right';
 export interface Settings {
   bgmVolume: number; // 0..1
   sfxVolume: number;
-  textSpeed: 0 | 1 | 2; // おそい / ふつう / はやい
-  touchControls: 'auto' | 'always' | 'hidden';
+  textSpeed: 0 | 1 | 2 | 3; // おそい / ふつう / はやい / いっしゅん
+  /** 画面の操作ボタン（touch = ボタンを出さず タッチだけで あそぶ） */
+  touchControls: 'auto' | 'always' | 'hidden' | 'touch';
   /** わざのアニメーション */
   battleAnim: boolean;
   /** 相手が倒れたとき、入れ替えるかたずねる（いれかえ）／たずねない（かちぬき） */
   battleStyle: 'shift' | 'set';
+  /** たたかいで わざの こうか（ばつぐん など）を 出す（あったことの ある あいてだけ） */
+  typeHints: boolean;
+  /** いこいのいえで やすんだら 自動で レポートを かく */
+  autosave: boolean;
 }
 
 export interface SaveData {
@@ -51,7 +56,10 @@ export const BOX_COUNT = 8;
 export const BOX_SIZE = 30;
 
 export function defaultSettings(): Settings {
-  return { bgmVolume: 0.8, sfxVolume: 0.9, textSpeed: 1, touchControls: 'auto', battleAnim: true, battleStyle: 'shift' };
+  return {
+    bgmVolume: 0.8, sfxVolume: 0.9, textSpeed: 1, touchControls: 'auto', battleAnim: true, battleStyle: 'shift',
+    typeHints: true, autosave: true,
+  };
 }
 
 export function newSave(): SaveData {
@@ -160,7 +168,15 @@ export async function requestPersistence(): Promise<boolean> {
   }
 }
 
+/** 最後に書き出した日（この端末。'YYYY-MM-DD'） */
+const LAST_EXPORT = 'samplegame.lastExport';
+
+export function lastExportDay(): string | null {
+  try { return localStorage.getItem(LAST_EXPORT); } catch { return null; }
+}
+
 export function exportSave(data: SaveData): void {
+  try { localStorage.setItem(LAST_EXPORT, localDay()); } catch { /* 書けなくても書き出しは続ける */ }
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   const d = new Date();
@@ -171,4 +187,10 @@ export function exportSave(data: SaveData): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/** その日の日付（端末の時刻。'YYYY-MM-DD'） */
+export function localDay(d = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }

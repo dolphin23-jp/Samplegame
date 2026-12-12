@@ -3,8 +3,16 @@
  * モンスターをえらぶと「つれていく／あずける・いどう・つよさを みる・にがす・やめる」。
  * いどうは つかんで、おきたい マスを えらぶ（いる マスなら いれかえ）。ボックスに入ると元気になる（fullHeal）。
  * ボックスは中身を詰めて持つ（SaveData.boxes の配列）ので、空きマスに置くと そのボックスの さいごに入る。
+ *
+ * タッチ: タップで えらび、もう一度タップで メニュー。ダブルタップで つよさを みる。
+ * モンスターを ドラッグして 別のマス・てもち・ボックスの ◁▷（しばらく重ねると ボックスが かわる）へ はこべる。
+ *
+ * スタートメニューからは どこでも開ける（view）。ただし てもちと ボックスの あいだで
+ * あずける・ひきだすのは、いこいのいえ・パソコンの ある 場所だけ（full）。旅の とちゅうで
+ * てもちを 入れかえられないように して、どこまで 進むかの 手ごたえを のこす。
  */
 import { Scene, type Game } from '../engine/scene';
+import { inRect, type DragInfo } from '../engine/hits';
 import { H, W } from '../engine/screen';
 import { ITEMS } from '../data/items';
 import { BOX_COUNT, BOX_SIZE } from '../save/save';
@@ -15,7 +23,20 @@ import { ChoiceScene } from './choice';
 import { MessageScene } from './message';
 import { SummaryScene } from './summary';
 import { drawTypeTag } from './dex';
-import { drawWindow, hit, UI } from './window';
+import { drawWindow, UI } from './window';
+import type { MapDef } from '../world/types';
+
+/** full = あずける・ひきだすが できる（パソコン・いこいのいえ）。view = 見る・ボックスの中の いどう・にがす だけ */
+export type BoxAccess = 'full' | 'view';
+
+/** その場所で スタートメニューから開いたときの ボックスの使いかた（パソコンか いこいのいえの係の人が いれば full） */
+export function boxAccessAt(def: MapDef | undefined): BoxAccess {
+  const near = (def?.objects ?? []).some((o) => (o.kind === 'decor' && (o.sprite === 'pc' || o.sprite === 'pc_terminal'))
+    || (o.kind === 'npc' && o.sprite === 'nurse'));
+  return near ? 'full' : 'view';
+}
+
+const VIEW_ONLY = 'あずける・ひきだすは いこいのいえの\nパソコンで できるよ。';
 
 type Loc = { kind: 'party'; index: number } | { kind: 'box'; box: number; index: number };
 type Focus = 'grid' | 'party' | 'header' | 'back';
@@ -114,8 +135,10 @@ export class BoxScene extends Scene {
   private held: Loc | null = null;
   /** 下の欄に しばらく出す お知らせ */
   private note: { text: string; t: number } | null = null;
+  /** ドラッグで はこんでいる モンスター（指の位置） */
+  private dragging: { from: Loc; x: number; y: number; hover: number } | null = null;
 
-  constructor(game: Game, private onClose?: () => void) {
+  constructor(game: Game, private onClose?: () => void, private access: BoxAccess = 'full') {
     super(game);
   }
 
@@ -175,15 +198,17 @@ export class BoxScene extends Scene {
     const m = this.monAt(loc);
     if (!m) return;
     const first = loc.kind === 'party' ? 'あずける' : 'つれていく';
-    g.scenes.push(new ChoiceScene(g, `${displayName(m)}を どうする？`, [first, 'いどう', 'つよさを みる', 'にがす', 'やめる'], (i) => {
-      if (i === 0) {
+    const opts = this.access === 'full' ? [first, 'いどう', 'つよさを みる', 'にがす', 'やめる'] : ['いどう', 'つよさを みる', 'にがす', 'やめる'];
+    g.scenes.push(new ChoiceScene(g, `${displayName(m)}を どうする？`, opts, (i) => {
+      const what = opts[i];
+      if (what === first) {
         if (loc.kind === 'party') this.deposit(loc.index);
         else this.withdraw(loc.box, loc.index);
-      } else if (i === 1) {
+      } else if (what === 'いどう') {
         this.held = loc;
-      } else if (i === 2) {
+      } else if (what === 'つよさを みる') {
         g.scenes.push(new SummaryScene(g, this.listOf(loc), loc.index));
-      } else if (i === 3) {
+      } else if (what === 'にがす') {
         this.release(loc);
       }
     }));
@@ -249,6 +274,7 @@ export class BoxScene extends Scene {
     if (sameLoc(from, to)) { this.held = null; g.audio.sfx('cancel'); return; }
     const a = this.monAt(from);
     if (!a) { this.held = null; return; }
+    if (this.access === 'view' && from.kind !== to.kind) { this.say(VIEW_ONLY); return; }
     const b = this.monAt(to);
     const fromList = this.listOf(from);
     const toList = this.listOf(to);
@@ -336,25 +362,100 @@ export class BoxScene extends Scene {
       else this.cancelOrClose();
       return;
     }
-    const tap = inp.tap;
-    if (!tap) return;
-    if (hit(tap, BACK.x, BACK.y, BACK.w, BACK.h)) { this.cancelOrClose(); return; }
-    if (hit(tap, ARROW_L.x, ARROW_L.y, ARROW_L.w, ARROW_L.h)) { this.changeBox(-1); return; }
-    if (hit(tap, ARROW_R.x, ARROW_R.y, ARROW_R.w, ARROW_R.h)) { this.changeBox(1); return; }
-    for (let i = 0; i < COLS * ROWS; i++) {
-      if (!hit(tap, GRID.x + (i % COLS) * CELL, GRID.y + Math.floor(i / COLS) * CELL, CELL, CELL)) continue;
-      this.focus = 'grid';
-      this.gi = i;
-      this.activate({ kind: 'box', box: this.box, index: i });
+    this.touch();
+  }
+
+  // ------------------------------------------------------------ タッチ
+  private cellRect(i: number) {
+    return { x: GRID.x + (i % COLS) * CELL, y: GRID.y + Math.floor(i / COLS) * CELL, w: CELL, h: CELL };
+  }
+
+  private slotRect(i: number) {
+    return { x: SLOT.x, y: SLOT.y + i * SLOT.h, w: SLOT.w, h: SLOT.h };
+  }
+
+  /** その点の場所（グリッドのマス・てもち） */
+  private locAt(x: number, y: number): Loc | null {
+    const p = { x, y };
+    for (let i = 0; i < COLS * ROWS; i++) if (inRect(p, this.cellRect(i))) return { kind: 'box', box: this.box, index: i };
+    for (let i = 0; i < PARTY_MAX; i++) if (inRect(p, this.slotRect(i))) return { kind: 'party', index: i };
+    return null;
+  }
+
+  private focusOn(loc: Loc): void {
+    if (loc.kind === 'box') { this.focus = 'grid'; this.gi = loc.index; } else { this.focus = 'party'; this.pi = loc.index; }
+  }
+
+  /** タップ: つかんでいれば おく。えらんでいる所なら メニュー、ちがえば えらぶ */
+  private tapLoc(loc: Loc): void {
+    if (this.held) { this.focusOn(loc); this.drop(loc); return; }
+    const cur = this.cursorLoc();
+    if (cur && sameLoc(cur, loc)) { this.activate(loc); return; }
+    this.focusOn(loc);
+    this.game.audio.sfx('cursor');
+  }
+
+  private dragMon(loc: Loc, d: DragInfo): void {
+    if (d.phase === 'start') {
+      if (!this.monAt(loc) || this.held) return;
+      this.focusOn(loc);
+      this.dragging = { from: loc, x: d.x, y: d.y, hover: 0 };
+      this.game.audio.sfx('cursor');
       return;
+    }
+    const dr = this.dragging;
+    if (!dr) return;
+    dr.x = d.x;
+    dr.y = d.y;
+    if (d.phase === 'move') return;
+    // はなした場所に おく（マスでなければ やめる）
+    this.dragging = null;
+    const to = this.locAt(d.x, d.y);
+    if (!to) { this.game.audio.sfx('cancel'); return; }
+    this.held = dr.from;
+    this.focusOn(to);
+    this.drop(to);
+    this.held = null;
+  }
+
+  private touch(): void {
+    const g = this.game;
+    const hits = g.hits;
+    // ドラッグ中に ◁▷ の上で しばらく止めると ボックスが かわる
+    const dr = this.dragging;
+    if (dr) {
+      const over = inRect(dr, ARROW_L) ? -1 : inRect(dr, ARROW_R) ? 1 : 0;
+      if (over) { if (++dr.hover === 30) { this.changeBox(over); dr.hover = 0; } } else dr.hover = 0;
+    }
+    hits.add('box:back', BACK, { tap: () => this.cancelOrClose() });
+    hits.add('box:left', ARROW_L, { tap: () => this.changeBox(-1) });
+    hits.add('box:right', ARROW_R, { tap: () => this.changeBox(1) });
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const loc: Loc = { kind: 'box', box: this.box, index: i };
+      hits.add(`box:cell:${i}`, this.cellRect(i), {
+        tap: () => this.tapLoc(loc),
+        double: () => this.doubleTap(loc),
+        drag: (d) => this.dragMon(loc, d),
+      });
     }
     for (let i = 0; i < PARTY_MAX; i++) {
-      if (!hit(tap, SLOT.x, SLOT.y + i * SLOT.h, SLOT.w, SLOT.h)) continue;
-      this.focus = 'party';
-      this.pi = i;
-      this.activate({ kind: 'party', index: i });
-      return;
+      const loc: Loc = { kind: 'party', index: i };
+      hits.add(`box:party:${i}`, this.slotRect(i), {
+        tap: () => this.tapLoc(loc),
+        double: () => this.doubleTap(loc),
+        drag: (d) => this.dragMon(loc, d),
+      });
     }
+    hits.dispatch(g.input);
+  }
+
+  /** ダブルタップ: つよさを みる */
+  private doubleTap(loc: Loc): void {
+    if (this.held) { this.tapLoc(loc); return; }
+    if (!this.monAt(loc)) return;
+    this.focusOn(loc);
+    this.game.audio.sfx('confirm');
+    this.game.scenes.push(new SummaryScene(this.game, this.listOf(loc), loc.index));
   }
 
   // ------------------------------------------------------------ 描画
@@ -396,7 +497,8 @@ export class BoxScene extends Scene {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
       const m = list[i];
-      const isHeld = !!this.held && this.held.kind === 'box' && this.held.box === this.box && this.held.index === i;
+      const here: Loc = { kind: 'box', box: this.box, index: i };
+      const isHeld = (!!this.held && sameLoc(this.held, here)) || (!!this.dragging && sameLoc(this.dragging.from, here));
       if (m) drawMonIcon(ctx, m, x + CELL / 2, y + CELL / 2, 40, isHeld ? 0.3 : 1);
       if (this.focus === 'grid' && this.gi === i) this.drawFrame(ctx, x, y, CELL, CELL);
     }
@@ -415,7 +517,8 @@ export class BoxScene extends Scene {
       ctx.fillRect(x, y + 1, SLOT.w, SLOT.h - 2);
       const m = party[i];
       if (m) {
-        const isHeld = !!this.held && this.held.kind === 'party' && this.held.index === i;
+        const here: Loc = { kind: 'party', index: i };
+        const isHeld = (!!this.held && sameLoc(this.held, here)) || (!!this.dragging && sameLoc(this.dragging.from, here));
         drawMonIcon(ctx, m, x + 19, y + 20, 32, isHeld ? 0.3 : isFainted(m) ? 0.55 : 1);
         f.draw(ctx, displayName(m), x + 38, y + 3, UI.text, UI.shadow);
         f.draw(ctx, `Lv${m.level}`, x + 38, y + 21, UI.text);
@@ -456,10 +559,14 @@ export class BoxScene extends Scene {
     if (this.held) {
       const m = this.monAt(this.held);
       lines = [`${m ? displayName(m) : ''}を どこへ いどうする？`, 'いる ところに おくと いれかえ'];
+    } else if (this.dragging) {
+      lines = ['おきたい ところで はなしてね。', '◁ ▷ に かさねると ボックスが かわる'];
     } else if (this.note) {
       lines = [this.note.text];
+    } else if (this.access === 'view') {
+      lines = ['みるだけ（ボックスの なかの いどうは できる）', 'あずける・ひきだすは いこいのいえで'];
     } else {
-      lines = ['モンスターを えらんでね。', '◁ ▷ で ボックスを かえる'];
+      lines = ['モンスターを えらんでね。', 'ドラッグで いどう　◁ ▷ で ボックスを かえる'];
     }
     lines.forEach((l, i) => f.draw(ctx, l, BAR.x + 18, BAR.y + 14 + i * 24, i ? UI.dim : UI.text, i ? undefined : UI.shadow));
     const on = this.focus === 'back';
@@ -475,6 +582,20 @@ export class BoxScene extends Scene {
 
   /** つかんでいる モンスターを カーソルの上に */
   private renderHeld(ctx: CanvasRenderingContext2D): void {
+    const dr = this.dragging;
+    if (dr) {
+      const m = this.monAt(dr.from);
+      if (!m) return;
+      const to = this.locAt(dr.x, dr.y);
+      if (to) {
+        const r = to.kind === 'box' ? this.cellRect(to.index) : this.slotRect(to.index);
+        this.drawFrame(ctx, r.x, r.y, r.w, r.h);
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(Math.round(dr.x) - 12, Math.round(dr.y) + 14, 24, 4);
+      drawMonIcon(ctx, m, dr.x, dr.y - 8, 44);
+      return;
+    }
     if (!this.held) return;
     const m = this.monAt(this.held);
     if (!m) return;
