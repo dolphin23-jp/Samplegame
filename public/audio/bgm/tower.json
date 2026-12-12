@@ -1,11 +1,11 @@
 {
-  "loopStart": 6.037188,
-  "loopEnd": 46.037188,
+  "loopStart": 21.640998,
+  "loopEnd": 61.640998,
   "sampleRate": 44100,
-  "loopStartSample": 266240,
-  "loopEndSample": 2030240,
-  "matchScore": 0.9946,
-  "waveCorr": 0.8541,
+  "loopStartSample": 954368,
+  "loopEndSample": 2718368,
+  "matchScore": 0.9948,
+  "waveCorr": 0.8651,
   "source": "tower.mp3",
   "model": "lyria-3.5",
   "loudnessTarget": -16.0

@@ -60,7 +60,7 @@ export const DECOR = [
   'rune_stone', 'boulder', 'cactus', 'shell', 'fountain', 'sign_board', 'pc_terminal',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
-  'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar',
+  'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',
 ] as const;
 
 /** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */

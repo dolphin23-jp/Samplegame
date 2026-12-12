@@ -25,6 +25,7 @@
 
 - ElevenLabs Music v2.5: 80 秒 × 4 曲 = **46.52 クレジット**（1 曲 11.63）。
 - Lyria 3.5: 呼び出し 16 回 × 0.5 ドル = **8.00 ドル**（単価が不明なので 1 曲 0.5 ドルで仮計上、`tools/gen/usage/gemini-2026-12.jsonl`）。うち 1 回は sky の 1 回目で、音声が返らなかった（finishReason=RECITATION、既存の曲に似すぎたとして止められた）。課金されたか分からないので安全側で計上した。
+- Lyria 3.5（追加分、volcano・snow・tower・shrine）: 呼び出し 4 回 × 0.5 ドル = **2.00 ドル**。`--budget 17` で実行し、4 曲とも 1 回目で音声が返った（RECITATION なし）。island は、台帳の月合計（ほかの作業の分を含めて約 14.5 ドル）に 5 曲目を足すと 17 ドルを超えるため、ツールが送らずに止めた（課金なし）。この時点の台帳の合計は 16.52 ドル。
 
 ## 一覧
 
@@ -51,6 +52,10 @@
 | hq | 悪の組織のアジト | Lyria 3.5 | 87.9 秒 | 18.85 → 53.76 秒 | 34.9 秒 | 0.984 | -0.1 | 0 ms | -16.1 / -2.0 | -2.12 dB | 0.90 MB | 0.5 $ | -16 / 30 / 20（上限 -3.0 dBFS） |
 | ending | エンディング（スタッフロール） | Lyria 3.5 | 119.4 秒 | 0.00 → 117.60 秒 | 117.6 秒 | —（曲全体） | — | — | -16.1 / -2.8 | -4.78 dB | 1.43 MB | 0.5 $ | -16 / 曲全体をループ（96k） |
 | route2 | 道路2（中盤の道路） | Lyria 3.5 | 89.9 秒 | 5.94 → 44.58 秒 | 38.6 秒 | 0.978 | -1.1 | 0 ms | -16.1 / -3.5 | -4.10 dB | 0.73 MB | 0.5 $ | -16 / 30 / 20 |
+| volcano | 火山の島（悪の組織の基地） | Lyria 3.5 | 94.1 秒 | 29.98 → 69.98 秒 | 40.0 秒 | 0.984 | -0.4 | 0 ms | -15.9 / -3.1 | -3.68 dB | 1.16 MB | 0.5 $ | -16 / 30 / 30 |
+| snow | 雪の島の村・雪原 | Lyria 3.5 | 89.1 秒 | 13.49 → 52.41 秒 | 38.9 秒 | 0.968 | -0.1 | 0 ms | -16.0 / -4.1 | -4.24 dB | 0.86 MB | 0.5 $ | -16 / 30 / 20 / window 5 |
+| tower | 雲の上の最後の塔 | Lyria 3.5 | 92.0 秒 | 21.64 → 61.64 秒 | 40.0 秒 | 0.995 | +0.1 | 0 ms | -16.1 / -4.4 | -4.60 dB | 1.00 MB | 0.5 $ | -16 / 30 / 30 |
+| shrine | 古都（社と灯籠の夕暮れ） | Lyria 3.5 | 93.2 秒 | 28.33 → 66.64 秒 | 38.3 秒 | 0.986 | -0.1 | 0 ms | -16.0 / -3.9 | -4.42 dB | 1.08 MB | 0.5 $ | -16 / 30 / 30 / window 6 |
 
 - 共通: loopify の `--tail-guard 2`、クロスフェード 40 ms、AAC 128 kbps（ending だけ 96 kbps）。
 - `route1_lyria`（パイロット）は、ほかの曲より約 4 dB 大きく（約 -12 LUFS、+0.5 dBTP で音割れ）、道路1 の聴き比べにも影響するので、**同じループ点のまま** -16 LUFS にそろえて作り直した（`art/pilot/bgm_raw/route1_lyria.mp3` から。ループ点・一致度は元のまま）。route1（-15.6 LUFS）と wild_battle（-16.2 LUFS）はそのまま。
@@ -70,12 +75,18 @@
 - **villain_battle / route2**: ループの長さが拍の数で数えると半端（103.5 拍・80.5 拍）だが、飛ぶ先と元々続く音の打楽器のアクセントは 0 ms でそろっている（曲の途中に生成のくせで半端な小節があり、毎周同じに鳴るだけ）。つなぎ目に問題はない。
 - **heal**: 短いループの指定どおり 24.0 秒（80 BPM で 8 小節）。`--min-loop 20`。
 - 戦闘曲（ElevenLabs 4 曲）は既定の設定でそのまま良いループが取れた（一致度 0.989〜0.994、小節単位）。
+- **volcano**: 冒頭の約 8 秒は静かな導入。既定（30 / 20）は 16.14 → 56.14 秒（一致度 0.965）。`--intro-max 30` の 29.98 → 69.98 秒（120 BPM でちょうど 20 小節）を採用した。一致度 0.984、音量差 -0.4 dB、打楽器の立ち上がりは 0 ms で相関 0.93（低域 0.68・高域 0.81）と候補の中で最も良い。一致度が最も高い 41.98 → 81.98 秒（0.991）は、音量差 -0.7 dB・低域の相関 0.39 なので見送った。ループ区間は曲全体で決めたゲインのまま -15.9 LUFS（0.2 dB 以内）なので、ゲインは直していない。
+- **snow**: 3/4 拍子で、実測は約 74 BPM。ループの 38.9 秒は 16 小節。既定（30 / 20）の 14.63 → 53.56 秒は、飛ぶ先の拍が 12 ms ずれていた。`--intro-max 40 --window 3` の 31.14 → 70.06 秒（一致度 0.981）は、全帯域で -6 ms・相関 0.45 と弱く、始点の前 4 秒も 1.2 dB 違う。そこで `--window 5` の 13.49 → 52.41 秒（一致度 0.968）を採用した。全帯域・高域とも 0 ms（相関 0.76・0.60）、音量差 -0.1 dB（最初の 1 秒だけ見ると -0.75 dB）。打楽器のほとんどない静かな曲なので、低域の立ち上がりは相関がとれない（0.3 前後）。
+- **tower**: 既定（30 / 20）の 6.04 → 46.04 秒は一致度 0.995 だが、始点の前 4 秒と終点の前 4 秒で音量が 1.6 dB 違う。`--intro-max 30` の 21.64 → 61.64 秒（一致度 0.995）を採用した。前後とも音量差は 0.35 dB 以内、0 ms。約 90 BPM でループは 60 拍（4/4 なら 15 小節）と半端だが、低域・高域・全帯域とも立ち上がりは 0 ms でそろっている（villain_battle / route2 と同じ扱い）。合唱は「言葉のない aah のパッド」として指示したので、共通部分の最初の文を "Instrumental only, no lead vocals or lyrics." に変えた。
+- **shrine**: 既定（30 / 20）の 18.04 → 56.35 秒は、飛ぶ先が最初の 1 秒で 3.0 dB 小さく、4 秒では 1.5 dB 大きい。`--window` を振り、28.33 → 66.64 秒（`--intro-max 30 --window 6`）を採用した。一致度 0.986、音量差 -0.1 dB（最初の 1 秒は +0.6 dB）、0 ms。約 75 BPM の 48 拍（4/4 で 12 小節）。
+  注意: ゲインを直すと（既定のループ区間に合わせた -4.88 dB → 採用した区間では曲全体の -4.42 dB のまま）、同じ設定でも loopify の選ぶ点が変わる（`--window 5` は -4.88 dB では 28.89 → 67.19 秒・0 ms、-4.42 dB では 29.03 → 67.36 秒・-23 ms）。最終の wav で選び直して確かめた。
+  継ぎ目の波形の飛びの比は 1.47 で、ほかの曲（ruins 1.25、title 1.29）より少し大きい。そこで 6 kHz 以上のエネルギーを 3 ms ごとに比べたところ、継ぎ目はループ区間の上位 1% の値の 0.37 倍だった（ruins は 0.98 倍）。クリックではない。
 
 ## まだ作っていない曲
 
-- **volcano**（緊張感のある火山の島。taiko、歪んだベース、120 BPM）: Lyria の上限 16 回に達したため未作成。プロンプトは `jobs_lyria.json` に入っている。今は `bgmFallback` で cave が鳴る。
-  作るときは上の 1. のコマンドをそのまま実行すればよい（mp3 がすでにある曲は飛ばすので、volcano だけが生成される）。
-- 予算が余れば作る候補だった snow・tower・port・island・lab も未作成（それぞれ route2・ruins・city・sea・town（home 経由）で代わりに鳴る）。
+- **island**（日差しの明るい南国の浜辺の島の町。スチールドラム風のマレット、ウクレレ風のストローク、100 BPM）: 月の上限（`--budget 17`）を超えるため、ツールが送らずに止めた（課金なし）。プロンプトは `jobs_lyria.json` に入っている。今は `bgmFallback` で sea が鳴る。
+  作るときは、台帳の月合計と予算を確かめてから上の 1. のコマンドを実行すればよい（mp3 がすでにある曲は飛ばすので、island だけが生成される）。
+- 予算が余れば作る候補だった port・lab も未作成（それぞれ city・town（home 経由）で代わりに鳴る）。
 
 ## プロンプト
 
@@ -93,6 +104,7 @@
 各プロンプトは「曲ごとの部分」＋「共通の部分」。送った全文は `jobs_lyria.json` にある。
 
 - 共通（フィールド曲）: Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with chiptune-orchestral hybrid timbres; clean, warm, consistent mix, never harsh. Keep one steady tempo. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about N seconds.
+  - tower だけは合唱のパッドを使うので、最初の文を "Instrumental only, no lead vocals or lyrics." にした（ほかは同じ）。
 - 共通（戦闘曲 villain_battle・legend_battle）: Instrumental only, no lead vocals or lyrics. Modern Japanese handheld-RPG battle music style with chiptune-orchestral hybrid timbres; punchy, clean mix, never harsh. Starts immediately at full energy with no intro. Keep one steady tempo and full intensity: main theme A, a contrasting section B, then A and B played again; no breakdown, no fade-out and no final ending, so the end can loop back seamlessly. Length about N seconds.
 
 - **title**（N = 90）: Hopeful, grand opening title theme for a game about soaring through the sky and setting out on an adventure with monster companions. Orchestral, 112 BPM, D major. A soaring, memorable main melody on strings and French horns, sparkling glockenspiel and harp glissandi, snare rolls and timpani, warm brass chords, with a subtle bright chiptune arpeggio layered underneath. Uplifting, bright and adventurous, like wind under wings.
@@ -111,4 +123,8 @@
 - **hq**（N = 90）: Sneaky, menacing music for a villain gang's secret hideout. 110 BPM, F minor, tense and sly. Sneaky pizzicato strings, dark analog synth bass and pulses, ticking hi-hats, muted brass hits, and an eerie synth lead with chiptune flavor. Infiltration and suspense, a little comical but dangerous.
 - **ending**（N = 120）: Emotional, nostalgic credits-roll music for the ending of the adventure. 84 BPM, C major, heartfelt and warm. Gentle solo piano states the main theme, then strings join, then the full orchestra with horns and soft drums carries the melody in a big warm statement, glowing with hope. Memories of a long journey with friends and monster companions.
 - **route2**（N = 90）: Adventurous music for a mid-game road between towns. Bright pop-orchestral at 125 BPM, B-flat major, optimistic and energetic. Bouncy pop drums, walking bass, strummed acoustic guitar, a lively string and brass melody, woodwind countermelody, glockenspiel and a light chiptune lead. Momentum and fun on the open road.
-- **volcano**（未生成）（N = 90）: Tense music for a volcanic island. 120 BPM, E minor, hot and dangerous. Thunderous taiko drums, distorted overdriven bass, low brass swells, fast staccato strings, shakers, and a fiery synth lead. Heat, rumbling lava and determination.
+- **volcano**（N = 90）: Tense music for a volcanic island. 120 BPM, E minor, hot and dangerous. Thunderous taiko drums, distorted overdriven bass, low brass swells, fast staccato strings, shakers, and a fiery synth lead. Heat, rumbling lava and determination.
+- **snow**（N = 90）: Quiet, sparkling music for a small snowy island village and the wide snowfield around it. 72 BPM in a gently swaying 3/4, A major with a wondrous Lydian touch (a raised fourth). An original, tender celesta melody over twinkling glockenspiel and soft chime bells, hushed sustained strings with delicate violin harmonics, slow rippling harp, soft pizzicato bass notes, and a faint airy synth pad like cold wind; a delicate chiptune bell sparkle echoes the melody. Gentle, cold and full of quiet wonder, like snowflakes drifting under a pale winter sky.
+- **tower**（N = 90、共通部分の最初の文は no lead vocals or lyrics）: Solemn, majestic music for the final tower rising above the clouds, where the strongest trainers wait at the top. 88 BPM, C minor, grand and reverent with steadily mounting tension. Sustained pipe-organ chords, a soft wordless choir pad (aah, no words), a persistent pulsing low-string ostinato, rolling timpani swells, noble French horn and trombone phrases, and high tremolo violins; a faint bright chiptune arpeggio glints above like light through the clouds. The tension comes from rising harmonies and the relentless ostinato, not from getting louder: keep the volume and instrumentation steady. Not battle music: no rock drums and no fast beat. The weight of the last climb before the final challenge.
+- **shrine**（N = 90）: Calm, mysterious music for an old capital of shrines and paper lanterns at dusk. 76 BPM, E minor in a traditional Japanese in-scale (miyako-bushi) mode, a little melancholic and nostalgic. An original, unhurried melody on a breathy shakuhachi-like bamboo flute, answered by koto-like plucked strings with gentle pitch bends, a soft low string pad, and gentle percussion: light wood blocks, a small hand drum, and a distant temple-bell tone every few bars; a faint chiptune echo shadows the melody. Evening light fading over old wooden shrines as the lanterns begin to glow.
+- **island**（未生成）（N = 90）: Relaxed, bright music for a sunny tropical beach island town. 100 BPM, A major, breezy and carefree with a light, laid-back swing. A cheerful original melody on steel-drum-like mallets, ukulele-like strummed chords, marimba and soft vibraphone accents, a round warm bass, and light percussion (bongos, shaker, claves, soft rim clicks), with a gentle pad like a sea breeze and a playful chiptune counter-melody. Palm trees, warm sand, waves on the shore and a slow, happy afternoon.
