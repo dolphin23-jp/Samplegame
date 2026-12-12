@@ -2,7 +2,7 @@
  * バトルエンジンの状態とイベントの型。エンジンは画面を知らず、起きたことを BattleEvent の列で返す。
  * 画面（src/battle/battleScene.ts）はそれを順に再生する。
  */
-import type { BoostKey, MajorStatus, MoveCategory, Stats, Weather } from '../../data/schema';
+import type { BoostKey, MajorStatus, MoveCategory, Stats, Terrain, Weather } from '../../data/schema';
 import type { TypeId } from '../../data/types';
 import type { Monster } from '../../game/monster';
 
@@ -65,9 +65,18 @@ export interface SideState {
   tailwind: number;
 }
 
+/** いまの フィールド（画面は Battle.terrain をそのまま 表示する） */
+export interface TerrainState { id: Terrain; turns: number }
+
+/** フィールドの 名前（技の名前と同じ） */
+export const TERRAIN_NAMES: Record<Terrain, string> = {
+  electric: 'いなずまのにわ', grassy: 'わかばのにわ', psychic: 'ゆめうつつのにわ', misty: 'あさもやのにわ',
+};
+
 export interface FieldState {
   weather: Weather | null;
   weatherTurns: number;
+  terrain: TerrainState | null;
   trickRoom: number;
   turn: number;
 }
@@ -93,6 +102,8 @@ export type BattleEvent =
   | { t: 'status'; side: Side; status: MajorStatus | null }
   | { t: 'boost'; side: Side; stat: BoostKey; delta: number }
   | { t: 'weather'; weather: Weather | null }
+  /** フィールドが はじまった・おわった（null） */
+  | { t: 'terrain'; terrain: Terrain | null }
   | { t: 'ball'; item: string; shakes: number; caught: boolean; crit: boolean }
   /** 経験値（from/to はバーの割合。levels 回レベルが上がる） */
   | { t: 'exp'; index: number; gained: number; from: number; to: number; levels: number }

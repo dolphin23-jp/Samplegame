@@ -9,12 +9,14 @@
  *   b.phase が 'end' なら b.result を見る
  *
  * 計算は現行世代の式（設計書 §6.3）。補正は 4096 分率の代わりに小数で掛け、要所で丸める。
+ * 天気（battle.field.weather）と フィールド（battle.terrain）は 5 ターン。始まり・終わりは 'weather'・'terrain' イベントで知らせる。
+ * 相手に 見せた 特性・技・モンスターは記録しておき、AI（ai.ts）は それだけを 手がかりにする（abilityKnown など）。
  */
 import { ABILITIES } from '../../data/abilities';
 import { expGain } from '../../data/growth';
 import { ITEMS } from '../../data/items';
 import { MOVES } from '../../data/moves';
-import type { BoostKey, MajorStatus, MoveData, StatKey, Weather } from '../../data/schema';
+import type { BoostKey, MajorStatus, MoveData, StatKey, Terrain, Weather } from '../../data/schema';
 import { SPECIES } from '../../data/species';
 import { effectiveness, TYPE_NAMES, type TypeId } from '../../data/types';
 import {
@@ -22,8 +24,8 @@ import {
 } from '../../game/monster';
 import { chooseEnemyAction, chooseEnemyReplacement } from './ai';
 import {
-  freshBoosts, freshVolatile, type Action, type BattleEvent, type BattleResult, type Combatant, type FieldState,
-  type Phase, type Side, type SideState,
+  freshBoosts, freshVolatile, TERRAIN_NAMES, type Action, type BattleEvent, type BattleResult, type Combatant, type FieldState,
+  type Phase, type Side, type SideState, type TerrainState,
 } from './state';
 
 export interface BattleOpts {
@@ -68,6 +70,21 @@ const WEATHER_START: Record<Weather, string> = {
 const WEATHER_END: Record<Weather, string> = {
   sun: 'ひざしが もとに もどった。', rain: 'あめが やんだ。', sand: 'すなあらしが おさまった。', snow: 'ゆきが やんだ。',
 };
+/** 天気を 8 ターンに のばす 持ち物（道具が あれば） */
+const WEATHER_ROCK: Record<Weather, string> = { sun: 'heat_rock', rain: 'damp_rock', sand: 'smooth_rock', snow: 'icy_rock' };
+const TERRAIN_START: Record<Terrain, string> = {
+  electric: 'あしもとを でんきが かけめぐった！', grassy: 'あしもとに わかばが しげった！',
+  psychic: 'あしもとが ふしぎな ちからに つつまれた！', misty: 'あしもとに あさもやが たちこめた！',
+};
+const TERRAIN_END: Record<Terrain, string> = {
+  electric: 'あしもとの でんきが きえた。', grassy: 'あしもとの わかばが かれた。',
+  psychic: 'あしもとの ふしぎな ちからが きえた。', misty: 'あしもとの あさもやが はれた。',
+};
+/** フィールドで つよくなる タイプ（地面に いる モンスターの 技だけ） */
+const TERRAIN_TYPE: Record<Terrain, TypeId | null> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: null };
+/** にわのこだま の タイプ */
+const TERRAIN_PULSE: Record<Terrain, TypeId> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: 'fairy' };
+const SURGE: Record<string, Terrain> = { electric_surge: 'electric', grassy_surge: 'grassy', psychic_surge: 'psychic', misty_surge: 'misty' };
 
 export function stageMult(n: number): number {
   return n >= 0 ? (2 + n) / 2 : 2 / (2 - n);
@@ -122,6 +139,10 @@ export class Battle {
   /** 相手に はたきおとされた・うばわれた・いれかえられた 味方の持ち物（戦闘後に戻す） */
   private restoreItems = new Map<string, string | null>();
   private enemyItems: string[];
+  /** 相手に 知られた 特性・技・モンスター（uid ごと。AI は これだけを 見る） */
+  private shownAbility = new Set<string>();
+  private shownMoves = new Map<string, Set<string>>();
+  private shownMons = new Set<string>();
 
   constructor(opts: BattleOpts) {
     this.opts = opts;
@@ -130,7 +151,7 @@ export class Battle {
       party, active: null, hazards: { rocks: false, spikes: 0, tspikes: 0 }, reflect: 0, lightScreen: 0, tailwind: 0,
     });
     this.sides = [side(opts.player), side(opts.enemy)];
-    this.field = { weather: opts.weather ?? null, weatherTurns: opts.weather ? 9999 : 0, trickRoom: 0, turn: 0 };
+    this.field = { weather: opts.weather ?? null, weatherTurns: opts.weather ? 9999 : 0, terrain: null, trickRoom: 0, turn: 0 };
     this.enemyItems = [...(opts.enemyItems ?? [])];
   }
 
@@ -138,6 +159,15 @@ export class Battle {
   get player(): Combatant { return this.sides[0].active!; }
   get enemy(): Combatant { return this.sides[1].active!; }
   get isWild(): boolean { return this.opts.kind === 'wild'; }
+  /** いまの フィールド（なければ null）。turns は のこりの ターン数 */
+  get terrain(): TerrainState | null { return this.field.terrain; }
+
+  /** その特性が 相手にも わかっているか（はたらいて 見えた） */
+  abilityKnown(m: Monster): boolean { return this.shownAbility.has(m.uid); }
+  /** 相手にも 見えた 技（つかった技） */
+  knownMoves(m: Monster): string[] { return [...(this.shownMoves.get(m.uid) ?? [])]; }
+  /** 場に 出たことが あるか（相手に 見えたか） */
+  wasSeen(m: Monster): boolean { return this.shownMons.has(m.uid); }
 
   start(): BattleEvent[] {
     this.ev = [];
@@ -151,8 +181,9 @@ export class Battle {
     }
     this.sendOut(1, e, false);
     this.sendOut(0, p, false);
-    this.entryEffects(this.order()[0]);
-    this.entryEffects(this.order()[1]);
+    const first = this.order();
+    this.entryEffects(first[0]);
+    this.entryEffects(first[1]);
     this.phase = 'action';
     return this.flush();
   }
@@ -366,12 +397,7 @@ export class Battle {
       let prio = 0;
       if (action.kind === 'switch') prio = 7;
       else if (action.kind === 'item' || action.kind === 'ball' || action.kind === 'run') prio = 8;
-      else if (action.kind === 'move') {
-        const mv = this.moveForSlot(c, action.slot);
-        prio = mv.prio ?? 0;
-        if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
-        if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
-      }
+      else if (action.kind === 'move') prio = this.priorityOf(c, this.moveForSlot(c, action.slot));
       return { side, action, prio, speed: this.speedOf(c), tie: this.rng() };
     });
     const tr = this.field.trickRoom > 0;
@@ -383,10 +409,22 @@ export class Battle {
     return q;
   }
 
+  /** 技の優先度（いたずらずき・かぜきりを ふくむ） */
+  priorityOf(c: Combatant, mv: MoveData): number {
+    let prio = mv.prio ?? 0;
+    if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
+    if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
+    return prio;
+  }
+
+  /** 場に出たときの特性・ターンの終わりの順（速い順。同じなら でたらめ。さかさまのへやでは 遅い順） */
   private order(): [Side, Side] {
     const a = this.speedOf(this.sides[0].active!);
     const b = this.speedOf(this.sides[1].active!);
-    return a >= b ? [0, 1] : [1, 0];
+    let first: Side;
+    if (a === b) first = this.rng() < 0.5 ? 0 : 1;
+    else first = (a > b) !== (this.field.trickRoom > 0) ? 0 : 1;
+    return first === 0 ? [0, 1] : [1, 0];
   }
 
   // ------------------------------------------------------------ 行動
@@ -518,11 +556,20 @@ export class Battle {
     if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
 
     // ---- 対象への命中判定
-    const targetsFoe = !(mv.cat === 'status' && (FIELD_SPECIALS.has(mv.special ?? '') || mv.weather || this.selfTargeted(mv)));
-    if (targetsFoe) {
+    if (this.targetsFoe(mv)) {
       if (isFainted(t.mon)) { this.msg('しかし あいてが いない！'); return; }
       if (t.v.protect && mv.special !== 'roar') {
         this.msg(`${this.nameOf(t)}は まもりを かためている！`);
+        return;
+      }
+      // ゆめうつつのにわ: 地面に いる 相手には 先制の技が とどかない
+      if (this.field.terrain?.id === 'psychic' && this.grounded(t) && this.priorityOf(c, mv) > 0) {
+        this.msg(`${this.nameOf(t)}は ふしぎな ちからに まもられている！`);
+        return;
+      }
+      // いたずらずきで 先に だした 変化技は あくタイプに きかない
+      if (mv.cat === 'status' && c.ability === 'prankster' && t.types.includes('dark')) {
+        this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
         return;
       }
       if (!this.checkSpecialPrecondition(c, t, mv)) return;
@@ -538,6 +585,11 @@ export class Battle {
       return;
     }
     this.attack(c, t, mv);
+  }
+
+  /** 相手に 向けて 出す技か（場や自分に はたらく 変化技は false。まもる・命中判定の 対象外） */
+  targetsFoe(mv: MoveData): boolean {
+    return !(mv.cat === 'status' && (FIELD_SPECIALS.has(mv.special ?? '') || mv.weather || mv.terrain || this.selfTargeted(mv)));
   }
 
   private selfTargeted(mv: MoveData): boolean {
@@ -575,18 +627,36 @@ export class Battle {
   }
 
   private hits(c: Combatant, t: Combatant, mv: MoveData): boolean {
-    if (c.ability === 'no_guard' || t.ability === 'no_guard') return true;
-    if (t.v.semi) return false;
-    if (!mv.acc) return true;
-    if (mv.cat === 'status' && t.side === c.side) return true;
-    let acc = mv.acc;
+    const acc = this.accuracyRaw(c, t, mv);
+    if (acc === 'always') return true;
+    return this.rng() * 100 < acc;
+  }
+
+  /** 当たる確率（0〜1。AI の見積もり用） */
+  accuracyOf(c: Combatant, t: Combatant, mv: MoveData): number {
+    const acc = this.accuracyRaw(c, t, mv);
+    return acc === 'always' ? 1 : Math.max(0, Math.min(1, acc / 100));
+  }
+
+  /** 命中（% の数。'always' は 判定なしで 当たる） */
+  private accuracyRaw(c: Combatant, t: Combatant, mv: MoveData): number | 'always' {
+    if (c.ability === 'no_guard' || t.ability === 'no_guard') return 'always';
+    // どくタイプが つかう もうどくの技は 必ず 当たる
+    if (mv.cat === 'status' && mv.status === 'tox' && c.types.includes('poison')) return 'always';
+    if (t.v.semi) return 0;
+    const w = this.field.weather;
+    const wAcc = w ? mv.weatherAcc?.[w] : undefined;
+    const base = wAcc ?? mv.acc;
+    if (!base) return 'always';
+    if (mv.cat === 'status' && t.side === c.side) return 'always';
+    let acc = base;
     const ignoreEva = c.ability === 'keen_eye';
     const stage = c.boosts.acc - (ignoreEva || c.ability === 'unaware' ? 0 : t.boosts.eva);
     acc *= accMult(stage);
     if (c.ability === 'compound_eyes') acc *= 1.3;
     if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
     if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
-    return this.rng() * 100 < acc;
+    return acc;
   }
 
   // ------------------------------------------------------------ 攻撃技
@@ -597,7 +667,11 @@ export class Battle {
     let eff = this.effectiveness(c, t, mv, type);
     if (mv.special === 'fixed_level' || mv.special === 'half_hp' || mv.special === 'super_fang' || mv.special === 'counter'
       || mv.special === 'mirror_coat' || mv.special === 'struggle') {
-      if (eff === 0 && mv.special !== 'struggle') { this.msg(`${this.nameOf(t)}には きかない みたいだ……`); return; }
+      if (eff === 0 && mv.special !== 'struggle') {
+        this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
+        if (type === 'ground' && !t.types.includes('flying')) this.reveal(t);
+        return;
+      }
       let dmg = 0;
       if (mv.special === 'fixed_level') dmg = c.mon.level;
       else if (mv.special === 'half_hp' || mv.special === 'super_fang') dmg = Math.max(1, Math.floor(t.mon.hp / 2));
@@ -605,12 +679,14 @@ export class Battle {
       else dmg = this.calcDamage(c, t, mv, type, false, 1).damage;
       this.ev.push({ t: 'hit', side: t.side, eff: 1, crit: false });
       const dealt = this.damage(t, dmg, mv);
-      if (mv.special === 'struggle') this.recoil(c, Math.max(1, Math.floor(c.stats.hp / 4)), true);
+      if (mv.special === 'struggle') this.recoil(c, Math.max(1, Math.round(c.stats.hp / 4)), true);
       else this.afterHit(c, t, mv, dealt, false);
       return;
     }
     if (eff === 0) {
       this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
+      // ひこうタイプでないのに じめんの技が きかない → 浮いている 特性だと わかる
+      if (type === 'ground' && !t.types.includes('flying')) this.reveal(t);
       if (mv.special === 'explosion') this.faintUser(c);
       return;
     }
@@ -672,8 +748,8 @@ export class Battle {
     if (dealt > 0 && mv.flags?.includes('contact') && !isFainted(c.mon)) this.contactEffects(c, t);
     // 受けたときの特性
     if (dealt > 0 && !isFainted(t.mon)) {
-      if (t.ability === 'weak_armor' && mv.cat === 'phys') this.boost(t, { def: -1, spe: 2 }, true);
-      if (t.ability === 'justified' && this.moveType(c, mv) === 'dark') this.boost(t, { atk: 1 }, true);
+      if (t.ability === 'weak_armor' && mv.cat === 'phys') { this.reveal(t); this.boost(t, { def: -1, spe: 2 }, true); }
+      if (t.ability === 'justified' && this.moveType(c, mv) === 'dark') { this.reveal(t); this.boost(t, { atk: 1 }, true); }
     }
     // 追加効果
     if (dealt > 0 && !isFainted(t.mon)) this.secondary(c, t, mv);
@@ -735,6 +811,7 @@ export class Battle {
   private contactEffects(c: Combatant, t: Combatant): void {
     const ab = t.ability;
     if (CONTACT_PUNISH.has(ab) && c.ability !== 'magic_guard') {
+      this.reveal(t);
       this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8)));
       this.msg(`${this.nameOf(c)}は ${ABILITIES[ab].name}で きずついた！`);
     }
@@ -743,11 +820,13 @@ export class Battle {
       this.msg(`${this.nameOf(c)}は とげとげかぶとで きずついた！`);
     }
     if (this.rng() < 0.3 && !isFainted(c.mon)) {
-      if (ab === 'static') this.tryStatus(t, c, 'par', true);
-      else if (ab === 'flame_body') this.tryStatus(t, c, 'brn', true);
-      else if (ab === 'poison_point') this.tryStatus(t, c, 'psn', true);
+      let ok = false;
+      if (ab === 'static') ok = this.tryStatus(t, c, 'par', true);
+      else if (ab === 'flame_body') ok = this.tryStatus(t, c, 'brn', true);
+      else if (ab === 'poison_point') ok = this.tryStatus(t, c, 'psn', true);
+      if (ok) this.reveal(t);
     }
-    if (ab === 'stamina' && !isFainted(t.mon)) this.boost(t, { def: 1 }, true);
+    if (ab === 'stamina' && !isFainted(t.mon)) { this.reveal(t); this.boost(t, { def: 1 }, true); }
   }
 
   private secondary(c: Combatant, t: Combatant, mv: MoveData): void {
@@ -769,12 +848,19 @@ export class Battle {
     const fail = () => this.msg('しかし うまく きまらなかった！');
     const self = this.selfTargeted(mv);
     if (!self && t.ability === 'soundproof' && mv.flags?.includes('sound') && !this.ignoresAbility(c, t)) {
+      this.reveal(t);
       this.msg(`${this.nameOf(t)}には きこえて いない みたいだ……`); return;
     }
     if (!self && mv.flags?.includes('powder') && (t.types.includes('grass') || t.ability === 'overcoat')) {
+      if (!t.types.includes('grass')) this.reveal(t);
       this.msg(`${this.nameOf(t)}には きかない みたいだ……`); return;
     }
-    if (mv.weather) { this.setWeather(mv.weather, c); return; }
+    // でんきの 変化技（まひの技）は じめんタイプに きかない
+    if (!self && mv.status && mv.type === 'electric' && effectiveness('electric', t.types) === 0) {
+      this.msg(`${this.nameOf(t)}には きかない みたいだ……`); return;
+    }
+    if (mv.weather) { this.setWeather(mv.weather, c, true); return; }
+    if (mv.terrain) { this.setTerrain(mv.terrain, c, true); return; }
     switch (mv.special) {
       case 'protect':
       case 'endure': {
@@ -792,7 +878,7 @@ export class Battle {
         this.msg(`${this.nameOf(t)}に たねを うえつけた！`);
         return;
       case 'rest':
-        if (c.mon.hp >= c.stats.hp || c.ability === 'insomnia') return fail();
+        if (c.mon.hp >= c.stats.hp || c.ability === 'insomnia' || this.terrainBlocks(c, 'slp')) return fail();
         c.mon.status = null;
         this.setStatus(c, 'slp');
         c.mon.sleep = 3;
@@ -886,7 +972,7 @@ export class Battle {
         this.msg(`${this.nameOf(t)}は ちょうはつに のって しまった！`);
         return;
       case 'yawn':
-        if (t.v.yawn > 0 || t.mon.status) return fail();
+        if (t.v.yawn > 0 || t.mon.status || this.terrainBlocks(t, 'slp')) return fail();
         t.v.yawn = 2;
         this.msg(`${this.nameOf(t)}の まぶたが おもく なってきた……`);
         return;
@@ -932,6 +1018,10 @@ export class Battle {
 
   // ------------------------------------------------------------ ダメージ計算
   moveType(c: Combatant, mv: MoveData): TypeId {
+    if (mv.special === 'terrain_pulse') {
+      const tr = this.field.terrain?.id;
+      if (tr && this.grounded(c)) return TERRAIN_PULSE[tr];
+    }
     if (mv.special === 'weather_ball') {
       const w = this.field.weather;
       return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : 'normal';
@@ -973,6 +1063,7 @@ export class Battle {
     if (this.ignoresAbility(c, t)) return false;
     const ab = t.ability;
     const healIt = () => {
+      this.reveal(t);
       if (!this.heal(t, Math.floor(t.stats.hp / 4))) this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
       else this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で かいふくした！`);
       return true;
@@ -980,14 +1071,21 @@ export class Battle {
     if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin')) return healIt();
     if (type === 'electric' && ab === 'volt_absorb') return healIt();
     if (type === 'fire' && ab === 'flash_fire') {
+      this.reveal(t);
       t.v.flashFire = true;
       this.msg(`${this.nameOf(t)}の ほのおの いきおいが ました！`);
       return true;
     }
-    if (type === 'grass' && ab === 'sap_sipper') { this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`); this.boost(t, { atk: 1 }, true); return true; }
-    if (type === 'electric' && ab === 'lightning_rod') { this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`); this.boost(t, { spa: 1 }, true); return true; }
-    if (type === 'water' && ab === 'storm_drain') { this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`); this.boost(t, { spa: 1 }, true); return true; }
-    if (mv.flags?.includes('sound') && ab === 'soundproof') { this.msg(`${this.nameOf(t)}には きこえて いない みたいだ……`); return true; }
+    const catchIt = (b: Partial<Record<BoostKey, number>>) => {
+      this.reveal(t);
+      this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`);
+      this.boost(t, b, true);
+      return true;
+    };
+    if (type === 'grass' && ab === 'sap_sipper') return catchIt({ atk: 1 });
+    if (type === 'electric' && ab === 'lightning_rod') return catchIt({ spa: 1 });
+    if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
+    if (mv.flags?.includes('sound') && ab === 'soundproof') { this.reveal(t); this.msg(`${this.nameOf(t)}には きこえて いない みたいだ……`); return true; }
     return false;
   }
 
@@ -1012,6 +1110,9 @@ export class Battle {
       case 'acrobatics': if (!c.mon.item) p *= 2; break;
       case 'payback': if (t.v.moved) p *= 2; break;
       case 'weather_ball': if (this.field.weather) p *= 2; break;
+      case 'terrain_pulse': if (this.field.terrain && this.grounded(c)) p *= 2; break;
+      // ひだまりほう: あめ・すなあらし・ゆきでは 威力が 半分
+      case 'solar_beam': if (this.field.weather && this.field.weather !== 'sun') p = Math.floor(p / 2); break;
       case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
       case 'gyro_ball': p = Math.min(150, Math.floor((25 * this.speedOf(t)) / Math.max(1, this.speedOf(c))) + 1); break;
       case 'eruption': p = Math.max(1, Math.floor((150 * c.mon.hp) / c.stats.hp)); break;
@@ -1053,6 +1154,13 @@ export class Battle {
     if (!this.ignoresAbility(c, t)) {
       if (t.ability === 'thick_fat' && (type === 'fire' || type === 'ice')) power *= 0.5;
       if (t.ability === 'dry_skin' && type === 'fire') power *= 1.25;
+    }
+    // フィールド: 地面に いる 側の 技が 1.3 倍。あさもやは ドラゴンの技、わかばは 地面を ゆらす技を 半分に
+    const terr = this.field.terrain?.id;
+    if (terr) {
+      if (TERRAIN_TYPE[terr] === type && this.grounded(c)) power *= 1.3;
+      if (terr === 'misty' && type === 'dragon' && this.grounded(t)) power *= 0.5;
+      if (terr === 'grassy' && mv.flags?.includes('quake') && this.grounded(t)) power *= 0.5;
     }
     power = Math.max(1, Math.floor(power));
 
@@ -1111,10 +1219,13 @@ export class Battle {
     return { damage: Math.max(1, dmg), eff };
   }
 
+  /** こんらんの 自分への こうげき（威力 40 の タイプなし 物理。乱数 85〜100%） */
   private confusionDamage(c: Combatant): number {
     const A = Math.floor(c.stats.atk * stageMult(c.boosts.atk));
     const D = Math.max(1, Math.floor(c.stats.def * stageMult(c.boosts.def)));
-    return Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * 40 * A) / D) / 50) + 2;
+    const base = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * 40 * A) / D) / 50) + 2;
+    const roll = 85 + Math.floor(this.rng() * 16);
+    return Math.max(1, Math.floor((base * roll) / 100));
   }
 
   speedOf(c: Combatant): number {
@@ -1137,7 +1248,7 @@ export class Battle {
       const full = c.mon.hp === c.stats.hp;
       const sash = c.mon.item && ITEMS[c.mon.item]?.held === 'focus_sash' && full;
       if (c.v.endure) { dmg = c.mon.hp - 1; this.pushHp(c, c.mon.hp - dmg); this.msg(`${this.nameOf(c)}は こらえた！`); c.mon.hp -= dmg; return dmg; }
-      if (full && c.ability === 'sturdy') { dmg = c.mon.hp - 1; c.mon.hp -= dmg; this.pushHp(c, c.mon.hp); this.msg(`${this.nameOf(c)}は ふんばって もちこたえた！`); return dmg; }
+      if (full && c.ability === 'sturdy') { this.reveal(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; this.pushHp(c, c.mon.hp); this.msg(`${this.nameOf(c)}は ふんばって もちこたえた！`); return dmg; }
       if (sash) { dmg = c.mon.hp - 1; c.mon.hp -= dmg; this.pushHp(c, c.mon.hp); this.msg(`${this.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; return dmg; }
     }
     c.mon.hp -= dmg;
@@ -1196,10 +1307,15 @@ export class Battle {
       || ((s === 'psn' || s === 'tox') && (t.types.includes('poison') || t.types.includes('steel')))
       || (s === 'frz' && t.types.includes('ice'));
     const immuneAb = (s === 'slp' && ab === 'insomnia') || ((s === 'psn' || s === 'tox') && ab === 'immunity')
-      || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward'
-      || (s === 'frz' && this.field.weather === 'sun');
-    if (immuneType || immuneAb) {
+      || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward';
+    const immuneSun = s === 'frz' && this.field.weather === 'sun';
+    if (immuneType || immuneAb || immuneSun) {
+      if (immuneAb && !immuneType) this.reveal(t);
       if (!fromAbility) this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
+      return false;
+    }
+    if (this.terrainBlocks(t, s)) {
+      if (!fromAbility) this.msg(`${this.nameOf(t)}は ${TERRAIN_NAMES[this.field.terrain!.id]}に まもられている！`);
       return false;
     }
     this.setStatus(t, s);
@@ -1226,7 +1342,9 @@ export class Battle {
   }
 
   private confuse(t: Combatant): boolean {
-    if (t.v.confusion > 0 || t.ability === 'own_tempo' || isFainted(t.mon)) return false;
+    if (t.v.confusion > 0 || isFainted(t.mon)) return false;
+    if (t.ability === 'own_tempo') { this.reveal(t); return false; }
+    if (this.field.terrain?.id === 'misty' && this.grounded(t)) return false;
     t.v.confusion = 2 + Math.floor(this.rng() * 4);
     this.msg(`${this.nameOf(t)}は こんらんした！`);
     return true;
@@ -1240,9 +1358,9 @@ export class Battle {
       if (!d) continue;
       if (d < 0 && !self && src && src.side !== c.side) {
         const ign = this.ignoresAbility(src, c);
-        if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward')) { this.msg(`${this.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
-        if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { this.msg(`${this.nameOf(c)}の こうげきは さがらなかった！`); continue; }
-        if (!ign && c.ability === 'keen_eye' && k === 'acc') { this.msg(`${this.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
+        if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward')) { this.reveal(c); this.msg(`${this.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
+        if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { this.reveal(c); this.msg(`${this.nameOf(c)}の こうげきは さがらなかった！`); continue; }
+        if (!ign && c.ability === 'keen_eye' && k === 'acc') { this.reveal(c); this.msg(`${this.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
       }
       const cur = c.boosts[k];
       const next = Math.max(-6, Math.min(6, cur + d));
@@ -1254,19 +1372,37 @@ export class Battle {
       const deg = Math.abs(d) >= 3 ? 'ものすごく ' : Math.abs(d) === 2 ? 'ぐんと ' : '';
       this.msg(`${this.nameOf(c)}の ${STAT_NAMES[k]}が ${deg}${d > 0 ? 'あがった！' : 'さがった！'}`);
       if (d < 0 && src && src.side !== c.side) {
-        if (c.ability === 'defiant') this.boost(c, { atk: 2 }, true);
-        if (c.ability === 'competitive') this.boost(c, { spa: 2 }, true);
+        if (c.ability === 'defiant') { this.reveal(c); this.boost(c, { atk: 2 }, true); }
+        if (c.ability === 'competitive') { this.reveal(c); this.boost(c, { spa: 2 }, true); }
       }
     }
     return any;
   }
 
-  private setWeather(w: Weather, by: Combatant | null): void {
-    if (this.field.weather === w) { if (by) this.msg('しかし うまく きまらなかった！'); return; }
+  /** 天気を変える（5 ターン。天気を のばす 持ち物なら 8 ターン）。fromMove は 技（失敗の言葉を出す） */
+  private setWeather(w: Weather, by: Combatant | null, fromMove: boolean): void {
+    if (this.field.weather === w) { if (fromMove) this.msg('しかし うまく きまらなかった！'); return; }
+    const rock = !!by?.mon.item && ITEMS[by.mon.item]?.held === WEATHER_ROCK[w];
     this.field.weather = w;
-    this.field.weatherTurns = 5;
+    this.field.weatherTurns = rock ? 8 : 5;
     this.ev.push({ t: 'weather', weather: w });
     this.msg(WEATHER_START[w]);
+  }
+
+  /** フィールドを変える（5 ターン。のばす 持ち物なら 8 ターン） */
+  private setTerrain(id: Terrain, by: Combatant | null, fromMove: boolean): void {
+    if (this.field.terrain?.id === id) { if (fromMove) this.msg('しかし うまく きまらなかった！'); return; }
+    const ext = !!by?.mon.item && ITEMS[by.mon.item]?.held === 'terrain_extender';
+    this.field.terrain = { id, turns: ext ? 8 : 5 };
+    this.ev.push({ t: 'terrain', terrain: id });
+    this.msg(TERRAIN_START[id]);
+  }
+
+  /** フィールドが その状態異常を ふせぐか（地面に いる モンスターだけ） */
+  terrainBlocks(c: Combatant, s: MajorStatus): boolean {
+    const tr = this.field.terrain?.id;
+    if (!tr || !this.grounded(c)) return false;
+    return tr === 'misty' || (tr === 'electric' && s === 'slp');
   }
 
   private checkFaints(...cs: Combatant[]): void {
@@ -1281,7 +1417,7 @@ export class Battle {
       c.mon.sleep = undefined;
       if (c.side === 0) c.mon.friendship = Math.max(0, c.mon.friendship - 1);
       const other = this.sides[c.side === 0 ? 1 : 0].active;
-      if (other && !isFainted(other.mon) && other.ability === 'moxie') this.boost(other, { atk: 1 }, true);
+      if (other && !isFainted(other.mon) && other.ability === 'moxie') { this.reveal(other); this.boost(other, { atk: 1 }, true); }
       if (c.side === 1) this.awardExp(c);
       else this.participants.delete(c.index);
       const alive = (s: Side) => this.sides[s].party.some((m) => !isFainted(m));
@@ -1290,6 +1426,10 @@ export class Battle {
   }
 
   // ------------------------------------------------------------ 経験値
+  /**
+   * たおした・つかまえた 相手 1 匹ぶんの 経験値と努力値を くばる（現行世代: つかまえても もらえる）。
+   * その相手と 戦った 仲間は まるごと、がくしゅうのわ が オンなら 戦っていない 仲間も 半分。
+   */
   private awardExp(foe: Combatant): void {
     const s = speciesOf(foe.mon);
     const party = this.sides[0].party;
@@ -1336,6 +1476,7 @@ export class Battle {
   private sendOut(side: Side, index: number, effects = true): void {
     const c = this.makeCombatant(side, index);
     this.sides[side].active = c;
+    this.shownMons.add(c.mon.uid);
     if (side === 0) {
       this.participants.add(index);
       this.msg(`ゆけっ！ ${displayName(c.mon)}！`);
@@ -1388,19 +1529,26 @@ export class Battle {
     const c = this.sides[side].active;
     const foe = this.sides[side === 0 ? 1 : 0].active;
     if (!c || isFainted(c.mon)) return;
+    const weather: Record<string, Weather> = { drought: 'sun', drizzle: 'rain', sand_stream: 'sand', snow_warning: 'snow' };
     switch (c.ability) {
       case 'intimidate':
         if (foe && !isFainted(foe.mon)) {
+          this.reveal(c);
           this.msg(`${this.nameOf(c)}の すごみ！`);
-          if (foe.ability === 'inner_focus' || foe.ability === 'own_tempo') this.msg(`${this.nameOf(foe)}には きかなかった！`);
+          if (foe.ability === 'inner_focus' || foe.ability === 'own_tempo') { this.reveal(foe); this.msg(`${this.nameOf(foe)}には きかなかった！`); }
           else this.boost(foe, { atk: -1 }, false, c);
         }
         break;
-      case 'drought': this.setWeather('sun', null); break;
-      case 'drizzle': this.setWeather('rain', null); break;
-      case 'sand_stream': this.setWeather('sand', null); break;
-      case 'snow_warning': this.setWeather('snow', null); break;
-      case 'pressure': this.msg(`${this.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
+      case 'drought': case 'drizzle': case 'sand_stream': case 'snow_warning':
+        this.reveal(c);
+        this.setWeather(weather[c.ability], c, false);
+        break;
+      case 'electric_surge': case 'grassy_surge': case 'psychic_surge': case 'misty_surge':
+        this.reveal(c);
+        if (this.field.terrain?.id !== SURGE[c.ability]) this.msg(`${this.nameOf(c)}の ${ABILITIES[c.ability].name}！`);
+        this.setTerrain(SURGE[c.ability], c, false);
+        break;
+      case 'pressure': this.reveal(c); this.msg(`${this.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
     }
   }
 
@@ -1426,11 +1574,11 @@ export class Battle {
         this.damage(c, Math.max(1, Math.floor(c.stats.hp / 16)));
         this.msg(`すなあらしが ${this.nameOf(c)}を おそう！`);
       }
-      if (w2 === 'rain' && (c.ability === 'rain_dish' || c.ability === 'tide_heart') && this.heal(c, Math.floor(c.stats.hp / 16))) this.msg(`${this.nameOf(c)}は あまつゆで かいふくした！`);
-      if (w2 === 'rain' && c.ability === 'dry_skin' && this.heal(c, Math.floor(c.stats.hp / 8))) this.msg(`${this.nameOf(c)}は あめで うるおった！`);
-      if (w2 === 'sun' && (c.ability === 'dry_skin' || c.ability === 'solar_power')) { this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8))); this.msg(`${this.nameOf(c)}は ひざしで たいりょくが へった！`); }
-      if (w2 === 'snow' && c.ability === 'ice_body' && this.heal(c, Math.floor(c.stats.hp / 16))) this.msg(`${this.nameOf(c)}は ゆきで かいふくした！`);
-      if (w2 === 'rain' && c.ability === 'hydration' && c.mon.status) { this.setStatus(c, null); this.msg(`${this.nameOf(c)}の じょうたいが なおった！`); }
+      if (w2 === 'rain' && (c.ability === 'rain_dish' || c.ability === 'tide_heart') && this.heal(c, Math.floor(c.stats.hp / 16))) { this.reveal(c); this.msg(`${this.nameOf(c)}は あまつゆで かいふくした！`); }
+      if (w2 === 'rain' && c.ability === 'dry_skin' && this.heal(c, Math.floor(c.stats.hp / 8))) { this.reveal(c); this.msg(`${this.nameOf(c)}は あめで うるおった！`); }
+      if (w2 === 'sun' && (c.ability === 'dry_skin' || c.ability === 'solar_power')) { this.reveal(c); this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8))); this.msg(`${this.nameOf(c)}は ひざしで たいりょくが へった！`); }
+      if (w2 === 'snow' && c.ability === 'ice_body' && this.heal(c, Math.floor(c.stats.hp / 16))) { this.reveal(c); this.msg(`${this.nameOf(c)}は ゆきで かいふくした！`); }
+      if (w2 === 'rain' && c.ability === 'hydration' && c.mon.status) { this.reveal(c); this.setStatus(c, null); this.msg(`${this.nameOf(c)}の じょうたいが なおった！`); }
       this.checkFaints(c);
       if (this.ended) return;
     }
@@ -1438,6 +1586,8 @@ export class Battle {
       const c = this.sides[s].active;
       if (!c || isFainted(c.mon)) continue;
       const it = c.mon.item ? ITEMS[c.mon.item] : undefined;
+      // わかばのにわ: 地面に いる モンスターは 1/16 かいふく
+      if (this.field.terrain?.id === 'grassy' && this.grounded(c) && this.heal(c, Math.max(1, Math.floor(c.stats.hp / 16)))) this.msg(`${this.nameOf(c)}は わかばの めぐみで かいふくした！`);
       if (it?.held === 'leftovers' && this.heal(c, Math.max(1, Math.floor(c.stats.hp / 16)))) this.msg(`${this.nameOf(c)}は いやしのこけで すこし かいふくした。`);
       // やどりぎ
       if (c.v.leechSeed) {
@@ -1452,9 +1602,15 @@ export class Battle {
       if (!isFainted(c.mon) && c.ability !== 'magic_guard') {
         if (c.mon.status === 'brn') { this.damage(c, Math.max(1, Math.floor(c.stats.hp / 16))); this.msg(`${this.nameOf(c)}は やけどの いたみに たえている！`); }
         if (c.mon.status === 'psn' || c.mon.status === 'tox') {
-          if (c.ability === 'poison_heal') { if (this.heal(c, Math.floor(c.stats.hp / 8))) this.msg(`${this.nameOf(c)}は どくで げんきに なった！`); }
+          if (c.ability === 'poison_heal') { if (this.heal(c, Math.floor(c.stats.hp / 8))) { this.reveal(c); this.msg(`${this.nameOf(c)}は どくで げんきに なった！`); } }
           else if (c.mon.status === 'psn') { this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8))); this.msg(`${this.nameOf(c)}は どくで くるしんでいる！`); }
-          else { c.v.toxic = Math.max(1, c.v.toxic); this.damage(c, Math.max(1, Math.floor((c.stats.hp * c.v.toxic) / 16))); c.v.toxic++; this.msg(`${this.nameOf(c)}は もうどくで くるしんでいる！`); }
+          else {
+            // もうどく: n/16（n は 1 から 1 ターンごとに ふえ、15 まで）
+            c.v.toxic = Math.min(15, Math.max(1, c.v.toxic));
+            this.damage(c, Math.max(1, Math.floor((c.stats.hp * c.v.toxic) / 16)));
+            c.v.toxic++;
+            this.msg(`${this.nameOf(c)}は もうどくで くるしんでいる！`);
+          }
         }
       }
       // あくび
@@ -1464,8 +1620,8 @@ export class Battle {
       }
       if (c.v.taunt > 0) { c.v.taunt--; if (c.v.taunt === 0) this.msg(`${this.nameOf(c)}の ちょうはつの こうかが とけた。`); }
       if (!isFainted(c.mon)) {
-        if (c.ability === 'speed_boost' && c.v.turnsOut > 0) this.boost(c, { spe: 1 }, true);
-        if (c.ability === 'shed_skin' && c.mon.status && this.rng() < 1 / 3) { this.setStatus(c, null); this.msg(`${this.nameOf(c)}は ぬけがわって げんきに なった！`); }
+        if (c.ability === 'speed_boost' && c.v.turnsOut > 0) { this.reveal(c); this.boost(c, { spe: 1 }, true); }
+        if (c.ability === 'shed_skin' && c.mon.status && this.rng() < 1 / 3) { this.reveal(c); this.setStatus(c, null); this.msg(`${this.nameOf(c)}は ぬけがわって げんきに なった！`); }
         if (it?.held === 'flame_orb' && !c.mon.status) this.tryStatus(c, c, 'brn', true);
         if (it?.held === 'toxic_orb' && !c.mon.status) this.tryStatus(c, c, 'tox', true);
       }
@@ -1483,6 +1639,12 @@ export class Battle {
       if (sd.tailwind > 0 && --sd.tailwind === 0) this.msg(`${this.sideName(s)}の おいかぜが やんだ。`);
     }
     if (this.field.trickRoom > 0 && --this.field.trickRoom === 0) this.msg('ゆがんだ くうかんが もとに もどった！');
+    const tr = this.field.terrain;
+    if (tr && --tr.turns <= 0) {
+      this.field.terrain = null;
+      this.ev.push({ t: 'terrain', terrain: null });
+      this.msg(TERRAIN_END[tr.id]);
+    }
   }
 
   // ------------------------------------------------------------ 逃げる・カプセル・道具
@@ -1522,7 +1684,7 @@ export class Battle {
       case 'dusk': ball = this.opts.place === 'cave' || this.opts.place === 'night' ? 3 : 1; break;
       case 'net': ball = t.types.includes('water') || t.types.includes('bug') ? 3.5 : 1; break;
       case 'repeat': ball = this.opts.caught?.has(s.id) ? 3.5 : 1; break;
-      case 'timer': ball = Math.min(4, 1 + turn * 0.3); break;
+      case 'timer': ball = Math.min(4, 1 + (turn - 1) * 0.3); break;
       case 'dive': ball = this.opts.place === 'water' ? 3.5 : 1; break;
     }
     const master = it?.ballKind === 'master';
@@ -1552,6 +1714,8 @@ export class Battle {
       t.mon.ball = itemId;
       if (it?.ballKind === 'heal') { t.mon.hp = maxHp(t.mon); t.mon.status = null; for (const sl of t.mon.moves) sl.pp = maxPp(sl); }
       this.caughtMon = t.mon;
+      // 現行世代: つかまえても たおしたときと 同じ 経験値と努力値が もらえる
+      this.awardExp(t);
       this.finish('caught');
     } else {
       this.msg(['ああっ！ カプセルから でて しまった！', 'おしい！ もうすこしだったのに！', 'あと ちょっとで つかまえられたのに！', 'くっ！ しくじった！'][Math.min(3, shakes)]);
@@ -1604,6 +1768,11 @@ export class Battle {
 
   private announce(c: Combatant, mv: MoveData): void {
     this.ev.push({ t: 'use', side: c.side, move: mv.id });
+    if (MOVES[mv.id] && mv.special !== 'struggle') {
+      let set = this.shownMoves.get(c.mon.uid);
+      if (!set) this.shownMoves.set(c.mon.uid, (set = new Set()));
+      set.add(mv.id);
+    }
     this.msg(`${this.nameOf(c)}の ${mv.name}！`);
   }
 
@@ -1611,6 +1780,11 @@ export class Battle {
     const n = displayName(c.mon);
     if (c.side === 0) return n;
     return this.isWild ? `やせいの ${n}` : `あいての ${n}`;
+  }
+
+  /** 特性が 相手にも わかった（はたらいて 見えた） */
+  private reveal(c: Combatant): void {
+    this.shownAbility.add(c.mon.uid);
   }
 
   private sideName(s: Side): string {

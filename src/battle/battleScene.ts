@@ -5,7 +5,7 @@
 import { playCry } from '../audio/cry';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
-import type { MajorStatus, MoveData, Weather } from '../data/schema';
+import type { MajorStatus, MoveData, Terrain, Weather } from '../data/schema';
 import { effectiveness, TYPE_COLORS, TYPE_NAMES, type TypeId } from '../data/types';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
@@ -49,6 +49,14 @@ const BACK_BTN = { x: MSG_BOX.x, y: MSG_BOX.y - 32, w: 70, h: 30 };
 const CMD_BOX = { x: W - 266, y: MSG_BOX.y, w: 262, h: MSG_BOX.h };
 const CMD = ['たたかう', 'バッグ', 'モンスター', 'にげる'];
 const MOVE_SPLIT = 430;
+
+/** フィールドの 色（drawTerrain 用） */
+const TERRAIN_RGB: Record<Terrain, string> = {
+  electric: '250,220,60',
+  grassy: '90,200,90',
+  psychic: '230,100,200',
+  misty: '250,190,230',
+};
 
 const STATUS_LABEL: Record<MajorStatus, [string, string]> = {
   psn: ['どく', '#a050b0'], tox: ['もうどく', '#802890'], brn: ['やけど', '#e06830'], par: ['まひ', '#c8a820'],
@@ -104,6 +112,7 @@ export class BattleScene extends Scene {
   private shake = 0;
   private particles: Particle[] = [];
   private weather: Weather | null;
+  private terrain: Terrain | null = null;
   private trainerOff = { enemy: -420, player: 420 };
   private showTrainer = { enemy: false, player: true };
   private capsule: { x: number; y: number; rot: number; item: string; visible: boolean } = { x: 0, y: 0, rot: 0, item: 'capsule', visible: false };
@@ -255,6 +264,9 @@ export class BattleScene extends Scene {
         break;
       case 'weather':
         this.queue(this.call(() => { this.weather = e.weather; }));
+        break;
+      case 'terrain':
+        this.queue(this.call(() => { this.terrain = e.terrain; }));
         break;
       case 'ball':
         this.queueBall(e.item, e.shakes, e.caught, e.crit);
@@ -825,6 +837,7 @@ export class BattleScene extends Scene {
     this.drawCapsule(ctx);
     this.drawMon(ctx, 0);
     this.drawParticles(ctx);
+    this.drawTerrain(ctx);
     this.drawWeather(ctx);
     ctx.restore();
 
@@ -932,6 +945,19 @@ export class BattleScene extends Scene {
       }
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** フィールド：あしもとに うすく 色を のせる */
+  private drawTerrain(ctx: CanvasRenderingContext2D): void {
+    const tr = this.terrain;
+    if (!tr) return;
+    const rgb = TERRAIN_RGB[tr];
+    const a = 0.16 + Math.sin(this.t / 24) * 0.04;
+    const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
+    g.addColorStop(0, `rgba(${rgb},0)`);
+    g.addColorStop(1, `rgba(${rgb},${a.toFixed(3)})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, Math.round(H * 0.45), W, H - Math.round(H * 0.45));
   }
 
   private drawWeather(ctx: CanvasRenderingContext2D): void {
