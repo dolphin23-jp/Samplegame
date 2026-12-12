@@ -246,7 +246,7 @@ export const TRAINER_LIST: TrainerDef[] = [
   },
   {
     id: 'mine_4', cls: 'はたらきもの', name: 'マサル', sprite: 'worker', prize: 40, ai: 1,
-    party: [m('torokkon', 19), m('urokoro', 19)],
+    party: [m('urokoro', 18), m('torokkon', 18)],
     intro: 'カネヤマちょうは もう すぐ そこ！\nさいごの ひと しょうぶ だ！',
     lose: 'いい しょうぶ だった！ まちで やすみな！',
     after: 'テツジの おやかたに よろしくな。',

@@ -6,7 +6,8 @@
 export const start = {
   map: 'kazami', x: 19, y: 36, facing: 'up',
   flags: ['intro_done', 'got_starter', 'got_dex', 'kai_left_lab', 'rival1_done', 'got_town_map'],
-  party: [['hokuchi', 9], ['chunpi', 6]],
+  // 1ばんどうろで つかまえた 2 ひき（このハーネスは 野生から にげるので、つかまえた ことに しておく）
+  party: [['hokuchi', 9], ['chunpi', 6], ['moguta', 6]],
   items: { capsule: 10, drop_s: 5, dex: 1, town_map: 1 },
   money: 3000,
 };
@@ -73,6 +74,12 @@ async function relearnFirst(pt, x, y) {
   pt.log(`  [relearn] ${before} → ${after}`);
   if (before === after) throw new Error('おもいだし: わざが かわっていない');
 }
+/** まだ 通れない はずの 出口（道さがしで たどりつけない ことを たしかめる） */
+async function closed(pt, target) {
+  const r = await pt.page.evaluate((t) => window.__pt.route(window.__pt.exitsTo(t)), target);
+  if (r) throw new Error(`${target} へ まだ 行けない はずが 道が ある`);
+  pt.log(`  ✓ ${target} へは まだ 行けない`);
+}
 async function arrive(pt, x, y) {
   for (let i = 0; i < 4; i++) {
     await pt.walk(x, y);
@@ -97,15 +104,15 @@ const F3 = [...F2, 'trial2_done'];
 const F4 = [...F3, 'mine_event_done', 'got_rune_shard'];
 
 export default async function (pt) {
-  // あいての 交代の まえの「いれかえる/そのまま」は そのまま（既定の きまりは「いいえ」を さがすので 1つめを えらんでしまう）
-  pt.choose(/./, 'そのまま');
   await pt.stage('kazami', async () => {
     await pt.expectMap('kazami');
     await pt.shot('kazami_arrive');
+    await pt.boost(12); // 2ばんどうろの トレーナー 2 人に 回復なしで 勝てるように（流れを 見るため）
     // 試練の前は 2ばんどうろの もりの いりぐちが とじている
     await go(pt, 'route2');
     await arrive(pt, 32, 6);
     await pt.inspect(32, 4, 'もりばん（とおせんぼ）');
+    await closed(pt, 'sasayaki_forest');
     await go(pt, 'kazami');
   });
 
@@ -135,7 +142,7 @@ export default async function (pt) {
     await wind(pt, 'down', 15, 6); // (21,14) の風
     await pt.heal();
     await pt.shot('trial1_top');
-    await pt.boost(16);
+    await pt.boost(20);
     await pt.talk('hayate');
     await pt.expectFlag('trial1_done');
     await pt.shot('trial1_after');
@@ -157,12 +164,13 @@ export default async function (pt) {
     await pt.expectFlag('got_learn_ring');
     await pt.shot('forest_after');
     await go(pt, 'komorebi');
+    await closed(pt, 'route3'); // きたの いわは 試練2 の あと
     await pt.summary();
   });
 
   await pt.stage('trial2', async () => {
     await ensure(pt, 'got_learn_ring', { map: 'komorebi', x: 30, y: 10, flags: F2, badges: ['b1'], items: { learn_ring: 1 } });
-    await pt.boost(20);
+    await pt.boost(23);
     await go(pt, 'trial2');
     await pt.talk('hotaru');
     await pt.expectFlag('trial2_done');
@@ -200,6 +208,7 @@ export default async function (pt) {
     await pt.expectFlag('mine_event_done');
     await pt.expectFlag('got_rune_shard');
     await pt.shot('mine_after');
+    await pt.boost(26); // でぐちの まえの マサル（トロッコン）に そなえる
     await arrive(pt, 36, 4);
     await go(pt, 'kaneyama_mine');
     await go(pt, 'kaneyama');
@@ -222,20 +231,28 @@ export default async function (pt) {
     for (const sp of ['kohakubane', 'gaikouo']) {
       if (!s.party.some((p) => p.startsWith(sp))) throw new Error(`${sp} が 手持ちに いない`);
     }
+    await closed(pt, 'route4'); // ひがしの らくばんは 試練3 の あと
   });
 
   await pt.stage('trial3', async () => {
-    await ensure(pt, 'mine_event_done', { map: 'kaneyama', x: 19, y: 10, flags: F4, badges: ['b1', 'b2'] });
-    await pt.boost(26);
+    await ensure(pt, 'mine_event_done', {
+      map: 'kaneyama', x: 19, y: 10, flags: F4, badges: ['b1', 'b2'],
+      party: [['hiitachi', 26], ['tsumujidori', 26], ['moguta', 26], ['gaikouo', 26], ['kohakubane', 26]],
+    });
+    await pt.boost(28);
     await go(pt, 'trial3');
     await pt.inspect(9, 17, 'いしきり（つるはし）');
     await pt.expectFlag('trial3_pickaxe');
     await pt.inspect(4, 14, 'ひびの いわ 1');
     await pt.expectFlag('trial3_rock_1');
+    await pt.heal();
     await pt.inspect(19, 8, 'ひびの いわ 2');
     await pt.expectFlag('trial3_rock_2');
+    await pt.heal();
     await pt.inspect(11, 4, 'ひびの いわ 3');
     await pt.expectFlag('trial3_rock_3');
+    await pt.boost(30);
+    await pt.shot('trial3_top');
     await pt.talk('tetsuji');
     await pt.expectFlag('trial3_done');
     await go(pt, 'kaneyama');
@@ -243,6 +260,7 @@ export default async function (pt) {
 
   await pt.stage('to_route4', async () => {
     await ensure(pt, 'trial3_done', { map: 'kaneyama', x: 30, y: 16, flags: [...F4, 'trial3_done'], badges: ['b1', 'b2', 'b3'] });
+    await arrive(pt, 34, 15);
     await pt.shot('kaneyama_east_open');
     await go(pt, 'route4');
     await pt.expectMap('route4');

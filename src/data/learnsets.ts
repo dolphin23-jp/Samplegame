@@ -39,8 +39,15 @@ function leanOf(s: SpeciesData): 'phys' | 'spec' | 'mixed' {
   return 'mixed';
 }
 
+/** 連続技は 1 回ぶんの威力では弱く見えるので、平均の回数をかけた「実質の威力」で並べる（2〜5 回 ≒ 3.1 回） */
+export function effPower(m: MoveData): number {
+  if (!m.hits) return m.power;
+  const [lo, hi] = m.hits;
+  return Math.round(m.power * (lo === hi ? lo : lo === 2 && hi === 5 ? 3.1 : (lo + hi) / 2));
+}
+
 function damaging(types: TypeId[], lean: 'phys' | 'spec' | 'mixed', min: number, max: number): MoveData[] {
-  return MOVE_LIST.filter((m) => usable(m) && m.cat !== 'status' && types.includes(m.type) && m.power >= min && m.power <= max
+  return MOVE_LIST.filter((m) => usable(m) && m.cat !== 'status' && types.includes(m.type) && effPower(m) >= min && effPower(m) <= max
     && (lean === 'mixed' || m.cat === lean) && !m.special?.match(/explosion|recharge|charge_turn|solar_beam|fixed_level|half_hp|super_fang|counter|mirror_coat|dream_eater/));
 }
 
@@ -66,8 +73,8 @@ export function learnsetOf(s: SpeciesData): [number, string][] {
     used.add(m.id);
     out.push([lv, m.id]);
   };
-  const strongest = (a: MoveData[]) => [...a].sort((x, y) => y.power - x.power);
-  const weakest = (a: MoveData[]) => [...a].sort((x, y) => x.power - y.power);
+  const strongest = (a: MoveData[]) => [...a].sort((x, y) => effPower(y) - effPower(x));
+  const weakest = (a: MoveData[]) => [...a].sort((x, y) => effPower(x) - effPower(y));
 
   // Lv1: 体当たり系の基本技と、相手の能力を下げる技
   add(1, MOVES['wata_atari'] && lean !== 'spec' ? MOVES['wata_atari'] : pick(damaging(['normal'], lean, 35, 50)) ?? MOVES['wata_atari']);

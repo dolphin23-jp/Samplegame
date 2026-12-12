@@ -142,9 +142,18 @@ function installHelpers(base) {
       // ほかの出入口は 踏まない（思わぬ ワープを さける）
       const warp = new Set();
       for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.warpAt(x, y) && !goal.has(key(x, y))) warp.add(key(x, y));
+      // 踏むと動くイベントのマスも なるべく よける（見つからなければ 踏んでよい）
+      const trig = new Set();
+      const flags = window.__game.save.flags;
+      for (const o of m.def.objects ?? []) {
+        if (o.kind !== 'trigger') continue;
+        if ((o.hideIf && flags[o.hideIf]) || (o.showIf && !flags[o.showIf])) continue;
+        for (let y = o.y; y < o.y + (o.h ?? 1); y++) for (let x = o.x; x < o.x + (o.w ?? 1); x++) if (!goal.has(key(x, y)) && !(x === p.x && y === p.y)) trig.add(key(x, y));
+      }
+      const LEDGE = 25;
+      const bfs = (avoid) => {
       const prev = new Map([[key(p.x, p.y), null]]);
       const q = [[p.x, p.y]];
-      const LEDGE = 25;
       while (q.length) {
         const [x, y] = q.shift();
         const k = key(x, y);
@@ -165,13 +174,15 @@ function installHelpers(base) {
             if (ny >= m.h || f.blocked(nx, ny, p)) continue;
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
           const nk = key(nx, ny);
-          if (prev.has(nk) || warp.has(nk)) continue;
+          if (prev.has(nk) || warp.has(nk) || (avoid && trig.has(nk))) continue;
           if (surfing && !SURF_T.has(t) && !goal.has(nk)) continue;
           prev.set(nk, [k, d]);
           q.push([nx, ny]);
         }
       }
       return null;
+      };
+      return (trig.size ? bfs(true) : null) ?? bfs(false);
     },
     /** となりのマップ target へ行く入口（出入口のマス、または端のマス） */
     exitsTo(target) {
@@ -298,7 +309,7 @@ async function settle(limit = 3000) {
       case 'PartyScene':
         if (t.partyMode === 'battle') { await press('z', 200); await press('z', 250); } else await press('x', 150);
         break;
-      case 'LearnMoveScene': await press('x', 200); break;
+      case 'LearnMoveScene': case 'RelearnScene': await press('x', 200); break;
       case 'NameInputScene': await press('Enter', 150); await press('z', 300); break;
       case 'StarterScene': {
         for (let k = 0; k < 3; k++) {
