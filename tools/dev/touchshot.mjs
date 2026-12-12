@@ -208,6 +208,32 @@ try {
     check('タップした マスまで 歩いた', p.x === target.x && p.y === target.y, `${start.x},${start.y} → ${p.x},${p.y}`);
   } else check('タップで 歩く（行ける マスが ない）', false);
 
+  // ---------------- 長押しで スティック（押した所から 指を ずらした 向きへ 歩きつづける）
+  {
+    const p0 = await pos();
+    const free = await page.evaluate(() => {
+      const f = window.__game.scenes.top;
+      const p = f.player;
+      for (const d of [-1, 1]) if (!f.blocked(p.x + d, p.y) && !f.blocked(p.x + d * 2, p.y)) return d;
+      return 0;
+    });
+    if (free) {
+      const c = await tileScreen(p0.x, p0.y + 2);
+      const a = await client(c.x, c.y);
+      await touch('touchStart', [a]);
+      await sleep(500);
+      const b = await client(c.x + free * 30, c.y);
+      await touch('touchMove', [b]);
+      await sleep(250);
+      await shot('field_stick');
+      await sleep(300);
+      await touch('touchEnd', []);
+      await sleep(400);
+      const p1 = await pos();
+      check('長押しの スティックで 歩いた', Math.sign(p1.x - p0.x) === free, `${p0.x},${p0.y} → ${p1.x},${p1.y}`);
+    }
+  }
+
   // ---------------- 出入口（かいだん）を タップして となりの マップへ
   const warp = await page.evaluate(() => {
     const f = window.__game.scenes.top;
