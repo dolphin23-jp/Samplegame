@@ -80,13 +80,14 @@ export class FieldTouch {
       else { this.stick.x = p.x; this.stick.y = p.y; }
     }
     const hits = g.hits;
-    if (this.showMenuButton) hits.add('field:menu', MENU_BTN, { tap: () => this.openMenu() });
     hits.add('field:ground', { x: -W, y: -H, w: W * 3, h: H * 3 }, {
       highlight: false,
       tap: (p) => this.tapAt(p.x, p.y),
       long: (p) => this.startStick(p.x, p.y),
       drag: (d) => { if (d.phase === 'start') this.startStick(d.sx, d.sy); },
     });
+    // メニューの ボタンは 地面より 上（あとから 登録した ほうが 先に 当たる）
+    if (this.showMenuButton) hits.add('field:menu', MENU_BTN, { tap: () => this.openMenu() });
     hits.dispatch(inp);
   }
 

@@ -293,10 +293,10 @@ export function drawMoveDetail(ctx: CanvasRenderingContext2D, font: BitmapFont, 
   drawBadge(ctx, font, CAT_NAMES[mv.cat], x + w - 18 - TYPE_BADGE_W, y + 12, TYPE_BADGE_W, CAT_COLORS[mv.cat]);
   const contact = mv.flags?.includes('contact');
   const rows: [string, string][] = [
-    ['いりょく', mv.power > 0 ? String(mv.power) : '---'],
-    ['めいちゅう', mv.acc > 0 ? String(mv.acc) : '---'],
+    ['いりょく', mv.power > 0 ? String(mv.power) : '－'],
+    ['めいちゅう', mv.acc > 0 ? String(mv.acc) : '－'],
     ['PP', `${slot.pp}/${maxPp(slot)}`],
-    ['せっしょく', mv.cat === 'status' ? '---' : contact ? 'する' : 'しない'],
+    ['せっしょく', mv.cat === 'status' ? '－' : contact ? 'する' : 'しない'],
   ];
   rows.forEach(([k, v], i) => {
     const cx = x + 18 + (i % 2) * 200;
