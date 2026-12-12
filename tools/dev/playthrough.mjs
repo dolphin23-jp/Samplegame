@@ -103,7 +103,7 @@ function installHelpers(base) {
         if (!b.canUseMove(me, i)) return;
         const m = MOVES[slot.id];
         if (!m) return;
-        let score = m.cat === 'status' ? 1 : (m.power || 40) * effectiveness(m.type, foe.types) * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100);
+        let score = m.cat === 'status' ? 1 : (m.power || 40) * (m.hits ? (m.hits[0] + m.hits[1]) / 2 : 1) * effectiveness(m.type, foe.types) * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100) ** 2; // あたりにくい技は さけぎみに
         if (m.cat !== 'status') score *= m.cat === 'phys' ? me.stats.atk : me.stats.spa;
         if (score > bestScore) { bestScore = score; best = i; }
       });

@@ -232,7 +232,7 @@ const HIME_ROOM = room({
 
 // ------------------------------------------------------------ 屋上（空の王者）とエンディング
 const ending: Script = async (s) => {
-  await s.say('……すばらしいわ。 そらが あなたを\nあたらしい おうじゃと みとめたのね。', WHO.sorane);
+  await s.say('かぜが やんだわ。 そらも いまは\nあなたの かちを しずかに いわって いる。', WHO.sorane);
   await s.say('{player}ーっ！', WHO.rival);
   s.show('kai', 7, 11);
   s.show('prof', 9, 11);

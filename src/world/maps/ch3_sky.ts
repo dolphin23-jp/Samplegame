@@ -401,13 +401,14 @@ function judgeAmakakeru(s: ScriptCtx): 'caught' | 'fled' | null {
 
 const altarEvent: Script = async (s) => {
   await s.say('……きたか、 {player}。', WHO.yunagi);
+  await s.move('player', 'uu'); // さいだんが みえる ところまで すすむ
   await s.say('この さいだんの うえで そらの おう\nアマカケルが ねむっている。', WHO.yunagi);
   await s.say('ルーンの ちからで おうを めざめさせ\nその ちからで ちほうを つくりなおす。', WHO.yunagi);
   await s.say('あらそいも なみだも ない そらの したへ。\nそれが わたしの ねがいだ。', WHO.yunagi);
   s.face('yunagi', 'down');
   await s.say('だが きみは なんど でも まえに たつ。\n……いいだろう。 これが さいごだ！', WHO.yunagi);
   if (!(await s.battle('altar_yunagi'))) return;
-  await s.say('……わたしの まけだ。\nきみの モンスターたちの めは まっすぐだった。', WHO.yunagi);
+  await s.say('……ふしぎだな。 くやしさより\nきみたちの まっすぐな めが こころに のこる。', WHO.yunagi);
   s.set(FLAGS.yunagiDefeated);
   s.bgm(null);
   await s.shake(40);

@@ -162,7 +162,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     items: ['drop_max', 'drop_max'], bgm: 'leader_battle',
   },
   {
-    id: 'ruins_g1', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
+    id: 'ruins_g1', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
       { species: 'kaitou', level: 42 },
       { species: 'uwabami', level: 42 },
@@ -172,7 +172,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'かんぶの シグレさまと ツムジさまが\nなかで まってるぞ！',
   },
   {
-    id: 'ruins_g2', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
+    id: 'ruins_g2', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
       { species: 'ayatori', level: 42 },
       { species: 'dokugasa', level: 43 },
@@ -182,7 +182,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'ルーンいしの しかけは\nじゅんばんが だいじなのよ。 ……あっ。',
   },
   {
-    id: 'ruins_g3', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
+    id: 'ruins_g3', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
       { species: 'hauchiwa', level: 43 },
       { species: 'koumorigasa', level: 43 },
@@ -192,7 +192,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'しんでんの いりぐちは\nきたの だいかいだんの うえだ。',
   },
   {
-    id: 'ruins_g4', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
+    id: 'ruins_g4', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
       { species: 'kageegitsune', level: 43 },
       { species: 'yunohana', level: 43 },
@@ -214,7 +214,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     items: ['drop_max'],
   },
   {
-    id: 'ruins_g5', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
+    id: 'ruins_g5', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
       { species: 'uwabami', level: 43 },
       { species: 'kaitou', level: 43 },
@@ -225,7 +225,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'とびらの なぞは かべの もじを\nよめば わかるって かんぶが いってた。',
   },
   {
-    id: 'ruins_g6', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
+    id: 'ruins_g6', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
       { species: 'dengasa', level: 44 },
       { species: 'ayatori', level: 44 },
@@ -235,7 +235,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'ひ、 つき、 ほし……\nなんの じゅんばんだったかしら。',
   },
   {
-    id: 'ruins_g7', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
+    id: 'ruins_g7', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
       { species: 'koumorigasa', level: 44 },
       { species: 'gangaze', level: 44 },
@@ -246,7 +246,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'にしの ルーンいしが きたの とびら、\nきたの ルーンいしが ひがしの とびらだ。',
   },
   {
-    id: 'ruins_g8', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
+    id: 'ruins_g8', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
       { species: 'dokugasa', level: 45 },
       { species: 'kageegitsune', level: 45 },
@@ -256,7 +256,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'ツムジさまは かぜみたいな ひと。\nきまぐれで つよいの。',
   },
   {
-    id: 'ruins_g9', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
+    id: 'ruins_g9', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
       { species: 'hauchiwa', level: 45 },
       { species: 'uwabami', level: 46 },
@@ -266,7 +266,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'ボスは きっと ただしい。\nおれは そう しんじてる。',
   },
   {
-    id: 'ruins_g10', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
+    id: 'ruins_g10', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
       { species: 'yunohana', level: 45 },
       { species: 'ayatori', level: 45 },
@@ -435,7 +435,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'leader_battle',
   },
   {
-    id: 'altar_g1', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
+    id: 'altar_g1', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
       { species: 'hauchiwa', level: 48 },
       { species: 'kaitou', level: 49 },
@@ -446,7 +446,7 @@ export const TRAINER_LIST: TrainerDef[] = [
     after: 'ボスは そらの おうの ちからで\nこの ちほうを つくりなおすんだ。',
   },
   {
-    id: 'altar_g2', cls: 'ヨイヤミだん したっぱ', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
+    id: 'altar_g2', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
       { species: 'kageegitsune', level: 49 },
       { species: 'dokugasa', level: 49 },

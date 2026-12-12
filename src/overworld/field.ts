@@ -485,8 +485,6 @@ export class FieldScene extends Scene {
       if (!o || o.kind !== 'trainer' || !a.visible || o.sight <= 0) continue;
       if (this.game.save.flags[`trainer_${o.trainer}`]) continue;
       const [dx, dy] = DIRS[a.facing];
-      // 水の上にいるトレーナー（スイマーなど）は、水の上も見通せる
-      const swimmer = SURF.has(tileAt(this.map, a.x, a.y));
       for (let k = 1; k <= o.sight; k++) {
         const x = a.x + dx * k;
         const y = a.y + dy * k;
@@ -494,7 +492,8 @@ export class FieldScene extends Scene {
           void this.runner.run(async (s) => this.trainerEncounter(s, a, o, k - 1));
           return true;
         }
-        if (this.actorAt(x, y, a) || staticBlocked(this.map, x, y, this.game.save.flags, swimmer && SURF.has(tileAt(this.map, x, y)))) break;
+        // 水は 視線を さえぎらない（岸の トレーナーも 水の上を 見通せる）。水の上の岩や 人では さえぎられる
+        if (this.actorAt(x, y, a) || staticBlocked(this.map, x, y, this.game.save.flags, SURF.has(tileAt(this.map, x, y)))) break;
       }
     }
     return false;

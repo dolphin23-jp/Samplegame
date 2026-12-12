@@ -14,17 +14,45 @@ export const start = {
   party: [['hibanagiri', 40], ['sumougaeru', 38], ['hikarimai', 38], ['kuwamogu', 37], ['ginyoku', 37], ['koumorigasa', 36]],
   items: { dex: 1, tide_board: 1, wind_feather: 1, rune_shard: 1, town_map: 1, high_capsule: 10, drop_l: 10, revive: 5, cure_all: 5 },
   money: 10000,
+  // 主人公の 1 匹目は ほのお（hibanagiri）→ ライバルは みず（rival*_b）
+  vars: { starter: 1 },
 };
 
 export default async function (pt) {
-  // ほかの章の人が ファイルを書きかえると vite が ページを読みなおして 状態が消える。
-  // 通しプレイのあいだは 読みなおしを ことわる（beforeunload → ダイアログは自動で「とどまる」）
-  pt.page.on('dialog', (d) => { d.dismiss().catch(() => {}); });
-  await pt.page.evaluate(() => {
-    window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
-  });
-  // 主人公の 1 匹目は ほのお（hibanagiri）→ ライバルは みず（rival*_b）
-  await pt.page.evaluate(() => { window.__game.save.vars.starter = 1; });
+  // --from で とちゅうから はじめるときは、それまでの 段階で 立つはずの フラグを 入れてから すすめる
+  const fromArg = (() => { const i = process.argv.indexOf('--from'); return i >= 0 ? process.argv[i + 1] : null; })();
+  const ALL8 = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8'];
+  const BEFORE_ALTAR = ['ch3_yunagi_met', 'ch3_rival3_done', 'ch3_b7', 'ch3_rune_door', 'bridge_open', 'ch3_b8'];
+  const RESUME = {
+    sky_altar: { map: 'sky_altar', x: 9, y: 24, facing: 'up', flags: BEFORE_ALTAR, badges: ALL8, items: { sky_key: 1 } },
+    tower_gate: { map: 'amatsushima', x: 20, y: 38, facing: 'up', flags: [...BEFORE_ALTAR, 'yunagi_defeated', 'sym_amakakeru', 'ch3_amaka_judged'], badges: ALL8, items: { sky_key: 1 } },
+  };
+  RESUME.postgame_kakehashi = {
+    map: 'amatsushima', x: 20, y: 38, facing: 'up', badges: ALL8, items: { sky_key: 1 },
+    flags: [...RESUME.tower_gate.flags, 'ch3_tower_gate', 'ch3_rival4_done', 'game_clear', 'ch3_amaka_retry'],
+  };
+  const resume = async (name) => {
+    if (fromArg !== name || !RESUME[name]) return;
+    await pt.setState(RESUME[name]);
+    await pt.boost(66); // 通しで 来たときと ちがい とちゅうの 経験が ないので 少し 高めに
+  };
+  // イベントの とちゅうを 撮る。settle が すすめている うらで 画面を みはり、rules に あった ときに 1 まいずつ
+  const watchShots = (rules) => {
+    let on = true;
+    const taken = new Set();
+    const state = { creditsAt: 0 };
+    const loop = (async () => {
+      while (on) {
+        try {
+          const t = await pt.top();
+          if (t.name === 'CreditsScene' && !state.creditsAt) state.creditsAt = Date.now();
+          for (const [name, test] of rules) if (!taken.has(name) && test(t, state)) { taken.add(name); await pt.shot(name); }
+        } catch { /* 画面の きりかえ中 */ }
+        await pt.sleep(120);
+      }
+    })();
+    return async () => { on = false; await loop; };
+  };
   const lane = async (x, y, dir) => {
     // かぜの みち・ひとだまの じん（踏むと うごかされる）は、となりから 1 歩で のる
     const [dx, dy] = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[dir];
@@ -38,6 +66,8 @@ export default async function (pt) {
   await pt.stage('sea_route7', async () => {
     await pt.shot('start_on_water');
     await pt.boost(42);
+    // なみのり中の 道さがしは 水の上だけなので、まず きたの すなはまに あがる
+    await pt.walk(17, 8);
     await pt.go('tsukimiya');
   });
 
@@ -137,9 +167,15 @@ export default async function (pt) {
   });
 
   await pt.stage('sky_altar', async () => {
+    await resume('sky_altar');
     await pt.go('sky_altar');
     await pt.boost(60);
-    await pt.walk(9, 10);
+    // walk(9,10) だと イベントで 2 歩 すすんだあと 歩きなおして もどってしまうので、となりから 1 歩で のる
+    const stopA = watchShots([['altar_wake_mid', (t) => (t.text ?? '').includes('まばゆい ひかり')]]);
+    await pt.walk(9, 11);
+    await pt.step('up');
+    await pt.settle();
+    await stopA();
     await pt.expectFlag('yunagi_defeated');
     await pt.shot('amakakeru_awake');
     await pt.boost(62);
@@ -151,10 +187,11 @@ export default async function (pt) {
   });
 
   await pt.stage('tower_gate', async () => {
+    await resume('tower_gate');
     await pt.go('sky_tower');
     await pt.talk('guard');
     await pt.expectFlag('ch3_tower_gate');
-    await pt.boost(64);
+    await pt.boost(70); // ライバル4（Lv56〜58・かいふく 3こ）は この固定パーティだと 相性が わるく、64 では ときどき まける
     await pt.go('sky_tower_2');
     await pt.go('sky_tower_3'); // とちゅうで ライバル
     await pt.expectFlag('ch3_rival4_done');
@@ -173,7 +210,14 @@ export default async function (pt) {
 
   await pt.stage('champion', async () => {
     await pt.boost(70);
+    // エンディングの とちゅう（おくじょうの 場面・スタッフロール）も 撮る
+    const stop = watchShots([
+      ['ending_rooftop', (t) => (t.text ?? '').includes('ずっと みまもって')],
+      ['credits_start', (t) => t.name === 'CreditsScene'],
+      ['credits_mid', (t, st) => t.name === 'CreditsScene' && st.creditsAt && Date.now() - st.creditsAt > 3000],
+    ]);
     await pt.inspect(8, 4, 'sorane');
+    await stop();
     await pt.expectMap('home_2f');
     await pt.expectFlag('game_clear');
     await pt.shot('ending_home');
@@ -182,6 +226,7 @@ export default async function (pt) {
   });
 
   await pt.stage('postgame_kakehashi', async () => {
+    await resume('postgame_kakehashi');
     await pt.setState({ map: 'sky_bridge', x: 8, y: 11, facing: 'left' });
     await pt.boost(75);
     await pt.shot('kakehashi');
@@ -200,7 +245,7 @@ export default async function (pt) {
   });
 
   await pt.stage('postgame_rival', async () => {
-    await pt.boost(75);
+    await pt.boost(80); // カイの さいごの チームは Lv66〜70。75 だと 相性しだいで まけることが あった
     await pt.talk('kai');
     await pt.expectFlag('ch3_rival5_done');
   });
