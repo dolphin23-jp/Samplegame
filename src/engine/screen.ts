@@ -1,9 +1,10 @@
 /**
- * 画面管理: ゲームは 320x180 の内部バッファに描き、表示用キャンバスへ整数倍で拡大する。
+ * 画面管理: ゲームは 480x270 の内部バッファに描き、表示用キャンバスへ整数倍で拡大する。
+ * （iPad 11インチ横向きで 4倍＝1920x1080 端末ピクセル。下に操作ボタンが入る）
  * iPad の画面サイズ・向き・タッチ操作の有無から、ゲーム画面と操作ボタンの配置を決める。
  */
-export const W = 320;
-export const H = 180;
+export const W = 480;
+export const H = 270;
 
 export type ControlsMode = 'below' | 'sides' | 'overlay' | 'none';
 
@@ -40,7 +41,9 @@ export function computeLayout(vw: number, vh: number, dpr: number, touch: boolea
     return { cssScale: k / dpr, devScale: k, left, top, width, height, mode, viewportW: vw, viewportH: vh, safe };
   };
   if (!touch) return mk(maxK, 'none');
-  for (let k = maxK; k >= 1; k--) {
+  // 操作ボタンを避けるために縮めるのは 3/4 程度まで。それ以上小さくなるなら重ねて表示する
+  const minK = Math.max(1, Math.ceil(maxK * 0.75));
+  for (let k = maxK; k >= minK; k--) {
     const width = (W * k) / dpr;
     const height = (H * k) / dpr;
     if (ah - height >= CTRL_BELOW_H) return mk(k, 'below');

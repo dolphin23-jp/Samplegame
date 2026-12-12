@@ -60,8 +60,8 @@ export class BattleScene extends Scene {
     this.msg = new MessageBox(game);
     this.enemy = this.makeFighter(enc.species, enc.level, enc.strong ? 1.6 : 1);
     this.ally = this.makeFighter(enc.species === 'shiokaze' ? 'watabo' : 'shiokaze', enc.strong ? 14 : 8, 1.2);
-    this.enemy.offX = -200;
-    this.ally.offX = 200;
+    this.enemy.offX = -300;
+    this.ally.offX = 300;
     this.ally.visible = false;
   }
 
@@ -81,7 +81,7 @@ export class BattleScene extends Scene {
     this.queue(
       this.wait(28),
       () => { this.bars = Math.max(0, this.bars - 0.06); this.fade = Math.max(0, this.fade - 0.08); return this.bars === 0 && this.fade === 0; },
-      () => { e.offX = Math.min(0, e.offX + 7); this.ally.offX = Math.max(0, this.ally.offX - 7); return e.offX === 0; },
+      () => { e.offX = Math.min(0, e.offX + 10); this.ally.offX = Math.max(0, this.ally.offX - 10); return e.offX === 0; },
       this.call(() => this.playCry(e)),
       this.say(this.enc.strong
         ? `つよい けはいの ${e.sp.name}（Lv${e.level}）が たちはだかった！`
@@ -132,7 +132,7 @@ export class BattleScene extends Scene {
     let lunge = 0;
     this.queue(
       this.say(`${user === this.enemy ? 'あいての ' : ''}${user.sp.name}の ${mv.name}！`, true),
-      () => { lunge++; user.offX = Math.sin((lunge / 12) * Math.PI) * 10 * dir; return lunge >= 12; },
+      () => { lunge++; user.offX = Math.sin((lunge / 12) * Math.PI) * 15 * dir; return lunge >= 12; },
       this.call(() => {
         user.offX = 0;
         target.flash = 24;
@@ -204,10 +204,16 @@ export class BattleScene extends Scene {
   }
 
   private end(): Step {
+    let started = false;
     return () => {
+      if (!started) {
+        // 画面の暗転に合わせて、勝利のファンファーレや戦闘曲を消す
+        started = true;
+        this.game.audio.stopJingle(0.3);
+        this.game.audio.stopBgm(0.3);
+      }
       this.fade = Math.min(1, this.fade + 0.06);
       if (this.fade < 1) return false;
-      this.game.audio.stopBgm(0.2);
       this.game.scenes.pop();
       this.onEnd(this.result);
       return true;
@@ -225,11 +231,11 @@ export class BattleScene extends Scene {
   }
 
   private static readonly CMD = ['たたかう', 'バッグ', 'なかま', 'にげる'];
-  private static readonly CMD_BOX = { x: 184, y: H - 46, w: 136, h: 46 };
+  private static readonly CMD_BOX = { x: W - 196, y: H - 52, w: 196, h: 52 };
 
   private cmdCell(i: number): [number, number, number, number] {
     const b = BattleScene.CMD_BOX;
-    return [b.x + 6 + (i % 2) * 64, b.y + 6 + Math.floor(i / 2) * 17, 62, 16];
+    return [b.x + 8 + (i % 2) * 92, b.y + 8 + Math.floor(i / 2) * 18, 88, 18];
   }
 
   private updateCommand(): void {
@@ -251,7 +257,7 @@ export class BattleScene extends Scene {
   }
 
   private moveCell(i: number): [number, number, number, number] {
-    return [8 + (i % 2) * 110, H - 40 + Math.floor(i / 2) * 17, 106, 16];
+    return [10 + (i % 2) * 158, H - 44 + Math.floor(i / 2) * 18, 154, 18];
   }
 
   private updateMoves(): void {
@@ -271,10 +277,10 @@ export class BattleScene extends Scene {
   // ---- 描画
   render(ctx: CanvasRenderingContext2D): void {
     this.drawBackground(ctx);
-    this.drawFighter(ctx, this.enemy, 244, 98, true);
-    this.drawFighter(ctx, this.ally, 82, H - 46 + 8, false);
-    this.drawInfo(ctx, this.enemy, 8, 8, false);
-    if (this.ally.visible) this.drawInfo(ctx, this.ally, 188, 92, true);
+    this.drawFighter(ctx, this.enemy, 352, 146, true);
+    this.drawFighter(ctx, this.ally, 128, H - 38, false);
+    this.drawInfo(ctx, this.enemy, 14, 16, false);
+    if (this.ally.visible) this.drawInfo(ctx, this.ally, W - 210, 150, true);
 
     if (this.mode === 'moves') this.drawMoves(ctx);
     else {
@@ -296,28 +302,41 @@ export class BattleScene extends Scene {
 
   private drawBackground(ctx: CanvasRenderingContext2D): void {
     const strong = this.enc.strong;
-    const sky = ctx.createLinearGradient(0, 0, 0, 90);
+    const sky = ctx.createLinearGradient(0, 0, 0, 140);
     sky.addColorStop(0, strong ? '#5a6aa8' : '#88c8f8');
     sky.addColorStop(1, strong ? '#a8b8e0' : '#d8f0ff');
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, 90);
-    // 遠くの山
+    ctx.fillRect(0, 0, W, 140);
+    // 雲
+    ctx.fillStyle = strong ? 'rgba(200,210,240,0.35)' : 'rgba(255,255,255,0.7)';
+    for (const [x, y, r] of [[60, 34, 14], [80, 30, 18], [102, 36, 12], [300, 22, 10], [318, 18, 14], [336, 24, 10]]) {
+      ctx.beginPath(); ctx.ellipse(x, y, r * 1.6, r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // 遠くの山（2 層）
+    ctx.fillStyle = strong ? '#5a6a94' : '#9ccfa8';
+    for (let x = 0; x < W; x++) {
+      const h = 34 + Math.sin(x / 53) * 12 + Math.sin(x / 19) * 4;
+      ctx.fillRect(x, 140 - h, 1, h);
+    }
     ctx.fillStyle = strong ? '#6a7aa0' : '#a8d8a0';
-    for (let x = 0; x < W; x += 2) {
-      const h = 18 + Math.sin(x / 37) * 8 + Math.sin(x / 13) * 3;
-      ctx.fillRect(x, 90 - h, 2, h);
+    for (let x = 0; x < W; x++) {
+      const h = 18 + Math.sin(x / 37 + 1) * 8 + Math.sin(x / 11) * 2;
+      ctx.fillRect(x, 140 - h, 1, h);
     }
     ctx.fillStyle = strong ? '#8a9a78' : '#b8e0a0';
-    ctx.fillRect(0, 88, W, H - 88);
+    ctx.fillRect(0, 136, W, H - 136);
+    // 地面の草の筋
+    ctx.fillStyle = strong ? '#7e8e6c' : '#a8d494';
+    for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % W, 146 + ((i * 53) % 70), 6 + (i % 3) * 3, 1);
     // 足場
     const plat = (cx: number, cy: number, rx: number) => {
       ctx.fillStyle = strong ? '#6a7a58' : '#88c070';
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, 16, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = strong ? '#7e8e6a' : '#a0d488';
-      ctx.beginPath(); ctx.ellipse(cx, cy - 2, rx - 4, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy - 3, rx - 6, 12, 0, 0, Math.PI * 2); ctx.fill();
     };
-    plat(244, 96, 54);
-    plat(82, H - 46 + 4, 62);
+    plat(352, 146, 84);
+    plat(128, H - 40, 100);
   }
 
   private drawFighter(ctx: CanvasRenderingContext2D, f: Fighter, cx: number, baseY: number, front: boolean): void {
@@ -334,31 +353,31 @@ export class BattleScene extends Scene {
   }
 
   private drawInfo(ctx: CanvasRenderingContext2D, f: Fighter, x: number, y: number, showNumbers: boolean): void {
-    const w = 124;
-    const h = showNumbers ? 36 : 26;
+    const w = 196;
+    const h = showNumbers ? 48 : 36;
     drawWindow(ctx, x, y, w, h);
     const font = this.game.font;
-    font.draw(ctx, f.sp.name, x + 8, y + 5, UI.text, UI.shadow);
-    font.draw(ctx, `Lv${f.level}`, x + w - 8 - font.measure(`Lv${f.level}`), y + 5, UI.text, UI.shadow);
+    font.draw(ctx, f.sp.name, x + 10, y + 6, UI.text, UI.shadow);
+    font.draw(ctx, `Lv${f.level}`, x + w - 10 - font.measure(`Lv${f.level}`), y + 6, UI.text, UI.shadow);
     // タイプの色チップ
     const typeColor: Record<string, string> = { 'くさ': '#58b858', 'みず': '#4890e8', 'ドラゴン': '#7058d8', 'いわ': '#b8a058', 'エスパー': '#e85890' };
-    f.sp.types.forEach((t, i) => { ctx.fillStyle = typeColor[t] ?? '#888'; ctx.fillRect(x + 8 + i * 10, y + 19, 8, 3); });
+    f.sp.types.forEach((t, i) => { ctx.fillStyle = typeColor[t] ?? '#888'; ctx.fillRect(x + 10 + i * 13, y + 23, 11, 4); });
     // HP バー
-    const bx = x + 32;
-    const by = y + 18;
-    const bw = w - 40;
+    const bx = x + 44;
+    const by = y + 22;
+    const bw = w - 56;
     ctx.fillStyle = '#383848';
-    ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
+    ctx.fillRect(bx - 1, by - 1, bw + 2, 8);
     ctx.fillStyle = '#f8f8f8';
-    ctx.fillRect(bx, by, bw, 4);
+    ctx.fillRect(bx, by, bw, 6);
     const ratio = f.shownHp / f.maxHp;
     ctx.fillStyle = ratio > 0.5 ? '#50c868' : ratio > 0.2 ? '#f0c030' : '#f05038';
-    ctx.fillRect(bx, by, Math.round(bw * ratio), 4);
+    ctx.fillRect(bx, by, Math.round(bw * ratio), 6);
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
-    ctx.fillRect(bx, by, Math.round(bw * ratio), 1);
+    ctx.fillRect(bx, by, Math.round(bw * ratio), 2);
     if (showNumbers) {
       const s = `${Math.ceil(f.shownHp)}/${f.maxHp}`;
-      font.draw(ctx, s, x + w - 8 - font.measure(s), y + 23, UI.text, UI.shadow);
+      font.draw(ctx, s, x + w - 10 - font.measure(s), y + 31, UI.text, UI.shadow);
     }
   }
 
@@ -367,23 +386,23 @@ export class BattleScene extends Scene {
     drawWindow(ctx, b.x, b.y, b.w, b.h);
     BattleScene.CMD.forEach((c, i) => {
       const [cx, cy] = this.cmdCell(i);
-      this.game.font.draw(ctx, c, cx + 9, cy + 2, UI.text, UI.shadow);
-      if (i === this.cursor) drawCursor(ctx, cx + 1, cy + 4);
+      this.game.font.draw(ctx, c, cx + 12, cy + 3, UI.text, UI.shadow);
+      if (i === this.cursor) drawCursor(ctx, cx + 2, cy + 5);
     });
   }
 
   private drawMoves(ctx: CanvasRenderingContext2D): void {
     const b = MSG_BOX;
-    drawWindow(ctx, b.x, b.y, 230, b.h);
-    drawWindow(ctx, 230, b.y, W - 230, b.h);
+    drawWindow(ctx, b.x, b.y, 330, b.h);
+    drawWindow(ctx, 330, b.y, W - 330, b.h);
     const moves = this.ally.sp.moves;
     moves.forEach((m, i) => {
       const [x, y] = this.moveCell(i);
-      this.game.font.draw(ctx, m.name, x + 9, y + 2, UI.text, UI.shadow);
-      if (i === this.moveCursor) drawCursor(ctx, x + 1, y + 4);
+      this.game.font.draw(ctx, m.name, x + 12, y + 3, UI.text, UI.shadow);
+      if (i === this.moveCursor) drawCursor(ctx, x + 2, y + 5);
     });
     const m = moves[this.moveCursor];
-    this.game.font.draw(ctx, `いりょく ${m.power}`, 240, b.y + 8, UI.text, UI.shadow);
-    this.game.font.draw(ctx, `タイプ/${m.type}`, 240, b.y + 24, UI.text, UI.shadow);
+    this.game.font.draw(ctx, `いりょく ${m.power}`, 344, b.y + 11, UI.text, UI.shadow);
+    this.game.font.draw(ctx, `タイプ/${m.type}`, 344, b.y + 27, UI.text, UI.shadow);
   }
 }

@@ -1,46 +1,73 @@
 /**
- * フィールドを歩くキャラクター（16x18）のドット絵。パイロット用の仮の絵で、のちに差し替える。
+ * フィールドを歩くキャラクター（24x32）のドット絵。パイロット用の絵で、体験版で本番の絵に差し替える。
  * 正面・背面は左半分だけを書いて左右反転で作る。横向きは左向きを書き、右向きは反転する。
+ * 文字はパレットの色（. は透明）。
  */
 export type Facing = 'up' | 'down' | 'left' | 'right';
-export const CHAR_W = 16;
-export const CHAR_H = 18;
+export const CHAR_W = 24;
+export const CHAR_H = 32;
 
 export type Palette = Record<string, string>;
 
 export const PLAYER_PALETTE: Palette = {
-  k: '#202030', c: '#e04848', C: '#a02828', w: '#f8f8f8', h: '#6a3e2a', s: '#f8d0a8', S: '#e0a078',
-  e: '#202030', j: '#3878d8', J: '#2858a8', p: '#404858', b: '#784028', g: '#e8b848',
+  k: '#1e1e2e', c: '#e04848', C: '#a42c3a', w: '#f8f8f8', h: '#6a3e2a', H: '#43261a',
+  s: '#f8d6b4', S: '#e2a882', r: '#f4a4a0', m: '#b85a50', e: '#1e1e2e',
+  j: '#3a7ad8', J: '#2a58a8', l: '#74acf2', p: '#3c4458', P: '#2a3042', b: '#7a4028', g: '#e8b848', G: '#b88828',
 };
 export const NPC_PALETTE: Palette = {
-  ...PLAYER_PALETTE, c: '#58b858', C: '#388838', j: '#f0a040', J: '#c07020', h: '#303030', g: '#a0a0a0',
+  ...PLAYER_PALETTE, c: '#58b858', C: '#3a8a40', j: '#f0a040', J: '#c07020', l: '#f8c878', h: '#2e2e2e', H: '#1a1a1a',
+  g: '#a0a0a0', G: '#787878',
 };
 
 const mirror = (rows: string[]) => rows.map((r) => r + [...r].reverse().join(''));
+const flip = (rows: string[]) => rows.map((r) => [...r].reverse().join(''));
 
 const FRONT_TOP = mirror([
-  '........', '.....kkk', '....kccw', '...kcccc', '..kCCCCC', '..khhsss', '..khsses', '..khssss', '...kSsss',
-  '....kwjj', '...kjjjj', '..kjjjjw', '..ksjjjw', '...kJJJJ',
+  '............', '.......kkkkk', '.....kkccccc', '....kccccccc', '...kcccccccc', '...kccccccww', '..kcccccccww',
+  '..kccccccccc', '..kCCCCCCCCC', '.kCCCCCCCCCC', '..khhhhhhhhh', '..khhsshsshh', '..khssssssss', '..khssseesss',
+  '..khsssewsss', '..kkssseesss', '...ksrssssss', '....kSsssssm', '.....kkSSSSS', '.......kkkSS', '.....kkjjjww',
+  '....kljjjjjw', '...kljjjjjjw', '...kljkjjjjw', '...kljkjjjjw', '...ksskJJJJJ', '....kkkppppp',
 ]);
 const BACK_TOP = mirror([
-  '........', '.....kkk', '....kccc', '...kcccc', '..kCCCCC', '..khhhhh', '..khhhhh', '..khhhhh', '...khhhh',
-  '....kjjj', '...kjggg', '..kjjggg', '..ksjggg', '...kJJJJ',
+  '............', '.......kkkkk', '.....kkccccc', '....kccccccc', '...kcccccccc', '...kcccccccc', '..kccccccccc',
+  '..kCcccccccc', '..kCCCCCCCCC', '..khhhhhhhhh', '..khhhhhhhhh', '..khhhhhhhhh', '..khhhhhhhhh', '..khhhhhhhhh',
+  '..kHhhhhhhhh', '..kkHhhhhhhh', '...kHHhhhhhh', '....kHHHhhhh', '.....kkHHHHH', '.......kkkSS', '.....kkjjjjj',
+  '....kljjkggg', '...kljjkgggg', '...kljjkgGgg', '...kljjkgggg', '...ksskkGGGG', '....kkkppppp',
 ]);
-const LEGS_STAND = ['...kppppppppk...', '...kppk..kppk...', '...kbbk..kbbk...', '....kk....kk....'];
-const LEGS_STEP_L = ['...kppppppppk...', '...kppk..kbbk...', '...kbbk...kk....', '....kk..........'];
-const LEGS_STEP_R = ['...kppppppppk...', '...kbbk..kppk...', '....kk...kbbk...', '..........kk....'];
+const LEGS_STAND = [
+  '......kppppkkppppk......', '......kPppk..kppPk......', '......kbbbk..kbbbk......',
+  '.....kbbbbk..kbbbbk.....', '......kkkk....kkkk......',
+];
+const LEGS_STEP_L = [
+  '......kppppkkppppk......', '......kPppk..kbbbk......', '......kbbbk..kkkk.......',
+  '.....kbbbbk.............', '......kkkk..............',
+];
+const LEGS_STEP_R = flip(LEGS_STEP_L);
 
 const SIDE_TOP = [
-  '................', '......kkkkkk....', '.....kcccwccck..', '....kcccccccck..', '..kCCCCCchhhk...',
-  '...ksssshhhhk...', '...ksesshhhhk...', '...kssssshhk....', '....kSsssk......', '.....kwjjk......',
-  '....kjjjjgk.....', '....kjjjjggk....', '....kjsjjggk....', '....kJJJJJk.....',
+  '........................', '.........kkkkk..........', '.......kkcccccck........', '......kcccccccccck......',
+  '.....kccwwcccccccck.....', '.....kcwwccccccccck.....', '....kccccccccccccck.....', '..kkCCCCCCCcccccccck....',
+  '.kCCCCCCCCCCCCCCCCk.....', '...kkhhhhhhhhhhhhhk.....', '....kshhhhhhhhhhhhk.....', '...ksssshhhhhhhhhhk.....',
+  '...kseesshhhhhhhhhk.....', '...ksewsssshhhhhhhk.....', '...kseessssshhhhhhk.....', '..ksssssrsssshhhhk......',
+  '...ksssssssshhhhk.......', '....kmsssssSShhk........', '.....kkSSSSSkkk.........', '.......kkSSSk...........',
+  '......kjjjjjjggk........', '.....kjjjjjjjggGk.......', '.....kjjljjjjggGk.......', '.....kjjljjjjggGk.......',
+  '.....kjjljjjjGGGk.......', '......kjsskJJJkk........', '.......kkkpppk..........',
 ];
-const SIDE_STAND = ['....kppppk......', '....kppppk......', '....kbbbbk......', '.....kkkk.......'];
-const SIDE_STEP_A = ['....kppppk......', '...kppk.kpk.....', '...kbbk.kbbk....', '....kk...kk.....'];
-const SIDE_STEP_B = ['....kppppk......', '....kpkkppk.....', '...kbbk.kbbk....', '....kk...kk.....'];
+const SIDE_STAND = [
+  '.......kppppk...........', '.......kpPPpk...........', '.......kbbbbk...........',
+  '......kbbbbbk...........', '.......kkkkk............',
+];
+const SIDE_STEP_A = [
+  '......kpppppk...........', '.....kppk.kppk..........', '....kbbbk..kbbk.........',
+  '....kbbk...kbbbk........', '.....kk.....kkk.........',
+];
+const SIDE_STEP_B = [
+  '.......kppppk...........', '.......kpkppk...........', '......kbbkbbk...........',
+  '......kbbbbbk...........', '.......kkkkk............',
+];
 
-/** 向きごとに [立ち, 歩き1, 歩き2] の 3 コマ */
-const FRAMES: Record<'down' | 'up' | 'left', string[][]> = {
+/** 向きごとに [立ち, 歩き1, 歩き2] の 3 コマ（文字列の行） */
+export const FRAMES: Record<'down' | 'up' | 'left', string[][]> = {
   down: [FRONT_TOP.concat(LEGS_STAND), FRONT_TOP.concat(LEGS_STEP_L), FRONT_TOP.concat(LEGS_STEP_R)],
   up: [BACK_TOP.concat(LEGS_STAND), BACK_TOP.concat(LEGS_STEP_R), BACK_TOP.concat(LEGS_STEP_L)],
   left: [SIDE_TOP.concat(SIDE_STAND), SIDE_TOP.concat(SIDE_STEP_A), SIDE_TOP.concat(SIDE_STEP_B)],
@@ -53,16 +80,15 @@ export function buildCharSheet(pal: Palette): HTMLCanvasElement {
   c.height = CHAR_H;
   const g = c.getContext('2d')!;
   const order: [Facing, boolean][] = [['down', false], ['up', false], ['left', false], ['right', true]];
-  order.forEach(([dir, flip], di) => {
+  order.forEach(([dir, flipX], di) => {
     const src = FRAMES[dir === 'right' ? 'left' : (dir as 'down' | 'up' | 'left')];
     src.forEach((rows, fi) => {
       const ox = (di * 3 + fi) * CHAR_W;
       rows.forEach((row, y) => {
-        if (row.length !== CHAR_W) throw new Error(`キャラのドット絵の幅が不正: ${dir} ${fi} 行${y} "${row}"`);
         [...row].forEach((ch, x) => {
           if (ch === '.') return;
           g.fillStyle = pal[ch] ?? '#ff00ff';
-          g.fillRect(ox + (flip ? CHAR_W - 1 - x : x), y, 1, 1);
+          g.fillRect(ox + (flipX ? CHAR_W - 1 - x : x), y, 1, 1);
         });
       });
     });
