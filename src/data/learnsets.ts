@@ -19,8 +19,18 @@ function seeded(id: string): () => number {
 const BANNED = new Set(['struggle']);
 
 function usable(m: MoveData): boolean {
-  return !BANNED.has(m.id) && m.special !== 'ohko' && m.special !== 'struggle';
+  // フィールドの技は 自動生成に 入れない（あとから 足した技で ほかの種族の 覚える技が ずれないように）
+  return !BANNED.has(m.id) && m.special !== 'ohko' && m.special !== 'struggle' && !m.terrain && m.special !== 'terrain_pulse';
 }
+
+/** 自動生成のあとに 足す技（フィールドの技）。フィールドを よぶ 特性の 系統と、にあう 種族だけ */
+const EXTRA: Record<string, [number, string][]> = {
+  dontsuku: [[26, 'inazuma_niwa']], naridaiko: [[26, 'inazuma_niwa'], [40, 'niwa_kodama']], toudaimori: [[34, 'inazuma_niwa']],
+  kanoko: [[25, 'wakaba_niwa']], nishikimori: [[25, 'wakaba_niwa']], matsuryu: [[40, 'wakaba_niwa']],
+  kujiko: [[22, 'niwa_kodama'], [28, 'yumeutsutsu_niwa']], daikichi: [[22, 'niwa_kodama'], [28, 'yumeutsutsu_niwa']], kintsugi: [[38, 'yumeutsutsu_niwa']],
+  watabo: [[20, 'niwa_kodama']], watagumo: [[20, 'niwa_kodama'], [28, 'asamoya_niwa']], watahime: [[20, 'niwa_kodama'], [28, 'asamoya_niwa']],
+  konpei: [[30, 'asamoya_niwa']], kiraboshi: [[30, 'asamoya_niwa']],
+};
 
 /** 進化の段階（1 = たね、2、3） */
 export function stageOf(s: SpeciesData): number {
@@ -103,6 +113,7 @@ export function learnsetOf(s: SpeciesData): [number, string][] {
   add(52, strongest(big)[0]);
   if (second) add(56, strongest(damaging([second], lean, 80, 130))[0]);
   add(60, strongest(damaging(own, lean, 100, 150))[0]);
+  for (const [lv, id] of EXTRA[s.id] ?? []) add(lv, MOVES[id]);
   out.sort((a, b) => a[0] - b[0]);
   cache[s.id] = out;
   return out;

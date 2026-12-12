@@ -10,7 +10,7 @@ const VARIABLE_POWER = new Set(['fixed_level', 'half_hp', 'super_fang', 'counter
 describe('技データ（src/data/moves.ts）', () => {
   it('数はおよそ 200 で、id と名前が重複しない', () => {
     expect(MOVE_LIST.length).toBeGreaterThanOrEqual(190);
-    expect(MOVE_LIST.length).toBeLessThanOrEqual(210);
+    expect(MOVE_LIST.length).toBeLessThanOrEqual(220);
     expect(new Set(MOVE_LIST.map((m) => m.id)).size).toBe(MOVE_LIST.length);
     expect(new Set(MOVE_LIST.map((m) => m.name)).size).toBe(MOVE_LIST.length);
     expect(Object.keys(MOVES).length).toBe(MOVE_LIST.length);
@@ -30,9 +30,16 @@ describe('技データ（src/data/moves.ts）', () => {
     }
   });
 
-  it('わざマシンは 1〜40 が 1 つずつ', () => {
+  it('わざマシンは 1〜44 が 1 つずつ（41〜44 は フィールドの技）', () => {
     const nums = MOVE_LIST.filter((m) => m.tm !== undefined).map((m) => m.tm!).sort((a, b) => a - b);
-    expect(nums).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+    expect(nums).toEqual(Array.from({ length: 44 }, (_, i) => i + 1));
+    for (const n of [41, 42, 43, 44]) expect(MOVE_LIST.find((m) => m.tm === n)?.terrain, `tm${n}`).toBeDefined();
+  });
+
+  it('フィールドの技は 4 つ（いなずま・わかば・ゆめうつつ・あさもや）で、場に はたらく 変化技', () => {
+    const t = MOVE_LIST.filter((m) => m.terrain);
+    expect(t.map((m) => m.terrain).sort()).toEqual(['electric', 'grassy', 'misty', 'psychic']);
+    for (const m of t) expect(m).toMatchObject({ cat: 'status', target: 'field', acc: 0 });
   });
 
   it('数値が現行世代の範囲に収まる', () => {

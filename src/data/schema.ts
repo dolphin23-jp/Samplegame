@@ -11,6 +11,8 @@ export type BoostKey = StatKey | 'acc' | 'eva';
 export type Stats = Record<StatKeyHp, number>;
 export type MajorStatus = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
 export type Weather = 'sun' | 'rain' | 'sand' | 'snow';
+/** フィールド（地面に はたらく 5 ターンの 効果。浮いている モンスターには きかない） */
+export type Terrain = 'electric' | 'grassy' | 'psychic' | 'misty';
 export type MoveCategory = 'phys' | 'spec' | 'status';
 
 /** 技の性質（特性や持ち物の判定に使う） */
@@ -24,7 +26,8 @@ export type MoveFlag =
   | 'wind' // 風
   | 'powder' // 粉
   | 'bullet' // 弾
-  | 'thaw'; // 使うと自分のこおりが治る
+  | 'thaw' // 使うと自分のこおりが治る
+  | 'quake'; // 地面をゆらす（くさの フィールドでは 半分）
 
 /**
  * 1 つの技だけが持つ特別な効果。エンジン（src/battle/engine）が id ごとに処理する。
@@ -87,6 +90,7 @@ export type SpecialEffect =
   | 'trick' // 持ち物を入れかえる
   | 'defog' // 両方の場の設置物と壁を払い、相手の回避 -1
   | 'super_fang' // half_hp と同じ（別名）
+  | 'terrain_pulse' // フィールドに あわせて タイプが かわり 威力 2 倍（地面に いるときだけ）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 export interface MoveData {
@@ -128,6 +132,10 @@ export interface MoveData {
   boostChance?: number;
   /** 天気を変える（5 ターン） */
   weather?: Weather;
+  /** フィールドを変える（5 ターン） */
+  terrain?: Terrain;
+  /** 天気ごとの命中（0 は必中）。例: あめで必中・はれで 50 */
+  weatherAcc?: Partial<Record<Weather, number>>;
   special?: SpecialEffect;
   /** わざマシンの番号（ある技だけ） */
   tm?: number;
