@@ -1,0 +1,97 @@
+/**
+ * 会話・メッセージウィンドウ。1 文字ずつ表示し、A（またはタップ）で次へ進む。
+ * 単独のシーンとしても、バトル画面などに埋め込む部品としても使える。
+ */
+import { H, W } from '../engine/screen';
+import { LINE_H } from '../engine/font';
+import { Scene, type Game } from '../engine/scene';
+import { drawNextArrow, drawWindow, UI } from './window';
+
+export const MSG_BOX = { x: 0, y: H - 46, w: W, h: 46 };
+
+export class MessageBox {
+  private pages: string[][] = [];
+  private page = 0;
+  private shown = 0;
+  private waitFrames = 0;
+  done = true;
+  /** true なら最後のページで入力を待たずに完了扱いにする（選択肢の前置きなど） */
+  autoClose = false;
+
+  constructor(private game: Game, private box = MSG_BOX) {}
+
+  show(text: string, autoClose = false): void {
+    const lines = this.game.font.wrap(text, this.box.w - 24);
+    this.pages = [];
+    for (let i = 0; i < lines.length; i += 2) this.pages.push(lines.slice(i, i + 2));
+    this.page = 0;
+    this.shown = 0;
+    this.done = false;
+    this.autoClose = autoClose;
+  }
+
+  private get pageText(): string {
+    return (this.pages[this.page] ?? []).join('\n');
+  }
+
+  private get speed(): number {
+    return [1, 2, 4][this.game.save.settings.textSpeed] ?? 2;
+  }
+
+  update(): void {
+    if (this.done) return;
+    const total = [...this.pageText].length;
+    const g = this.game;
+    const advance = g.input.pressed('a') || g.input.pressed('b') || !!g.input.tap;
+    if (this.shown < total) {
+      if (this.waitFrames > 0) { this.waitFrames--; return; }
+      this.shown = Math.min(total, this.shown + this.speed);
+      if (advance || g.input.down('b')) this.shown = total;
+      return;
+    }
+    const last = this.page >= this.pages.length - 1;
+    if (last && this.autoClose) { this.done = true; return; }
+    if (advance) {
+      g.audio.sfx('cursor');
+      if (last) this.done = true;
+      else { this.page++; this.shown = 0; }
+    }
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    if (this.done && !this.autoClose) return;
+    const { x, y, w, h } = this.box;
+    drawWindow(ctx, x, y, w, h);
+    const text = [...this.pageText].slice(0, this.shown).join('');
+    text.split('\n').forEach((line, i) => {
+      this.game.font.draw(ctx, line, x + 12, y + 9 + i * (LINE_H + 2), UI.text, UI.shadow);
+    });
+    const total = [...this.pageText].length;
+    if (this.shown >= total && !this.autoClose) drawNextArrow(ctx, x + w - 16, y + h - 12, this.game.frame);
+  }
+
+  get waitingLast(): boolean {
+    return this.shown >= [...this.pageText].length && this.page >= this.pages.length - 1;
+  }
+}
+
+/** メッセージを表示して、読み終わったら閉じるシーン */
+export class MessageScene extends Scene {
+  private box: MessageBox;
+  constructor(game: Game, text: string, private onDone?: () => void) {
+    super(game);
+    this.overlay = true;
+    this.box = new MessageBox(game);
+    this.box.show(text);
+  }
+  update(): void {
+    this.box.update();
+    if (this.box.done) {
+      this.game.scenes.pop();
+      this.onDone?.();
+    }
+  }
+  render(ctx: CanvasRenderingContext2D): void {
+    this.box.render(ctx);
+  }
+}

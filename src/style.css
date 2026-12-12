@@ -1,0 +1,57 @@
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: #101018; color: #e8e8f0;
+  touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+#safe-probe {
+  position: fixed; visibility: hidden; pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#screen {
+  position: absolute; image-rendering: pixelated; image-rendering: crisp-edges;
+  box-shadow: 0 0 0 2px #2a2a3a, 0 8px 24px rgba(0,0,0,0.5);
+}
+#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+/* ---- タッチ操作 ---- */
+.touch-root { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.touch-root > * { position: absolute; pointer-events: auto; touch-action: none; }
+.touch-root[data-mode="overlay"] > * { opacity: 0.55; }
+.tc-pad { border-radius: 50%; background: rgba(255,255,255,0.06); }
+.tc-pad-h, .tc-pad-v {
+  position: absolute; background: #3a3a4e; border-radius: 10px;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.35), 0 3px 8px rgba(0,0,0,0.4);
+}
+.tc-pad-h { left: 4%; right: 4%; top: 34%; bottom: 34%; }
+.tc-pad-v { top: 4%; bottom: 4%; left: 34%; right: 34%; }
+.tc-pad-knob {
+  position: absolute; left: 36%; top: 36%; width: 28%; height: 28%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #5a5a72, #2a2a3a); transition: transform 40ms;
+}
+.tc-pad.on .tc-pad-knob { background: radial-gradient(circle at 40% 35%, #7a7a98, #3a3a52); }
+.tc-btn {
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: bold 22px/1 -apple-system, sans-serif; color: rgba(255,255,255,0.85);
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,0.3), 0 4px 10px rgba(0,0,0,0.45);
+}
+.tc-a { background: radial-gradient(circle at 40% 35%, #f07888, #b83848); }
+.tc-b { background: radial-gradient(circle at 40% 35%, #f0c060, #b88828); }
+.tc-btn.on { transform: translateY(2px) scale(0.96); filter: brightness(1.15); }
+.tc-small {
+  width: 84px; height: 26px; border-radius: 13px; background: #3a3a4e; color: #c8c8d8;
+  font: bold 11px/26px -apple-system, sans-serif; text-align: center; letter-spacing: 1px;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.3);
+}
+.tc-small.on { filter: brightness(1.3); }
+
+/* ---- ダイアログ ---- */
+.dlg-wrap { position: fixed; inset: 0; background: rgba(8,8,16,0.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.dlg { background: #f8f8f0; color: #303040; border: 4px solid #283048; border-radius: 10px; padding: 18px 20px; max-width: 420px; margin: 16px; }
+.dlg-title { font-weight: bold; font-size: 18px; margin-bottom: 8px; }
+.dlg-body { font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
+.dlg-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.dlg-btn { appearance: none; border: 2px solid #283048; background: #fff; color: #303040; border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: bold; cursor: pointer; }
+.dlg-btn.primary { background: #3878d8; color: #fff; border-color: #2858a8; }
