@@ -1,4 +1,4 @@
-# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds)
+# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds, battle effects)
 
 Everything below is original: prompts describe the game's own characters/places and never name existing games, franchises or characters; no text in images. Raw AI images are archived as lossless WebP (`exact=True`) under `art/<area>/raw/`; every game PNG can be rebuilt from them with
 
@@ -18,7 +18,8 @@ tools/pixelize/build_more_assets.sh [chars|trainers|buildings|props|tex|battle|a
 | Props (6 sheets + 1 redraw) | `gpt_image_2_6` 3:2 1k medium | 7 | 7 credits |
 | Battle backgrounds | Gemini `gemini-nano-banana-2.1` 16:9 (tools/gen/gemini_image.py) | 16 | $2.41 |
 | Ground textures | Gemini `gemini-nano-banana-2.1` 1:1 | 14 | $2.09 |
-| **Total** | | | **76 Higgsfield credits, ≈ $4.49 Gemini** |
+| Battle effects (41 families + 5 recipe tests / redraws) | `gpt_image_2_6` native animated GIF 288×288 (1 test with `nano_banana_2_1`) | 46 (+2 failed, not charged) | 46.5 credits |
+| **Total** | | | **122.5 Higgsfield credits, ≈ $4.49 Gemini** |
 
 Per-asset cost = sheet cost ÷ objects on the sheet (walk sheet 1 credit; portrait 1/3 credit; building 1/2–1/3; prop 1/8–1/2; Gemini ≈ $0.15 each).
 
@@ -243,6 +244,96 @@ Gemini `gemini-nano-banana-2.1` 16:9 (1376×768) → centre crop 16:9 → 1280×
 | trial | trial_gnb21.webp | inside a grand arena hall, tall white marble pillars, plain hanging banners without any… |
 | tower | tower_gnb21.webp | the top of a tall white-and-gold sky tower, open bright sky with clouds far below, a low… |
 | night | night_gnb21.webp | a grassy meadow at night, a starry sky with a large bright moon, dark blue hills in the… |
+
+## Battle effects → `public/sprites/fx/<family>.png` + `public/sprites/fx/manifest.json`
+
+41 move-effect animations for a data-driven move-effect system. Each file is one horizontal strip, frames left → right, every frame a square of `frame` px. Pixel scale matches the monsters: 1 art pixel = 2 screen pixels (a 64-dot effect is stored as 128×128 per frame, nearest-neighbour ×2), so draw them at 1:1 on the 640×360 screen. Review sheets: `art/fx/contact.png` (all families, all frames, dark background, `add` families composited additively) and `art/fx/preview/<family>.gif` (each effect over the field background and a monster at the enemy position, real size and fps).
+
+### Manifest format
+
+```json
+{ "<family>": { "frame": 128, "frames": 8, "fps": 15, "blend": "add", "anchor": "center", "tint": true,
+                "peak": 3, "dir": "right", "loop": true } }
+```
+
+| key | meaning |
+|---|---|
+| `frame` | stored frame size in px (square). Strip width = `frame × frames`. Art size = `frame / 2` |
+| `frames` | number of frames (6–10 here: 8 for quick hits, 10 for longer ones) |
+| `fps` | suggested playback speed (12, 15 for fast melee hits, 20 for the beam scroll) |
+| `blend` | `add`: glowing effect, opaque strip with a pure black `#000` background — draw with `globalCompositeOperation = 'lighter'` (black adds nothing). `normal`: real transparency (1-bit alpha), draw with normal `source-over` |
+| `anchor` | `center`: centre of the frame on the target's body centre. `bottom`: bottom-centre of the frame on the target's feet / ground point (pillars, splashes, quake, rising auras) |
+| `tint` | `true`: the art is pure greyscale (white core → grey) so the engine can colour it by move type (multiply by `TYPE_COLORS[type]`; for `normal` families keep the alpha). `false`: the effect has its own colours |
+| `peak` | (hint) index of the strongest frame (most light / most opaque pixels) — a good moment for the hit flash, shake and damage number |
+| `dir` | (only on directional effects) horizontal direction of motion in the art. Drawn as-is when the attacker is on the left (player → enemy); flip horizontally when the enemy attacks the player |
+| `loop` | (only `beam`) seamless loop: the 32-dot frame also tiles horizontally, frames scroll 4 dots each to the right |
+
+### Families
+
+| family | frame px (art) | frames | fps | blend | anchor | tint | dir | peak | source | use for |
+|---|---|---|---|---|---|---|---|---|---|---|
+| slash | 128 (64) | 8 | 15 | add | center | yes | left | 3 | slash_gif.webp | cutting / slashing moves (any type) |
+| claw | 128 (64) | 8 | 15 | add | center | yes | right | 3 | claw_gif.webp | scratch / claw moves |
+| punch | 128 (64) | 8 | 15 | add | center | yes |  | 3 | punch_gif.webp | punches, generic hit (fighting, normal) |
+| kick | 128 (64) | 8 | 15 | add | center | yes | right | 3 | kick_gif.webp | kicks, sweeping hits |
+| bite | 128 (64) | 8 | 15 | normal | center | yes |  | 4 | bite_gif.webp | bites (dark, normal) |
+| drill | 128 (64) | 8 | 15 | add | center | yes | right | 4 | drill_gif.webp | horn / drill / pierce moves |
+| needles | 128 (64) | 8 | 15 | add | center | yes | right | 4 | needles_gif.webp | stings, pins, needle volleys (bug, poison) |
+| beam | 64 (32) | 8 | 20 | add | center | yes | right | 0 | beam_gif.webp | beams and rays: repeat the tile along the beam path (loop) |
+| orb | 96 (48) | 8 | 12 | add | center | yes |  | 4 | orb_gif.webp | energy ball, charge-up, beam muzzle |
+| explosion | 192 (96) | 8 | 12 | add | center |  |  | 3 | explosion_gif.webp | explosions, big fire impact |
+| wave | 192 (96) | 10 | 12 | normal | bottom |  | right | 6 | wave_gif.webp | big water moves (wave, surf) |
+| splash | 128 (64) | 8 | 12 | normal | bottom |  |  | 3 | splash_gif.webp | water hit, water jet impact |
+| bubbles | 128 (64) | 8 | 12 | normal | center |  |  | 3 | bubbles_gif.webp | bubble moves (water) |
+| flame | 128 (64) | 8 | 12 | add | center |  |  | 3 | flame_gif.webp | fire hit |
+| fire_pillar | 192 (96) | 10 | 12 | add | bottom |  |  | 5 | fire_pillar_gif.webp | fire column / eruption on the target |
+| embers | 128 (64) | 8 | 12 | add | center |  |  | 3 | embers_gif.webp | burn status, small fire moves |
+| lightning | 192 (96) | 8 | 15 | add | bottom |  |  | 3 | lightning_gif.webp | lightning strike from above |
+| sparks | 128 (64) | 8 | 15 | add | center |  |  | 2 | sparks_gif.webp | electric hit, paralysis status |
+| ice_shards | 128 (64) | 8 | 12 | normal | bottom |  |  | 3 | ice_shards_gif.webp | ice hit / ice spikes |
+| blizzard | 192 (96) | 10 | 12 | normal | center |  | right | 5 | blizzard_gif.webp | snow and wind ice moves, hail |
+| leaves | 128 (64) | 8 | 12 | normal | center |  |  | 4 | leaves_gif.webp | leaf storms (grass) |
+| vine | 128 (64) | 8 | 12 | normal | center |  | right | 3 | vine_gif.webp | vine whip, binding moves |
+| rocks | 128 (64) | 8 | 12 | normal | bottom |  |  | 3 | rocks_gif.webp | rock throw / rock slide |
+| dust | 128 (64) | 8 | 12 | normal | bottom |  |  | 3 | dust_gif.webp | sand, mud, dust kick-up |
+| quake | 192 (96) | 10 | 12 | normal | bottom |  |  | 5 | quake_gif.webp | earthquake, ground hit |
+| wind | 192 (96) | 10 | 12 | normal | bottom | yes |  | 5 | wind_gif.webp | wind, gust, tornado (flying) |
+| smoke | 128 (64) | 8 | 12 | normal | center | yes |  | 3 | smoke_gif.webp | smoke, haze, gas, steam |
+| poison | 128 (64) | 8 | 12 | normal | bottom |  |  | 3 | poison_gif.webp | poison hit, poison status |
+| psychic | 128 (64) | 8 | 12 | add | center | yes |  | 4 | psychic_gif.webp | psychic / mental moves, confusion |
+| ghost | 128 (64) | 8 | 12 | add | center |  |  | 3 | ghost_gif.webp | ghost moves, curses |
+| dark | 128 (64) | 8 | 12 | normal | bottom |  |  | 3 | dark_gif.webp | dark / shadow moves (shadow claw rising from the ground) |
+| steel | 128 (64) | 8 | 12 | normal | center |  |  | 2 | steel_gif.webp | metal / steel hits |
+| dragon | 192 (96) | 10 | 12 | add | bottom |  |  | 5 | dragon_gif.webp | dragon moves, dragon aura |
+| fairy | 128 (64) | 8 | 12 | add | center |  |  | 3 | fairy_gif.webp | fairy / charm moves (hearts and stars) |
+| sound | 128 (64) | 8 | 12 | add | center | yes | right | 4 | sound_gif.webp | sound / voice moves (arcs and music notes) |
+| sparkle | 96 (48) | 8 | 12 | add | center | yes |  | 3 | sparkle_gif.webp | shine, light moves, shiny flash, item use |
+| heal | 128 (64) | 9 | 12 | add | bottom |  |  | 4 | heal_gif.webp | healing, recovery |
+| barrier | 192 (96) | 10 | 12 | add | center | yes |  | 5 | barrier_gif.webp | protect, shields, screens (hexagon dome) |
+| drain | 128 (64) | 8 | 12 | add | center | yes |  | 3 | drain_gif.webp | absorb / drain: orbs spiral in — play on the user |
+| stat_up | 128 (64) | 8 | 12 | add | bottom |  |  | 3 | stat_up_gif.webp | stat raised (red-orange chevrons) |
+| stat_down | 128 (64) | 7 | 12 | add | bottom |  |  | 3 | stat_down_gif.webp | stat lowered (blue chevrons) |
+
+Type coverage: own-colour families exist for fire, water, grass, electric, ice, poison, ground, rock, ghost, dragon, dark, steel and fairy; normal, fighting, flying, psychic and bug use the 16 `tint` families (slash, claw, punch, kick, bite, drill, needles, beam, orb, wind, smoke, psychic, sound, sparkle, barrier, drain) coloured by type (e.g. fighting = punch/kick, bug = needles/claw tinted green, psychic = psychic rings tinted pink, steel beams = beam tinted silver).
+
+### How they were made
+
+- **Recipe**: Higgsfield `gpt_image_2_6` with `output_format: "gif"`, `size: "288x288"`, `frame_count` 8 or 10 — the model returns a real animation (consistent frames, real pixel-art clusters) for 1 credit. Glowing families ask for a pure black background; the others pass `background: "transparent"` (1-bit GIF alpha). Prompts: `art/fx/prompts.json` (keyed by raw file); job ids and credits: `art/fx/raw/jobs_log.json`. Raw animations are kept as lossless animated WebP in `art/fx/raw/`.
+- **Recipe tests** (kept as raw, not used): a nano_banana_2_1 21:9 "8 frames in a row" strip (good, but needs cutting and costs 1.5), a gpt_image_2_6 3:2 "2 rows of 4" PNG strip (good frames but a red glow haze over the whole background), a 4×4 key-image particle sheet (for a procedural approach that was not needed), and a magenta-key GIF (semi-transparent dust took on the key colour → use `background: "transparent"`). Non-square GIF sizes (384×128, 192×384) fail on the provider side and are not charged, so the beam tile is cut from a square GIF.
+- **Pixelizer**: `tools/pixelize/fx_sheet.py` reads `tools/pixelize/fx_families.json` and per family: keys out black (`add`) or uses the alpha (`normal`; optional key colour) → drops the 2-px GIF border and, if set, tiny transparent-GIF dither specks (`despeckle`) → `tint` families become luminance only, stretched so the brightest grey is 255 → one k-means palette for all frames (5–12 colours) → one square crop around the union of all frames (centre, or bottom-aligned for `anchor: bottom`), so motion across the frame is kept → block majority vote down to the art size (background votes weigh 0.45 for `add` / 0.7 for `normal` so thin sparks survive; dark outline colours get a small bonus) → ×2 nearest → strip. `beam` uses one frame, flattens its 2 edge columns to the per-row mode (seamless tile) and scrolls it 4 dots per frame. Rebuild everything (strips, manifest, contact sheet, previews; deterministic):
+
+```
+python3 tools/pixelize/fx_sheet.py                       # all
+python3 tools/pixelize/fx_sheet.py --only heal,beam --no-preview
+```
+
+### Known gaps / notes for the engine
+
+- `add` effects over the bright daytime backgrounds (field, sky, snow) wash towards white — that is what additive light does; on dark backgrounds (cave, night) they glow as intended. If they read too pale, draw them at reduced alpha or with `screen`.
+- The `tint` families are greyscale; colouring is up to the engine (multiply, then for `normal` families restore the alpha with `destination-in`).
+- `beam` is only the body tile; use `orb` (muzzle) and `punch`/`explosion` (impact) at the ends. `drain`/`heal` are meant for the user's side.
+- `heal` (raw frame 0) and `stat_down` (raw frame 7) drop a fully black raw frame; their faint glow halo is cut with a higher black threshold. `rocks` and `splash` use only the lower part of their frame (bottom anchor).
+- Not covered (could be added for ≈1 credit each): status-condition loops (sleep, confusion), a web/string effect, a petal (pink) swirl, a beam end cap.
 
 ## Quality notes
 

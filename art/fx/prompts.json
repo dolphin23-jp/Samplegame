@@ -1,0 +1,523 @@
+{
+ "_doc": "Prompts of every Higgsfield job for the battle effects, keyed by the raw file in art/fx/raw/ (<key>.webp). Job ids and credits: art/fx/raw/jobs_log.json. Two non-square GIF requests (384x128 beam, 192x384 lightning) failed and were not charged.",
+ "barrier_gif": {
+  "family": "barrier",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a protective barrier: a glowing round shield made of hexagon tiles appears from the center, the hexagon pattern flashes and shimmers, then fades. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "beam_gif": {
+  "family": "beam",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a thick straight horizontal energy beam crosses the whole frame from the left edge to the right edge exactly through the middle, a pure white core with light grey and mid grey glow bands, ripples and small sparks flowing along it from left to right, the beam keeps the same thickness and position in every frame. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "bite_gif": {
+  "family": "bite",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a bite attack: a big upper jaw of sharp white fangs comes down from the top and a lower jaw of white fangs comes up from the bottom, they snap shut in the center with a small white impact flash, then fade. The fangs are white with light grey shading and a dark grey outline. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "blizzard_gif": {
+  "family": "blizzard",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a blizzard: many white snowflakes and small ice pellets blow diagonally across the frame from the upper left to the lower right in strong swirling gusts with pale blue wind streaks; the snowflakes have light blue shading. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "bubbles_gif": {
+  "family": "bubbles",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a burst of many round water bubbles of different sizes rises up and spreads around the center, wobbling, then they pop one by one into tiny droplets; each bubble is a light cyan ring with a white shine dot and a darker blue outline, see-through inside. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "bubbles_v1_gif": {
+  "family": "bubbles (rejected: too small and static)",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a stream of round water bubbles of different sizes floats from the left toward the right and the bubbles pop with tiny splashes, each bubble a light cyan ring with a white highlight and a blue outline, mostly empty inside. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "claw_gif": {
+  "family": "claw",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: three parallel claw scratch marks rip diagonally across the frame from the top left to the bottom right, appearing one after another very fast, each a sharp tapered white slash with pale grey edges, then they flash and fade into a few small white sparks. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "dark_gif": {
+  "family": "dark",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a dark shadow claw: black and deep purple smoke rises and forms a huge clawed shadow hand that swipes down, wisps of dark purple smoke trail behind it, then it dissolves into smoke. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "dragon_gif": {
+  "family": "dragon",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a dragon aura: purple and blue flames with indigo shading swirl upward around the center in the shape of a coiling serpent-like dragon spirit, with bright violet edges and white-hot sparks. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "drain_gif": {
+  "family": "drain",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: small glowing orbs of light spiral inward from the edges toward the center and merge into one bright glow, leaving short trails. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "drill_gif": {
+  "family": "drill",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a spinning drill horn thrusts in from the left toward the center, a sharp cone with spiral grooves and speed lines behind it, then it pierces with a burst of white sparks and fades. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "dust_gif": {
+  "family": "dust",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a cloud of sand and dust puffs out along the bottom and billows upward, round tan and beige dust puffs with light brown shading and small pebbles, then it thins out and fades. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "embers_gif": {
+  "family": "embers",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: glowing ember sparks float upward and drift around the center, small orange, yellow and red pixel sparks that flicker, some leave short trails, then they fade. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "explosion_gif": {
+  "family": "explosion",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a fiery explosion centered in the frame. It starts as a tiny white-yellow spark, grows quickly into a round fireball with a white-hot core and yellow, orange and red flames, then breaks into puffs and fades away into a few embers. Crisp chunky pixel art, limited palette, no anti-aliasing. Pure solid black background (#000000), no ground, no text."
+  }
+ },
+ "fairy_gif": {
+  "family": "fairy",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: fairy magic: pink and light pink hearts and twinkling star sparkles burst outward from the center and float, pastel pink, white and light lilac, then fade. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "fire_pillar_gif": {
+  "family": "fire_pillar",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a tall pillar of fire erupts from the bottom of the frame and rises to the top, a roaring column with a white-yellow core and orange and red licking flames, embers flying upward, then it narrows and dies down. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "flame_gif": {
+  "family": "flame",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a burst of fire: flames explode outward from the center in all directions, white-yellow core, orange body, red tips, then the flames curl and shrink into small embers. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "ghost_gif": {
+  "family": "ghost",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: ghostly wisps: several pale violet and lavender ghost flames with long wispy tails swirl around the center like will-o-wisps with faint glowing trails, then fade. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "heal_gif": {
+  "family": "heal",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: healing sparkles: soft glowing light green and white sparkles and small plus-shaped twinkles rise gently upward from the bottom with a soft round glow, then fade. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "ice_shards_gif": {
+  "family": "ice_shards",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: sharp ice crystal shards burst up from the center and fly outward, pale cyan and white crystals with light blue shading and a dark blue outline, then they shatter into small sparkling fragments. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "kick_gif": {
+  "family": "kick",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a kick impact: a thick curved white motion arc sweeps in from the lower left, then at the center a sharp star-shaped flash with long straight radiating speed lines bursts out, then shrinks and fades. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "leaves_gif": {
+  "family": "leaves",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a swirl of bright green leaves spinning around the center in a whirlwind, the leaves fly in from the edges, circle around the middle and scatter outward, each leaf small with a dark green outline and a light green highlight. Crisp chunky pixel art, limited palette, no anti-aliasing. Transparent background, no ground, no text.",
+   "background": "transparent"
+  }
+ },
+ "lightning_gif": {
+  "family": "lightning",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a lightning bolt strikes straight down from the top edge to the bottom center, a jagged zigzag bolt with a white core and bright yellow edges, small side branches, a bright flash and crackling sparks at the bottom where it hits, then the bolt flickers and fades. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "needles_gif": {
+  "family": "needles",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a volley of sharp thin needles flies in from the left toward the center in quick succession, each needle a thin white spike with a short motion trail, they hit the center with tiny white sparks. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "orb_gif": {
+  "family": "orb",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a glowing energy orb in the center charges up: small sparks gather inward, the orb pulses brighter with a white core and grey glow rings, then flashes. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "poison_gif": {
+  "family": "poison",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: poison sludge: bubbling purple toxic goo splashes up from the bottom and round purple bubbles rise and pop, dark purple outline, violet and magenta highlights. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "psychic_gif": {
+  "family": "psychic",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: psychic rings: concentric thin rings pulse outward from the center one after another, expanding and fading, with a bright core flash. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "punch_gif": {
+  "family": "punch",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a powerful punch impact in the center: a bright white flash, a jagged starburst with sharp spikes bursts outward, a white shockwave ring expands and thins, small white debris specks fly out, then everything fades. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "quake_gif": {
+  "family": "quake",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: the ground cracks: a jagged dark brown fissure spreads sideways from the bottom center, seen from a low angle, chunks of brown rock and dirt clods burst upward out of the crack with tan dust clouds, then they fall back down. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "rocks_gif": {
+  "family": "rocks",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: grey-brown rocks and boulders crash down from the top into the center, they hit and break into smaller rock chunks that bounce outward and fall, each rock has a dark outline, light from the top left. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "slash_gif": {
+  "family": "slash",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 70,
+   "prompt": "Pixel art game battle effect animation: a single fast sword slash, a white crescent arc swooshes diagonally from top right to bottom left across the frame, the arc has a bright pure white leading edge and a pale grey trail that thins out, then the arc fades and breaks into a few small white sparks. Only white and greys, no other colors. Crisp chunky pixel art, no anti-aliasing. Pure solid black background (#000000), no text."
+  }
+ },
+ "smoke_gif": {
+  "family": "smoke",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a thick cloud of smoke puffs out from the center and billows outward in round lumpy puffs, white and light grey puffs with mid grey shading and a darker grey edge, then the puffs drift apart, shrink and vanish. Only white and greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "sound_gif": {
+  "family": "sound",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: sound waves: curved arcs of sound waves pulse outward to the right from a point on the left, with small music note symbols floating among them. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "sparkle_gif": {
+  "family": "sparkle",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: four-pointed star sparkles twinkle around the center, appearing, growing and shrinking, a big one in the middle and small ones around it. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "sparks_gif": {
+  "family": "sparks",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: electric sparks crackle around the center: small jagged yellow and white zigzag arcs jump out in random directions, flicker on and off, with little bright dots. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "splash_gif": {
+  "family": "splash",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a water splash: water hits the center and bursts up into a crown-shaped splash of blue and cyan water with white highlights and a dark blue outline, droplets fly out and fall, a few round bubbles float up and pop. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "stat_down_gif": {
+  "family": "stat_down",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a stat drop aura: blue and dark blue downward-pointing chevron arrows sink down from the top through the frame with a cold dim blue glow and falling light streaks, then fade. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "stat_up_gif": {
+  "family": "stat_up",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a stat boost aura: red and orange upward-pointing chevron arrows and light streaks rise up from the bottom through the frame with a warm glowing aura. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Pure solid black background (#000000) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "steel_gif": {
+  "family": "steel",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a heavy metallic clang impact: a bright white flash at the center, shiny silver-grey metal shards with dark grey outlines and white glints burst outward with bright white sparks, then they tumble and fade. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "t1_explosion_strip_nb21": {
+  "family": "recipe test (not used)",
+  "params": {
+   "model": "nano_banana_2_1",
+   "resolution": "1k",
+   "aspect_ratio": "21:9",
+   "prompt": "A horizontal sprite sheet for a 2D pixel art game battle effect: an explosion animation in exactly 8 frames in a single row, evenly spaced, every frame the same size and clearly separated by empty black space. Frame 1 a tiny bright white-yellow spark, frames 2-4 a fireball growing quickly with a white-hot core and yellow and orange flames, frames 5-6 at full size breaking apart into round puffs, frames 7-8 fading into a few dark red embers and thin smoke wisps. Crisp pixel art with a limited palette, chunky clean pixel clusters, no anti-aliasing, bright saturated colors. Pure solid black background (#000000) everywhere, no ground, no shadow, no text, no numbers, no grid lines, no frame borders."
+  }
+ },
+ "t1_flame_strip_gpt": {
+  "family": "recipe test (not used)",
+  "params": {
+   "model": "gpt_image_2_6",
+   "quality": "medium",
+   "resolution": "1k",
+   "aspect_ratio": "3:2",
+   "prompt": "Sprite sheet for a 2D pixel art game battle effect: a flame burst animation, 8 frames arranged in 2 rows of 4, reading left to right then top to bottom, every frame centered in an equal cell with lots of empty black space between frames. Frame 1 a small flicker of flame at the bottom center, frames 2-4 tall licking flames rising and widening with a bright yellow-white core, orange body and deep red tips, frame 5 the biggest flame, frames 6-8 the flames shrinking and breaking into small floating embers that fade out. Crisp chunky pixel art, limited palette of about 8 warm colors, no anti-aliasing, no outlines. Pure solid black background (#000000), no ground, no shadow, no text, no numbers, no grid lines, no borders."
+  }
+ },
+ "t1_particles_gpt": {
+  "family": "recipe test (not used)",
+  "params": {
+   "model": "gpt_image_2_6",
+   "quality": "medium",
+   "resolution": "1k",
+   "aspect_ratio": "1:1",
+   "background": "transparent",
+   "prompt": "A sprite sheet of small pixel art particle sprites for a 2D monster battle game, arranged in a neat 4 by 4 grid with lots of empty space around each sprite, all on a transparent background. Row 1: four different bright green leaves at different angles. Row 2: four pink cherry-blossom petals at different angles. Row 3: four grey-brown jagged rock chunks of different sizes with dark outlines. Row 4: four pale cyan ice crystal shards with white highlights. Crisp chunky pixel art, limited palette, dark outlines, light from the top left, no anti-aliasing, no text, no shadows on the ground."
+  }
+ },
+ "t2_rocks_magenta_gif": {
+  "family": "recipe test (not used: dust blended into the magenta key)",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: grey-brown rocks and boulders crashing down from the top into the center, they hit and break into smaller rock chunks and a little dust that bounce outward and fall. Each rock has a dark outline, light from the top left. Crisp chunky pixel art, limited palette, no anti-aliasing. Solid flat magenta background (#FF00FF) everywhere, no ground, no shadow, no text."
+  }
+ },
+ "vine_gif": {
+  "family": "vine",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 8,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a green vine whip lashes in from the left in a curving S motion and cracks at the center, a thick green vine with small leaves and a darker green outline, a small white impact flash at the tip, then it pulls back. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "wave_gif": {
+  "family": "wave",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a big water wave rises from the bottom left, curls over with a white foam crest and crashes down toward the right, splashing water droplets; deep blue, bright blue and cyan water with white foam and a dark blue outline. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ },
+ "wind_gif": {
+  "family": "wind",
+  "params": {
+   "model": "gpt_image_2_6",
+   "output_format": "gif",
+   "size": "288x288",
+   "frame_count": 10,
+   "frame_duration_ms": 90,
+   "prompt": "Pixel art game battle effect animation: a small tornado: a swirling funnel of white and light grey wind streaks with mid grey shading spins in the center and grows taller, small debris specks circle it, then it disperses into curved gust lines. Only white and light greys, no other colors. Crisp chunky pixel art for a 2D monster battle game, limited palette, no anti-aliasing, centered in the frame with empty space around it. Transparent background, no ground, no shadow, no text.",
+   "background": "transparent"
+  }
+ }
+}
