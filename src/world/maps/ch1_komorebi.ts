@@ -12,7 +12,7 @@ const keeperGate: Script = async (s) => {
 };
 
 const route2: MapDef = {
-  id: 'route2', name: '2ばんどうろ', theme: 'field', bgm: 'route',
+  id: 'route2', name: '2ばんどうろ', theme: 'field', bgm: 'route2',
   rows: [
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT==TTTTTTTTTT',
     'TTTTTTTTTTTTTT~~TTTTTTTTTTTTTTTT==TTTTTTTTTT',
