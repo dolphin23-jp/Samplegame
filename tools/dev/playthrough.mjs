@@ -136,7 +136,7 @@ function installHelpers(base) {
           }
         }
       }
-      // なみのり中は 水の上だけを進む（陸に上がると なみのりが 終わってしまう）。ゴールだけは陸でもよい
+      // なみのり中は 水の上を進み、陸に上がったら そのあとは 陸だけ（陸に上がると なみのりが 終わる）
       const SURF_T = new Set([5, 21]);
       const surfing = !!f.surfing;
       // ほかの出入口は 踏まない（思わぬ ワープを さける）
@@ -175,7 +175,8 @@ function installHelpers(base) {
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
           const nk = key(nx, ny);
           if (prev.has(nk) || warp.has(nk) || (avoid && trig.has(nk))) continue;
-          if (surfing && !SURF_T.has(t) && !goal.has(nk)) continue;
+          // 水から 陸へは 上がれる（なみのりが おわる）が、陸から 水へは もどれない
+          if (surfing && SURF_T.has(t) && !SURF_T.has(m.tiles[y * m.w + x])) continue;
           prev.set(nk, [k, d]);
           q.push([nx, ny]);
         }
