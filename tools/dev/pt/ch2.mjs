@@ -199,6 +199,7 @@ export default async function (pt) {
     await pt.expectFlag('rival2_done');
     await pt.expectFlag('trainer_rival2_b');
     await pt.shot('route4_after_rival');
+    await pt.heal(); // ライバルの あと くすりで 回復する かわり（この先 3 人と 続けて 戦う）
     await pt.go('minato');
   });
 
