@@ -276,6 +276,8 @@ if want props; then
     --sizes sofa=w56,desk=w48,pc=w28,heal_machine=w48,shelf_goods=h48,counter_top=w64,clock=h32,vase=h26
   python3 "$TMP/cutfit.py" $R/sheet_i3_gpt.webp $P/ --colors 18 --names rug,window,machine,cushion,kotatsu,altar \
     --sizes rug=64x40,window=32x28,machine=h44,cushion=w26,kotatsu=w48,altar=w48
+  # 大きな置き物（足もとの広さ w,h を持つ decor で使う）
+  python3 "$TMP/cutfit.py" $R/sacred_tree_gpt.webp $P/ --colors 24 --names sacred_tree --sizes sacred_tree=w128
 fi
 
 # ------------------------------------------------------------------ 地面（256×256、継ぎ目なし。確認用の 2×2 は art/field/preview/*_2x2.png）

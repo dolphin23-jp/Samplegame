@@ -109,5 +109,11 @@
   "o4": "Pixel art props for a top-down 2D monster-collecting RPG map, cute handheld console RPG style at higher resolution: two separate small objects side by side in one row on a flat solid pure magenta #FF00FF background, with wide empty space between them so nothing touches. Each object is shown in a front view with a slight top-down angle, both at a consistent scale. Crisp pixels, clean dark outlines, soft shading, bright colors. Left: a navigation buoy: a short floating cylinder with horizontal red and white stripes, topped by a small metal cage tower with a yellow lamp. Right: a stone statue of a small round owl-like bird creature with a leaf-shaped crest on its head, sitting on a square stone pedestal. No text, no letters or numbers, no people, no ground, no shadows.",
   "why": "o2 buoy (red top / white bottom sphere) resembled an existing franchise item; o2 statue replaced to be safe. o4 provides buoy and statue."
  },
- "pixelize": "build_more_assets.sh props (cutfit per-prop target size, 18 colours)"
+ "pixelize": "build_more_assets.sh props (cutfit per-prop target size, 18 colours)",
+ "extra": {
+  "sacred_tree": {
+   "model": "gpt_image_2_6 1:1",
+   "prompt": "one single giant ancient sacred tree, very wide and tall with a huge round lush green canopy, a thick gnarled trunk with big exposed roots, a thick twisted straw rope with white zigzag paper streamers tied around the trunk, small glowing green light motes in the leaves (same pixel-art prop template, magenta background)"
+  }
+ }
 }
