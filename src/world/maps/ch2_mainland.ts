@@ -25,7 +25,7 @@ const rival2: Script = async (s) => {
   const won = await s.battle(rivalTrainerId('rival2', s.getVar(VAR_STARTER)));
   if (!won) { s.restoreBgm(); return; }
   s.set('rival2_done');
-  await s.say('……くっそー！ また まけた！\nおまえ ほんとに つよく なったなあ。', RIVAL);
+  await s.say('……おまえ ほんとに つよく なったなあ。', RIVAL);
   await s.say('ミナトしの さきは うみだ。 しまの しれんには\nみたこと ない モンスターが いるらしいぜ！', RIVAL);
   await s.say('おれは ひとあし さきに いくぜ！\nつぎは まけないからな、 {player}！', RIVAL);
   await s.move('kai', 'rrrrrrr', { speed: 2 });
@@ -71,7 +71,7 @@ const tsumujiEvent: Script = async (s) => {
   await s.say('オイラは ヨイヤミだん かんぶの ツムジさま。\nこの そうこは いま オイラたちの もんだ！', TSUMUJI);
   await s.say('なに？ でていけ だと？\nじゃあ つむじかぜで ふきとばして やるよ！', TSUMUJI);
   if (!(await s.battle('tsumuji1'))) { s.restoreBgm(); return; }
-  await s.say('ひゅ〜…… こりゃ まいった。\nガキの くせに やるじゃねえか。', TSUMUJI);
+  await s.say('ガキの くせに やるじゃねえか。', TSUMUJI);
   await s.say('ま、 いいさ。 おめあての いしは とっくに\nふねで ホムラじまへ おくった あとだ！', TSUMUJI);
   await s.say('むこうでは シグレの あねごが まってる。\nあばよ！', TSUMUJI);
   const p = s.pos();
@@ -121,7 +121,7 @@ const raikaTrial: Script = async (s) => {
   await s.say('ようこそ いかずちの しれんへ！\nスイッチの しかけ、 たのしんで くれた？', RAIKA);
   await s.say('そうこの おれい、 たっぷり させてもらうよ。\nビリビリ しびれる しょうぶに しよう！', RAIKA);
   if (!(await s.battle('leader_raika'))) return;
-  await s.say('……まいった！ きみの ひらめき、\nわたしの いかずちより はやかったよ。', RAIKA);
+  await s.say('ふふっ、 わたしの いかずちより\nきみの ほうが はやかったね。', RAIKA);
   await s.badge('b4');
   await s.say('{player}は ライカから\n「いかずちの あかし」を もらった！');
   s.set('trial4_done');
@@ -347,7 +347,7 @@ export const MAPS: MapDef[] = [
       await giftOnce(s, 'gift_minato_apt', 'tm26', [
         'あら いらっしゃい。 わたし きれいな ものが すきなの。',
         'この まきもの、 にじいろが きれいでしょ？\nあなたに あげるわ。',
-      ], 'にじいろの とばりは とくしゅな こうげきを\nよわめる わざ。 ながい たたかいに やくだつわ。');
+      ], 'にじいろのとばりは 5ターンの あいだ とくしゅな\nこうげきを よわめる わざ。 ながい たたかいに やくだつわ。');
     } },
   ], 'a'),
   smallHouse('minato_house2', 'ミナトの いえ', { to: 'minato', x: 6, y: 19 }, [

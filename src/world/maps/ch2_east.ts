@@ -58,7 +58,7 @@ const shigureEvent: Script = async (s) => {
   await s.say('この きかいで かざんの ねつを\nあおい いしに ためこんで いるの。', SHIGURE);
   await s.say('ユウナギさまの ためよ。\nじゃまを するなら…… かさを ひらく じかんね。', SHIGURE);
   if (!(await s.battle('shigure1'))) { s.restoreBgm(); return; }
-  await s.say('……あめが やんだわ。\nいいわ、 ここは ひきあげて あげる。', SHIGURE);
+  await s.say('いいわ、 ここは ひきあげて あげる。', SHIGURE);
   await s.say('いしの ちからは もう じゅうぶん ためたもの。\nつぎは ツキミヤで あいましょう。', SHIGURE);
   await s.fadeOut();
   s.hide('shigure');
@@ -119,7 +119,7 @@ const kagariTrial: Script = async (s) => {
   await s.say('よく きた！ かざんを しずめて くれた\nおんじんでも しょうぶは てかげん しねえ！', KAGARI);
   await s.say('てつは あつい うちに うて！\nおまえの こころも きたえて やる！', KAGARI);
   if (!(await s.battle('leader_kagari'))) return;
-  await s.say('……っかー！ みごとな きたえっぷりだ！', KAGARI);
+  await s.say('……っかー！ ひさしぶりに\nむねの ろに ひが ついたぜ！', KAGARI);
   await s.badge('b6');
   await s.say('{player}は カガリから\n「ほむらの あかし」を もらった！');
   s.set('trial6_done');

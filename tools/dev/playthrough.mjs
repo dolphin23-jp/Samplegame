@@ -34,7 +34,8 @@ fs.mkdirSync(out, { recursive: true });
 const logFile = path.join(out, 'log.txt');
 const log = (s) => { fs.appendFileSync(logFile, s + '\n'); console.log(s); };
 
-const server = await createServer({ logLevel: 'error', server: { port: 5500, strictPort: false } });
+// HMR と ファイル監視は切る（ほかの作業で ファイルが変わっても ページが 読みなおされないように）
+const server = await createServer({ logLevel: 'error', server: { port: 5500, strictPort: false, hmr: false, watch: null } });
 await server.listen();
 const url = server.resolvedUrls.local[0];
 const base = new URL(url).pathname; // /Samplegame/
@@ -67,11 +68,11 @@ function installHelpers(base) {
       const r = { name: t.constructor.name, mode: t.mode ?? t.phase ?? null };
       const box = t.box ?? t.msg;
       if (box && box.pages) r.text = box.pages.map((p) => p.join('')).join(' / ');
-      if (t.options) { r.options = t.options; r.cursor = t.cursor; r.question = t.text; }
+      if (t.options) { r.options = t.options; r.cursor = t.cursor; r.question = t.text; r.ready = !!t.ready; }
       if (t.opts && t.opts.mode) r.partyMode = t.opts.mode;
       if (t.constructor.name === 'BattleScene') {
         r.kind = t.setup?.kind;
-        r.trainer = t.setup?.trainer ? `${t.setup.trainer.cls} ${t.setup.trainer.name}` : null;
+        r.trainer = t.setup?.trainer ? `${t.setup.trainer.cls} ${t.setup.trainer.name}`.replace('{rival}', g.save.rival).replace('{player}', g.save.name) : null;
         r.symbol = !!(t.setup?.symbol || t.setup?.legend);
       }
       return r;
@@ -135,6 +136,9 @@ function installHelpers(base) {
           }
         }
       }
+      // なみのり中は 水の上だけを進む（陸に上がると なみのりが 終わってしまう）。ゴールだけは陸でもよい
+      const SURF_T = new Set([5, 21]);
+      const surfing = !!f.surfing;
       // ほかの出入口は 踏まない（思わぬ ワープを さける）
       const warp = new Set();
       for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.warpAt(x, y) && !goal.has(key(x, y))) warp.add(key(x, y));
@@ -148,7 +152,7 @@ function installHelpers(base) {
           const dirs = [];
           let c = k;
           while (prev.get(c)) { const [pk, d] = prev.get(c); dirs.unshift(d); c = pk; }
-          return { dirs, last: goal.get(k) };
+          return { dirs, last: goal.get(k), end: [x, y] };
         }
         for (const [d, [dx, dy]] of Object.entries(DIRS)) {
           const nx = x + dx;
@@ -162,6 +166,7 @@ function installHelpers(base) {
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
           const nk = key(nx, ny);
           if (prev.has(nk) || warp.has(nk)) continue;
+          if (surfing && !SURF_T.has(t) && !goal.has(nk)) continue;
           prev.set(nk, [k, d]);
           q.push([nx, ny]);
         }
@@ -208,6 +213,7 @@ function installHelpers(base) {
         for (const m of s.party) { if (!s.caught.includes(m.species)) s.caught.push(m.species); if (!s.seen.includes(m.species)) s.seen.push(m.species); }
       }
       if (st.money !== undefined) s.money = st.money;
+      for (const [k, v] of Object.entries(st.vars ?? {})) s.vars[k] = v;
       for (const [id, n] of Object.entries(st.items ?? {})) s.bag[id] = (s.bag[id] ?? 0) + n;
       s.player = { ...s.player, map: st.map, x: st.x, y: st.y, facing: st.facing ?? 'down' };
       const F = field()?.constructor;
@@ -230,7 +236,10 @@ function pickChoice(q, options) {
   const text = `${q ?? ''}`;
   for (const [re, ans] of choiceRules) if (re.test(text) && options.includes(ans)) return options.indexOf(ans);
   if (/ニックネーム|なまえを つけ/.test(text)) return options.indexOf('いいえ');
-  if (/いれかえ|こうたい|とりかえ|かえますか/.test(text)) return options.indexOf('いいえ');
+  if (/いれかえ|こうたい|とりかえ|かえますか/.test(text) || options.includes('そのまま')) {
+    const k = options.findIndex((o) => o === 'いいえ' || o === 'そのまま');
+    if (k >= 0) return k;
+  }
   if (/セーブ|レポート/.test(text)) return options.indexOf('いいえ');
   if (/わすれ|あきらめ/.test(text)) return options.indexOf('はい');
   if (options.includes('はい')) return options.indexOf('はい');
@@ -254,7 +263,11 @@ async function settle(limit = 3000) {
       case 'ChoiceScene': {
         if (!t.options) { await press('z'); break; }
         const want = Math.max(0, pickChoice(t.question ?? t.text, t.options));
-        await press('z', 80); // 文を出しきる
+        // 問いの文を出しきってから（ready）カーソルを動かす。ready のあとの z は「決定」になるので押さない
+        for (let k = 0; k < 40 && !(await top()).ready; k++) {
+          if ((await top()).name !== 'ChoiceScene') break;
+          await press('z', 80);
+        }
         for (let k = 0; k < 10; k++) {
           const c = (await top()).cursor;
           if (c === undefined || c === want) break;
@@ -331,7 +344,12 @@ async function follow(goalsFn, label, maxTries = 15) {
       const p = await pos();
       if (t.name !== 'FieldScene' || !p || p.map !== start.map || p.busy) { interrupted = true; break; }
     }
-    if (!interrupted) return r.last;
+    if (!interrupted) {
+      const p = await pos();
+      if (p.x === r.end[0] && p.y === r.end[1]) return r.last;
+      log(`  (とどかなかった: ${p.x},${p.y} → ${r.end}。道を さがしなおす)`);
+      continue;
+    }
     await settle();
     const p = await pos();
     if (p.map !== start.map) return 'moved';

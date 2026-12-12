@@ -60,13 +60,13 @@ const nagisaTrial: Script = async (s) => {
   await s.say('ようこそ うしおの しれんへ。\nうずしおの まよいみち、 よく ぬけて きたわね。', NAGISA);
   await s.say('しずかな うみほど ふかく つよいの。\nさあ、 おしよせる なみを うけとめて。', NAGISA);
   if (!(await s.battle('leader_nagisa'))) return;
-  await s.say('……みごとね。 あなたの ながれは\nだれにも せきとめられないわ。', NAGISA);
+  await s.say('あなたの ながれは\nだれにも せきとめられないわ。', NAGISA);
   await s.badge('b5');
   await s.say('{player}は ナギサから\n「うしおの あかし」を もらった！');
   s.set('trial5_done');
   await s.say('それと これを。 わたしの すきな わざよ。', NAGISA);
   await s.give('tm07');
-  await s.say('おおなみザブンは まわりを まきこむ\nおおきな なみの わざ。 つかいどころが だいじよ。', NAGISA);
+  await s.say('おおなみざぶんは おおきな なみで\nあいてを まるごと のみこむ わざよ。', NAGISA);
   await s.say('きたの すいどうの あらなみも いまなら こえられる。\nその さきに ホムラじまが あるわ。', NAGISA);
   await s.say('そうそう、 とうだいの ミサゴさんが\nあなたを まって いたわよ。', NAGISA);
   await s.warp('trial5', 10, 17, 'down');
