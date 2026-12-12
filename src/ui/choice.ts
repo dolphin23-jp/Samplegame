@@ -1,11 +1,15 @@
 /**
  * 選択肢（はい／いいえ、店の品物などの縦のリスト）。メッセージの右上に出す。
  * 質問の文は MessageBox で出し、文が出きったら選択肢を出す。
+ * タップで えらび、えらんでいる行を もう一度タップで けってい。窓の外のタップは「やめる」（cancel のとき）。
  */
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import { MessageBox, MSG_BOX } from './message';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
+import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
+
+/** 一度に見せる行の数（メッセージの窓に重ならないように） */
+const MAX_VISIBLE = 8;
 
 export class ChoiceScene extends Scene {
   private msg: MessageBox;
@@ -23,8 +27,8 @@ export class ChoiceScene extends Scene {
   private box() {
     const f = this.game.font;
     const w = Math.max(96, ...this.options.map((o) => f.measure(o))) + 44;
-    const visible = Math.min(this.options.length, 9);
-    const h = visible * ROW_H + 16;
+    const visible = Math.min(this.options.length, MAX_VISIBLE);
+    const h = visible * MENU_ROW + 16;
     return { x: W - w - 6, y: Math.max(4, MSG_BOX.y - h - 2), w, h, visible };
   }
 
@@ -42,22 +46,40 @@ export class ChoiceScene extends Scene {
     if (inp.repeat('up')) this.cursor = (this.cursor + n - 1) % n;
     if (prev !== this.cursor) g.audio.sfx('cursor');
     const b = this.box();
-    const top = Math.max(0, Math.min(n - b.visible, this.cursor - b.visible + 1));
-    let chosen = inp.pressed('a') ? this.cursor : -1;
+    const top = this.topRow();
+    if (inp.pressed('a')) { this.pick(this.cursor); return; }
+    if (this.cancel && inp.pressed('b')) { this.cancelPick(); return; }
+    const hits = g.hits;
+    // 問いの文の窓のタップは なにもしない（文を送るつもりで「やめる」に ならないように）
+    if (this.text) hits.add('choice:msg', MSG_BOX, { highlight: false, tap: () => undefined });
+    hits.add('choice:box', b, { highlight: false, tap: () => undefined });
     for (let i = 0; i < b.visible; i++) {
-      if (hit(inp.tap, b.x, b.y + 8 + i * ROW_H, b.w, ROW_H)) chosen = top + i;
+      const k = top + i;
+      hits.add(`choice:${k}`, { x: b.x + 4, y: b.y + 8 + i * MENU_ROW, w: b.w - 8, h: MENU_ROW }, {
+        tap: () => selectOrConfirm(g, k, this.cursor, (j) => { this.cursor = j; }, (j) => this.pick(j)),
+      });
     }
-    if (chosen >= 0) {
-      g.audio.sfx('confirm');
-      g.scenes.pop();
-      this.onPick(chosen);
-      return;
-    }
-    if (this.cancel && (inp.pressed('b') || (inp.tap && !hit(inp.tap, b.x, b.y, b.w, b.h)))) {
-      g.audio.sfx('cancel');
-      g.scenes.pop();
-      this.onPick(-1);
-    }
+    hits.dispatch(inp, () => { if (this.cancel) this.cancelPick(); });
+  }
+
+  private topRow(): number {
+    const n = this.options.length;
+    const b = this.box();
+    return Math.max(0, Math.min(n - b.visible, this.cursor - b.visible + 1));
+  }
+
+  private pick(i: number): void {
+    if (this.game.scenes.top !== this) return;
+    this.game.audio.sfx('confirm');
+    this.game.scenes.pop();
+    this.onPick(i);
+  }
+
+  private cancelPick(): void {
+    if (this.game.scenes.top !== this) return;
+    this.game.audio.sfx('cancel');
+    this.game.scenes.pop();
+    this.onPick(-1);
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -65,12 +87,12 @@ export class ChoiceScene extends Scene {
     if (!this.ready) return;
     const b = this.box();
     drawWindow(ctx, b.x, b.y, b.w, b.h);
-    const n = this.options.length;
-    const top = Math.max(0, Math.min(n - b.visible, this.cursor - b.visible + 1));
+    const top = this.topRow();
     for (let i = 0; i < b.visible; i++) {
       const k = top + i;
-      this.game.font.draw(ctx, this.options[k], b.x + 30, b.y + 9 + i * ROW_H, UI.text, UI.shadow);
-      if (k === this.cursor) drawCursor(ctx, b.x + 14, b.y + 9 + i * ROW_H);
+      const y = b.y + 8 + i * MENU_ROW + 6;
+      this.game.font.draw(ctx, this.options[k], b.x + 30, y, UI.text, UI.shadow);
+      if (k === this.cursor) drawCursor(ctx, b.x + 14, y);
     }
   }
 }

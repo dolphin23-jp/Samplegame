@@ -1,5 +1,6 @@
 /** ウィンドウ枠やカーソルなど、UI の共通描画 */
 import type { BitmapFont } from '../engine/font';
+import type { Game } from '../engine/scene';
 
 export const UI = {
   frameOuter: '#283048',
@@ -64,4 +65,17 @@ export function drawList(ctx: CanvasRenderingContext2D, font: BitmapFont, items:
 /** ゲーム座標のタップが矩形内か */
 export function hit(tap: { x: number; y: number } | null, x: number, y: number, w: number, h: number): boolean {
   return !!tap && tap.x >= x && tap.x < x + w && tap.y >= y && tap.y < y + h;
+}
+
+/** タッチで選ぶメニューの 1 行の高さ（iPad で 44pt 以上: 1 ゲームドット = 1.5pt） */
+export const MENU_ROW = 30;
+
+/**
+ * タップで えらぶ → えらんでいる物を もう一度タップで けってい（キーボードの カーソルと同じ選択を使う）。
+ * えらんでいる物を タップしたら confirm、ちがう物なら select して カーソルの音。
+ */
+export function selectOrConfirm(game: Game, i: number, cur: number, select: (i: number) => void, confirm: (i: number) => void): void {
+  if (i === cur) { confirm(i); return; }
+  select(i);
+  game.audio.sfx('cursor');
 }
