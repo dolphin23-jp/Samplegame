@@ -553,7 +553,8 @@ export class FieldScene extends Scene {
         }
         continue;
       }
-      if (o.x !== tx || o.y !== ty) continue;
+      const big = o.kind === 'decor' && (o.w || o.h);
+      if (big ? !(tx >= o.x && ty >= o.y && tx < o.x + (o.w ?? 1) && ty < o.y + (o.h ?? 1)) : o.x !== tx || o.y !== ty) continue;
       switch (o.kind) {
         case 'sign': void this.runner.run(async (s) => s.say(o.text)); return;
         case 'decor':
@@ -705,8 +706,10 @@ export class FieldScene extends Scene {
       } else if (o.kind === 'decor') {
         const img = propImage(art, o.sprite);
         const flat = o.sprite === 'rug' || o.sprite === 'window';
-        const y = flat ? o.y * TILE : o.y * TILE + TILE - 1;
-        list.push({ y, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height + (flat ? 2 : 0)) });
+        const fw = o.w ?? 1;
+        const fh = o.h ?? 1;
+        const y = flat ? o.y * TILE : (o.y + fh) * TILE - 1;
+        list.push({ y, draw: () => ctx.drawImage(img, sx + ((fw * TILE) >> 1) - (img.width >> 1), sy + fh * TILE - 2 - img.height + (flat ? 2 : 0)) });
       } else if (o.kind === 'sign' && o.style !== 'none') {
         const img = o.style === 'board' ? propImage(art, 'sign_board') : art.props.sign;
         list.push({ y: o.y * TILE + TILE - 1, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 1 - img.height) });

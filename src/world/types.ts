@@ -111,6 +111,9 @@ export interface DecorObj extends ObjBase {
   /** assets.ts の DECOR */
   sprite: string;
   solid?: boolean;
+  /** 大きな置き物の 足もとの広さ（マス。x,y が左上）。絵は この広さの まんなか・下ぞろえで描く。solid なら全部 通れない */
+  w?: number;
+  h?: number;
   text?: string;
   script?: Script;
 }

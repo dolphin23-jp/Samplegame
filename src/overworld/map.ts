@@ -95,6 +95,10 @@ export function staticBlocked(m: MapData, x: number, y: number, flags: Record<st
     if (b && present(b, flags)) return true;
   }
   for (const o of m.def.objects ?? []) {
+    if (o.kind === 'decor' && o.solid && (o.w || o.h)) {
+      if (x >= o.x && y >= o.y && x < o.x + (o.w ?? 1) && y < o.y + (o.h ?? 1) && present(o, flags)) return true;
+      continue;
+    }
     if (o.x !== x || o.y !== y || !present(o, flags)) continue;
     if (o.kind === 'decor' && o.solid) return true;
     if (o.kind === 'sign' && o.style !== 'none') return true;
