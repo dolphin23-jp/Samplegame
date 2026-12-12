@@ -1,96 +1,313 @@
 /**
- * フィールド画面: マップを歩き、看板・人・建物を調べ、草むらでモンスターと出会う。
- * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水面 → 立っている物（木・草むら・家・人など）を足元の y 順に。
+ * フィールド画面: マップを歩き、人に話しかけ、トレーナーと目が合い、草むらでモンスターと出会う。
+ * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人など）を足元の y 順に
+ *           → 天気 → 暗さ → 地名の表示 → 暗転。
+ * イベント（会話・移動・勝負など）は src/script/runner.ts の ScriptCtx から、このクラスの公開メソッドを呼んで動かす。
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { MessageScene } from '../ui/message';
+import { drawWindow, UI } from '../ui/window';
+import { getMapDef } from '../world/maps';
+import { TRAINERS } from '../world/trainers';
+import type { MapObj, NpcObj, Script, SymbolObj, TrainerObj } from '../world/types';
+import { BUILDINGS } from '../world/assets';
+import type { Facing } from '../save/save';
+import { CHAR_H, CHAR_W, frameIndex } from './characters';
+import { doorOf, inside, type MapData, parseMap, present, staticBlocked, tileAt } from './map';
+import { hash, SURF, T, TILE } from './tiles';
+import { buildingImage, charSheet, loadFieldArt, propImage, specialTree, themeArt, type FieldArt, type Img } from './art';
+import { buildGround, drawLiquids, type Ground } from './ground';
+import { fillText, ScriptRunner } from '../script/runner';
+import { monsterSprite } from '../game/sprites';
+import { aliveCount, hasItem } from '../game/state';
+import { isFainted } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
-import { BattleScene, type Encounter } from '../battle/battleScene';
-import { CHAR_H, CHAR_W, frameIndex, type Facing } from './characters';
-import { doorStep, HOUSE_H, HOUSE_W, buildTestVillage, isBlocked, objectAt, tileAt, type MapData } from './map';
-import { hash, T, TILE } from './tiles';
-import { loadFieldArt, type FieldArt, type TreeKind } from './art';
-import { buildGround, drawWater, type Ground } from './ground';
+import { battleBgFor, startWildBattle } from '../battle/launch';
 
-const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+export const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+export const OPPOSITE: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 /** 草むらに立つと、足元からこの高さまでが手前の草に隠れる */
 const GRASS_FRONT = 20;
 
-interface Mover {
+export interface Actor {
+  id: string;
+  obj: MapObj | null;
   x: number;
   y: number;
   facing: Facing;
-  /** 移動中の進み具合（ピクセル）。0 なら停止中 */
+  /** 移動中の残り（ドット）。0 なら停止中 */
   progress: number;
   step: 0 | 1;
+  /** 1 フレームに進むドット */
+  speed: number;
+  sprite: string;
+  visible: boolean;
+  /** 段差を飛び降りている（残りフレーム） */
+  jump: number;
+  path: Facing[];
+  onDone: (() => void) | null;
+  timer: number;
+  home: { x: number; y: number };
+  exclaim: number;
 }
 
 type Drawable = { y: number; draw: () => void };
 
 export class FieldScene extends Scene {
-  private map: MapData;
+  map!: MapData;
   private art: FieldArt | null = null;
   private ground: Ground | null = null;
   private scratch: HTMLCanvasElement;
   private fences = new Map<string, HTMLCanvasElement>();
-  private player: Mover;
+  player: Actor;
+  actors: Actor[] = [];
   /** 揺れている草むら（タイル番号 → 残りフレーム） */
   private shaking = new Map<number, number>();
   private turnTimer = 0;
   private bumpCooldown = 0;
   private encounterGrace = 2;
-  private ready = false;
+  private loading = true;
+  /** 0 = 明るい、1 = まっくら */
+  fade = 1;
+  private fadeTarget = 0;
+  private fadeSpeed = 0.08;
+  private fadeWaiters: (() => void)[] = [];
+  private shakeFrames = 0;
+  private banner: { text: string; t: number } | null = null;
+  surfing = false;
+  runner: ScriptRunner;
+  /** イベント中（プレイヤーは動かせない） */
+  busy = 0;
+  private weatherOverride: 'rain' | 'snow' | 'sand' | 'sun' | null | undefined = undefined;
+  private particles: { x: number; y: number; v: number; s: number }[] = [];
+  private lastMapName = '';
+  private pendingWild = false;
+  private walkSteps = 0;
 
   constructor(game: Game) {
     super(game);
-    this.map = buildTestVillage();
     const p = game.save.player;
-    this.player = { x: p.x, y: p.y, facing: p.facing, progress: 0, step: 0 };
+    this.player = this.makeActor('player', null, p.x, p.y, p.facing, 'player');
     this.scratch = document.createElement('canvas');
     this.scratch.width = W;
     this.scratch.height = H;
+    this.runner = new ScriptRunner(game, this);
+  }
+
+  private makeActor(id: string, obj: MapObj | null, x: number, y: number, facing: Facing, sprite: string): Actor {
+    return {
+      id, obj, x, y, facing, progress: 0, step: 0, speed: 2, sprite, visible: true, jump: 0, path: [], onDone: null,
+      timer: Math.floor(Math.random() * 120), home: { x, y }, exclaim: 0,
+    };
   }
 
   enter(): void {
-    void loadFieldArt().then((art) => {
-      this.art = art;
-      this.ground = buildGround(this.map, art);
-      this.ready = true;
-    });
-    this.playFieldBgm();
+    void this.loadMap(this.game.save.player.map, this.game.save.player.x, this.game.save.player.y, this.game.save.player.facing, true);
   }
 
   resume(): void {
     this.game.input.clear();
   }
 
+  // ------------------------------------------------------------ マップの読み込み
+  /** マップを読み込む（暗転 → 読み込み → 明転）。最初の 1 回は暗転なし */
+  async loadMap(id: string, x: number, y: number, facing: Facing, first = false): Promise<void> {
+    this.loading = true;
+    this.busy++;
+    try {
+      if (!first) await this.fadeOutAsync(8);
+      const def = getMapDef(id);
+      const m = parseMap(def);
+      this.art = await loadFieldArt();
+      this.ground = await buildGround(m, this.art);
+      this.map = m;
+      Object.assign(this.game.save.player, { map: id, x, y, facing });
+      this.player.x = x;
+      this.player.y = y;
+      this.player.facing = facing;
+      this.player.progress = 0;
+      this.player.path = [];
+      this.surfing = SURF.has(tileAt(m, x, y));
+      this.shaking.clear();
+      this.weatherOverride = undefined;
+      this.particles = [];
+      this.buildActors();
+      if (def.fly) this.game.save.flags[`visited_${id}`] = true;
+      this.playFieldBgm();
+      this.loading = false;
+      if (def.onEnter) await this.runner.run(def.onEnter);
+      if (!def.indoor && def.name !== this.lastMapName) this.banner = { text: fillText(this.game, def.name), t: 0 };
+      this.lastMapName = def.name;
+      await this.fadeInAsync(8);
+    } finally {
+      this.loading = false;
+      this.busy--;
+    }
+  }
+
+  private buildActors(): void {
+    this.actors = [];
+    const flags = this.game.save.flags;
+    (this.map.def.objects ?? []).forEach((o, i) => {
+      if (o.kind !== 'npc' && o.kind !== 'trainer') return;
+      const id = (o.kind === 'npc' && o.id) || (o.kind === 'trainer' ? `trainer_${o.trainer}` : `obj${i}`);
+      const a = this.makeActor(id, o, o.x, o.y, o.facing ?? 'down', o.sprite);
+      a.visible = present(o, flags);
+      a.speed = 2;
+      this.actors.push(a);
+    });
+  }
+
   playFieldBgm(): void {
-    const bgm = this.map.bgm === 'route1' ? this.game.save.settings.routeBgm : this.map.bgm;
-    void this.game.audio.playBgm(bgm, { fadeIn: 0.5 });
+    void this.game.audio.playBgm(this.map.def.bgm, { fadeIn: 0.5 });
   }
 
-  private blocked(x: number, y: number): boolean {
-    return isBlocked(this.map, x, y, this.game.save.flags);
+  // ------------------------------------------------------------ 暗転
+  fadeOutAsync(frames = 12): Promise<void> {
+    this.fadeTarget = 1;
+    this.fadeSpeed = 1 / Math.max(1, frames);
+    if (this.fade === 1) return Promise.resolve();
+    return new Promise((r) => this.fadeWaiters.push(r));
   }
 
+  fadeInAsync(frames = 12): Promise<void> {
+    this.fadeTarget = 0;
+    this.fadeSpeed = 1 / Math.max(1, frames);
+    if (this.fade === 0) return Promise.resolve();
+    return new Promise((r) => this.fadeWaiters.push(r));
+  }
+
+  shake(frames: number): void {
+    this.shakeFrames = frames;
+  }
+
+  setWeather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void {
+    this.weatherOverride = w;
+  }
+
+  get weather(): 'rain' | 'snow' | 'sand' | 'sun' | null {
+    return this.weatherOverride !== undefined ? this.weatherOverride : this.map?.def.weather ?? null;
+  }
+
+  // ------------------------------------------------------------ 人
+  actor(id: string): Actor | undefined {
+    if (id === 'player') return this.player;
+    return this.actors.find((a) => a.id === id);
+  }
+
+  /** そのマスにいる人（見えている人だけ） */
+  actorAt(x: number, y: number, except?: Actor): Actor | undefined {
+    if (this.player !== except && this.player.x === x && this.player.y === y) return this.player;
+    return this.actors.find((a) => a !== except && a.visible && a.x === x && a.y === y);
+  }
+
+  blocked(x: number, y: number, who: Actor): boolean {
+    if (!inside(this.map, x, y)) return true;
+    if (this.actorAt(x, y, who)) return true;
+    const t = tileAt(this.map, x, y);
+    // なみのり中は水の上を進めるが、水の上の岩・シンボル・道具などは通れない
+    const overWater = who === this.player && this.surfing && SURF.has(t);
+    return staticBlocked(this.map, x, y, this.game.save.flags, overWater);
+  }
+
+  /** 人を 1 マス動かす（届いたら onDone）。動けなければ false */
+  stepActor(a: Actor, d: Facing, force = false): boolean {
+    a.facing = d;
+    const [dx, dy] = DIRS[d];
+    const nx = a.x + dx;
+    const ny = a.y + dy;
+    if (!force && this.blocked(nx, ny, a)) return false;
+    a.x = nx;
+    a.y = ny;
+    a.progress = TILE;
+    a.step = a.step ? 0 : 1;
+    if (tileAt(this.map, nx, ny) === T.TALL) {
+      if (a === this.player) this.game.audio.sfx('grass');
+      this.shaking.set(ny * this.map.w + nx, 18);
+    }
+    return true;
+  }
+
+  /** イベントで人を道順どおりに歩かせる */
+  moveActor(id: string, path: string, speed = 2): Promise<void> {
+    const a = this.actor(id);
+    if (!a) return Promise.resolve();
+    const map: Record<string, Facing> = { u: 'up', d: 'down', l: 'left', r: 'right' };
+    a.path = [...path].map((c) => map[c]).filter(Boolean);
+    a.speed = speed;
+    return new Promise((r) => { a.onDone = r; });
+  }
+
+  private updateActor(a: Actor): void {
+    if (a.exclaim > 0) a.exclaim--;
+    if (a.jump > 0) a.jump--;
+    if (a.progress > 0) {
+      a.progress = Math.max(0, a.progress - a.speed);
+      if (a.progress === 0 && a === this.player) this.onPlayerStep();
+      return;
+    }
+    if (a.path.length) {
+      const d = a.path[0];
+      // イベント中の移動は、人が重なっても進める（ふさがっていたら少し待つ）
+      if (this.stepActor(a, d) || this.forceStep(a, d)) a.path.shift();
+      return;
+    }
+    if (a.onDone) {
+      const f = a.onDone;
+      a.onDone = null;
+      a.speed = 2;
+      f();
+      return;
+    }
+    if (a === this.player || this.busy || !a.visible) return;
+    // ふだんの動き
+    const o = a.obj as NpcObj | TrainerObj | null;
+    const mode = o && o.kind === 'npc' ? o.move ?? 'look' : 'still';
+    if (mode === 'still') return;
+    if (--a.timer > 0) return;
+    a.timer = 80 + Math.floor(Math.random() * 160);
+    const dirs: Facing[] = ['up', 'down', 'left', 'right'];
+    const d = dirs[Math.floor(Math.random() * 4)];
+    if (mode === 'look') { a.facing = d; return; }
+    const [dx, dy] = DIRS[d];
+    if (Math.abs(a.x + dx - a.home.x) > 2 || Math.abs(a.y + dy - a.home.y) > 2) { a.facing = d; return; }
+    this.stepActor(a, d);
+  }
+
+  private forceStep(a: Actor, d: Facing): boolean {
+    const [dx, dy] = DIRS[d];
+    // 主人公とだけ重なっているときは待つ。地形でふさがっていても、イベントの移動は進める
+    if (this.actorAt(a.x + dx, a.y + dy, a)) return false;
+    return this.stepActor(a, d, true);
+  }
+
+  // ------------------------------------------------------------ 毎フレーム
   update(): void {
-    if (!this.ready) return;
+    const g = this.game;
+    // 暗転
+    if (this.fade !== this.fadeTarget) {
+      this.fade = this.fadeTarget > this.fade ? Math.min(this.fadeTarget, this.fade + this.fadeSpeed) : Math.max(this.fadeTarget, this.fade - this.fadeSpeed);
+      if (this.fade === this.fadeTarget) { const ws = this.fadeWaiters; this.fadeWaiters = []; ws.forEach((f) => f()); }
+    }
+    if (this.loading || !this.ground) return;
+    g.save.playSeconds += 1 / 60;
+    if (this.shakeFrames > 0) this.shakeFrames--;
+    if (this.bumpCooldown > 0) this.bumpCooldown--;
+    if (this.banner && ++this.banner.t > 170) this.banner = null;
+    for (const [k, v] of this.shaking) { if (v <= 1) this.shaking.delete(k); else this.shaking.set(k, v - 1); }
+    this.updateWeather();
+    for (const a of this.actors) this.updateActor(a);
+    this.updateActor(this.player);
+    if (this.player.progress > 0 || this.player.path.length || this.player.onDone) return;
+    if (this.busy || this.runner.running) return;
+    this.playerInput();
+  }
+
+  private playerInput(): void {
     const g = this.game;
     const inp = g.input;
     const p = this.player;
-    g.save.playSeconds += 1 / 60;
-    if (this.bumpCooldown > 0) this.bumpCooldown--;
-    for (const [k, v] of this.shaking) { if (v <= 1) this.shaking.delete(k); else this.shaking.set(k, v - 1); }
-
-    if (p.progress > 0) {
-      // 1 マス: 歩き 16 フレーム、走り 8 フレーム
-      const speed = inp.down('b') ? TILE / 8 : TILE / 16;
-      p.progress = Math.max(0, p.progress - speed);
-      if (p.progress === 0) this.onStepDone();
-      return;
-    }
-
     if (inp.pressed('start')) {
       g.audio.sfx('menu');
       g.scenes.push(new StartMenu(g, this));
@@ -100,7 +317,6 @@ export class FieldScene extends Scene {
       this.interact();
       return;
     }
-
     const d = inp.dir() as Facing | null;
     if (!d) { this.turnTimer = 0; return; }
     if (d !== p.facing) {
@@ -109,118 +325,366 @@ export class FieldScene extends Scene {
       return;
     }
     if (this.turnTimer > 0) { this.turnTimer--; return; }
+    p.speed = inp.down('b') && !this.surfing ? 4 : 2;
+    this.tryMove(d);
+  }
+
+  private tryMove(d: Facing): void {
+    const g = this.game;
+    const p = this.player;
     const [dx, dy] = DIRS[d];
     const nx = p.x + dx;
     const ny = p.y + dy;
-    if (this.blocked(nx, ny)) {
-      if (this.bumpCooldown === 0) { g.audio.sfx('bump'); this.bumpCooldown = 16; }
+    const def = this.map.def;
+    // マップの端 → となりのマップ
+    if (!inside(this.map, nx, ny)) {
+      const e = d === 'up' ? def.edges?.n : d === 'down' ? def.edges?.s : d === 'left' ? def.edges?.w : def.edges?.e;
+      if (e) { void this.crossEdge(d, e.to, e.offset ?? 0); return; }
+      // 出口のマットの上で外へ向かう
+      const w = this.warpAt(p.x, p.y);
+      if (w) { void this.doWarp(w.to, w.tx, w.ty, w.facing ?? d, w.entry); return; }
+      this.bump();
       return;
     }
-    p.x = nx;
-    p.y = ny;
-    p.progress = TILE;
-    p.step = p.step ? 0 : 1;
-    if (tileAt(this.map, nx, ny) === T.TALL) {
-      g.audio.sfx('grass');
-      this.shaking.set(ny * this.map.w + nx, 18);
+    // 段差（下向きだけ飛び降りられる）
+    const t = tileAt(this.map, nx, ny);
+    if (t === T.LEDGE) {
+      if (d === 'down' && !this.blocked(nx, ny + 1, p)) {
+        g.audio.sfx('jump');
+        p.facing = d;
+        p.x = nx;
+        p.y = ny + 1;
+        p.progress = TILE * 2;
+        p.jump = 16;
+        p.step = p.step ? 0 : 1;
+        return;
+      }
+      this.bump();
+      return;
     }
+    // 水の上から陸へ
+    if (this.surfing && !SURF.has(t) && !this.blocked(nx, ny, p)) {
+      this.surfing = false;
+    }
+    if (this.blocked(nx, ny, p)) {
+      // 扉の上で外へ出る（屋内のマット）
+      const w = this.warpAt(p.x, p.y);
+      if (w && d === 'down') { void this.doWarp(w.to, w.tx, w.ty, w.facing ?? d, w.entry); return; }
+      this.bump();
+      return;
+    }
+    this.stepActor(p, d);
   }
 
-  private onStepDone(): void {
+  private bump(): void {
+    if (this.bumpCooldown === 0) { this.game.audio.sfx('bump'); this.bumpCooldown = 16; }
+  }
+
+  private async crossEdge(d: Facing, to: string, offset: number): Promise<void> {
     const p = this.player;
-    Object.assign(this.game.save.player, { x: p.x, y: p.y, facing: p.facing });
-    if (this.encounterGrace > 0) { this.encounterGrace--; return; }
-    if (tileAt(this.map, p.x, p.y) === T.TALL && Math.random() < 1 / 8) this.startWildEncounter();
+    const target = parseMap(getMapDef(to));
+    let x = p.x;
+    let y = p.y;
+    if (d === 'up') { x += offset; y = target.h - 1; }
+    else if (d === 'down') { x += offset; y = 0; }
+    else if (d === 'left') { x = target.w - 1; y += offset; }
+    else { x = 0; y += offset; }
+    await this.loadMap(to, x, y, d);
   }
 
-  private startWildEncounter(): void {
-    const list = this.map.encounters;
-    let roll = Math.random() * list.reduce((s, e) => s + e.weight, 0);
-    const e = list.find((x) => (roll -= x.weight) < 0) ?? list[0];
-    const level = e.min + Math.floor(Math.random() * (e.max - e.min + 1));
-    this.startBattle({ species: e.species, level, strong: false });
+  /** そのマスの出入口（建物の扉・warps） */
+  warpAt(x: number, y: number): { to: string; tx: number; ty: number; facing?: Facing; entry?: string } | null {
+    for (const w of this.map.def.warps ?? []) if (w.x === x && w.y === y) return w;
+    for (const o of this.map.def.objects ?? []) {
+      if (o.kind !== 'building' || !o.to || !present(o, this.game.save.flags)) continue;
+      const [dx, dy] = doorOf(o);
+      if (dx === x && dy === y) return { to: o.to, tx: o.tx ?? 0, ty: o.ty ?? 0, facing: 'up' };
+    }
+    return null;
   }
 
-  startBattle(enc: Encounter, onWin?: () => void): void {
+  async doWarp(to: string, x: number, y: number, facing: Facing, entry?: string): Promise<void> {
+    if (entry) {
+      const e = getMapDef(to).entries?.[entry];
+      if (e) { x = e.x; y = e.y; facing = e.facing ?? facing; }
+      else console.warn(`入口 ${to}#${entry} が ありません`);
+    }
+    this.game.audio.sfx('door');
+    await this.loadMap(to, x, y, facing);
+  }
+
+  /** 1 マス歩き終わった */
+  private onPlayerStep(): void {
+    const p = this.player;
     const g = this.game;
-    g.audio.sfx(enc.strong ? 'strongEncounter' : 'encounter');
-    void g.audio.pushBgm('wild_battle');
-    g.scenes.push(new BattleScene(g, enc, (result) => {
-      this.encounterGrace = 3;
-      if (result === 'win') onWin?.();
-      void g.audio.popBgm();
-    }));
+    Object.assign(g.save.player, { x: p.x, y: p.y, facing: p.facing });
+    // イベントで歩かされているあいだは、出入口・イベント・視線・草むらを動かさない（イベントの重なりを防ぐ）
+    if (this.runner.running > 0) return;
+    // 出入口（屋内の出口マットは、下に歩いて踏んだときだけ。入ってきた直後に戻されないように）
+    const w = this.warpAt(p.x, p.y);
+    if (w && (tileAt(this.map, p.x, p.y) !== T.MAT || p.facing === 'down')) {
+      void this.doWarp(w.to, w.tx, w.ty, w.facing ?? p.facing, w.entry);
+      return;
+    }
+    // 踏むと動くイベント
+    for (const o of this.map.def.objects ?? []) {
+      if (o.kind !== 'trigger' || !present(o, g.save.flags)) continue;
+      if (p.x >= o.x && p.x < o.x + (o.w ?? 1) && p.y >= o.y && p.y < o.y + (o.h ?? 1)) {
+        void this.runner.run(o.script);
+        return;
+      }
+    }
+    // トレーナーの視線
+    if (this.checkTrainers()) return;
+    // いっしょに歩くと なかよくなる（64 歩ごとに +1）
+    this.walkSteps = (this.walkSteps + 1) % 64;
+    if (this.walkSteps === 0) for (const m of g.save.party) if (m.hp > 0) m.friendship = Math.min(255, m.friendship + 1);
+    // むしよけ
+    if (g.save.repel > 0) {
+      g.save.repel--;
+      if (g.save.repel === 0) g.scenes.push(new MessageScene(g, 'むしよけの こうかが きれた。'));
+    }
+    if (this.encounterGrace > 0) { this.encounterGrace--; return; }
+    this.checkEncounter();
   }
 
+  private checkEncounter(): void {
+    const p = this.player;
+    const enc = this.map.def.encounters;
+    if (!enc || aliveCount(this.game.save) === 0) return;
+    const t = tileAt(this.map, p.x, p.y);
+    let table = null;
+    let rate = 0;
+    let place: 'grass' | 'cave' | 'water' = 'grass';
+    if (this.surfing && enc.water) { table = enc.water; rate = 1 / 12; place = 'water'; }
+    else if (t === T.TALL && enc.grass) { table = enc.grass; rate = 1 / 10; }
+    else if ((t === T.CAVE || t === T.DIRT || t === T.ASH || t === T.SNOW || t === T.ICE || t === T.RUIN || t === T.PAVE) && enc.cave) { table = enc.cave; rate = 1 / 14; place = 'cave'; }
+    if (!table || !table.length) return;
+    if (Math.random() >= (this.map.def.rate ?? rate)) return;
+    let roll = Math.random() * table.reduce((s, e) => s + e.weight, 0);
+    const e = table.find((x) => (roll -= x.weight) < 0) ?? table[0];
+    const level = e.min + Math.floor(Math.random() * (e.max - e.min + 1));
+    if (this.game.save.repel > 0) {
+      const lead = this.game.save.party.find((m) => !isFainted(m));
+      if (lead && level < lead.level) return;
+    }
+    if (this.pendingWild) return;
+    this.pendingWild = true;
+    void this.runner.run(async () => {
+      await startWildBattle(this.game, this, e.species, level, { place, bg: battleBgFor(this.map.def, place) });
+      this.encounterGrace = 2;
+      this.pendingWild = false;
+    });
+  }
+
+  /** トレーナーの視線に入ったか。入っていれば勝負のイベントを始めて true */
+  private checkTrainers(): boolean {
+    const p = this.player;
+    for (const a of this.actors) {
+      const o = a.obj;
+      if (!o || o.kind !== 'trainer' || !a.visible || o.sight <= 0) continue;
+      if (this.game.save.flags[`trainer_${o.trainer}`]) continue;
+      const [dx, dy] = DIRS[a.facing];
+      // 水の上を 見通せるのは、自分が 水の上にいる（スイマーなど）か、プレイヤーが なみのり中のとき。
+      // 岸の トレーナーは 水ぎわまでしか 歩いてこない（水の上は 歩かない）。水の上の岩や 人では さえぎられる
+      const swimmer = SURF.has(tileAt(this.map, a.x, a.y));
+      const overWater = swimmer || this.surfing;
+      let walk = 0;
+      let walking = true;
+      for (let k = 1; k <= o.sight; k++) {
+        const x = a.x + dx * k;
+        const y = a.y + dy * k;
+        if (x === p.x && y === p.y) {
+          void this.runner.run(async (s) => this.trainerEncounter(s, a, o, walk));
+          return true;
+        }
+        const water = SURF.has(tileAt(this.map, x, y));
+        if (this.actorAt(x, y, a) || staticBlocked(this.map, x, y, this.game.save.flags, overWater && water)) break;
+        if (water && !swimmer) walking = false;
+        if (walking) walk++;
+      }
+    }
+    return false;
+  }
+
+  /** トレーナーと勝負する（視線に入った・話しかけた） */
+  async trainerEncounter(s: Parameters<Script>[0], a: Actor, o: TrainerObj, walk: number): Promise<void> {
+    const tr = TRAINERS[o.trainer];
+    if (!tr) { await s.say(`（トレーナー ${o.trainer} が みつかりません）`); return; }
+    if (tr.eyeBgm) s.bgm(tr.eyeBgm);
+    await s.exclaim(a.id);
+    if (walk > 0) {
+      const c: Record<Facing, string> = { up: 'u', down: 'd', left: 'l', right: 'r' };
+      await this.moveActor(a.id, c[a.facing].repeat(walk));
+    }
+    this.player.facing = OPPOSITE[a.facing];
+    await s.say(tr.intro, `${tr.cls} ${tr.name}`);
+    await s.battle(o.trainer);
+  }
+
+  // ------------------------------------------------------------ 調べる・話す
   private interact(): void {
     const g = this.game;
     const p = this.player;
     const [dx, dy] = DIRS[p.facing];
-    const tx = p.x + dx;
-    const ty = p.y + dy;
-    const o = objectAt(this.map, tx, ty, g.save.flags);
-    const say = (text: string, then?: () => void) => g.scenes.push(new MessageScene(g, text, then));
-    if (!o) return;
-    if (o.kind === 'sign') say(o.text);
-    else if (o.kind === 'decor') { if (o.text) say(o.text); }
-    else if (o.kind === 'house') {
-      const [sx, sy] = doorStep(o);
-      if (p.x === sx && p.y === sy && p.facing === 'up') { g.audio.sfx('door'); say(o.text); }
-    } else if (o.kind === 'npc') {
-      const opposite: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
-      o.facing = opposite[p.facing];
-      say(o.text);
-    } else if (o.kind === 'symbol') {
-      say(o.text, () => this.startBattle({ species: o.species, level: o.level, strong: true }, () => {
-        g.save.flags[o.flag] = true;
-      }));
+    let tx = p.x + dx;
+    let ty = p.y + dy;
+    // カウンターの向こうの人
+    if (tileAt(this.map, tx, ty) === T.COUNTER) { tx += dx; ty += dy; }
+    const a = this.actorAt(tx, ty, p);
+    if (a && a.obj) {
+      const o = a.obj;
+      if (o.kind === 'npc') {
+        if ((o.move ?? 'look') !== 'still' || o.script || o.text) a.facing = OPPOSITE[p.facing];
+        if (o.script) void this.runner.run(o.script);
+        else if (o.text) void this.runner.run(async (s) => s.say(o.text!));
+        return;
+      }
+      if (o.kind === 'trainer') {
+        a.facing = OPPOSITE[p.facing];
+        if (g.save.flags[`trainer_${o.trainer}`]) {
+          const tr = TRAINERS[o.trainer];
+          void this.runner.run(async (s) => s.say(o.after ?? tr?.after ?? '……', tr ? `${tr.cls} ${tr.name}` : undefined));
+        } else void this.runner.run(async (s) => this.trainerEncounter(s, a, o, 0));
+        return;
+      }
+    }
+    const flags = g.save.flags;
+    for (const o of this.map.def.objects ?? []) {
+      if (!present(o, flags)) continue;
+      if (o.kind === 'building') {
+        const b = BUILDINGS[o.sprite];
+        if (tx >= o.x && tx < o.x + b.w && ty >= o.y && ty < o.y + b.h) {
+          if (!o.to) void this.runner.run(async (s) => s.say(o.locked ?? 'カギが かかっている。'));
+          return;
+        }
+        continue;
+      }
+      const big = o.kind === 'decor' && (o.w || o.h);
+      if (big ? !(tx >= o.x && ty >= o.y && tx < o.x + (o.w ?? 1) && ty < o.y + (o.h ?? 1)) : o.x !== tx || o.y !== ty) continue;
+      switch (o.kind) {
+        case 'sign': void this.runner.run(async (s) => s.say(o.text)); return;
+        case 'decor':
+          if (o.script) void this.runner.run(o.script);
+          else if (o.text) void this.runner.run(async (s) => s.say(o.text!));
+          return;
+        case 'item':
+          void this.runner.run(async (s) => {
+            s.set(o.flag);
+            s.sfx('confirm');
+            await s.give(o.item, o.count ?? 1);
+          });
+          return;
+        case 'symbol':
+          void this.runner.run(async (s) => this.symbolEncounter(s, o));
+          return;
+      }
+    }
+    // 水に向かって A → うしおボード
+    if (SURF.has(tileAt(this.map, tx, ty)) && !this.surfing) {
+      void this.runner.run(async (s) => {
+        if (!hasItem(g.save, 'tide_board')) { await s.say('みずが ひろがっている。'); return; }
+        if (!(await s.yesno('うしおボードに のって みずの うえを すすみますか？'))) return;
+        this.surfing = true;
+        await this.moveActor('player', { up: 'u', down: 'd', left: 'l', right: 'r' }[p.facing]);
+      });
     }
   }
 
-  /** 現在の移動を考慮した、キャラクターの描画位置（ピクセル） */
-  private pos(m: Mover): [number, number] {
-    const [dx, dy] = DIRS[m.facing];
-    return [m.x * TILE - dx * m.progress, m.y * TILE - dy * m.progress];
+  private async symbolEncounter(s: Parameters<Script>[0], o: SymbolObj): Promise<void> {
+    await s.say(o.text);
+    await s.cry(o.species);
+    const r = await s.wild(o.species, o.level, { legend: o.legend, moves: o.moves, noRun: o.legend });
+    if (r === 'win' || r === 'caught') s.set(o.flag);
+  }
+
+  /** 主人公の前のマス */
+  front(): [number, number] {
+    const [dx, dy] = DIRS[this.player.facing];
+    return [this.player.x + dx, this.player.y + dy];
+  }
+
+  // ------------------------------------------------------------ 天気
+  private updateWeather(): void {
+    const w = this.weather;
+    if (w !== 'rain' && w !== 'snow' && w !== 'sand') { this.particles.length = 0; return; }
+    const want = w === 'rain' ? 90 : w === 'snow' ? 70 : 60;
+    while (this.particles.length < want) {
+      this.particles.push({ x: Math.random() * (W + 80), y: Math.random() * H, v: 0.6 + Math.random() * 0.8, s: Math.random() });
+    }
+    for (const pt of this.particles) {
+      if (w === 'rain') { pt.x -= 2 * pt.v; pt.y += 9 * pt.v; }
+      else if (w === 'snow') { pt.x += Math.sin((this.game.frame + pt.s * 100) / 30) * 0.5 - 0.2; pt.y += 0.9 * pt.v; }
+      else { pt.x -= 6 * pt.v; pt.y += 1.2 * pt.v; }
+      if (pt.y > H + 4 || pt.x < -10) { pt.x = Math.random() * (W + 80); pt.y = -8; }
+    }
+  }
+
+  // ------------------------------------------------------------ 描画
+  /** 現在の移動を考慮した、キャラクターの描画位置（ドット） */
+  private pos(a: Actor): [number, number] {
+    const [dx, dy] = DIRS[a.facing];
+    let y = a.y * TILE - dy * a.progress;
+    if (a.jump > 0) y -= Math.round(Math.sin((a.jump / 16) * Math.PI) * 10);
+    return [a.x * TILE - dx * a.progress, y];
   }
 
   render(ctx: CanvasRenderingContext2D): void {
     const art = this.art;
     const gr = this.ground;
-    if (!this.ready || !art || !gr) {
+    if (!art || !gr || !this.map) {
       ctx.fillStyle = '#101018';
       ctx.fillRect(0, 0, W, H);
       return;
     }
     const frame = this.game.frame;
     const m = this.map;
+    const theme = m.def.theme;
     const [px, py] = this.pos(this.player);
-    const cx = Math.round(Math.max(0, Math.min(m.w * TILE - W, px + TILE / 2 - W / 2)));
-    const cy = Math.round(Math.max(0, Math.min(m.h * TILE - H, py + TILE / 2 - H / 2)));
+    const mw = m.w * TILE;
+    const mh = m.h * TILE;
+    // カメラ（マップが画面より小さいときは真ん中に置く）
+    const offX = mw < W ? Math.floor((W - mw) / 2) : 0;
+    const offY = mh < H ? Math.floor((H - mh) / 2) : 0;
+    let cx = mw < W ? 0 : Math.round(Math.max(0, Math.min(mw - W, px + TILE / 2 - W / 2)));
+    let cy = mh < H ? 0 : Math.round(Math.max(0, Math.min(mh - H, py + TILE / 2 - H / 2)));
+    if (this.shakeFrames > 0) { cx += (frame % 4 < 2 ? 2 : -2); cy += (frame % 6 < 3 ? 1 : -1); }
+    ctx.fillStyle = '#08080c';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(offX, offY);
+    ctx.drawImage(gr.base, Math.max(0, cx), Math.max(0, cy), Math.min(W, mw), Math.min(H, mh), 0, 0, Math.min(W, mw), Math.min(H, mh));
+    ctx.restore();
+    drawLiquids(ctx, gr, this.scratch, cx, cy, frame, m.w, offX, offY);
+    if (gr.over) ctx.drawImage(gr.over, -cx + offX, -cy + offY);
 
-    ctx.drawImage(gr.base, cx, cy, W, H, 0, 0, W, H);
-    drawWater(ctx, gr, art, this.scratch, cx, cy, frame, m.w);
-
-    // 立っている物を、足元の y 座標の順に描く
+    const ox = offX - cx;
+    const oy = offY - cy;
+    const ta = themeArt(art, theme);
     const list: Drawable[] = [];
     const x0 = Math.floor(cx / TILE) - 2;
     const x1 = Math.floor((cx + W) / TILE) + 2;
     const y0 = Math.floor(cy / TILE) - 1;
-    const y1 = Math.floor((cy + H) / TILE) + 3; // 木や柱は上にはみ出すので、画面より下の行も見る
+    const y1 = Math.floor((cy + H) / TILE) + 4;
     for (let ty = Math.max(0, y0); ty <= Math.min(m.h - 1, y1); ty++) {
       for (let tx = Math.max(0, x0); tx <= Math.min(m.w - 1, x1); tx++) {
         const id = tileAt(m, tx, ty);
-        const sx = tx * TILE - cx;
-        const sy = ty * TILE - cy;
+        const sx = tx * TILE + ox;
+        const sy = ty * TILE + oy;
         const foot = ty * TILE + TILE - 1;
         if (id === T.TREE) {
-          const [img, jx, jy] = this.treeAt(art, tx, ty);
+          const [img, jx, jy] = this.treeAt(ta.trees, tx, ty);
           list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1) + jx, sy + TILE - img.height + jy) });
+        } else if (id === T.PINE || id === T.PALM) {
+          const img = specialTree(art, id === T.PINE ? 'pine_snow' : 'palm');
+          const jx = Math.floor(hash(tx, ty, 13) * 5) - 2;
+          list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1) + jx, sy + TILE - img.height) });
         } else if (id === T.TALL) {
-          const [img, jx, jy] = this.clumpAt(art, tx, ty);
+          const [img, jx, jy] = this.clumpAt(ta.tall, tx, ty);
           const dx = sx + 16 - (img.width >> 1) + jx + this.wobble(ty * m.w + tx);
           list.push({ y: ty * TILE + 18, draw: () => ctx.drawImage(img, dx, sy + TILE + 2 + jy - img.height) });
         } else if (id === T.ROCK) {
-          const img = art.props.rock;
+          const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' ? propImage(art, 'boulder') : art.props.rock;
           list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height) });
         } else if (id === T.SIGN) {
           const img = art.props.sign;
@@ -234,55 +698,133 @@ export class FieldScene extends Scene {
         }
       }
     }
-    for (const o of m.objects) {
-      const ox = o.x * TILE - cx;
-      const oy = o.y * TILE - cy;
-      if (o.kind === 'house') {
-        const img = art.houses[o.sprite];
-        const foot = (o.y + HOUSE_H) * TILE - 1;
-        list.push({ y: foot, draw: () => ctx.drawImage(img, ox + ((HOUSE_W * TILE - img.width) >> 1), oy + HOUSE_H * TILE + 3 - img.height) });
+    const flags = this.game.save.flags;
+    for (const o of m.def.objects ?? []) {
+      if (!present(o, flags)) continue;
+      const sx = o.x * TILE + ox;
+      const sy = o.y * TILE + oy;
+      if (sx < -320 || sx > W + 64 || sy < -64 || sy > H + 320) continue;
+      if (o.kind === 'building') {
+        const b = BUILDINGS[o.sprite];
+        const img = buildingImage(o.sprite, b.w, b.h);
+        const foot = (o.y + b.h) * TILE - 1;
+        // 絵の扉は絵の真ん中にあるので、扉のマスの真ん中にそろえる（幅が偶数の建物は半マス右へ）
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + b.door[0] * TILE + (TILE >> 1) - (img.width >> 1), sy + b.h * TILE + 3 - img.height) });
       } else if (o.kind === 'decor') {
-        const img = art.props[o.sprite];
-        if (img) list.push({ y: o.y * TILE + TILE - 1, draw: () => ctx.drawImage(img, ox + 16 - (img.width >> 1), oy + TILE - 2 - img.height) });
-      } else if (o.kind === 'npc') {
-        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawChar(ctx, art.npc, ox, oy, o.facing, 0) });
-      } else if (o.kind === 'symbol' && !this.game.save.flags[o.flag]) {
-        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawSymbol(ctx, art.symbol, ox, oy, frame) });
+        const img = propImage(art, o.sprite);
+        const flat = o.sprite === 'rug' || o.sprite === 'window';
+        const fw = o.w ?? 1;
+        const fh = o.h ?? 1;
+        const y = flat ? o.y * TILE : (o.y + fh) * TILE - 1;
+        list.push({ y, draw: () => ctx.drawImage(img, sx + ((fw * TILE) >> 1) - (img.width >> 1), sy + fh * TILE - 2 - img.height + (flat ? 2 : 0)) });
+      } else if (o.kind === 'sign' && o.style !== 'none') {
+        const img = o.style === 'board' ? propImage(art, 'sign_board') : art.props.sign;
+        list.push({ y: o.y * TILE + TILE - 1, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 1 - img.height) });
+      } else if (o.kind === 'item' && !o.hidden) {
+        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawCapsule(ctx, sx, sy) });
+      } else if (o.kind === 'symbol') {
+        list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawSymbol(ctx, o, sx, sy, frame) });
       }
     }
-    const pl = this.player;
-    const stepFrame: 0 | 1 | 2 = pl.progress > TILE / 2 ? (pl.step ? 1 : 2) : 0;
-    const plY = py + TILE - 2;
-    list.push({ y: plY, draw: () => this.drawChar(ctx, art.player, px - cx, py - cy, pl.facing, stepFrame) });
-    // 草むらの中にいるときは、足元を手前の草で隠す
-    if (tileAt(m, pl.x, pl.y) === T.TALL && pl.progress < TILE / 2) {
-      const [img, jx, jy] = this.clumpAt(art, pl.x, pl.y);
-      const dx = pl.x * TILE - cx + 16 - (img.width >> 1) + jx + this.wobble(pl.y * m.w + pl.x);
-      const top = img.height - GRASS_FRONT;
-      list.push({
-        y: plY + 0.5,
-        draw: () => ctx.drawImage(img, 0, top, img.width, GRASS_FRONT, dx, pl.y * TILE - cy + TILE + 2 + jy - GRASS_FRONT, img.width, GRASS_FRONT),
-      });
+    for (const a of [...this.actors, this.player]) {
+      if (!a.visible) continue;
+      const [ax, ay] = this.pos(a);
+      const sx = ax + ox;
+      const sy = ay + oy;
+      if (sx < -64 || sx > W + 32 || sy < -64 || sy > H + 64) continue;
+      const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 ? (a.step ? 1 : 2) : 0;
+      const sheet = a === this.player ? art.player : charSheet(art, a.sprite);
+      const footY = a.y * TILE - DIRS[a.facing][1] * a.progress + TILE - 2;
+      const surf = a === this.player && this.surfing;
+      list.push({ y: footY, draw: () => {
+        if (surf) this.drawBoard(ctx, sx, sy, frame);
+        this.drawChar(ctx, sheet, sx, sy - (surf ? 6 + Math.round(Math.sin(frame / 12)) : 0), a.facing, stepFrame, !surf && a.jump === 0);
+        if (a.exclaim > 0) this.drawExclaim(ctx, sx, sy);
+      } });
+      // 草むらの中にいるときは、足元を手前の草で隠す
+      if (tileAt(m, a.x, a.y) === T.TALL && a.progress < TILE / 2 && a.jump === 0) {
+        const [img, jx, jy] = this.clumpAt(ta.tall, a.x, a.y);
+        const dx = a.x * TILE + ox + 16 - (img.width >> 1) + jx + this.wobble(a.y * m.w + a.x);
+        const top = img.height - GRASS_FRONT;
+        list.push({
+          y: footY + 0.5,
+          draw: () => ctx.drawImage(img, 0, top, img.width, GRASS_FRONT, dx, a.y * TILE + oy + TILE + 2 + jy - GRASS_FRONT, img.width, GRASS_FRONT),
+        });
+      }
     }
     list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
+
+    this.drawWeather(ctx);
+    if (m.def.dark) {
+      const g = ctx.createRadialGradient(px + ox + 16, py + oy + 16, 40, px + ox + 16, py + oy + 16, 150);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.88)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    } else if (theme === 'cave') {
+      ctx.fillStyle = 'rgba(10,6,20,0.18)';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (this.banner) this.drawBanner(ctx, this.banner.text, this.banner.t);
+    if (this.fade > 0) {
+      ctx.fillStyle = `rgba(8,8,12,${this.fade})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  private drawWeather(ctx: CanvasRenderingContext2D): void {
+    const w = this.weather;
+    if (w === 'rain') {
+      ctx.fillStyle = 'rgba(40,60,90,0.18)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(200,220,255,0.55)';
+      for (const p of this.particles) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 7);
+    } else if (w === 'snow') {
+      ctx.fillStyle = 'rgba(220,230,255,0.08)';
+      ctx.fillRect(0, 0, W, H);
+      for (const p of this.particles) {
+        ctx.fillStyle = '#ffffff';
+        const s = p.s > 0.7 ? 2 : 1;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), s, s);
+      }
+    } else if (w === 'sand') {
+      ctx.fillStyle = 'rgba(200,160,90,0.2)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(230,200,140,0.6)';
+      for (const p of this.particles) ctx.fillRect(Math.round(p.x), Math.round(p.y), 3, 1);
+    } else if (w === 'sun') {
+      ctx.fillStyle = 'rgba(255,220,140,0.08)';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  private drawBanner(ctx: CanvasRenderingContext2D, text: string, t: number): void {
+    const f = this.game.font;
+    const w = f.measure(text) + 40;
+    const slide = t < 16 ? (16 - t) * 4 : t > 150 ? (t - 150) * 4 : 0;
+    drawWindow(ctx, 6, 6 - slide, w, 36);
+    f.draw(ctx, text, 26, 15 - slide, UI.text, UI.shadow);
   }
 
   /** 木の種類と、森の奥の木の位置のゆらぎ（当たり判定には影響しない） */
-  private treeAt(art: FieldArt, tx: number, ty: number): [HTMLImageElement, number, number] {
+  private treeAt(trees: Record<string, Img>, tx: number, ty: number): [Img, number, number] {
     const m = this.map;
     const h = hash(tx, ty, 3);
     const border = tx < 2 || ty < 2 || tx >= m.w - 2 || ty >= m.h - 2;
-    let kind: TreeKind = h < 0.22 ? 'pine' : h < 0.47 ? 'oak' : 'round';
-    if (!border && hash(tx, ty, 4) < 0.5) kind = 'sakura';
+    let kind = h < 0.22 ? 'pine' : h < 0.47 ? 'oak' : 'round';
+    const theme = m.def.theme;
+    if (!border && hash(tx, ty, 4) < 0.5 && (theme === 'village' || theme === 'shrine' || theme === 'sky')) kind = 'sakura';
+    if (theme === 'forest' && h < 0.5) kind = 'pine';
+    if (theme === 'mountain' || theme === 'snow') kind = h < 0.7 ? 'pine' : 'oak';
     const inner = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => tileAt(m, tx + dx, ty + dy) === T.TREE);
     const jx = inner ? Math.floor(hash(tx, ty, 13) * 9) - 4 : 0;
     const jy = inner ? Math.floor(hash(tx, ty, 14) * 5) - 2 : 0;
-    return [art.trees[kind], jx, jy];
+    return [trees[kind], jx, jy];
   }
 
   /** 草むらの株の種類と、置く位置のゆらぎ（格子に並んで見えないように） */
-  private clumpAt(art: FieldArt, tx: number, ty: number): [HTMLCanvasElement, number, number] {
-    const img = art.tall[Math.floor(hash(tx, ty, 11) * art.tall.length)];
+  private clumpAt(tall: Img[], tx: number, ty: number): [Img, number, number] {
+    const img = tall[Math.floor(hash(tx, ty, 11) * tall.length)];
     return [img, Math.floor(hash(tx, ty, 12) * 7) - 3, Math.floor(hash(tx, ty, 15) * 3) - 1];
   }
 
@@ -316,7 +858,6 @@ export class FieldScene extends Scene {
     };
     rail(10);
     rail(19);
-    // 杭
     g.fillStyle = '#3a2414';
     g.fillRect(12, 4, 8, 26);
     g.fillStyle = '#8a5a30';
@@ -331,21 +872,70 @@ export class FieldScene extends Scene {
     return c;
   }
 
-  private drawChar(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, x: number, y: number, f: Facing, step: 0 | 1 | 2): void {
+  private drawChar(ctx: CanvasRenderingContext2D, sheet: Img, x: number, y: number, f: Facing, step: 0 | 1 | 2, shadow: boolean): void {
     const i = frameIndex(f, step);
     const rx = Math.round(x);
     const ry = Math.round(y);
-    ctx.fillStyle = 'rgba(8,24,12,0.3)';
-    ctx.fillRect(rx + 8, ry + TILE - 4, 16, 3);
-    ctx.fillRect(rx + 10, ry + TILE - 5, 12, 5);
+    if (shadow) {
+      ctx.fillStyle = 'rgba(8,24,12,0.3)';
+      ctx.fillRect(rx + 8, ry + TILE - 4, 16, 3);
+      ctx.fillRect(rx + 10, ry + TILE - 5, 12, 5);
+    }
     ctx.drawImage(sheet, i * CHAR_W, 0, CHAR_W, CHAR_H, rx + ((TILE - CHAR_W) >> 1), ry + TILE - CHAR_H, CHAR_W, CHAR_H);
   }
 
-  private drawSymbol(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, frame: number): void {
-    // オーラ（つよい個体のしるし）
+  private drawBoard(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number): void {
+    const bob = Math.round(Math.sin(frame / 12));
+    const rx = Math.round(x);
+    const ry = Math.round(y) + bob;
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(rx + 2, ry + 28, 28, 2);
+    ctx.fillStyle = '#183858';
+    ctx.fillRect(rx + 3, ry + 18, 26, 10);
+    ctx.fillStyle = '#e8f0f8';
+    ctx.fillRect(rx + 4, ry + 19, 24, 8);
+    ctx.fillStyle = '#48a8e8';
+    ctx.fillRect(rx + 4, ry + 22, 24, 2);
+  }
+
+  private drawExclaim(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    const rx = Math.round(x) + 10;
+    const ry = Math.round(y) - 34;
+    ctx.fillStyle = '#283048';
+    ctx.fillRect(rx - 1, ry - 1, 14, 18);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(rx, ry, 12, 16);
+    ctx.fillStyle = '#e84838';
+    ctx.fillRect(rx + 5, ry + 2, 3, 8);
+    ctx.fillRect(rx + 5, ry + 12, 3, 2);
+  }
+
+  /** 落ちている道具（カプセル） */
+  private drawCapsule(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    const rx = Math.round(x) + 9;
+    const ry = Math.round(y) + 12;
+    ctx.fillStyle = 'rgba(8,24,12,0.3)';
+    ctx.fillRect(rx + 1, ry + 13, 14, 3);
+    ctx.fillStyle = '#283048';
+    ctx.fillRect(rx + 2, ry, 10, 14);
+    ctx.fillRect(rx, ry + 2, 14, 10);
+    ctx.fillStyle = '#e85848';
+    ctx.fillRect(rx + 2, ry + 1, 10, 6);
+    ctx.fillRect(rx + 1, ry + 2, 12, 5);
+    ctx.fillStyle = '#f8f8f0';
+    ctx.fillRect(rx + 2, ry + 7, 10, 6);
+    ctx.fillRect(rx + 1, ry + 7, 12, 5);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(rx + 3, ry + 2, 3, 2);
+    ctx.fillStyle = '#283048';
+    ctx.fillRect(rx + 1, ry + 7, 12, 1);
+  }
+
+  private drawSymbol(ctx: CanvasRenderingContext2D, o: SymbolObj, x: number, y: number, frame: number): void {
+    const img = monsterSprite(o.species, 'front');
     const t = frame / 10;
     const mx = x + TILE / 2;
-    ctx.fillStyle = 'rgba(120,240,255,0.28)';
+    ctx.fillStyle = o.legend ? 'rgba(255,220,120,0.3)' : 'rgba(120,240,255,0.28)';
     ctx.beginPath();
     ctx.ellipse(mx, y + TILE - 4, 20 + Math.sin(t) * 2, 6, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -353,10 +943,13 @@ export class FieldScene extends Scene {
       const a = t * 0.6 + (i * Math.PI * 2) / 7;
       const sx = mx + Math.cos(a) * 22;
       const sy = y + 6 + Math.sin(a * 1.3) * 12 - ((frame + i * 15) % 60) / 3;
-      ctx.fillStyle = i % 2 ? '#c8ffff' : '#78e8f8';
+      ctx.fillStyle = o.legend ? (i % 2 ? '#fff4c0' : '#f8d060') : i % 2 ? '#c8ffff' : '#78e8f8';
       ctx.fillRect(Math.round(sx), Math.round(sy), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
     }
     const bob = Math.round(Math.sin(t * 0.8) * 1.5);
-    ctx.drawImage(img, Math.round(mx - img.width / 2), y + TILE - 2 - img.height + bob);
+    const scale = o.legend ? 0.75 : 0.5;
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+    ctx.drawImage(img, Math.round(mx - w / 2), y + TILE - 2 - h + bob, w, h);
   }
 }

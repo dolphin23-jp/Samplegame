@@ -76,3 +76,20 @@ export function renderCry(p: CryParams, sampleRate: number, pitch = 1): Promise<
     }
   });
 }
+
+/** 種族の鳴き声を鳴らす（作った音はとっておく）。pitch 0.75 で ひんしの声 */
+const cryCache = new Map<string, Promise<AudioBuffer>>();
+export async function playCry(game: { audio: { ctx: BaseAudioContext; playBuffer(b: AudioBuffer, rate?: number, gain?: number): void } }, species: string, pitch = 1): Promise<void> {
+  const key = species;
+  let p = cryCache.get(key);
+  if (!p) {
+    const { SPECIES } = await import('../data/species');
+    const extra = (SPECIES[species]?.cry ?? {}) as Partial<CryParams>;
+    p = renderCry({ ...defaultCry(species), ...extra }, game.audio.ctx.sampleRate);
+    cryCache.set(key, p);
+  }
+  try {
+    const buf = await p;
+    game.audio.playBuffer(buf, pitch, 0.9);
+  } catch { /* 音が出せない環境 */ }
+}

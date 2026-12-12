@@ -1,25 +1,29 @@
 /**
- * フィールドの絵（AI で描いた素材を tools/pixelize でドット化したもの）をまとめて読み込む。
+ * フィールドの絵（AI で描いた素材を tools/pixelize でドット化したもの）を読み込む。
  * 元画像は art/field/raw/、変換後は public/sprites/field/。作り方は docs/DESIGN.md §8 を参照。
+ *
+ * まだ絵が無いもの（新しい地形のテクスチャ・建物・置き物・人）は、コードで描いた仮の絵を使う（fallback.ts）。
+ * 絵ができたら public/ に置くだけで差し替わる。
  */
 import { loadImage } from '../engine/assets';
+import type { Theme } from '../world/types';
+import { fallbackBuilding, fallbackProp, fallbackTexture, recolorSheet, snowify, tint } from './fallback';
 
 export const TREE_KINDS = ['round', 'oak', 'pine', 'sakura'] as const;
 export type TreeKind = (typeof TREE_KINDS)[number];
-export const PROP_NAMES = [
+const BASE_PROPS = [
   'rock', 'bush', 'sign', 'stump', 'flowers', 'tufts', 'barrel', 'firewood', 'ruin_broken', 'ruin_wall', 'ruin_block',
 ] as const;
+
+export type Img = HTMLImageElement | HTMLCanvasElement;
 
 export interface FieldArt {
   trees: Record<TreeKind, HTMLImageElement>;
   /** 草むらの株（9 種とその左右反転。根元の土の色は濃い緑に塗り替え済み） */
   tall: HTMLCanvasElement[];
-  props: Record<string, HTMLImageElement>;
-  houses: Record<'red' | 'blue', HTMLImageElement>;
+  props: Record<string, Img>;
   /** 遺跡の柱。ルーン文字の光り方を変えた 4 コマ */
   pillar: HTMLCanvasElement[];
-  /** 地面のテクスチャ（256×256、継ぎ目なし）の画素 */
-  tex: { grass: ImageData; grassDark: ImageData; path: ImageData };
   water: HTMLImageElement;
   player: HTMLImageElement;
   npc: HTMLImageElement;
@@ -28,7 +32,7 @@ export interface FieldArt {
 
 const F = 'sprites/field/';
 
-function pixels(img: HTMLImageElement): ImageData {
+export function pixels(img: Img): ImageData {
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
@@ -104,23 +108,127 @@ let cached: Promise<FieldArt> | null = null;
 export function loadFieldArt(): Promise<FieldArt> {
   cached ??= (async () => {
     const img = (n: string) => loadImage(F + n + '.png');
-    const [trees, tall, props, red, blue, pillar, grass, grassDark, path, water, player, npc, symbol] = await Promise.all([
+    const [trees, tall, props, pillar, water, player, npc, symbol] = await Promise.all([
       Promise.all(TREE_KINDS.map((k) => img('tree_' + k))),
       Promise.all([...Array(9).keys()].map((i) => img('tall_' + i))),
-      Promise.all(PROP_NAMES.map((n) => img(n.startsWith('ruin_') ? n : 'prop_' + n))),
-      img('house_red'), img('house_blue'), img('ruin_pillar'),
-      img('tex_grass'), img('tex_grass_dark'), img('tex_path'), img('tex_water'),
+      Promise.all(BASE_PROPS.map((n) => img(n.startsWith('ruin_') ? n : 'prop_' + n))),
+      img('ruin_pillar'), img('tex_water'),
       img('player'), img('npc1'), loadImage('sprites/monsters/runemask_field.png'),
     ]);
     return {
       trees: Object.fromEntries(TREE_KINDS.map((k, i) => [k, trees[i]])) as Record<TreeKind, HTMLImageElement>,
       tall: tallVariants(tall),
-      props: Object.fromEntries(PROP_NAMES.map((n, i) => [n, props[i]])),
-      houses: { red, blue },
+      props: Object.fromEntries(BASE_PROPS.map((n, i) => [n, props[i]])),
       pillar: glowFrames(pillar),
-      tex: { grass: pixels(grass), grassDark: pixels(grassDark), path: pixels(path) },
       water, player, npc, symbol,
     };
   })();
   return cached;
+}
+
+// ------------------------------------------------------------ 地面のテクスチャ（256×256、継ぎ目なし）
+const TEX_FILES: Record<string, string> = {
+  grass: 'tex_grass', grassDark: 'tex_grass_dark', path: 'tex_path', pave: 'tex_pave', sand: 'tex_sand', snow: 'tex_snow',
+  cave: 'tex_cave', dirt: 'tex_dirt', ash: 'tex_ash', floor: 'tex_floor', tilef: 'tex_tilef', rock: 'tex_rock',
+  iwall: 'tex_iwall', ice: 'tex_ice', lava: 'tex_lava', cloud: 'tex_cloud', ruinfloor: 'tex_ruinfloor',
+};
+const texCache = new Map<string, Promise<ImageData>>();
+
+/** 地面のテクスチャの画素（絵が無ければコードで作る） */
+export function texture(kind: string): Promise<ImageData> {
+  let p = texCache.get(kind);
+  if (!p) {
+    const file = TEX_FILES[kind] ?? 'tex_' + kind;
+    p = loadImage(F + file + '.png').then(pixels).catch(() => fallbackTexture(kind));
+    texCache.set(kind, p);
+  }
+  return p;
+}
+
+// ------------------------------------------------------------ 歩くキャラ・置き物・建物（あとから読み込む）
+const charCache = new Map<string, Img>();
+const charLoading = new Set<string>();
+const propCache = new Map<string, Img>();
+const propLoading = new Set<string>();
+const bldCache = new Map<string, Img>();
+const bldLoading = new Set<string>();
+
+/** 歩くキャラの絵。読み込み中・絵が無いときは、手持ちの絵の色違いを返す */
+export function charSheet(art: FieldArt, name: string): Img {
+  if (name === 'player') return art.player;
+  const hit = charCache.get(name);
+  if (hit) return hit;
+  if (!charLoading.has(name)) {
+    charLoading.add(name);
+    loadImage(`${F}chars/${name}.png`).then((i) => charCache.set(name, i)).catch(() => charCache.set(name, recolorSheet(art.npc, name)));
+  }
+  return art.npc;
+}
+
+/** 置き物の絵 */
+export function propImage(art: FieldArt, name: string): Img {
+  const base = art.props[name];
+  if (base) return base;
+  const hit = propCache.get(name);
+  if (hit) return hit;
+  if (!propLoading.has(name)) {
+    propLoading.add(name);
+    propCache.set(name, fallbackProp(name));
+    loadImage(`${F}props/${name}.png`).then((i) => propCache.set(name, i)).catch(() => undefined);
+  }
+  return propCache.get(name)!;
+}
+
+/** 建物の絵（家の赤・青は既存の絵。ほかは仮の絵 → 絵ができたら差し替わる） */
+export function buildingImage(name: string, w: number, h: number): Img {
+  const hit = bldCache.get(name);
+  if (hit) return hit;
+  if (!bldLoading.has(name)) {
+    bldLoading.add(name);
+    bldCache.set(name, fallbackBuilding(name, w, h));
+    loadImage(`${F}${name.startsWith('house_') ? '' : 'buildings/'}${name}.png`).then((i) => bldCache.set(name, i)).catch(async () => {
+      // 色違いの家は、赤い家の色を変えて作る
+      if (name === 'house_green' || name === 'house_yellow') {
+        const red = await loadImage(F + 'house_red.png');
+        bldCache.set(name, tint(red, name === 'house_green' ? 'green' : 'yellow'));
+      }
+    });
+  }
+  return bldCache.get(name)!;
+}
+
+// ------------------------------------------------------------ テーマごとの木と草むら
+const themeCache = new Map<string, { trees: Record<string, Img>; tall: Img[] }>();
+
+/** テーマに合わせた木・草むらの絵（雪のテーマは白くするなど） */
+export function themeArt(art: FieldArt, theme: Theme): { trees: Record<string, Img>; tall: Img[] } {
+  const hit = themeCache.get(theme);
+  if (hit) return hit;
+  let trees: Record<string, Img> = { ...art.trees };
+  let tall: Img[] = art.tall;
+  if (theme === 'snow') {
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, snowify(v)]));
+    tall = art.tall.map((t) => snowify(t));
+  } else if (theme === 'volcano') {
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, tint(v, 'ash')]));
+    tall = art.tall.map((t) => tint(t, 'ash'));
+  } else if (theme === 'beach' || theme === 'sea') {
+    tall = art.tall.map((t) => tint(t, 'dry'));
+  } else if (theme === 'sky') {
+    tall = art.tall.map((t) => tint(t, 'teal'));
+  }
+  const out = { trees, tall };
+  themeCache.set(theme, out);
+  return out;
+}
+
+/** 雪の松・ヤシの木（専用の絵が無ければ作る） */
+const special = new Map<string, Img>();
+export function specialTree(art: FieldArt, kind: 'pine_snow' | 'palm'): Img {
+  const hit = special.get(kind);
+  if (hit) return hit;
+  const fb: Img = kind === 'pine_snow' ? snowify(art.trees.pine) : fallbackProp('palm');
+  special.set(kind, fb);
+  loadImage(`${F}tree_${kind}.png`).then((i) => special.set(kind, i)).catch(() => undefined);
+  return fb;
 }

@@ -1,0 +1,119 @@
+{
+ "model": "gpt_image_2_6 (Higgsfield), 3:2, 1k, medium, background transparent",
+ "template": "Pixel art props for a top-down 2D monster-collecting RPG map, cute handheld console RPG style at higher resolution: {n} separate small objects arranged in {layout} on a flat solid pure magenta #FF00FF background, with wide empty space between them so nothing touches. Each object is shown in a front view with a slight top-down angle (unless stated otherwise), all at a consistent scale. Crisp pixels, clean dark outlines, soft shading, bright colors. {rows}. No text, no letters or numbers, no people, no ground, no shadows.",
+ "descriptions": {
+  "crate": "a wooden crate",
+  "lamp": "an iron street lamp post with a glowing lamp",
+  "bench": "a wooden park bench",
+  "mailbox": "a red mailbox on a short wooden post",
+  "flowerbed": "a low rectangular brick flowerbed full of colorful flowers",
+  "well": "a stone water well with a small wooden roof and a bucket",
+  "sign_board": "a wooden notice board on two posts with blank paper notes pinned on it",
+  "pc_terminal": "an outdoor computer terminal kiosk with a glowing blue screen",
+  "boat": "a small wooden rowboat seen from the side",
+  "buoy": "a red and white floating buoy",
+  "anchor": "a heavy dark iron ship anchor",
+  "shell": "a pink spiral seashell",
+  "statue": "a stone statue of a small round cute creature with big ears sitting on a pedestal",
+  "torii": "a vermilion red shrine gate with two pillars and two black-topped crossbeams",
+  "lantern": "a traditional stone garden lantern",
+  "fountain": "a round stone fountain with splashing water, seen from the front and slightly above",
+  "snowman": "a cute snowman with a red scarf and a bucket hat",
+  "cart": "a wooden mine cart on small iron wheels holding some ore",
+  "pickaxe_rack": "a wooden rack holding pickaxes and shovels",
+  "rune_stone": "an upright standing stone carved with glowing blue rune lines",
+  "boulder": "a large round grey boulder",
+  "cactus": "a green desert cactus with two arms",
+  "bed": "a single bed with a blue blanket and a white pillow, seen from the front and above",
+  "table": "a small wooden dining table",
+  "chair": "a wooden chair",
+  "bookshelf": "a tall wooden bookshelf full of colorful books",
+  "tv": "a flat-screen TV on a low wooden stand",
+  "plant": "a potted leafy houseplant",
+  "stove": "a kitchen stove with an oven and a pot",
+  "fridge": "a tall white refrigerator",
+  "sofa": "a comfy red sofa",
+  "desk": "a wooden study desk with a small lamp",
+  "pc": "a desktop computer with a monitor and a keyboard",
+  "heal_machine": "a teal monster healing machine: a counter-height console with a curved glass hood and a glowing green leaf-shaped light panel",
+  "shelf_goods": "a store shelf stocked with colorful goods, boxes and bottles",
+  "counter_top": "a long wooden shop counter, about three times wider than tall",
+  "clock": "a wooden pendulum wall clock",
+  "vase": "a blue ceramic vase with flowers",
+  "rug": "a rectangular woven rug with a pattern, seen flat from directly above",
+  "window": "a wall window with a wooden frame, light blue glass panes and short curtains, seen straight from the front",
+  "machine": "a big laboratory machine with screens, buttons and blinking lights",
+  "cushion": "a square floor cushion",
+  "kotatsu": "a low square kotatsu table with a quilted blanket",
+  "altar": "a small wooden shrine altar with offerings"
+ },
+ "sheets": {
+  "o1": [
+   "crate",
+   "lamp",
+   "bench",
+   "mailbox",
+   "flowerbed",
+   "well",
+   "sign_board",
+   "pc_terminal"
+  ],
+  "o2": [
+   "boat",
+   "buoy",
+   "anchor",
+   "shell",
+   "statue",
+   "torii",
+   "lantern",
+   "fountain"
+  ],
+  "o3": [
+   "snowman",
+   "cart",
+   "pickaxe_rack",
+   "rune_stone",
+   "boulder",
+   "cactus"
+  ],
+  "i1": [
+   "bed",
+   "table",
+   "chair",
+   "bookshelf",
+   "tv",
+   "plant",
+   "stove",
+   "fridge"
+  ],
+  "i2": [
+   "sofa",
+   "desk",
+   "pc",
+   "heal_machine",
+   "shelf_goods",
+   "counter_top",
+   "clock",
+   "vase"
+  ],
+  "i3": [
+   "rug",
+   "window",
+   "machine",
+   "cushion",
+   "kotatsu",
+   "altar"
+  ]
+ },
+ "regenerated": {
+  "o4": "Pixel art props for a top-down 2D monster-collecting RPG map, cute handheld console RPG style at higher resolution: two separate small objects side by side in one row on a flat solid pure magenta #FF00FF background, with wide empty space between them so nothing touches. Each object is shown in a front view with a slight top-down angle, both at a consistent scale. Crisp pixels, clean dark outlines, soft shading, bright colors. Left: a navigation buoy: a short floating cylinder with horizontal red and white stripes, topped by a small metal cage tower with a yellow lamp. Right: a stone statue of a small round owl-like bird creature with a leaf-shaped crest on its head, sitting on a square stone pedestal. No text, no letters or numbers, no people, no ground, no shadows.",
+  "why": "o2 buoy (red top / white bottom sphere) resembled an existing franchise item; o2 statue replaced to be safe. o4 provides buoy and statue."
+ },
+ "pixelize": "build_more_assets.sh props (cutfit per-prop target size, 18 colours)",
+ "extra": {
+  "sacred_tree": {
+   "model": "gpt_image_2_6 1:1",
+   "prompt": "one single giant ancient sacred tree, very wide and tall with a huge round lush green canopy, a thick gnarled trunk with big exposed roots, a thick twisted straw rope with white zigzag paper streamers tied around the trunk, small glowing green light motes in the leaves (same pixel-art prop template, magenta background)"
+  }
+ }
+}

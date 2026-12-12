@@ -1,0 +1,144 @@
+/**
+ * 道具（効果は現行世代を継承、名前と説明文はオリジナル）。
+ * わざのまきもの（技を覚えさせる道具）は技データの tm 番号から自動で作る（tm01〜tm40）。
+ */
+import { MOVE_LIST } from './moves';
+import type { ItemData } from './schema';
+import { TYPES, TYPE_NAMES } from './types';
+
+const I = (d: ItemData): ItemData => d;
+
+const BASE: ItemData[] = [
+  // ---- カプセル（捕獲の道具）
+  I({ id: 'capsule', name: 'カプセル', pocket: 'balls', price: 200, ball: 1, desc: 'やせいの モンスターを つかまえる どうぐ。' }),
+  I({ id: 'good_capsule', name: 'グッドカプセル', pocket: 'balls', price: 600, ball: 1.5, desc: 'ふつうの カプセルより つかまえやすい。' }),
+  I({ id: 'high_capsule', name: 'ハイカプセル', pocket: 'balls', price: 1200, ball: 2, desc: 'グッドカプセルより さらに つかまえやすい。' }),
+  I({ id: 'quick_capsule', name: 'はやわざカプセル', pocket: 'balls', price: 1000, ball: 1, ballKind: 'quick', desc: 'たたかいの さいしょの ターンに なげると とても つかまえやすい。' }),
+  I({ id: 'dusk_capsule', name: 'よるカプセル', pocket: 'balls', price: 1000, ball: 1, ballKind: 'dusk', desc: 'よるや どうくつで つかいやすい カプセル。' }),
+  I({ id: 'net_capsule', name: 'あみカプセル', pocket: 'balls', price: 1000, ball: 1, ballKind: 'net', desc: 'みずと むしの モンスターを つかまえやすい。' }),
+  I({ id: 'repeat_capsule', name: 'リピートカプセル', pocket: 'balls', price: 1000, ball: 1, ballKind: 'repeat', desc: 'つかまえた ことの ある しゅるいに よく きく。' }),
+  I({ id: 'timer_capsule', name: 'じかんカプセル', pocket: 'balls', price: 1000, ball: 1, ballKind: 'timer', desc: 'ターンが すすむほど つかまえやすく なる。' }),
+  I({ id: 'heal_capsule', name: 'いやしカプセル', pocket: 'balls', price: 300, ball: 1, ballKind: 'heal', desc: 'つかまえた モンスターの HPと じょうたいが もとに もどる。' }),
+  I({ id: 'dive_capsule', name: 'もぐりカプセル', pocket: 'balls', price: 1000, ball: 1, ballKind: 'dive', desc: 'すいじょうで であった モンスターに よく きく。' }),
+  I({ id: 'rune_capsule', name: 'ルーンカプセル', pocket: 'balls', price: 0, ball: 255, ballKind: 'master', desc: 'いにしえの ルーンで できた カプセル。かならず つかまえられる。' }),
+
+  // ---- くすり
+  I({ id: 'drop_s', name: 'くすりのしずく', pocket: 'medicine', price: 200, heal: 20, desc: 'モンスターの HPを 20 かいふくする。' }),
+  I({ id: 'drop_m', name: 'よくきくしずく', pocket: 'medicine', price: 600, heal: 60, desc: 'モンスターの HPを 60 かいふくする。' }),
+  I({ id: 'drop_l', name: 'すごくきくしずく', pocket: 'medicine', price: 1200, heal: 120, desc: 'モンスターの HPを 120 かいふくする。' }),
+  I({ id: 'drop_max', name: 'まんたんしずく', pocket: 'medicine', price: 2500, heal: 9999, desc: 'モンスターの HPを すべて かいふくする。' }),
+  I({ id: 'drop_all', name: 'ばんのうしずく', pocket: 'medicine', price: 3000, heal: 9999, cure: 'all', desc: 'HPを すべて かいふくし じょうたいいじょうも なおす。' }),
+  I({ id: 'cure_psn', name: 'どくけしそう', pocket: 'medicine', price: 200, cure: ['psn', 'tox'], desc: 'どくを なおす くすりそう。' }),
+  I({ id: 'cure_brn', name: 'ひやしぐさ', pocket: 'medicine', price: 250, cure: ['brn'], desc: 'やけどを なおす ひんやりした くさ。' }),
+  I({ id: 'cure_par', name: 'しびれとりそう', pocket: 'medicine', price: 250, cure: ['par'], desc: 'まひを なおす くすりそう。' }),
+  I({ id: 'cure_slp', name: 'めざましそう', pocket: 'medicine', price: 250, cure: ['slp'], desc: 'ねむりを さます においの つよい くさ。' }),
+  I({ id: 'cure_frz', name: 'ぬくもりそう', pocket: 'medicine', price: 250, cure: ['frz'], desc: 'こおりを とかす あたたかい くさ。' }),
+  I({ id: 'cure_all', name: 'なんでもなおし', pocket: 'medicine', price: 600, cure: 'all', desc: 'すべての じょうたいいじょうを なおす。' }),
+  I({ id: 'revive', name: 'めざめのはね', pocket: 'medicine', price: 2000, revive: 0.5, desc: 'ひんしの モンスターを HP はんぶんで げんきに する。' }),
+  I({ id: 'revive_max', name: 'よみがえりのはね', pocket: 'medicine', price: 0, revive: 1, desc: 'ひんしの モンスターを HP まんたんで げんきに する。' }),
+  I({ id: 'pp_drop', name: 'わざのしずく', pocket: 'medicine', price: 1200, pp: 10, desc: 'えらんだ わざの PPを 10 かいふくする。' }),
+  I({ id: 'pp_spring', name: 'わざのいずみ', pocket: 'medicine', price: 0, pp: 99, desc: 'えらんだ わざの PPを すべて かいふくする。' }),
+  I({ id: 'pp_all', name: 'ぜんわざのしずく', pocket: 'medicine', price: 0, pp: 10, ppAll: true, desc: 'すべての わざの PPを 10 かいふくする。' }),
+  I({ id: 'grow_candy', name: 'せいちょうキャンディ', pocket: 'medicine', price: 0, rareCandy: true, desc: 'たべさせると レベルが 1 あがる ふしぎな あめだま。' }),
+  I({ id: 'ex_hp', name: 'たいりょくエキス', pocket: 'medicine', price: 9800, ev: { hp: 10 }, desc: 'HPの どりょくちが 10 ふえる。' }),
+  I({ id: 'ex_atk', name: 'こうげきエキス', pocket: 'medicine', price: 9800, ev: { atk: 10 }, desc: 'こうげきの どりょくちが 10 ふえる。' }),
+  I({ id: 'ex_def', name: 'ぼうぎょエキス', pocket: 'medicine', price: 9800, ev: { def: 10 }, desc: 'ぼうぎょの どりょくちが 10 ふえる。' }),
+  I({ id: 'ex_spa', name: 'とっこうエキス', pocket: 'medicine', price: 9800, ev: { spa: 10 }, desc: 'とくこうの どりょくちが 10 ふえる。' }),
+  I({ id: 'ex_spd', name: 'とくぼうエキス', pocket: 'medicine', price: 9800, ev: { spd: 10 }, desc: 'とくぼうの どりょくちが 10 ふえる。' }),
+  I({ id: 'ex_spe', name: 'すばやさエキス', pocket: 'medicine', price: 9800, ev: { spe: 10 }, desc: 'すばやさの どりょくちが 10 ふえる。' }),
+  I({ id: 'forget_berry', name: 'わすれのみ', pocket: 'berries', price: 3000, ev: { hp: -999, atk: -999, def: -999, spa: -999, spd: -999, spe: -999 }, desc: 'たべると どりょくちが すべて 0に もどる。' }),
+  I({ id: 'nature_mint', name: 'きまぐれミント', pocket: 'medicine', price: 20000, mint: 'choose', desc: 'においを かぐと のうりょくの のびかたが すきな せいかくと おなじに なる。' }),
+  I({ id: 'repel_s', name: 'よけのおこう', pocket: 'medicine', price: 400, repel: 100, desc: 'よわい やせいの モンスターが 100ぽ でてこなくなる。' }),
+  I({ id: 'repel_m', name: 'よけのおこう+', pocket: 'medicine', price: 700, repel: 200, desc: 'よわい やせいの モンスターが 200ぽ でてこなくなる。' }),
+  I({ id: 'repel_l', name: 'つよいよけのおこう', pocket: 'medicine', price: 900, repel: 250, desc: 'よわい やせいの モンスターが 250ぽ でてこなくなる。' }),
+  I({ id: 'return_thread', name: 'かえりみちのいと', pocket: 'medicine', price: 550, desc: 'どうくつや いせきから さいごに よった いこいのいえに もどる。' }),
+
+  // ---- たたかいの道具
+  I({ id: 'x_atk', name: 'こうげきのつぶ', pocket: 'battle', price: 1000, battleBoost: { atk: 2 }, desc: 'たたかいの あいだ こうげきが 2だんかい あがる。' }),
+  I({ id: 'x_def', name: 'ぼうぎょのつぶ', pocket: 'battle', price: 1000, battleBoost: { def: 2 }, desc: 'たたかいの あいだ ぼうぎょが 2だんかい あがる。' }),
+  I({ id: 'x_spa', name: 'とっこうのつぶ', pocket: 'battle', price: 1000, battleBoost: { spa: 2 }, desc: 'たたかいの あいだ とくこうが 2だんかい あがる。' }),
+  I({ id: 'x_spd', name: 'とくぼうのつぶ', pocket: 'battle', price: 1000, battleBoost: { spd: 2 }, desc: 'たたかいの あいだ とくぼうが 2だんかい あがる。' }),
+  I({ id: 'x_spe', name: 'すばやさのつぶ', pocket: 'battle', price: 1000, battleBoost: { spe: 2 }, desc: 'たたかいの あいだ すばやさが 2だんかい あがる。' }),
+  I({ id: 'x_acc', name: 'めいちゅうのつぶ', pocket: 'battle', price: 1000, battleBoost: { acc: 2 }, desc: 'たたかいの あいだ めいちゅうが 2だんかい あがる。' }),
+
+  // ---- 持ち物
+  I({ id: 'moss', name: 'いやしのこけ', pocket: 'held', price: 0, held: 'leftovers', desc: 'もたせると まいターン HPが すこしずつ かいふくする。' }),
+  I({ id: 'power_orb', name: 'ちからのほうじゅ', pocket: 'held', price: 0, held: 'life_orb', desc: 'わざが 1.3ばいに なるが こうげきの たびに HPが へる。' }),
+  I({ id: 'one_band', name: 'いっぽんのはちまき', pocket: 'held', price: 0, held: 'choice_band', desc: 'こうげきが 1.5ばいに なるが おなじ わざしか だせない。' }),
+  I({ id: 'one_glasses', name: 'いっぽんのめがね', pocket: 'held', price: 0, held: 'choice_specs', desc: 'とくこうが 1.5ばいに なるが おなじ わざしか だせない。' }),
+  I({ id: 'one_scarf', name: 'いっぽんのマフラー', pocket: 'held', price: 0, held: 'choice_scarf', desc: 'すばやさが 1.5ばいに なるが おなじ わざしか だせない。' }),
+  I({ id: 'endure_sash', name: 'こらえのたすき', pocket: 'held', price: 0, held: 'focus_sash', desc: 'HPが まんたんの とき 1かいだけ HP1で たえる。' }),
+  I({ id: 'super_belt', name: 'ばつぐんのベルト', pocket: 'held', price: 0, held: 'expert_belt', desc: 'こうかばつぐんの わざが 1.2ばいに なる。' }),
+  I({ id: 'power_band', name: 'ちからのバンド', pocket: 'held', price: 0, held: 'muscle_band', desc: 'ぶつりわざが すこし つよくなる。' }),
+  I({ id: 'wise_glasses', name: 'ちしきのめがね', pocket: 'held', price: 0, held: 'wise_glasses', desc: 'とくしゅわざが すこし つよくなる。' }),
+  I({ id: 'spike_helmet', name: 'とげとげかぶと', pocket: 'held', price: 0, held: 'rocky_helmet', desc: 'ふれた あいてに さいだいHPの 6ぶんの1の ダメージを あたえる。' }),
+  I({ id: 'battle_vest', name: 'いくさのベスト', pocket: 'held', price: 0, held: 'assault_vest', desc: 'とくぼうが 1.5ばいに なるが へんかわざが だせない。' }),
+  I({ id: 'future_shard', name: 'みらいのかけら', pocket: 'held', price: 0, held: 'eviolite', desc: 'しんかまえの モンスターの ぼうぎょと とくぼうが 1.5ばいに なる。' }),
+  I({ id: 'crit_lens', name: 'きゅうしょレンズ', pocket: 'held', price: 0, held: 'scope_lens', desc: 'わざが きゅうしょに あたりやすく なる。' }),
+  I({ id: 'wide_lens', name: 'ひろめのレンズ', pocket: 'held', price: 0, held: 'wide_lens', desc: 'わざの めいちゅうが すこし あがる。' }),
+  I({ id: 'learn_egg', name: 'ひらめきのたまご', pocket: 'held', price: 0, held: 'lucky_egg', desc: 'もたせると もらえる けいけんちが 1.5ばいに なる。' }),
+  I({ id: 'luck_coin', name: 'きんうんのこばん', pocket: 'held', price: 0, held: 'amulet_coin', desc: 'もたせると たたかいで もらえる おかねが 2ばいに なる。' }),
+  I({ id: 'stay_stone', name: 'とどまりのいし', pocket: 'held', price: 3000, held: 'everstone', desc: 'もたせると しんかしなくなる。' }),
+  I({ id: 'long_clay', name: 'ながもちのねんど', pocket: 'held', price: 0, held: 'light_clay', desc: 'ひかりの かべなどが 8ターン つづくように なる。' }),
+  I({ id: 'ember_orb', name: 'ひだねのたま', pocket: 'held', price: 0, held: 'flame_orb', desc: 'ターンの おわりに もちぬしを やけどに する。' }),
+  I({ id: 'poison_orb', name: 'どくのたま', pocket: 'held', price: 0, held: 'toxic_orb', desc: 'ターンの おわりに もちぬしを もうどくに する。' }),
+
+  // ---- きのみ（持たせると戦闘中に自動で使う）
+  I({ id: 'bite_berry', name: 'ひとくちのみ', pocket: 'berries', price: 100, held: 'berry_10', heal: 10, desc: 'HPが はんぶんいかに なると HPを 10 かいふくする。' }),
+  I({ id: 'full_berry', name: 'たっぷりのみ', pocket: 'berries', price: 400, held: 'berry_quarter', healPct: 0.25, desc: 'HPが はんぶんいかに なると HPを 4ぶんの1 かいふくする。' }),
+  I({ id: 'clear_berry', name: 'すっきりのみ', pocket: 'berries', price: 400, held: 'berry_cure', cure: 'all', desc: 'じょうたいいじょうに なると すぐに なおす。' }),
+
+  // ---- 進化の石
+  I({ id: 'fire_stone', name: 'ほむらいし', pocket: 'evolution', price: 3000, evolve: true, desc: 'ほのおの ちからが やどる いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'water_stone', name: 'しずくいし', pocket: 'evolution', price: 3000, evolve: true, desc: 'すきとおった みずいろの いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'thunder_stone', name: 'いなずまいし', pocket: 'evolution', price: 3000, evolve: true, desc: 'いなずまの もようが ある いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'leaf_stone', name: 'わかばいし', pocket: 'evolution', price: 3000, evolve: true, desc: 'わかばの もようが ある いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'moon_stone', name: 'つきあかりいし', pocket: 'evolution', price: 0, evolve: true, desc: 'つきの ひかりを ためこんだ いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'sun_stone', name: 'ひだまりいし', pocket: 'evolution', price: 0, evolve: true, desc: 'たいようの ぬくもりが ある いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'ice_stone', name: 'しもばしらいし', pocket: 'evolution', price: 0, evolve: true, desc: 'さわると つめたい いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'dusk_stone', name: 'たそがれいし', pocket: 'evolution', price: 0, evolve: true, desc: 'ゆうやけいろの くらい いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'dawn_stone', name: 'あけぼのいし', pocket: 'evolution', price: 0, evolve: true, desc: 'よあけの そらの いろの いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'shiny_stone', name: 'きらめきいし', pocket: 'evolution', price: 0, evolve: true, desc: 'まぶしく かがやく いし。ある モンスターを しんかさせる。' }),
+  I({ id: 'rune_stone', name: 'ルーンいし', pocket: 'evolution', price: 0, evolve: true, desc: 'いにしえの もじが きざまれた いし。ある モンスターを しんかさせる。' }),
+
+  // ---- 大事なもの
+  I({ id: 'dex', name: 'モンスターずかん', pocket: 'key', price: 0, desc: 'であった モンスターを きろくする ずかん。' }),
+  I({ id: 'learn_ring', name: 'がくしゅうのわ', pocket: 'key', price: 0, desc: 'たたかって いない なかまも けいけんちを もらえる。つかうと オンと オフが きりかわる。' }),
+  I({ id: 'tide_board', name: 'うしおボード', pocket: 'key', price: 0, desc: 'みずの うえを わたれる ボード。みずべで つかう。' }),
+  I({ id: 'wind_feather', name: 'かぜのはね', pocket: 'key', price: 0, desc: 'いちど いった まちへ かぜに のって とんで いける。' }),
+  I({ id: 'town_map', name: 'ソラツギのちず', pocket: 'key', price: 0, desc: 'ソラツギちほうの ちず。いまいる ばしょが わかる。' }),
+  I({ id: 'rune_shard', name: 'ルーンのかけら', pocket: 'key', price: 0, desc: 'いせきで みつけた ひかる いしの かけら。' }),
+  I({ id: 'old_amber', name: 'こはくのかせき', pocket: 'key', price: 0, desc: 'いにしえの モンスターが とじこめられた こはく。' }),
+  I({ id: 'old_shell', name: 'うずまきのかせき', pocket: 'key', price: 0, desc: 'うずまきの かたちを した かせき。' }),
+  I({ id: 'old_wing', name: 'ひれのかせき', pocket: 'key', price: 0, desc: 'おおきな せびれの あとが のこる かせき。' }),
+  I({ id: 'old_bone', name: 'くびながのかせき', pocket: 'key', price: 0, desc: 'とても ながい くびの ほねの かせき。' }),
+  I({ id: 'sky_key', name: 'てんのかぎ', pocket: 'key', price: 0, desc: 'てんの はしを ひらく かぎ。ルーンが あおく ひかっている。' }),
+];
+
+/** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */
+const TYPE_CHARMS: ItemData[] = TYPES.map((t) => ({
+  id: `charm_${t}`, name: `${TYPE_NAMES[t]}のおまもり`, pocket: 'held', price: 0, held: 'type_boost', heldType: t,
+  desc: `もたせると ${TYPE_NAMES[t]}タイプの わざが すこし つよくなる。`,
+}));
+
+/** わざのまきもの（技データの tm 番号から作る。使っても なくならない） */
+const SCROLLS: ItemData[] = MOVE_LIST.filter((m) => m.tm).sort((a, b) => (a.tm ?? 0) - (b.tm ?? 0)).map((m) => ({
+  id: `tm${String(m.tm).padStart(2, '0')}`,
+  name: `まきもの${String(m.tm).padStart(2, '0')} ${m.name}`,
+  pocket: 'tm',
+  price: m.power >= 90 ? 5000 : m.power >= 70 ? 3000 : 2000,
+  tmMove: m.id,
+  desc: `${m.name}を おぼえさせる まきもの。 なんどでも つかえる。`,
+}));
+
+export const ITEM_LIST: ItemData[] = [...BASE, ...TYPE_CHARMS, ...SCROLLS];
+export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));
+
+/** あとから道具を足す（イベント用の特別な道具など） */
+export function registerItems(list: ItemData[]): void {
+  for (const it of list) {
+    if (ITEMS[it.id]) continue;
+    ITEM_LIST.push(it);
+    ITEMS[it.id] = it;
+  }
+}

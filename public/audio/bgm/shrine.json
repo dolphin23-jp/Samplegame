@@ -1,0 +1,12 @@
+{
+  "loopStart": 28.328345,
+  "loopEnd": 66.635057,
+  "sampleRate": 44100,
+  "loopStartSample": 1249280,
+  "loopEndSample": 2938606,
+  "matchScore": 0.9858,
+  "waveCorr": 0.4431,
+  "source": "shrine.mp3",
+  "model": "lyria-3.5",
+  "loudnessTarget": -16.0
+}

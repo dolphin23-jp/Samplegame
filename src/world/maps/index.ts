@@ -1,0 +1,27 @@
+/**
+ * すべてのマップの入口。章ごとのファイル（ch1.ts など）が MapDef の配列を出し、ここでまとめる。
+ */
+import type { MapDef } from '../types';
+import { MAPS as CH0 } from './ch0';
+import { MAPS as CH1 } from './ch1';
+import { MAPS as CH2 } from './ch2';
+import { MAPS as CH3 } from './ch3';
+
+export const ALL_MAPS: MapDef[] = [...CH0, ...CH1, ...CH2, ...CH3];
+const BY_ID = new Map<string, MapDef>();
+for (const m of ALL_MAPS) {
+  if (BY_ID.has(m.id)) console.warn(`マップ id がかぶっています: ${m.id}`);
+  BY_ID.set(m.id, m);
+}
+export const MAP_IDS: string[] = ALL_MAPS.map((m) => m.id);
+
+export function hasMap(id: string): boolean {
+  return BY_ID.has(id);
+}
+
+export function getMapDef(id: string): MapDef {
+  const m = BY_ID.get(id);
+  if (m) return m;
+  console.error(`マップ ${id} が ありません。さとやまの村に もどります`);
+  return BY_ID.get('satoyama') ?? ALL_MAPS[0];
+}

@@ -79,7 +79,7 @@ export class MessageBox {
 /** メッセージを表示して、読み終わったら閉じるシーン */
 export class MessageScene extends Scene {
   private box: MessageBox;
-  constructor(game: Game, text: string, private onDone?: () => void) {
+  constructor(game: Game, text: string, private onDone?: () => void, private speaker?: string) {
     super(game);
     this.overlay = true;
     this.box = new MessageBox(game);
@@ -93,6 +93,14 @@ export class MessageScene extends Scene {
     }
   }
   render(ctx: CanvasRenderingContext2D): void {
+    if (this.speaker) drawSpeaker(ctx, this.game, this.speaker);
     this.box.render(ctx);
   }
+}
+
+/** 話している人の名前（メッセージ欄の左上に小さな札） */
+export function drawSpeaker(ctx: CanvasRenderingContext2D, game: Game, name: string): void {
+  const w = game.font.measure(name) + 28;
+  drawWindow(ctx, MSG_BOX.x + 8, MSG_BOX.y - 30, w, 34);
+  game.font.draw(ctx, name, MSG_BOX.x + 22, MSG_BOX.y - 21, UI.accent, UI.shadow);
 }

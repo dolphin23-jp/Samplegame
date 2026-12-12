@@ -1,0 +1,74 @@
+{
+ "model": "gpt_image_2_6 (Higgsfield), 3:2, 1k, medium, background transparent; style reference = public/sprites/field/house_red.png x3 on magenta (uploaded media ac53ccc8-b9a2-4f3c-b40e-088348079b89)",
+ "template": "Pixel art buildings for a top-down 2D monster-collecting RPG town map, in the same style as the reference image (a small house from the same game): crisp pixel art, clean dark outlines, soft shading, bright cheerful colors. {n} separate buildings standing in one row on a flat solid pure magenta #FF00FF background, with wide empty space between them, all drawn at the same scale. Every building is shown in a straight front view with a slight top-down angle like the reference: the front wall faces the viewer, the roof is seen slightly from above, no side walls visible, symmetrical, with its entrance at the bottom center of the front wall. From left to right: {descs}. No text, no letters or numbers anywhere (signs use simple pictograms), no people, no ground, no grass, no shadows.",
+ "descriptions": {
+  "lab": "a modern research laboratory, about 1.2 times wider than tall: white walls with teal accents, a flat roof with a small satellite dish and a rooftop vent, a row of wide blue windows, glass double sliding doors at the bottom center under a small teal canopy",
+  "heal": "a friendly monster care center, about as wide as tall: cream walls, a warm orange tiled roof, a round green leaf emblem on the front above the entrance, wide glass double doors at the bottom center, windows on both sides with flower boxes",
+  "shop": "a small item shop, about as wide as tall: beige walls, a blue tiled roof, a green-and-white striped awning above the entrance, a hanging sign with a simple shopping bag pictogram, display windows, a glass door at the bottom center",
+  "cabin": "a small log cabin, a bit taller than wide: log walls, a steep green roof, a stone chimney, a wooden door at the bottom center, a small window with shutters",
+  "hut_snow": "a cozy mountain hut in winter, about as wide as tall: wooden walls, a steep roof covered in thick white snow with icicles hanging from the eaves, a snowy stone chimney, a wooden door at the bottom center, warm yellow lit windows",
+  "trial": "a grand trial hall for monster battles, slightly wider than tall: white stone walls with columns, a blue roof, a large golden winged crest emblem on the front, a short flight of steps leading to a tall double door at the bottom center",
+  "tower": "a tall slender sacred tower, about 1.5 times taller than wide: white stone walls with gold trim and ornaments, three tiers with small balconies, a golden spire on top, an arched double door at the bottom center",
+  "city_a": "a four-story city apartment building, a little taller than wide: orange brick walls, rows of windows with small balconies and plants, a flat roof with a water tank, double glass entrance doors at the bottom center under a small canopy",
+  "city_b": "a five-story modern office building, a little taller than wide: grey concrete frame with blue glass windows, a rooftop antenna, wide glass entrance doors at the bottom center",
+  "harbor": "a harbor warehouse and ferry office, about 1.6 times wider than tall: corrugated blue-grey metal walls, a red roof, a large rolling shutter door on the left part of the front, a glass office double door at the bottom center, a round orange-and-white life ring hanging on the wall",
+  "lighthouse": "a lighthouse, about three times taller than wide: a round tower with white and red horizontal stripes, a black lantern room with a glowing yellow light and a small balcony at the top, a small arched wooden door at the bottom center",
+  "shrine": "a traditional wooden shrine hall, about as wide as tall: a dark grey curved roof with upturned eaves, vermilion red pillars, white walls, wooden sliding double doors at the bottom center with a short flight of wooden steps in front, a thick braided straw rope hanging above the entrance",
+  "ruin_gate": "an ancient ruined stone gate, about as wide as tall: two massive weathered stone pillars with a heavy carved stone lintel on top, carved rune patterns glowing bright blue, green vines hanging down, a dark passage between the pillars at the bottom center",
+  "tent": "a camping dome tent, a bit wider than tall: orange fabric with grey poles, the front flap rolled open showing a dark entrance at the bottom center",
+  "gate": "a small checkpoint gatehouse, a bit wider than tall: beige plaster walls, a red tiled roof, a wide open doorway at the bottom center",
+  "cave_mouth": "a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock with a dark arched cave opening at the bottom center and a few tufts of moss"
+ },
+ "sheets": {
+  "b1": [
+   "lab",
+   "heal"
+  ],
+  "b2": [
+   "shop",
+   "cabin",
+   "hut_snow"
+  ],
+  "b3": [
+   "trial",
+   "tower"
+  ],
+  "b4": [
+   "city_a",
+   "city_b"
+  ],
+  "b5": [
+   "harbor",
+   "lighthouse"
+  ],
+  "b6": [
+   "shrine",
+   "ruin_gate"
+  ],
+  "b7": [
+   "tent",
+   "gate",
+   "cave_mouth"
+  ]
+ },
+ "regenerated": {
+  "descriptions": {
+   "city_a": "a wide three-story city apartment building, clearly wider than tall like a wide box: orange brick walls, three rows of windows with small balconies and potted plants, a flat roof with a water tank, double glass entrance doors at the bottom center under a small green canopy",
+   "city_b": "a wide three-story modern office building, about as wide as tall: grey concrete frame with bands of blue glass windows, a rooftop antenna and air vents, wide glass entrance doors at the bottom center under a flat canopy",
+   "tower": "a stout sacred temple tower that is only a little taller than wide (height about 1.4 times the width) with a wide square base: white stone walls with gold trim and ornaments, two tiers with small balconies, a blue roof with a golden spire on top, a large arched double door at the bottom center",
+   "shop": "a small item shop, about as wide as tall: beige walls, a blue tiled roof, a green-and-white striped awning above the entrance, a hanging sign with a simple shopping bag pictogram, two display windows showing only colorful potion bottles and wrapped gift boxes, a glass door at the bottom center"
+  },
+  "sheets": {
+   "b8": [
+    "city_a",
+    "city_b"
+   ],
+   "b9": [
+    "tower",
+    "shop"
+   ]
+  },
+  "why": "b4 city_a/city_b and b3 tower came out far too tall for their footprints; b2 shop had a red-and-white ball in its display window that resembles an existing franchise item. b8/b9 are used for those four; b2/b3/b4 raws kept for reference."
+ },
+ "pixelize": "build_more_assets.sh buildings (cutfit, per-building box fit width=tiles*32, height<=tiles*32+56, 32 colours; b1 came back with an opaque white background -> --flood 70)"
+}
