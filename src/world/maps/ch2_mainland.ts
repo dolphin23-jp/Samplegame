@@ -5,6 +5,7 @@
 import type { MapDef, Script } from '../types';
 import { FLAGS, rivalTrainerId, VAR_STARTER } from '../story';
 import { HEAL_ENTRY, healHouse, HOUSE_ENTRY, relearnScript, SHOP_ENTRY, shopHouse, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { comeTo, giftOnce, item } from './ch2_util';
 import { ENC } from './ch2_enc';
 
@@ -328,6 +329,7 @@ export const MAPS: MapDef[] = [
   ]),
   shopHouse('minato_shop', 'ミナトの よろずや', { to: 'minato', x: 13, y: 10 }, shopStock, shopMore, [
     { kind: 'npc', x: 6, y: 5, sprite: 'lass', move: 'look', text: 'しれんの あかしが ふえると いい カプセルを\nうって もらえるのよ。 たのしみ！' },
+    heldVendor('minato', 7, 5),
   ]),
   smallHouse('minato_house1', 'ふなだいくの いえ', { to: 'minato', x: 20, y: 10 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'worker', facing: 'down', move: 'still', script: async (s) => {

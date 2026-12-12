@@ -5,6 +5,7 @@
 import { MOVE_LIST } from './moves';
 import type { ItemData } from './schema';
 import { TYPES, TYPE_NAMES } from './types';
+import { EXTRA_HELD, withShopPrice } from './heldItems';
 
 const I = (d: ItemData): ItemData => d;
 
@@ -131,7 +132,7 @@ const SCROLLS: ItemData[] = MOVE_LIST.filter((m) => m.tm).sort((a, b) => (a.tm ?
   desc: `${m.name}を おぼえさせる まきもの。 なんどでも つかえる。`,
 }));
 
-export const ITEM_LIST: ItemData[] = [...BASE, ...TYPE_CHARMS, ...SCROLLS];
+export const ITEM_LIST: ItemData[] = [...BASE, ...TYPE_CHARMS, ...SCROLLS, ...EXTRA_HELD].map(withShopPrice);
 export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));
 
 /** あとから道具を足す（イベント用の特別な道具など） */

@@ -73,6 +73,7 @@ const route3: MapDef = {
     item('route3', 4, 31, 5, 'cure_par'),
     item('route3', 5, 30, 38, 'repel_m', { hidden: true }),
     item('route3', 6, 30, 31, 'drop_m'),
+    item('route3', 7, 3, 37, 'sunadokei_rock'),
   ],
   edges: { s: { to: 'komorebi', offset: 4 } },
   encounters: {
@@ -247,6 +248,7 @@ const mineB1: MapDef = {
     item('kaneyama_mine_b1', 5, 37, 24, 'drop_m'),
     item('kaneyama_mine_b1', 6, 29, 10, 'dusk_capsule', { count: 2 }),
     item('kaneyama_mine_b1', 7, 11, 21, 'cure_all', { hidden: true }),
+    item('kaneyama_mine_b1', 8, 37, 15, 'endure_sash'),
   ],
   warps: [
     { x: 3, y: 2, to: 'kaneyama_mine', tx: 4, ty: 4, facing: 'down' },

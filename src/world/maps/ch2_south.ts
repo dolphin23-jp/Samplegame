@@ -5,6 +5,7 @@
 import type { MapDef, Script } from '../types';
 import { FLAGS } from '../story';
 import { HEAL_ENTRY, healHouse, HOUSE_ENTRY, SHOP_ENTRY, shopHouse, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { giftOnce, item, pushBack } from './ch2_util';
 import { ENC } from './ch2_enc';
 
@@ -138,6 +139,7 @@ export const MAPS: MapDef[] = [
       item(16, 29, 'revive', 'item_sea_route5_4', { hidden: true }),
       item(2, 31, 'high_capsule', 'item_sea_route5_5'),
       item(34, 29, 'pp_drop', 'item_sea_route5_6', { hidden: true }),
+      item(5, 12, 'amaoto_rock', 'item_sea_route5_7'),
     ],
     edges: { n: { to: 'minato', offset: 0 }, e: { to: 'shiosai', offset: -14 } },
     encounters: ENC.sea_route5,
@@ -229,6 +231,7 @@ export const MAPS: MapDef[] = [
     ['capsule', 'good_capsule', 'net_capsule', 'dive_capsule', 'drop_m', 'drop_l', 'cure_par', 'cure_psn', 'cure_all', 'revive', 'repel_m'],
     [{ badges: 5, items: ['high_capsule', 'repel_l'] }, { badges: 6, items: ['drop_max'] }], [
       { kind: 'npc', x: 6, y: 5, sprite: 'sailor', move: 'look', text: 'もぐりカプセルは うみの モンスターに\nよく きくんだ。 ふなのりの ひつじゅひん！' },
+      heldVendor('shiosai', 7, 5),
     ]),
   smallHouse('shiosai_house1', 'シオサイの いえ', { to: 'shiosai', x: 26, y: 18 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'woman', move: 'look', text: 'ナギサさんの しれんは うずしお。\nどの うずに のるかで いきさきが かわるの。' },

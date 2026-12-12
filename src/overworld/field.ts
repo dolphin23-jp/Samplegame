@@ -24,6 +24,7 @@ import { aliveCount, hasItem } from '../game/state';
 import { isFainted } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
 import { battleBgFor, startWildBattle } from '../battle/launch';
+import { NUSHI } from '../world/nushi';
 
 export const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const OPPOSITE: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -594,7 +595,7 @@ export class FieldScene extends Scene {
   private async symbolEncounter(s: Parameters<Script>[0], o: SymbolObj): Promise<void> {
     await s.say(o.text);
     await s.cry(o.species);
-    const r = await s.wild(o.species, o.level, { legend: o.legend, moves: o.moves, noRun: o.legend });
+    const r = await s.wild(o.species, o.level, { legend: o.legend, moves: o.moves, noRun: o.legend, build: o.build ?? NUSHI[o.flag] });
     if (r === 'win' || r === 'caught') s.set(o.flag);
   }
 

@@ -212,6 +212,7 @@ const forest: MapDef = {
     item('sasayaki_forest', 5, 38, 10, 'repel_s', { hidden: true }),
     item('sasayaki_forest', 6, 29, 36, 'cure_slp'),
     item('sasayaki_forest', 7, 12, 29, 'capsule', { count: 2 }),
+    item('sasayaki_forest', 8, 7, 39, 'moss'),
     ...decor('stump', [[13, 36], [27, 38], [36, 22]]),
     ...decor('bush', [[8, 35], [31, 34]]),
   ],

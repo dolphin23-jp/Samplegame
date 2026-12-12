@@ -2,12 +2,24 @@
  * 旅立ち: 主人公の家 → さとやまの村 → ツクモ博士の研究所（最初の 1 匹）。
  * 北の出口から 1ばんどうろ（ch1.ts）へ続く。
  */
-import type { MapDef, Script } from '../types';
+import type { MapDef, Script, ScriptCtx } from '../types';
 import { FLAGS, rivalStarterIndex, STARTERS, VAR_STARTER } from '../story';
 import { HOUSE_ENTRY, smallHouse } from './common';
+import { DIFFICULTIES, DIFFICULTY_HELP, DIFFICULTY_NAME } from '../../game/difficulty';
 
 const PROF = 'ツクモはかせ';
 const MAMA = 'おかあさん';
+
+/** たびの むずかしさ（game/difficulty.ts。あとから せっていで かえられる） */
+async function chooseDifficulty(s: ScriptCtx): Promise<void> {
+  await s.say('ところで…… たびの きびしさは ひとそれぞれ。\nどのくらいの てごたえが いいかな？', PROF);
+  for (;;) {
+    const i = await s.choose('たびの むずかしさを えらんでね。', DIFFICULTIES.map((d) => DIFFICULTY_NAME[d]));
+    const d = DIFFICULTIES[Math.max(0, i)];
+    await s.say(`${DIFFICULTY_NAME[d]}…… ${DIFFICULTY_HELP[d]}。`, PROF);
+    if (await s.yesno(`${DIFFICULTY_NAME[d]}で いいかな？\n（あとから せっていで かえられるよ）`)) { s.setDifficulty(d); return; }
+  }
+}
 
 /** はじめの語り（暗い画面のまま、名前を決める） */
 const intro: Script = async (s) => {
@@ -24,6 +36,7 @@ const intro: Script = async (s) => {
   await s.say('きみには となりの いえに すむ\nおさななじみが いたね。 なまえは……？', PROF);
   await s.nameInput('rival');
   await s.say('そうそう、 {rival}だ！ ふたりとも\nちいさい ころから げんきいっぱいだったなあ。', PROF);
+  await chooseDifficulty(s);
   await s.say('{player}！ きみの ぼうけんが いま はじまる！\nモンスターたちと いっしょに そらへ つづく みちを あるこう！', PROF);
   s.set(FLAGS.introDone);
 };

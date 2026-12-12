@@ -55,6 +55,12 @@ export interface BattleOpts {
   enemyItems?: string[];
   /** 入れかえ戦（相手が次を出す前に、こちらも入れかえるか聞く） */
   shift?: boolean;
+  /** ぬし・伝説: 戦闘の はじめに 相手に かかる 能力ランク（「つよい オーラを まとっている！」） */
+  startBoosts?: Partial<Record<BoostKey, number>>;
+  /** プレイヤーが バッグの 道具を つかえない（むずかしさ しんげき の 試練・ボス戦） */
+  noItems?: boolean;
+  /** がくしゅうのわ で 戦っていない 仲間が もらう 割合（ふだんは 0.5） */
+  expShareRate?: number;
 }
 
 const STAT_NAMES: Record<BoostKey, string> = {
@@ -181,11 +187,22 @@ export class Battle {
     }
     this.sendOut(1, e, false);
     this.sendOut(0, p, false);
+    const aura = this.opts.startBoosts;
+    if (aura && Object.values(aura).some((v) => v)) {
+      const foe = this.sides[1].active!;
+      this.msg(`${this.nameOf(foe)}は つよい オーラを まとっている！`);
+      this.boost(foe, aura, true);
+    }
     const first = this.order();
     this.entryEffects(first[0]);
     this.entryEffects(first[1]);
     this.phase = 'action';
     return this.flush();
+  }
+
+  /** プレイヤーが 道具を つかえない ときの ことば（つかえるなら null） */
+  get itemBlockReason(): string | null {
+    return this.opts.noItems ? 'この しょうぶでは どうぐを つかえない！' : null;
   }
 
   /** プレイヤーが選べる技（PP・ちょうはつ・こだわり・いくさのベストを考慮） */
@@ -1438,7 +1455,7 @@ export class Battle {
       const fought = this.participants.has(i);
       if (!fought && !this.opts.expShare) return;
       const lucky = !!m.item && ITEMS[m.item]?.held === 'lucky_egg';
-      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : 0.5 });
+      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : this.opts.expShareRate ?? 0.5 });
       addEvs(m, s.evYield);
       if (m.level >= 100) return;
       const from = expProgress(m);
@@ -1726,6 +1743,7 @@ export class Battle {
     const it = ITEMS[itemId];
     const m = this.sides[side].party[target];
     if (!it || !m) return;
+    if (side === 0 && this.opts.noItems) { this.msg(this.itemBlockReason!); return; }
     const who = side === 0 ? this.opts.playerName : this.opts.trainerName ?? 'あいて';
     this.msg(`${who}は ${it.name}を つかった！`);
     const act = this.sides[side].active;

@@ -3,6 +3,7 @@
  * start が無いので タイトルから はじまる。
  */
 export default async function (pt) {
+  pt.choose(/むずかしさ/, 'むずかしい'); // ちょうせいの きほん
   await pt.stage('title', async () => {
     await pt.sleep(1200);
     await pt.shot('title');

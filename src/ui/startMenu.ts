@@ -10,6 +10,7 @@ import { showDialog } from './dom';
 import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
 import { exportSave, migrate, writeSave, writeSettings } from '../save/save';
 import { hasItem, playTime } from '../game/state';
+import { battleStyleFree, DIFFICULTIES, DIFFICULTY_NAME, difficultyOf } from '../game/difficulty';
 import type { FieldScene } from '../overworld/field';
 import { PartyScene } from './party';
 import { BagScene } from './bag';
@@ -212,8 +213,8 @@ type SettingRow =
   | { kind: 'back'; label: string; help: string };
 
 /** 1 行の高さ（タップしやすいように広め） */
-const SET_ROW = 36;
-const SET_Y = 48;
+const SET_ROW = 33;
+const SET_Y = 44;
 /** 音量の目盛り（10 こ）と左右の矢印の位置 */
 const VOL = { minus: 228, blocks: 270, block: 18, plus: 456, value: 520 };
 /** 選択肢の札 */
@@ -239,8 +240,11 @@ export class SettingsScene extends Scene {
         get: () => touch.indexOf(s.touchControls), set: (i) => { s.touchControls = touch[i]; } },
       { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーションを みるか どうか', options: ['みる', 'みない'],
         get: () => (s.battleAnim ? 0 : 1), set: (i) => { s.battleAnim = i === 0; } },
-      { kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（いれかえ）', options: ['いれかえ', 'かちぬき'],
-        get: () => (s.battleStyle === 'shift' ? 0 : 1), set: (i) => { s.battleStyle = i === 0 ? 'shift' : 'set'; } },
+      { kind: 'option', label: 'むずかしさ', help: 'あいての つよさ（いつでも かえられる）', options: DIFFICULTIES.map((d) => DIFFICULTY_NAME[d]),
+        get: () => DIFFICULTIES.indexOf(difficultyOf(s)), set: (i) => { s.difficulty = DIFFICULTIES[i]; } },
+      { kind: 'option', label: 'しあいの ルール', help: 'たおしたとき いれかえるか きく（ふつう だけ）', options: ['いれかえ', 'かちぬき'],
+        get: () => (battleStyleFree(difficultyOf(s)) && s.battleStyle === 'shift' ? 0 : 1),
+        set: (i) => { if (battleStyleFree(difficultyOf(s))) s.battleStyle = i === 0 ? 'shift' : 'set'; } },
       { kind: 'back', label: 'もどる', help: 'せっていを おわる' },
     ];
   }

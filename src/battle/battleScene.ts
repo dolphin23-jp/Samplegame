@@ -20,7 +20,7 @@ import { MessageBox, MSG_BOX } from '../ui/message';
 import { drawCursor, drawWindow, hit, UI } from '../ui/window';
 import type { TrainerDef } from '../world/types';
 import { battleBackground, drawPlatform } from './backdrop';
-import { Battle } from './engine/battle';
+import { Battle, type BattleOpts } from './engine/battle';
 import type { Action, BattleEvent, BattleResult, Side, Snap } from './engine/state';
 
 export interface BattleSetup {
@@ -36,6 +36,8 @@ export interface BattleSetup {
   canLose?: boolean;
   place: 'grass' | 'cave' | 'water' | 'other';
   weather: Weather | null;
+  /** むずかしさ・ぬしの オーラなど（launch.ts が きめる。下の 既定値を うわがき） */
+  opts?: Partial<BattleOpts>;
 }
 
 /** 画面の配置（640×360）。敵は右奥、味方は左手前。味方の足元はメッセージ欄に少し隠れる */
@@ -147,6 +149,7 @@ export class BattleScene extends Scene {
       symbol: setup.symbol,
       enemyItems: tr?.items,
       shift: s.settings.battleStyle === 'shift',
+      ...setup.opts,
     });
     this.showTrainer.enemy = setup.kind === 'trainer';
     if (setup.kind === 'wild') {
@@ -744,6 +747,11 @@ export class BattleScene extends Scene {
         if (this.moveCursor >= b.player.mon.moves.length) this.moveCursor = 0;
         return;
       case 1:
+        if (b.itemBlockReason) {
+          this.mode = 'steps';
+          this.queue(this.say(b.itemBlockReason), this.call(() => this.openCommand()));
+          return;
+        }
         this.mode = 'wait';
         this.game.scenes.push(new BagScene(this.game, {
           mode: 'battle',

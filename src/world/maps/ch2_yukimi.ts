@@ -76,6 +76,7 @@ export const MAPS: MapDef[] = [
       item(36, 6, 'tm13', 'item_yukimi_4'),
       item(27, 3, 'pp_drop', 'item_yukimi_5', { hidden: true }),
       item(7, 21, 'revive', 'item_yukimi_6'),
+      item(37, 2, 'yukimuro_rock', 'item_yukimi_7'),
     ],
     edges: { s: { to: 'sea_route6', offset: -8 } },
     encounters: ENC.yukimi,
