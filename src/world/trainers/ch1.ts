@@ -7,7 +7,7 @@ import type { TrainerDef, TrainerMon } from '../types';
 const m = (species: string, level: number, moves?: string[], item?: string): TrainerMon =>
   ({ species, level, ...(moves ? { moves } : {}), ...(item ? { item } : {}) });
 
-const GRUNT = { cls: 'ヨイヤミだん したっぱ', prize: 40, ai: 1 as const, bgm: 'villain_battle', eyeBgm: 'hq' };
+const GRUNT = { cls: 'ヨイヤミだん', prize: 40, ai: 1 as const, bgm: 'villain_battle', eyeBgm: 'hq' };
 const LEADER = { cls: 'しれんの ぬし', prize: 100, ai: 2 as const, bgm: 'leader_battle' };
 const DESHI = { cls: 'しれんの でし', prize: 30, ai: 1 as const };
 

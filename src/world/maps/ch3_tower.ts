@@ -251,6 +251,7 @@ const ending: Script = async (s) => {
   s.set(FLAGS.gameClear);
   if (s.flag('ch3_amaka_judged') && !s.flag('ch3_amaka_caught')) s.set('ch3_amaka_retry');
   await s.warp('home_2f', 2, 3, 'down');
+  await s.heal(); // ひとばん やすんで なかまも げんきに（ふっかつ ばしょも いえに）
   await s.say('……あさの ひかりで めが さめた。\nまどの そとに あおい そらが ひろがっている。');
   await s.say('たびは おわらない。\nそらの むこうに まだ みぬ なにかが まっている！');
 };

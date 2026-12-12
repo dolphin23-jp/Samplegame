@@ -464,7 +464,7 @@ const ALTAR: MapDef = {
     { kind: 'decor', x: 7, y: 8, sprite: 'rune_stone', solid: true },
     { kind: 'decor', x: 12, y: 8, sprite: 'rune_stone', solid: true },
     { kind: 'npc', id: 'yunagi', x: 9, y: 6, sprite: 'yunagi', facing: 'up', move: 'still', hideIf: FLAGS.yunagiDefeated },
-    { kind: 'trigger', x: 8, y: 11, w: 4, h: 1, hideIf: FLAGS.yunagiDefeated, script: altarEvent },
+    { kind: 'trigger', x: 8, y: 10, w: 4, h: 1, hideIf: FLAGS.yunagiDefeated, script: altarEvent },
     { kind: 'symbol', x: 9, y: 5, species: ENC.amakakeru.species, level: ENC.amakakeru.level, flag: AMAKA, text: ENC.amakakeru.text, legend: true, showIf: FLAGS.yunagiDefeated },
     { kind: 'symbol', x: 9, y: 5, species: ENC.amakakeru.species, level: ENC.amakakeru.level, flag: AMAKA2, text: 'アマカケルが そらから もどってきた！\nいかりの いなずまが はしる！', legend: true, showIf: 'ch3_amaka_retry' },
     { kind: 'trigger', x: 8, y: 20, w: 4, h: 1, showIf: AMAKA, hideIf: 'ch3_amaka_caught', script: async (s) => {

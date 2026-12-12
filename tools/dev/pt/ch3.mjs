@@ -17,6 +17,12 @@ export const start = {
 };
 
 export default async function (pt) {
+  // ほかの章の人が ファイルを書きかえると vite が ページを読みなおして 状態が消える。
+  // 通しプレイのあいだは 読みなおしを ことわる（beforeunload → ダイアログは自動で「とどまる」）
+  pt.page.on('dialog', (d) => { d.dismiss().catch(() => {}); });
+  await pt.page.evaluate(() => {
+    window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
+  });
   // 主人公の 1 匹目は ほのお（hibanagiri）→ ライバルは みず（rival*_b）
   await pt.page.evaluate(() => { window.__game.save.vars.starter = 1; });
   const lane = async (x, y, dir) => {
@@ -133,7 +139,7 @@ export default async function (pt) {
   await pt.stage('sky_altar', async () => {
     await pt.go('sky_altar');
     await pt.boost(60);
-    await pt.walk(9, 11);
+    await pt.walk(9, 10);
     await pt.expectFlag('yunagi_defeated');
     await pt.shot('amakakeru_awake');
     await pt.boost(62);
