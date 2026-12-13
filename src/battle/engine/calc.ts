@@ -4,10 +4,9 @@
  */
 import { ITEMS } from '../../data/items';
 import type { MajorStatus, MoveData, StatKey, Terrain } from '../../data/schema';
-import { SPECIES } from '../../data/species';
 import { effectiveness, type TypeId } from '../../data/types';
 import type { Battle } from './battle';
-import { abilityPowerMod, condBasePower, condPriority, floating, moveTypeV2, statMultV2 } from './mihate';
+import { abilityPowerMod, accMultV2, canEvolveHere, condBasePower, condPriority, floating, ignoresEvasion, lockedOn, moveTypeV2, speedModV2, statMultV2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
@@ -186,7 +185,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   }
   const tItem = t.mon.item ? ITEMS[t.mon.item] : undefined;
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
-  if (tItem?.held === 'eviolite' && SPECIES[t.mon.species]?.evo?.length) D = Math.floor(D * 1.5);
+  if (tItem?.held === 'eviolite' && canEvolveHere(t.mon.species)) D = Math.floor(D * 1.5);
   if (defKey === 'spd' && tItem?.held === 'assault_vest') D = Math.floor(D * 1.5);
   if (defKey === 'spd' && b.field.weather === 'sand' && t.types.includes('rock')) D = Math.floor(D * 1.5);
   if (defKey === 'def' && b.field.weather === 'snow' && t.types.includes('ice')) D = Math.floor(D * 1.5);
@@ -271,7 +270,7 @@ export function accuracyOf(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
 
 /** 命中（% の数。'always' は 判定なしで 当たる） */
 function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number | 'always' {
-  if (c.ability === 'no_guard' || t.ability === 'no_guard') return 'always';
+  if (c.ability === 'no_guard' || t.ability === 'no_guard' || lockedOn(c)) return 'always';
   // どくタイプが つかう もうどくの技は 必ず 当たる
   if (mv.cat === 'status' && mv.status === 'tox' && c.types.includes('poison')) return 'always';
   if (t.v.semi) return 0;
@@ -281,12 +280,13 @@ function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): numbe
   if (!base) return 'always';
   if (mv.cat === 'status' && t.side === c.side) return 'always';
   let acc = base;
-  const ignoreEva = c.ability === 'keen_eye';
+  const ignoreEva = c.ability === 'keen_eye' || ignoresEvasion(mv);
   const stage = c.boosts.acc - (ignoreEva || c.ability === 'unaware' ? 0 : t.boosts.eva);
   acc *= accMult(stage);
   if (c.ability === 'compound_eyes') acc *= 1.3;
   if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
+  acc *= accMultV2(b, c);
   return acc;
 }
 
@@ -295,6 +295,7 @@ export function speedOf(b: Battle, c: Combatant): number {
   const w = b.field.weather;
   if ((c.ability === 'swift_swim' && w === 'rain') || (c.ability === 'chlorophyll' && w === 'sun')
     || (c.ability === 'sand_rush' && w === 'sand') || (c.ability === 'slush_rush' && w === 'snow')) s *= 2;
+  s *= speedModV2(b, c);
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'choice_scarf') s = Math.floor(s * 1.5);
   if (b.sides[c.side].tailwind > 0) s *= 2;
   if (c.mon.status === 'par') s = Math.floor(s / 2);

@@ -8,6 +8,7 @@ import { MOVES_MIHATE_SHARED } from './movesMihateShared';
 import { MIHATE_ACT2_SPECIES } from './speciesMihateAct2';
 import type { MoveData, SpeciesData } from './schema';
 import { SPECIES } from './species';
+import { EXTRA_V2_ACT1 } from './speciesMihateAct1';
 import type { TypeId } from './types';
 
 function seeded(id: string): () => number {
@@ -72,15 +73,19 @@ const EXTRA_V2: Record<string, [number, string][]> = {
   hanzaki_mihate: [[14, 'doku_no_numeri'], [22, 'shiodoki_no_nami'], [28, 'numa_no_dokuki'], [36, 'doromizu_nagashi']],
   yagori_mihate: [[14, 'doku_no_numeri'], [22, 'numa_no_dokuki']],
   tonboryu_mihate: [[14, 'doku_no_numeri'], [22, 'numa_no_dokuki'], [34, 'sakeme_no_kiba']],
-  itomaki_mihate: [[16, 'susukinami']], ayatori_mihate: [[16, 'susukinami'], [24, 'fuwari_ito']],  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
+  itomaki_mihate: [[16, 'susukinami']], ayatori_mihate: [[16, 'susukinami'], [24, 'fuwari_ito']],
+  // 第 1 幕と なかほど（speciesMihateAct1.ts）
+  ...EXTRA_V2_ACT1,
+  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
   ...EXTRA_V2_ACT2,
 };
 
 /** 自動生成で えらぶ 技の 表（体験版の 種族は 体験版の 表だけ。本編の 種族は 本編の 技も。専用技は 入れない） */
 function poolOf(s: SpeciesData): MoveData[] {
   if (s.num <= 150 && !s.regionalOf) return MOVE_LIST;
-  if (ACT2_SPECIES.has(s.id)) return (act2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive)]);
-  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !ACT2_MOVES.has(m.id))]);
+  // extraOnly（第 1 幕で 足した 技）は どの 種族の 自動生成にも 入れない（EXTRA_V2 で 覚えさせる）
+  if (ACT2_SPECIES.has(s.id)) return (act2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly)]);
+  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly && !ACT2_MOVES.has(m.id))]);
 }
 let v2Pool: MoveData[] | null = null;
 let act2Pool: MoveData[] | null = null;
@@ -201,7 +206,8 @@ export function canLearnTm(s: SpeciesData, moveId: string): boolean {
   const m = MOVES[moveId];
   if (!m) return false;
   if (m.special && UNIVERSAL.has(m.special)) return true;
-  if (m.special === 'recharge') return !s.evo?.length;
+  // 地方を かぎった 分岐（EvoCond.campaign）は かぞえない（体験版の 覚える技を かえない）
+  if (m.special === 'recharge') return !s.evo?.some((e) => !e.campaign);
   if (s.types.includes(m.type)) return true;
   if (s.coverage?.includes(m.type)) return true;
   // ノーマルの攻撃技は、攻撃寄り・特攻寄りが合えば覚えられる

@@ -102,6 +102,14 @@ export type SpecialEffect =
   | 'moss_heal' // HP を 1/2 回復（あめ 2/3、はれ 1/4）
   | 'float' // 3 ターン 浮く（じめんの 技・しかけを うけない）
   | 'clear_grassy' // わかばのにわを 消す（消せる ときは cond・condPower で 威力が あがる）
+  // 第 1 幕と なかほど（data/movesMihateAct1.ts）
+  | 'random_power' // 威力が でたらめ（40/70/100/130/160。出やすさ 20/30/25/15/10%）
+  | 'ignore_evasion' // 相手の 回避の 上がりを 無視する
+  | 'lock_on' // 相手の 持ち物を 知り、次の ターン 自分の 技が 必ず 当たる
+  | 'crack' // 相手の 場に ひびわれ（出てきた 相手に じめんの 相性で 最大 HP の 1/8。浮いている者・ひこうは うけない）
+  | 'survey' // 5 ターン 味方の 場の 技の 命中 1.3 倍
+  | 'guidepost' // 5 ターン 交代で 出てきた 味方の すばやさ +1
+  | 'tidepool' // 5 ターン 味方 全員の HP を 毎ターン 1/16 回復
   // ここから 第 2 幕（砂の海・雪の森・地底の洞窟都市）の 技（data/movesMihateAct2.ts。処理は battle/engine/mihateAct2.ts）
   | 'bloom_type' // 朝・昼は くさ、夕方・夜は フェアリーの 技になる（よいまちのはな）
   | 'end_snow' // 当てたあと ゆきが やむ（ゆきおろし）
@@ -176,6 +184,11 @@ export interface MoveData {
   dualType?: TypeId;
   /** 専用技（覚える技の 自動生成に 入れない。learnsets.ts の EXTRA_V2 で 覚えさせる） */
   exclusive?: boolean;
+  /**
+   * 覚える技の 自動生成に 入れない（専用技では ない が、あとから 足した 技で 本編の ほかの 種族の 覚える技が
+   * ずれないように。learnsets.ts の EXTRA_V2 で 覚えさせる。movesMihateAct1.ts）
+   */
+  extraOnly?: boolean;
   /** 説明文（オリジナル。全角 40 文字程度） */
   desc: string;
 }
@@ -248,8 +261,18 @@ export type EvoMethod = (
 export interface EvoCond {
   time?: TimeOfDay[];
   weather?: WeatherKind[];
-  /** エリアの id（MapDef.area。例: 雪の森 snowforest）。その エリアで レベルアップ したとき */
+  /**
+   * エリアの id（MapDef.area。例: 雪の森 snowforest）か マップの id。その エリア・マップで レベルアップ したとき
+   * （大草原の 風の道のような エリアの なかの 場所は マップの id で 書く。game/weather.ts の envMatches）
+   */
   area?: string[];
+  /** この 持ち物を 持たせて レベルアップ（進化すると 持ち物は なくなる。levelUp: true と くみあわせて どの レベルでも） */
+  heldItem?: string;
+  /**
+   * この 地方の 冒険の なかだけ（体験版の 種族から 本編の 種族への 分岐。体験版では はたらかず、体験版の 進化は かわらない）。
+   * いまの 地方は game/weather.ts の worldEnv().campaign（フィールドが セーブから 書く）
+   */
+  campaign?: 'mihate';
 }
 
 /** 生息地。出現表と図鑑の分布表示に使う */

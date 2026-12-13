@@ -141,6 +141,7 @@ function absorbs(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: Type
   };
   if (type === 'grass' && ab === 'sap_sipper') return catchIt({ atk: 1 });
   if (type === 'electric' && ab === 'lightning_rod') return catchIt({ spa: 1 });
+  if (type === 'poison' && ab === 'dokumi') return catchIt({ spa: 1 });
   if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
   if (mv.flags?.includes('sound') && ab === 'soundproof') { b.reveal(t); b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return true; }
   return false;
@@ -213,8 +214,8 @@ function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
     case 'rapid_spin':
       if (!isFainted(c.mon)) {
         const h = b.sides[c.side].hazards;
-        if (h.rocks || h.spikes || h.tspikes || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
-        h.rocks = false; h.spikes = 0; h.tspikes = 0; c.v.leechSeed = false;
+        if (h.rocks || h.spikes || h.tspikes || h.crack || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
+        h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; c.v.leechSeed = false;
         boost(b, c, { spe: 1 }, true);
       }
       break;

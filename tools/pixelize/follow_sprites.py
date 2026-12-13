@@ -56,6 +56,8 @@ FRONT_FACES_RIGHT = {
     "hitsujigumo_kosame", "tobiko", "yagori_mihate",
     # ミハテ地方 第 2 幕
     "soriko",
+    # 第 1 幕と なかほど（speciesMihateAct1.ts）
+    "kagiwake",
 }
 
 

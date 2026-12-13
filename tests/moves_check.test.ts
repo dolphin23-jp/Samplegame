@@ -5,7 +5,7 @@ import { TYPES } from '../src/data/types';
 
 const PP_OK = new Set([5, 10, 15, 20, 25, 30, 35, 40]);
 /** 威力 0 でもダメージを与える技（ダメージは特別な計算で決まる） */
-const VARIABLE_POWER = new Set(['fixed_level', 'half_hp', 'super_fang', 'counter', 'mirror_coat', 'gyro_ball', 'reversal']);
+const VARIABLE_POWER = new Set(['fixed_level', 'half_hp', 'super_fang', 'counter', 'mirror_coat', 'gyro_ball', 'reversal', 'random_power']);
 
 describe('技データ（src/data/moves.ts）', () => {
   it('数はおよそ 200 で、id と名前が重複しない', () => {
