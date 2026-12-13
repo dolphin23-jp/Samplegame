@@ -161,13 +161,20 @@ export function tierOf(round: number): FacilitySet['tier'] {
   return Math.min(5, round + 1) as FacilitySet['tier'];
 }
 
-/** ラウンドの AI レベル（3 ラウンドめまで 2、その あと 3） */
-export function aiOf(round: number): 2 | 3 {
-  return round >= 3 ? 3 : 2;
+/**
+ * ラウンドの AI レベル（シングル: 3 ラウンドめまで 2、その あと 3）。
+ * ダブルは 2 体 ずつ 出るぶん 強い がわが おしきりやすく、同じ のぼりかたでは 1〜3 ラウンドめが やさしく なるので、1 ラウンド はやく 3 に する
+ */
+export function aiOf(round: number, format: FacilityFormat = 'single'): 2 | 3 {
+  return round >= (format === 'double' ? 2 : 3) ? 3 : 2;
 }
 
-/** ラウンドの どりょくちの かけりつ（1 ラウンドめ 0・2 ラウンドめ 0.5・その あと 1）。あるじは いつも 1 */
-export function evScaleOf(round: number): number {
+/**
+ * ラウンドの どりょくちの かけりつ（シングル: 1 ラウンドめ 0・2 ラウンドめ 0.5・その あと 1）。あるじは いつも 1。
+ * ダブルは すこし はやい（1 ラウンドめ 0.25・2 ラウンドめ 0.75・その あと 1）
+ */
+export function evScaleOf(round: number, format: FacilityFormat = 'single'): number {
+  if (format === 'double') return round <= 0 ? 0.25 : round === 1 ? 0.75 : 1;
   return round <= 0 ? 0 : round === 1 ? 0.5 : 1;
 }
 
@@ -302,7 +309,7 @@ function toTrainer(id: string, cls: string, name: string, sprite: string, sets: 
 export function roundOpponents(seed: number, round: number, rules: FacilityRules): FacilityOpponent[] {
   const rng = seededRng(rules.format === 'double' ? mixSeed(seed, round, 0xd0b1e) : mixSeed(seed, round, 0x5eed));
   const tier = tierOf(round);
-  const ai = aiOf(round);
+  const ai = aiOf(round, rules.format);
   const used = new Set<string>();
   const usedNames = new Set<string>();
   const out: FacilityOpponent[] = [];
@@ -330,7 +337,7 @@ export function roundOpponents(seed: number, round: number, rules: FacilityRules
     const name = names[Math.floor(rng() * names.length)] ?? FACILITY_NAMES[c.names][0];
     usedNames.add(name);
     const sets = pickTeam(rng, tier, used, rules);
-    out.push({ battleNo, master: null, sets, trainer: toTrainer(`facility_${battleNo}`, c.cls, name, c.sprite, sets, ai, rules, c.intro, c.lose, evScaleOf(round)) });
+    out.push({ battleNo, master: null, sets, trainer: toTrainer(`facility_${battleNo}`, c.cls, name, c.sprite, sets, ai, rules, c.intro, c.lose, evScaleOf(round, rules.format)) });
   }
   return out;
 }

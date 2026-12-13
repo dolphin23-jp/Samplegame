@@ -12,7 +12,7 @@ import { Battle } from '../src/battle/engine/battle';
 import { buildTrainerParty } from '../src/battle/launch';
 import { simulateBattle } from '../src/battle/engine/sim';
 import {
-  battleParty, canAdd, doubleRoles, endChallenge, evScaleOf, FACILITY_RULES, facilitySymbol, fitsDoubles, flatLevelCopy, getFacility, hasValidTeam,
+  aiOf, battleParty, canAdd, doubleRoles, endChallenge, evScaleOf, FACILITY_RULES, facilitySymbol, fitsDoubles, flatLevelCopy, getFacility, hasValidTeam,
   masterAt, masterTeam, mixSeed, opponentFor, pointsForWin, recordWin, roundOpponents, seededRng, spendPoints, startChallenge, validateTeam,
   withFacilityParty,
 } from '../src/game/facility';
@@ -209,7 +209,11 @@ describe('バトル施設: あいて', () => {
 
   it('どりょくちは 1 ラウンドめ なし・2 ラウンドめ はんぶん・3 ラウンドめから ぜんぶ（あるじは いつも ぜんぶ）', () => {
     const total = (o: ReturnType<typeof opponentFor>) => o.trainer.party.map((p) => STAT_KEYS.reduce((a, k) => a + (p.evs?.[k] ?? 0), 0));
-    expect([0, 1, 2, 3].map(evScaleOf)).toEqual([0, 0.5, 1, 1]);
+    expect([0, 1, 2, 3].map((r) => evScaleOf(r))).toEqual([0, 0.5, 1, 1]);
+    // ダブルは すこし はやい（どりょくち 0.25 → 0.75 → 1、AI は 3 ラウンドめ = round 2 から 3）
+    expect([0, 1, 2, 3].map((r) => evScaleOf(r, 'double'))).toEqual([0.25, 0.75, 1, 1]);
+    expect([0, 1, 2, 3].map((r) => aiOf(r, 'double'))).toEqual([2, 2, 3, 3]);
+    expect([0, 1, 2, 3].map((r) => aiOf(r))).toEqual([2, 2, 2, 3]);
     for (const seed of [3, 4]) {
       for (let n = 1; n <= 7; n++) expect(total(opponentFor(seed, n, RULES))).toEqual([0, 0, 0]);
       for (let n = 8; n <= 14; n++) for (const t of total(opponentFor(seed, n, RULES))) expect(t).toBe(248);
@@ -349,7 +353,7 @@ describe('バトル施設: ダブル', () => {
     expect(hasValidTeam([...three, d], DOUBLE)).toBe(true);
   });
 
-  it('あいては シードで きまる 4 匹（シングルとは べつの ならび）。2 たい 2 の トレーナー、ランク・AI・どりょくちは シングルと おなじ 上がりかた', () => {
+  it('あいては シードで きまる 4 匹（シングルとは べつの ならび）。2 たい 2 の トレーナー。ランクは シングルと おなじ、AI・どりょくちは すこし はやく 上がる', () => {
     const a = roundOpponents(1234, 0, DOUBLE);
     expect(roundOpponents(1234, 0, DOUBLE)).toEqual(a);
     expect(opponentFor(1234, 5, DOUBLE)).toEqual(a[4]);
@@ -375,11 +379,11 @@ describe('バトル施設: ダブル', () => {
             all++;
             if (dbl.has(s)) fromDouble++;
           }
-          expect(o.trainer.ai).toBe(round >= 3 ? 3 : 2);
+          expect(o.trainer.ai).toBe(round >= 2 ? 3 : 2);
           expect(o.trainer.party.every((p) => p.level === 50)).toBe(true);
           expect(new Set(o.sets.map((s) => s.species)).size).toBe(4);
           expect(new Set(o.sets.map((s) => s.item)).size).toBe(4);
-          for (const p of o.trainer.party) expect(ev(p)).toBe(round === 0 ? 0 : round === 1 ? 248 : 508);
+          for (const p of o.trainer.party) expect(ev(p)).toBe(round === 0 ? 120 : round === 1 ? 376 : 508);
           const roles = o.sets.flatMap(doubleRoles);
           if (new Set(roles).size !== roles.length) roleClash++;
         }
