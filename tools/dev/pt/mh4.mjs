@@ -165,7 +165,9 @@ export default async function (pt) {
   });
 
   await pt.stage('もんばん（いまは ここまで）', async () => {
-    await pt.walk(1, 29);
+    // もんの マスへ 1 歩（もんばんが とめて 1 マス もどす）
+    await pt.walk(2, 29);
+    await pt.step('left');
     await settle();
     await pt.expectFlag('mh_yo_content_end');
     const p = await pos();

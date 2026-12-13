@@ -85,6 +85,8 @@ const arrive: Script = async (s) => {
   s.hide('villager_a');
   s.show('bokashi', 15, 4);
   s.show('nijimi', 16, 4);
+  s.show('sendou_sad', 17, 10);
+  s.face('sendou_sad', 'up');
   await s.say('…… ふなつきに だれか いる。\nきりの なかから あらわれた……？');
 };
 

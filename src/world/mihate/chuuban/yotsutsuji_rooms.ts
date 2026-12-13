@@ -123,7 +123,7 @@ const DOJO: MapDef = {
     '|ttfffffffffftt|',
     '|tttttttttttttt|',
     '|tttttttttttttt|',
-    '|tttttttmtttttt|',
+    '|ttttttmttttttt|',
     '||||||||||||||||',
   ],
   objects: [
