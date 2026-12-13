@@ -6,7 +6,7 @@ Everything below is original: prompts describe the game's own characters/places 
 tools/pixelize/build_more_assets.sh [chars|trainers|buildings|props|tex|battle|all]
 ```
 
-(verified: a full `all` rebuild reproduces all 176 PNGs byte-for-byte; the 3 battle-facility PNGs added later — `battle/facility`, `trainers/mikaze`, `field/chars/mikaze` — were re-checked with the `battle` and `trainers` sections). Full prompt texts: `art/chars/prompts_walk.json`, `art/trainers/prompts_trainers.json`, `art/buildings/prompts_buildings.json`, `art/props/prompts_props.json`, `art/tex/prompts_tex.json`, `art/battle/prompts_battle.json`. Contact sheets: `art/preview/{chars_walk,trainers,buildings,props,textures,battle_bgs}.png`.
+(verified: a full `all` rebuild reproduces all 176 PNGs byte-for-byte; the 3 battle-facility PNGs added later — `battle/facility`, `trainers/mikaze`, `field/chars/mikaze` — were re-checked with the `battle` and `trainers` sections; the facility building `buildings/kazashirube` added with the doubles mode was re-checked with the `buildings` section, which left every other building PNG byte-identical). Full prompt texts: `art/chars/prompts_walk.json`, `art/trainers/prompts_trainers.json`, `art/buildings/prompts_buildings.json`, `art/props/prompts_props.json`, `art/tex/prompts_tex.json`, `art/battle/prompts_battle.json`. Contact sheets: `art/preview/{chars_walk,trainers,buildings,props,textures,battle_bgs}.png`.
 
 ## Spend
 
@@ -21,7 +21,8 @@ tools/pixelize/build_more_assets.sh [chars|trainers|buildings|props|tex|battle|a
 | Battle effects (41 families + 5 recipe tests / redraws) | `gpt_image_2_6` native animated GIF 288×288 (1 test with `nano_banana_2_1`) | 46 (+2 failed, not charged) | 46.5 credits |
 | Postgame battle facility: battle bg `facility` | Higgsfield `nano_banana_2_1` 16:9 1k | 1 | 1.5 credits |
 | Postgame battle facility: master `mikaze` walk sheet + portrait | `gpt_image_2_6` 1k medium (walk: transparent; portrait: 2:3, walk-sheet job as image reference) | 2 | 2 credits |
-| **Total** | | | **126 Higgsfield credits, ≈ $4.49 Gemini** |
+| Postgame battle facility: building `kazashirube` (sheet b10, 2 designs) | `gpt_image_2_6` 3:2 1k medium, transparent, style ref = house_red + trial + heal | 1 | 1 credit |
+| **Total** | | | **127 Higgsfield credits, ≈ $4.49 Gemini** |
 
 Per-asset cost = sheet cost ÷ objects on the sheet (walk sheet 1 credit; portrait 1/3 credit; building 1/2–1/3; prop 1/8–1/2; Gemini ≈ $0.15 each).
 
@@ -149,6 +150,9 @@ p9 note: the first p9 request (swimsuits, three references) was blocked by the p
 | ruin_gate | 6×5 (3,4) | 192×193 | sheet_b6_gpt.webp | an ancient ruined stone gate, about as wide as tall: two massive weathered stone pillars… |
 | tower | 6×8 (3,7) | 192×285 | sheet_b9_gpt.webp | a stout sacred temple tower that is only a little taller than wide (height about 1.4… |
 | cave_mouth | 3×3 (1,2) | 96×78 | sheet_b7_gpt.webp | a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock… |
+| kazashirube | 8×6 (4,5) | 247×248 | sheet_b10_gpt.webp | another design of the same kind of hall (a grand hall for monster battles on a windy sky island): pale cream walls with teal pillars, deep blue roof with upturned eaves, round lookout tower with a golden wind-vane arrow and a pinwheel, blue feather banners… |
+
+b10 (postgame battle facility) used `house_red.png`, `trial.png` and `heal.png` side by side on magenta as the style reference (media 948919fe-966d-4b29-8d13-991ac283198e) and asked for two designs; only the right one is used — the left design's winged round emblem and white stone looked too close to the trial hall (`kazashirube_a`, not exported). The tower overhang uses the full 56 px allowance, so standing right at the door the camera cuts the vane; the whole building shows from the island's upper half.
 
 Not used: shop from b2 (display window held a red-and-white ball resembling an existing franchise item), tower from b3 and both city buildings from b4 (far too tall for their footprints). b1 came back with an opaque white background → removed with `--flood 70`.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_EXCHANGE, FACILITY_MASTER, FACILITY_SETS, type FacilitySet,
+  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_EXCHANGE, FACILITY_MASTER, FACILITY_SETS, type FacilitySet,
 } from '../src/data/facility';
 import { expForLevel } from '../src/data/growth';
 import { ITEMS } from '../src/data/items';
@@ -12,19 +12,24 @@ import { Battle } from '../src/battle/engine/battle';
 import { buildTrainerParty } from '../src/battle/launch';
 import { simulateBattle } from '../src/battle/engine/sim';
 import {
-  battleParty, canAdd, endChallenge, evScaleOf, FACILITY_RULES, facilitySymbol, flatLevelCopy, getFacility, hasValidTeam, masterAt, mixSeed,
-  opponentFor, pointsForWin, recordWin, roundOpponents, seededRng, spendPoints, startChallenge, validateTeam, withFacilityParty,
+  battleParty, canAdd, doubleRoles, endChallenge, evScaleOf, FACILITY_RULES, facilitySymbol, fitsDoubles, flatLevelCopy, getFacility, hasValidTeam,
+  masterAt, masterTeam, mixSeed, opponentFor, pointsForWin, recordWin, roundOpponents, seededRng, spendPoints, startChallenge, validateTeam,
+  withFacilityParty,
 } from '../src/game/facility';
 import { calcStats, createMonster, EV_MAX, EV_TOTAL, maxHp, slotFor, STAT_KEYS, type Monster } from '../src/game/monster';
 import { migrate, newSave } from '../src/save/save';
 import { NPC_SPRITES, TRAINER_SPRITES } from '../src/world/assets';
 
 const RULES = FACILITY_RULES.single;
+const DOUBLE = FACILITY_RULES.double;
 const mon = (species: string, level: number, item: string | null = null, extra: Partial<Monster> = {}): Monster => {
   const m = createMonster(species, level, { item, nature: 'いじっぱり', evs: { atk: 252, spe: 252, hp: 4 }, rng: seededRng(level), shinyChance: 0 });
   return Object.assign(m, extra);
 };
-const allSets = (): FacilitySet[] => [...FACILITY_SETS, ...FACILITY_MASTER.silver, ...FACILITY_MASTER.gold];
+const allSets = (): FacilitySet[] => [
+  ...FACILITY_SETS, ...FACILITY_MASTER.silver, ...FACILITY_MASTER.gold,
+  ...FACILITY_DOUBLE_SETS, ...FACILITY_MASTER.double.silver, ...FACILITY_MASTER.double.gold,
+];
 
 describe('バトル施設: データ', () => {
   it('くみあわせは どれも その種族が おぼえる わざ・もてる とくせい・ある 道具・ただしい どりょくち', () => {
@@ -54,6 +59,27 @@ describe('バトル施設: データ', () => {
     for (const team of [FACILITY_MASTER.silver, FACILITY_MASTER.gold]) {
       expect(new Set(team.map((s) => s.species)).size).toBe(3);
       expect(new Set(team.map((s) => s.item)).size).toBe(3);
+    }
+  });
+
+  it('ダブル向けの くみあわせ: ランクごとに 10 いじょう（ぜんぶで 40 いじょう）、どれも ダブルで はたらく ところが あり、あるじは 4 ひき', () => {
+    expect(FACILITY_DOUBLE_SETS.length).toBeGreaterThanOrEqual(40);
+    for (const t of [1, 2, 3, 4, 5]) expect(FACILITY_DOUBLE_SETS.filter((s) => s.tier === t).length, `ランク ${t}`).toBeGreaterThanOrEqual(10);
+    for (const s of FACILITY_DOUBLE_SETS) expect(fitsDoubles(s), `${s.species} ${s.moves.join(',')}`).toBe(true);
+    // まとめて あたる 技・まもる・ひきつけ／おうえん／まとめてガード・天気や にわ・すばやさの 調整が どれも ある
+    const has = (id: string) => FACILITY_DOUBLE_SETS.filter((s) => s.moves.includes(id)).length;
+    for (const id of ['hibikiwataru_koe', 'oonami_zabun', 'gake_kuzushi', 'gacchiri_guard', 'kocchi_kocchi', 'ouen_yell', 'matomete_guard',
+      'bikkuri_pachin', 'soyokaze_march', 'sakasama_heya', 'shimokaze']) expect(has(id), id).toBeGreaterThan(0);
+    expect(FACILITY_DOUBLE_SETS.filter((s) => doubleRoles(s).includes('weather')).length).toBeGreaterThanOrEqual(6);
+    expect(FACILITY_DOUBLE_SETS.filter((s) => doubleRoles(s).includes('terrain')).length).toBeGreaterThanOrEqual(2);
+    // シングルの くみあわせも ダブルに まざる（ぜんぶ では ない）
+    const reused = FACILITY_SETS.filter(fitsDoubles).length;
+    expect(reused).toBeGreaterThan(40);
+    expect(reused).toBeLessThan(FACILITY_SETS.length);
+    for (const team of [FACILITY_MASTER.double.silver, FACILITY_MASTER.double.gold]) {
+      expect(team.length).toBe(4);
+      expect(new Set(team.map((s) => s.species)).size).toBe(4);
+      expect(new Set(team.map((s) => s.item)).size).toBe(4);
     }
   });
 
@@ -244,6 +270,8 @@ describe('バトル施設: れんしょうと BP', () => {
     expect(f.earned).toBe(pts);
     expect(f.records.single.best).toBe(21);
     expect(facilitySymbol(save)).toBe('silver');
+    expect(facilitySymbol(save, 'double')).toBeNull();
+    expect(f.records.double).toMatchObject({ best: 0, last: 0, master: { silver: { wins: 0 } } });
     const end = endChallenge(save);
     expect(end).toEqual({ streak: 21, best: 21, firstMasterLoss: null });
     expect(f.challenge).toBeNull();
@@ -285,13 +313,192 @@ describe('バトル施設: れんしょうと BP', () => {
   it('古い セーブ（facility なし）も 読めて、はじめて つかうときに 作られる', () => {
     const old = migrate({ version: 2, flags: { game_clear: true }, money: 500 });
     expect(old.facility).toBeUndefined();
+    expect(facilitySymbol(old)).toBeNull();
+    expect(old.facility).toBeUndefined();
     const f = getFacility(old);
-    expect(f).toMatchObject({ points: 0, challenge: null, records: { single: { best: 0 } } });
+    expect(f).toMatchObject({ v: 2, points: 0, challenge: null, records: { single: { best: 0 }, double: { best: 0 } } });
     expect(old.facility).toBe(f);
+    expect(getFacility(old)).toBe(f);
     // とちゅうまで しか ない きろくも うめる
     const part = migrate({ version: 2, facility: { points: 12 } });
-    expect(getFacility(part)).toMatchObject({ points: 12, master: { silver: { wins: 0 } } });
+    expect(getFacility(part)).toMatchObject({ points: 12, records: { single: { master: { silver: { wins: 0 } } }, double: { master: { gold: { losses: 0 } } } } });
     expect(facilitySymbol(newSave())).toBeNull();
+  });
+});
+
+describe('バトル施設: ダブル', () => {
+  const team4 = () => [mon('hibanagiri', 50, 'one_band'), mon('narukamo', 50, 'moss'), mon('oobake', 50, 'one_scarf'), mon('watahime', 50)];
+
+  it('4 匹・同じ種族なし・同じ もちものなし・ひんしなし・禁止なし', () => {
+    const [a, b, c, d] = team4();
+    expect(DOUBLE).toMatchObject({ format: 'double', teamSize: 4, level: 50, roundLength: 7 });
+    expect(validateTeam([a, b, c, d], DOUBLE).ok).toBe(true);
+    expect(validateTeam([a, b, c], DOUBLE).issues).toContainEqual({ index: -1, reason: 'size' });
+    expect(validateTeam([a, b, c], RULES).ok).toBe(true);
+    expect(validateTeam([a, b, c, mon('hibanagiri', 30)], DOUBLE).issues).toContainEqual({ index: 3, reason: 'dupSpecies' });
+    expect(validateTeam([a, b, c, mon('enzan', 50, 'moss')], DOUBLE).issues).toContainEqual({ index: 3, reason: 'dupItem' });
+    expect(validateTeam([a, b, c, mon('kakehashi', 70)], DOUBLE).issues).toContainEqual({ index: 3, reason: 'banned' });
+    expect(validateTeam([a, b, c, mon('enzan', 50, null, { hp: 0 })], DOUBLE).issues).toContainEqual({ index: 3, reason: 'fainted' });
+    expect(canAdd([a, b, c], d, DOUBLE)).toBeNull();
+    expect(canAdd([a, b, c], d, RULES)).toBe('size');
+    expect(canAdd([a, b, c, d], mon('enzan', 50), DOUBLE)).toBe('size');
+    // 3 匹しか くめない 手持ちは シングルだけ
+    const three = [a, b, c, mon('narukamo', 40), mon('amakakeru', 70)];
+    expect(hasValidTeam(three, RULES)).toBe(true);
+    expect(hasValidTeam(three, DOUBLE)).toBe(false);
+    expect(hasValidTeam([...three, d], DOUBLE)).toBe(true);
+  });
+
+  it('あいては シードで きまる 4 匹（シングルとは べつの ならび）。2 たい 2 の トレーナー、ランク・AI・どりょくちは シングルと おなじ 上がりかた', () => {
+    const a = roundOpponents(1234, 0, DOUBLE);
+    expect(roundOpponents(1234, 0, DOUBLE)).toEqual(a);
+    expect(opponentFor(1234, 5, DOUBLE)).toEqual(a[4]);
+    expect(roundOpponents(99, 0, DOUBLE).map((o) => o.sets.map((s) => s.species))).not.toEqual(a.map((o) => o.sets.map((s) => s.species)));
+    expect(roundOpponents(1234, 0, RULES).map((o) => o.sets.map((s) => s.species))).not.toEqual(a.map((o) => o.sets.map((s) => s.species)));
+    const ev = (p: { evs?: Partial<Record<string, number>> }) => STAT_KEYS.reduce((x, k) => x + (p.evs?.[k] ?? 0), 0);
+    const dbl = new Set(FACILITY_DOUBLE_SETS);
+    let fromDouble = 0;
+    let all = 0;
+    let roleClash = 0;
+    for (const seed of [1, 2, 3, 4, 5]) {
+      for (let round = 0; round < 8; round++) {
+        const t = Math.min(5, round + 1);
+        for (const o of roundOpponents(seed, round, DOUBLE)) {
+          expect(o.trainer.format).toBe('double');
+          expect(o.sets.length).toBe(4);
+          expect(o.trainer.party.length).toBe(4);
+          if (o.master) continue;
+          for (const s of o.sets) {
+            expect([t, t - 1]).toContain(s.tier);
+            // シングルの くみあわせは ダブルに むく ものだけ
+            expect(dbl.has(s) || fitsDoubles(s)).toBe(true);
+            all++;
+            if (dbl.has(s)) fromDouble++;
+          }
+          expect(o.trainer.ai).toBe(round >= 3 ? 3 : 2);
+          expect(o.trainer.party.every((p) => p.level === 50)).toBe(true);
+          expect(new Set(o.sets.map((s) => s.species)).size).toBe(4);
+          expect(new Set(o.sets.map((s) => s.item)).size).toBe(4);
+          for (const p of o.trainer.party) expect(ev(p)).toBe(round === 0 ? 0 : round === 1 ? 248 : 508);
+          const roles = o.sets.flatMap(doubleRoles);
+          if (new Set(roles).size !== roles.length) roleClash++;
+        }
+      }
+    }
+    // ダブル向けの くみあわせが 半分 いじょう。天気・そよかぜマーチ などの やくわりは チームで ほぼ かさならない
+    expect(fromDouble / all).toBeGreaterThan(0.5);
+    expect(roleClash).toBeLessThanOrEqual(2);
+  });
+
+  it('21 せんめ・49 せんめは あるじの ダブルの てもち（4 ひき・AI 3・2 たい 2）', () => {
+    const s = opponentFor(42, 21, DOUBLE);
+    expect(s.master).toBe('silver');
+    expect(s.sets).toEqual(FACILITY_MASTER.double.silver);
+    expect(masterTeam('silver', 'double')).toBe(FACILITY_MASTER.double.silver);
+    expect(masterTeam('gold', 'single')).toBe(FACILITY_MASTER.gold);
+    expect(s.trainer).toMatchObject({ sprite: 'mikaze', ai: 3, format: 'double', bgm: 'leader_battle', intro: FACILITY_MASTER.introDouble.silver });
+    expect(s.trainer.party.map((p) => p.species)).toEqual(FACILITY_MASTER.double.silver.map((x) => x.species));
+    const g = opponentFor(42, 49, DOUBLE);
+    expect(g.master).toBe('gold');
+    expect(g.trainer).toMatchObject({ format: 'double', bgm: 'champion_battle' });
+    expect(g.sets.map((x) => x.species)).toEqual(FACILITY_MASTER.double.gold.map((x) => x.species));
+    expect(opponentFor(42, 98, DOUBLE).master).toBe('gold');
+    // あるじの ラウンドの ほかの あいてには あるじの 種族が 出ない
+    const others = roundOpponents(42, 2, DOUBLE).filter((o) => !o.master).flatMap((o) => o.sets.map((x) => x.species));
+    for (const m of FACILITY_MASTER.double.silver) expect(others).not.toContain(m.species);
+    // シングルの あるじは そのまま
+    expect(opponentFor(42, 21, RULES).trainer.format).toBeUndefined();
+    expect(opponentFor(42, 21, RULES).sets.length).toBe(3);
+  });
+
+  it('きろくは たたかいかたごと（れんしょう・さいこう・あるじの しるし）、BP は ひとつ', () => {
+    const save = newSave();
+    startChallenge(save, team4(), DOUBLE, 501);
+    expect(getFacility(save).challenge).toMatchObject({ format: 'double', wins: 0 });
+    expect(getFacility(save).challenge!.team.length).toBe(4);
+    let pts = 0;
+    for (let i = 1; i <= 21; i++) {
+      const w = recordWin(save, DOUBLE);
+      pts += w.total;
+      if (i === 21) expect(w).toMatchObject({ masterKind: 'silver', firstMasterWin: true });
+    }
+    const f = getFacility(save);
+    expect(f.records.double).toMatchObject({ best: 21, master: { silver: { wins: 1, losses: 0 } } });
+    expect(f.records.single).toMatchObject({ best: 0, last: 0, master: { silver: { wins: 0 } } });
+    expect(facilitySymbol(save, 'double')).toBe('silver');
+    expect(facilitySymbol(save, 'single')).toBeNull();
+    expect(endChallenge(save)).toEqual({ streak: 21, best: 21, firstMasterLoss: null });
+    expect(f.records.double.last).toBe(21);
+    // つぎは シングルで 2 しょう → シングルの きろくだけ かわる。BP は たしざん
+    startChallenge(save, team4().slice(0, 3), RULES, 502);
+    pts += recordWin(save, RULES).total + recordWin(save, RULES).total;
+    expect(endChallenge(save, 'silver')).toMatchObject({ streak: 2, best: 2, firstMasterLoss: 'silver' });
+    expect(f.records.single).toMatchObject({ best: 2, last: 2, master: { silver: { wins: 0, losses: 1 } } });
+    expect(f.records.double).toMatchObject({ best: 21, last: 21, master: { silver: { wins: 1, losses: 0 } } });
+    expect(f.points).toBe(pts);
+    expect(f.earned).toBe(pts);
+    // ダブルで あるじに はじめて まけた（シングルで まけた ことは かぞえない）
+    startChallenge(save, team4(), DOUBLE, 503);
+    expect(endChallenge(save, 'silver').firstMasterLoss).toBe('silver');
+    expect(f.records.double.master.silver.losses).toBe(1);
+  });
+
+  it('やすんだ ダブルの ちょうせんは セーブに のこり、読みなおしても つづきから（4 匹の 写し・おなじ あいて）', () => {
+    const save = newSave();
+    const team = [mon('hibanagiri', 70, 'one_band'), mon('narukamo', 30, 'moss'), mon('oobake', 50), mon('watahime', 12)];
+    save.party = team;
+    startChallenge(save, team, DOUBLE, 777);
+    recordWin(save, DOUBLE);
+    getFacility(save).challenge!.status = 'resting';
+    const loaded = migrate(JSON.parse(JSON.stringify(save)));
+    const f = getFacility(loaded);
+    expect(f.challenge).toMatchObject({ format: 'double', status: 'resting', wins: 1 });
+    expect(f.challenge!.team.map((m) => m.level)).toEqual([50, 50, 50, 50]);
+    expect(f.challenge!.uids).toEqual(team.map((m) => m.uid));
+    expect(loaded.party.map((m) => m.level)).toEqual([70, 30, 50, 12]);
+    expect(opponentFor(f.challenge!.seed, 2, FACILITY_RULES[f.challenge!.format])).toEqual(opponentFor(777, 2, DOUBLE));
+  });
+
+  it('むかしの セーブ（v1・シングルだけ）の きろくは なくさずに うつす（あるじの きろくは シングルへ。ちょうせんの とちゅうも のこる）', () => {
+    const save = newSave();
+    const team = [mon('hibanagiri', 70), mon('narukamo', 30), mon('oobake', 50)];
+    const keepTeam = team.map((m) => flatLevelCopy(m, 50));
+    const v1 = {
+      ...JSON.parse(JSON.stringify(save)),
+      facility: {
+        v: 1, points: 37, earned: 120, records: { single: { best: 23, last: 5 } },
+        challenge: { format: 'single', uids: team.map((m) => m.uid), team: keepTeam, wins: 4, seed: 99, status: 'resting' },
+        master: { silver: { wins: 2, losses: 1 }, gold: { wins: 0, losses: 3 } },
+      },
+    };
+    const loaded = migrate(JSON.parse(JSON.stringify(v1)));
+    expect(facilitySymbol(loaded)).toBe('silver');
+    const f = getFacility(loaded);
+    expect(f.v).toBe(2);
+    expect(f.points).toBe(37);
+    expect(f.earned).toBe(120);
+    expect(f.records.single).toEqual({ best: 23, last: 5, master: { silver: { wins: 2, losses: 1 }, gold: { wins: 0, losses: 3 } } });
+    expect(f.records.double).toEqual({ best: 0, last: 0, master: { silver: { wins: 0, losses: 0 }, gold: { wins: 0, losses: 0 } } });
+    expect('master' in f).toBe(false);
+    expect(f.challenge).toMatchObject({ format: 'single', wins: 4, seed: 99, status: 'resting' });
+    expect(f.challenge!.team).toEqual(JSON.parse(JSON.stringify(keepTeam)));
+    expect(facilitySymbol(loaded, 'double')).toBeNull();
+    // うつした あとも つづきが できて、もう いちど 読んでも かわらない
+    recordWin(loaded, RULES);
+    expect(f.challenge!.wins).toBe(5);
+    const again = migrate(JSON.parse(JSON.stringify(loaded)));
+    expect(getFacility(again)).toEqual(f);
+  });
+
+  it('つよさの めやす: ランク 5 の ダブルの チームは ランク 1 の チームに ほぼ 勝つ（AI どうし・2 たい 2）', () => {
+    const team = (t: number, seed: number) => buildTrainerParty(roundOpponents(seed, t - 1, DOUBLE).filter((x) => !x.master)[0].trainer);
+    let hi = 0;
+    const N = 8;
+    for (let i = 0; i < N; i++) {
+      const r = simulateBattle(team(1, i), team(5, 100 + i), { levelA: 2, levelB: 2, rng: seededRng(i + 1), battle: { format: 'double' } });
+      if (r.winner === 1) hi++;
+    }
+    expect(hi).toBeGreaterThanOrEqual(N * 0.75);
   });
 });
 

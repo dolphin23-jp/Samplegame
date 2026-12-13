@@ -1,8 +1,10 @@
 /**
  * 通しプレイ クリア後: バトル施設「かざしるべの やかた」。
- * アマツシマの にしの はしから こじまへ → ロビー（きろくの いた）→ うけつけで 3 匹えらんで ちょうせん
+ * アマツシマの にしの はしから こじまへ → ロビー（きろくの いた）→ うけつけで シングルを えらび 3 匹で ちょうせん
  * → 1 しょうぶ かって「やすむ」（レポートを かいて タイトルへ）→ つづきから → ロビーで つづける
- * → もう 1 しょうぶ → リタイア → こうかんがかりで BP を どうぐに かえる → トレーナーカード。
+ * → もう 1 しょうぶ → リタイア → こうかんがかりで BP を どうぐに かえる
+ * → ダブルを えらび 4 匹で おなじ ながれ（かつ → やすむ → つづき → かつ → リタイア）
+ * → きろくの いた（シングル・ダブル ふたつの きろく）→ トレーナーカード（ふたつの しるし）。
  * 手持ちには わざと でられない モンスター（アマカケル）・おなじ しゅるい・おなじ もちものを まぜて、
  * えらぶ 画面の しるしも 撮る。
  *
@@ -29,6 +31,8 @@ const sceneState = (pt) => pt.page.evaluate(() => {
   const t = window.__game.scenes.top;
   const r = { cursor: t.cursor };
   if (t.constructor.name === 'TeamSelectScene') {
+    r.size = t.rules.teamSize;
+    r.format = t.rules.format;
     r.picked = [...t.picked];
     r.issues = t.party.map((_, i) => t.issue(i));
   }
@@ -43,9 +47,10 @@ const sceneState = (pt) => pt.page.evaluate(() => {
 const facilityState = (pt) => pt.page.evaluate(() => {
   const s = window.__game.save;
   const f = s.facility;
+  const rec = (k) => ({ best: f?.records[k].best ?? 0, last: f?.records[k].last ?? 0 });
   return {
-    points: f?.points ?? 0, earned: f?.earned ?? 0, best: f?.records.single.best ?? 0, last: f?.records.single.last ?? 0,
-    challenge: f?.challenge ? { wins: f.challenge.wins, status: f.challenge.status } : null,
+    v: f?.v ?? null, points: f?.points ?? 0, earned: f?.earned ?? 0, single: rec('single'), double: rec('double'),
+    challenge: f?.challenge ? { format: f.challenge.format, size: f.challenge.team.length, wins: f.challenge.wins, status: f.challenge.status } : null,
     levels: s.party.map((m) => m.level),
   };
 });
@@ -55,14 +60,18 @@ export default async function (pt) {
   const before = await facilityState(pt);
 
   // ------------------------------------------------------------ 画面ごとの 進めかた
-  // 3 匹を えらぶ: えらべる 枠を 上から じゅんに。3 匹 そろったら 撮って けってい
-  let teamShots = 0;
+  /** いま ためしている たたかいかた */
+  let fmt = 'single';
+  // 3 匹（ダブルは 4 匹）を えらぶ: えらべる 枠を 上から じゅんに。そろったら 撮って けってい
+  const teamShots = { single: 0, double: 0 };
   pt.handle('TeamSelectScene', async () => {
     const st = await sceneState(pt);
-    if (teamShots === 0) { await sleep(300); await shot('team_select'); teamShots++; }
-    if (st.picked.length >= 3) {
-      if (teamShots === 1) { await sleep(200); await shot('team_select_ready'); teamShots++; }
-      log(`  [team] ${st.picked.join(',')}（しるし: ${st.issues.map((x) => x ?? '-').join(',')}）`);
+    if (st.format !== fmt) throw new Error(`えらぶ 画面の たたかいかたが ちがう（${st.format} / ${fmt}）`);
+    const tag = st.format === 'double' ? 'team_select_double' : 'team_select';
+    if (teamShots[fmt] === 0) { await sleep(300); await shot(tag); teamShots[fmt]++; }
+    if (st.picked.length >= st.size) {
+      if (teamShots[fmt] === 1) { await sleep(200); await shot(`${tag}_ready`); teamShots[fmt]++; }
+      log(`  [team ${st.format}] ${st.picked.join(',')}（しるし: ${st.issues.map((x) => x ?? '-').join(',')}）`);
       await press('z', 300);
       return;
     }
@@ -77,10 +86,11 @@ export default async function (pt) {
     else await press(cc < wc ? 'ArrowRight' : 'ArrowLeft', 80);
   });
 
-  // きろくの いた: 撮って とじる
+  // きろくの いた: 撮って とじる（さいごは シングル・ダブル ふたつの きろくが ある）
+  let recordShots = 0;
   pt.handle('RecordScene', async () => {
     await sleep(300);
-    await shot('record_board');
+    await shot(recordShots++ === 0 ? 'record_board' : 'record_board_both');
     await press('z', 250);
   });
 
@@ -108,9 +118,22 @@ export default async function (pt) {
     await press('z', 50);
   });
 
-  // かった あと: 1 回目は やすむ（タイトルへ）、2 回目は リタイア
-  let after = 0;
-  pt.choose(/れんしょう ちゅう。 どうする/, () => (after++ === 0 ? 'やすむ' : 'リタイア'));
+  // ダブルの しょうぶ: 4 匹が そろった ところを 1 まい（さいしょの コマンドの とき）
+  let dblShot = false;
+  pt.beforeBattle(async (t) => {
+    if (dblShot || t.mode !== 'command') return;
+    if (!(await page.evaluate(() => !!window.__game.scenes.top.b?.isDouble))) return;
+    dblShot = true;
+    await sleep(300);
+    await shot('battle_double_command');
+  });
+
+  // かった あと: 1 回目は やすむ（タイトルへ）、2 回目は リタイア（たたかいかたごとに かぞえる）
+  const after = { single: 0, double: 0 };
+  pt.choose(/れんしょう ちゅう。 どうする/, () => (after[fmt]++ === 0 ? 'やすむ' : 'リタイア'));
+  // シングル／ダブル: いま ためしている ほう（さいしょの 1 回は 撮る）
+  pt.choose(/どちらに ちょうせん/, (_q, options) => options.find((o) => o.startsWith(fmt === 'double' ? 'ダブル' : 'シングル')));
+  pt.shotChoice(/どちらに ちょうせん/, 'format_choice');
   // レポートの 問いは ふだん「いいえ」なので、やかたの ものは「はい」
   pt.choose(/ちょうせん しますか|ゲームを おわります/, 'はい');
 
@@ -129,6 +152,10 @@ export default async function (pt) {
       }
     });
     await pt.go('kazashirube');
+    // やかたの 建物（専用の 絵）が ぜんぶ 入る ところから 1 まい
+    await pt.walk(5, 6);
+    await sleep(400);
+    await shot('kazashirube_building');
     await pt.go('kazashirube_lobby');
   });
 
@@ -136,20 +163,27 @@ export default async function (pt) {
     await pt.inspect(7, 2, 'きろくの いた');
   });
 
-  await pt.stage('ちょうせん（かつ → やすむ → つづき → かつ → リタイア）', async () => {
+  /** ひとつの たたかいかたで かつ → やすむ → つづき → かつ → リタイア まで */
+  const challenge = async (format) => {
+    fmt = format;
+    const start = await facilityState(pt);
     // あいては ときの シードで かわるので、まけたら もう いちど（2 かい かって やすむ・つづき・リタイアを とおすまで）
-    for (let tries = 1; after < 2; tries++) {
-      if (tries > 5) throw new Error(`5 かい ちょうせんしても 2 しょう できない（かった あとの 選択 ${after} 回）`);
+    for (let tries = 1; after[format] < 2; tries++) {
+      if (tries > 5) throw new Error(`5 かい ちょうせんしても 2 しょう できない（${format}・かった あとの 選択 ${after[format]} 回）`);
       await pt.talk('desk');
       await pt.expectMap('kazashirube_lobby');
       const st = await facilityState(pt);
-      log(`  [facility] ${tries} かいめ: BP ${st.points}（ごうけい ${st.earned}）/ さいこう ${st.best} / まえ ${st.last} / ちょうせん ${JSON.stringify(st.challenge)} / Lv ${st.levels.join(',')}`);
+      log(`  [facility ${format}] ${tries} かいめ: v${st.v} BP ${st.points}（ごうけい ${st.earned}）/ シングル ${JSON.stringify(st.single)} / ダブル ${JSON.stringify(st.double)} / ちょうせん ${JSON.stringify(st.challenge)} / Lv ${st.levels.join(',')}`);
       if (st.challenge) throw new Error('ちょうせんが のこっている');
       if (JSON.stringify(st.levels) !== JSON.stringify(before.levels)) throw new Error(`レベルが もどっていない（${before.levels} → ${st.levels}）`);
     }
     const st = await facilityState(pt);
-    if (st.earned < before.earned + 2 || st.best < 1) throw new Error('BP・きろくが ふえていない');
-  });
+    if (st.earned < start.earned + 2 || st[format].best < 1) throw new Error(`${format}: BP・きろくが ふえていない`);
+    const other = format === 'double' ? 'single' : 'double';
+    if (JSON.stringify(st[other]) !== JSON.stringify(start[other])) throw new Error(`${format} の ちょうせんで ${other} の きろくが かわった`);
+  };
+
+  await pt.stage('シングル（かつ → やすむ → つづき → かつ → リタイア）', () => challenge('single'));
 
   await pt.stage('こうかん', async () => {
     const bag0 = await page.evaluate(() => ({ ...window.__game.save.bag }));
@@ -162,18 +196,34 @@ export default async function (pt) {
     if (!got.length || bp1 >= bp0) throw new Error('こうかん できていない');
   });
 
+  await pt.stage('ダブル（4 ひき: かつ → やすむ → つづき → かつ → リタイア）', async () => {
+    // 4 匹 えらべるように、おなじ もちものの 1 匹（シンカイオウ）の もちものを かえる
+    await page.evaluate(() => { window.__game.save.party[3].item = 'battle_vest'; });
+    await challenge('double');
+  });
+
+  await pt.stage('きろくの いた（シングル・ダブル）', async () => {
+    await pt.inspect(7, 2, 'きろくの いた');
+    if (recordShots < 2) throw new Error('きろくの いたが ひらかない');
+  });
+
   await pt.stage('トレーナーカード', async () => {
-    // しるしが 出る ところを 見るため、あるじに かった ことに する（流れは テストで みる）
+    // しるしが 出る ところを 見るため、あるじに かった ことに する（流れは テストで みる）。シングルは 銀、ダブルは 金
     await page.evaluate(async () => {
       const g = window.__game;
-      g.save.facility.master.silver.wins = 1;
+      g.save.facility.records.single.master.silver.wins = 1;
+      g.save.facility.records.double.master.gold.wins = 1;
       const { TrainerCardScene } = await import(/* @vite-ignore */ `${location.pathname}src/ui/trainerCard.ts`);
       g.scenes.push(new TrainerCardScene(g));
     });
     await sleep(500);
     await shot('trainer_card_symbol');
     await press('z', 300);
-    await page.evaluate(() => { window.__game.save.facility.master.silver.wins = 0; });
+    await page.evaluate(() => {
+      const r = window.__game.save.facility.records;
+      r.single.master.silver.wins = 0;
+      r.double.master.gold.wins = 0;
+    });
     await pt.settle();
   });
 }

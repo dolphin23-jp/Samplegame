@@ -284,6 +284,10 @@ const flags = () => page.evaluate(() => window.__pt.flags());
 let lastText = '';
 let battles = 0;
 const choiceRules = [];
+/** 問いが 出きった ところで 1 まい 撮る 選択肢（pt.shotChoice） */
+const choiceShots = [];
+/** 戦闘画面で ふだんの すすめかたの まえに よぶ（pt.beforeBattle。撮る だけ など） */
+const battleHooks = [];
 /** 画面ごとの 進めかた（章のファイルから pt.handle で足す） */
 const sceneHandlers = new Map();
 /** 選択肢のきまり（章のファイルから pt.choose(/問い/, '答え') で足せる。答えは (問い, 選択肢) => 答え でもよい。あとから足したものが優先） */
@@ -326,11 +330,17 @@ async function settle(limit = 3000) {
       case 'ChoiceScene': {
         if (!t.options) { await press('z'); break; }
         const want = Math.max(0, pickChoice(t.question ?? t.text, t.options));
-        // 問いの文を出しきってから（ready）カーソルを動かす。ready のあとの z は「決定」になるので押さない
-        for (let k = 0; k < 40 && !(await top()).ready; k++) {
-          if ((await top()).name !== 'ChoiceScene') break;
+        // 問いの文を出しきってから（ready）カーソルを動かす。ready のあとの z は「決定」になるので押さない。
+        // 文は ひとりでに 出きるので まず まつ（z を おした しゅんかんに 出きると 1 ばんめを えらんで しまう）。
+        // まっても ready に ならない（つぎの ページを まっている）ときだけ z
+        for (let k = 0; k < 40; k++) {
+          for (let w = 0; w < 30 && !(await top()).ready && (await top()).name === 'ChoiceScene'; w++) await sleep(50);
+          const now = await top();
+          if (now.ready || now.name !== 'ChoiceScene') break;
           await press('z', 80);
         }
+        const cs = choiceShots.find((x) => !x.done && x.re.test(`${t.question ?? t.text ?? ''}`));
+        if (cs && (await top()).name === 'ChoiceScene') { cs.done = true; await sleep(250); await shot(cs.name); }
         for (let k = 0; k < 10; k++) {
           const c = (await top()).cursor;
           if (c === undefined || c === want) break;
@@ -341,6 +351,7 @@ async function settle(limit = 3000) {
         break;
       }
       case 'BattleScene': {
+        for (const h of battleHooks) await h(t);
         if (lastBattle !== `${t.kind}:${t.trainer}`) {
           lastBattle = `${t.kind}:${t.trainer}`;
           battles++;
@@ -430,6 +441,10 @@ const pt = {
   choose(re, answer) { choiceRules.unshift([re, answer]); },
   /** settle が その画面（constructor の なまえ）に いるとき、fn(top) で 進める */
   handle(sceneName, fn) { sceneHandlers.set(sceneName, fn); },
+  /** 問いが re に 合う 選択肢を、はじめて 出たときに 撮る */
+  shotChoice(re, name) { choiceShots.push({ re, name, done: false }); },
+  /** 戦闘画面に いる たびに fn(top) を よぶ（すすめかたは ふだんの まま） */
+  beforeBattle(fn) { battleHooks.push(fn); },
   /** となりのマップへ（出入口・端）。そのマップに入ったら撮る */
   async go(target, { shoot = true } = {}) {
     const p0 = await pos();

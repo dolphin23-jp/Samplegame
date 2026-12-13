@@ -17,7 +17,9 @@
   "ruin_gate": "an ancient ruined stone gate, about as wide as tall: two massive weathered stone pillars with a heavy carved stone lintel on top, carved rune patterns glowing bright blue, green vines hanging down, a dark passage between the pillars at the bottom center",
   "tent": "a camping dome tent, a bit wider than tall: orange fabric with grey poles, the front flap rolled open showing a dark entrance at the bottom center",
   "gate": "a small checkpoint gatehouse, a bit wider than tall: beige plaster walls, a red tiled roof, a wide open doorway at the bottom center",
-  "cave_mouth": "a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock with a dark arched cave opening at the bottom center and a few tufts of moss"
+  "cave_mouth": "a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock with a dark arched cave opening at the bottom center and a few tufts of moss",
+  "kazashirube_a": "a grand hall for a series of monster battles on a windy sky island, slightly wider than tall (height about 0.9 times the width): white stone walls with sky-blue and silver trim, a teal-blue tiled roof, a square central tower rising above the roof with a large golden weathervane on top shaped like an arrow with a feather tail, two small triangular pennant flags fluttering on the roof corners, a round emblem of a feather-tailed arrow inside a circle above the entrance, tall arched windows on both sides, a short flight of wide stone steps leading to a big arched double door at the bottom center",
+  "kazashirube": "another design of the same kind of hall, slightly wider than tall (height about 0.9 times the width): pale cream stone walls with teal pillars, a deep blue roof with gentle upturned eaves, a small round lookout tower in the middle of the roof with a golden wind-vane arrow and a spinning pinwheel on top, long blue banners with a white feather pictogram hanging on both sides of the entrance, wide windows, wide stone steps leading to a big double door at the bottom center"
  },
  "sheets": {
   "b1": [
@@ -49,6 +51,10 @@
    "tent",
    "gate",
    "cave_mouth"
+  ],
+  "b10": [
+   "kazashirube_a",
+   "kazashirube"
   ]
  },
  "regenerated": {
@@ -70,5 +76,12 @@
   },
   "why": "b4 city_a/city_b and b3 tower came out far too tall for their footprints; b2 shop had a red-and-white ball in its display window that resembles an existing franchise item. b8/b9 are used for those four; b2/b3/b4 raws kept for reference."
  },
- "pixelize": "build_more_assets.sh buildings (cutfit, per-building box fit width=tiles*32, height<=tiles*32+56, 32 colours; b1 came back with an opaque white background -> --flood 70)"
+ "pixelize": "build_more_assets.sh buildings (cutfit, per-building box fit width=tiles*32, height<=tiles*32+56, 32 colours; b1 came back with an opaque white background -> --flood 70)",
+ "b10": {
+  "job": "d4e1eeb5-c1b5-4fca-9b51-f684250e01c1",
+  "cost": "1 credit",
+  "style_reference": "house_red.png + trial.png + heal.png on magenta (uploaded media 948919fe-966d-4b29-8d13-991ac283198e)",
+  "template_change": "same template, but the reference is described as 'buildings from the same game' and item (2) is introduced as 'another design of the same kind of hall'",
+  "used": "kazashirube (right design). kazashirube_a (left) not used: its winged emblem and white-stone look were too close to the trial hall"
+ }
 }

@@ -1,26 +1,32 @@
 /**
  * バトル施設「かざしるべの やかた」の しくみ（画面を もたない。テストで そのまま 動かせる）。
- * - ルール: 手持ちから 3 匹（同じ種族・同じ もちものは だめ、ひんしと FACILITY_BANNED は 出せない）。レベルは 50 に そろえる
+ * - たたかいかた: シングル（3 匹）と ダブル（4 匹・2 たい 2）。どちらも 7 せんで 1 ラウンド、ランク・どりょくち・AI の 上がりかたも おなじ
+ * - ルール: 手持ちから 3 匹／4 匹（同じ種族・同じ もちものは だめ、ひんしと FACILITY_BANNED は 出せない）。レベルは 50 に そろえる
  * - レベルを そろえる: もとの モンスターは さわらず、写しを 作って レベル・けいけんち・HP を 50 の ものに する（どりょくち・せいかくは そのまま）
  * - あいて: シード つきの 乱数で、ラウンド（7 せん）ごとに 7 人を きめる。ラウンドが すすむと ランク・どりょくち・AI が 上がる
  *   （ラウンド 1 は どりょくち なしの ならし、2 は はんぶん、3 から ほんき。AI は 2、4 ラウンドめから 3）。
- *   21 せんめ・49 せんめ（その あとは 49 せんごと）は やかたの あるじ
- * - きろく: れんしょう・さいこう きろく・BP・ちょうせんの とちゅう（やすむ で セーブして おわる、つぎに つづきから）は save.facility
- * ダブルの ルールを 足すときは FacilityFormat に 'double' を くわえ、FACILITY_RULES に ならべる。
+ *   ダブルの あいては ダブル向けの くみあわせ（FACILITY_DOUBLE_SETS）と、シングルの うち ダブルにも むくもの（fitsDoubles）から 4 匹。
+ *   21 せんめ・49 せんめ（その あとは 49 せんごと）は やかたの あるじ（ダブルは 4 匹の てもち）
+ * - きろく: BP は ふたつで ひとつ。れんしょう・さいこう きろく・あるじとの 勝ち負け（しるし）は たたかいかたごと（records.single / records.double）。
+ *   ちょうせんの とちゅう（やすむ で セーブして おわる、つぎに つづきから）は 1 つだけ（challenge.format で どちらか）
  */
 import {
-  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_MASTER, FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS,
+  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS,
   type FacilitySet,
 } from '../data/facility';
 import { expForLevel } from '../data/growth';
+import { isSpread, MOVES, targetOf } from '../data/moves';
 import type { Stats } from '../data/schema';
 import type { SaveData } from '../save/save';
 import type { TrainerDef } from '../world/types';
 import { fullHeal, isFainted, maxHp, speciesOf, type Monster } from './monster';
 
 // ------------------------------------------------------------ ルール
-/** たたかいかた（いまは シングルだけ。ダブルは あとで） */
-export type FacilityFormat = 'single';
+/** たたかいかた（シングル = 3 匹で 1 たい 1、ダブル = 4 匹で 2 たい 2） */
+export type FacilityFormat = 'single' | 'double';
+export const FACILITY_FORMATS: readonly FacilityFormat[] = ['single', 'double'];
+/** たたかいかたの よびな */
+export const FORMAT_NAME: Record<FacilityFormat, string> = { single: 'シングル', double: 'ダブル' };
 
 export interface FacilityRules {
   format: FacilityFormat;
@@ -36,6 +42,7 @@ export interface FacilityRules {
 
 export const FACILITY_RULES: Record<FacilityFormat, FacilityRules> = {
   single: { format: 'single', teamSize: 3, level: 50, roundLength: 7, banned: FACILITY_BANNED },
+  double: { format: 'double', teamSize: 4, level: 50, roundLength: 7, banned: FACILITY_BANNED },
 };
 
 // ------------------------------------------------------------ 乱数（シード つき）
@@ -189,25 +196,87 @@ function pickWeighted<T>(rng: () => number, list: { v: T; w: number }[]): T {
   return list[list.length - 1].v;
 }
 
-/** ランク t の くみあわせを 3:1 で t と t-1 から えらぶ（ランク 1 は 1 だけ） */
-function candidates(tier: number): { v: FacilitySet; w: number }[] {
-  return FACILITY_SETS.filter((s) => s.tier === tier || s.tier === tier - 1).map((s) => ({ v: s, w: s.tier === tier ? 3 : 1 }));
+// ---- ダブルの くみあわせ
+/** 天気・にわを よぶ 特性 */
+const SETTER_ABILITY: Record<string, string> = {
+  drought: 'weather', drizzle: 'weather', snow_warning: 'weather', sand_stream: 'weather',
+  misty_surge: 'terrain', grassy_surge: 'terrain', electric_surge: 'terrain', psychic_surge: 'terrain',
+};
+/** ダブルで はたらく 技（場の 2 体を たすける・まもる・すばやさを かえる・かべ） */
+const DOUBLES_SPECIAL = new Set(['protect', 'tailwind', 'trick_room', 'fake_out', 'ally_cheer', 'draw_fire', 'spread_guard', 'reflect', 'light_screen']);
+
+/**
+ * シングルの くみあわせを ダブルでも つかうか: まとめて あたる 攻撃（威力 60 いじょう、または 相手 2 体の 能力を さげる もの）・
+ * まもる・ダブルで はたらく 技・天気や にわを よぶ 技か 特性・すごみ・かみなりよせ／みずよせ の どれかが ある。
+ */
+export function fitsDoubles(s: FacilitySet): boolean {
+  if (SETTER_ABILITY[s.ability] || s.ability === 'intimidate' || s.ability === 'storm_drain' || s.ability === 'lightning_rod') return true;
+  return s.moves.some((id) => {
+    const m = MOVES[id];
+    if (!m) return false;
+    if (m.cat !== 'status' && isSpread(targetOf(m)) && (m.power >= 60 || (!m.boostSelf && !!m.boosts))) return true;
+    return !!m.weather || !!m.terrain || DOUBLES_SPECIAL.has(m.special ?? '');
+  });
 }
 
-/** 1 人ぶんの 3 匹（チームの中で 種族・もちものが かさならない。ラウンドの中で 出た 種族は できるだけ さける） */
-function pickTeam(rng: () => number, tier: number, used: Set<string>, size: number): FacilitySet[] {
-  const all = candidates(tier);
+/**
+ * ダブルの チームで 1 人だけに したい やくわり（天気・にわ・そよかぜマーチ・さかさまのへや・ひきつけ・おうえん）。
+ * 2 体が おなじ 場を よんで けしあったり、ひきつけ どうしで ならんだり しないように つかう
+ */
+export function doubleRoles(s: FacilitySet): string[] {
+  const out = new Set<string>();
+  if (SETTER_ABILITY[s.ability]) out.add(SETTER_ABILITY[s.ability]);
+  for (const id of s.moves) {
+    const m = MOVES[id];
+    if (!m) continue;
+    if (m.weather) out.add('weather');
+    if (m.terrain) out.add('terrain');
+    if (m.special === 'tailwind' || m.special === 'trick_room' || m.special === 'draw_fire' || m.special === 'ally_cheer') out.add(m.special);
+  }
+  return [...out];
+}
+
+/** たたかいかたごとの くみあわせ（ダブル向けの ものは シングルから つかう ものの 2 ばい 出やすい） */
+function setPool(format: FacilityFormat): { set: FacilitySet; w: number }[] {
+  if (format === 'single') return FACILITY_SETS.map((set) => ({ set, w: 1 }));
+  return [...FACILITY_DOUBLE_SETS.map((set) => ({ set, w: 2 })), ...FACILITY_SETS.filter(fitsDoubles).map((set) => ({ set, w: 1 }))];
+}
+const POOLS: Partial<Record<FacilityFormat, { set: FacilitySet; w: number }[]>> = {};
+
+/** ランク t の くみあわせを 3:1 で t と t-1 から えらぶ（ランク 1 は 1 だけ） */
+function candidates(tier: number, format: FacilityFormat): { v: FacilitySet; w: number }[] {
+  const pool = (POOLS[format] ??= setPool(format));
+  return pool.filter((p) => p.set.tier === tier || p.set.tier === tier - 1).map((p) => ({ v: p.set, w: (p.set.tier === tier ? 3 : 1) * p.w }));
+}
+
+/**
+ * 1 人ぶんの チーム（チームの中で 種族・もちものが かさならない。ラウンドの中で 出た 種族は できるだけ さける）。
+ * ダブルは さらに doubleRoles が かさならないように（どうしても なければ かさなって よい）
+ */
+function pickTeam(rng: () => number, tier: number, used: Set<string>, rules: FacilityRules): FacilitySet[] {
+  const all = candidates(tier, rules.format);
   const team: FacilitySet[] = [];
-  for (let k = 0; k < size; k++) {
-    const fits = (c: FacilitySet, avoidUsed: boolean) => !team.some((t) => t.species === c.species || t.item === c.item)
-      && (!avoidUsed || !used.has(c.species));
-    let pool = all.filter((c) => fits(c.v, true));
-    if (!pool.length) pool = all.filter((c) => fits(c.v, false));
+  const roles = new Set<string>();
+  const dbl = rules.format === 'double';
+  for (let k = 0; k < rules.teamSize; k++) {
+    const fits = (c: FacilitySet, avoidUsed: boolean, avoidRoles: boolean) => !team.some((t) => t.species === c.species || t.item === c.item)
+      && (!avoidUsed || !used.has(c.species)) && (!avoidRoles || !doubleRoles(c).some((r) => roles.has(r)));
+    // ダブルは やくわりが かさならない ことを ラウンドで 種族が かさならない ことより 先に まもる
+    let pool = all.filter((c) => fits(c.v, true, dbl));
+    if (!pool.length && dbl) pool = all.filter((c) => fits(c.v, false, true));
+    if (!pool.length) pool = all.filter((c) => fits(c.v, true, false));
+    if (!pool.length) pool = all.filter((c) => fits(c.v, false, false));
     const s = pickWeighted(rng, pool);
     team.push(s);
     used.add(s.species);
+    if (dbl) for (const r of doubleRoles(s)) roles.add(r);
   }
   return team;
+}
+
+/** あるじの てもち（たたかいかた・しるしで ちがう） */
+export function masterTeam(kind: MasterKind, format: FacilityFormat): readonly FacilitySet[] {
+  return format === 'double' ? FACILITY_MASTER.double[kind] : FACILITY_MASTER[kind];
 }
 
 /** どりょくちを k ばいに（4 の ばいすうに きりすて） */
@@ -221,6 +290,7 @@ function toTrainer(id: string, cls: string, name: string, sprite: string, sets: 
   rules: FacilityRules, intro: string, lose: string, evScale: number, bgm?: string): TrainerDef {
   return {
     id, cls, name, sprite, ai, intro, lose, after: lose, prize: 0, bgm,
+    ...(rules.format === 'double' ? { format: 'double' as const } : {}),
     party: sets.map((s) => ({
       species: s.species, level: rules.level, moves: [...s.moves], item: s.item, ability: s.ability, nature: s.nature,
       evs: scaleEvs(EV_SPREADS[s.ev], evScale),
@@ -228,9 +298,9 @@ function toTrainer(id: string, cls: string, name: string, sprite: string, sets: 
   };
 }
 
-/** そのラウンドの 7 人（シードと ラウンドで きまる） */
+/** そのラウンドの 7 人（シードと ラウンドで きまる。ダブルは べつの ならび） */
 export function roundOpponents(seed: number, round: number, rules: FacilityRules): FacilityOpponent[] {
-  const rng = seededRng(mixSeed(seed, round, 0x5eed));
+  const rng = seededRng(rules.format === 'double' ? mixSeed(seed, round, 0xd0b1e) : mixSeed(seed, round, 0x5eed));
   const tier = tierOf(round);
   const ai = aiOf(round);
   const used = new Set<string>();
@@ -239,17 +309,18 @@ export function roundOpponents(seed: number, round: number, rules: FacilityRules
   // あるじの ラウンドは、あるじの 種族を さきに よけておく
   for (let k = 0; k < rules.roundLength; k++) {
     const m = masterAt(round * rules.roundLength + k + 1);
-    if (m) for (const s of FACILITY_MASTER[m]) used.add(s.species);
+    if (m) for (const s of masterTeam(m, rules.format)) used.add(s.species);
   }
   for (let k = 0; k < rules.roundLength; k++) {
     const battleNo = round * rules.roundLength + k + 1;
     const master = masterAt(battleNo);
     if (master) {
-      const sets = [...FACILITY_MASTER[master]];
+      const sets = [...masterTeam(master, rules.format)];
+      const intro = rules.format === 'double' ? FACILITY_MASTER.introDouble[master] : FACILITY_MASTER.intro[master];
       out.push({
         battleNo, master, sets,
         trainer: toTrainer(`facility_master_${master}`, FACILITY_MASTER.cls, FACILITY_MASTER.name, FACILITY_MASTER.sprite, sets, 3, rules,
-          FACILITY_MASTER.intro[master], FACILITY_MASTER.lose[master], 1, master === 'gold' ? 'champion_battle' : 'leader_battle'),
+          intro, FACILITY_MASTER.lose[master], 1, master === 'gold' ? 'champion_battle' : 'leader_battle'),
       });
       continue;
     }
@@ -258,7 +329,7 @@ export function roundOpponents(seed: number, round: number, rules: FacilityRules
     const names = FACILITY_NAMES[c.names].filter((n) => !usedNames.has(n));
     const name = names[Math.floor(rng() * names.length)] ?? FACILITY_NAMES[c.names][0];
     usedNames.add(name);
-    const sets = pickTeam(rng, tier, used, rules.teamSize);
+    const sets = pickTeam(rng, tier, used, rules);
     out.push({ battleNo, master: null, sets, trainer: toTrainer(`facility_${battleNo}`, c.cls, name, c.sprite, sets, ai, rules, c.intro, c.lose, evScaleOf(round)) });
   }
   return out;
@@ -287,7 +358,7 @@ export function pointsForWin(battleNo: number, rules: FacilityRules): WinPoints 
 // ------------------------------------------------------------ セーブ
 export interface FacilityChallenge {
   format: FacilityFormat;
-  /** えらんだ 3 匹の もとの uid（並び順） */
+  /** えらんだ 3 匹（ダブルは 4 匹）の もとの uid（並び順） */
   uids: string[];
   /** レベルを そろえた 写し（はじめに 作る。とちゅうで 手持ちが かわっても これで たたかう） */
   team: Monster[];
@@ -298,50 +369,68 @@ export interface FacilityChallenge {
   status: 'active' | 'resting';
 }
 
+export interface MasterRecord { wins: number; losses: number }
+
+/** たたかいかた 1 つぶんの きろく */
 export interface FacilityRecord {
   /** さいこう れんしょう */
   best: number;
   /** さいごに おわった ちょうせんの れんしょう */
   last: number;
+  /** あるじとの きろく（かった・まけた かず。かつと トレーナーカードに しるし） */
+  master: Record<MasterKind, MasterRecord>;
 }
 
+/**
+ * save.facility。v1（シングル だけの ころ）は あるじの きろくが 上の だんの `master` に あった。
+ * v2 で たたかいかたごとの records[format].master に うつした（getFacility が 読むときに うつす）
+ */
 export interface FacilitySave {
-  v: 1;
-  /** もっている BP */
+  v: 2;
+  /** もっている BP（シングルと ダブルで ひとつ） */
   points: number;
   /** これまでに もらった BP の ごうけい */
   earned: number;
   records: Record<FacilityFormat, FacilityRecord>;
+  /** ちょうせんの とちゅう（どちらか 1 つ） */
   challenge: FacilityChallenge | null;
-  /** あるじとの きろく（かった・まけた かず） */
-  master: Record<MasterKind, { wins: number; losses: number }>;
 }
 
+const newRecord = (): FacilityRecord => ({ best: 0, last: 0, master: { silver: { wins: 0, losses: 0 }, gold: { wins: 0, losses: 0 } } });
+
 export function newFacility(): FacilitySave {
+  return { v: 2, points: 0, earned: 0, records: { single: newRecord(), double: newRecord() }, challenge: null };
+}
+
+const count = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
+
+function fillRecord(r: Partial<FacilityRecord> | undefined): FacilityRecord {
+  const m = r?.master;
   return {
-    v: 1, points: 0, earned: 0, records: { single: { best: 0, last: 0 } }, challenge: null,
-    master: { silver: { wins: 0, losses: 0 }, gold: { wins: 0, losses: 0 } },
+    best: count(r?.best), last: count(r?.last),
+    master: { silver: { wins: count(m?.silver?.wins), losses: count(m?.silver?.losses) }, gold: { wins: count(m?.gold?.wins), losses: count(m?.gold?.losses) } },
   };
 }
 
-/** save.facility を 読む（無ければ 作る。古い セーブや 足りない 項目も ここで うめる） */
+/** save.facility を 読む（無ければ 作る。古い セーブ〈v1〉や 足りない 項目も ここで うめる） */
 export function getFacility(save: SaveData): FacilitySave {
-  const base = newFacility();
   // おなじ 入れものを つかいつづける（よびだすたびに 作りなおさない）。足りない 項目だけ うめる
-  const f = (save.facility ??= base) as Partial<FacilitySave> & FacilitySave;
-  f.v = 1;
-  f.points = Math.max(0, Math.floor(f.points ?? 0));
-  f.earned = Math.max(0, Math.floor(f.earned ?? 0));
-  f.records = { ...base.records, ...(f.records ?? {}) };
-  f.records.single = { ...base.records.single, ...f.records.single };
+  const f = (save.facility ??= newFacility()) as FacilitySave & { v?: number; master?: Partial<Record<MasterKind, Partial<MasterRecord>>> };
+  if (f.v === 2 && f.records?.single?.master && f.records?.double?.master && f.challenge !== undefined) return f;
+  const raw = (f.records ?? {}) as Partial<Record<FacilityFormat, Partial<FacilityRecord>>>;
+  // v1: あるじの きろくは シングルの もの
+  const single: Partial<FacilityRecord> = { ...raw.single, master: (raw.single?.master ?? f.master) as FacilityRecord['master'] | undefined };
+  f.records = { single: fillRecord(single), double: fillRecord(raw.double) };
+  delete f.master;
+  f.v = 2;
+  f.points = count(f.points);
+  f.earned = count(f.earned);
   f.challenge ??= null;
-  f.master = { ...base.master, ...(f.master ?? {}) };
-  f.master.silver = { ...base.master.silver, ...f.master.silver };
-  f.master.gold = { ...base.master.gold, ...f.master.gold };
+  if (f.challenge && !FACILITY_FORMATS.includes(f.challenge.format)) f.challenge.format = 'single';
   return f;
 }
 
-/** ちょうせんを はじめる（えらんだ 3 匹の 写しを 作る）。seed は 呼ぶ側が きめる（テストで そろえるため） */
+/** ちょうせんを はじめる（えらんだ 3 匹・4 匹の 写しを 作る）。seed は 呼ぶ側が きめる（テストで そろえるため） */
 export function startChallenge(save: SaveData, picked: Monster[], rules: FacilityRules, seed: number): FacilityChallenge {
   const f = getFacility(save);
   const ch: FacilityChallenge = {
@@ -380,8 +469,8 @@ export function recordWin(save: SaveData, rules: FacilityRules): WinResult {
   const newBest = ch.wins > rec.best;
   if (newBest) rec.best = ch.wins;
   const m = masterAt(battleNo);
-  const firstMasterWin = !!m && f.master[m].wins === 0;
-  if (m) f.master[m].wins++;
+  const firstMasterWin = !!m && rec.master[m].wins === 0;
+  if (m) rec.master[m].wins++;
   return { ...pts, battleNo, roundClear: battleNo % rules.roundLength === 0, masterKind: m, firstMasterWin, newBest };
 }
 
@@ -403,8 +492,8 @@ export function endChallenge(save: SaveData, lostTo: MasterKind | null = null): 
   if (streak > rec.best) rec.best = streak;
   let firstMasterLoss: MasterKind | null = null;
   if (lostTo) {
-    if (f.master[lostTo].losses === 0) firstMasterLoss = lostTo;
-    f.master[lostTo].losses++;
+    if (rec.master[lostTo].losses === 0) firstMasterLoss = lostTo;
+    rec.master[lostTo].losses++;
   }
   f.challenge = null;
   return { streak, best: rec.best, firstMasterLoss };
@@ -418,10 +507,11 @@ export function spendPoints(save: SaveData, n: number): boolean {
   return true;
 }
 
-/** トレーナーカードの しるし（あるじに かった いちばん よい もの） */
-export function facilitySymbol(save: SaveData): MasterKind | null {
-  const m = save.facility?.master;
-  if (m?.gold?.wins) return 'gold';
-  if (m?.silver?.wins) return 'silver';
+/** トレーナーカードの しるし（その たたかいかたで あるじに かった いちばん よい もの。やかたに 入る まえは なし） */
+export function facilitySymbol(save: SaveData, format: FacilityFormat = 'single'): MasterKind | null {
+  if (!save.facility) return null;
+  const m = getFacility(save).records[format].master;
+  if (m.gold.wins) return 'gold';
+  if (m.silver.wins) return 'silver';
   return null;
 }
