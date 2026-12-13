@@ -1,0 +1,13 @@
+{
+  "loopStart": 31.091519,
+  "loopEnd": 59.338413,
+  "sampleRate": 44100,
+  "loopStartSample": 1371136,
+  "loopEndSample": 2616824,
+  "matchScore": 0.9841,
+  "waveCorr": 0.8935,
+  "source": "mh_sad.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

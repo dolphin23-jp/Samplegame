@@ -1,0 +1,13 @@
+{
+  "loopStart": 29.257143,
+  "loopEnd": 72.893379,
+  "sampleRate": 44100,
+  "loopStartSample": 1290240,
+  "loopEndSample": 3214598,
+  "matchScore": 0.9958,
+  "waveCorr": 0.5938,
+  "source": "mh_takayuka.mp3",
+  "tailMs": 500.0,
+  "model": "lyria-3.5",
+  "loudnessTarget": -16.0
+}
