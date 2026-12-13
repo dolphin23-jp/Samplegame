@@ -103,6 +103,8 @@ const BASE: ItemData[] = [
   I({ id: 'dawn_stone', name: 'あけぼのいし', pocket: 'evolution', price: 0, evolve: true, desc: 'よあけの そらの いろの いし。ある モンスターを しんかさせる。' }),
   I({ id: 'shiny_stone', name: 'きらめきいし', pocket: 'evolution', price: 0, evolve: true, desc: 'まぶしく かがやく いし。ある モンスターを しんかさせる。' }),
   I({ id: 'rune_stone', name: 'ルーンいし', pocket: 'evolution', price: 0, evolve: true, desc: 'いにしえの もじが きざまれた いし。ある モンスターを しんかさせる。' }),
+  // 本編（ミハテ）: ホレワンに もたせて レベルアップ → カギワケ（docs/v2/MONSTERS.md §8.7。進化すると なくなる）
+  I({ id: 'dowsing_pendulum', name: 'さぐりのふりこ', pocket: 'evolution', price: 0, desc: 'ちかの みずを さがす しんちゅうの ふりこ。もたせて レベルが あがると しんかする モンスターが いる。' }),
 
   // ---- 大事なもの
   I({ id: 'dex', name: 'モンスターずかん', pocket: 'key', price: 0, desc: 'であった モンスターを きろくする ずかん。' }),

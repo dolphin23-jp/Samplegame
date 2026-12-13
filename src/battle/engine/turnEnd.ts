@@ -8,7 +8,7 @@ import type { Battle } from './battle';
 import { grounded, orderAll, orderSides, other } from './calc';
 import { boost, damage, heal, setStatus, TERRAIN_END, tryStatus, WEATHER_END } from './effects';
 import { checkFaints } from './faint';
-import { endTurnV2, SAND_IMMUNE_V2 } from './mihate';
+import { endSideV2, endTurnV2, SAND_IMMUNE_V2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export function endOfTurn(b: Battle): void {
@@ -98,6 +98,7 @@ export function endOfTurn(b: Battle): void {
     if (sd.reflect > 0 && --sd.reflect === 0) b.msg(`${b.sideName(s)}の ぶつりの かべが きえた。`);
     if (sd.lightScreen > 0 && --sd.lightScreen === 0) b.msg(`${b.sideName(s)}の とくしゅの かべが きえた。`);
     if (sd.tailwind > 0 && --sd.tailwind === 0) b.msg(`${b.sideName(s)}の おいかぜが やんだ。`);
+    endSideV2(b, s);
   }
   if (b.field.trickRoom > 0 && --b.field.trickRoom === 0) b.msg('ゆがんだ くうかんが もとに もどった！');
   const tr = b.field.terrain;

@@ -224,11 +224,15 @@ export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: s
   for (const e of s.evo ?? []) {
     if (!SPECIES[e.to]) continue;
     if (!envMatches(e, env)) continue;
+    // 地方・持ち物・場所の 条件（本編。docs/v2/MONSTERS.md §8.3）
+    if (e.campaign && env.campaign !== e.campaign) continue;
+    if (e.heldItem && m.item !== e.heldItem) continue;
     if (trigger.item) { if ('item' in e && e.item === trigger.item) return e.to; continue; }
     if (!trigger.level) continue;
     if ('level' in e && m.level >= e.level) return e.to;
     if ('friendship' in e && m.friendship >= e.friendship) return e.to;
     if ('levelMove' in e && m.moves.some((x) => x.id === e.levelMove)) return e.to;
+    if ('levelUp' in e) return e.to; // どの レベルでも（time・weather・area は 上の envMatches で みた）
   }
   return null;
 }
@@ -237,6 +241,8 @@ export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: s
 export function evolve(m: Monster, to: string): string[] {
   const oldMax = maxHp(m);
   const oldSpecies = speciesOf(m);
+  // 持ち物を 持たせて 進化したら その 持ち物は なくなる
+  if (oldSpecies.evo?.some((e) => e.to === to && e.heldItem && e.heldItem === m.item)) m.item = null;
   m.species = to;
   delete m.formKey; // 姿は 進化先で きめなおす（game/forms.ts）
   const s = speciesOf(m);

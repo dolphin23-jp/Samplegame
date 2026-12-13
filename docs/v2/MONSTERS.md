@@ -426,7 +426,7 @@
 | kanatokage | さてつモンスター / 1.6m / 140kg | 砂鉄を集めてうろこにする。砂あらしの中では体が磁石のように鳴る。 | A long armoured lizard with iron-sand scales that shimmer like magnetic filings, a chisel snout and a tail fin for swimming through dunes. Dark iron grey and sand gold; cool. |
 | kobuko | こらくだモンスター / 0.9m / 60kg | こぶに水と、なぜか遠い町の景色をためている。のぞきこむと知らない市場が見える。 | A baby camel with one floppy hump, long eyelashes, knobby knees and a little woven saddle blanket. Sand beige and terracotta; cute. |
 | shinkirou | しんきろうモンスター / 2.2m / 480kg | こぶの中のまぼろしの町へ旅人を誘う。乗りこなせば砂の海を迷わず渡れる。 | A tall double-humped camel with translucent humps holding shimmering mirage images of distant towns, ghostly lanterns hanging from its harness. Sand beige, terracotta and pale violet mirage; mysterious. |
-| mihariko | みはりモンスター / 0.4m / 1kg | 砂丘の上でまっすぐ立って見張りをする。影の長さで時間を知っている。 | A small meerkat standing bolt upright on a dune with a little brass sundial plate on its belly, its long shadow pointing the hour. Sand tan, brass and dark eye patches; cute. |
+| mihariko | みはりモンスター / 0.4m / 1kg | 砂丘の上でまっすぐ立って見張りをする。影の長さで時間を知っている。 | A small meerkat standing bolt upright and alert with a little brass sundial plate on its belly and a thin tail used as a prop. Sand tan, brass and dark eye patches; cute. |
 | kagehakari | ひどけいモンスター / 1.3m / 70kg | 胸の日時計で時を刻み、群れの交代を決める。昔の測図隊は時計がわりに連れ歩いた。 | A tall meerkat sentinel in brass armour with a sundial disc on its chest and a gnomon-like crest casting a sharp shadow, holding a measuring staff. Brass, sand tan and dark brown; cool. |
 
 ほかの節の種族：ヨイマチ（§2.3）、スナグモ（§2.5）、ミハテの カマクラン（§2.6）。
@@ -444,7 +444,7 @@
 |---|---|---|---|
 | yukimame | ゆきまめモンスター / 0.1m / 0.1kg | 雪玉と見分けがつかない。枝に並んで止まり、おしくらまんじゅうで寒さをしのぐ。 | A tiny round snow-white bird like a fluffy rice cake with black bead eyes, a minuscule beak and a short tail. White, pale grey and black accents; cute. |
 | yukienaga | えながモンスター / 0.3m / 0.2kg | 長い尾をなびかせて飛ぶと、あとに細かい雪が舞う。見ると幸運が来るといわれる。 | A fluffy white long-tailed tit with an extra-long tail like a ribbon of falling snow and tiny frost crystals on its wings, perched on a branch. White, frost blue and black; cute. |
-| soriko | そりいぬモンスター / 0.5m / 10kg | 小さなそりを引くのが大好き。荷が重いほどうれしそうにしっぽを振る。 | A fluffy husky pup with a harness, a frosty blue-white coat, a curled tail and mismatched eyes, pulling a tiny sled. White, slate grey and ice blue; cute. |
+| soriko | そりいぬモンスター / 0.5m / 10kg | 小さなそりを引くのが大好き。荷が重いほどうれしそうにしっぽを振る。 | A fluffy husky pup with a harness, a frosty blue-white coat, a curled tail and mismatched eyes and a tiny sled harness strap (drawn without the sled, so the sprite stays readable). White, slate grey and ice blue; cute. |
 | yukiwatari | ゆきわたりモンスター / 1.4m / 75kg | 深い雪でも沈まない広い足を持つ。吹雪の夜、はぐれた人を村まで引いて帰る。 | A strong sled dog with a thick mane of frost-tipped fur, harness bells, broad snowshoe paws and a plume tail streaming snow. White, slate grey and a red harness; cool. |
 
 ほかの節の種族：キョッコウ（§2.5）、ミハテの コロリン・ネブクロ・マツリュウ・ボンボリ・ヨミアカリ（§2.6）、ゴコウソウ。
@@ -1168,10 +1168,12 @@ VISION のとおり、仕組み担当が「`forms` を広げる」か「別 id�
 ```
 
 - `level` があるときは「その レベル以上でレベルアップしたとき」。`level` がなく `heldItem`・`area`・`time` だけのときは「どのレベルでもレベルアップしたとき」。
-- `weather` はフィールドの天気（戦闘の天気ではない）。`area` は §8.6 のエリア id（大草原の「風の道」のような エリアの中の場所は `area: 'prairie_windpath'` のように別 id にする）。
+- `weather` はフィールドの天気（戦闘の天気ではない）。`area` は §8.6 のエリア id（エリアの 中の 1 か所に しぼる ときは マップの id を 書く。例：ケンカダコは `hatenashi`）。
 - `heldItem` で進化したら持ち物はなくなる。
 - 分岐は配列の前から調べ、最初に合ったもので進化する。条件つきを前に、ふつうの `level` を最後に並べる（ヌマピョン：雨のサミダレ → Lv24 のスモウガエル）。
 - 戦闘のあとの進化のときは、その戦闘があった場所・時間・天気で調べる。
+- 決めたこと（第 2 幕の 実装）：`area` は コードの エリア id（`MapDef.area`・`AREA_WEATHER` の キー。雪の森は `snowforest`）。「どの レベルでも」は `{ to, levelUp: true, ...条件 }` の 形にした（持ち物の ホレワン → カギワケ・場所の ヤッコダコ → ケンカダコも これ）。`area` は マップの id でも よい（ヤッコダコ → ケンカダコは ハテナシの はら `hatenashi` で。風の道の 中だけに しぼるのは やめた）。体験版の 種族に 足す 条件つきの 進化（ミゾレコ → キョッコウ）は かならず `area` を つけるので、`area` の ない 体験版の マップでは おきない。
+- 決めたこと（第 1 幕の実装）：体験版の種族から本編の種族への分岐（ホレワン・ヌマピョン・ヤッコダコ・キラセキ・クジコ・モクモク・オリコ）には `campaign: 'mihate'` も付け、ミハテの冒険の中だけで働かせる（石・天気の分岐は `area` だけでは体験版で起きてしまうため）。体験版の進化・技・しんかのきせきは今までどおり（ヤッコダコも体験版では進化しない扱い）。ヌマピョンの「雨」は雷雨（storm）も含める。ハネガイ → ミナワはフィールドの霧（fog）で調べる。
 
 ### 8.4 技
 
@@ -1181,10 +1183,12 @@ VISION のとおり、仕組み担当が「`forms` を広げる」か「別 id�
   - 条件つきの威力・先制・必中を 1 つの形で：`cond?: { weather?: Weather | 'fog'; time?: TimeOfDay[]; terrain?: Terrain; sideBreeze?: boolean; targetType?: TypeId; foeSwitchedIn?: boolean }` と `condPower?`（倍率）・`condPrio?`・`condAlwaysHit?`。これで 20 技ほどがまかなえる。
   - `form_type`（使う者の姿のタイプになる：むくむくぐも・よいまちのはな）
   - `random_power`（ふきつなおみくじ）、`dual_type`（ゆうれいぶね：ゴースト＋みず）
+  - 決めたこと（第 1 幕の実装）：あとから足した技（`src/data/movesMihateAct1.ts`）は `extraOnly` を付けて自動の割り当てから外し、`EXTRA_V2` で覚えさせる（もうある本編の種族の覚える技がずれないように）。第 2 幕と同じ技（すなかみなり・うきしまのかげ・くろぬり・やけいしなげ・すなもぐり）は第 2 幕の定義を使う。ふきつなおみくじの威力は当たったときに 1 回ひき、AI の見積もりは平均の 90。さぐりのふりこの必中は使ったターンと次のターンの終わりまで。霧の条件（うきしまのかげの 60%・きりおよぎ）は霧が戦闘の天気に入るまで働かない。
   - かべ壊し（こおりわりのつの・ちずきざみ）、地形を消す（やきはらい）、攻撃わざで「そらそうじ」と同じく場を片づける（ちずけし）
   - 場の状態 5 ターン：`survey`（命中1.3倍）・急所+1・範囲わざ半減・毎ターン回復・交代で出た味方のすばやさ+1・ひるみ／こんらんの無効
   - 味方への支え：味方の場全体に能力変化（むれでかける）、肩代わり（くさりつなぎ）、必中＋急所（かたぐるま）、連係（つなぐいかずち）
   - 浮く状態（ふわりいと）、次のわざ必中（さぐりのふりこ）、がっちりガード の仲間（どろかべ）、じめんの相性で効くしかけ（ひびわれのち）、雪で起きる眠り（ふゆごもり）、雪をやませる（ゆきおろし）
+- 決めたこと（第 2 幕の 実装）：第 2 幕の 技は 第 2 幕の 種族の 自動の 割り当てにだけ 入れ、それより 前の 本編の 種族の 覚える技を ずらさない（`learnsets.ts`）。ほかの 幕の 種族が おもに 覚えて 第 2 幕も 使う 技（すなかみなり・うきしまのかげ・くろぬり）は `movesMihateShared.ts` に 置いた（ほかの 幕と かさなったら まとめる）。ちずをひろげる・むれでかける・かたぐるま・くさりつなぎ・しるべいし・ひびわれのち は まだ（ダブル・場の 状態・しかけ）。
 - 天気 `fog`（霧）を戦闘の天気に入れる（P3）。案：命中 0.9 倍（ゴースト・フェアリーのわざと、必ず当たるわざは除く）、ひだまりほう のような光を溜めるわざは溜めが要る、`sora_souji`（そらそうじ）で晴れる。強い霧のエリアでは戦闘のはじめから霧。入れるまでは、霧を条件にした効果は働かないだけで、ほかの効果はそのまま使える。
 
 ### 8.5 特性・姿
@@ -1195,6 +1199,7 @@ VISION のとおり、仕組み担当が「`forms` を広げる」か「別 id�
   - フィールドの天気（ヒツジグモ）：手持ちにいる状態で、晴れ・雨・砂・雪・霧のエリアに入ったら変わる。天気のないエリアでは変わらない。
   - 潮（シオマチ）：潮のあるエリアでは戦闘のはじめにその時の潮、ほかのエリアでは最後の潮のまま。
   - 時間（ヨイマチ）：戦闘のはじめの時間帯。
+  - 決めたこと：ヨイマチの 姿は 出会った とき・戦闘の はじめに 決まる（`fieldFormEnv`）。ほしあかりの「洞窟」は 洞窟の マップでの トレーナー戦も `place: 'cave'` に した。
 - 戦闘の情報に `timeOfDay`・`area`・`tide`・フィールドの天気を足す（今は `place` の cave / night だけ）。
 
 ### 8.6 生息地・エリア id
@@ -1207,11 +1212,11 @@ VISION のとおり、仕組み担当が「`forms` を広げる」か「別 id�
 | 1番道路・2番道路 | `route1` `route2` | field |
 | 河口の町 | `estuary_town` | city |
 | 湿原・三角州 | `marsh` | river |
-| 大草原（風の道） | `prairie`（`prairie_windpath`） | field |
+| 大草原 | `prairie`（ケンカダコの 進化は マップ `hatenashi`） | field |
 | 赤い峡谷 | `red_canyon` | mountain |
 | 高原の交易都市 | `plateau_city` | city |
 | 砂の海 | `sand_sea` | special（砂漠の分類を足すなら `desert`） |
-| 雪の森 | `snow_forest` | snow |
+| 雪の森 | `snow_forest`（コードでは `snowforest`） | snow |
 | 地底の洞窟都市 | `undercity` | cave |
 | 霧の群島 | `fog_isles` | sea |
 | 天のふち高地 | `sky_rim` | sky |

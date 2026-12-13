@@ -520,7 +520,7 @@ export const NIIHARI_MAPS: MapDef[] = [
     ],
   },
   {
-    id: 'niihari', name: 'ニイハリむら', theme: 'beach', bgm: 'mh_niihari', area: 'furusato',
+    id: 'niihari', name: 'ニイハリむら', theme: 'beach', bgm: 'mh_niihari', bgmNight: 'mh_niihari_night', area: 'furusato',
     fly: { x: 9, y: 9 }, townMap: { x: 0.30, y: 0.93 },
     rows: [
       'TTTTTTTTTTTTTTTTTTTTTT==TTTTTTTTTTTTTTTTTTTTTTTT',

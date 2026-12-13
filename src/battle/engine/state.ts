@@ -45,6 +45,10 @@ export interface Volatile {
   aim: Pos | null;
   /** 本編: 浮いている のこりの ターン（ふわりいと。engine/mihate.ts） */
   float?: number;
+  /** 本編: ねらいを つけた のこりの ターン（さぐりのふりこ。のこりが あるあいだ 技が 必ず 当たる） */
+  lockOn?: number;
+  /** 本編: ふきつなおみくじで ひいた 威力（その 技を つかう あいだだけ） */
+  rollPower?: number;
 }
 
 export function freshVolatile(): Volatile {
@@ -79,12 +83,17 @@ export interface SideState {
   active: Combatant | null;
   /** 場の モンスター（シングルは 1 つ、ダブルは 2 つ。あいた 場所は null） */
   slots: (Combatant | null)[];
-  hazards: { rocks: boolean; spikes: number; tspikes: number };
+  /** crack: ひびわれのち（本編。engine/mihate.ts） */
+  hazards: { rocks: boolean; spikes: number; tspikes: number; crack?: boolean };
   reflect: number;
   lightScreen: number;
   tailwind: number;
   /** ダブル: このターン まとめて ねらう 技を ふせぐ */
   spreadGuard: boolean;
+  /** 本編の 場の 状態の のこり ターン（ちずをひろげる・しるべいし・しおだまり。engine/mihate.ts） */
+  survey?: number;
+  guidepost?: number;
+  tidepool?: number;
 }
 
 /** いまの フィールド（画面は Battle.terrain をそのまま 表示する） */

@@ -538,5 +538,62 @@
    "8621370a-e226-412a-91d4-bbd772980d98"
   ],
   "regenerated": true
+ },
+ "mon_akatsuchi_sougan_chisouryuu": {
+  "job_id": "290f6872-749a-4ee3-ace3-7ffd4b186e00",
+  "source": "higgsfield"
+ },
+ "mon_daikyou": {
+  "job_id": "e9da1b88-a737-4508-bd89-22d6205dd27d",
+  "source": "higgsfield"
+ },
+ "mon_dokumi_dokumidori": {
+  "job_id": "0c250759-0c03-4d2d-b39a-1b7af277e452",
+  "source": "higgsfield",
+  "previous": [
+   "c3220291-dd9c-48a6-81b6-8d429a582b04"
+  ],
+  "regenerated": true,
+  "note": "first sheet drew two poses per creature"
+ },
+ "mon_gakeko_zeppeki": {
+  "job_id": "c50d122d-c7bd-4adc-8e94-5fab8a159777",
+  "source": "higgsfield"
+ },
+ "mon_hanegai_minawa": {
+  "job_id": "1237fd77-189c-46da-8ac3-1f9e62074817",
+  "source": "higgsfield"
+ },
+ "mon_kagiwake": {
+  "job_id": "746ecfdd-3f56-4da4-95be-fbfcd43c69f9",
+  "source": "higgsfield"
+ },
+ "mon_kazebukuro_mihate": {
+  "job_id": "a09e81db-0440-4c83-b361-7fe42a06b77e",
+  "source": "higgsfield"
+ },
+ "mon_kenkadako": {
+  "job_id": "2b68d3bb-0151-4541-a32f-7f84663f655f",
+  "source": "higgsfield"
+ },
+ "mon_meiseki": {
+  "job_id": "d81bb946-ad3e-4580-9657-89ce1904a16d",
+  "source": "higgsfield"
+ },
+ "mon_orifune": {
+  "job_id": "6f8e4527-37c4-438b-9714-af018dfcdddd",
+  "source": "higgsfield"
+ },
+ "mon_samidare": {
+  "job_id": "bbf8f34a-fbbe-4d68-a48a-3582b8e06cfc",
+  "source": "higgsfield"
+ },
+ "mon_sunagumo": {
+  "job_id": "8f49776c-5264-46ed-b5e3-79615008261c",
+  "source": "higgsfield"
+ },
+ "mon_taniwatari": {
+  "job_id": "d1546e08-2d8b-48b4-a67d-d9d387a028e5",
+  "source": "higgsfield"
  }
 }

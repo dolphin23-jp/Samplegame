@@ -168,7 +168,12 @@ describe('進化の 条件（時間帯・天気）', () => {
 
   it('体験版の 進化は 条件を もたない（いつでも 今までどおり）', () => {
     for (const sp of SPECIES_LIST) {
-      for (const e of sp.evo ?? []) expect('time' in e || 'weather' in e, `${sp.id} → ${e.to}`).toBe(false);
+      // 本編で 足した 進化（docs/v2/MONSTERS.md §2.5）は 本編の エリア（area）か 本編の 冒険（campaign: 'mihate'）に しばられる。
+      // 体験版の マップには area が なく、体験版の 冒険では campaign が ちがうので、体験版では いままでどおり 起きない。
+      for (const e of sp.evo ?? []) {
+        if (('area' in e && e.area?.length) || e.campaign) continue;
+        expect('time' in e || 'weather' in e, `${sp.id} → ${e.to}`).toBe(false);
+      }
     }
     const m = createMonster('ponha', 16);
     for (const time of TIMES_OF_DAY) {

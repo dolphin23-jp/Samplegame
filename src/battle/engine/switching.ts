@@ -10,7 +10,7 @@ import type { Battle } from './battle';
 import { grounded, other } from './calc';
 import { boost, damage, pos, pushHp, setTerrain, setWeather, tryStatus } from './effects';
 import { checkFaints } from './faint';
-import { entryV2 } from './mihate';
+import { entryV2, hazardsV2 } from './mihate';
 import { freshBoosts, freshVolatile, type Combatant, type Side } from './state';
 
 const SURGE: Record<string, Terrain> = { electric_surge: 'electric', grassy_surge: 'grassy', psychic_surge: 'psychic', misty_surge: 'misty' };
@@ -82,7 +82,7 @@ export function markParticipants(b: Battle): void {
 
 function hazardDamage(b: Battle, c: Combatant): void {
   const h = b.sides[c.side].hazards;
-  if (c.ability === 'magic_guard') return;
+  if (hazardsV2(b, c) || c.ability === 'magic_guard') return;
   if (h.rocks) {
     const mult = effectiveness('rock', c.types);
     damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult) / 8)));

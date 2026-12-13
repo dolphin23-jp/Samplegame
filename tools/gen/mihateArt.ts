@@ -22,6 +22,8 @@ interface ArtEntry extends Partial<SpeciesData> {
   formsOf?: string;
   formName?: string;
   formArt?: string;
+  /** 体験版の 種族から 進化する 種族: 進化前の 絵の 説明（色と 特徴を 引きつぐ。monster_art.py の prompt_for） */
+  prevoArt?: string;
 }
 
 function entries(): ArtEntry[] {
@@ -46,6 +48,8 @@ function entries(): ArtEntry[] {
       id: s.id, num: s.num, types: s.types, dex: s.dex, art: s.art, habitat: s.habitat,
       evo: s.evo, prevo: s.prevo, regionalOf: s.regionalOf,
     };
+    const pre = s.prevo ? SPECIES[s.prevo] : undefined;
+    if (pre && pre.num <= 150 && !pre.regionalOf) e.prevoArt = pre.art;
     if (link) {
       e.formsOf = s.id;
       e.formName = `${s.forms?.[0]?.key ?? 'default'} form (default)`;
