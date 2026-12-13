@@ -261,6 +261,9 @@ if want buildings; then
   python3 "$TMP/cutfit.py" $R/sheet_b9_gpt.webp $B/ --names tower,shop --sizes tower=192x312,shop=160x184 --colors 32
   # バトル施設 かざしるべの やかた（b10 は 2 つの 案。右の 案を つかう。左は つばさの しるしが 試練の 建物に にているので 不採用）
   python3 "$TMP/cutfit.py" $R/sheet_b10_gpt.webp $B/ --names kazashirube_a,kazashirube --only kazashirube --sizes kazashirube=256x248 --colors 32
+  # ミハテの ヨツツジの いちば（b11 は 2 つの 案。左の しまの おおやねを つかう。まんなかの 入口の 奥の すきまは fillholes で ぬる）
+  python3 "$TMP/cutfit.py" $R/sheet_b11_gpt.webp "$TMP/" --names market,market_b --only market --sizes market=256x184 --colors 32
+  python3 tools/pixelize/fillholes.py "$TMP/market.png" $B/market.png
 fi
 
 # ------------------------------------------------------------------ 置き物（屋外・屋内。1 つずつパレット 18 色）

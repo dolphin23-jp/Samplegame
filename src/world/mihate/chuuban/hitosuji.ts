@@ -156,7 +156,9 @@ export const HITOSUJI: MapDef = {
   rows: terrain(),
   objects: [
     sign(22, 10, 'ムカエの ふなつき\nきた だんだんざか ・ ヨツツジ'),
-    prop('shirube_stone', 24, 6, { script: stone }),
+    // しるべいし（ぬかれて だいだけ → たてなおすと いしが もどる）
+    prop('shirube_base', 24, 6, { hideIf: F.midpointDone, script: stone }),
+    prop('shirube_stone', 24, 6, { showIf: F.midpointDone, script: stone }),
     prop('stone_tablet', 15, 5, { script: ishibumi }),
     prop('sign_board', 5, 50, { script: hayase }),
     prop('lantern', 18, 11, { light: { r: 36, color: '#ffcf7a' } }),

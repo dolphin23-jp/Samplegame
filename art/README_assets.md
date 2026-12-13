@@ -151,6 +151,7 @@ p9 note: the first p9 request (swimsuits, three references) was blocked by the p
 | tower | 6×8 (3,7) | 192×285 | sheet_b9_gpt.webp | a stout sacred temple tower that is only a little taller than wide (height about 1.4… |
 | cave_mouth | 3×3 (1,2) | 96×78 | sheet_b7_gpt.webp | a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock… |
 | kazashirube | 8×6 (4,5) | 247×248 | sheet_b10_gpt.webp | another design of the same kind of hall (a grand hall for monster battles on a windy sky island): pale cream walls with teal pillars, deep blue roof with upturned eaves, round lookout tower with a golden wind-vane arrow and a pinwheel, blue feather banners… |
+| market | 8×4 (4,3) | 256×162 | sheet_b11_gpt.webp | a covered market hall of a highland stone town: a huge striped saffron-and-cream canvas roof on timber posts, a fieldstone base, produce stalls, paper lanterns (Mihate, Yotsutsuji; the hole behind the open entrance is filled by `fillholes.py`) |
 
 b10 (postgame battle facility) used `house_red.png`, `trial.png` and `heal.png` side by side on magenta as the style reference (media 948919fe-966d-4b29-8d13-991ac283198e) and asked for two designs; only the right one is used — the left design's winged round emblem and white stone looked too close to the trial hall (`kazashirube_a`, not exported). The tower overhang uses the full 56 px allowance, so standing right at the door the camera cuts the vane; the whole building shows from the island's upper half.
 
@@ -384,7 +385,8 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | Battle trainer sprites, 3 sheets × 3 (walk + portrait jobs of the three as references) | 3:2, 1k, medium, transparent | 3 | 3 credits |
 | Mihate protagonist: walk sheet `mh_player` (ref = portrait sheet) + battle back `mh_player_back` (refs = walk + portrait) | 1:1 / 2:3, 1k, medium, transparent | 2 | 2 credits |
 | Mid-game admin `mh_bokashi`: portrait sheet (the mask comes and goes between cells), walk sheet (ref = portrait) and a single battle figure (refs = walk + portrait) | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
-| **Total** | | **28** | **30.5 credits** |
+| Yotsutsuji market hall `market` (sheet b11, 2 designs, left used; style ref = the b10 reference) | 3:2, 1k, medium, transparent | 1 | 1 credit |
+| **Total** | | **29** | **31.5 credits** |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 

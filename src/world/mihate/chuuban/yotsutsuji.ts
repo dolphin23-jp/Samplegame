@@ -167,7 +167,7 @@ export const YOTSUTSUJI: MapDef = {
     { kind: 'building', x: 8, y: 8, sprite: 'city_b', to: 'yotsutsuji_branch', tx: 7, ty: 9 },
     { kind: 'building', x: 16, y: 8, sprite: 'city_a', to: 'yotsutsuji_inn', ...HOUSE_ENTRY },
     { kind: 'building', x: 4, y: 18, sprite: 'house_red', to: 'yotsutsuji_house1', ...HOUSE_ENTRY },
-    { kind: 'building', x: 40, y: 14, sprite: 'harbor', to: 'yotsutsuji_market', tx: 7, ty: 9 },
+    { kind: 'building', x: 40, y: 14, sprite: 'market', to: 'yotsutsuji_market', tx: 7, ty: 9 },
     { kind: 'building', x: 50, y: 3, sprite: 'tower', locked: 'みはりだいの とびらは しまっている。\n「みはりばん しか はいれません」' },
     { kind: 'building', x: 33, y: 14, sprite: 'tent', locked: 'やおやの テント。\nたかはらの まめが やまづみ。' },
     { kind: 'building', x: 51, y: 14, sprite: 'tent', locked: 'ぬのやの テント。\nいろとりどりの ぬのが ゆれている。' },

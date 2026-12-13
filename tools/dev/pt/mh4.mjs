@@ -89,7 +89,7 @@ export default async function (pt) {
   });
 
   await pt.stage('ふなつきの ダブル', async () => {
-    await pt.boost(33);
+    await pt.boost(35);
     await pt.walk(15, 9);
     await settle();
     await pt.expectFlag('mh_vs_bokashi1');
@@ -151,6 +151,7 @@ export default async function (pt) {
     await pt.talk('yo_carpenter');
     await pt.go('yotsutsuji');
     await pt.go('yotsutsuji_dojo');
+    await pt.walk(7, 9);
     await shot('dojo_inside');
     await pt.go('yotsutsuji');
     await pt.go('yotsutsuji_daycare');
@@ -158,6 +159,7 @@ export default async function (pt) {
     await pt.expectFlag('mh_yo_daycare');
     await pt.go('yotsutsuji');
     await pt.go('yotsutsuji_branch');
+    await pt.walk(7, 7);
     await shot('branch_inside');
     await pt.go('yotsutsuji');
   });

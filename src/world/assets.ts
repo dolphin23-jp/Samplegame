@@ -60,6 +60,8 @@ export const BUILDINGS: Record<string, { w: number; h: number; door: [number, nu
   cave_mouth: { w: 3, h: 3, door: [1, 2] },
   // バトル施設 かざしるべの やかた（かざみの やね・はねの のぼり）
   kazashirube: { w: 8, h: 6, door: [4, 5] },
+  // ミハテ ヨツツジの いちば（しまの ぬのの おおやね）
+  market: { w: 8, h: 4, door: [4, 3] },
 };
 
 /** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */

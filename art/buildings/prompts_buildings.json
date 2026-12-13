@@ -83,5 +83,13 @@
   "style_reference": "house_red.png + trial.png + heal.png on magenta (uploaded media 948919fe-966d-4b29-8d13-991ac283198e)",
   "template_change": "same template, but the reference is described as 'buildings from the same game' and item (2) is introduced as 'another design of the same kind of hall'",
   "used": "kazashirube (right design). kazashirube_a (left) not used: its winged emblem and white-stone look were too close to the trial hall"
+ },
+ "b11": {
+  "job": "112b38fa-9d62-4ecd-a622-7225d0d95961",
+  "cost": "1 credit",
+  "settings": "image model, 3:2, 1k, quality medium, background transparent",
+  "style_reference": "the b10 reference (house_red.png + trial.png + heal.png on magenta, uploaded media 948919fe-966d-4b29-8d13-991ac283198e)",
+  "prompt": "Pixel art buildings for a top-down 2D monster-collecting RPG town map, in the same style as the reference image (buildings from the same game): crisp pixel art, clean dark outlines, soft shading, bright cheerful colors. 2 separate buildings standing in one row on a transparent background, with wide empty space between them, both drawn at the same scale. Every building is shown in a straight front view with a slight top-down angle like the reference: the front wall faces the viewer, the roof is seen slightly from above, no side walls visible, symmetrical, with its entrance at the bottom center of the front wall. From left to right: (1) a covered market hall of a highland stone town, about 1.8 times wider than tall: one huge sweeping canvas roof in warm saffron and cream stripes held up by stout dark timber posts, a low grey fieldstone base wall, an open front with produce stalls, woven baskets of vegetables and fruit, bolts of colorful cloth, strings of small paper lanterns under the eaves, a wide open central entrance; (2) another design of the same kind of market hall, about 1.8 times wider than tall: grey fieldstone walls with three wide round arches, a big terracotta tiled roof with a small central gable and a weathervane shaped like a crossroads sign, striped cloth awnings over each arch, crates of produce and flower pots in front, the middle arch is the entrance. No text, no letters or numbers anywhere (signs use simple pictograms), no people, no ground, no grass, no shadows.",
+  "used": "market (left design). The open entrance left a see-through hole; tools/pixelize/fillholes.py paints it as a dark interior. The image came back with a dark semi-transparent glow behind the buildings, which cutfit's alpha key drops."
  }
 }
