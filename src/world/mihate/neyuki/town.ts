@@ -39,6 +39,8 @@ function terrain(): string[] {
     return d < 2 || (d < 3 && noise(x, y, 1201) > 0.45);
   });
   g.paint('"', (x, y) => smooth(x, y, 4, 1202) > 0.74 && (x > 33 || y > 33), 'n');
+  // 西の ふちは まつで ふさぐ（入口の 道だけ。着いた ときの できごとを かならず 踏む）
+  g.rect(0, 0, 3, H, 'P');
   // 道（西の 入口・南の みずうみ・北の しれん）
   g.rect(0, 20, 3, 2, '=');
   g.path([[0, 20], [31, 20]], '=', 2);
@@ -248,9 +250,8 @@ const ZARAME_HOME = mhHouse('shirakaba_zarame', 'しるべもりの いえ', out
     showIf: NF.zarameMet, hideIf: NF.asked, script: async (s) => {
       await talk(s, 'zarame', 'むひょうじょう', '…… じいちゃん、 ねてる。\nはなし、 きいて あげて。');
     } },
-  prop('kotatsu', 4, 3),
-  sign(1, 2, 'かべに かかった ふるい つりざお。\nえに「しるべもり」と ほって ある。', { style: 'none' }),
-]);
+  sign(4, 2, 'かべに かかった ふるい つりざお。\nえに「しるべもり」と ほって ある。', { style: 'none' }),
+], 'b');
 
 const HOUSE1 = mhHouse('shirakaba_house1', 'シラカバの いえ', out(DOOR.house1), [
   person(3, 4, 'woman', { facing: 'right', script: async (s) => {
@@ -270,13 +271,13 @@ const HOUSE2 = mhHouse('shirakaba_house2', 'きこりの いえ', out(DOOR.house
 const CABIN = mhHouse('neyuki_cabin', 'せんだいの しるべもりの こや', { to: 'neyuki_lake', x: 29, y: 8 }, [
   { kind: 'npc', id: 'zarame_cabin', x: 6, y: 3, sprite: CAST.zarame.char, facing: 'down', move: 'still',
     showIf: NF.st1, hideIf: NF.trialOpen, script: zarameCabinScript },
-  prop('desk', 2, 2, { script: cabinJournalScript }),
+  prop('desk', 5, 2, { script: cabinJournalScript }),
   prop('stove', 8, 2),
 ]);
 /** 森の おくの りょうしの こや（依頼 Q45） */
 const HUT = mhHouse('neyuki_hut', 'りょうしの こや', { to: 'neyuki', x: 8, y: 11 }, [
-  prop('desk', 6, 2, { script: hutScript }),
-  prop('firewood', 2, 2),
+  prop('desk', 4, 2, { script: hutScript }),
+  prop('firewood', 7, 2),
 ], 'b');
 
 export const SHIRAKABA_ROOMS: MapDef[] = [HEAL, SHOP, ZARAME_HOME, HOUSE1, HOUSE2, CABIN, HUT];

@@ -386,11 +386,10 @@ function iceRim(ctx: CanvasRenderingContext2D, sx: number, sy: number, x: number
 
 /** こおった うすい こおり（あつい こおりより 青く くらく、白い ひびが はしる） */
 function thinIce(ctx: CanvasRenderingContext2D, sx: number, sy: number, x: number, y: number): void {
-  ctx.fillStyle = 'rgba(40,90,140,0.28)';
-  ctx.fillRect(sx, sy, TILE, TILE);
-  // した の 水が すけて 見える むら
+  // した の 水が すけて 見える むら（こさは なだらかに かえて、四角い まだらに しない）
   const v = valueNoise(x * TILE, y * TILE, 3 * TILE, 111);
-  if (v > 0.55) { ctx.fillStyle = 'rgba(20,60,110,0.18)'; ctx.fillRect(sx, sy, TILE, TILE); }
+  ctx.fillStyle = `rgba(36,84,134,${(0.24 + v * 0.1).toFixed(3)})`;
+  ctx.fillRect(sx, sy, TILE, TILE);
   ctx.strokeStyle = 'rgba(240,250,255,0.75)';
   ctx.lineWidth = 1;
   ctx.beginPath();

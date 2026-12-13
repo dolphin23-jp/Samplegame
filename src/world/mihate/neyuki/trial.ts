@@ -80,6 +80,7 @@ async function hasBadge(s: ScriptCtx, id: string): Promise<boolean> {
 const zarameScript: Script = async (s) => {
   if (s.flag(NF.trialDone)) {
     await talk(s, 'zarame', 'うれしい', '……また すべりに おいで。\nこおりは まってて くれる。');
+    if (await s.yesno('そとまで ザラメに\nあんない して もらいますか？')) await toOutside(s);
     return;
   }
   await talk(s, 'zarame', 'むひょうじょう', '……きた。\nすべって、 とまって、 ここまで。');
@@ -102,7 +103,16 @@ const zarameScript: Script = async (s) => {
   await talk(s, 'zarame', 'むひょうじょう', 'つめたい ひかりを うつ わざ。\nあいての あしを とめる ことも ある。');
   await talk(s, 'zarame', 'ふあん', '……そとで だれか まってた。\nにもつ、 おもそう だった。');
   s.set(NF.trialDone);
+  await talk(s, 'zarame', 'むひょうじょう', 'そとまで あんない する。\nこおりの ふちを あるけば すぐ。');
+  await toOutside(s);
 };
+
+/** ザラメの あんないで しれんの そとへ（こおりの ふちの ぬけみち。かえりに つり穴を つかわなくて いい） */
+async function toOutside(s: ScriptCtx): Promise<void> {
+  await s.fadeOut(16);
+  await s.warp('shirakaba', 20, 9, 'down');
+  await s.fadeIn(16);
+}
 
 function holes(): MapObj[] {
   const out: MapObj[] = [];
