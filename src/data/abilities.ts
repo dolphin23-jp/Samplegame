@@ -126,6 +126,16 @@ export const ABILITY_LIST: AbilityData[] = [
   A('fukitsu', 'ふきつ', 'ばに でると あいての あがっている のうりょくを もとに もどす。'),
   A('kiri_oyogi', 'きりおよぎ', 'きりの とき すばやさが 2ばいに なる。'),
   A('dokumi', 'どくみ', 'どくの わざを うけると ダメージの かわりに とくこうが あがる。'),
+  // ───── 第 2 幕（砂の海・雪の森・地底の洞窟都市。処理は battle/engine/mihateAct2.ts と game/forms.ts）─────
+  A('yoimachi', 'よいまち', 'じかんたいで すがたが かわる。たたかいの はじめに きまる。'),
+  A('hidokei', 'ひどけい', 'あさと ひるは こうげき ゆうがたと よるは ぼうぎょが あがる。'),
+  A('takuwae_kobu', 'たくわえこぶ', 'HPが はんぶんに なると いちどだけ HPが かいふくする。'),
+  A('hinatakabe', 'ひなたかべ', 'ひざしが つよい とき ぼうぎょが あがる。'),
+  A('toumin', 'とうみん', 'ねむっている あいだ まいターン HPが かいふくする。'),
+  A('yukidourou', 'ゆきどうろう', 'ゆきの とき とくぼうが あがる。'),
+  A('kyokkou', 'きょっこう', 'ゆきの とき でんきと こおりの わざが つよくなる。'),
+  A('hoshiakari', 'ほしあかり', 'どうくつや よるの たたかいでは とくこうが あがる。'),
+  A('madoi_no_houshi', 'まどいのほうし', 'ふれた あいてを ときどき こんらんさせる。'),
 ];
 
 export const ABILITIES: Record<string, AbilityData> = Object.fromEntries(ABILITY_LIST.map((a) => [a.id, a]));

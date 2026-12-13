@@ -132,7 +132,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'horewan', num: 18, name: 'ホレワン', types: ['ground'], base: [55, 60, 50, 35, 40, 50],
     abilities: ['pickup', 'run_away'], hidden: 'sand_rush', catchRate: 220, expYield: 56, growth: 'medium_fast', evYield: { atk: 1 },
-    evo: [{ to: 'kagiwake', level: 2, heldItem: 'dowsing_pendulum', campaign: 'mihate' }, { to: 'hanasakainu', friendship: 220 }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['village', 'field'], rarity: 'common',
+    evo: [{ to: 'kagiwake', levelUp: true, heldItem: 'dowsing_pendulum', campaign: 'mihate' }, { to: 'hanasakainu', friendship: 220 }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['village', 'field'], rarity: 'common',
     dex: { category: 'ほりほりモンスター', height: 0.4, weight: 6.5, text: 'ここ ほれと ほえて あなを ほる。 ほりあてた どうぐを とくいげに もってきて くれる。' },
     art: 'A cheerful shiba-style puppy with tan and white fur, a curly tail, dirt-smudged front paws and a little green scarf. Big happy eyes; cute.',
   },
@@ -210,7 +210,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'yakkodako', num: 29, name: 'ヤッコダコ', types: ['flying', 'fighting'], base: [70, 100, 65, 55, 65, 115],
     abilities: ['inner_focus', 'limber'], hidden: 'aerilate', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { spe: 2 },
-    evo: [{ to: 'kenkadako', level: 2, area: ['prairie_windpath'], campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
+    evo: [{ to: 'kenkadako', levelUp: true, area: ['prairie_windpath'], campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
     dex: { category: 'たこあげモンスター', height: 1.2, weight: 3.0, text: 'かぜの つよい ひに そらへ あがり りょううでを ひろげて おおきく みえを きる。' },
     art: 'A traditional paper kite creature shaped like a little samurai servant with outstretched sleeve-arms, a bold painted face, a long trailing string tail and tassels. Red, indigo and paper-white; dynamic anime-cool pose.',
   },
@@ -672,7 +672,8 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'mizoreko', num: 94, name: 'ミゾレコ', types: ['ice'], base: [50, 40, 45, 65, 55, 45],
     abilities: ['ice_body', 'own_tempo'], hidden: 'refrigerate', catchRate: 190, expYield: 58, growth: 'fast', evYield: { spa: 1 },
-    evo: [{ to: 'furappe', item: 'ice_stone' }], style: 'special', coverage: ['fairy', 'water'], habitat: ['snow'], rarity: 'common',
+    // 本編（ミハテ）: 雪の森で 夜に レベルアップ → キョッコウ（体験版には 雪の森が ないので 進化しない。docs/v2/MONSTERS.md §2.5）
+    evo: [{ to: 'kyokkou', levelUp: true, time: ['night'], area: ['snowforest'] }, { to: 'furappe', item: 'ice_stone' }], style: 'special', coverage: ['fairy', 'water'], habitat: ['snow'], rarity: 'common',
     dex: { category: 'かきごおりモンスター', height: 0.3, weight: 1.0, text: 'ふわふわの こおりの からだに あまい シロップを かけて もらうと うれしそうに ゆれる。' },
     art: 'A small mound of fluffy shaved ice in a little glass cup, with melon-green syrup drizzled on top, a tiny face and spoon-like arms. Cute dessert vibe.',
   },

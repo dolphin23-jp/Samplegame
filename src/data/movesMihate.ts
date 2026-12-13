@@ -10,6 +10,8 @@
  *   （しおだまり・ひびわれのち・しるべいし・うきしまのかげ ほかは movesMihateAct1.ts）
  */
 import { MOVES_MIHATE_ACT1 } from './movesMihateAct1';
+import { MOVES_MIHATE_ACT2 } from './movesMihateAct2';
+import { MOVES_MIHATE_SHARED } from './movesMihateShared';
 import type { MoveData } from './schema';
 
 export const MOVES_V2: MoveData[] = [
@@ -65,4 +67,7 @@ export const MOVES_V2: MoveData[] = [
   { id: 'kiri_no_shizuku', name: 'きりのしずく', type: 'fairy', cat: 'spec', power: 70, acc: 100, pp: 15, cond: { weather: ['fog'] }, condPower: 2, desc: 'きりの しずくを とばす。きりの なかでは いりょく 2ばい。' },
   // ───── 第 1 幕と なかほど（movesMihateAct1.ts）─────
   ...MOVES_MIHATE_ACT1,
+  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）と、ほかの 幕と かさなる 技
+  ...MOVES_MIHATE_ACT2,
+  ...MOVES_MIHATE_SHARED,
 ];

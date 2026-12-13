@@ -227,12 +227,12 @@ export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: s
     // 地方・持ち物・場所の 条件（本編。docs/v2/MONSTERS.md §8.3）
     if (e.campaign && env.campaign !== e.campaign) continue;
     if (e.heldItem && m.item !== e.heldItem) continue;
-    if (e.area?.length && !e.area.some((a) => a === env.area || a === env.map)) continue;
     if (trigger.item) { if ('item' in e && e.item === trigger.item) return e.to; continue; }
     if (!trigger.level) continue;
     if ('level' in e && m.level >= e.level) return e.to;
     if ('friendship' in e && m.friendship >= e.friendship) return e.to;
     if ('levelMove' in e && m.moves.some((x) => x.id === e.levelMove)) return e.to;
+    if ('levelUp' in e) return e.to; // どの レベルでも（time・weather・area は 上の envMatches で みた）
   }
   return null;
 }

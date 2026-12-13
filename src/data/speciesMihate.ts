@@ -9,6 +9,7 @@
  */
 import type { SpeciesData } from './schema';
 import { MIHATE_SPECIES_ACT1 } from './speciesMihateAct1';
+import { MIHATE_ACT2_SPECIES } from './speciesMihateAct2';
 
 /** 地方の姿の 名前 */
 const MIHATE_FORM = 'ミハテのすがた';
@@ -303,4 +304,6 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   // ───────── 第 1 幕と なかほど（speciesMihateAct1.ts）─────────
   ...MIHATE_SPECIES_ACT1,
+  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
+  ...MIHATE_ACT2_SPECIES,
 ];

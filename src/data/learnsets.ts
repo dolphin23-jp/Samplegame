@@ -3,6 +3,9 @@
  * 乱数は種族 id から決まるので、毎回同じ結果になる。わざのまきもので覚えられるかもここで判定する。
  */
 import { MOVE_LIST, MOVES, MOVES_V2 } from './moves';
+import { EXTRA_V2_ACT2, MOVES_MIHATE_ACT2 } from './movesMihateAct2';
+import { MOVES_MIHATE_SHARED } from './movesMihateShared';
+import { MIHATE_ACT2_SPECIES } from './speciesMihateAct2';
 import type { MoveData, SpeciesData } from './schema';
 import { SPECIES } from './species';
 import { EXTRA_V2_ACT1 } from './speciesMihateAct1';
@@ -73,14 +76,25 @@ const EXTRA_V2: Record<string, [number, string][]> = {
   itomaki_mihate: [[16, 'susukinami']], ayatori_mihate: [[16, 'susukinami'], [24, 'fuwari_ito']],
   // 第 1 幕と なかほど（speciesMihateAct1.ts）
   ...EXTRA_V2_ACT1,
+  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
+  ...EXTRA_V2_ACT2,
 };
 
 /** 自動生成で えらぶ 技の 表（体験版の 種族は 体験版の 表だけ。本編の 種族は 本編の 技も。専用技は 入れない） */
 function poolOf(s: SpeciesData): MoveData[] {
   if (s.num <= 150 && !s.regionalOf) return MOVE_LIST;
-  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly)]);
+  // extraOnly（第 1 幕で 足した 技）は どの 種族の 自動生成にも 入れない（EXTRA_V2 で 覚えさせる）
+  if (ACT2_SPECIES.has(s.id)) return (act2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly)]);
+  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly && !ACT2_MOVES.has(m.id))]);
 }
 let v2Pool: MoveData[] | null = null;
+let act2Pool: MoveData[] | null = null;
+/**
+ * 第 2 幕で 足した 技は 第 2 幕の 種族の 自動生成だけに 入れる（さきに 作った P2 縦切りの 種族の 覚える技を ずらさない。
+ * その 種族にも 覚えさせたい ときは EXTRA_V2 に 書く）
+ */
+const ACT2_MOVES = new Set([...MOVES_MIHATE_ACT2, ...MOVES_MIHATE_SHARED].map((m) => m.id));
+const ACT2_SPECIES = new Set(MIHATE_ACT2_SPECIES.map((s) => s.id));
 
 /** 進化の段階（1 = たね、2、3） */
 export function stageOf(s: SpeciesData): number {
