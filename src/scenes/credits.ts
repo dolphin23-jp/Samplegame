@@ -150,6 +150,7 @@ export class CreditsScene extends Scene {
     }
     // いっしょに旅をした なかま（左右に こうごに）
     g.save.party.forEach((m, i) => {
+      if (m.egg) return;
       const my = H + 40 + i * this.monGap - this.scroll;
       if (my < -140 || my > H + 20) return;
       const cx = i % 2 ? W - 92 : 92;

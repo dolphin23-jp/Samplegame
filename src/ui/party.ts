@@ -24,6 +24,7 @@ import {
 import { addItem, itemCount, removeItem } from '../game/state';
 import { canUseOutside, needsMoveChoice, NO_EFFECT, STAT_NAMES, tmCompat, useOutside } from '../game/useItem';
 import { EvolutionScene } from '../scenes/evolution';
+import { eggStageShort } from '../game/daycare';
 import { BagScene, type BagPick } from './bag';
 import { ChoiceScene } from './choice';
 import { LearnMoveScene } from './learnMove';
@@ -335,6 +336,15 @@ export class PartyScene extends Scene {
     g.audio.sfx('confirm');
     switch (this.opts.mode) {
       case 'menu':
+        // タマゴは ようすを みる・ならびかえ だけ（docs/v2/FEATURES.md §7）
+        if (m.egg) {
+          this.openSub(`${name}を どうする？`, [
+            ['ようすを みる', () => this.showSummary(i)],
+            ['ならびかえ', () => { this.swapFrom = i; }],
+            ['やめる', () => undefined],
+          ]);
+          return;
+        }
         this.openSub(`${name}を どうする？`, [
           ['つよさを みる', () => this.showSummary(i)],
           ['ならびかえ', () => { this.swapFrom = i; }],
@@ -417,6 +427,7 @@ export class PartyScene extends Scene {
     if (!m || !it || itemCount(save, item) <= 0) return;
     const name = displayName(m);
     if (it.pocket === 'key' || it.pocket === 'tm') { await this.say('それは もたせられない。'); return; }
+    if (m.egg) { await this.say('タマゴには もたせられない。'); return; }
     if (m.item) {
       const old = m.item;
       const oldName = ITEMS[old]?.name ?? 'どうぐ';
@@ -624,6 +635,7 @@ export class PartyScene extends Scene {
       ctx.fillRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
       return;
     }
+    if (m.egg) { this.drawEggSlot(ctx, r, m, sel); return; }
     // 絵（選んでいると はねる。ひんしは うすく）
     const bob = sel && !fainted ? (Math.floor(this.t / 10) % 2) * -3 : 0;
     drawMonSprite(ctx, spriteOf(m), m.shiny, r.x + 52, r.y + 90 + bob, 80, fainted ? 0.4 : 1);
@@ -640,6 +652,15 @@ export class PartyScene extends Scene {
     if (label) drawBadge(ctx, f, label.text, r.x + 100, r.y + 62, f.measure(label.text) + 12, label.color);
     else drawStatusBadge(ctx, f, m, r.x + 100, r.y + 62);
     f.drawRight(ctx, `${hp}/${max}`, r.x + r.w - 14, r.y + 64, tc, UI.shadow);
+  }
+
+  /** タマゴの 枠（絵と なまえと かえるまでの ようす。レベル・HP は 出さない） */
+  private drawEggSlot(ctx: CanvasRenderingContext2D, r: Rect, m: Monster, sel: boolean): void {
+    const f = this.game.font;
+    const bob = sel ? (Math.floor(this.t / 10) % 2) * -3 : 0;
+    drawMonSprite(ctx, spriteOf(m), false, r.x + 52, r.y + 90 + bob, 80);
+    f.draw(ctx, displayName(m), r.x + 100, r.y + 12, UI.text, UI.shadow);
+    f.draw(ctx, eggStageShort(m), r.x + 100, r.y + 44, UI.dim);
   }
 }
 

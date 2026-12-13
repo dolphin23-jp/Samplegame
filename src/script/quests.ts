@@ -143,7 +143,7 @@ async function showFlow(s: ScriptCtx, game: Game, def: QuestDef, justAccepted: b
   const i = await s.pickMon('どの モンスターを みせる？');
   if (i < 0) return;
   const m = game.save.party[i];
-  const ev = m ? showToQuest(def, questEnv(game.save), m) : null;
+  const ev = m && !m.egg ? showToQuest(def, questEnv(game.save), m) : null;
   if (!ev) { await s.say('うーん……。 その こじゃ ないみたい。', name); return; }
   // その場で ほうこく するので 「ほうこく しよう」の 通知は 出さない
   notifyQuests(ev.filter((e) => e.kind !== 'done'));

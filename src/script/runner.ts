@@ -274,7 +274,9 @@ export class ScriptRunner {
 /** {player} {rival} {sp:種族id} {item:道具id} を名前に置きかえる（{sp:lead} は 手持ちの 先頭） */
 export function fillText(game: Game, text: string): string {
   const s = game.save;
-  const lead = s.party[0] ? (s.party[0].nickname ?? SPECIES[s.party[0].species]?.name ?? '') : '';
+  // 先頭（タマゴは とばす）
+  const m0 = s.party.find((m) => !m.egg);
+  const lead = m0 ? (m0.nickname ?? SPECIES[m0.species]?.name ?? '') : '';
   return text.replace(/\{player\}/g, s.name).replace(/\{rival\}/g, s.rival).replace(/\{sp:lead\}/g, lead)
     .replace(/\{sp:([a-z0-9_]+)\}/g, (_m, id: string) => SPECIES[id]?.name ?? id)
     .replace(/\{item:([a-z0-9_]+)\}/g, (_m, id: string) => ITEMS[id]?.name ?? id);

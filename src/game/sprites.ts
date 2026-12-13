@@ -6,6 +6,7 @@
  * オフラインで まだ 取っていない 絵も 仮の姿（つながりなおしたら 読みなおす）。
  */
 import { isOfflineError, loadImage, retryWhenOnline } from '../engine/assets';
+import { EGG_SPRITE } from '../data/forms';
 import { MONSTER_SIZES, spriteFrame } from '../data/sizes';
 import { SPECIES } from '../data/species';
 import { TYPE_COLORS } from '../data/types';
@@ -22,6 +23,7 @@ function key(id: string, view: View, shiny: boolean): string {
 
 /** 絵を読み込む（無ければ仮の絵）。読み込み済みなら同じ Promise を返す */
 export function loadMonster(id: string, view: View, shiny = false): Promise<Img> {
+  if (id === EGG_SPRITE) return Promise.resolve(eggSprite());
   const k = key(id, view, shiny);
   let p = loading.get(k);
   if (!p) {
@@ -48,6 +50,7 @@ export function loadMonster(id: string, view: View, shiny = false): Promise<Img>
 
 /** すぐ使える絵（読み込み中は仮の絵を返し、裏で読み込む） */
 export function monsterSprite(id: string, view: View, shiny = false): Img {
+  if (id === EGG_SPRITE) return eggSprite();
   const k = key(id, view, shiny);
   const hit = cache.get(k);
   if (hit) return hit;
@@ -215,5 +218,65 @@ function shinyOf(img: Img, id: string): HTMLCanvasElement {
     d.data[i + 2] = f(hh - 1 / 3) * 255;
   }
   g.putImageData(d, 0, 0);
+  return c;
+}
+
+// ------------------------------------------------------------ タマゴ（docs/v2/FEATURES.md §7）
+const eggCache = new Map<number, HTMLCanvasElement>();
+
+/**
+ * タマゴの 絵（コードで 描く ドット絵。1 ドット = 2px、20×24 ドットを 64×64 の 台紙の 下に）。
+ * crack 0〜3 で ひびが ふえる（かえる 演出）。色ちがいでも 同じ 絵（うまれるまで わからない）
+ */
+export function eggSprite(crack = 0): HTMLCanvasElement {
+  const hit = eggCache.get(crack);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext('2d')!;
+  const DW = 20;
+  const DH = 24;
+  const ox = (64 - DW * 2) / 2;
+  const oy = 64 - DH * 2 - 2;
+  const px = (x: number, y: number, col: string) => { g.fillStyle = col; g.fillRect(ox + x * 2, oy + y * 2, 2, 2); };
+  // 上が すこし ほそい たまご形
+  const inside = (x: number, y: number, pad = 0): boolean => {
+    const cy = 13.5;
+    const ry = (y < cy ? 13 : 10.5) - pad;
+    const rx = 9.6 - pad;
+    const dx = (x + 0.5 - DW / 2) / rx;
+    const dy = (y + 0.5 - cy) / ry;
+    return dx * dx + dy * dy <= 1;
+  };
+  for (let y = 0; y < DH; y++) {
+    for (let x = 0; x < DW; x++) {
+      if (!inside(x, y)) continue;
+      if (!inside(x, y, 1)) { px(x, y, '#3a3040'); continue; }
+      // 右下を かげに・左上に ひかり
+      const shade = x + y > 30 || (y > 19 && x > 12);
+      let col = shade ? '#e2d6b4' : '#fbf4dc';
+      if (x >= 5 && x <= 7 && y >= 5 && y <= 8 && !(x === 7 && y === 8)) col = '#ffffff';
+      px(x, y, col);
+    }
+  }
+  // みどりの もよう
+  const spots: [number, number, number][] = [[12, 6, 2], [6, 13, 2], [13, 15, 3], [9, 20, 1], [15, 10, 1]];
+  for (const [sx, sy, r] of spots) {
+    for (let y = sy - r; y <= sy + r; y++) {
+      for (let x = sx - r; x <= sx + r; x++) {
+        if ((x - sx) ** 2 + (y - sy) ** 2 > r * r + 0.5 || !inside(x, y, 1)) continue;
+        px(x, y, (x - sx) + (y - sy) > 0 ? '#5a9a50' : '#7cc068');
+      }
+    }
+  }
+  // ひび
+  const CRACKS: [number, number][][] = [
+    [[9, 3], [10, 4], [9, 5], [10, 6], [11, 7]],
+    [[11, 7], [12, 8], [13, 8], [14, 9], [6, 9], [7, 10], [8, 10]],
+    [[3, 12], [4, 12], [5, 13], [6, 12], [7, 13], [8, 12], [13, 12], [14, 13], [15, 12], [16, 13]],
+  ];
+  for (let k = 0; k < Math.min(crack, CRACKS.length); k++) for (const [x, y] of CRACKS[k]) px(x, y, '#3a3040');
+  eggCache.set(crack, c);
   return c;
 }

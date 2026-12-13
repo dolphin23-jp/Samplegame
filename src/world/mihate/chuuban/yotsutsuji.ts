@@ -2,7 +2,7 @@
  * ヨツツジ（`yotsutsuji`。60×60。docs/v2/WORLD.md §4.8・STORY.md §2.4・§5.4 B1）。高原の 交易の まち。
  * まんなかの「よつかどの ひろば」で きた・みなみ の おおどおりと にし・ひがし の おおどおりが まじわる。
  * 4 つの だん（区）: 北西 = 院の ぶんしょ・やどや、北東 = いちば と みはりだい（うえの だん）、
- * 南西 = てあわせじょ・ふるい もん、南東 = あずかりや と まきば。いこいのいえ・よろずやは みなみもんの そば。
+ * 南西 = てあわせじょ・ふるい もん、南東 = あずかりや と まきば（まきばの もんの まえに タマゴを しらせる おばさん。chuuban/daycare.ts）。いこいのいえ・よろずやは みなみもんの そば。
  * もん: みなみ → だんだんざか（sokusen7）。にし（かれのみち）・ひがし（しらかばみち）は みちを しらべちゅう、
  * きた は 証 6 から。いまの 版の おわり（いちど だけ ことわりを 出す。mh_yo_content_end）。
  */
@@ -13,6 +13,8 @@ import { Grid, noise, smooth } from '../hatenashi/grid';
 import { MH_FLAGS as F } from '../story';
 import { HEAL_ENTRY, HOUSE_ENTRY, SHOP_ENTRY } from './common';
 import { LMC, YO } from './flags';
+import { ranchHand } from './daycare';
+import { newsBoard } from '../news';
 
 const M = 'yotsutsuji';
 
@@ -182,13 +184,15 @@ export const YOTSUTSUJI: MapDef = {
     sign(12, 15 + 1, 'そくずいん ヨツツジ ぶんしょ\nとなり やどや'),
     sign(46, 20, 'ヨツツジ いちば\nまいにち ならぶ しなが かわります'),
     sign(13, 42, 'つじの てあわせじょ\nまいしゅう ちがう 5にん'),
-    sign(44, 40, 'あずかりや\nもうすぐ ひらきます'),
+    sign(44, 40, 'あずかりや\nモンスター 2ひきまで おあずかり します'),
     sign(4, 31, 'にし かれのみち\nイサゴの うみ ゆき'),
     sign(55, 31, 'ひがし しらかばみち\nネユキの もり ゆき'),
     sign(32, 4, 'きた てんの ふち\nあかし 6つから'),
     // めじるし
     prop('fountain', 26, 26, { script: hiroba }),
     prop('sign_board', 10, 52, { script: furuimon }),
+    // けいじばん（きょうの 大量発生。mihate/news.ts）
+    prop('sign_board', 32, 24, { script: newsBoard('ヨツツジ') }),
     prop('sign_board', 49, 12, { script: miharidai }),
     prop('sign_board', 39, 18, { script: ooyane }),
     prop('sign_board', 46, 40, { script: makiba }),
@@ -204,7 +208,9 @@ export const YOTSUTSUJI: MapDef = {
     // いちばの にぎわい
     prop('cart', 35, 20), prop('wagon', 49, 21, { w: 2 }), prop('crate', 38, 21), prop('barrel', 39, 21), prop('crate', 53, 18 + 3),
     prop('haystack', 46, 36), prop('well', 37, 44),
-    // まきばの こ（あずかりの まえぶれ）
+    // まきばの おばさん（タマゴの しらせ。chuuban/daycare.ts）
+    person(53, 40, 'woman', { id: 'ranch_hand', facing: 'down', script: ranchHand }),
+    // まきばの こ
     { kind: 'npc', x: 50, y: 35, sprite: 'mon:hanekoma', facing: 'down', move: 'wander', roam: 2, text: 'ハネコマが のんびり くさを はんでいる。' },
     { kind: 'npc', x: 53, y: 37, sprite: 'mon:pettan', facing: 'left', move: 'wander', roam: 2, text: 'ペッタンが ぴょんと はねた。' },
     { kind: 'npc', x: 49, y: 37, sprite: 'mon:watabo', facing: 'right', move: 'wander', roam: 2, text: 'ワタボウシが ふわふわ ゆれている。' },
@@ -241,7 +247,7 @@ export const YOTSUTSUJI: MapDef = {
       await s.say('ふるい もんの うらには\nいしぶみが あるって はなしだよ。', 'おばあさん');
       await s.say('ひびの いわが ふさいで いてね。\nだれも みた ことが ないの。', 'おばあさん');
     } }),
-    person(45, 44, 'girl', { move: 'wander', text: 'あずかりやの おじいさん、\nもうすぐ おみせを ひらくって！' }),
+    person(45, 44, 'girl', { move: 'wander', text: 'あずかりやに なかよしの 2ひきを\nあずけると タマゴが みつかるんだって！' }),
     // 道具（ふつう・かくし・道具の いる 所）
     item(M, 1, 56, 9, 'high_capsule', { count: 2 }),
     item(M, 2, 5, 56, 'pp_spring'),

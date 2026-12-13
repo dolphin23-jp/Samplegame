@@ -18,6 +18,8 @@ import { whiteoutLoss } from '../game/relief';
 import { applyForm, refreshForms } from '../game/forms';
 import { fieldFormEnv } from '../overworld/fieldTime';
 import { trainerCutIn } from '../ui/cutIn';
+import { bumpResearch, noteSeen } from '../game/research';
+import { worldEnv } from '../game/weather';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -25,9 +27,17 @@ export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResul
     game.audio.sfx(setup.legend || setup.symbol ? 'strongEncounter' : 'encounter');
     game.scenes.push(new BattleScene(game, setup, (r) => {
       void game.audio.popBgm();
+      // 図鑑の 調査: 倒した 相手（バトル施設は 数えない。docs/v2/FEATURES.md §9）
+      if (!setup.facility) for (const m of setup.enemy) if (m.hp <= 0) bumpResearch(game.save, m.species, 'defeated');
       resolve(r);
     }));
   });
+}
+
+/** 図鑑の 調査: 見た（いまの 時間帯・天気も） */
+function researchSeen(game: Game, species: string): void {
+  const env = worldEnv();
+  noteSeen(game.save, species, { time: env.time, weather: env.weather });
 }
 
 /** マップのテーマと場所から戦闘背景を決める */
@@ -45,9 +55,16 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
 }
 
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
-  opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild } = {}): Promise<BattleResult> {
+  opts: {
+    place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild;
+    /** 色ちがいの 確率（連鎖・おまもり。game/chain.ts）と 持っている 道具（game/wildItems.ts）。草むらなどの 野生が わたす */
+    shinyChance?: number; item?: string | null;
+  } = {}): Promise<BattleResult> {
   const b = opts.build;
-  const mon = createMonster(species, level, { hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? null });
+  const mon = createMonster(species, level, {
+    hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? opts.item ?? null,
+    shinyChance: opts.shinyChance,
+  });
   // 姿（天気・潮）は 出会った ときに きまる。手持ちも 戦闘の はじめに きめなおす（game/forms.ts）
   const env = fieldFormEnv(field);
   applyForm(mon, env);
@@ -58,6 +75,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
   if (b?.ability) mon.ability = b.ability;
   mon.hp = maxHp(mon);
   markSeen(game.save, species);
+  researchSeen(game, species);
   const r = await startBattle(game, {
     kind: 'wild',
     enemy: [mon],
@@ -87,7 +105,7 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
   // 証の 数で 手持ちの 段を えらんでから むずかしさの 補正（docs/v2/FEATURES.md §11）
   const enemy = buildTrainerParty(tr, d, game.save.badges.length);
   refreshForms([...enemy, ...game.save.party], fieldFormEnv(field));
-  for (const m of enemy) markSeen(game.save, m.species);
+  for (const m of enemy) { markSeen(game.save, m.species); researchSeen(game, m.species); }
   // 顔絵の ある トレーナー（ライバル・試練の主・幹部）は 名前の 帯と 顔絵の カットイン（ui/cutIn.ts）
   await trainerCutIn(game, tr);
   const p = opts.partner;

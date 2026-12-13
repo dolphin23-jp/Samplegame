@@ -26,6 +26,7 @@ const CAT_NAMES = { phys: 'ぶつり', spec: 'とくしゅ', status: 'へんか'
 
 /** おもいだせる技（覚える順。いま覚えている技と、データに無い技は のぞく） */
 export function relearnableMoves(m: Monster): string[] {
+  if (m.egg) return [];
   const known = new Set(m.moves.map((x) => x.id));
   const out: string[] = [];
   for (const [lv, id] of learnsetOf(speciesOf(m))) {

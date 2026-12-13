@@ -10,6 +10,8 @@ import { ChoiceScene } from '../ui/choice';
 import { NameInputScene, PartyScene } from '../ui/menus';
 import type { BattleScene } from './battleScene';
 import type { BattleResult } from './engine/state';
+import { bumpResearch } from '../game/research';
+import { chainCatch } from '../game/chain';
 
 /** 交代先を えらぶ（たおれた あと。pivot は とんぼ返り系の あと） */
 export function chooseSwitch(s: BattleScene, pivot: boolean): void {
@@ -70,6 +72,9 @@ export function finish(s: BattleScene): void {
     const m = s.b.caughtMon;
     const sp = speciesOf(m);
     const isNew = !save.caught.includes(m.species);
+    // 図鑑の 調査と 色ちがいの 連鎖（つかまえた。連鎖は ミハテの 旅だけ。docs/v2/FEATURES.md §8・§9）
+    bumpResearch(save, m.species, 'caught');
+    if (save.campaign === 'mihate' && !s.setup.symbol && !s.setup.legend) chainCatch(save, m.species);
     if (isNew && hasItem(save, 'dex')) s.queue(s.say(`${sp.name}の データが あたらしく\nずかんに とうろくされた！`, 60));
     s.queue(s.sceneStep((done) => new ChoiceScene(s.game, `つかまえた ${sp.name}に\nニックネームを つけますか？`, ['はい', 'いいえ'], (c) => {
       if (c !== 0) { done(); return; }

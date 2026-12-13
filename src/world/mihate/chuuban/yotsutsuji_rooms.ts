@@ -1,7 +1,7 @@
 /**
  * ヨツツジの へや（docs/v2/WORLD.md §4.8）。
  * いこいのいえ・よろずや・いちば（ひがわりの しな）・てあわせじょ（まいしゅう ちがう 5 にん）・院の ぶんしょ・やどや・
- * あずかりや（もうすぐ ひらく。タマゴは まだ ない）・いえ 3 つ。
+ * あずかりや（あずける・ひきとる・タマゴ。chuuban/daycare.ts）・いえ 3 つ。
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
 import { restScript } from '../../maps/common';
@@ -11,6 +11,7 @@ import { MH_FLAGS as F } from '../story';
 import { mhHeal, mhHouse, mhShop } from './common';
 import { YO } from './flags';
 import { yotsuDojoLineup } from './trainers';
+import { daycareKeeper } from './daycare';
 
 const M = 'yotsutsuji';
 
@@ -198,17 +199,10 @@ const INN: MapDef = mhHouse('yotsutsuji_inn', 'つじの やど', { to: M, x: 19
   person(2, 5, 'hiker', { facing: 'right', text: 'にしの かれのみちを ぬけたいんだが\nまだ ひらかないって。 まいったな。' }),
 ], 'b');
 
-const daycareKeeper: Script = async (s) => {
-  const n = 'あずかりやの じいさん';
-  s.set(YO.daycare);
-  await s.say('ここは あずかりや。 たびの あいだ\nモンスターを あずかる ところ じゃ。', n);
-  await s.say('…… と いいたいが、 まだ まきばの\nていれが すんで おらんでな。', n);
-  await s.say('もうすぐ ひらくから\nまた きて おくれ。', n);
-};
 
 const DAYCARE: MapDef = mhHouse('yotsutsuji_daycare', 'あずかりや', { to: M, x: 42, y: 39 }, [
   { kind: 'npc', id: 'azukari', x: 4, y: 3, sprite: 'oldman', facing: 'down', move: 'still', script: daycareKeeper },
-  { kind: 'npc', x: 6, y: 5, sprite: 'oldwoman', facing: 'left', move: 'look', text: 'まきばの さくを なおしてるの。\nじいさんたら はりきっちゃって。' },
+  { kind: 'npc', x: 6, y: 5, sprite: 'oldwoman', facing: 'left', move: 'look', text: 'あずけた こは あるいた ぶんだけ\nすこしずつ つよく なるのよ。' },
   { kind: 'npc', x: 2, y: 4, sprite: 'mon:pettan', facing: 'right', move: 'wander', roam: 1, text: 'ペッタンが のんびり ねころんでいる。' },
 ]);
 
@@ -228,7 +222,7 @@ const HOUSE2 = mhHouse('yotsutsuji_house2', 'ヨツツジの いえ', { to: M, x
 
 const HOUSE3 = mhHouse('yotsutsuji_house3', 'ヨツツジの いえ', { to: M, x: 42, y: 50 }, [
   person(3, 3, 'oldwoman', { id: 'yo_weaver', script: (s) => deliveryNote(s, 'ぬのを おるのが しごとでね。\nいちばの テントも わたしが おったの。', 'はたおり') }),
-  person(6, 5, 'boy', { move: 'wander', text: 'あずかりやが ひらいたら\nぼくの こを あずけるんだ！' }),
+  person(6, 5, 'boy', { move: 'wander', text: 'あずかりやに ぼくの こを あずけたんだ！\nタマゴ、 みつからないかなあ。' }),
 ]);
 
 const HEAL = mhHeal('yotsutsuji_heal', 'ヨツツジの いこいのいえ', { to: M, x: 25, y: 53 }, [
