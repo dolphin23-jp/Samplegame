@@ -12,6 +12,7 @@ import { bgmFallback } from '../audio/bgmFallback';
 import { FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_SETS } from '../data/facility';
 import { BIG_FRONT } from '../data/sizes';
 import { SPECIES } from '../data/species';
+import { allEncounters } from './encounters';
 import { ALL_MAPS } from './maps/index';
 import { buildRegionManifests, type AssetFile, type RegionBuildInput, type RegionBuildResult, type RegionId } from './regionManifest';
 import { STARTERS } from './story';
@@ -38,7 +39,7 @@ export interface RegionDef {
 /** 戦闘背景（battle/launch.ts の battleBgFor と同じ 決まり。ボスは 'trial'、水の上は 'sea'） */
 function battleBgsOf(m: MapDef): string[] {
   const out = [m.battleBg ?? (m.theme === 'village' || m.theme === 'field' ? 'field' : m.theme)];
-  if (m.encounters?.water?.length) out.push('sea');
+  if (allEncounters(m).some((e) => e.water?.length)) out.push('sea');
   return out;
 }
 
@@ -92,7 +93,7 @@ export function regionRefs(def: RegionDef): RegionRefs {
   for (const m of def.maps) {
     r.bgm.add(m.bgm);
     for (const bg of battleBgsOf(m)) r.battleBgs.add(bg);
-    for (const list of Object.values(m.encounters ?? {})) for (const e of list ?? []) r.species.add(e.species);
+    for (const enc of allEncounters(m)) for (const list of Object.values(enc)) for (const e of list ?? []) r.species.add(e.species);
     for (const o of m.objects ?? []) {
       if (o.kind === 'npc') r.chars.add(o.sprite);
       else if (o.kind === 'trainer') { r.chars.add(o.sprite); usedTrainers.add(o.trainer); }

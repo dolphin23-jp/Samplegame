@@ -24,6 +24,20 @@ export interface Encounters {
   cave?: EncSlot[];
 }
 
+/**
+ * 出現の 範囲（広い マップで 場所ごとに 出現表を かえる。x・y・w・h は マス）。
+ * 範囲の 中では マップの encounters・rate の かわりに これを 使う（重なったら 後に 書いた もの。world/encounters.ts）
+ */
+export interface EncounterZone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  encounters: Encounters;
+  /** 1 歩ごとの出会う確率（省略時は マップの rate。それも 無ければ 草むら 1/10、洞窟 1/14、水 1/12） */
+  rate?: number;
+}
+
 /** 出入口（踏むと別のマップへ）。建物の扉・洞窟の入口・階段・屋内の出口マット */
 export interface Warp {
   x: number;
@@ -170,6 +184,8 @@ export interface MapDef {
   encounters?: Encounters;
   /** 1 歩ごとの出会う確率（省略時 草むら 1/10、洞窟 1/14、水 1/12） */
   rate?: number;
+  /** 場所ごとの 出現表（広い マップ用。範囲の 中では encounters・rate の かわりに 使う。重なったら 後のもの） */
+  zones?: EncounterZone[];
   /** 戦闘背景（省略時は theme から） */
   battleBg?: string;
   /** かぜのはねで飛べる町（着く場所） */

@@ -1,6 +1,6 @@
 /**
  * フィールドの 描画の 流れ（FieldScene.render の 中身）。
- * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人・つれあるき）を足元の y 順に
+ * 描画の順: 地面（かたまりごとに 焼いた 絵。ground.ts）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人・つれあるき）を足元の y 順に
  *           → つれあるきの しるし → タッチの 道 → 天気 → 暗さ → 地名の表示 → タッチの 部品 → 暗転。
  * 画面に 入る マスだけ 描く（カメラの まわり 数マス）。
  */
@@ -17,8 +17,8 @@ import {
   clumpAt, type Drawable, drawBoard, drawCapsule, drawChar, drawExclaim, drawSymbol, fenceImage, GRASS_FRONT, treeAt, wobble,
 } from './fieldSprites';
 import { drawWeather } from './fieldWeather';
-import { drawLiquids, type Ground } from './ground';
-import { present, tileAt } from './map';
+import { drawGroundLayers, type Ground, groundNeed, prepareGround, pumpGround } from './ground';
+import { objectsMaxH, objectsNear, present, tileAt } from './map';
 import { hash, T, TILE } from './tiles';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
@@ -76,20 +76,21 @@ function fieldCamera(s: FieldScene, px: number, py: number, frame: number): Came
   return { offX, offY, cx, cy };
 }
 
-/** 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 */
+/** 地面（かたまりごとに 焼いた 絵）→ 水・溶岩 → 橋。描いたあと、まわりの かたまりを 少しずつ 先読みする */
 function drawGround(s: FieldScene, ctx: CanvasRenderingContext2D, gr: Ground, cam: Camera, frame: number): void {
-  const m = s.map;
-  const mw = m.w * TILE;
-  const mh = m.h * TILE;
   const { offX, offY, cx, cy } = cam;
   ctx.fillStyle = '#08080c';
   ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate(offX, offY);
-  ctx.drawImage(gr.base, Math.max(0, cx), Math.max(0, cy), Math.min(W, mw), Math.min(H, mh), 0, 0, Math.min(W, mw), Math.min(H, mh));
-  ctx.restore();
-  drawLiquids(ctx, gr, s.scratch, cx, cy, frame, m.w, offX, offY);
-  if (gr.over) ctx.drawImage(gr.over, -cx + offX, -cy + offY);
+  drawGroundLayers(ctx, gr, s.scratch, offX, offY, cx, cy, frame);
+  pumpGround(gr, { x: cx - offX, y: cy - offY, w: W, h: H });
+}
+
+/** マップに 入ったとき: 最初の 画面に 映る 地面を 先に 焼いておく（暗転の あいだに） */
+export function warmFieldGround(s: FieldScene): void {
+  if (!s.ground || !s.map) return;
+  const [px, py] = actorPos(s.player);
+  const { offX, offY, cx, cy } = fieldCamera(s, px, py, s.game.frame);
+  prepareGround(s.ground, groundNeed(s.ground, offX, offY, cx, cy));
 }
 
 /** 地形の 立っている物（木・草むら・岩・看板・柱・柵）。画面の まわりの マスだけ */
@@ -141,7 +142,13 @@ function tileDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawa
 /** マップの 置き物（建物・置き物・看板・落ちている道具・シンボル） */
 function objectDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawable[], art: FieldArt, ox: number, oy: number, frame: number): void {
   const flags = s.game.save.flags;
-  for (const o of s.map.def.objects ?? []) {
+  const m = s.map;
+  const objs = m.def.objects ?? [];
+  // 画面の まわりの 区画の 物だけ（下の 切り捨てと 同じ 範囲を、背の 高い 物の ぶん 広めに さがす）。番号の 順は 前と 同じ
+  const near = objectsNear(m, Math.floor((-320 - ox) / TILE), Math.floor((-64 - objectsMaxH(m) - oy) / TILE),
+    Math.ceil((W + 64 - ox) / TILE), Math.ceil((H + 320 - oy) / TILE));
+  for (const i of near) {
+    const o = objs[i];
     if (!present(o, flags)) continue;
     const sx = o.x * TILE + ox;
     const sy = o.y * TILE + oy;

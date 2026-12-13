@@ -21,7 +21,7 @@ import type { Facing } from '../save/save';
 import { type MapData, parseMap, present, tileAt } from './map';
 import { SURF } from './tiles';
 import { loadFieldArt, type FieldArt } from './art';
-import { buildGround, type Ground } from './ground';
+import { buildGround, disposeGround, type Ground } from './ground';
 import { fillText, ScriptRunner } from '../script/runner';
 import type { Monster } from '../game/monster';
 import { FieldTouch } from './fieldTouch';
@@ -31,7 +31,7 @@ import { type Actor, DIRS, makeActor } from './fieldActor';
 import { blocked, doWarp, moveActor, playerInput, stepActor, tryMove, updateActor, warpAt } from './fieldMove';
 import { interact, trainerEncounter } from './fieldEvents';
 import { followerAt, followerLead, followerTapped, resetFollower, talkToFollower, updateFollower } from './fieldFollower';
-import { renderField } from './fieldRender';
+import { renderField, warmFieldGround } from './fieldRender';
 import { type FieldWeather, updateWeather, type WeatherParticle } from './fieldWeather';
 
 export { DIRS, OPPOSITE, type Actor } from './fieldActor';
@@ -121,7 +121,9 @@ export class FieldScene extends Scene {
       const def = getMapDef(id);
       const m = parseMap(def);
       this.art = await loadFieldArt();
+      const oldGround = this.ground;
       this.ground = await buildGround(m, this.art);
+      if (oldGround) disposeGround(oldGround);
       this.map = m;
       Object.assign(this.game.save.player, { map: id, x, y, facing });
       this.player.x = x;
@@ -130,6 +132,7 @@ export class FieldScene extends Scene {
       this.player.progress = 0;
       this.player.path = [];
       this.surfing = SURF.has(tileAt(m, x, y));
+      warmFieldGround(this);
       this.shaking.clear();
       this.weatherOverride = undefined;
       this.particles = [];
