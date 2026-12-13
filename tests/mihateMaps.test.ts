@@ -1,0 +1,225 @@
+/**
+ * 本編（ミハテ）の マップの 点検（src/world/mihate/）。体験版の tests/world.test.ts と おなじ きまりに 足して:
+ * - 体験版と id が かぶらない（マップ・トレーナー）
+ * - 出入口・端・入口の 名前が ミハテの マップの 中で つながる（まだ ない となりの 区域だけ のぞく）
+ * - showIf・hideIf・依頼の 条件に つかう フラグは どこかで 立つ
+ * - あたらしい ミハテの セーブは ニイハリの じぶんの へやから はじまる
+ */
+import { describe, expect, it } from 'vitest';
+import { ITEMS } from '../src/data/items';
+import { MOVES } from '../src/data/moves';
+import { SPECIES } from '../src/data/species';
+import { parseMap, staticBlocked, tileAt } from '../src/overworld/map';
+import { SURF, T } from '../src/overworld/tiles';
+import { newSave } from '../src/save/save';
+import { BUILDINGS, DECOR, NPC_SPRITES, TRAINER_SPRITES } from '../src/world/assets';
+import { CAMPAIGNS } from '../src/world';
+import { CAMPAIGN_INFO } from '../src/world/campaign';
+import { allEncounters } from '../src/world/encounters';
+import { ALL_MAPS } from '../src/world/maps';
+import { MIHATE_AREAS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate';
+import { MH_FLAGS } from '../src/world/mihate/story';
+import { ALL_TRAINERS } from '../src/world/trainers';
+import type { MapDef } from '../src/world/types';
+
+/** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す） */
+const LATER_MAPS = new Set(['sokusen4', 'wadachi_kuraya']);
+
+const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
+const npcSprites = new Set<string>(NPC_SPRITES);
+const trainerSprites = new Set<string>(TRAINER_SPRITES);
+const decor = new Set<string>(DECOR);
+const trainers = new Map(MIHATE_TRAINERS.map((t) => [t.id, t]));
+
+function landable(mapId: string, x: number, y: number): string | null {
+  const def = byId.get(mapId);
+  if (!def) return `マップ ${mapId} が ない`;
+  const m = parseMap(def);
+  if (x < 0 || y < 0 || x >= m.w || y >= m.h) return `${mapId} (${x},${y}) は マップの外`;
+  if (SURF.has(tileAt(m, x, y))) return null;
+  if (staticBlocked(m, x, y, {})) return `${mapId} (${x},${y}) は 通れない マス（${tileAt(m, x, y)}）`;
+  return null;
+}
+
+/** ミハテの ファイルの 文字（スクリプトで 立てる フラグを さがす） */
+const files = import.meta.glob('../src/world/mihate/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const source = Object.values(files).join('\n');
+const flagKeys = Object.entries(MH_FLAGS) as [string, string][];
+/** s.set(F.xxx) と s.set('xxx') で 立つ フラグ */
+const setFlags = new Set<string>([
+  ...[...source.matchAll(/\.set\(F\.([a-zA-Z0-9]+)/g)].map((m) => MH_FLAGS[m[1] as keyof typeof MH_FLAGS]),
+  ...[...source.matchAll(/\.set\('([a-z0-9_]+)'/g)].map((m) => m[1]),
+]);
+// 依頼の ごほうびで 立つ フラグ
+for (const q of MIHATE_QUESTS) if (q.reward.flag) setFlags.add(q.reward.flag);
+
+/** フラグが どこかで 立つか（勝負・道具・依頼・ずっと 立たない 印は べつ） */
+function flagReachable(f: string): boolean {
+  if (f.startsWith('trainer_') || f.startsWith('item_') || f.endsWith('_never')) return true;
+  return setFlags.has(f);
+}
+
+describe('ミハテの マップ', () => {
+  it('区域が 登録されている（序章 → モトイ が さき）', () => {
+    expect(MIHATE_AREAS[0].id).toBe('prologue');
+    expect(MIHATE_AREAS[1].id).toBe('motoi');
+    expect(CAMPAIGNS.mihate.maps.length).toBe(MIHATE_MAPS.length);
+  });
+
+  it('id が かぶらない（ミハテの 中・体験版と）', () => {
+    const ids = MIHATE_MAPS.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const pilot = new Set(ALL_MAPS.map((m) => m.id));
+    for (const id of ids) expect(pilot.has(id), `体験版と おなじ id: ${id}`).toBe(false);
+    const tIds = MIHATE_TRAINERS.map((t) => t.id);
+    expect(new Set(tIds).size).toBe(tIds.length);
+    const pilotT = new Set(ALL_TRAINERS.map((t) => t.id));
+    for (const id of tIds) expect(pilotT.has(id), `体験版と おなじ トレーナー: ${id}`).toBe(false);
+  });
+
+  it('あたらしい ミハテの セーブは ニイハリの じぶんの へやから', () => {
+    const s = newSave('mihate');
+    expect(s.player.map).toBe('niihari_home_2f');
+    expect(CAMPAIGN_INFO.mihate.start.map).toBe('niihari_home_2f');
+    expect(landable(s.player.map, s.player.x, s.player.y)).toBeNull();
+    expect(landable(s.respawn.map, s.respawn.x, s.respawn.y)).toBeNull();
+    expect(byId.get(s.player.map)?.onEnter, 'オープニングの イベント').toBeTruthy();
+  });
+
+  for (const def of MIHATE_MAPS) {
+    describe(def.id, () => {
+      it('地形が 読める・曲が ある', () => {
+        const widths = new Set(def.rows.map((r) => [...r].length));
+        expect([...widths], `${def.id} の 行の 長さ`).toHaveLength(1);
+        expect(() => parseMap(def)).not.toThrow();
+        expect(def.bgm.startsWith('mh_') || ['heal', 'shop'].includes(def.bgm), `${def.id}: 曲 ${def.bgm}`).toBe(true);
+      });
+
+      it('オブジェクトの 名前と 置き場所', () => {
+        const m = parseMap(def);
+        for (const o of def.objects ?? []) {
+          const where = `${def.id} ${o.kind} (${o.x},${o.y})`;
+          expect(o.x >= 0 && o.y >= 0 && o.x < m.w && o.y < m.h, `${where}: マップの外`).toBe(true);
+          if (o.kind === 'npc' || o.kind === 'trainer') expect(npcSprites.has(o.sprite), `${where}: 絵 ${o.sprite}`).toBe(true);
+          if (o.kind === 'decor') expect(decor.has(o.sprite), `${where}: 置き物 ${o.sprite}`).toBe(true);
+          if (o.kind === 'item') expect(ITEMS[o.item], `${where}: 道具 ${o.item}`).toBeTruthy();
+          if (o.kind === 'trainer') expect(trainers.has(o.trainer), `${where}: トレーナー ${o.trainer}`).toBe(true);
+          if (o.kind === 'building') {
+            expect(BUILDINGS[o.sprite], `${where}: 建物 ${o.sprite}`).toBeTruthy();
+            if (o.to) expect(landable(o.to, o.tx ?? 0, o.ty ?? 0), `${where}: 建物の 行き先`).toBeNull();
+          }
+          // 人・道具・看板・置き物・できごとは 壁や 木の 上に おかない（壁の 張り紙＝見えない 看板 は べつ）
+          if (o.kind === 'building') continue;
+          if (o.kind === 'sign' && o.style === 'none') continue;
+          if (o.kind === 'item' && o.hidden) continue;
+          const t = tileAt(m, o.x, o.y);
+          const bad = [T.TREE, T.WALL, T.IWALL, T.VOID, T.PINE, T.PALM, T.ROCK, T.FENCE] as number[];
+          if (o.kind === 'decor' && SURF.has(t)) continue; // 水の 上の ふね・うき
+          expect(bad.includes(t), `${where} が 地形 ${t} の上`).toBe(false);
+        }
+      });
+
+      it('出入口・端・入口が つながる', () => {
+        for (const w of def.warps ?? []) {
+          const where = `${def.id} warp (${w.x},${w.y}) → ${w.to}`;
+          if (LATER_MAPS.has(w.to)) continue;
+          if (w.entry) {
+            const e = byId.get(w.to)?.entries?.[w.entry];
+            expect(e, `${where}#${w.entry}`).toBeTruthy();
+            if (e) expect(landable(w.to, e.x, e.y), where).toBeNull();
+          } else expect(landable(w.to, w.tx, w.ty), where).toBeNull();
+        }
+        const opposite = { n: 's', s: 'n', e: 'w', w: 'e' } as const;
+        for (const [dir, e] of Object.entries(def.edges ?? {}) as [keyof typeof opposite, { to: string; offset?: number }][]) {
+          if (!e) continue;
+          const to = byId.get(e.to);
+          expect(to, `${def.id} edge ${dir} → ${e.to}`).toBeTruthy();
+          const back = to?.edges?.[opposite[dir]];
+          expect(back?.to, `${def.id} ${dir} → ${e.to} の 戻り`).toBe(def.id);
+          expect((back?.offset ?? 0) + (e.offset ?? 0)).toBe(0);
+          // 端の 出口の マスは 向こうでも 歩ける
+          const m = parseMap(def);
+          const along = dir === 'n' || dir === 's';
+          for (let i = 0; i < (along ? m.w : m.h); i++) {
+            const x = along ? i : dir === 'w' ? 0 : m.w - 1;
+            const y = along ? (dir === 'n' ? 0 : m.h - 1) : i;
+            if (staticBlocked(m, x, y, {})) continue;
+            const tm = parseMap(to as MapDef);
+            const tx = along ? x + (e.offset ?? 0) : dir === 'e' ? 0 : tm.w - 1;
+            const ty = along ? (dir === 'n' ? tm.h - 1 : 0) : y + (e.offset ?? 0);
+            expect(landable(e.to, tx, ty), `${def.id} (${x},${y}) から ${e.to}`).toBeNull();
+          }
+        }
+        for (const [name, e] of Object.entries(def.entries ?? {})) expect(landable(def.id, e.x, e.y), `${def.id} entry ${name}`).toBeNull();
+        if (def.fly) expect(landable(def.id, def.fly.x, def.fly.y), `${def.id} fly`).toBeNull();
+      });
+
+      it('出現表の 種族が いる', () => {
+        for (const enc of allEncounters(def)) for (const list of Object.values(enc)) for (const e of list ?? []) {
+          expect(SPECIES[e.species], `${def.id}: ${e.species}`).toBeTruthy();
+          expect(e.min <= e.max && e.min >= 1).toBe(true);
+        }
+      });
+
+      it('showIf・hideIf の フラグは どこかで 立つ', () => {
+        for (const o of def.objects ?? []) {
+          for (const f of [o.showIf, o.hideIf]) if (f) expect(flagReachable(f), `${def.id} ${o.kind} (${o.x},${o.y}): ${f}`).toBe(true);
+        }
+      });
+    });
+  }
+
+  it('物語の フラグ（MH_FLAGS）は ほかの 区域で 立つ もの いがい みな 立つ', () => {
+    const elsewhere = new Set<string>([MH_FLAGS.incHatenashi, MH_FLAGS.abumiBack]);
+    for (const [k, f] of flagKeys) if (!elsewhere.has(f)) expect(setFlags.has(f), `${k}: ${f}`).toBe(true);
+  });
+});
+
+describe('ミハテの トレーナー・依頼・めじるし', () => {
+  for (const t of MIHATE_TRAINERS) {
+    it(t.id, () => {
+      expect(trainerSprites.has(t.sprite) || npcSprites.has(t.sprite), `${t.id}: 絵 ${t.sprite}`).toBe(true);
+      for (const party of [t.party, ...Object.values(t.tiers ?? {})]) {
+        expect(party.length).toBeGreaterThan(0);
+        for (const m of party) {
+          expect(SPECIES[m.species], `${t.id}: ${m.species}`).toBeTruthy();
+          for (const mv of m.moves ?? []) expect(MOVES[mv]).toBeTruthy();
+        }
+      }
+    });
+  }
+
+  it('ケイ 1 は 主人公の 1 匹に つよい 3 とおり（Lv5）', () => {
+    for (const s of ['a', 'b', 'c']) {
+      const t = trainers.get(`mh_kei1_${s}`);
+      expect(t?.party).toHaveLength(1);
+      expect(t?.party[0].level).toBe(5);
+    }
+  });
+
+  it('依頼の 人・とどけ先・道具が ある', () => {
+    const ids = MIHATE_QUESTS.map((q) => q.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const q of MIHATE_QUESTS) {
+      const giver = byId.get(q.giver.map);
+      expect(giver, `${q.id}: ${q.giver.map}`).toBeTruthy();
+      if (q.giver.npc) expect(giver?.objects?.some((o) => o.kind === 'npc' && o.id === q.giver.npc), `${q.id}: ${q.giver.npc}`).toBe(true);
+      if (q.unlock?.flag) expect(flagReachable(q.unlock.flag), `${q.id}: ${q.unlock.flag}`).toBe(true);
+      for (const [it] of [...(q.gives ?? []), ...(q.takes ?? []), ...(q.reward.items ?? [])]) expect(ITEMS[it], `${q.id}: ${it}`).toBeTruthy();
+      for (const st of q.steps) {
+        if (st.done?.flag) expect(flagReachable(st.done.flag), `${q.id}: ${st.done.flag}`).toBe(true);
+        if (st.talk && !LATER_MAPS.has(st.talk.map)) {
+          const m = byId.get(st.talk.map);
+          expect(m?.objects?.some((o) => o.kind === 'npc' && o.id === st.talk!.npc), `${q.id}: ${st.talk.map}/${st.talk.npc}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('めあての 行き先・めじるし', () => {
+    for (const g of CAMPAIGNS.mihate.goals) if (g.target && !LATER_MAPS.has(g.target)) expect(byId.has(g.target), g.target).toBe(true);
+    expect(new Set(MIHATE_LANDMARKS).size).toBe(MIHATE_LANDMARKS.length);
+    // めじるしは どれも スクリプトで かきこまれる
+    for (const id of MIHATE_LANDMARKS) expect(source.includes(`'${id}'`), id).toBe(true);
+  });
+});

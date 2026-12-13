@@ -48,9 +48,9 @@ export const CAMPAIGN_INFO: Record<Campaign, CampaignInfo> = {
     label: 'ミハテの たび',
     help: 'ちずに ない しまじまへ。 あたらしい ちほうの たび',
     ready: MIHATE_READY,
-    // 仮の 場所（ミハテの マップ src/world/mihate/ が できたら おきかえる）
-    start: { map: 'mihate_home', x: 4, y: 4, facing: 'down' },
-    respawn: { map: 'mihate_home', x: 4, y: 4 },
+    // ニイハリむらの じぶんの へや（src/world/mihate/niihari.ts）。たおれたら 1かいの おばあちゃんの そば
+    start: { map: 'niihari_home_2f', x: 4, y: 4, facing: 'down' },
+    respawn: { map: 'niihari_home_1f', x: 4, y: 5 },
   },
 };
 
@@ -58,7 +58,20 @@ export function isCampaign(v: unknown): v is Campaign {
   return typeof v === 'string' && (CAMPAIGN_IDS as readonly string[]).includes(v);
 }
 
-/** タイトルで えらべるか（じゅんびちゅう の 地方は えらべない） */
+/**
+ * ミハテを ためしに えらべるか（MIHATE_READY の まえでも）。URL に ?mihate が ある とき、
+ * または かいはつ用の サーバー（npm run dev）で うごいている とき。テストでは MIHATE_READY の とおり。
+ */
+export function mihatePreview(): boolean {
+  if (MIHATE_READY) return true;
+  const search = typeof location !== 'undefined' ? location.search : '';
+  if (/[?&]mihate\b/.test(search)) return true;
+  const env = (import.meta as { env?: { DEV?: boolean; MODE?: string } }).env;
+  return !!env?.DEV && env.MODE !== 'test';
+}
+
+/** タイトルで えらべるか（じゅんびちゅう の 地方は えらべない。ミハテは mihatePreview でも えらべる） */
 export function campaignReady(c: Campaign): boolean {
+  if (c === 'mihate') return CAMPAIGN_INFO[c].ready || mihatePreview();
   return CAMPAIGN_INFO[c].ready;
 }

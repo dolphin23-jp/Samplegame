@@ -127,6 +127,12 @@ const BASE: ItemData[] = [
   I({ id: 'mogurimen', name: 'もぐりめん', pocket: 'key', price: 0, desc: 'ふかい ふちに もぐれる めん。ふちの うえで しらべると みずの そこへ いける。' }),
   I({ id: 'kazauke', name: 'かざうけのほ', pocket: 'key', price: 0, desc: 'かぜを うける ちいさな ほ。とびだしだいの うえで しらべると ひくい ところへ すべるように とべる。' }),
   I({ id: 'harikobako', name: 'おばあちゃんのはりばこ', pocket: 'key', price: 0, desc: 'おばあちゃんから もらった ふるい はりばこ。きりの なかで まよったら この はりを みなさい と いわれた。' }),
+  // ---- 本編（ミハテ）の 物語の だいじなもの（docs/v2/STORY.md §11.31）
+  I({ id: 'sokuzucho', name: 'そくずちょう', pocket: 'key', price: 0, desc: 'あるいた ところが ちずに なる ふしぎな ちょうめん。めじるしを しらべると かきこまれる。' }),
+  I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),
+  I({ id: 'hakarizao', name: 'はかりざお', pocket: 'key', price: 0, desc: 'めもりの ついた ながい さお。みなとの じむしょへ とどける。' }),
+  I({ id: 'in_letter', name: 'いんちょうのてがみ', pocket: 'key', price: 0, desc: 'クガいんちょうの てがみ。ワダチむらの くらやさんへ とどける。なかみは ないしょ。' }),
+  I({ id: 'nao_ruler', name: 'かすれたものさし', pocket: 'key', price: 0, desc: 'めもりの かすれた ものさし。みならいの ナオの もの。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

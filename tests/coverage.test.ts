@@ -6,12 +6,12 @@
  * イベントでもらう種族や道具は、マップのファイルに書かれた文字列から探す。
  * 章を作っている途中は WORLD_PARTIAL=1 で飛ばせる。
  * 体験版（ソラツギ）の 点検は 体験版の 150 種（SPECIES_LIST）だけ。本編（ミハテ）の 種族は
- * CAMPAIGNS.mihate に マップが 入ってから、ミハテ図鑑の 種族だけを ミハテの マップで しらべる（下の describe）。
+ * ミハテが 遊べるように なってから（MIHATE_READY）、ミハテ図鑑の 種族だけを ミハテの マップで しらべる（下の describe）。
  */
 import { describe, expect, it } from 'vitest';
 import { SPECIES, SPECIES_LIST } from '../src/data/species';
 import { allEncounters } from '../src/world/encounters';
-import { CAMPAIGNS } from '../src/world';
+import { CAMPAIGNS, MIHATE_READY } from '../src/world';
 import { ALL_MAPS } from '../src/world/maps';
 import { STARTERS } from '../src/world/story';
 
@@ -61,7 +61,8 @@ for (const def of mihate.maps) {
 /** ミハテの 最初の 3 匹（docs/v2/MONSTERS.md §2） */
 const MIHATE_STARTERS = ['mebaku', 'hikoro', 'hariko'];
 
-describe.skipIf(!!import.meta.env.WORLD_PARTIAL || mihate.maps.length === 0)('ミハテ（本編。マップが できてから）', () => {
+// 縦切りの あいだは ミハテの マップが 一部だけ なので、遊べるように なってから（MIHATE_READY）しらべる
+describe.skipIf(!!import.meta.env.WORLD_PARTIAL || mihate.maps.length === 0 || !MIHATE_READY)('ミハテ（本編。遊べるように なってから）', () => {
   it('ミハテ図鑑の たねの 種族は ミハテの マップで 手に入る', () => {
     const missing = mihate.dexOrder.map((id) => SPECIES[id])
       .filter((s) => s && !s.prevo && !mihateWild.has(s.id) && !mihateLiterals.has(s.id) && !MIHATE_STARTERS.includes(s.id))
