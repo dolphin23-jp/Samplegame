@@ -103,8 +103,10 @@ export default async function (pt) {
   });
 
   await pt.stage('がけのぼりの しれん', async () => {
-    await pt.boost(28);
+    // 自動の たたかいは わざを えらぶのが へたなので、すこし 強めに して 弟子の あと 回復してから ハニへ
+    await pt.boost(30);
     await pt.go('trial_benigara');
+    await pt.heal();
     await pt.talk('hani_tr');
     await pt.expectFlag('mh_trial_benigara_done');
     const s = await pt.summary();

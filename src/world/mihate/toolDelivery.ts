@@ -15,6 +15,12 @@ export const TOOL_FLAGS = {
   ukigu: 'mh_tool_ukigu',
   keiCameo: 'mh_kei_cameo1',
   act1Called: 'mh_act1_called',
+  /** 証 4: いわわりづち・よじのぼりづな */
+  act2Tools: 'mh_tool_iwawari',
+  /** 証 5: ヨツツジで ケイが まっている（ケイ 3） */
+  kei3Called: 'mh_kei3_called',
+  /** 証 6: もぐりめん・かざうけの ほ と、院長が ヨツツジの ぶんしょへ くる */
+  act2Called: 'mh_act2_called',
 } as const;
 
 export interface DeliveryTown {
@@ -83,10 +89,8 @@ export async function toolDelivery(s: ScriptCtx, town: DeliveryTown): Promise<vo
   }
   await approach(s, town.hakobe, 5, from);
   if (s.flag('mh_act1_report')) {
-    // ほうこくかいの あと（しるべの すずは もう もっている。chuuban/act1end.ts）
-    await talk(s, 'hakobe', 'にかっ', '{player}ー！ また あかし、\nおめでとう！');
-    await talk(s, 'hakobe', 'きらきら', 'しるべの すずで ヨツツジにも\nすぐ もどれるね！');
-    await leave();
+    // ほうこくかいの あと（しるべの すずは もう もっている。chuuban/act1end.ts）。第2幕の 3 区域は どの 順でも よい
+    await act2Delivery(s, n, leave);
     return;
   }
   await talk(s, 'hakobe', 'にかっ', '{player}ー！\nみっつめ、 おめでとう！');
@@ -95,6 +99,52 @@ export async function toolDelivery(s: ScriptCtx, town: DeliveryTown): Promise<vo
   await talk(s, 'hakobe', 'にかっ', 'わたしも せんせいと いくから、\nむこうで あおうね！');
   await leave();
   s.set('mh_act1_called');
+}
+
+/**
+ * 第2幕（証 4〜6）の 届け。証の 数だけで きまる（どの 区域から まわっても おなじ 順）。
+ *  - 4: いわわりづち と よじのぼりづな
+ *  - 5: ケイが ヨツツジで まっている（ケイ 3 は ヨツツジの できごと）
+ *  - 6: もぐりめん と かざうけの ほ。院長が ヨツツジの ぶんしょへ くる（北の とうげ）
+ */
+async function act2Delivery(s: ScriptCtx, n: number, leave: () => Promise<void>): Promise<void> {
+  if (n === 4 && !s.flag(TOOL_FLAGS.act2Tools)) {
+    await talk(s, 'hakobe', 'にかっ', '{player}ー！ よっつめ、\nおめでとうー！');
+    await talk(s, 'hakobe', 'きらきら', 'そくずいんから あたらしい\nしらべどうぐが ふたつも！');
+    await s.give('iwawari');
+    await s.say('ひびの はいった いわに むかって\nしらべると、 いわわりづちで くだける。');
+    await s.give('yojinobori');
+    await s.say('つたの はった がけに むかって\nうえへ あるくと、 よじのぼりづなで のぼれる。');
+    await talk(s, 'hakobe', 'にかっ', 'まえに とおった ところにも\nいけなかった みちが あるかもね！');
+    await leave();
+    s.set(TOOL_FLAGS.act2Tools);
+    s.set('mh_tool_yojinobori');
+    return;
+  }
+  if (n === 5 && !s.flag(TOOL_FLAGS.kei3Called)) {
+    await talk(s, 'hakobe', 'にかっ', '{player}ー！ いつつめ！\nすごい すごい！');
+    await talk(s, 'hakobe', 'しんぱい', 'あのね、 ケイが ヨツツジの\nひろばで まってるって。');
+    await talk(s, 'hakobe', 'ふつう', '「いつつ そろったら こい」\nって いってたよ。');
+    await leave();
+    s.set(TOOL_FLAGS.kei3Called);
+    return;
+  }
+  if (n >= 6 && !s.flag(TOOL_FLAGS.act2Called)) {
+    await talk(s, 'hakobe', 'にかっ', '{player}ー！ むっつめ……！\nほんとうに おめでとう！');
+    await talk(s, 'hakobe', 'きらきら', 'さいごの しらべどうぐだって！\nふたつ あるよ！');
+    await s.give('mogurimen');
+    await s.say('ふかい ふちの うえで しらべると、\nもぐりめんで みずの そこへ いける。');
+    await s.give('kazauke');
+    await s.say('とびだしだいの うえで しらべると、\nかざうけの ほで ひくい ところへ とべる。');
+    await talk(s, 'hakobe', 'しんぱい', 'それと…… いんちょうが ヨツツジの\nぶんしょに きてるの。 きたの はなし だって。');
+    await leave();
+    s.set(TOOL_FLAGS.act2Called);
+    s.set('mh_tool_mogurimen');
+    return;
+  }
+  await talk(s, 'hakobe', 'にかっ', '{player}ー！ また あかし、\nおめでとう！');
+  await talk(s, 'hakobe', 'きらきら', 'しるべの すずで ヨツツジにも\nすぐ もどれるね！');
+  await leave();
 }
 
 /** ケイの でばん（証 1 の とき。どの 町でも 1 回） */
