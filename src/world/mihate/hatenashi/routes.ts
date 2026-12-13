@@ -148,6 +148,12 @@ export const SOKUSEN5: MapDef = {
     person(20, 50, 'worker', { id: 'landslide_worker', move: 'still', facing: 'up', script: async (s) => {
       await s.say('がけくずれ だ。\nベニガラへは まだ いけないよ。', 'はたらく ひと');
       await s.say('いま いしを どけてる ところ。\nしばらく まってて くれ。', 'はたらく ひと');
+      // 縦切りの おわり［たいけんばん］。いちどだけ 知らせる（つぎの 目あても ここで おわる）
+      if (s.flag(HF.sliceEnd)) return;
+      s.set(HF.sliceEnd);
+      await s.say('―― ミハテの たびは\nいまは ここまで です。');
+      await s.say('のりくらで はらを はしったり\nいらいばんや しるべいしを まわったり、\nこのまま じゆうに あそべます。');
+      await s.say('つづきの ちほうは\nこれから とどきます。 おたのしみに！');
     } }),
     prop('crate', 18, 49), prop('pickaxe_rack', 22, 49),
     { kind: 'trainer', x: 26, y: 20, trainer: 'mh_s5_otane', sprite: 'worker', facing: 'left', sight: 3 },

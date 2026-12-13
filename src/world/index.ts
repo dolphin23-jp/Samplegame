@@ -15,7 +15,7 @@ import { TRAINERS } from './trainers';
 import { MIHATE_GOALS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from './mihate';
 import type { MapDef, TrainerDef } from './types';
 
-export { CAMPAIGN_IDS, CAMPAIGN_INFO, campaignReady, isCampaign, MIHATE_READY, type Campaign } from './campaign';
+export { CAMPAIGN_IDS, CAMPAIGN_INFO, campaignReady, isCampaign, MIHATE_COMPLETE, MIHATE_READY, type Campaign } from './campaign';
 
 export interface CampaignDef extends CampaignInfo {
   maps: MapDef[];

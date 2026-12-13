@@ -12,7 +12,10 @@ export const CAMPAIGN_IDS: readonly Campaign[] = ['soratsugi', 'mihate'];
 export const DEFAULT_CAMPAIGN: Campaign = 'soratsugi';
 
 /** ミハテの 旅が 遊べるように なったら true に する（タイトルの「はじめから」で えらべる） */
-export const MIHATE_READY = false;
+export const MIHATE_READY = true;
+
+/** ミハテの 区域が ぜんぶ そろったら true（図鑑の 出現しらべなど。縦切りの あいだは false） */
+export const MIHATE_COMPLETE = false;
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -45,8 +48,8 @@ export const CAMPAIGN_INFO: Record<Campaign, CampaignInfo> = {
   mihate: {
     id: 'mihate',
     short: 'ミハテ',
-    label: 'ミハテの たび',
-    help: 'ちずに ない しまじまへ。 あたらしい ちほうの たび',
+    label: 'ミハテの たび（とちゅうまで）',
+    help: 'ちずに ない しまじまへ。 いまは ハテナシの はらまで',
     ready: MIHATE_READY,
     // ニイハリむらの じぶんの へや（src/world/mihate/niihari.ts）。たおれたら 1かいの おばあちゃんの そば
     start: { map: 'niihari_home_2f', x: 4, y: 4, facing: 'down' },

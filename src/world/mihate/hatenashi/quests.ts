@@ -109,5 +109,5 @@ export const HATENASHI_GOALS: GoalDef[] = [
   { until: { badge: BADGE_WADACHI }, text: 'ワダチの きたの まきばで アブミの しれん', target: 'trial_wadachi' },
   { until: { flag: HF.wadachiDelivered }, text: 'まきばを でて ワダチの さくの まえへ', target: 'wadachi' },
   // 縦切りの おわり［たいけんばん］（本編では のこりの 区域へ）
-  { until: { flag: HF.sliceEnd }, text: 'のりくらで ハテナシを はしろう。 いらいばんも みてね', target: 'hatenashi' },
+  { until: { flag: HF.sliceEnd }, text: 'のりくらで はらを ぬけて みなみの すすきみちへ', target: 'sokusen5' },
 ];
