@@ -306,6 +306,7 @@ export interface MapDef {
 /**
  * 上昇気流（あまのふち。docs/v2/WORLD.md §4.14）。とびだし台からの 滑空が この 四角の マスを とおると、
  * そこから lift マス ぶん 先まで のびる（四角ごとに 1 回。いくつも つづけて のれる）。when の ときだけ ふく。
+ * flag を わたすと その フラグが たって いる ときだけ ふく（試練の でしが かぜを おこす など）。
  */
 export interface UpdraftDef {
   x: number;
@@ -314,6 +315,7 @@ export interface UpdraftDef {
   h: number;
   lift: number;
   when?: EnvCond;
+  flag?: string;
 }
 
 /**

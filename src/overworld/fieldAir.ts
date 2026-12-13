@@ -84,7 +84,7 @@ export function drawAir(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number
   const y0 = Math.floor(-oy / TILE) - 2;
   const y1 = Math.floor((H - oy) / TILE) + 2;
   for (const u of def.updrafts ?? []) {
-    if (u.when && !envMatches(u.when, env)) continue;
+    if ((u.when && !envMatches(u.when, env)) || (u.flag && !s.game.save.flags[u.flag])) continue;
     if (u.x + u.w < x0 || u.x > x1 || u.y + u.h < y0 || u.y > y1) continue;
     drawUpdraft(ctx, u.x, u.y, u.w, u.h, ox, oy, frame);
   }

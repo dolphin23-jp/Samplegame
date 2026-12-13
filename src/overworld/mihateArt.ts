@@ -16,6 +16,7 @@ import { worldEnv } from '../game/weather';
 import { canyonProp, drawCanyonFx } from './mihateArtCanyon';
 import { desertProp, drawDesertFx } from './mihateArtDesert';
 import { crystalProp } from './mihateArtCrystal';
+import { highlandProp } from './mihateArtHighland';
 import { drawSnowFx, snowProp } from './mihateArtSnow';
 import { hash, TILE } from './tiles';
 
@@ -479,7 +480,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name);
+  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? highlandProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */

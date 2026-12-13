@@ -67,8 +67,8 @@ export function ukiiwaRocks(u: UkiiwaDef, time: TimeOfDay, frame: number): { x: 
   const span = u.x1 - u.x0;
   const f = ukiiwaFlow(u, time);
   if (!f) {
-    // とまって いる: 2 マス めから 等しく（乗り場とは 1 マス あける）
-    const inner = span - 3;
+    // とまって いる: 2 マス めから 等しく（両はしの 乗り場とも 1 マス あける）
+    const inner = span - 4;
     return Array.from({ length: n }, (_, i) => ({ x: u.x0 + 2 + (n === 1 ? inner / 2 : (inner * i) / (n - 1)), first: false }));
   }
   const out: { x: number; first: boolean }[] = [{ x: f === 'east' ? u.x0 + 1 : u.x1 - 1, first: true }];

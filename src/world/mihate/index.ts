@@ -7,6 +7,7 @@
  */
 import type { GoalDef, QuestDef } from '../../game/quests';
 import type { MapDef, TrainerDef } from '../types';
+import { AMANOFUCHI_AREA } from './amanofuchi';
 import { ASHINAMI_AREA } from './ashinami';
 import { BENIGARA_AREA } from './benigara';
 import { MIDPOINT_AREA, YOTSUTSUJI_AREA } from './chuuban';
@@ -39,6 +40,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   ISAGO_AREA,
   NEYUKI_AREA,
   SOKOZORA_AREA,
+  AMANOFUCHI_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);

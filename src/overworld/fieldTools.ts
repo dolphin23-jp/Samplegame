@@ -192,9 +192,11 @@ export function toolInteract(s: FieldScene, tx: number, ty: number): boolean {
   const here = diveAt(def, p.x, p.y);
   if (here && (here.up || s.surfing)) { diveOrSurface(s, here, false); return true; }
   if (tileAt(s.map, p.x, p.y) === T.GLIDE) {
-    const gl = glideFrom(def, p.x, p.y, p.facing, worldEnv());
+    const gl = glideFrom(def, p.x, p.y, p.facing, worldEnv(), save.flags);
     if (gl) {
       if (!hasItem(save, TOOL.glide)) say(s, TOOL_HINT.glide);
+      // 着く ところが ない（のぼりかぜが ふいて いない など）ときは とばない
+      else if (s.blocked(gl.tx, gl.ty, p)) say(s, GLIDE_SHORT);
       else glide(s, gl.tx, gl.ty, gl.dist);
       return true;
     }
@@ -247,6 +249,9 @@ export function touchInteracts(s: FieldScene, tx: number, ty: number): boolean {
     return g.x + dx === tx && g.y + dy === ty;
   });
 }
+
+/** とびだし台から とんでも むこうに とどかない とき */
+const GLIDE_SHORT = 'いまの かぜでは むこうまで\nとどきそうに ない……。';
 
 function say(s: FieldScene, text: string): void {
   void s.runner.run(async (sc) => sc.say(text));

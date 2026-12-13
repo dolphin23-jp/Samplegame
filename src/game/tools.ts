@@ -176,14 +176,14 @@ const GLIDE_STEP: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1]
 /**
  * とびだし台の 滑空（台の上で facing を 向いている）。着地点は 台から まっすぐ（GlideDef の tx・ty）。
  * 上昇気流（MapDef.updrafts）の マスを とおると、その 四角ごとに 1 回 lift マス 先まで のびる（env の ときに ふく もの だけ。
- * env を わたさなければ when の ない 気流だけ）。lifts は のった 気流の 数。
+ * env を わたさなければ when の ない 気流だけ。flag の ある 気流は flags に その フラグが ある ときだけ）。lifts は のった 気流の 数。
  */
-export function glideFrom(def: MapDef, x: number, y: number, facing: Facing, env?: WorldEnv):
+export function glideFrom(def: MapDef, x: number, y: number, facing: Facing, env?: WorldEnv, flags?: Record<string, boolean>):
   { tx: number; ty: number; dist: number; lifts: number } | null {
   const g = def.glides?.find((v) => v.x === x && v.y === y && v.facing === facing);
   if (!g) return null;
   let left = Math.abs(g.tx - x) + Math.abs(g.ty - y);
-  const drafts = (def.updrafts ?? []).filter((u) => (u.when ? !!env && envMatches(u.when, env) : true));
+  const drafts = (def.updrafts ?? []).filter((u) => (u.when ? !!env && envMatches(u.when, env) : true) && (!u.flag || !!flags?.[u.flag]));
   if (!drafts.length) return { tx: g.tx, ty: g.ty, dist: left, lifts: 0 };
   const [dx, dy] = GLIDE_STEP[facing];
   const used = new Set<number>();
