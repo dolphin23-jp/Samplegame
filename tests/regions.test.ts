@@ -130,12 +130,16 @@ describe('体験版（ソラツギ）の 素材', () => {
     expect(results.map((r) => r.manifest.id)).toEqual([...REGION_IDS]);
   });
 
-  test('土台に 入らない 曲と 絵は ぜんぶ ソラツギの 一覧に ある（ほぞん すれば オフラインで 遊べる）', () => {
+  test('土台に 入らない 曲と 絵は ぜんぶ ソラツギの 一覧に ある（ほぞん すれば オフラインで 遊べる）。ミハテの 曲と 環境音は のぞく', () => {
     const sora = new Set(results[0].manifest.files.map((x) => x.path));
+    const mihate = new Set(results[1].manifest.files.map((x) => x.path));
     const runtime = PUBLIC.filter(isRuntimeAsset);
     expect(runtime.length).toBeGreaterThan(400);
-    expect(runtime.filter((p) => !sora.has(p))).toEqual([]);
-    expect([...sora].filter((p) => isCoreAsset(p))).toEqual([]);
+    expect(runtime.filter((p) => !sora.has(p) && !mihate.has(p))).toEqual([]);
+    expect([...sora, ...mihate].filter((p) => isCoreAsset(p))).toEqual([]);
+    // ミハテだけの 曲（mh_）と 環境音は、ソラツギの 保険に 入らない（ソラツギを ほぞん しても とりに いかない）
+    expect([...sora].filter((p) => p.startsWith('audio/bgm/mh_') || p.startsWith('audio/amb/'))).toEqual([]);
+    expect([...mihate].filter((p) => p.startsWith('audio/bgm/mh_')).length).toBe(17);
   });
 
   test('ほとんどは データ（マップ・トレーナー・種族）から 拾えている', () => {

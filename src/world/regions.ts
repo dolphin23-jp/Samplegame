@@ -3,9 +3,9 @@
  * 曲と 絵の パスを 拾う。ビルド（tools/regions/plugin.ts）が これを 読んで regions/<id>.json を 作る。
  * ゲームの 実行中は 使わない（ゲームは できあがった JSON を 読む）。
  *
- * ミハテを 足すときは:
- *  1. regionManifest.ts の REGION_IDS に 'mihate' を 足す
- *  2. 下の REGIONS に ミハテの マップ・トレーナー・イベントで 使う 曲と 種族を 書く（catchAll は 使わない）
+ * ミハテ（本編）は いまは 曲と 環境音だけの 仮の 地方（マップは まだ 無い）。マップが できたら:
+ *  1. 下の ミハテの maps・trainers・extraSpecies に 本編の データを 書く（catchAll は 使わない）
+ *  2. マップの bgm から 拾える 曲は MIHATE_BGM から のぞいてよい（イベントで 鳴らす 曲だけ 残す）
  *  3. ミハテだけの 絵や 曲は、ソラツギの データに 出てこなければ ソラツギの 保険（catchAll）には 入らない
  */
 import { bgmFallback } from '../audio/bgmFallback';
@@ -31,6 +31,8 @@ export interface RegionDef {
   /** 戦闘の 絵（トレーナー）・歩く 絵で、マップや トレーナーに 書いていない もの */
   extraTrainerSprites?: readonly string[];
   extraChars?: readonly string[];
+  /** データから 拾えない ファイル（public/ からの パス。鳴らす しくみが まだ 無い 環境音など） */
+  extraFiles?: readonly string[];
   /** 保険（体験版だけ）。regionManifest.ts の RegionBuildInput.catchAll */
   catchAll?: readonly string[];
 }
@@ -138,6 +140,15 @@ const FACILITY_SPECIES = [
   ...FACILITY_MASTER.double.silver, ...FACILITY_MASTER.double.gold,
 ].map((s) => s.species);
 
+/** 本編（ミハテ）の 曲（docs/v2/MUSIC.md）。マップが まだ 無いので ぜんぶ ここに 書く */
+const MIHATE_BGM = [
+  'mh_title', 'mh_home', 'mh_niihari', 'mh_route_a', 'mh_motoi', 'mh_institute', 'mh_plains', 'mh_plains_night', 'mh_wadachi',
+  'mh_trial', 'mh_yohaku', 'mh_wild_battle', 'mh_trainer_battle', 'mh_rival_battle', 'mh_leader_battle', 'mh_yohaku_battle',
+  'mh_tag_battle',
+];
+/** 環境音（public/audio/amb。鳴らす しくみは あとで 作る。docs/v2/MUSIC.md） */
+const MIHATE_AMB = ['wind_plains', 'waves_shore', 'night_insects', 'campfire', 'rain_light'];
+
 export const REGIONS: readonly RegionDef[] = [
   {
     id: 'soratsugi',
@@ -152,12 +163,23 @@ export const REGIONS: readonly RegionDef[] = [
     // 体験版は 全部の 素材を つかうので、データから 拾いきれない ものも ぜんぶ 入れる
     catchAll: ['audio', 'sprites'],
   },
+  {
+    id: 'mihate',
+    name: 'ミハテ',
+    maps: [],
+    trainers: [],
+    extraBgm: MIHATE_BGM,
+    extraSpecies: [],
+    extraFiles: MIHATE_AMB.flatMap((id) => [`audio/amb/${id}.m4a`, `audio/amb/${id}.json`]),
+  },
 ];
 
 /** ビルド用: public/ の ファイルから すべての 地方の 一覧を 作る */
 export function buildAllRegionManifests(files: readonly AssetFile[]): RegionBuildResult[] {
   const have = new Set(files.map((f) => f.path));
   const exists = (p: string) => have.has(p);
-  const inputs: RegionBuildInput[] = REGIONS.map((d) => ({ id: d.id, name: d.name, refs: refPaths(regionRefs(d), exists), catchAll: d.catchAll }));
+  const inputs: RegionBuildInput[] = REGIONS.map((d) => ({
+    id: d.id, name: d.name, refs: [...refPaths(regionRefs(d), exists), ...(d.extraFiles ?? [])], catchAll: d.catchAll,
+  }));
   return buildRegionManifests(files, inputs);
 }

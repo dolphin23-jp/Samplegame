@@ -1,0 +1,13 @@
+{
+  "loopStart": 33.947574,
+  "loopEnd": 73.943333,
+  "sampleRate": 44100,
+  "loopStartSample": 1497088,
+  "loopEndSample": 3260901,
+  "matchScore": 0.9806,
+  "waveCorr": 0.3966,
+  "source": "mh_institute.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

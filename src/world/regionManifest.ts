@@ -7,8 +7,8 @@
  *    ビルドで regions/<id>.json（その地方で使う素材の一覧）を作る。設定の「この ちほうを たんまつに ほぞん」が ぜんぶ 取りにいく
  */
 
-/** 地方の id（ミハテを足すときは ここと world/regions.ts の REGIONS に足す） */
-export const REGION_IDS = ['soratsugi'] as const;
+/** 地方の id（world/regions.ts の REGIONS と 同じ 順）。ミハテは まだ 曲と 環境音だけ（マップが できたら データを 足す） */
+export const REGION_IDS = ['soratsugi', 'mihate'] as const;
 export type RegionId = (typeof REGION_IDS)[number];
 
 /**

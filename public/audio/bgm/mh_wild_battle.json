@@ -1,0 +1,13 @@
+{
+  "loopStart": 4.89941,
+  "loopEnd": 46.499728,
+  "sampleRate": 44100,
+  "loopStartSample": 216064,
+  "loopEndSample": 2050638,
+  "matchScore": 0.989,
+  "waveCorr": 0.7808,
+  "source": "mh_wild_battle.mp3",
+  "tailMs": 500.0,
+  "model": "lyria-3.5",
+  "loudnessTarget": -15.0
+}
