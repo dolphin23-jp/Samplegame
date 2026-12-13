@@ -4,7 +4,7 @@
  */
 import { createMonster, type Monster } from '../game/monster';
 import { adjustTrainerMon, DEFAULT_DIFFICULTY, type Difficulty } from '../game/difficulty';
-import type { TrainerDef, TrainerMon } from '../world/types';
+import type { PartnerDef, TrainerDef, TrainerMon } from '../world/types';
 
 /** 段の 表（証の 数 → なにか）から、証が badges 個の ときの 段を えらぶ（badges 以下で いちばん 大きい 段。無ければ null） */
 export function pickTier(table: Record<number, unknown> | undefined, badges: number): number | null {
@@ -35,6 +35,18 @@ export function buildTrainerParty(tr: TrainerDef, d: Difficulty = DEFAULT_DIFFIC
     const p = adjustTrainerMon(p0, tr, d);
     const m = createMonster(p.species, p.level, { moves: p.moves, item: p.item ?? null, nature: p.nature, evs: p.evs, shinyChance: 0 });
     if (p.ability) m.ability = p.ability;
+    return m;
+  });
+}
+
+/**
+ * タッグバトルの 味方トレーナーの 手持ち（証の 数で 段を えらぶ。むずかしさの 補正は かけない）。
+ * 戦いの たびに 新しく 作るので、いつも 全回復の 状態から はじまり、セーブにも 入らない。
+ */
+export function buildPartnerParty(p: PartnerDef, badges = 0): Monster[] {
+  return trainerPartyFor(p, badges).map((t) => {
+    const m = createMonster(t.species, t.level, { moves: t.moves, item: t.item ?? null, nature: t.nature, evs: t.evs, shinyChance: 0 });
+    if (t.ability) m.ability = t.ability;
     return m;
   });
 }

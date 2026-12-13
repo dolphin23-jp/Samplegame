@@ -15,6 +15,7 @@ import { CreditsScene } from '../scenes/credits';
 import type { FieldScene } from '../overworld/field';
 import type { Script, ScriptCtx } from '../world/types';
 import { TRAINERS } from '../world/trainers';
+import { PARTNERS } from '../world/trainers/partners';
 import { canDouble, DOUBLE_DECLINE, startTrainerBattle, startWildBattle, whiteout } from '../battle/launch';
 import { playCry } from '../audio/cry';
 import type { Facing } from '../save/save';
@@ -120,10 +121,13 @@ export class ScriptRunner {
       battle: async (trainerId, opts = {}) => {
         const tr = TRAINERS[trainerId];
         if (!tr) { await say(`（トレーナー ${trainerId} が みつかりません）`); return true; }
+        // タッグ（味方トレーナーと 2 対 2）は こちらが 1 体でも たたかえる
+        const partner = opts.partner ? PARTNERS[opts.partner] : undefined;
+        if (opts.partner && !partner) { await say(`（タッグの みかた ${opts.partner} が みつかりません）`); return true; }
         // ダブル: たたかえる モンスターが 2 体 いなければ ことわる（しょうぶは しない。かったことにも ならない）
-        if (tr.format === 'double' && !canDouble(g)) { await say(tr.decline ?? DOUBLE_DECLINE, `${tr.cls} ${tr.name}`); return false; }
-        const r = await startTrainerBattle(g, f, tr, { canLose: opts.canLose });
-        if (r === 'win') { save.flags[`trainer_${trainerId}`] = true; return true; }
+        if (tr.format === 'double' && !partner && !canDouble(g)) { await say(tr.decline ?? DOUBLE_DECLINE, `${tr.cls} ${tr.name}`); return false; }
+        const r = await startTrainerBattle(g, f, tr, { canLose: opts.canLose, partner });
+        if (r === 'win') { save.flags[`trainer_${trainerId}`] = true; if (opts.heal) healParty(save); return true; }
         if (!opts.canLose) await whiteout(g, f);
         else healParty(save);
         return false;

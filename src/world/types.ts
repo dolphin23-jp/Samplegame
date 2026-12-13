@@ -270,6 +270,28 @@ export interface TrainerDef {
   decline?: string;
 }
 
+/**
+ * タッグバトルの 味方トレーナー（こちらの 2 枠めで いっしょに たたかう。src/world/trainers/partners.ts）。
+ * 手持ちは 戦いの たびに 作りなおす（セーブには 入らない。経験値も もらわない。むずかしさの 補正も かけない）。
+ */
+export interface PartnerDef {
+  id: string;
+  /** 肩書き（「みならい」など。いまは 画面に 出さない） */
+  cls: string;
+  /** 名前（「ハコベ」。戦闘の ことば「ハコベの ○○の ××！」に つかう） */
+  name: string;
+  /** 戦闘の絵（正面。back が なければ こちらの 側にも これを 出す） */
+  sprite: string;
+  /** こちらの 側に 出す 背中の 絵（省略なら sprite） */
+  back?: string;
+  /** 手持ち（tiers が あるときは どの 段にも あてはまらない ときの 予備） */
+  party: TrainerMon[];
+  /** 証の 数で かわる 手持ち（TrainerDef.tiers と おなじ えらびかた） */
+  tiers?: Record<number, TrainerMon[]>;
+  /** 0〜3（engine/aiDouble.ts） */
+  ai: 0 | 1 | 2 | 3;
+}
+
 /** イベントの命令（src/script/runner.ts が実装する） */
 export interface ScriptCtx {
   /** 会話を出す（name を付けると「名前『…』」の形）。{player} {rival} は名前に置き換わる */
@@ -298,8 +320,12 @@ export interface ScriptCtx {
   /** 試練の証をもらう（ジングルつき） */
   badge(id: string): Promise<void>;
   badges(): number;
-  /** トレーナー戦。勝てば true（負けたら全滅の処理をして false） */
-  battle(trainerId: string, opts?: { canLose?: boolean }): Promise<boolean>;
+  /**
+   * トレーナー戦。勝てば true（負けたら全滅の処理をして false）。
+   * partner: タッグバトル（PartnerDef の id。相手は ダブルの TrainerDef。味方トレーナーと 2 対 2）。
+   * heal: 勝ったあと 手持ちを 全回復（タッグの あとの ねぎらい など）。
+   */
+  battle(trainerId: string, opts?: { canLose?: boolean; partner?: string; heal?: boolean }): Promise<boolean>;
   /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
   wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */

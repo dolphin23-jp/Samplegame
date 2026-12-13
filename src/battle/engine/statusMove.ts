@@ -79,7 +79,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
         finish(b, c.side === 0 ? 'flee' : 'run');
         return;
       }
-      const cand = b.isDouble ? b.benchOf(t.side)
+      const cand = b.isDouble ? b.benchOf(t.side, t.slot)
         : b.sides[t.side].party.map((_m, i) => i).filter((i) => i !== t.index && !isFainted(b.sides[t.side].party[i]));
       if (!cand.length) return fail();
       switchTo(b, t.side, cand[Math.floor(b.rng() * cand.length)], true, true, t.slot);

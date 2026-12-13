@@ -28,7 +28,8 @@ export function sendOut(b: Battle, side: Side, index: number, effects = true, sl
   if (b.isDouble) markParticipants(b);
   if (side === 0) {
     if (!b.isDouble) b.participants.add(index);
-    b.msg(`ゆけっ！ ${displayName(c.mon)}！`);
+    // タッグの 味方トレーナーは 相手トレーナーと おなじ 言い方
+    b.msg(b.isPartnerMon(c) ? `${b.opts.partner!.name}は ${displayName(c.mon)}を くりだした！` : `ゆけっ！ ${displayName(c.mon)}！`);
   } else if (b.opts.kind === 'trainer') {
     b.msg(`${b.opts.trainerName}は ${displayName(c.mon)}を くりだした！`);
   }
@@ -47,12 +48,19 @@ export function switchTo(b: Battle, side: Side, index: number, announce = true, 
     if (old.ability === 'natural_cure' && old.mon.status) old.mon.status = null;
     if (old.ability === 'regenerator') old.mon.hp = Math.min(old.stats.hp, old.mon.hp + Math.floor(old.stats.hp / 3));
     if (old.v.roost) old.types = [...speciesOf(old.mon).types];
-    if (announce && !forced) b.msg(side === 0 ? `もどれ！ ${displayName(old.mon)}！` : `${b.opts.trainerName}は ${displayName(old.mon)}を ひっこめた！`);
+    if (announce && !forced) b.msg(recallLine(b, old));
     b.ev.push({ t: 'recall', ...pos(old) });
   }
   if (forced) b.msg(`${displayName(b.sides[side].party[index])}は ばに ひきずりだされた！`);
   sendOut(b, side, index, true, slot);
   checkFaints(b, b.sides[side].slots[slot]!);
+}
+
+/** ひっこめる ときの ことば（タッグの 味方トレーナーは「ハコベ: ○○、 もどって！」） */
+export function recallLine(b: Battle, c: Combatant): string {
+  const n = displayName(c.mon);
+  if (c.side === 1) return `${b.opts.trainerName}は ${n}を ひっこめた！`;
+  return b.isPartnerMon(c) ? `${b.opts.partner!.name}: ${n}、 もどって！` : `もどれ！ ${n}！`;
 }
 
 export function place(b: Battle, side: Side, slot: number, c: Combatant | null): void {

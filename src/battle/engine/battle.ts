@@ -12,6 +12,11 @@
  * （技は aim で ねらう 位置）。たおれた 場所は ターンの 終わりに 控えから うめる（phase 'switch' で b.switchSlot を うめる）。
  * 控えが いなければ その 場所は あく（1 体だけで たたかう）。シングルの 計算・乱数の 順・イベントは 変わらない。
  *
+ * タッグバトル（opts.partner）: ダブルの 一種。こちらの 1 枠めは プレイヤー、2 枠めは 味方トレーナー（AI が うごかす）。
+ * こちらの 手持ち（sides[0].party）は [プレイヤーの 手持ち…, 味方の 手持ち…] と ならべ、番号で もちぬしを わける
+ * （ownerOf・slotOwner）。たおれた 枠は その もちぬしの 控えだけで うめ（味方は 自動）、控えが なければ その 枠は あく。
+ * 負けは 両方の 手持ちが ぜんぶ たおれた とき。経験値・努力値・なつき・道具は プレイヤーの モンスターだけ。
+ *
  * 計算は現行世代の式（設計書 §6.3）。補正は 4096 分率の代わりに小数で掛け、要所で丸める。
  * 天気（battle.field.weather）と フィールド（battle.terrain）は 5 ターン。始まり・終わりは 'weather'・'terrain' イベントで知らせる。
  * 相手に 見せた 特性・技・モンスターは記録しておき、AI（ai.ts）は それだけを 手がかりにする（abilityKnown など）。
@@ -43,6 +48,15 @@ import * as turnEnd from './turnEnd';
 import type {
   Action, BattleEvent, BattleFormat, BattleResult, Combatant, FieldState, Phase, Pos, Side, SideState, TerrainState,
 } from './state';
+
+/** タッグバトルの 味方トレーナー（こちらの 2 枠めを うけもつ。手持ちは この 戦いの ための もの） */
+export interface PartnerOpts {
+  /** 名前（「ハコベ」。ことばに つかう） */
+  name: string;
+  party: Monster[];
+  /** 0〜3（aiDouble.ts。省略は 2） */
+  aiLevel?: 0 | 1 | 2 | 3;
+}
 
 export interface BattleOpts {
   player: Monster[];
@@ -83,6 +97,8 @@ export interface BattleOpts {
   noExp?: boolean;
   /** 勝っても 賞金を もらわない（バトル施設など） */
   noPrize?: boolean;
+  /** タッグバトル（2 対 2。こちらの 2 枠めは 味方トレーナー）。format は いつも 'double' に なる */
+  partner?: PartnerOpts;
 }
 
 export { accMult, pokeRound, stageMult } from './calc';
@@ -111,6 +127,8 @@ export class Battle {
   chosen: [Action | null, Action | null] = [null, null];
   ended = false;
   readonly format: BattleFormat;
+  /** プレイヤーの 手持ちの 数（タッグでは これより うしろの 番号が 味方トレーナーの 手持ち） */
+  readonly playerCount: number;
   /** ダブル: 相手 1 体ずつ（uid）、その相手と 場に いっしょに いた 味方（経験値の分配用） */
   foeParticipants = new Map<string, Set<number>>();
   /** ダブル: 行動を えらんだ モンスターごとの 行動（不意打ち系の判定用） */
@@ -132,13 +150,15 @@ export class Battle {
   constructor(opts: BattleOpts) {
     this.opts = opts;
     this.rng = opts.rng ?? Math.random;
-    this.format = opts.format ?? 'single';
+    this.format = opts.partner ? 'double' : opts.format ?? 'single';
+    this.playerCount = opts.player.length;
     const n = this.format === 'double' ? 2 : 1;
     const side = (party: Monster[]): SideState => ({
       party, active: null, slots: Array.from({ length: n }, () => null), hazards: { rocks: false, spikes: 0, tspikes: 0 },
       reflect: 0, lightScreen: 0, tailwind: 0, spreadGuard: false,
     });
-    this.sides = [side(opts.player), side(opts.enemy)];
+    // タッグ: こちらの 手持ちは プレイヤー → 味方トレーナーの 順に つなぐ（モンスターは 同じ もの）
+    this.sides = [side(opts.partner ? [...opts.player, ...opts.partner.party] : opts.player), side(opts.enemy)];
     this.field = { weather: opts.weather ?? null, weatherTurns: opts.weather ? 9999 : 0, terrain: null, trickRoom: 0, turn: 0 };
     this.enemyItems = [...(opts.enemyItems ?? [])];
   }
@@ -147,6 +167,25 @@ export class Battle {
   get player(): Combatant { return this.lead(0)!; }
   get enemy(): Combatant { return this.lead(1)!; }
   get isDouble(): boolean { return this.format === 'double'; }
+  /** タッグバトル（こちらの 2 枠めは 味方トレーナー） */
+  get isTag(): boolean { return !!this.opts.partner; }
+  /** タッグの 味方トレーナーの AI レベル */
+  get partnerLevel(): 0 | 1 | 2 | 3 { return this.opts.partner?.aiLevel ?? 2; }
+
+  /** 手持ちの 番号の もちぬし（0 = プレイヤー、1 = タッグの 味方トレーナー。相手の 側と タッグで ない 戦いは いつも 0） */
+  ownerOf(s: Side, index: number): 0 | 1 {
+    return s === 0 && this.isTag && index >= this.playerCount ? 1 : 0;
+  }
+
+  /** 場の 枠の もちぬし（タッグは こちらの 2 枠めが 味方トレーナー） */
+  slotOwner(s: Side, slot: number): 0 | 1 {
+    return s === 0 && this.isTag && slot === 1 ? 1 : 0;
+  }
+
+  /** タッグの 味方トレーナーの モンスターか */
+  isPartnerMon(c: Combatant): boolean {
+    return this.ownerOf(c.side, c.index) === 1;
+  }
 
   /** 場の 先頭（シングルは active。ダブルは たおれていない 方を 先に） */
   private lead(s: Side): Combatant | null {
@@ -176,10 +215,12 @@ export class Battle {
     return this.sides[s].slots.filter((c): c is Combatant => !!c).map((c) => c.index);
   }
 
-  /** 控え（場に いない、たたかえる モンスターの 番号） */
-  benchOf(s: Side): number[] {
+  /** 控え（場に いない、たたかえる モンスターの 番号）。slot を わたすと その 枠の もちぬしの 控えだけ（タッグ） */
+  benchOf(s: Side, slot?: number): number[] {
     const on = this.onField(s);
-    return this.sides[s].party.map((_m, i) => i).filter((i) => !isFainted(this.sides[s].party[i]) && !on.includes(i));
+    const owner = slot === undefined ? null : this.slotOwner(s, slot);
+    return this.sides[s].party.map((_m, i) => i)
+      .filter((i) => !isFainted(this.sides[s].party[i]) && !on.includes(i) && (owner === null || this.ownerOf(s, i) === owner));
   }
 
   /** phase が 'switch'・'pivot' の とき、うめる 場所 */
@@ -245,8 +286,10 @@ export class Battle {
     return this.usableMovesOf(c).every((x) => !x);
   }
 
+  /** プレイヤーが その 手持ちを 場に 出せるか（タッグの 味方トレーナーの モンスターは 出せない） */
   canSwitchTo(i: number): boolean {
     const m = this.sides[0].party[i];
+    if (this.ownerOf(0, i) !== 0) return false;
     if (this.isDouble) return !!m && !isFainted(m) && !this.onField(0).includes(i);
     return !!m && !isFainted(m) && i !== this.player?.index;
   }
@@ -389,7 +432,7 @@ export class Battle {
   // ------------------------------------------------------------ 小物（分けた ファイルからも 呼ぶ）
   nameOf(c: Combatant): string {
     const n = displayName(c.mon);
-    if (c.side === 0) return n;
+    if (c.side === 0) return this.isPartnerMon(c) ? `${this.opts.partner!.name}の ${n}` : n;
     return this.isWild ? `やせいの ${n}` : `あいての ${n}`;
   }
 

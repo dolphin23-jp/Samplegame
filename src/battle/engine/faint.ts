@@ -19,7 +19,8 @@ export function checkFaints(b: Battle, ...cs: Combatant[]): void {
     b.msg(`${b.nameOf(c)}は めを まわした！`);
     c.mon.status = null;
     c.mon.sleep = undefined;
-    if (c.side === 0) c.mon.friendship = Math.max(0, c.mon.friendship - 1);
+    if (c.side === 0 && !b.isPartnerMon(c)) c.mon.friendship = Math.max(0, c.mon.friendship - 1);
+    if (b.isTag && c.side === 0) tagFaintLine(b, c);
     // いきおいづく: シングルは 正面の 相手、ダブルは たおした 相手
     const foe = b.isDouble ? (b.acting && b.acting.side !== c.side ? b.acting : null) : b.sides[c.side === 0 ? 1 : 0].active;
     if (foe && !isFainted(foe.mon) && foe.ability === 'moxie') { b.reveal(foe); boost(b, foe, { atk: 1 }, true); }
@@ -28,6 +29,21 @@ export function checkFaints(b: Battle, ...cs: Combatant[]): void {
     else b.participants.delete(c.index);
     const alive = (s: Side) => b.sides[s].party.some((m) => !isFainted(m));
     if (!alive(0) || !alive(1)) checkEnd(b);
+  }
+}
+
+/**
+ * タッグ: こちらが たおれた ときの ことば。味方トレーナーは「ハコベ: ○○、 もどって！」（控えが なければ あとを たのむ）、
+ * プレイヤーの 手持ちが つきたら 味方に まかせる（コマンドは もう きかれない）。
+ */
+function tagFaintLine(b: Battle, c: Combatant): void {
+  const pt = b.opts.partner!;
+  const left = (owner: 0 | 1) => b.sides[0].party.some((m, i) => b.ownerOf(0, i) === owner && !isFainted(m));
+  if (b.isPartnerMon(c)) {
+    if (left(1)) b.msg(`${pt.name}: ${displayName(c.mon)}、 もどって！`);
+    else if (left(0)) b.msg(`${pt.name}: ごめん…… あとは まかせた！`);
+  } else if (!left(0) && left(1)) {
+    b.msg(`${b.opts.playerName}の てもちは もう たたかえない！ あとは ${pt.name}に まかせよう！`);
   }
 }
 
@@ -42,7 +58,8 @@ export function awardExp(b: Battle, foe: Combatant): void {
   // ダブル: その相手と 場に いっしょに いた 味方が 戦った ことになる
   const foughtSet = b.isDouble ? b.foeParticipants.get(foe.mon.uid) ?? new Set<number>() : b.participants;
   party.forEach((m, i) => {
-    if (isFainted(m)) return;
+    // タッグの 味方トレーナーの モンスターは 経験値も 努力値も もらわない
+    if (isFainted(m) || b.ownerOf(0, i) !== 0) return;
     const fought = foughtSet.has(i);
     if (!fought && !b.opts.expShare) return;
     const lucky = !!m.item && ITEMS[m.item]?.held === 'lucky_egg';
@@ -85,7 +102,7 @@ export function checkEnd(b: Battle): boolean {
     if (b.opts.kind === 'trainer' && !b.opts.noPrize) {
       const last = b.sides[1].party[b.sides[1].party.length - 1];
       let prize = (b.opts.prizeBase ?? 40) * (last?.level ?? 5);
-      if (b.sides[0].party.some((m) => m.item && ITEMS[m.item]?.held === 'amulet_coin')) prize *= 2;
+      if (b.sides[0].party.some((m, i) => b.ownerOf(0, i) === 0 && m.item && ITEMS[m.item]?.held === 'amulet_coin')) prize *= 2;
       b.ev.push({ t: 'money', amount: prize });
       b.msg(`${prize}リン もらった！`);
     }

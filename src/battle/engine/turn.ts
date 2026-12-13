@@ -5,7 +5,7 @@
 import { displayName, isFainted } from '../../game/monster';
 import { throwBall, tryRun, useItemInBattle } from './actions';
 import { chooseEnemyAction, chooseEnemyReplacement } from './ai';
-import { chooseDoubleActions, chooseReplacementDouble } from './aiDouble';
+import { chooseDoubleActions, choosePartnerActions, chooseReplacementDouble } from './aiDouble';
 import type { Battle } from './battle';
 import { orderAll, orderSides, priorityOf, speedOf } from './calc';
 import { boost } from './effects';
@@ -43,12 +43,16 @@ export function start(b: Battle): BattleEvent[] {
   return b.flush();
 }
 
-/** ダブル: 2 体ずつ くりだす（1 体しか いなければ 1 体） */
+/** ダブル: 2 体ずつ くりだす（1 体しか いなければ 1 体）。タッグは 枠ごとに その もちぬしの 先頭 */
 function startDouble(b: Battle): BattleEvent[] {
   b.msg(b.opts.kind === 'wild' ? 'やせいの モンスターが あらわれた！' : `${b.opts.trainerName}が しょうぶを しかけて きた！`);
   for (const side of [1, 0] as Side[]) {
-    const ids = b.sides[side].party.map((_m, i) => i).filter((i) => !isFainted(b.sides[side].party[i])).slice(0, 2);
-    ids.forEach((idx, slot) => sendOut(b, side, idx, false, slot));
+    const party = b.sides[side].party;
+    const alive = party.map((_m, i) => i).filter((i) => !isFainted(party[i]));
+    const ids = b.isTag && side === 0
+      ? [0, 1].map((slot) => alive.find((i) => b.ownerOf(0, i) === b.slotOwner(0, slot)) ?? -1)
+      : alive.slice(0, 2);
+    ids.forEach((idx, slot) => { if (idx >= 0) sendOut(b, side, idx, false, slot); });
   }
   // オーラ（startBoosts）は 相手 2 体とも
   const aura = b.opts.startBoosts;
@@ -90,6 +94,8 @@ export function submit(b: Battle, actions: Action | (Action | null)[]): BattleEv
 function submitDouble(b: Battle, acts: (Action | null)[]): BattleEvent[] {
   b.ev = [];
   const foeActs = chooseDoubleActions(b, 1);
+  // タッグ: 味方トレーナーの 枠は AI（プレイヤーが えらんだ 行動は 見ない）
+  const partnerActs = b.isTag ? choosePartnerActions(b) : null;
   b.field.turn++;
   b.turnsElapsed++;
   b.chosenBy.clear();
@@ -98,7 +104,7 @@ function submitDouble(b: Battle, acts: (Action | null)[]): BattleEvent[] {
     b.sides[side].spreadGuard = false;
     b.sides[side].slots.forEach((c, slot) => {
       if (!c || isFainted(c.mon)) return;
-      const pick = side === 0 ? acts[slot] : foeActs[slot];
+      const pick = side === 1 ? foeActs[slot] : partnerActs && b.slotOwner(0, slot) === 1 ? partnerActs[slot] : acts[slot];
       const action = forcedAction(c) ?? pick ?? fallbackAction(b, c);
       b.chosenBy.set(c, action);
       c.v.moved = false;
@@ -124,6 +130,8 @@ function fallbackAction(b: Battle, c: Combatant): Action {
 /** ひんしの後の交代、またはとんぼ返り系の交代先を選ぶ（ダブルは b.switchSlot の 場所に 出す） */
 export function submitSwitch(b: Battle, index: number): BattleEvent[] {
   b.ev = [];
+  // タッグ: 味方トレーナーの モンスターは プレイヤーが 出せない
+  if ((b.phase === 'pivot' || b.phase === 'switch') && b.isTag && b.ownerOf(0, index) !== b.slotOwner(0, b.switchSlot)) return [];
   if (b.phase === 'pivot') {
     switchTo(b, 0, index, true, false, b.pivotSlot);
     b.pendingPivot = null;
@@ -216,7 +224,7 @@ function doAction(b: Battle, side: Side, a: Action, c: Combatant = b.sides[side]
   b.acting = c;
   switch (a.kind) {
     case 'switch':
-      if (b.isDouble && !b.benchOf(side).includes(a.to)) return; // もう 場に いる・たおれた
+      if (b.isDouble && !b.benchOf(side, c.slot).includes(a.to)) return; // もう 場に いる・たおれた・ほかの トレーナーの モンスター
       switchTo(b, side, a.to, true, false, c.slot);
       return;
     case 'run':
@@ -242,23 +250,46 @@ function doAction(b: Battle, side: Side, a: Action, c: Combatant = b.sides[side]
 }
 
 /**
- * ダブル: ターンの 終わりに あいた 場所を 控えから うめる（プレイヤーが 先、相手が あと）。
+ * ダブル: ターンの 終わりに あいた 場所を 控えから うめる（タッグの 味方トレーナー → プレイヤー → 相手の 順）。
  * 控えが たりなければ その 場所は あける。playerDone は プレイヤーが 出し終えた とき。
+ * タッグでは 枠ごとに その もちぬしの 控えだけを 数える（味方トレーナーの 枠は 自動で うめる）。
  */
 function afterTurnDouble(b: Battle, playerDone = false): void {
   if (checkEnd(b)) return;
   if (!playerDone) {
+    if (b.isTag) {
+      partnerFill(b);
+      if (b.ended) return;
+    }
     b.pendingSwitch = [];
-    let bench = b.benchOf(0).length;
+    const left = new Map<number, number>();
     b.sides[0].slots.forEach((c, slot) => {
       if (c && !isFainted(c.mon)) return;
-      if (bench > 0) { b.pendingSwitch.push(slot); bench--; } else if (c) place(b, 0, slot, null);
+      const owner = b.slotOwner(0, slot);
+      if (owner === 1) return; // タッグの 味方トレーナーの 枠（partnerFill で うめた・あけた）
+      if (!left.has(owner)) left.set(owner, b.benchOf(0, slot).length);
+      const n = left.get(owner)!;
+      if (n > 0) { b.pendingSwitch.push(slot); left.set(owner, n - 1); } else if (c) place(b, 0, slot, null);
     });
     if (b.pendingSwitch.length) { b.phase = 'switch'; return; }
   }
   enemyFillDouble(b);
   if (b.ended) return;
   b.phase = 'action';
+}
+
+/** タッグ: 味方トレーナーの 枠が あいたら 味方の 控えから 自動で 出す（しかけで すぐ たおれたら 続けて。控えが なければ あける） */
+function partnerFill(b: Battle): void {
+  for (let guard = 0; guard < 12 && !b.ended; guard++) {
+    const slot = b.sides[0].slots.findIndex((c, sl) => b.slotOwner(0, sl) === 1 && (!c || isFainted(c.mon)));
+    if (slot < 0) return;
+    const next = chooseReplacementDouble(b, 0, slot, false, b.partnerLevel);
+    if (next < 0) {
+      if (b.sides[0].slots[slot]) place(b, 0, slot, null);
+      return;
+    }
+    switchTo(b, 0, next, false, false, slot);
+  }
 }
 
 function enemyFillDouble(b: Battle): void {
