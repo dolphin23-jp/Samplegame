@@ -266,7 +266,7 @@ function objects(): MapObj[] {
 const W_DAY = ['morning', 'day'] as const;
 export const BENIGARA_DANI: MapDef = {
   id: M, name: 'ベニガラだに', theme: 'canyon', area: 'canyon', battleBg: 'mountain',
-  bgm: 'mh_route_a', // TODO(bgm): mh_canyon
+  bgm: 'mh_canyon',
   ambience: [
     { id: 'rain_light', weather: ['rain', 'storm'] },
     { id: 'wind_plains', volume: 0.7 },

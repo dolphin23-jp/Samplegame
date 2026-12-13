@@ -195,7 +195,7 @@ function objects(): MapObj[] {
 
 export const BENIGARA: MapDef = {
   id: M, name: 'ベニガラまち', theme: 'canyon', area: 'canyon',
-  bgm: 'mh_wadachi', // TODO(bgm): mh_benigara
+  bgm: 'mh_benigara',
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'wind_plains', volume: 0.4 }],
   rows: terrain(),
   objects: objects(),

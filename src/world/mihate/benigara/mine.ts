@@ -72,7 +72,7 @@ const bossScript: Script = async (s) => {
 
 export const MINE_1F: MapDef = {
   id: F1, name: 'べにの こうどう', theme: 'cave', area: 'canyon', battleBg: 'cave',
-  bgm: 'mh_plains_night', // TODO(bgm): mh_cavern
+  bgm: 'mh_cavern',
   rows: floor1(),
   objects: [
     { kind: 'npc', id: 'mine_boss', x: 17, y: 34, sprite: 'worker', facing: 'down', move: 'still', script: bossScript },
@@ -245,7 +245,7 @@ const rubbleScript: Script = async (s) => {
 
 export const MINE_B1: MapDef = {
   id: B1, name: 'べにの こうどう B1', theme: 'cave', area: 'canyon', battleBg: 'cave',
-  bgm: 'mh_plains_night', // TODO(bgm): mh_cavern
+  bgm: 'mh_cavern',
   rows: floorB1(),
   objects: [
     // ヨハク団
