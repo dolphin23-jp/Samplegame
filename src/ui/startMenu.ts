@@ -18,6 +18,8 @@ import { DexScene } from './dex';
 import { TrainerCardScene } from './trainerCard';
 import { BoxScene, boxAccessAt } from './box';
 import { RegionRowStatus, RegionSaveScene } from './regionSave';
+import { drawClockBadge } from './timeIcon';
+import { clockMode } from '../game/clock';
 
 type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'card' | 'report' | 'settings' | 'data' | 'close';
 interface Entry { id: EntryId; label: string }
@@ -173,6 +175,7 @@ export class StartMenu extends Scene {
       if (i === this.cursor) drawCursor(ctx, b.x + 14, y);
     });
     if (this.reportInfo) this.drawReportInfo(ctx);
+    else drawClockBadge(ctx, this.game, b.x - 4, b.y);
   }
 
   /** レポートの内容（名前・場所・バッジ・ずかん・プレイ時間） */
@@ -280,6 +283,8 @@ export class SettingsScene extends Scene {
         get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
       { kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
         get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
+      { kind: 'option', label: 'とけい', help: 'ゲーム: 1にちが 36ぷん（フィールドで すすむ）／ほんもの: たんまつの じこく', options: ['ゲーム', 'ほんもの'],
+        get: () => (clockMode(s) === 'real' ? 1 : 0), set: (i) => { s.clockMode = i === 1 ? 'real' : 'game'; } },
       { kind: 'action', label: 'この ちほうを たんまつに ほぞん', help: 'でんぱが なくても あそべるように おんがくと えを ほぞん',
         status: () => this.region.text, run: () => game.scenes.push(new RegionSaveScene(game)) },
       { kind: 'back', label: 'もどる', help: 'せっていを おわる' },

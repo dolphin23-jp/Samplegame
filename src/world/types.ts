@@ -6,14 +6,23 @@
 import type { Facing } from '../save/save';
 import type { Game } from '../engine/scene';
 import type { FieldScene } from '../overworld/field';
+import type { TimeOfDay } from '../game/clock';
+import type { EnvCond, WeatherKind } from '../game/weather';
 
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
   | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow'
   | 'ruins' | 'sky' | 'shrine' | 'indoor';
 
-/** 出現表の 1 行 */
-export interface EncSlot { species: string; min: number; max: number; weight: number }
+/** 出現表の 1 行。time・weather を 書くと その 時間帯・天気の ときだけ 出る（ほかの 行だけで 抽選。のこらなければ 出ない） */
+export interface EncSlot {
+  species: string;
+  min: number;
+  max: number;
+  weight: number;
+  time?: TimeOfDay[];
+  weather?: WeatherKind[];
+}
 
 export interface Encounters {
   /** 草むら（"）を歩いたとき */
@@ -35,6 +44,10 @@ export interface Warp {
   facing?: Facing;
   /** 行き先のマップの entries の名前（指定すると tx・ty・facing より優先。章をまたぐつなぎ目に使う） */
   entry?: string;
+  /** この 時間帯・天気の ときだけ ひらく（しまっている ときは 通れず、ぶつかると closedText） */
+  when?: EnvCond;
+  /** しまっている ときの ことば（省略時「しまっている。」） */
+  closedText?: string;
 }
 
 /** マップの端からとなりのマップへ歩いて移る。offset は となりのマップでの座標のずれ */
@@ -49,7 +62,12 @@ interface ObjBase {
   hideIf?: string;
   /** このフラグが立っていなければ出てこない */
   showIf?: string;
+  /** この 時間帯・天気の ときだけ 出てくる（かわったら マップを 読みなおさずに 出し入れ。overworld/fieldTime.ts） */
+  when?: EnvCond;
 }
+
+/** 夜の 灯り（r は 光の 半径（ドット）、color は 色 '#ffc070' など）。置き物・建物に 書くと 表の 灯りより 先 */
+export interface LightDef { r: number; color: string }
 
 /** 人（話しかけるとイベント。text だけなら一言しゃべる） */
 export interface NpcObj extends ObjBase {
@@ -107,6 +125,8 @@ export interface BuildingObj extends ObjBase {
   ty?: number;
   /** 入れないときの言葉 */
   locked?: string;
+  /** 夜の 灯り（省略時は 窓の 表 overworld/fieldLight.ts。r: 0 で 消す） */
+  light?: LightDef;
 }
 
 /** 置き物（たる・ベッド・本棚など）。solid なら通れない。text/script で調べられる */
@@ -120,6 +140,8 @@ export interface DecorObj extends ObjBase {
   h?: number;
   text?: string;
   script?: Script;
+  /** 夜の 灯り（省略時は 絵の 名前の 表 overworld/fieldLight.ts。r: 0 で 消す） */
+  light?: LightDef;
 }
 
 /** シンボル個体（つよい野生。話しかけると勝負。倒すか捕まえるとフラグ） */
@@ -178,10 +200,14 @@ export interface MapDef {
   indoor?: boolean;
   /** つれあるきを 出さない マップ（対戦施設の たいせんしつ など） */
   noFollower?: boolean;
-  /** 天気（見た目と戦闘の天気） */
-  weather?: 'rain' | 'snow' | 'sand' | 'sun';
+  /** 天気（見た目と戦闘の天気。いつも おなじ。area の 天気より 先） */
+  weather?: Exclude<WeatherKind, 'clear'>;
+  /** エリアの id（world/weather.ts の AREA_WEATHER。日ごとに 天気が かわる） */
+  area?: string;
   /** 暗い（洞窟の奥など。視界がせまくなる） */
   dark?: boolean;
+  /** 天井の ある 所（基地・神殿の 中など。indoor では ないが 時間帯の 色を かけない。overworld/fieldLight.ts） */
+  roofed?: boolean;
   /** マップに入るたびに動くイベント（フラグで分岐して人を出し入れするなど） */
   onEnter?: Script;
   /** 町の地図の上での位置（0〜1）。省略時は地図に出ない */
@@ -250,8 +276,8 @@ export interface ScriptCtx {
   say(text: string, name?: string): Promise<void>;
   /** はい／いいえ */
   yesno(text: string): Promise<boolean>;
-  /** 選択肢（えらんだ番号。B でやめたら -1） */
-  choose(text: string, options: string[], cancel?: boolean): Promise<number>;
+  /** 選択肢（えらんだ番号。B でやめたら -1）。start は はじめの カーソルの 位置 */
+  choose(text: string, options: string[], cancel?: boolean, start?: number): Promise<number>;
   /** フラグ */
   flag(f: string): boolean;
   set(f: string, v?: boolean): void;
@@ -325,8 +351,16 @@ export interface ScriptCtx {
   credits(): Promise<void>;
   /** 技の思い出し */
   relearn(): Promise<void>;
-  /** 天気を変える（見た目） */
-  weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
+  /** 天気を変える（見た目と 戦闘。null は はれ。マップを 出ると もどる） */
+  weather(w: Exclude<WeatherKind, 'clear'> | null): void;
+  /** いまの 時間帯 */
+  time(): TimeOfDay;
+  /** いまの 時刻（day は 0 から、minute は 0〜1439）。real: ほんものの とけいを つかっている（setClock は きかない） */
+  clock(): { day: number; minute: number; real: boolean };
+  /** 時刻を かえる（ゲームの とけいの とき。ねむる イベントなど） */
+  setClock(day: number, minute: number): void;
+  /** 天気（area 省略: いまの マップの 天気。area: その エリアの きょうの 天気（掲示板の 天気予報など）） */
+  areaWeather(area?: string): WeatherKind;
   /** むずかしさを きめる（game/difficulty.ts） */
   setDifficulty(d: 'normal' | 'hard' | 'extreme'): void;
   /**

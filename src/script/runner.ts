@@ -19,6 +19,9 @@ import { canDouble, DOUBLE_DECLINE, startTrainerBattle, startWildBattle, whiteou
 import { playCry } from '../audio/cry';
 import type { Facing } from '../save/save';
 import { autosave, remindExport } from '../ui/exportReminder';
+import { clockMode, currentClock, timeOfDay } from '../game/clock';
+import { areaWeatherOn } from '../world/weather';
+import { setGameClock, syncFieldTime } from '../overworld/fieldTime';
 
 const POCKET_NAME: Record<string, string> = {
   medicine: 'くすり', balls: 'カプセル', battle: 'せんとう', held: 'もちもの', evolution: 'しんか', key: 'だいじなもの',
@@ -73,7 +76,7 @@ export class ScriptRunner {
     const ctx: ScriptCtx = {
       say,
       yesno: async (text) => (await this.push<number>((done) => new ChoiceScene(g, this.fill(text), ['はい', 'いいえ'], done))) === 0,
-      choose: (text, options, cancel = true) => this.push<number>((done) => new ChoiceScene(g, this.fill(text), options, done, cancel)),
+      choose: (text, options, cancel = true, start = 0) => this.push<number>((done) => new ChoiceScene(g, this.fill(text), options, done, cancel, start)),
       flag: (k) => !!save.flags[k],
       set: (k, v = true) => { if (v) save.flags[k] = true; else delete save.flags[k]; },
       getVar: (k) => save.vars[k] ?? 0,
@@ -177,7 +180,11 @@ export class ScriptRunner {
       caughtCount: () => save.caught.length,
       credits: () => this.push<void>((done) => new CreditsScene(g, () => done())),
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
-      weather: (w) => f.setWeather(w),
+      weather: (w) => { f.setWeather(w); syncFieldTime(f); },
+      time: () => timeOfDay(currentClock(save).minute),
+      clock: () => ({ ...currentClock(save), real: clockMode(save.settings) === 'real' }),
+      setClock: (day, minute) => { if (clockMode(save.settings) === 'game') setGameClock(f, { day, minute }); },
+      areaWeather: (area) => (area === undefined ? f.weather ?? 'clear' : areaWeatherOn(area, currentClock(save).day)),
       setDifficulty: (d) => { save.settings.difficulty = d; },
       ext: async (fn) => fn({ game: g, field: f }),
     };

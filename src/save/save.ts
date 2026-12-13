@@ -11,7 +11,7 @@
 import type { Monster } from '../game/monster';
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../game/difficulty';
 import type { FacilitySave } from '../game/facility';
-import type { ClockSave } from '../game/clock';
+import type { ClockMode, ClockSave } from '../game/clock';
 import type { QuestSave } from '../game/quests';
 import type { ResearchSave } from '../game/research';
 import type { DaycareSave } from '../game/daycare';
@@ -43,6 +43,8 @@ export interface Settings {
   autosave: boolean;
   /** つれあるき（手持ちの先頭が うしろを ついて歩く）。古いセーブには無いので、読み込むと 既定の true になる */
   follower: boolean;
+  /** とけい（game: ゲームの とけい（標準）／real: ほんものの とけい。省略は game。game/clock.ts） */
+  clockMode?: ClockMode;
 }
 
 export interface SaveData {

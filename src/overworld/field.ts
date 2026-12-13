@@ -12,6 +12,8 @@
  * - fieldRender.ts    描画の 流れ（地面 → 立っている物を 足もとの y 順に → 天気 → 暗さ → 地名 → 暗転）
  * - fieldSprites.ts   木・草むら・柵・人・道具などの 絵の 部品
  * - fieldWeather.ts   天気の 粒と 色
+ * - fieldTime.ts      時計を すすめる・エリアの 天気・時間帯と 天気で 出し入れ（when）・開発用の __game.debug
+ * - fieldLight.ts     時間帯の 色と 夜の 灯り（時計の 絵は ui/timeIcon.ts）
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
@@ -33,6 +35,7 @@ import { interact, trainerEncounter } from './fieldEvents';
 import { followerAt, followerLead, followerTapped, resetFollower, talkToFollower, updateFollower } from './fieldFollower';
 import { renderField } from './fieldRender';
 import { type FieldWeather, updateWeather, type WeatherParticle } from './fieldWeather';
+import { fieldWeatherNow, installTimeDebug, newFieldTime, syncFieldTime, tickFieldTime } from './fieldTime';
 
 export { DIRS, OPPOSITE, type Actor } from './fieldActor';
 
@@ -87,6 +90,8 @@ export class FieldScene extends Scene {
   /** 出てきてからの フレーム（ぴょんと はねる） */
   followPop = 0;
   followUid = '';
+  /** 時計と 天気（fieldTime.ts） */
+  time = newFieldTime();
 
   constructor(game: Game) {
     super(game);
@@ -98,6 +103,7 @@ export class FieldScene extends Scene {
     this.runner = new ScriptRunner(game, this);
     this.touch = new FieldTouch(game, this);
     this.follow = { x: p.x, y: p.y, facing: p.facing, hidden: true, fromX: p.x, fromY: p.y, jump: false };
+    installTimeDebug(game);
   }
 
   enter(): void {
@@ -133,6 +139,7 @@ export class FieldScene extends Scene {
       this.shaking.clear();
       this.weatherOverride = undefined;
       this.particles = [];
+      syncFieldTime(this);
       this.buildActors();
       resetFollower(this);
       const lead = this.followerLead();
@@ -190,8 +197,9 @@ export class FieldScene extends Scene {
     this.weatherOverride = w;
   }
 
+  /** いまの 天気（イベントの setWeather → マップの weather → エリアの 日ごとの 天気。fieldTime.ts） */
   get weather(): FieldWeather | null {
-    return this.weatherOverride !== undefined ? this.weatherOverride : this.map?.def.weather ?? null;
+    return fieldWeatherNow(this, this.weatherOverride);
   }
 
   // ------------------------------------------------------------ 人
@@ -250,11 +258,12 @@ export class FieldScene extends Scene {
     }
     if (this.loading || !this.ground) return;
     g.save.playSeconds += 1 / 60;
+    tickFieldTime(this);
     if (this.shakeFrames > 0) this.shakeFrames--;
     if (this.bumpCooldown > 0) this.bumpCooldown--;
     if (this.banner && ++this.banner.t > 170) this.banner = null;
     for (const [k, v] of this.shaking) { if (v <= 1) this.shaking.delete(k); else this.shaking.set(k, v - 1); }
-    updateWeather(this.particles, this.weather, this.game.frame);
+    updateWeather(this.particles, this.weather, this.game.frame, this.time.fx);
     for (const a of this.actors) updateActor(this, a);
     updateActor(this, this.player);
     this.touch.frame();
