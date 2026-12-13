@@ -185,6 +185,83 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(5, 'kumoei', 'pressure', 'one_scarf', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'oonami_zabun', 'hibikiwataru_koe']),
 ];
 
+/**
+ * ダブルの あいてだけが つかう くみあわせ（ランクの めやすは シングルと おなじ）。ダブルでは この ほかに、シングルの くみあわせの うち
+ * ダブルにも むくもの（src/game/facility.ts の fitsDoubles）も まざる（こちらの ほうが 2 ばい 出やすい）。
+ * まとめて あたる 技・がっちりガード・こっちこっち・おうえんエール・まとめてガード・びっくりパチン・そよかぜマーチ・さかさまのへや・
+ * 天気と にわを よぶ 技や 特性・すばやさを さげる まとめ技 など、2 たい 2 の たたかいかたを 見せる。
+ */
+export const FACILITY_DOUBLE_SETS: FacilitySet[] = [
+  // ---- ランク1
+  S(1, 'nebukuro', 'thick_fat', 'future_shard', 'わんぱく', 'HB', ['kocchi_kocchi', 'bikkuri_pachin', 'zusshiri_dive', 'gacchiri_guard']),
+  S(1, 'fukumaneki', 'technician', 'charm_normal', 'ひかえめ', 'CS', ['hoshikuzu_shower', 'tsukiakari_hou', 'ikazuchi_ya', 'gacchiri_guard']),
+  S(1, 'tsukimidango', 'regenerator', 'full_berry', 'れいせい', 'HC', ['sakasama_heya', 'kokoro_oonami', 'hibikiwataru_koe', 'ouen_yell']),
+  S(1, 'horafuki', 'sturdy', 'charm_rock', 'ひかえめ', 'HC', ['hibikiwataru_koe', 'houseki_beam', 'daichi_unari', 'gacchiri_guard']),
+  S(1, 'kamakuran', 'flash_fire', 'charm_fire', 'ひかえめ', 'CS', ['kazan_ikari', 'shimokaze', 'reiki_beam', 'gacchiri_guard']),
+  S(1, 'namihashi', 'swift_swim', 'charm_water', 'ひかえめ', 'CS', ['amagumo_inori', 'uminari_ikari', 'ikazuchi_ya', 'gacchiri_guard']),
+  S(1, 'dokugasa', 'regenerator', 'charm_poison', 'いじっぱり', 'HA', ['doku_oonadare', 'taiboku_otoshi', 'ooyure', 'gacchiri_guard']),
+  S(1, 'birisuzume', 'volt_absorb', 'wise_glasses', 'おくびょう', 'CS', ['soyokaze_march', 'ikazuchi_ya', 'kogarashi_yaiba', 'gacchiri_guard']),
+  S(1, 'kuwamogu', 'tough_claws', 'charm_ground', 'いじっぱり', 'AS', ['ooyure', 'gake_kuzushi', 'nagareboshi_punch', 'gacchiri_guard']),
+  S(1, 'yakkodako', 'aerilate', 'power_band', 'ようき', 'AS', ['bikkuri_pachin', 'hayate_gotoku', 'zenryoku_randa', 'soyokaze_march']),
+  S(1, 'kiraseki', 'sturdy', 'charm_rock', 'いじっぱり', 'HA', ['gake_kuzushi', 'ooyure', 'inochigake_zutsuki', 'gacchiri_guard']),
+  S(1, 'fuuriri', 'serene_grace', 'wise_glasses', 'おくびょう', 'CS', ['soyokaze_march', 'kokoro_oonami', 'ookaze_uzu', 'gacchiri_guard']),
+  // ---- ランク2
+  S(2, 'maruuroko', 'sturdy', 'charm_ground', 'いじっぱり', 'HA', ['matomete_guard', 'ooyure', 'gake_kuzushi', 'inochigake_zutsuki']),
+  S(2, 'runemask', 'solid_rock', 'charm_psychic', 'れいせい', 'HC', ['sakasama_heya', 'matomete_guard', 'kokoro_oonami', 'houseki_beam']),
+  S(2, 'senbazuru', 'serene_grace', 'clear_berry', 'おくびょう', 'CS', ['soyokaze_march', 'ouen_yell', 'tsukiakari_hou', 'ookaze_uzu']),
+  S(2, 'hagoromo', 'chlorophyll', 'charm_grass', 'おくびょう', 'CS', ['nenne_kona', 'soyokaze_march', 'komorebi_dama', 'ookaze_uzu']),
+  S(2, 'naridaiko', 'electric_surge', 'niwa_stake', 'いじっぱり', 'AS', ['bikkuri_pachin', 'raikou_tosshin', 'zenryoku_randa', 'gacchiri_guard']),
+  S(2, 'dengasa', 'volt_absorb', 'wise_glasses', 'ひかえめ', 'CS', ['shibire_nami', 'ikazuchi_ya', 'doku_dango', 'gacchiri_guard']),
+  S(2, 'yunohana', 'flash_fire', 'kagerou_rock', 'おくびょう', 'CS', ['ohisama_inori', 'kazan_ikari', 'doku_dango', 'gacchiri_guard']),
+  S(2, 'furappe', 'refrigerate', 'charm_ice', 'ひかえめ', 'CS', ['hibikiwataru_koe', 'tsukiakari_hou', 'yukigumo_inori', 'gacchiri_guard']),
+  S(2, 'kirizou', 'sturdy', 'endure_sash', 'ようき', 'AS', ['kumoito_maki', 'ookabuto_zuki', 'nagareboshi_punch', 'gacchiri_guard']),
+  S(2, 'uwabami', 'intimidate', 'moss', 'いじっぱり', 'HA', ['ooyure', 'gake_kuzushi', 'doku_oonadare', 'gacchiri_guard']),
+  S(2, 'tenkuuki', 'levitate', 'wide_lens', 'ひかえめ', 'CS', ['hoshikuzu_shower', 'ookaze_uzu', 'giniro_beam', 'gacchiri_guard']),
+  S(2, 'hanzaki', 'regenerator', 'spike_helmet', 'いじっぱり', 'HA', ['shimokaze', 'mizukiri_yaiba', 'ooyure', 'gacchiri_guard']),
+  S(2, 'tamahanabi', 'solar_power', 'power_orb', 'おくびょう', 'CS', ['kazan_ikari', 'tsukiakari_hou', 'ohisama_inori', 'gacchiri_guard']),
+  // ---- ランク3
+  S(3, 'kazamidori', 'gale_wings', 'power_band', 'ようき', 'AS', ['bikkuri_pachin', 'soyokaze_march', 'hayabusa_otoshi', 'masshigura']),
+  S(3, 'sangohime', 'storm_drain', 'wise_glasses', 'ひかえめ', 'HC', ['uminari_ikari', 'shimokaze', 'tsukiakari_hou', 'gacchiri_guard']),
+  S(3, 'toudaimori', 'lightning_rod', 'battle_vest', 'れいせい', 'HC', ['ikazuchi_ya', 'giniro_beam', 'kokoro_oonami', 'inazuma_gaeri']),
+  S(3, 'tamategame', 'water_absorb', 'moss', 'れいせい', 'HC', ['sakasama_heya', 'oonami_zabun', 'kokoro_oonami', 'gacchiri_guard']),
+  S(3, 'watahime', 'chlorophyll', 'endure_sash', 'おくびょう', 'CS', ['nenne_kona', 'kusabana_arashi', 'tsukiakari_hou', 'gacchiri_guard']),
+  S(3, 'yuagari', 'thick_fat', 'charm_fire', 'ひかえめ', 'HC', ['bikkuri_pachin', 'kazan_ikari', 'hibikiwataru_koe', 'gacchiri_guard']),
+  S(3, 'raiun', 'drizzle', 'amaoto_rock', 'おくびょう', 'CS', ['ooikazuchi', 'soyokaze_march', 'ookaze_uzu', 'gacchiri_guard']),
+  S(3, 'kazebukuro', 'aerilate', 'charm_flying', 'おくびょう', 'CS', ['hibikiwataru_koe', 'soyokaze_march', 'reiki_beam', 'gacchiri_guard']),
+  S(3, 'fubukimashira', 'inner_focus', 'clear_berry', 'ようき', 'AS', ['bikkuri_pachin', 'hyouga_otoshi', 'zenryoku_randa', 'gacchiri_guard']),
+  S(3, 'kanabou', 'intimidate', 'full_berry', 'いじっぱり', 'HA', ['bikkuri_pachin', 'zenryoku_randa', 'sakatedori', 'gake_kuzushi']),
+  S(3, 'kodairyu', 'thick_fat', 'moss', 'ゆうかん', 'HA', ['matomete_guard', 'gake_kuzushi', 'ryuu_tsumeato', 'gacchiri_guard']),
+  S(3, 'kintsugi', 'regenerator', 'spike_helmet', 'れいせい', 'HC', ['sakasama_heya', 'daichi_unari', 'kokoro_oonami', 'gacchiri_guard']),
+  S(3, 'houkiboshi', 'levitate', 'yukimuro_rock', 'おくびょう', 'CS', ['yukigumo_inori', 'yuki_ooarashi', 'houseki_beam', 'gacchiri_guard']),
+  // ---- ランク4
+  S(4, 'jaodori', 'intimidate', 'super_belt', 'ひかえめ', 'HC', ['kocchi_kocchi', 'bikkuri_pachin', 'hoshifuru_ryuu', 'homura_ibuki']),
+  S(4, 'narukamo', 'swift_swim', 'power_orb', 'おくびょう', 'CS', ['uminari_ikari', 'ooikazuchi', 'shimokaze', 'gacchiri_guard']),
+  S(4, 'oobake', 'prankster', 'full_berry', 'いじっぱり', 'AS', ['bikkuri_pachin', 'nenne_kona', 'taiboku_otoshi', 'mochimono_otoshi']),
+  S(4, 'hibanagiri', 'flash_fire', 'charm_fire', 'ようき', 'AS', ['bikkuri_pachin', 'hidaruma_tackle', 'nagareboshi_punch', 'gacchiri_guard']),
+  S(4, 'raiseki', 'sturdy', 'charm_rock', 'ゆうかん', 'HA', ['gake_kuzushi', 'raikou_tosshin', 'ooyure', 'gacchiri_guard']),
+  S(4, 'shiokaze', 'multiscale', 'wide_lens', 'おくびょう', 'CS', ['uminari_ikari', 'hoshifuru_ryuu', 'soyokaze_march', 'gacchiri_guard']),
+  S(4, 'matsuryu', 'regenerator', 'niwa_stake', 'ゆうかん', 'HA', ['wakaba_niwa', 'taiboku_otoshi', 'ryuu_tsumeato', 'gacchiri_guard']),
+  S(4, 'tsurugiuo', 'justified', 'clear_berry', 'ようき', 'AS', ['bikkuri_pachin', 'mizukiri_yaiba', 'zenryoku_randa', 'gacchiri_guard']),
+  S(4, 'tonboryu', 'speed_boost', 'power_orb', 'ようき', 'AS', ['gacchiri_guard', 'ookabuto_zuki', 'ryuu_tsumeato', 'kumoito_maki']),
+  S(4, 'hauchiwa', 'moxie', 'charm_flying', 'ようき', 'AS', ['soyokaze_march', 'hayabusa_otoshi', 'sakatedori', 'gacchiri_guard']),
+  S(4, 'tsuraragi', 'slush_rush', 'charm_ice', 'ようき', 'AS', ['hyouga_otoshi', 'nagareboshi_punch', 'ooyure', 'gacchiri_guard']),
+  S(4, 'kageegitsune', 'prankster', 'long_clay', 'おくびょう', 'CS', ['kagami_tobari', 'nijiiro_tobari', 'obake_dama', 'yamiiro_wave']),
+  S(4, 'kazebukuro', 'aerilate', 'one_glasses', 'おくびょう', 'CS', ['hibikiwataru_koe', 'reiki_beam', 'kogarashi_yaiba', 'shimikomu_reiki']),
+  // ---- ランク5
+  S(5, 'enzan', 'drought', 'kagerou_rock', 'いじっぱり', 'AS', ['hidaruma_tackle', 'ooyure', 'gake_kuzushi', 'gacchiri_guard']),
+  S(5, 'ginsetsu', 'snow_warning', 'yukimuro_rock', 'れいせい', 'HC', ['yuki_ooarashi', 'kokoro_oonami', 'sakasama_heya', 'gacchiri_guard']),
+  S(5, 'kumoei', 'magic_guard', 'moss', 'おくびょう', 'CS', ['soyokaze_march', 'ookaze_uzu', 'kokoro_oonami', 'gacchiri_guard']),
+  S(5, 'shimakujira', 'tide_heart', 'wise_glasses', 'おくびょう', 'CS', ['uminari_ikari', 'kusabana_arashi', 'shimokaze', 'gacchiri_guard']),
+  S(5, 'shinkaiou', 'intimidate', 'charm_water', 'ようき', 'AS', ['bikkuri_pachin', 'mizukiri_yaiba', 'sakatedori', 'gacchiri_guard']),
+  S(5, 'unryu', 'pixilate', 'charm_fairy', 'おくびょう', 'CS', ['hibikiwataru_koe', 'ryuu_todoroki', 'soyokaze_march', 'gacchiri_guard']),
+  S(5, 'kagamimori', 'clear_body', 'spike_helmet', 'ようき', 'AS', ['bikkuri_pachin', 'nagareboshi_punch', 'otenba_rush', 'gacchiri_guard']),
+  S(5, 'oboromusha', 'inner_focus', 'charm_ghost', 'ようき', 'AS', ['bikkuri_pachin', 'urameshi_konbou', 'zenryoku_randa', 'gacchiri_guard']),
+  S(5, 'jaodori', 'technician', 'charm_normal', 'ひかえめ', 'HC', ['kocchi_kocchi', 'hoshikuzu_shower', 'hoshifuru_ryuu', 'gacchiri_guard']),
+  S(5, 'narukamo', 'swift_swim', 'amaoto_rock', 'おくびょう', 'CS', ['amagumo_inori', 'ooikazuchi', 'uminari_ikari', 'gacchiri_guard']),
+  S(5, 'shiokaze', 'swift_swim', 'charm_dragon', 'おくびょう', 'CS', ['uminari_ikari', 'hoshifuru_ryuu', 'reiki_beam', 'gacchiri_guard']),
+  S(5, 'matsuryu', 'sturdy', 'battle_vest', 'れいせい', 'HC', ['komorebi_dama', 'ryuu_todoroki', 'daichi_unari', 'hibikiwataru_koe']),
+];
+
 /** トレーナーの かたがき（絵は 戦闘の絵・歩く絵 どちらも sprite）。minTier より 下の ランクでは 出てこない */
 export interface FacilityClass {
   cls: string;
@@ -241,9 +318,29 @@ export const FACILITY_MASTER = {
     S(5, 'kumoei', 'magic_guard', 'battle_vest', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'ikazuchi_ya', 'oonami_zabun']),
     S(5, 'kazebukuro', 'aerilate', 'one_scarf', 'おくびょう', 'CS', ['hibikiwataru_koe', 'ookaze_uzu', 'reiki_beam', 'kogarashi_yaiba']),
   ],
+  /** ダブルの てもち（4 ひき。銀は あめ＋あまおよぎ、金は そよかぜマーチ と まとめて あたる 技で かぜを よむ） */
+  double: {
+    silver: [
+      S(5, 'kazebukuro', 'aerilate', 'wide_lens', 'おくびょう', 'CS', ['hibikiwataru_koe', 'soyokaze_march', 'reiki_beam', 'gacchiri_guard']),
+      S(5, 'raiun', 'drizzle', 'amaoto_rock', 'ひかえめ', 'CS', ['ooikazuchi', 'ookaze_uzu', 'reiki_beam', 'gacchiri_guard']),
+      S(5, 'tonboryu', 'speed_boost', 'power_orb', 'ようき', 'AS', ['ookabuto_zuki', 'ryuu_tosshin', 'mizukiri_yaiba', 'gacchiri_guard']),
+      S(5, 'shiokaze', 'swift_swim', 'clear_berry', 'ひかえめ', 'CS', ['uminari_ikari', 'ryuu_todoroki', 'shimokaze', 'gacchiri_guard']),
+    ],
+    gold: [
+      S(5, 'unryu', 'pixilate', 'power_orb', 'ようき', 'AS', ['yasegaman', 'ryuu_tosshin', 'kirimomi_kuchibashi', 'gacchiri_guard']),
+      S(5, 'kumoei', 'magic_guard', 'moss', 'おくびょう', 'CS', ['soyokaze_march', 'ookaze_uzu', 'kokoro_oonami', 'gacchiri_guard']),
+      S(5, 'kazebukuro', 'aerilate', 'super_belt', 'おくびょう', 'CS', ['hibikiwataru_koe', 'reiki_beam', 'kogarashi_yaiba', 'gacchiri_guard']),
+      S(5, 'shiokaze', 'multiscale', 'wide_lens', 'ひかえめ', 'CS', ['uminari_ikari', 'hoshifuru_ryuu', 'shimokaze', 'gacchiri_guard']),
+    ],
+  },
   intro: {
     silver: 'よくぞ 20れんしょう まで たどりついた。\nわたしが この やかたの あるじ ミカゼだ。\nかぜを よむ ちから、 みせて もらおう！',
     gold: 'また あえたね。 ここまで かちぬいて くるとは……\nきみの かぜは ほんものだ。\nこんどは ほんきの ほんきで いこう！',
+  },
+  /** ダブルの ときの ことば */
+  introDouble: {
+    silver: 'ダブルで 20れんしょう とは みごとだ。\nわたしが この やかたの あるじ ミカゼ。\n2つの かぜを あわせる ちから、 みせて もらおう！',
+    gold: 'ダブルでも ここまで きたか……\nならば わたしの 4ひきの かぜで こたえよう。\nほんきの ほんきで いくよ！',
   },
   lose: {
     silver: 'みごとだ！ きみの かぜが\nわたしの かぜを こえて いった。',

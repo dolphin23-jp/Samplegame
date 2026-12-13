@@ -1,9 +1,9 @@
 /**
  * バトル施設（かざしるべの やかた）の 画面。
- *  - TeamSelectScene: 手持ちから 3 匹を えらぶ（えらんだ じゅんに 1・2・3。1 ばんめが さいしょに でる）。
+ *  - TeamSelectScene: 手持ちから 3 匹（ダブルは 4 匹）を えらぶ（えらんだ じゅんに 1・2・3…。1 ばんめが さいしょに でる。ダブルは 1・2 ばんめ）。
  *    だめな 理由（ひんし・でられない・おなじ しゅるい・おなじ もちもの）は 枠に 出す。長押しで つよさを みる
  *  - ExchangeScene: BP と 道具の こうかん（もちもの・きたえる・まきもの の 3 つの たな）
- *  - RecordScene: きろくの いたの 中身
+ *  - RecordScene: きろくの いたの 中身（シングルと ダブルを ならべる。BP は ひとつ）
  * どれも タップだけ・ボタンだけの どちらでも うごかせる。
  */
 import { Scroller, type DragInfo, type Rect } from '../engine/hits';
@@ -12,7 +12,7 @@ import { W } from '../engine/screen';
 import { FACILITY_EXCHANGE, FACILITY_NAME } from '../data/facility';
 import { ITEMS } from '../data/items';
 import {
-  canAdd, FACILITY_RULES, facilitySymbol, getFacility, spendPoints, type FacilityRules, type TeamIssue,
+  canAdd, FACILITY_FORMATS, FACILITY_RULES, facilitySymbol, FORMAT_NAME, getFacility, spendPoints, type FacilityRules, type TeamIssue,
 } from '../game/facility';
 import { displayName, type Monster } from '../game/monster';
 import { addItem, ITEM_MAX, itemCount } from '../game/state';
@@ -22,18 +22,18 @@ import { drawBadge, drawButton, drawMenuBg, drawMonSprite, fillRound, SummarySce
 import { drawFacilitySymbol } from './trainerCard';
 import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
 
-// ============================================================ 3 匹を えらぶ
+// ============================================================ 3 匹（ダブルは 4 匹）を えらぶ
 
-const ISSUE_TEXT: Record<TeamIssue, string> = {
-  fainted: 'ひんし', banned: 'でられない', dupSpecies: 'おなじ しゅるい', dupItem: 'おなじ もちもの', size: 'もう 3びき',
+const ISSUE_TEXT: Record<Exclude<TeamIssue, 'size'>, string> = {
+  fainted: 'ひんし', banned: 'でられない', dupSpecies: 'おなじ しゅるい', dupItem: 'おなじ もちもの',
 };
-const ISSUE_NOTE: Record<TeamIssue, string> = {
+const ISSUE_NOTE = (why: TeamIssue, n: number): string => ({
   fainted: 'ひんしの モンスターは でられません。',
   banned: 'この モンスターは ちからが つよすぎて やかたの しょうぶには でられません。',
   dupSpecies: 'おなじ しゅるいの モンスターは 1ぴき までです。',
   dupItem: 'おなじ もちものを もった モンスターは 1ぴき までです。',
-  size: 'えらべるのは 3びき までです。 はずす ときは もう いちど タップ。',
-};
+  size: `えらべるのは ${n}ひき までです。 はずす ときは もう いちど タップ。`,
+})[why];
 
 function cardRect(i: number): Rect {
   return { x: 6 + (i % 2) * 316, y: 6 + Math.floor(i / 2) * 92, w: 312, h: 88 };
@@ -83,12 +83,13 @@ export class TeamSelectScene extends Scene {
     const why = this.issue(i);
     if (why) {
       g.audio.sfx('bump');
-      this.note = ISSUE_NOTE[why];
+      this.note = ISSUE_NOTE(why, this.rules.teamSize);
       return;
     }
     this.picked.push(i);
     g.audio.sfx('confirm');
-    this.note = this.ready() ? 'この 3びきで いいですか？' : '';
+    const n = this.rules.teamSize;
+    this.note = !this.ready() ? '' : this.rules.format === 'double' ? `この ${n}ひきで いいですか？\n1・2ばんめが さきに でます。` : `この ${n}ひきで いいですか？`;
     if (this.ready()) this.cursor = 6;
   }
 
@@ -152,7 +153,8 @@ export class TeamSelectScene extends Scene {
     drawMenuBg(ctx, g.frame, '#88a8d8', '#d8e4f4');
     for (let i = 0; i < 6; i++) this.drawCard(ctx, i);
     drawWindow(ctx, TS_BOTTOM.x, TS_BOTTOM.y, TS_BOTTOM.w, TS_BOTTOM.h);
-    const text = this.note || `${this.rules.teamSize}ひき えらんでください（${this.picked.length}/${this.rules.teamSize}）。\nレベルは ${this.rules.level}に そろいます。 ながおしで つよさ。`;
+    const n = this.rules.teamSize;
+    const text = this.note || `${FORMAT_NAME[this.rules.format]}：${n}ひき えらんでください（${this.picked.length}/${n}）\nレベルは ${this.rules.level}に そろいます。 ながおしで つよさ。`;
     f.wrap(text, TS_OK.x - TS_BOTTOM.x - 28).slice(0, 2).forEach((l, k) => f.draw(ctx, l, TS_BOTTOM.x + 14, TS_BOTTOM.y + 12 + k * 24, UI.text, UI.shadow));
     drawButton(ctx, f, 'けってい', TS_OK, this.ready() && (this.cursor === 6 || Math.floor(this.t / 30) % 2 === 0));
     drawButton(ctx, f, 'もどる', TS_BACK, this.cursor === 7);
@@ -480,7 +482,9 @@ export class ExchangeScene extends Scene {
 
 // ============================================================ きろくの いた
 
-const REC_WIN: Rect = { x: 120, y: 34, w: 400, h: 248 };
+const REC_WIN: Rect = { x: 40, y: 44, w: 560, h: 272 };
+/** シングル・ダブルの 列の 右はし（REC_WIN.x から） */
+const REC_COL = [372, 536];
 
 /** きろくの いた（A・B・タップで とじる） */
 export class RecordScene extends Scene {
@@ -512,23 +516,38 @@ export class RecordScene extends Scene {
     const { x, y, w, h } = REC_WIN;
     drawWindow(ctx, x, y, w, h);
     f.drawCenter(ctx, `${FACILITY_NAME}  きろく`, x + w / 2, y + 14, UI.accent, UI.shadow);
-    const rec = fac.records.single;
     const ch = fac.challenge;
-    const rows: [string, string][] = [
-      ['さいこう れんしょう', `${rec.best}れんしょう`],
-      ['まえの ちょうせん', `${rec.last}れんしょう`],
-      ['いまの ちょうせん', ch ? `${ch.wins}れんしょう ちゅう` : '−'],
-      ['もっている BP', `${fac.points}BP`],
-      ['もらった BP の ごうけい', `${fac.earned}BP`],
-      ['あるじ（ぎん）', `${fac.master.silver.wins}しょう ${fac.master.silver.losses}はい`],
-      ['あるじ（きん）', `${fac.master.gold.wins}しょう ${fac.master.gold.losses}はい`],
+    // 見出し（シングル・ダブル）と しるし
+    const hy = y + 44;
+    ctx.fillStyle = '#dce4f4';
+    ctx.fillRect(x + 12, hy - 4, w - 24, 26);
+    FACILITY_FORMATS.forEach((fm, c) => {
+      const right = x + REC_COL[c];
+      const label = FORMAT_NAME[fm];
+      f.drawRight(ctx, label, right, hy, UI.accent, UI.shadow);
+      const sym = facilitySymbol(g.save, fm);
+      if (sym) drawFacilitySymbol(ctx, right - f.measure(label) - 16, hy + 8, sym, 9, fm);
+    });
+    const rows: [string, (r: typeof fac.records.single, fm: (typeof FACILITY_FORMATS)[number]) => string][] = [
+      ['いまの ちょうせん', (_, fm) => (ch && ch.format === fm ? `${ch.wins}れんしょう ちゅう` : '−')],
+      ['さいこう れんしょう', (r) => `${r.best}れんしょう`],
+      ['まえの ちょうせん', (r) => `${r.last}れんしょう`],
+      ['あるじ（ぎん）', (r) => `${r.master.silver.wins}しょう ${r.master.silver.losses}はい`],
+      ['あるじ（きん）', (r) => `${r.master.gold.wins}しょう ${r.master.gold.losses}はい`],
     ];
     rows.forEach(([k, v], i) => {
-      const ry = y + 48 + i * 26;
+      const ry = hy + 30 + i * 26;
       f.draw(ctx, k, x + 24, ry, UI.text, UI.shadow);
-      f.drawRight(ctx, v, x + w - 24, ry, UI.text, UI.shadow);
+      FACILITY_FORMATS.forEach((fm, c) => f.drawRight(ctx, v(fac.records[fm], fm), x + REC_COL[c], ry, UI.text, UI.shadow));
     });
-    const sym = facilitySymbol(this.game.save);
-    if (sym) drawFacilitySymbol(ctx, x + w - 36, y + 26, sym);
+    // BP は ふたつで ひとつ
+    const by = hy + 30 + rows.length * 26 + 6;
+    ctx.fillStyle = UI.dim;
+    ctx.fillRect(x + 20, by - 6, w - 40, 1);
+    ([['もっている BP', `${fac.points}BP`], ['もらった BP の ごうけい', `${fac.earned}BP`]] as const).forEach(([k, v], i) => {
+      const ry = by + 4 + i * 26;
+      f.draw(ctx, k, x + 24, ry, UI.text, UI.shadow);
+      f.drawRight(ctx, v, x + REC_COL[1], ry, UI.text, UI.shadow);
+    });
   }
 }

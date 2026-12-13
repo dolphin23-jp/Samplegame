@@ -246,6 +246,7 @@ fi
 # ------------------------------------------------------------------ 建物（正面・少し上から。幅 ≒ タイル数×32、高さ ≦ タイル数×32+56）
 # 大きさは「幅x高さの枠に収める」。b1 は背景が白く塗られて出てきたので --flood で消す。
 # b2 の shop・b3 の tower・b4（city_a/city_b）は不採用（shop の飾り窓に既存作品に似た玉、tower と city は縦長すぎ）→ b8・b9 を使う
+# b10 は バトル施設の やかた（2 案の 右）
 B=$F/buildings
 if want buildings; then
   mkdir -p "$B"
@@ -258,6 +259,8 @@ if want buildings; then
   python3 "$TMP/cutfit.py" $R/sheet_b7_gpt.webp $B/ --names tent,gate,cave_mouth --sizes tent=128x152,gate=128x152,cave_mouth=96x152 --colors 32 --gap 2
   python3 "$TMP/cutfit.py" $R/sheet_b8_gpt.webp $B/ --names city_a,city_b --sizes city_a=192x248,city_b=192x248 --colors 32
   python3 "$TMP/cutfit.py" $R/sheet_b9_gpt.webp $B/ --names tower,shop --sizes tower=192x312,shop=160x184 --colors 32
+  # バトル施設 かざしるべの やかた（b10 は 2 つの 案。右の 案を つかう。左は つばさの しるしが 試練の 建物に にているので 不採用）
+  python3 "$TMP/cutfit.py" $R/sheet_b10_gpt.webp $B/ --names kazashirube_a,kazashirube --only kazashirube --sizes kazashirube=256x248 --colors 32
 fi
 
 # ------------------------------------------------------------------ 置き物（屋外・屋内。1 つずつパレット 18 色）

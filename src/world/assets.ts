@@ -54,6 +54,8 @@ export const BUILDINGS: Record<string, { w: number; h: number; door: [number, nu
   ruin_gate: { w: 6, h: 5, door: [3, 4] },
   tower: { w: 6, h: 8, door: [3, 7] },
   cave_mouth: { w: 3, h: 3, door: [1, 2] },
+  // バトル施設 かざしるべの やかた（かざみの やね・はねの のぼり）
+  kazashirube: { w: 8, h: 6, door: [4, 5] },
 };
 
 /** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */

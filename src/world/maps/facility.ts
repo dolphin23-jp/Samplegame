@@ -1,8 +1,8 @@
 /**
  * クリア後: バトル施設「かざしるべの やかた」（アマツシマの にしの こじま）。
- *  - kazashirube: そとの こじま（アマツシマの にしの はしから わたる。クリアまでは みはりが とおさない）
+ *  - kazashirube: そとの こじま（アマツシマの にしの はしから わたる。クリアまでは みはりが とおさない）。やかたの 絵は 専用（buildings/kazashirube.png）
  *  - kazashirube_lobby: ロビー（うけつけ・きろくの いた・こうかんがかり・いこいのいえの かかり・パソコン）
- *  - kazashirube_hall: バトルルーム（しんぱんの まえで 1 たい 1。あいては うえから あるいて くる）
+ *  - kazashirube_hall: バトルルーム（しんぱんの まえで しょうぶ。あいては うえから あるいて くる）
  * イベントの ながれは src/script/facility.ts（ここからは 動的 import で よぶ）。
  */
 import { FACILITY_NAME } from '../../data/facility';
@@ -44,8 +44,8 @@ const ISLET: MapDef = {
     'CCCCCCCCCCCCCCCCCCCCCCCC',
   ],
   objects: [
-    { kind: 'building', x: 8, y: 5, sprite: 'trial', to: 'kazashirube_lobby', tx: 7, ty: 8 },
-    { kind: 'sign', x: 14, y: 12, style: 'post', text: `${FACILITY_NAME}\nえらんだ 3びきで どこまで かちぬけるか！` },
+    { kind: 'building', x: 8, y: 5, sprite: 'kazashirube', to: 'kazashirube_lobby', tx: 7, ty: 8 },
+    { kind: 'sign', x: 14, y: 12, style: 'post', text: `${FACILITY_NAME}\nシングルでも ダブルでも どこまで かちぬけるか！` },
     { kind: 'decor', x: 7, y: 10, sprite: 'lantern', solid: true },
     { kind: 'decor', x: 16, y: 10, sprite: 'lantern', solid: true },
     { kind: 'decor', x: 5, y: 4, sprite: 'statue', solid: true, text: 'かざみの はねを かかげた せきぞう。\nかぜの むきを みる やかたの しるし。' },
