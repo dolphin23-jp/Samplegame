@@ -20,12 +20,14 @@ import {
   chipWidth, type Chip,
 } from './battleHud';
 import {
-  ALLY, ALLY_BOX, ALLY_PLAT, BACK_BTN, CMD_BOX, cmdRect, D_ALLY_RX, D_BALLS_Y, D_BOX_W, D_ENEMY, D_ENEMY_RX, dBox, DRAW_ORDER,
+  ALLY, ALLY_BOX, ALLY_PLAT, BACK_BTN, CMD_BOX, cmdRect, D_ALLY, D_ALLY_RX, D_BALLS_Y, D_BOX_W, D_ENEMY, D_ENEMY_RX, dBox, DRAW_ORDER,
   ENEMY, ENEMY_BOX, ENEMY_PLAT, INFO_ORDER, moveRect, posOf, sideOf, slotOf,
 } from './battleLayout';
 import type { BattleScene } from './battleScene';
 
 const CMD = ['たたかう', 'バッグ', 'モンスター', 'にげる'];
+/** タッグの 味方トレーナーの 札の 色 */
+const PARTNER_COLOR = '#d07838';
 const CMD_COLORS = ['#e06048', '#e0a030', '#48a860', '#4878d8'];
 
 const STATUS_LABEL: Record<MajorStatus, [string, string]> = {
@@ -110,6 +112,19 @@ function drawTrainers(s: BattleScene, ctx: CanvasRenderingContext2D): void {
   } else if (s.showTrainer.enemy && tr) {
     const img = trainerSprite(tr.sprite);
     ctx.drawImage(img, Math.round(ENEMY.x - img.width / 2 + s.trainerOff.enemy), Math.round(ENEMY.y - img.height + 4));
+  }
+  if (s.tag) {
+    // タッグ: 味方トレーナー（右の 奥）と プレイヤー（左の 手前）が ならぶ。味方の 背中の 絵が なければ 正面の 絵
+    const pt = s.setup.partner?.def;
+    if (s.showTrainer.partner && pt) {
+      const img = trainerSprite(pt.back ?? pt.sprite);
+      ctx.drawImage(img, Math.round(D_ALLY[1].x + 6 - img.width / 2 + s.trainerOff.partner), Math.round(ALLY_PLAT.y + 12 - img.height));
+    }
+    if (s.showTrainer.player) {
+      const img = trainerSprite('player_back');
+      ctx.drawImage(img, Math.round(D_ALLY[0].x + 24 - img.width / 2 + s.trainerOff.player), Math.round(ALLY_PLAT.y + 22 - img.height));
+    }
+    return;
   }
   if (s.showTrainer.player) {
     const img = trainerSprite('player_back');
@@ -305,7 +320,9 @@ function drawHud(s: BattleScene, ctx: CanvasRenderingContext2D): void {
       if (s.disp[e].info) drawChipRow(ctx, f, s.hud.stageChips(e), eb.x + eb.w + 4, eb.y + 13, eb.x + eb.w + 150, eb.x + eb.w + 4);
       const a = posOf(0, slot);
       const ab = dBox(0, slot);
-      if (s.disp[a].info) drawChipsRight(ctx, f, s.hud.stageChips(a), ab.x - 4, ab.y + 13);
+      // タッグの 味方トレーナーの モンスターは 窓の よこに 味方の 名前の 札（能力ランクは その 左）
+      const owner = s.isPartnerPos(a) ? [{ text: s.partnerName, color: PARTNER_COLOR }] : [];
+      if (s.disp[a].info) drawChipsRight(ctx, f, [...owner, ...s.hud.stageChips(a)], ab.x - 4, ab.y + 13);
     }
     const fx = s.setup.kind === 'trainer' ? 10 + 14 + s.setup.enemy.length * 16 : 10;
     drawChipRow(ctx, f, s.hud.sideChips(1), fx, D_BALLS_Y - 9, 10 + D_BOX_W + 40, 10);
@@ -395,7 +412,8 @@ function drawSlotBox(s: BattleScene, ctx: CanvasRenderingContext2D, p: number): 
     drawSmallStatus(s, ctx, d.status, after, y + 5);
     drawBar(ctx, x + 12, y + 27, w - 24 - 72, ratio);
     f.drawRight(ctx, `${Math.ceil(d.shownHp)}/${d.maxHp}`, x + w - 12, y + 21, UI.text, UI.shadow);
-    // 経験値（下の ふちに 細く）
+    // 経験値（下の ふちに 細く。タッグの 味方トレーナーの モンスターは 経験値を もらわないので なし）
+    if (s.isPartnerPos(p)) return;
     const ew = w - 24;
     ctx.fillStyle = '#383848';
     ctx.fillRect(x + 12, y + h - 5, ew, 2);

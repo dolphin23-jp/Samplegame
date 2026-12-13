@@ -220,10 +220,11 @@ function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
       break;
     case 'pivot':
       if (b.isDouble) {
-        if (isFainted(c.mon) || !b.benchOf(c.side).length) break;
-        if (c.side === 0) { b.pendingPivot = 0; b.pivotSlot = c.slot; } else {
-          const next = chooseReplacementDouble(b, 1, c.slot, true);
-          if (next >= 0) switchTo(b, 1, next, true, false, c.slot);
+        if (isFainted(c.mon) || !b.benchOf(c.side, c.slot).length) break;
+        if (c.side === 0 && !b.isPartnerMon(c)) { b.pendingPivot = 0; b.pivotSlot = c.slot; } else {
+          // 相手と タッグの 味方トレーナーは AI が 交代先を えらぶ
+          const next = chooseReplacementDouble(b, c.side, c.slot, true, c.side === 0 ? b.partnerLevel : undefined);
+          if (next >= 0) switchTo(b, c.side, next, true, false, c.slot);
         }
         break;
       }

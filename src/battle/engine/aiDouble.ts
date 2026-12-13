@@ -7,6 +7,9 @@
  * レベル 2: 2 体の 組みあわせで 最善（2 体で 1 体を 倒しきる 集中攻撃、倒しすぎの むだを さける、
  *          まもる・おうえん・ひきつけ・まとめてガードの 使いどき、交代先が かさならない、道具は 1 ターン 1 つ）
  * レベル 3: さらに 集中攻撃を おもく 見る
+ *
+ * タッグバトルの 味方トレーナー（こちらの 2 枠め）は choosePartnerActions。1 体ぶんの 候補を おなじ 点数で えらぶ
+ * （となりの プレイヤーの モンスターを まきこむ まとめ技は その ぶん 減点。道具は つかわない。交代は 自分の 控えだけ）。
  */
 import { isSpread, MOVES, picksTarget, targetOf } from '../../data/moves';
 import type { MoveData } from '../../data/schema';
@@ -19,6 +22,9 @@ import type { Battle } from './battle';
 import type { Action, Combatant, Pos, Side } from './state';
 
 const otherSide = (s: Side): Side => (s === 0 ? 1 : 0);
+
+/** タッグの 味方トレーナーが プレイヤーの モンスターを まきこむ ときの 減点の 倍率（相手どうしの 味方より おもく） */
+const PARTNER_ALLY_CARE = 2.5;
 
 /** 1 つの 相手への 見こみ（集中攻撃の 判定用） */
 interface Hit { slot: number; avg: number; ko: number; hp: number }
@@ -103,7 +109,9 @@ function guardValue(b: Battle, side: Side, c: Combatant, ctxs: Ctx[]): number {
 function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readonly string[] | undefined): Opt[] {
   const foes = b.fielded(otherSide(side));
   const ally = b.allyOf(c);
-  const exclude = b.onField(side);
+  // 交代先に しない 番号（場に いる・ほかの トレーナーの 手持ち（タッグ））
+  const bench = b.benchOf(side, c.slot);
+  const exclude = b.sides[side].party.map((_m, i) => i).filter((i) => !bench.includes(i));
   const ctxs = foes.map((f) => ({ ...makeCtx(b, side, lv, c, f), exclude }));
   if (!ctxs.length) return [{ action: { kind: 'move', slot: Math.max(-1, b.usableMovesOf(c).indexOf(true)) }, score: 0, hits: [], allyCost: 0, kind: 'status' }];
   // いちばん こわい 相手（自分の 積み・回復・場の技は この 相手を 見て きめる）
@@ -112,6 +120,8 @@ function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readon
   if (!slots.length) return [{ action: { kind: 'move', slot: -1 }, score: 1, hits: [], allyCost: 0, kind: 'attack' }];
   const out: Opt[] = [];
   const pos = (x: Combatant): Pos => ({ side: x.side, slot: x.slot });
+  // タッグの 味方トレーナーは となりの プレイヤーの モンスターを まきこむのを うんと きらう（プレイヤーが いやがる）
+  const allyCare = b.isPartnerMon(c) ? PARTNER_ALLY_CARE : 1;
   for (const i of slots) {
     const mv = MOVES[c.mon.moves[i].id];
     if (!mv) continue;
@@ -120,7 +130,7 @@ function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readon
     if (mv.cat !== 'status') {
       if (isSpread(tg)) {
         const r = spreadScore(b, ctxs, c, mv, ally);
-        out.push({ action: move(), score: r.score - r.allyCost, hits: r.hits, allyCost: r.allyCost, kind: 'spread' });
+        out.push({ action: move(), score: r.score - r.allyCost * allyCare, hits: r.hits, allyCost: r.allyCost, kind: 'spread' });
         continue;
       }
       if (tg === 'randomFoe') {
@@ -224,14 +234,7 @@ export function chooseDoubleActions(b: Battle, side: Side, opts: ChooseOpts = {}
   const foes = b.fielded(otherSide(side));
   let picks: (Action | null)[];
   if (lv <= 0) {
-    picks = mine.map((c) => {
-      if (!c) return null;
-      const slots = c.mon.moves.map((_, i) => i).filter((i) => b.canUseMove(c, i));
-      if (!slots.length) return { kind: 'move', slot: -1 };
-      const slot = slots[Math.floor(b.random() * slots.length)];
-      const f = foes[Math.floor(b.random() * foes.length)];
-      return f ? { kind: 'move', slot, aim: { side: f.side, slot: f.slot } } : { kind: 'move', slot };
-    });
+    picks = mine.map((c) => (c ? randomAction(b, c, foes) : null));
   } else {
     const opts2 = mine.map((c) => (c ? optionsFor(b, side, lv, c, bag) : null));
     if (lv === 1 || !opts2[0] || !opts2[1]) {
@@ -256,6 +259,30 @@ export function chooseDoubleActions(b: Battle, side: Side, opts: ChooseOpts = {}
     }
   }
   return picks;
+}
+
+/** レベル 0: つかえる技と ねらいを でたらめに */
+function randomAction(b: Battle, c: Combatant, foes: Combatant[]): Action {
+  const slots = c.mon.moves.map((_, i) => i).filter((i) => b.canUseMove(c, i));
+  if (!slots.length) return { kind: 'move', slot: -1 };
+  const slot = slots[Math.floor(b.random() * slots.length)];
+  const f = foes[Math.floor(b.random() * foes.length)];
+  return f ? { kind: 'move', slot, aim: { side: f.side, slot: f.slot } } : { kind: 'move', slot };
+}
+
+/**
+ * タッグ: 味方トレーナー（こちらの 側の、味方トレーナーの 枠）の 行動（場の 順。ほかの 枠は null）。
+ * AI レベルは Battle.partnerLevel。プレイヤーが このターンに えらんだ 行動は 見ない。
+ */
+export function choosePartnerActions(b: Battle): (Action | null)[] {
+  const lv = b.partnerLevel;
+  const foes = b.fielded(1);
+  return b.sides[0].slots.map((c, slot) => {
+    if (!c || isFainted(c.mon) || b.slotOwner(0, slot) !== 1) return null;
+    if (lv <= 0) return randomAction(b, c, foes);
+    const list = optionsFor(b, 0, lv, c, undefined);
+    return (lv === 1 ? weighted(b, list) : best(b, lv, list)).action;
+  });
 }
 
 /** 同じ 交代先・道具 2 つは だめ */
@@ -290,9 +317,9 @@ function pairPick(b: Battle, lv: number, a: Opt[], c: Opt[], foesAlive: number):
   return [p.x.action, p.y.action];
 }
 
-/** ダブル: あいた 場所（slot）に 出す モンスター（いなければ -1）。pivot は とんぼ返り系 */
-export function chooseReplacementDouble(b: Battle, side: Side, _slot: number, _pivot = false, level?: number): number {
-  const cands = b.benchOf(side);
+/** ダブル: あいた 場所（slot）に 出す モンスター（いなければ -1。タッグは その 枠の もちぬしの 控えから）。pivot は とんぼ返り系 */
+export function chooseReplacementDouble(b: Battle, side: Side, slot: number, _pivot = false, level?: number): number {
+  const cands = b.benchOf(side, slot);
   if (!cands.length) return -1;
   const lv = level ?? (side === 1 ? aiLevel(b) : 2);
   const foes = b.fielded(otherSide(side));

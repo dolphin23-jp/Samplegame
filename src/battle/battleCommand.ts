@@ -25,10 +25,13 @@ export function isPeekLearned(): boolean {
 }
 
 // ---- ダブル: 味方 1 体ずつ 行動を えらぶ
-/** その 場所の 味方が 行動を えらぶか（いない・たおれた・ため技などで きまっている ときは えらばない） */
+/**
+ * その 場所の 味方が 行動を えらぶか（いない・たおれた・ため技などで きまっている ときは えらばない）。
+ * タッグの 味方トレーナーの 枠は AI が きめるので きかない。
+ */
 function needsChoice(s: BattleScene, slot: number): boolean {
   const c = s.b.sides[0].slots[slot];
-  return !!c && !isFainted(c.mon) && !s.b.isForced(0, slot);
+  return !!c && !isFainted(c.mon) && !s.b.isForced(0, slot) && s.b.slotOwner(0, slot) === 0;
 }
 
 export function beginChoices(s: BattleScene): void {

@@ -88,6 +88,8 @@ export function useItemInBattle(b: Battle, side: Side, itemId: string, target: n
   const m = b.sides[side].party[target];
   if (!it || !m) return;
   if (side === 0 && b.opts.noItems) { b.msg(b.itemBlockReason!); return; }
+  // タッグ: 味方トレーナーの モンスターには プレイヤーの 道具を つかえない
+  if (side === 0 && b.ownerOf(0, target) !== 0) { b.msg(`${b.opts.partner!.name}の モンスターには どうぐを つかえない！`); return; }
   const who = side === 0 ? b.opts.playerName : b.opts.trainerName ?? 'あいて';
   b.msg(`${who}は ${it.name}を つかった！`);
   const c = b.sides[side].slots.find((x) => !!x && x.index === target) ?? null;

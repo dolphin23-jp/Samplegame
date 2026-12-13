@@ -109,9 +109,9 @@ export function setFromSnap(d: Disp, index: number, s: Snap): void {
   d.white = 0;
 }
 
+/** 手持ちの 名前（こちらの 側は エンジンの 手持ち。タッグでは うしろに 味方トレーナーの 手持ちが つづく） */
 function nameFor(s: BattleScene, side: Side, index: number): string {
-  const party = side === 0 ? s.game.save.party : s.setup.enemy;
-  const m = party[index];
+  const m = s.b.sides[side].party[index];
   return m ? displayName(m) : '';
 }
 
@@ -129,8 +129,8 @@ function queueSend(s: BattleScene, p: number, index: number, snap: Snap): void {
     }), s.wait(6));
     return;
   }
-  // トレーナーが画面の外へ下がる → カプセルが開いて出てくる
-  const tkey = side === 0 ? 'player' : 'enemy';
+  // トレーナーが画面の外へ下がる → カプセルが開いて出てくる（タッグの 味方トレーナーは 自分の モンスターを 出すとき）
+  const tkey = side === 1 ? 'enemy' : s.tag && s.b.ownerOf(0, index) === 1 ? 'partner' : 'player';
   if (s.showTrainer[tkey]) {
     const dir = side === 0 ? -1 : 1;
     s.queue(s.tween(16, (p) => { s.trainerOff[tkey] = dir * 320 * p; }), s.call(() => { s.showTrainer[tkey] = false; }));

@@ -26,9 +26,13 @@ export const CMD_BOX = { x: W - 266, y: MSG_BOX.y, w: 262, h: MSG_BOX.h };
  * ダブルの 配置。絵の 大きさは シングルと 同じ（1 ドット = 2px。拡大縮小は しない）ので、2 体を 横に ならべる。
  * slot 0 が 左、slot 1 が 右。右の 敵・右の 味方は すこし 奥（上）に 立つ。HP の 窓は 小さく 2 つずつ
  * （敵は 左上、味方は 右下。上が slot 0）。
+ * 味方の 背中の 絵は 大きい（L〜XXL で 横 192〜224px）ので、2 体の あいだを 184px あけ、シングルより 下の方を 多く
+ * メッセージ欄に かくす（D_ALLY_HIDE）。大きい 2 体でも 重なりは 絵の 端だけで、右の 味方の 頭が 相手に かかりにくい。
  */
 export const D_ENEMY = [{ x: 404, y: 188 }, { x: 552, y: 174 }];
-export const D_ALLY = [{ x: 98, y: MSG_BOX.y }, { x: 258, y: MSG_BOX.y - 8 }];
+export const D_ALLY = [{ x: 88, y: MSG_BOX.y }, { x: 272, y: MSG_BOX.y - 8 }];
+/** ダブルの 味方の 絵の 下の方が メッセージ欄に かくれる 割合 */
+export const D_ALLY_HIDE = 0.16;
 export const D_ENEMY_RX = 80;
 export const D_ALLY_RX = 92;
 export const D_BOX_W = 232;

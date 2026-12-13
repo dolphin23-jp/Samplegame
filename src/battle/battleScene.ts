@@ -15,6 +15,10 @@
  * - battleFlow.ts     交代先えらび・入れかえ戦の 問い・戦闘の おわり（名前・ボックス・進化）
  * - battleDraw.ts     描画
  * - battleHud.ts      タッチ向けの 部品（ボタン・札・くわしい窓）
+ *
+ * タッグバトル（setup.partner）: ダブルの 一種。こちらの 右（slot 1）は 味方トレーナーの モンスターで、AI が うごかす。
+ * コマンドは プレイヤーの 1 体（slot 0）だけ きく。はじまりは プレイヤーと 味方トレーナーが ならんで すべりこむ。
+ * 味方の モンスターの HP の 窓には 味方の 名前の 札（経験値の 線は ない）。
  */
 import { playCry } from '../audio/cry';
 import type { MajorStatus, Weather } from '../data/schema';
@@ -23,12 +27,12 @@ import type { Monster } from '../game/monster';
 import { monsterSprite, spriteBounds, type Img } from '../game/sprites';
 import { hasItem, takeNewlySeen } from '../game/state';
 import { MessageBox, MSG_BOX } from '../ui/message';
-import type { TrainerDef } from '../world/types';
+import type { PartnerDef, TrainerDef } from '../world/types';
 import { askShift, chooseSwitch, finish } from './battleFlow';
 import { beginChoices, openCommand, updateCommand, updateMoves, updateTarget } from './battleCommand';
 import { renderBattle } from './battleDraw';
 import { BattleHud } from './battleHud';
-import { ALLY, ALLY_HIDE, D_ALLY, D_ENEMY, ENEMY, posOf, sideOf, slotOf } from './battleLayout';
+import { ALLY, ALLY_HIDE, D_ALLY, D_ALLY_HIDE, D_ENEMY, ENEMY, posOf, sideOf, slotOf } from './battleLayout';
 import { playEvents, setFromSnap } from './battlePlayback';
 import { Battle, type BattleOpts } from './engine/battle';
 import { BattleFx } from './fx/battleFx';
@@ -58,6 +62,11 @@ export interface BattleSetup {
   facility?: boolean;
   /** ダブルバトル（2 対 2。トレーナー戦だけ）。省略は シングル */
   format?: BattleFormat;
+  /**
+   * タッグバトル（味方トレーナーと 2 対 2。format は 'double' に なる）。party は この 戦いの ための 手持ち
+   * （launch.ts の buildPartnerParty。セーブには 入らない）。
+   */
+  partner?: { def: PartnerDef; party: Monster[] };
 }
 
 /** 演出の 部品。毎フレーム よばれ、おわったら true */
@@ -117,11 +126,14 @@ export class BattleScene extends Scene {
   bars = 1;
   particles: Particle[] = [];
   weather: Weather | null;
-  trainerOff = { enemy: -420, player: 420 };
-  showTrainer = { enemy: false, player: true };
+  /** トレーナーの 絵の ずれ（はじまりに すべりこみ、くりだすと 画面の 外へ）。partner は タッグの 味方トレーナー */
+  trainerOff = { enemy: -420, player: 420, partner: 420 };
+  showTrainer = { enemy: false, player: true, partner: false };
   capsule: { x: number; y: number; rot: number; item: string; visible: boolean } = { x: 0, y: 0, rot: 0, item: 'capsule', visible: false };
   levelWin: { name: string; before: number[]; after: number[]; showTotals: boolean } | null = null;
   private trainerName: string;
+  /** タッグの 味方トレーナーの 名前（タッグで なければ 空） */
+  readonly partnerName: string;
   /** 技の演出・手ごたえ・状態異常や天気の見た目・モンスターの動き（fx/battleFx.ts） */
   fx: BattleFx;
   batch: BattleEvent[] = [];
@@ -143,6 +155,8 @@ export class BattleScene extends Scene {
     const tr = setup.trainer;
     const fill = (t: string) => t.replace(/\{player\}/g, s.name).replace(/\{rival\}/g, s.rival);
     this.trainerName = tr ? fill(`${tr.cls} ${tr.name}`).trim() : '';
+    const pt = setup.partner;
+    this.partnerName = pt ? fill(pt.def.name) : '';
     this.weather = setup.weather;
     this.b = new Battle({
       player: s.party,
@@ -162,10 +176,12 @@ export class BattleScene extends Scene {
       shift: s.settings.battleStyle === 'shift',
       noExp: setup.facility,
       noPrize: setup.facility,
-      format: setup.format,
+      format: pt ? 'double' : setup.format,
       ...setup.opts,
+      ...(pt ? { partner: { name: this.partnerName, party: pt.party, aiLevel: pt.def.ai } } : {}),
     });
     this.showTrainer.enemy = setup.kind === 'trainer';
+    this.showTrainer.partner = !!pt;
     if (setup.kind === 'wild') {
       // 野生は最初から姿が見えている（左からすべりこむ）
       const d = this.disp[1];
@@ -176,13 +192,23 @@ export class BattleScene extends Scene {
     }
     this.fx = new BattleFx({
       game, disp: this.disp, double: this.double, rect: (p) => this.monRect(sideOf(p), slotOf(p)), queue: (...st) => this.queue(...st),
-      hidden: (p) => !!this.combatantAt(p)?.v.semi, bg: setup.bg, weather: setup.weather, parties: [s.party, setup.enemy],
+      hidden: (p) => !!this.combatantAt(p)?.v.semi, bg: setup.bg, weather: setup.weather, parties: [this.b.sides[0].party, setup.enemy],
     });
   }
 
-  /** ダブルバトル */
+  /** ダブルバトル（タッグも ふくむ） */
   get double(): boolean {
     return this.b.isDouble;
+  }
+
+  /** タッグバトル */
+  get tag(): boolean {
+    return this.b.isTag;
+  }
+
+  /** その 表示の 番号の モンスターが タッグの 味方トレーナーの ものか */
+  isPartnerPos(p: number): boolean {
+    return this.tag && sideOf(p) === 0 && this.b.ownerOf(0, this.disp[p].index) === 1;
   }
 
   /** その 表示の 番号に いる モンスター（エンジンの 状態。シングルの 0・1 は active） */
@@ -200,6 +226,7 @@ export class BattleScene extends Scene {
       () => {
         const d = this.disp[1];
         this.trainerOff.player = Math.max(0, this.trainerOff.player - 14);
+        this.trainerOff.partner = Math.max(0, this.trainerOff.partner - 14);
         if (wild) d.offX = Math.min(0, d.offX + 14);
         else this.trainerOff.enemy = Math.min(0, this.trainerOff.enemy + 14);
         return this.trainerOff.player === 0;
@@ -303,7 +330,7 @@ export class BattleScene extends Scene {
   /** 絵の下端の中央（足元）。味方は大きさに応じて下の方がメッセージ欄に隠れる */
   monBase(p: number, img: Img): { x: number; y: number } {
     const a = this.anchor(p);
-    return sideOf(p) === 1 ? a : { x: a.x, y: a.y + Math.round(img.height * ALLY_HIDE) };
+    return sideOf(p) === 1 ? a : { x: a.x, y: a.y + Math.round(img.height * (this.double ? D_ALLY_HIDE : ALLY_HIDE)) };
   }
 
   /**
