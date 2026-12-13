@@ -57,5 +57,7 @@ export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
     quests: MIHATE_QUESTS,
     goals: MIHATE_GOALS,
     landmarks: MIHATE_LANDMARKS,
+    // ちずは そくずちょう（ニイハリの しゅうかいじょで もらう）
+    mapItem: 'sokuzucho',
   },
 };

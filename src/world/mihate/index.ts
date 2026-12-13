@@ -7,6 +7,8 @@
  */
 import type { GoalDef, QuestDef } from '../../game/quests';
 import type { MapDef, TrainerDef } from '../types';
+import { MOTOI_AREA } from './motoi';
+import { PROLOGUE_AREA } from './prologue';
 
 export interface MihateArea {
   id: string;
@@ -19,7 +21,10 @@ export interface MihateArea {
 }
 
 /** 物語の 順 */
-export const MIHATE_AREAS: MihateArea[] = [];
+export const MIHATE_AREAS: MihateArea[] = [
+  PROLOGUE_AREA,
+  MOTOI_AREA,
+];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);
 export const MIHATE_TRAINERS: TrainerDef[] = MIHATE_AREAS.flatMap((a) => a.trainers ?? []);
