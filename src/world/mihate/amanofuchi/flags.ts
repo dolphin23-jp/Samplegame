@@ -27,8 +27,7 @@ export const AM = {
   /** 2. ながされた うきいわで でしの ソヨを みつけた・たすけた */
   childFound: 'mh_am_child_found',
   childSaved: 'mh_am_child_saved',
-  /** 3. きりぶえの やぐら: はじめて 入った・カスレに かった・やぐらの 半分が くずれた */
-  towerEnter: 'mh_am_tower_enter',
+  /** 3. きりぶえの やぐら: カスレに かった・やぐらの 半分が くずれた */
   kasureBeaten: 'mh_am_kasure_beaten',
   towerBroken: 'mh_am_tower_broken',
   /** 4. いただきから 天測の塔の 影を みた */

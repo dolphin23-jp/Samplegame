@@ -38,6 +38,7 @@ export default async function (pt) {
   await pt.stage('ノロシの ひがしから あまのふちへ', async () => {
     await pt.devMihate({ ...TEAM, area: 'amanofuchi' });
     await pt.time(10);
+    await pt.weather('clear');
     await pt.boost(54);
     await shot('amanofuchi_enter');
     await pt.walk(4, 64);
@@ -95,6 +96,8 @@ export default async function (pt) {
     await shot('amanofuchi_pad_ne');
     await glide(53, 13, 'left', 43, 13);
     await shot('amanofuchi_driftrock');
+    // ここからは イベントの 霧を みる（開発用の 天気の 上書きを はずす）
+    await pt.weather(null);
     await pt.talk('soyo');
     await settle();
     await pt.expectFlag('mh_am_child_saved');
@@ -116,7 +119,7 @@ export default async function (pt) {
     await pt.heal();
     await pt.go('kiribue_tower_3f');
     await pt.heal();
-    await pt.boost(58);
+    await pt.boost(64);
     await pt.walk(10, 12);
     await shot('tower_3f_before');
     await step('up');
@@ -136,11 +139,12 @@ export default async function (pt) {
     await settle();
     await pt.expectFlag('mh_st_amanofuchi_1');
     await shot('amanofuchi_clear');
+    await pt.weather('clear');
   });
 
   await pt.stage('うきいわ: あさ（くもの いけ）・ゆう（南の 線）', async () => {
     await pt.time(7);
-    await pt.walk(63, 66);
+    await pt.walk(62, 64);
     await shot('amanofuchi_pond_morning');
     await ride(63, 65, 'right', 69, 65);
     await shot('amanofuchi_islet');

@@ -80,8 +80,11 @@ const arriveScript: Script = async (s) => {
   await talk(s, 'touge', 'むすっ', 'ソヨは にしの くもの うえ。 ふもとの\nにしの はなの だいから みえる はずだ。');
   s.set(AM.asked);
   await s.questStart(Q.q57);
-  await s.move('touge_arrive', 'rrrrrrrr');
+  // おばあさん（10,18）の てまえまで あるいて いく
+  await s.move('touge_arrive', 'rrrr');
   s.hide('touge_arrive');
+  // どうじょうの 前で まつ（showIf は 入りなおす まで かわらないので ここで 出す）
+  s.show('touge_gate', 22, 12);
 };
 
 /** 試練の 前の トウゲ（たのみの あと。しるべいしが そろって いただきを 見たら 試練を ひらく） */
@@ -222,7 +225,7 @@ function objects(): MapObj[] {
     person(24, 26, 'girl', { id: 'kazauke_ko', facing: 'down', script: async (s) => {
       await s.say('かっくう きょうそう、 だれか\nいっしょに やって くれないかなあ。', 'かざうけの こ');
     } }),
-    person(15, 22, 'boy', { move: 'wander', script: async (s) => {
+    person(22, 23, 'boy', { move: 'wander', script: async (s) => {
       if (!s.flag(AM.childSaved)) await s.say('ソヨねえちゃん、 まだ かえって こない。\n…… だいじょうぶ かな。', 'むらの こ');
       else await s.say('ソヨねえちゃんが かえって きた！\nそくずいんの ひと、 ありがとう！', 'むらの こ');
     } }),
