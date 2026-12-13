@@ -1,17 +1,22 @@
 /**
  * バトル画面。バトルエンジン（engine/battle.ts）が返すイベントの列を、演出つきで順に再生する。
  * エンジンは手持ち（save.party）のモンスターを直接書きかえる。画面はイベントの中身だけを見て表示を進める。
+ *
+ * ダブルバトル（setup.format === 'double'）: 場に 2 体ずつ。表示の 状態（Disp）・演出・能力ランクは
+ * 表示の 番号 p = slot * 2 + side で もつ（シングルは 0 = みかた・1 = あいて で、これまでと 同じ）。
+ * コマンドは 場の 左の 味方から 1 体ずつ えらび（2 体目で B なら 1 体目に もどる）、相手 1 体の技は
+ * 相手を タップ（または カーソル）で えらぶ。まとめて あたる技は あたる 全員を 光らせて たしかめる。
  */
 import { playCry } from '../audio/cry';
 import { ITEMS } from '../data/items';
-import { MOVES } from '../data/moves';
+import { isSpread, MOVES, targetOf } from '../data/moves';
 import type { MajorStatus, Weather } from '../data/schema';
 import { effectiveness, TYPE_COLORS, type TypeId } from '../data/types';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { displayName, evolutionTarget, isFainted, speciesOf, type Monster } from '../game/monster';
 import { monsterSprite, spriteBounds, type Img } from '../game/sprites';
-import { addMoney, giveMonster, hasItem, markSeen, removeItem, takeNewlySeen } from '../game/state';
+import { addItem, addMoney, giveMonster, hasItem, markSeen, removeItem, takeNewlySeen } from '../game/state';
 import { trainerSprite } from '../game/trainerSprites';
 import { EvolutionScene } from '../scenes/evolution';
 import { ChoiceScene } from '../ui/choice';
@@ -21,10 +26,10 @@ import { drawWindow, UI } from '../ui/window';
 import type { Rect } from '../engine/hits';
 import type { TrainerDef } from '../world/types';
 import { battleBackground, drawPlatform } from './backdrop';
-import { BattleHud, drawChip, drawChipColumn, drawChipRow, drawChipsRight, drawColorButton, drawMonInfo, drawMoveButton, drawMoveDetail, effectChip } from './battleHud';
+import { BattleHud, drawChip, drawChipColumn, drawChipRow, drawChipsRight, drawColorButton, drawMonInfo, drawMoveButton, drawMoveDetail, effectChip, chipWidth, type Chip } from './battleHud';
 import { Battle } from './engine/battle';
 import { BattleFx } from './fx/battleFx';
-import type { Action, BattleEvent, BattleResult, Side, Snap } from './engine/state';
+import type { Action, BattleEvent, BattleFormat, BattleResult, Combatant, Pos, Side, Snap } from './engine/state';
 
 export interface BattleSetup {
   kind: 'wild' | 'trainer';
@@ -44,6 +49,8 @@ export interface BattleSetup {
    * 手持ちは 呼ぶ側が レベルを そろえた 写しに さしかえておく。
    */
   facility?: boolean;
+  /** ダブルバトル（2 対 2。トレーナー戦だけ）。省略は シングル */
+  format?: BattleFormat;
 }
 
 /**
@@ -64,6 +71,34 @@ const ALLY_BOX = { x: W - INFO_W - 12, y: 192, w: INFO_W, h: 84 };
 /** 技をえらぶときの「もどる」（タップ用。味方の HP の枠と重ならない左はし） */
 const BACK_BTN = { x: MSG_BOX.x, y: MSG_BOX.y - 32, w: 70, h: 30 };
 const CMD_BOX = { x: W - 266, y: MSG_BOX.y, w: 262, h: MSG_BOX.h };
+/**
+ * ダブルの 配置。絵の 大きさは シングルと 同じ（1 ドット = 2px。拡大縮小は しない）ので、2 体を 横に ならべる。
+ * slot 0 が 左、slot 1 が 右。右の 敵・右の 味方は すこし 奥（上）に 立つ。HP の 窓は 小さく 2 つずつ
+ * （敵は 左上、味方は 右下。上が slot 0）。
+ */
+const D_ENEMY = [{ x: 404, y: 188 }, { x: 552, y: 174 }];
+const D_ALLY = [{ x: 98, y: MSG_BOX.y }, { x: 258, y: MSG_BOX.y - 8 }];
+const D_ENEMY_RX = 80;
+const D_ALLY_RX = 92;
+const D_BOX_W = 232;
+const D_BOX_H = 44;
+/** ダブルの HP の 窓（味方の 下の 窓は メッセージ欄の すぐ上まで） */
+function dBox(side: Side, slot: number): Rect {
+  return side === 1
+    ? { x: 10, y: 6 + slot * (D_BOX_H + 2), w: D_BOX_W, h: D_BOX_H }
+    : { x: W - D_BOX_W - 8, y: MSG_BOX.y - 2 * D_BOX_H - 2 + slot * (D_BOX_H + 2), w: D_BOX_W, h: D_BOX_H };
+}
+/** 相手の 手持ちの 数（カプセルの 列）の 中心の 高さ（ダブル） */
+const D_BALLS_Y = 6 + 2 * (D_BOX_H + 2) + 8;
+/** 奥から 描く 順（表示の 番号） */
+const DRAW_ORDER = [3, 1, 2, 0];
+/** ようすの窓を 左右で めぐる 順（あいて → みかた） */
+const INFO_ORDER = [1, 3, 0, 2];
+/** 表示の 番号（slot * 2 + side。シングルは side と おなじ） */
+const posOf = (side: Side, slot = 0): number => slot * 2 + side;
+const sideOf = (p: number): Side => (p & 1) as Side;
+const slotOf = (p: number): number => p >> 1;
+const evPos = (e: { side: Side; slot?: number }): number => posOf(e.side, e.slot ?? 0);
 const CMD = ['たたかう', 'バッグ', 'モンスター', 'にげる'];
 const CMD_COLORS = ['#e06048', '#e0a030', '#48a860', '#4878d8'];
 /** わざの長押しで くわしい窓が出ると 一度でも知ったか（知るまでは「ながおしで せつめい」を出す） */
@@ -111,10 +146,16 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 
 export class BattleScene extends Scene {
   private b: Battle;
-  private disp: [Disp, Disp] = [newDisp(), newDisp()];
+  /** 表示の 番号ごと（シングルは 0・1 だけ 使う） */
+  private disp: Disp[] = [newDisp(), newDisp(), newDisp(), newDisp()];
   private msg: MessageBox;
   private steps: Step[] = [];
-  private mode: 'steps' | 'command' | 'moves' | 'wait' = 'steps';
+  private mode: 'steps' | 'command' | 'moves' | 'target' | 'wait' = 'steps';
+  /** ダブル: いま 行動を えらんでいる 味方の 場所（slot）と、えらんだ 行動 */
+  private chooser = 0;
+  private picks: (Action | null)[] = [null, null];
+  /** ダブル: ねらいを えらぶ（技の 番号・あたる 位置（画面の 左から）・えらぶか・カーソル） */
+  private aim: { slot: number; targets: Pos[]; pick: boolean; cursor: number } | null = null;
   private cursor = 0;
   private moveCursor = 0;
   private t = 0;
@@ -167,6 +208,7 @@ export class BattleScene extends Scene {
       shift: s.settings.battleStyle === 'shift',
       noExp: setup.facility,
       noPrize: setup.facility,
+      format: setup.format,
     });
     this.showTrainer.enemy = setup.kind === 'trainer';
     if (setup.kind === 'wild') {
@@ -178,9 +220,20 @@ export class BattleScene extends Scene {
       d.offX = -420;
     }
     this.fx = new BattleFx({
-      game, disp: this.disp, rect: (sd) => this.monRect(sd), queue: (...st) => this.queue(...st),
-      hidden: (sd) => !!this.b.sides[sd].active?.v.semi, bg: setup.bg, weather: setup.weather, parties: [s.party, setup.enemy],
+      game, disp: this.disp, double: this.double, rect: (p) => this.monRect(sideOf(p), slotOf(p)), queue: (...st) => this.queue(...st),
+      hidden: (p) => !!this.combatantAt(p)?.v.semi, bg: setup.bg, weather: setup.weather, parties: [s.party, setup.enemy],
     });
+  }
+
+  /** ダブルバトル */
+  private get double(): boolean {
+    return this.b.isDouble;
+  }
+
+  /** その 表示の 番号に いる モンスター（エンジンの 状態。シングルの 0・1 は active） */
+  private combatantAt(p: number): Combatant | null {
+    const sd = this.b.sides[sideOf(p)];
+    return slotOf(p) === 0 ? sd.active : sd.slots[slotOf(p)] ?? null;
   }
 
   enter(): void {
@@ -249,14 +302,18 @@ export class BattleScene extends Scene {
         this.fx.msg(e.text, i, this.batch);
         this.queue(this.say(e.text, this.fx.hold(i)));
         break;
-      case 'send':
-        this.queue(this.call(() => { this.hud.reset(e.side); this.fx.reset(e.side); }));
-        this.queueSend(e.side, e.index, e.snap);
+      case 'send': {
+        const p = evPos(e);
+        this.queue(this.call(() => { this.hud.reset(p); this.fx.reset(p); }));
+        this.queueSend(p, e.index, e.snap);
         break;
-      case 'recall':
-        this.queue(this.call(() => this.fx.reset(e.side)));
-        this.queueRecall(e.side);
+      }
+      case 'recall': {
+        const p = evPos(e);
+        this.queue(this.call(() => this.fx.reset(p)));
+        this.queueRecall(p);
         break;
+      }
       // ---- 技・当たり・HP・状態異常は 演出（fx/battleFx.ts）が ステップを積む
       case 'use':
         this.fx.use(e, i, this.batch);
@@ -268,7 +325,7 @@ export class BattleScene extends Scene {
         this.fx.hp(e, i, this.batch);
         break;
       case 'faint':
-        this.queueFaint(e.side, i);
+        this.queueFaint(evPos(e), i);
         break;
       case 'status':
         this.fx.status(e);
@@ -276,9 +333,10 @@ export class BattleScene extends Scene {
       case 'boost':
         this.queue(this.call(() => {
           const up = e.delta > 0;
-          this.hud.boost(e.side, e.stat, e.delta);
+          const p = evPos(e);
+          this.hud.boost(p, e.stat, e.delta);
           this.game.audio.sfx(up ? 'statUp' : 'statDown');
-          this.fx.boost(e.side, up);
+          this.fx.boost(p, up);
         }), this.fx.wait(28, 6));
         break;
       case 'weather':
@@ -332,8 +390,9 @@ export class BattleScene extends Scene {
     return m ? displayName(m) : '';
   }
 
-  private queueSend(side: Side, index: number, snap: Snap): void {
-    const d = this.disp[side];
+  private queueSend(p: number, index: number, snap: Snap): void {
+    const side = sideOf(p);
+    const d = this.disp[p];
     const wildIntro = side === 1 && this.setup.kind === 'wild' && d.snap && !d.info;
     if (wildIntro) {
       this.queue(this.call(() => {
@@ -360,7 +419,7 @@ export class BattleScene extends Scene {
         d.scale = 0.05;
         d.white = 1;
         this.game.audio.sfx('ballOpen');
-        this.burst(side, '#ffffff', 'star', 14);  // 出てくる絵の中心から
+        this.burst(p, '#ffffff', 'star', 14);  // 出てくる絵の中心から
         if (side === 1) markSeen(this.game.save, snap.species);
       }),
       this.tween(12, (p) => { d.scale = 0.05 + 0.95 * p; }),
@@ -370,8 +429,8 @@ export class BattleScene extends Scene {
     );
   }
 
-  private queueRecall(side: Side): void {
-    const d = this.disp[side];
+  private queueRecall(p: number): void {
+    const d = this.disp[p];
     this.queue(
       this.call(() => { d.white = 0.8; this.game.audio.sfx('ballClick'); }),
       this.tween(12, (p) => { d.scale = 1 - 0.95 * p; }),
@@ -380,14 +439,14 @@ export class BattleScene extends Scene {
     );
   }
 
-  private queueFaint(side: Side, i: number): void {
-    const d = this.disp[side];
-    const lastEnemy = side === 1 && this.b.result === 'win' && !this.batch.slice(i + 1).some((e) => e.t === 'faint' && e.side === 1);
+  private queueFaint(p: number, i: number): void {
+    const d = this.disp[p];
+    const lastEnemy = sideOf(p) === 1 && this.b.result === 'win' && !this.batch.slice(i + 1).some((e) => e.t === 'faint' && e.side === 1);
     this.queue(
       this.call(() => { if (d.snap) void playCry(this.game, d.snap.species, 0.72); }),
       this.wait(14),
       this.call(() => this.game.audio.sfx('faint')),
-      this.fx.faint(side),
+      this.fx.faint(p),
       this.call(() => { d.visible = false; d.info = false; d.sink = 0; }),
       this.wait(10),
     );
@@ -396,13 +455,24 @@ export class BattleScene extends Scene {
     }
   }
 
+  /** 場に 出ている その 手持ちの 味方の 表示の 番号（いなければ -1） */
+  private allyPos(index: number): number {
+    for (const p of [0, 2]) {
+      const d = this.disp[p];
+      if (d.visible && d.index === index) return p;
+    }
+    return -1;
+  }
+
   private queueExp(index: number, from: number, to: number, levels: number): void {
-    const d = this.disp[0];
     this.queue(this.call(() => {
       this.expPlan = { to, remaining: levels };
-      if (d.visible && d.index === index) { d.shownExp = from; d.exp = levels > 0 ? 1 : to; }
+      const p = this.allyPos(index);
+      if (p >= 0) { const d = this.disp[p]; d.shownExp = from; d.exp = levels > 0 ? 1 : to; }
     }), () => {
-      if (!(d.visible && d.index === index)) return true;
+      const p = this.allyPos(index);
+      if (p < 0) return true;
+      const d = this.disp[p];
       if (this.game.input.pressed('a') || this.game.input.tap) d.shownExp = d.exp;
       if (d.shownExp < d.exp) {
         d.shownExp = Math.min(d.exp, d.shownExp + 0.012);
@@ -414,12 +484,13 @@ export class BattleScene extends Scene {
   }
 
   private queueLevel(index: number, level: number, before: Record<string, number>, after: Record<string, number>): void {
-    const d = this.disp[0];
     const keys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
     this.queue(this.call(() => {
       this.game.audio.sfx('sparkle');
       this.game.audio.sfx('statUp');
-      if (d.visible && d.index === index) {
+      const p = this.allyPos(index);
+      if (p >= 0) {
+        const d = this.disp[p];
         d.level = level;
         const gain = after.hp - before.hp;
         d.maxHp = after.hp;
@@ -428,7 +499,7 @@ export class BattleScene extends Scene {
         this.expPlan.remaining = Math.max(0, this.expPlan.remaining - 1);
         d.shownExp = 0;
         d.exp = this.expPlan.remaining > 0 ? 1 : this.expPlan.to;
-        this.burst(0, '#f8e070', 'star', 12);
+        this.burst(p, '#f8e070', 'star', 12);
       }
       this.levelWin = { name: this.nameFor(0, index), before: keys.map((k) => before[k]), after: keys.map((k) => after[k]), showTotals: false };
     }), () => {
@@ -441,7 +512,9 @@ export class BattleScene extends Scene {
     });
     // 経験値バーの続き（次のレベルまで、または最後の位置まで）
     this.queue(() => {
-      if (!(d.visible && d.index === index)) return true;
+      const p = this.allyPos(index);
+      if (p < 0) return true;
+      const d = this.disp[p];
       if (d.shownExp < d.exp) {
         d.shownExp = Math.min(d.exp, d.shownExp + 0.012);
         if (this.t % 4 === 0) this.game.audio.sfx('expTick');
@@ -531,31 +604,39 @@ export class BattleScene extends Scene {
     }
   }
 
-  /** その側のモンスターの絵（いま出ている種族。正面・背面・強い個体用の大きい正面） */
-  private monImg(side: Side): Img | null {
-    const snap = this.disp[side].snap;
+  /** その 表示の 番号の モンスターの絵（いま出ている種族。正面・背面・強い個体用の大きい正面） */
+  private monImg(p: number): Img | null {
+    const snap = this.disp[p].snap;
     if (!snap) return null;
-    const view = side === 0 ? 'back' : this.setup.symbol || this.setup.legend ? 'front_big' : 'front';
+    const view = sideOf(p) === 0 ? 'back' : this.setup.symbol || this.setup.legend ? 'front_big' : 'front';
     return monsterSprite(snap.species, view, snap.shiny);
   }
 
+  /** 立つ 位置（絵の下端の中央。味方は メッセージ欄の 上はし） */
+  private anchor(p: number): { x: number; y: number } {
+    if (!this.double) return sideOf(p) === 1 ? ENEMY : ALLY;
+    return sideOf(p) === 1 ? D_ENEMY[slotOf(p)] : D_ALLY[slotOf(p)];
+  }
+
   /** 絵の下端の中央（足元）。味方は大きさに応じて下の方がメッセージ欄に隠れる */
-  private monBase(side: Side, img: Img): { x: number; y: number } {
-    return side === 1 ? ENEMY : { x: ALLY.x, y: ALLY.y + Math.round(img.height * ALLY_HIDE) };
+  private monBase(p: number, img: Img): { x: number; y: number } {
+    const a = this.anchor(p);
+    return sideOf(p) === 1 ? a : { x: a.x, y: a.y + Math.round(img.height * ALLY_HIDE) };
   }
 
   /**
    * モンスターの見える部分の四角（休んでいるときの位置。ゆれ・技の動き・出し入れの拡大縮小は含めない）。
    * 味方はメッセージ欄に隠れた下の方を除く。技の演出は これと center() を基準にする。
    */
-  monRect(side: Side): { x: number; y: number; w: number; h: number } {
-    const img = this.monImg(side);
+  monRect(side: Side, slot = 0): { x: number; y: number; w: number; h: number } {
+    const p = posOf(side, slot);
+    const img = this.monImg(p);
     if (!img) {
       // まだ出ていない: ふつうの大きさ（M）の目安
-      const base = side === 1 ? ENEMY : ALLY;
+      const base = this.anchor(p);
       return { x: base.x - 60, y: base.y - 130, w: 120, h: 126 };
     }
-    const base = this.monBase(side, img);
+    const base = this.monBase(p, img);
     const b = spriteBounds(img);
     const x = Math.round(base.x - img.width / 2) + b.x;
     const y = base.y - img.height + b.y;
@@ -564,13 +645,14 @@ export class BattleScene extends Scene {
   }
 
   /** モンスターの見える部分の中心（技の演出・カプセル・光の粒の基準） */
-  center(side: Side): { x: number; y: number } {
-    const r = this.monRect(side);
+  center(side: Side, slot = 0): { x: number; y: number } {
+    const r = this.monRect(side, slot);
     return { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) };
   }
 
-  private burst(side: Side, color: string, shape: Particle['shape'], n: number, cx?: number, cy?: number): void {
-    const c = cx !== undefined && cy !== undefined ? { x: cx, y: cy } : this.center(side);
+  /** p は 表示の 番号 */
+  private burst(p: number, color: string, shape: Particle['shape'], n: number, cx?: number, cy?: number): void {
+    const c = cx !== undefined && cy !== undefined ? { x: cx, y: cy } : this.center(sideOf(p), slotOf(p));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
       const v = 1.5 + Math.random() * 2.5;
@@ -583,6 +665,7 @@ export class BattleScene extends Scene {
     const b = this.b;
     switch (b.phase) {
       case 'action':
+        if (this.double) { this.beginChoices(); return; }
         if (b.isForced(0)) { this.submit({ kind: 'move', slot: 0 }); return; }
         this.openCommand();
         return;
@@ -605,13 +688,76 @@ export class BattleScene extends Scene {
     this.play(this.b.submit(a));
   }
 
+  // ---- ダブル: 味方 1 体ずつ 行動を えらぶ
+  /** その 場所の 味方が 行動を えらぶか（いない・たおれた・ため技などで きまっている ときは えらばない） */
+  private needsChoice(slot: number): boolean {
+    const c = this.b.sides[0].slots[slot];
+    return !!c && !isFainted(c.mon) && !this.b.isForced(0, slot);
+  }
+
+  private beginChoices(): void {
+    this.picks = [null, null];
+    this.aim = null;
+    const first = [0, 1].find((s) => this.needsChoice(s));
+    if (first === undefined) { this.submitPicks(); return; }
+    this.chooser = first;
+    this.openCommand();
+  }
+
+  /** ひとつ前に えらんだ 味方（いなければ -1） */
+  private prevChooser(): number {
+    if (!this.double) return -1;
+    for (let s = this.chooser - 1; s >= 0; s--) if (this.needsChoice(s)) return s;
+    return -1;
+  }
+
+  /** 行動を きめる（シングルは すぐ ターンを 進める。ダブルは つぎの 味方へ、2 体 そろったら 進める） */
+  private commit(a: Action): void {
+    if (!this.double) { this.submit(a); return; }
+    this.picks[this.chooser] = a;
+    this.aim = null;
+    for (let s = this.chooser + 1; s < 2; s++) {
+      if (this.needsChoice(s)) { this.chooser = s; this.openCommand(); return; }
+    }
+    this.submitPicks();
+  }
+
+  private submitPicks(): void {
+    this.mode = 'steps';
+    this.play(this.b.submit(this.picks));
+  }
+
+  /** 2 体目で B: 1 体目の えらびなおし（つかう つもりだった 道具は バッグに もどす） */
+  private undoChoice(): boolean {
+    const pv = this.prevChooser();
+    if (pv < 0) return false;
+    const a = this.picks[pv];
+    if (a && (a.kind === 'item' || a.kind === 'ball')) addItem(this.game.save, a.item, 1);
+    this.picks[pv] = null;
+    this.chooser = pv;
+    this.game.audio.sfx('cancel');
+    this.openCommand();
+    return true;
+  }
+
+  /** いま 行動を えらんでいる 味方（シングルは 場の 味方） */
+  private chooserMon(): Combatant {
+    return this.double ? this.b.sides[0].slots[this.chooser] ?? this.b.player : this.b.player;
+  }
+
+  /** いま 行動を えらんでいる 味方の 表示の 番号 */
+  private get chooserPos(): number {
+    return this.double ? posOf(0, this.chooser) : 0;
+  }
+
   private openCommand(): void {
     this.mode = 'command';
+    this.aim = null;
     this.hud.sync(this.b);
     this.hud.info = null;
     this.hud.detail = null;
     this.peekTouch = false;
-    this.msg.show(`${this.disp[0].name}は どうする？`, true);
+    this.msg.show(`${this.disp[this.chooserPos].name}は どうする？`, true);
   }
 
   private chooseSwitch(pivot: boolean): void {
@@ -621,7 +767,8 @@ export class BattleScene extends Scene {
     this.game.scenes.push(new PartyScene(this.game, {
       mode: 'battle',
       prompt: pivot ? 'こうたいする モンスターを えらんでください' : 'つぎの モンスターを えらんでください',
-      active: b.player?.index ?? -1,
+      active: (this.double ? b.sides[0].slots[b.switchSlot]?.index : b.player?.index) ?? -1,
+      skip: this.double ? b.onField(0) : undefined,
       canCancel: false,
       check: (i) => {
         const m = save.party[i];
@@ -716,7 +863,7 @@ export class BattleScene extends Scene {
   update(): void {
     this.t++;
     for (const d of this.disp) if (d.flash > 0) d.flash--;
-    this.fx.update(this.mode === 'command' || this.mode === 'moves');
+    this.fx.update(this.mode === 'command' || this.mode === 'moves' || this.mode === 'target');
     this.particles = this.particles.filter((p) => {
       p.x += p.vx; p.y += p.vy; p.life--;
       if (p.shape !== 'arrow') { p.vx *= 0.94; p.vy *= 0.94; }
@@ -724,6 +871,7 @@ export class BattleScene extends Scene {
     });
     if (this.mode === 'command') return this.updateCommand();
     if (this.mode === 'moves') return this.updateMoves();
+    if (this.mode === 'target') return this.updateTarget();
     if (this.mode === 'wait') return;
     const s = this.steps[0];
     if (s && s()) this.steps.shift();
@@ -740,11 +888,17 @@ export class BattleScene extends Scene {
   /** あいて・みかたの すがたと HP の窓（タップで ようすの窓） */
   private touchTargets(): void {
     const hits = this.game.hits;
-    const open = (side: Side) => () => {
-      if (!this.disp[side].info || !this.b.sides[side].active) return;
-      this.hud.info = side;
+    const open = (p: number) => () => {
+      if (!this.disp[p].info || !this.combatantAt(p)) return;
+      this.hud.info = p;
       this.game.audio.sfx('cursor');
     };
+    if (this.double) {
+      // 手前に 描く ものほど あとに（あとから 登録した 方が 上）
+      for (const p of DRAW_ORDER) if (this.disp[p].info) hits.add(`bt:mon:${p}`, this.tapRect(p), { tap: open(p), highlight: false });
+      for (const p of INFO_ORDER) if (this.disp[p].info) hits.add(`bt:box:${p}`, dBox(sideOf(p), slotOf(p)), { tap: open(p) });
+      return;
+    }
     hits.add('bt:foe-mon', { x: ENEMY.x - 80, y: ENEMY.y - 150, w: 160, h: 150 }, { tap: open(1), highlight: false });
     hits.add('bt:ally-mon', { x: ALLY.x - 80, y: ALLY.y - 140, w: 160, h: 140 }, { tap: open(0), highlight: false });
     hits.add('bt:foe-box', ENEMY_BOX, { tap: open(1) });
@@ -758,14 +912,18 @@ export class BattleScene extends Scene {
   private updateInfo(): boolean {
     const inp = this.game.input;
     if (this.hud.info === null) {
-      if (this.mode !== 'command' || !inp.pressed('select') || !this.disp[1].info) return false;
-      this.hud.info = 1;
+      const first = this.double ? INFO_ORDER.find((p) => sideOf(p) === 1 && this.disp[p].info && this.combatantAt(p)) : 1;
+      if (this.mode !== 'command' || !inp.pressed('select') || first === undefined || !this.disp[first].info) return false;
+      this.hud.info = first;
       this.game.audio.sfx('cursor');
       return true;
     }
     if (inp.pressed('left') || inp.pressed('right')) {
-      const other: Side = this.hud.info === 1 ? 0 : 1;
-      if (this.disp[other].info && this.b.sides[other].active) { this.hud.info = other; this.game.audio.sfx('cursor'); }
+      // あいて → みかたの 順に めぐる（シングルは あいて ⇔ みかた）
+      const list = INFO_ORDER.filter((p) => this.disp[p].info && this.combatantAt(p));
+      const i = list.indexOf(this.hud.info);
+      const nx = list[(i + (inp.pressed('right') ? 1 : list.length - 1)) % list.length];
+      if (list.length > 1 && nx !== undefined && nx !== this.hud.info) { this.hud.info = nx; this.game.audio.sfx('cursor'); }
     }
     let close = inp.pressed('a') || inp.pressed('b') || inp.pressed('select');
     this.game.hits.add('bt:info-close', { x: 0, y: 0, w: W, h: H }, { tap: () => { close = true; }, highlight: false });
@@ -785,18 +943,24 @@ export class BattleScene extends Scene {
     if (inp.repeat('up') && this.cursor >= 2) this.cursor -= 2;
     if (prev !== this.cursor) this.game.audio.sfx('cursor');
     let chosen = inp.pressed('a') ? this.cursor : -1;
+    // ダブルの 2 体目: B・もどるで 1 体目へ
+    const canBack = this.prevChooser() >= 0;
+    let back = canBack && inp.pressed('b');
     this.touchTargets();
     for (let i = 0; i < 4; i++) this.game.hits.add(`bt:cmd:${i}`, this.cmdRect(i), { tap: () => { this.cursor = i; chosen = i; } });
+    if (canBack) this.game.hits.add('bt:back', BACK_BTN, { tap: () => { back = true; } });
     this.game.hits.dispatch(inp);
+    if (back && this.undoChoice()) return;
     if (chosen < 0) return;
     this.game.audio.sfx('confirm');
     const b = this.b;
     const save = this.game.save;
+    const me = this.chooserMon();
     switch (chosen) {
       case 0:
-        if (b.mustStruggle()) { this.mode = 'steps'; this.submit({ kind: 'move', slot: -1 }); return; }
+        if (b.mustStruggle(me)) { this.mode = 'steps'; this.commit({ kind: 'move', slot: -1 }); return; }
         this.mode = 'moves';
-        if (this.moveCursor >= b.player.mon.moves.length) this.moveCursor = 0;
+        if (this.moveCursor >= me.mon.moves.length) this.moveCursor = 0;
         return;
       case 1:
         if (this.setup.facility) {
@@ -807,7 +971,7 @@ export class BattleScene extends Scene {
         this.mode = 'wait';
         this.game.scenes.push(new BagScene(this.game, {
           mode: 'battle',
-          battle: { wild: b.isWild, active: b.player.index },
+          battle: { wild: b.isWild, active: me.index },
           onPick: (p: BagPick | null) => this.useBag(p),
         }));
         return;
@@ -816,17 +980,19 @@ export class BattleScene extends Scene {
         this.game.scenes.push(new PartyScene(this.game, {
           mode: 'battle',
           prompt: 'どの モンスターと いれかえる？',
-          active: b.player.index,
+          active: me.index,
+          skip: this.double ? [...b.onField(0), ...this.picks.flatMap((a) => (a?.kind === 'switch' ? [a.to] : []))] : undefined,
           check: (i) => {
             const m = save.party[i];
             if (!m) return 'えらべません';
-            if (i === b.player.index) return `${displayName(m)}は もう でている！`;
+            if (this.double ? b.onField(0).includes(i) : i === b.player.index) return `${displayName(m)}は もう でている！`;
             if (isFainted(m)) return `${displayName(m)}は たたかえる じょうたいでは ない！`;
+            if (this.switchPicked(i)) return `${displayName(m)}は もう えらばれている！`;
             return null;
           },
           onPick: (i) => {
-            if (i < 0 || !b.canSwitchTo(i)) { this.openCommand(); return; }
-            this.submit({ kind: 'switch', to: i });
+            if (i < 0 || !b.canSwitchTo(i) || this.switchPicked(i)) { this.openCommand(); return; }
+            this.commit({ kind: 'switch', to: i });
           },
         }));
         return;
@@ -841,19 +1007,25 @@ export class BattleScene extends Scene {
     }
   }
 
+  /** ダブル: もう 1 体が その 手持ちとの 入れかえを えらんでいる */
+  private switchPicked(i: number): boolean {
+    return this.double && this.picks.some((a, s) => s !== this.chooser && a?.kind === 'switch' && a.to === i);
+  }
+
   private useBag(p: BagPick | null): void {
     if (!p) { this.openCommand(); return; }
     const it = ITEMS[p.item];
     if (!it) { this.openCommand(); return; }
     removeItem(this.game.save, p.item, 1);
-    if (it.pocket === 'balls') this.submit({ kind: 'ball', item: p.item });
-    else this.submit({ kind: 'item', item: p.item, target: p.target, moveSlot: p.moveSlot });
+    if (it.pocket === 'balls') this.commit({ kind: 'ball', item: p.item });
+    else this.commit({ kind: 'item', item: p.item, target: p.target, moveSlot: p.moveSlot });
   }
 
   private updateMoves(): void {
     const inp = this.game.input;
     const b = this.b;
-    const n = b.player.mon.moves.length;
+    const me = this.chooserMon();
+    const n = me.mon.moves.length;
     if (this.updateInfo()) return;
     // タッチの長押しで出した くわしい窓は、指を はなしたら閉じる
     if (this.peekTouch && !inp.pointer.down) { this.peekTouch = false; this.hud.detail = null; }
@@ -895,8 +1067,8 @@ export class BattleScene extends Scene {
     if (back) { this.game.audio.sfx('cancel'); this.openCommand(); return; }
     if (chosen >= 0) this.hud.detail = null;
     if (chosen < 0) return;
-    const usable = b.usableMoves();
-    const slot = b.player.mon.moves[chosen];
+    const usable = b.usableMovesOf(me);
+    const slot = me.mon.moves[chosen];
     if (!usable[chosen]) {
       this.game.audio.sfx('bump');
       this.mode = 'steps';
@@ -904,7 +1076,75 @@ export class BattleScene extends Scene {
       return;
     }
     this.game.audio.sfx('confirm');
+    if (this.double) { this.chooseTarget(me, chosen); return; }
     this.submit({ kind: 'move', slot: chosen });
+  }
+
+  // ---- ダブル: ねらいを えらぶ
+  /**
+   * 相手 1 体の技（相手が 2 体）・だれでもの技は ねらいを えらぶ。まとめて あたる技は あたる 全員を 光らせて たしかめる。
+   * それ以外（自分・味方・場の技、相手が 1 体だけ）は すぐ きめる。
+   */
+  private chooseTarget(me: Combatant, slot: number): void {
+    const mv = MOVES[me.mon.moves[slot]?.id ?? ''];
+    if (!mv) { this.commit({ kind: 'move', slot }); return; }
+    const o = this.b.targetOptions(me, mv);
+    const spread = isSpread(targetOf(mv)) && o.targets.length > 1;
+    if (!o.pick && !spread) { this.commit({ kind: 'move', slot }); return; }
+    // 画面の 左から（キーの 左右で うごく 順）
+    const targets = [...o.targets].sort((a, b) => this.center(a.side, a.slot).x - this.center(b.side, b.slot).x);
+    // はじめは 正面の 相手（いなければ 左の 相手）
+    let cursor = targets.findIndex((t) => t.side === 1 && t.slot === this.chooser);
+    if (cursor < 0) cursor = Math.max(0, targets.findIndex((t) => t.side === 1));
+    this.aim = { slot, targets, pick: o.pick, cursor };
+    this.mode = 'target';
+    const ally = o.targets.some((t) => t.side === 0);
+    this.msg.show(o.pick ? `${mv.name}を だれに つかう？` : ally ? `${mv.name}は みかたにも あたる！` : `${mv.name}は あいて 2ひきに あたる！`, true);
+  }
+
+  private updateTarget(): void {
+    const inp = this.game.input;
+    const a = this.aim;
+    if (!a) { this.mode = 'moves'; return; }
+    this.msg.update();
+    const n = a.targets.length;
+    if (a.pick) {
+      const prev = a.cursor;
+      if (inp.repeat('right')) a.cursor = (a.cursor + 1) % n;
+      if (inp.repeat('left')) a.cursor = (a.cursor + n - 1) % n;
+      // 上は 相手、下は 味方
+      for (const [key, side] of [['up', 1], ['down', 0]] as const) {
+        if (!inp.repeat(key) || a.targets[a.cursor].side === side) continue;
+        const j = a.targets.findIndex((t) => t.side === side);
+        if (j >= 0) a.cursor = j;
+      }
+      if (prev !== a.cursor) this.game.audio.sfx('cursor');
+    }
+    let chosen = inp.pressed('a') ? a.cursor : -1;
+    let back = inp.pressed('b');
+    const hits = this.game.hits;
+    hits.add('bt:back', BACK_BTN, { tap: () => { back = true; } });
+    // すがた（手前に 描く ものほど あと）と HP の 窓を タップ
+    const order = DRAW_ORDER.map((p) => a.targets.findIndex((t) => posOf(t.side, t.slot) === p)).filter((i) => i >= 0);
+    for (const i of order) {
+      const t = a.targets[i];
+      const pick = (): void => { a.cursor = i; chosen = i; };
+      hits.add(`bt:tgt:${i}`, this.tapRect(posOf(t.side, t.slot)), { tap: pick, highlight: false });
+      hits.add(`bt:tgtbox:${i}`, dBox(t.side, t.slot), { tap: pick });
+    }
+    hits.dispatch(inp);
+    if (back) { this.game.audio.sfx('cancel'); this.aim = null; this.mode = 'moves'; return; }
+    if (chosen < 0) return;
+    this.game.audio.sfx('confirm');
+    const t = a.targets[chosen];
+    this.commit(a.pick ? { kind: 'move', slot: a.slot, aim: { side: t.side, slot: t.slot } } : { kind: 'move', slot: a.slot });
+  }
+
+  /** すがたを タップする 的（見える 部分。味方は メッセージ欄の 上まで） */
+  private tapRect(p: number): Rect {
+    const r = this.monRect(sideOf(p), slotOf(p));
+    const pad = 6;
+    return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: Math.min(r.h + pad * 2, MSG_BOX.y - (r.y - pad)) };
   }
 
   // ------------------------------------------------------------ 描画
@@ -917,25 +1157,47 @@ export class BattleScene extends Scene {
       ctx.fillStyle = 'rgba(40,20,80,0.18)';
       ctx.fillRect(0, 0, W, H);
     }
-    drawPlatform(ctx, this.setup.bg, ENEMY_PLAT.x, ENEMY_PLAT.y, ENEMY_PLAT.rx);
-    drawPlatform(ctx, this.setup.bg, ALLY_PLAT.x, ALLY_PLAT.y, ALLY_PLAT.rx);
+    if (this.double) {
+      // 1 体ずつの 足場（奥から）
+      for (const p of DRAW_ORDER) {
+        const a = this.anchor(p);
+        if (sideOf(p) === 1) drawPlatform(ctx, this.setup.bg, a.x, a.y - 4, D_ENEMY_RX);
+        else drawPlatform(ctx, this.setup.bg, a.x, a.y + 4, D_ALLY_RX);
+      }
+    } else {
+      drawPlatform(ctx, this.setup.bg, ENEMY_PLAT.x, ENEMY_PLAT.y, ENEMY_PLAT.rx);
+      drawPlatform(ctx, this.setup.bg, ALLY_PLAT.x, ALLY_PLAT.y, ALLY_PLAT.rx);
+    }
     this.fx.drawGround(ctx);
     this.drawTrainers(ctx);
-    this.drawMon(ctx, 1);
-    this.drawCapsule(ctx);
-    this.drawMon(ctx, 0);
+    if (this.double) {
+      this.drawMon(ctx, 3);
+      this.drawMon(ctx, 1);
+      this.drawCapsule(ctx);
+      this.drawMon(ctx, 2);
+      this.drawMon(ctx, 0);
+    } else {
+      this.drawMon(ctx, 1);
+      this.drawCapsule(ctx);
+      this.drawMon(ctx, 0);
+    }
     this.drawParticles(ctx);
     this.fx.drawFront(ctx);
     ctx.restore();
     this.fx.drawOverlay(ctx);
 
-    if (this.disp[1].info) this.drawEnemyInfo(ctx);
-    if (this.disp[0].info) this.drawAllyInfo(ctx);
+    if (this.double) this.drawSlotBoxes(ctx);
+    else {
+      if (this.disp[1].info) this.drawEnemyInfo(ctx);
+      if (this.disp[0].info) this.drawAllyInfo(ctx);
+    }
     if (this.bars === 0) this.drawHud(ctx);
+    if (this.mode === 'target') this.drawTargets(ctx);
     if (this.mode === 'moves') this.drawMoves(ctx);
     else {
       this.msg.render(ctx);
       if (this.mode === 'command') this.drawCommand(ctx);
+      if (this.mode === 'target') drawColorButton(ctx, this.game.font, 'もどる', BACK_BTN, '#707890', false);
     }
     this.drawPopups(ctx);
     if (this.levelWin) this.drawLevelWin(ctx);
@@ -952,8 +1214,16 @@ export class BattleScene extends Scene {
   }
 
   private drawTrainers(ctx: CanvasRenderingContext2D): void {
-    if (this.showTrainer.enemy && this.setup.trainer) {
-      const img = trainerSprite(this.setup.trainer.sprite);
+    const tr = this.setup.trainer;
+    if (this.showTrainer.enemy && tr && this.double && tr.sprite2) {
+      // 2 人組（ダブル）: 2 体の 立つ 所に 1 人ずつ
+      [tr.sprite, tr.sprite2].forEach((sp, k) => {
+        const img = trainerSprite(sp);
+        const a = D_ENEMY[k];
+        ctx.drawImage(img, Math.round(a.x - img.width / 2 + this.trainerOff.enemy), Math.round(a.y - img.height + 4));
+      });
+    } else if (this.showTrainer.enemy && tr) {
+      const img = trainerSprite(tr.sprite);
       ctx.drawImage(img, Math.round(ENEMY.x - img.width / 2 + this.trainerOff.enemy), Math.round(ENEMY.y - img.height + 4));
     }
     if (this.showTrainer.player) {
@@ -962,11 +1232,12 @@ export class BattleScene extends Scene {
     }
   }
 
-  private drawMon(ctx: CanvasRenderingContext2D, side: Side): void {
-    const d = this.disp[side];
+  /** p は 表示の 番号 */
+  private drawMon(ctx: CanvasRenderingContext2D, p: number): void {
+    const d = this.disp[p];
     if (!d.visible || !d.snap) return;
-    const img = this.monImg(side)!;
-    this.fx.drawMon(ctx, side, img, this.monBase(side, img), d);
+    const img = this.monImg(p)!;
+    this.fx.drawMon(ctx, p, img, this.monBase(p, img), d);
   }
 
   private drawCapsule(ctx: CanvasRenderingContext2D): void {
@@ -1098,12 +1369,23 @@ export class BattleScene extends Scene {
       const dim = i === 3 && !this.b.canRun();
       drawColorButton(ctx, this.game.font, c, this.cmdRect(i), CMD_COLORS[i], i === this.cursor, dim);
     });
+    // ダブルの 2 体目: 1 体目に もどる
+    if (this.prevChooser() >= 0) drawColorButton(ctx, this.game.font, 'もどる', BACK_BTN, '#707890', false);
   }
 
-  /** わざの こうかの札を出すか（設定が「だす」で、たたかう前から ずかんで 見たことのある あいて） */
-  private showEffect(): boolean {
-    const sp = this.disp[1].snap?.species;
+  /** わざの こうかの札を出すか（設定が「だす」で、たたかう前から ずかんで 見たことのある あいて。p は 表示の 番号） */
+  private showEffect(p = 1): boolean {
+    const sp = this.disp[p].snap?.species;
     return this.game.save.settings.typeHints !== false && !!sp && this.known.has(sp);
+  }
+
+  /** わざの ボタンの こうかの札（ダブルは 場の 相手 みんなに おなじ ときだけ。ちがえば ねらいを えらぶ ときに 出す） */
+  private moveChip(type: TypeId): Chip | null {
+    if (!this.double) return this.showEffect() ? effectChip(effectiveness(type, this.b.enemy.types)) : null;
+    const foes = [1, 3].filter((p) => this.disp[p].info && this.combatantAt(p));
+    if (!foes.length || !foes.every((p) => this.showEffect(p))) return null;
+    const effs = foes.map((p) => effectiveness(type, this.combatantAt(p)!.types));
+    return effs.every((e) => e === effs[0]) ? effectChip(effs[0]) : null;
   }
 
   private drawMoves(ctx: CanvasRenderingContext2D): void {
@@ -1115,14 +1397,13 @@ export class BattleScene extends Scene {
     if (!peekLearned && this.hud.detail === null) {
       drawChip(ctx, f, { text: 'わざを ながおしで せつめい', color: '#485070' }, BACK_BTN.x + BACK_BTN.w + 6, BACK_BTN.y + 6);
     }
-    const c = this.b.player;
-    const usable = this.b.usableMoves();
-    const eff = this.showEffect();
+    const c = this.chooserMon();
+    const usable = this.b.usableMovesOf(c);
     for (let i = 0; i < 4; i++) {
       const s = c.mon.moves[i];
       const mv = s ? MOVES[s.id] : undefined;
       const type = mv ? this.b.moveType(c, mv) : null;
-      const chip = mv && type && eff && mv.cat !== 'status' ? effectChip(effectiveness(type, this.b.enemy.types)) : null;
+      const chip = mv && type && mv.cat !== 'status' ? this.moveChip(type) : null;
       drawMoveButton(ctx, f, this.moveRect(i), mv, s, type, i === this.moveCursor, !!usable[i], chip);
     }
   }
@@ -1131,6 +1412,22 @@ export class BattleScene extends Scene {
   private drawHud(ctx: CanvasRenderingContext2D): void {
     const f = this.game.font;
     drawChipsRight(ctx, f, this.hud.fieldChips(this.weather), W - 6, 6);
+    if (this.double) {
+      // 能力ランクは HP の 窓の よこ（相手は 右・味方は 左）。かべ・しかけは 相手は カプセルの 列の 右、味方は 窓の 上
+      for (const slot of [0, 1]) {
+        const e = posOf(1, slot);
+        const eb = dBox(1, slot);
+        if (this.disp[e].info) drawChipRow(ctx, f, this.hud.stageChips(e), eb.x + eb.w + 4, eb.y + 13, eb.x + eb.w + 150, eb.x + eb.w + 4);
+        const a = posOf(0, slot);
+        const ab = dBox(0, slot);
+        if (this.disp[a].info) drawChipsRight(ctx, f, this.hud.stageChips(a), ab.x - 4, ab.y + 13);
+      }
+      const fx = this.setup.kind === 'trainer' ? 10 + 14 + this.setup.enemy.length * 16 : 10;
+      drawChipRow(ctx, f, this.hud.sideChips(1), fx, D_BALLS_Y - 9, 10 + D_BOX_W + 40, 10);
+      const ab = dBox(0, 0);
+      drawChipsRight(ctx, f, this.hud.sideChips(0), ab.x + ab.w, ab.y - 21);
+      return;
+    }
     const foe = [...(this.disp[1].info ? this.hud.stageChips(1) : []), ...this.hud.sideChips(1)];
     const fx = this.setup.kind === 'trainer' ? ENEMY_BOX.x + 14 + this.setup.enemy.length * 16 : ENEMY_BOX.x;
     drawChipRow(ctx, f, foe, fx, ENEMY_BOX.y + ENEMY_BOX.h + 4, ENEMY_BOX.x + ENEMY_BOX.w + 40, ENEMY_BOX.x);
@@ -1142,19 +1439,146 @@ export class BattleScene extends Scene {
   private drawPopups(ctx: CanvasRenderingContext2D): void {
     const f = this.game.font;
     if (this.mode === 'moves' && this.hud.detail !== null) {
-      const c = this.b.player;
+      const c = this.chooserMon();
       const s = c.mon.moves[this.hud.detail];
       const mv = s ? MOVES[s.id] : undefined;
       if (s && mv) drawMoveDetail(ctx, f, mv, this.b.moveType(c, mv), s, MSG_BOX.y);
     }
-    const side = this.hud.info;
-    if ((this.mode === 'command' || this.mode === 'moves') && side !== null) {
-      const c = this.b.sides[side].active;
+    const p = this.hud.info;
+    if ((this.mode === 'command' || this.mode === 'moves') && p !== null) {
+      const c = this.combatantAt(p);
       if (!c) return;
-      const known = side === 0 || this.hud.revealed.has(c.index);
-      if (side === 1) drawMonInfo(ctx, f, this.disp[1].name, c, known, this.hud.stages[1], this.disp[1].status, ENEMY_BOX.x, ENEMY_BOX.y + ENEMY_BOX.h + 6);
-      else drawMonInfo(ctx, f, this.disp[0].name, c, known, this.hud.stages[0], this.disp[0].status, W - 348, 16);
+      const known = sideOf(p) === 0 || this.hud.revealed.has(c.index);
+      const d = this.disp[p];
+      if (sideOf(p) === 1) {
+        const y = this.double ? D_BALLS_Y + 12 : ENEMY_BOX.y + ENEMY_BOX.h + 6;
+        drawMonInfo(ctx, f, d.name, c, known, this.hud.stages[p], d.status, ENEMY_BOX.x, y);
+      } else drawMonInfo(ctx, f, d.name, c, known, this.hud.stages[p], d.status, W - 348, 16);
     }
+  }
+
+  // ---- ダブルの HP の 窓・ねらいの しるし
+  /** ダブル: HP の 窓（2 つずつ）と 相手の 手持ちの 数 */
+  private drawSlotBoxes(ctx: CanvasRenderingContext2D): void {
+    for (const p of INFO_ORDER) if (this.disp[p].info) this.drawSlotBox(ctx, p);
+    if (this.setup.kind !== 'trainer' || !(this.disp[1].info || this.disp[3].info)) return;
+    this.setup.enemy.forEach((m, i) => {
+      const cx = 10 + 20 + i * 16;
+      const out = [1, 3].some((p) => this.disp[p].visible && this.disp[p].index === i);
+      if (isFainted(m) && !out) {
+        ctx.fillStyle = '#585868';
+        ctx.beginPath(); ctx.arc(cx, D_BALLS_Y, 5, 0, Math.PI * 2); ctx.fill();
+      } else drawCapsuleIcon(ctx, cx, D_BALLS_Y, 5, 'capsule', 0);
+    });
+  }
+
+  /** 枠を 光らせるか（行動を えらんでいる 味方は 水色、ねらう 相手は 黄色の 点滅） */
+  private boxMark(p: number): string | null {
+    const a = this.aim;
+    if (this.mode === 'target' && a) {
+      const i = a.targets.findIndex((t) => posOf(t.side, t.slot) === p);
+      if (i >= 0 && (!a.pick || i === a.cursor)) return Math.floor(this.t / 16) % 2 ? '#f8e070' : '#fff8c8';
+    }
+    if ((this.mode === 'command' || this.mode === 'moves' || this.mode === 'target') && p === this.chooserPos) return '#78c8f8';
+    return null;
+  }
+
+  /** ダブルの 小さな HP の 窓（1 行目: 名前・タイプ（相手）・状態（味方）・レベル、2 行目: HP の バー・数（味方）・状態（相手）） */
+  private drawSlotBox(ctx: CanvasRenderingContext2D, p: number): void {
+    const d = this.disp[p];
+    const side = sideOf(p);
+    const { x, y, w, h } = dBox(side, slotOf(p));
+    const f = this.game.font;
+    const mark = this.boxMark(p);
+    if (mark) {
+      ctx.fillStyle = mark;
+      ctx.fillRect(x - 2, y, w + 4, h);
+      ctx.fillRect(x, y - 2, w, h + 4);
+    }
+    drawWindow(ctx, x, y, w, h);
+    f.draw(ctx, d.name, x + 12, y + 5, UI.text, UI.shadow);
+    f.drawRight(ctx, `Lv${d.level}`, x + w - 12, y + 5, UI.text, UI.shadow);
+    const after = x + 18 + f.measure(d.name);
+    const ratio = d.shownHp / d.maxHp;
+    if (side === 1) {
+      const sp = d.snap ? speciesOf({ species: d.snap.species } as Monster) : null;
+      if (sp) this.drawTypeBadges(ctx, sp.types, after, y + 9);
+      const sw = d.status ? f.measure(STATUS_LABEL[d.status][0]) + 10 : 0;
+      this.drawBar(ctx, x + 12, y + 27, w - 24 - (sw ? sw + 6 : 0), ratio);
+      this.drawSmallStatus(ctx, d.status, x + w - 12 - sw, y + 23);
+    } else {
+      this.drawSmallStatus(ctx, d.status, after, y + 5);
+      this.drawBar(ctx, x + 12, y + 27, w - 24 - 72, ratio);
+      f.drawRight(ctx, `${Math.ceil(d.shownHp)}/${d.maxHp}`, x + w - 12, y + 21, UI.text, UI.shadow);
+      // 経験値（下の ふちに 細く）
+      const ew = w - 24;
+      ctx.fillStyle = '#383848';
+      ctx.fillRect(x + 12, y + h - 5, ew, 2);
+      ctx.fillStyle = '#48a8f0';
+      ctx.fillRect(x + 12, y + h - 5, Math.round(ew * Math.max(0, Math.min(1, d.shownExp))), 2);
+    }
+  }
+
+  /** 小さな 状態異常の 札（高さ 16） */
+  private drawSmallStatus(ctx: CanvasRenderingContext2D, st: MajorStatus | null, x: number, y: number): void {
+    if (!st) return;
+    const [label, color] = STATUS_LABEL[st];
+    const f = this.game.font;
+    const w = f.measure(label) + 10;
+    ctx.fillStyle = '#303040';
+    ctx.fillRect(x - 1, y - 1, w + 2, 18);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, 16);
+    f.draw(ctx, label, x + 5, y - 1, '#ffffff');
+  }
+
+  /** ねらいの しるし（あたる モンスターの 上の 矢じるし・四すみ・こうかの札） */
+  private drawTargets(ctx: CanvasRenderingContext2D): void {
+    const a = this.aim;
+    if (!a) return;
+    const f = this.game.font;
+    const me = this.chooserMon();
+    const mv = MOVES[me.mon.moves[a.slot]?.id ?? ''];
+    const type = mv && mv.cat !== 'status' ? this.b.moveType(me, mv) : null;
+    a.targets.forEach((t, i) => {
+      const p = posOf(t.side, t.slot);
+      const r = this.monRect(t.side, t.slot);
+      const bottom = Math.min(r.y + r.h, MSG_BOX.y - 2);
+      const on = !a.pick || i === a.cursor;
+      const color = on ? '#f8e070' : 'rgba(255,255,255,0.8)';
+      const cx = Math.round(r.x + r.w / 2);
+      const ay = Math.max(4, r.y - 20) + (on ? Math.round(Math.sin(this.t / 6) * 2) : 0);
+      // 下向きの 矢じるし（ふちどり つき）
+      for (let k = 0; k < 8; k++) {
+        ctx.fillStyle = '#202030';
+        ctx.fillRect(cx - (9 - k), ay + k - 1, (9 - k) * 2 + 1, 2);
+      }
+      ctx.fillStyle = color;
+      for (let k = 0; k < 7; k++) ctx.fillRect(cx - (7 - k), ay + k, (7 - k) * 2 + 1, 1);
+      // 四すみ
+      if (on) {
+        const L = 12;
+        const x0 = r.x - 4;
+        const y0 = Math.max(2, r.y - 4);
+        const x1 = r.x + r.w + 4;
+        const y1 = bottom + 2;
+        ctx.fillStyle = color;
+        for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+          ctx.fillRect(dx > 0 ? x : x - L, dy > 0 ? y : y - 2, L, 2);
+          ctx.fillRect(dx > 0 ? x : x - 2, dy > 0 ? y : y - L, 2, L);
+        }
+      }
+      // こうかの札（ずかんで 見たことのある 相手）
+      const c = this.combatantAt(p);
+      if (type && c && t.side === 1 && this.showEffect(p)) {
+        const chip = effectChip(effectiveness(type, c.types));
+        if (chip) {
+          // 矢じるしの 右（画面の 右はしでは 左）
+          const w = chipWidth(f, chip);
+          drawChip(ctx, f, chip, cx + 12 + w > W - 4 ? cx - 12 - w : cx + 12, ay - 4);
+        }
+      }
+    });
   }
 
   private drawLevelWin(ctx: CanvasRenderingContext2D): void {

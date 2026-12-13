@@ -68,8 +68,10 @@ export interface NpcObj extends ObjBase {
 /** トレーナー（目が合うと勝負。勝ったらフラグ trainer_<id> が立つ） */
 export interface TrainerObj extends ObjBase {
   kind: 'trainer';
-  /** trainers の id */
+  /** trainers の id（2 人組の ダブルは 2 つの 人が おなじ id。どちらに 見つかっても しょうぶ） */
   trainer: string;
+  /** イベントで動かすときの名前（省略時 trainer_<trainer>。2 人組の 2 人目に つける） */
+  id?: string;
   sprite: string;
   facing: Facing;
   /** 見える距離（マス）。0 なら話しかけたときだけ */
@@ -211,6 +213,15 @@ export interface TrainerDef {
   bgm?: string;
   /** 目が合ったときの曲（省略時 なし） */
   eyeBgm?: string;
+  /**
+   * ダブルバトル（2 対 2）。手持ちの 先頭 2 体を いっしょに 出す。こちらの たたかえる モンスターが 1 体だけなら
+   * しょうぶを ことわる（overworld/field.ts）。2 人組は 1 つの TrainerDef に まとめ、sprite2 に 2 人目の 絵。
+   */
+  format?: 'single' | 'double';
+  /** 2 人組の 2 人目の 戦闘の絵（ダブル。省略なら 1 人） */
+  sprite2?: string;
+  /** ダブルを ことわる ときの ことば（省略時は battle/launch.ts の DOUBLE_DECLINE） */
+  decline?: string;
 }
 
 /** イベントの命令（src/script/runner.ts が実装する） */

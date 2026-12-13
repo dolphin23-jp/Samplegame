@@ -15,7 +15,7 @@ import { CreditsScene } from '../scenes/credits';
 import type { FieldScene } from '../overworld/field';
 import type { Script, ScriptCtx } from '../world/types';
 import { TRAINERS } from '../world/trainers';
-import { startTrainerBattle, startWildBattle, whiteout } from '../battle/launch';
+import { canDouble, DOUBLE_DECLINE, startTrainerBattle, startWildBattle, whiteout } from '../battle/launch';
 import { playCry } from '../audio/cry';
 import type { Facing } from '../save/save';
 import { autosave, remindExport } from '../ui/exportReminder';
@@ -117,6 +117,8 @@ export class ScriptRunner {
       battle: async (trainerId, opts = {}) => {
         const tr = TRAINERS[trainerId];
         if (!tr) { await say(`（トレーナー ${trainerId} が みつかりません）`); return true; }
+        // ダブル: たたかえる モンスターが 2 体 いなければ ことわる（しょうぶは しない。かったことにも ならない）
+        if (tr.format === 'double' && !canDouble(g)) { await say(tr.decline ?? DOUBLE_DECLINE, `${tr.cls} ${tr.name}`); return false; }
         const r = await startTrainerBattle(g, f, tr, { canLose: opts.canLose });
         if (r === 'win') { save.flags[`trainer_${trainerId}`] = true; return true; }
         if (!opts.canLose) await whiteout(g, f);

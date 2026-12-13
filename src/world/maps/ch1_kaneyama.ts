@@ -63,6 +63,10 @@ const route3: MapDef = {
     { kind: 'trainer', x: 14, y: 27, trainer: 'route3_3', sprite: 'hiker', facing: 'up', sight: 2 },
     { kind: 'trainer', x: 12, y: 16, trainer: 'route3_4', sprite: 'worker', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 20, y: 7, trainer: 'route3_5', sprite: 'hiker', facing: 'left', sight: 3 },
+    // ダブル（2 人組。どちらに 見つかっても しょうぶ）
+    { kind: 'trainer', x: 19, y: 14, trainer: 'route3_pair', sprite: 'hiker', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 20, y: 14, trainer: 'route3_pair', id: 'trainer_route3_pair_2', sprite: 'boy', facing: 'down', sight: 3,
+      after: 'にいちゃんと いっしょなら\nまけないと おもったのに！' },
     { kind: 'npc', x: 28, y: 18, sprite: 'hiker', facing: 'up', move: 'look',
       text: 'やまごやで やすんで いきな。\nおばちゃんが げんきに して くれるよ。' },
     { kind: 'npc', x: 8, y: 8, sprite: 'lass', facing: 'down', move: 'wander',

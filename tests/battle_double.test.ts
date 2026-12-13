@@ -2,7 +2,7 @@
  * ダブルバトル（2 対 2）の 点検: 技の 対象・まとめて あたる 技の 0.75 倍・ねらいの 付けかえ・まもる・すごみ・
  * たおれた あとの 交代と 1 体だけの 終盤・経験値・AI（味方を まきこまない）・乱数の 再現・自動対戦。
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { chooseDoubleActions } from '../src/battle/engine/aiDouble';
 import { Battle, type BattleOpts } from '../src/battle/engine/battle';
 import { simulateBattle } from '../src/battle/engine/sim';
@@ -13,6 +13,12 @@ import type { MoveData, MoveTarget } from '../src/data/schema';
 import { SPECIES } from '../src/data/species';
 import type { TypeId } from '../src/data/types';
 import { createMonster, type Monster } from '../src/game/monster';
+import { buildTrainerParty, canDouble } from '../src/battle/launch';
+import type { Game } from '../src/engine/scene';
+import { newSave } from '../src/save/save';
+import { NPC_SPRITES, TRAINER_SPRITES } from '../src/world/assets';
+import { ALL_MAPS } from '../src/world/maps';
+import { ALL_TRAINERS, TRAINERS } from '../src/world/trainers';
 
 function seeded(seed = 1): () => number {
   let h = seed >>> 0;
@@ -427,5 +433,74 @@ describe('ダブルの 再現と 自動対戦', () => {
     const weakP = () => [mon(N, 20, [plain('normal')]), mon(N, 20, [plain('normal')]), mon(N, 20, [plain('normal')])];
     expect(simulateBattle(strong(), weakP(), { rng: seeded(1), battle: { format: 'double' } }).winner).toBe(0);
     expect(simulateBattle(weakP(), strong(), { rng: seeded(2), battle: { format: 'double' } }).winner).toBe(1);
+  });
+});
+
+describe('ダブルの トレーナー（world/trainers/doubles.ts）', () => {
+  const doubles = ALL_TRAINERS.filter((t) => t.format === 'double');
+  const sprites = new Set<string>([...TRAINER_SPRITES, ...NPC_SPRITES]);
+
+  it('2 人組が 4〜6 組と、かんぶ 2 人の けじめ', () => {
+    const pairs = doubles.filter((t) => t.id !== 'd_admins');
+    expect(pairs.length).toBeGreaterThanOrEqual(4);
+    expect(pairs.length).toBeLessThanOrEqual(6);
+    expect(TRAINERS.d_admins?.format).toBe('double');
+  });
+
+  for (const t of doubles) {
+    it(`${t.id}: 2 体 以上・2 人目の 絵・ダブル用の 技`, () => {
+      expect(t.party.length).toBeGreaterThanOrEqual(2);
+      if (t.sprite2) expect(sprites.has(t.sprite2), `${t.id}: 絵 ${t.sprite2}`).toBe(true);
+      // 個体値・性格の 乱数も そろえる（毎回 おなじ 結果）
+      const spy = vi.spyOn(Math, 'random').mockImplementation(seeded(3));
+      const party = buildTrainerParty(t);
+      spy.mockRestore();
+      for (const [i, p] of t.party.entries()) {
+        if (p.moves) expect(party[i].moves.map((x) => x.id)).toEqual(p.moves);
+      }
+      // ずっと 強い 相手との ダブルが 最後まで すすむ
+      const r = seeded(5);
+      const strong = ['hibanagiri', 'narukamo', 'oobake'].map((sp) => createMonster(sp, 90, { shinyChance: 0, rng: r }));
+      const res = simulateBattle(strong, party, { rng: seeded(7), levelA: 2, levelB: t.ai ?? 0, maxTurns: 200, battle: { format: 'double' } });
+      expect(res.battle.phase).toBe('end');
+      expect(res.winner).toBe(0);
+    });
+  }
+
+  it('マップには 2 人の 人として 置き、どちらも 同じ トレーナーを さす（名前は かぶらない）', () => {
+    const seen = new Map<string, string[]>();
+    for (const def of ALL_MAPS) {
+      for (const o of def.objects ?? []) {
+        if (o.kind !== 'trainer' || TRAINERS[o.trainer]?.format !== 'double') continue;
+        const ids = seen.get(o.trainer) ?? [];
+        ids.push(`${def.id}:${o.id ?? `trainer_${o.trainer}`}`);
+        seen.set(o.trainer, ids);
+      }
+    }
+    for (const t of doubles) {
+      if (t.id === 'd_admins') continue;
+      const ids = seen.get(t.id) ?? [];
+      expect(ids.length, t.id).toBe(2);
+      expect(new Set(ids).size, t.id).toBe(2);
+      expect(new Set(ids.map((x) => x.split(':')[0])).size, `${t.id}: おなじ マップ`).toBe(1);
+    }
+    // かんぶ 2 人は てんの はしの イベント（話しかけると はじまる）
+    const bridge = ALL_MAPS.find((d) => d.id === 'sky_bridge');
+    const npcs = (bridge?.objects ?? []).filter((o) => o.kind === 'npc' && (o.id === 'd_shigure' || o.id === 'd_tsumuji'));
+    expect(npcs.length).toBe(2);
+    for (const o of npcs) expect(o.hideIf).toBe('trainer_d_admins');
+  });
+
+  it('たたかえる モンスターが 2 体 いないと ことわる', () => {
+    const save = newSave();
+    const game = { save } as unknown as Game;
+    save.party = [createMonster('hokuchi', 20, { shinyChance: 0 })];
+    expect(canDouble(game)).toBe(false);
+    const down = createMonster('chunpi', 20, { shinyChance: 0 });
+    down.hp = 0;
+    save.party.push(down);
+    expect(canDouble(game)).toBe(false);
+    save.party.push(createMonster('kororin', 20, { shinyChance: 0 }));
+    expect(canDouble(game)).toBe(true);
   });
 });

@@ -11,7 +11,6 @@ import type { MajorStatus } from '../../data/schema';
 import { SIZE_CLASS } from '../../data/sizes';
 import { SPECIES } from '../../data/species';
 import { spriteBounds, type Img } from '../../game/sprites';
-import type { Side } from '../engine/state';
 import { parJolt } from './ambient';
 import type { Motion } from './player';
 
@@ -85,15 +84,15 @@ const BAND = 4;
 
 export class MonDrawer {
   private tmp: HTMLCanvasElement | null = null;
-  /** 休みの動きで 持ち上がった px（状態異常の 粒も いっしょに 動かす） */
-  readonly lift: [number, number] = [0, 0];
+  /** 休みの動きで 持ち上がった px（状態異常の 粒も いっしょに 動かす）。表示の 番号（slot * 2 + side）ごと */
+  readonly lift: number[] = [0, 0, 0, 0];
 
   /**
-   * 1 体を描く。base は 絵の下端の中央（足元）。t は 画面の フレーム。
+   * 1 体を描く。p は 表示の 番号（slot * 2 + side。奇数が あいて）。base は 絵の下端の中央（足元）。t は 画面の フレーム。
    * stopped: ヒットストップ中（点滅せず 白く光る）
    */
-  draw(ctx: CanvasRenderingContext2D, side: Side, img: Img, base: { x: number; y: number }, d: MonView, m: Motion, t: number, stopped: boolean): void {
-    this.lift[side] = 0;
+  draw(ctx: CanvasRenderingContext2D, p: number, img: Img, base: { x: number; y: number }, d: MonView, m: Motion, t: number, stopped: boolean): void {
+    this.lift[p] = 0;
     if (!d.visible || !d.snap) return;
     if (!stopped && d.flash > 0 && Math.floor(d.flash / 3) % 2 === 0) return;
     const st = d.status;
@@ -106,13 +105,13 @@ export class MonDrawer {
     let flap = 0;
     let sway = 0;
     if (!frozen && d.scale === 1 && d.sink === 0 && m.park === 0) {
-      const p = IDLE[bodyOf(d.snap.species)];
+      const q = IDLE[bodyOf(d.snap.species)];
       const slow = st === 'slp' ? 1.7 : 1;
-      const ph = side * 37;
-      if (p.breath) stretch = Math.round(((1 - Math.cos(((t + ph) * TAU) / (p.breathT * slow))) / 2) * p.breath);
-      if (p.bob) bob = Math.round(Math.sin(((t + ph) * TAU) / (p.bobT * slow)) * p.bob * (st === 'slp' ? 0.4 : 1));
-      if (p.flap && st !== 'slp') flap = Math.sin(((t + ph) * TAU) / p.flapT) * p.flap;
-      if (p.sway && st !== 'slp') sway = p.sway;
+      const ph = p * 37;
+      if (q.breath) stretch = Math.round(((1 - Math.cos(((t + ph) * TAU) / (q.breathT * slow))) / 2) * q.breath);
+      if (q.bob) bob = Math.round(Math.sin(((t + ph) * TAU) / (q.bobT * slow)) * q.bob * (st === 'slp' ? 0.4 : 1));
+      if (q.flap && st !== 'slp') flap = Math.sin(((t + ph) * TAU) / q.flapT) * q.flap;
+      if (q.sway && st !== 'slp') sway = q.sway;
     }
     // まひ: 火花の ときに ぴくっと
     const jolt = st === 'par' && parJolt(t) ? ((t >> 1) % 2 ? 2 : -2) : 0;
@@ -123,7 +122,7 @@ export class MonDrawer {
     const cx = base.x + d.offX + m.ox + jolt;
     const x = Math.round(cx - w / 2);
     const y = Math.round(base.y - h + d.offY + m.oy + bob);
-    this.lift[side] = Math.min(0, bob) - stretch;
+    this.lift[p] = Math.min(0, bob) - stretch;
     // ---- 色（白く光る・状態異常）
     let white = Math.max(d.white, m.white);
     if (stopped) white = Math.max(white, 0.85);
@@ -136,7 +135,7 @@ export class MonDrawer {
     const src: Img = white > 0.01 || tintA > 0.01 ? this.paint(img, tint, tintA, white, frozen) : img;
     // ---- 足元の影（敵だけ。味方の足元はメッセージ欄の下）。浮いているほど 小さく うすく
     const sink = Math.max(d.sink, m.crop);
-    if (side === 1 && d.scale > 0.5 && sink === 0 && m.park === 0) {
+    if ((p & 1) === 1 && d.scale > 0.5 && sink === 0 && m.park === 0) {
       const b = spriteBounds(img);
       const up = Math.max(0, -(bob + Math.min(0, m.oy)));
       const k = Math.max(0.5, 1 - up / 60);
@@ -171,7 +170,7 @@ export class MonDrawer {
       for (let by = 0; by < ih; by += BAND) {
         const bh = Math.min(BAND, ih - by);
         const k = 1 - by / ih;
-        const off = Math.round(Math.sin((t + side * 50) / 16 + by / 22) * sway * (0.4 + 0.6 * k));
+        const off = Math.round(Math.sin((t + p * 50) / 16 + by / 22) * sway * (0.4 + 0.6 * k));
         const dy = Math.round(y + by * fy);
         const dh = Math.round(y + (by + bh) * fy) - dy;
         if (dh > 0) ctx.drawImage(src, 0, by, iw, bh, x + off, dy, w, dh);

@@ -99,19 +99,41 @@ function installHelpers(base) {
       const b = t.b;
       const { MOVES } = await mod('data/moves.ts');
       const { effectiveness } = await mod('data/types.ts');
-      const me = b.player;
-      const foe = b.enemy;
+      // ダブルは いま えらんでいる 1 体と、場の 相手の うち いちばん 効く 相手
+      const me = b.isDouble ? t.chooserMon() : b.player;
+      const foes = b.isDouble ? b.fielded(1) : [b.enemy];
       let best = 0;
       let bestScore = -1;
       me.mon.moves.forEach((slot, i) => {
         if (!b.canUseMove(me, i)) return;
         const m = MOVES[slot.id];
         if (!m) return;
-        let score = m.cat === 'status' ? 1 : (m.power || 40) * (m.hits ? (m.hits[0] + m.hits[1]) / 2 : 1) * effectiveness(m.type, foe.types) * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100) ** 2; // あたりにくい技は さけぎみに
+        const eff = Math.max(...foes.map((f) => effectiveness(m.type, f.types)));
+        let score = m.cat === 'status' ? 1 : (m.power || 40) * (m.hits ? (m.hits[0] + m.hits[1]) / 2 : 1) * eff * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100) ** 2; // あたりにくい技は さけぎみに
         if (m.cat !== 'status') score *= m.cat === 'phys' ? me.stats.atk : me.stats.spa;
         if (score > bestScore) { bestScore = score; best = i; }
       });
       t.moveCursor = best;
+      return best;
+    },
+    /** ダブルの ねらい: いちばん 効く 相手に カーソルを あわせる（えらべる 技のとき） */
+    async bestTarget() {
+      const t = g.scenes.top;
+      const b = t.b;
+      const a = t.aim;
+      if (!a || !a.pick) return null;
+      const { MOVES } = await mod('data/moves.ts');
+      const { effectiveness } = await mod('data/types.ts');
+      const m = MOVES[t.chooserMon().mon.moves[a.slot]?.id];
+      let best = -1;
+      let bestScore = -1;
+      a.targets.forEach((p, i) => {
+        const c = b.at(p);
+        if (!c || p.side !== 1 || !m) return;
+        const score = effectiveness(m.type, c.types) * 1000 - c.mon.hp / 1000;
+        if (score > bestScore) { bestScore = score; best = i; }
+      });
+      if (best >= 0) a.cursor = best;
       return best;
     },
     /** (tx,ty) まで（adjOf なら その人の となりまで）の道 */
@@ -315,6 +337,9 @@ async function settle(limit = 3000) {
           await press('z', 120);
         } else if (t.mode === 'moves') {
           await page.evaluate(() => window.__pt.bestMove());
+          await press('z', 120);
+        } else if (t.mode === 'target') {
+          await page.evaluate(() => window.__pt.bestTarget());
           await press('z', 120);
         } else await press('z', 70);
         break;

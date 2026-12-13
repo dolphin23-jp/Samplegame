@@ -8,6 +8,8 @@
  * - ずっと続くもの: 状態異常の粒・天気・フィールド（ambient.ts）、モンスターの 休みの動き（monDraw.ts）。
  * - 設定: たたかいの えんしゅつ「みない」では 技の演出・ヒットストップ・小さな合図を出さない。
  *   「はやい」は 演出の時間を 2 倍の速さで進める（メッセージの速さは かえない）。
+ * - モンスターは 表示の 番号（slot * 2 + side）で さす。シングルは 0 = みかた・1 = あいて で、ダブルは 2・3 も つかう。
+ *   ダブルの 技は 'use' の targets の 先頭を ねらって cast し、'hit' ごとに その 相手の 所で impact（まとめて あたる 技は 全員に）。
  */
 import { MOVES } from '../../data/moves';
 import type { Terrain, Weather } from '../../data/schema';
@@ -16,7 +18,7 @@ import type { Game } from '../../engine/scene';
 import type { Monster } from '../../game/monster';
 import type { Img } from '../../game/sprites';
 import { battleBackground } from '../backdrop';
-import type { BattleEvent, Side } from '../engine/state';
+import type { BattleEvent, Pos } from '../engine/state';
 import { drawStatusLoop, TerrainFx, WeatherFx } from './ambient';
 import { fxDef, preloadFx, warmKeyed, type FxFamily } from './assets';
 import { TERRAIN_COLORS } from './colors';
@@ -32,6 +34,8 @@ type Step = () => boolean;
 
 /** battleScene の 表示の状態（Disp）のうち ここで さわる所 */
 export interface FxDisp extends MonView {
+  /** 名前（ダブルで メッセージの 主を さがす） */
+  name: string;
   hp: number;
   shownHp: number;
   maxHp: number;
@@ -39,13 +43,16 @@ export interface FxDisp extends MonView {
 
 export interface BattleFxHost {
   game: Game;
-  disp: readonly [FxDisp, FxDisp];
-  /** モンスターの 見える四角（休んでいる位置） */
-  rect(side: Side): Rect;
+  /** 表示の 番号（slot * 2 + side）ごとの 状態 */
+  disp: readonly FxDisp[];
+  /** ダブルバトル（メッセージの 主を 名前で さがす） */
+  double: boolean;
+  /** モンスターの 見える四角（休んでいる位置）。p は 表示の 番号 */
+  rect(p: number): Rect;
   /** ステップを積む */
   queue(...s: Step[]): void;
   /** エンジンの上で いま 空や 地中に いるか（2 ターン技の 1 ターン目のあと） */
-  hidden(side: Side): boolean;
+  hidden(p: number): boolean;
   /** 背景の名前（明るさを しらべる） */
   bg: string;
   weather: Weather | null;
@@ -58,7 +65,8 @@ interface Cur {
   fx: MoveFx;
   rec: Recipe;
   ctx: PlayCtx;
-  hits: number;
+  /** 相手（表示の 番号）ごとの 当たった 回数 */
+  hits: Map<number, number>;
 }
 
 const WEATHER_TYPE: Record<Weather, TypeId> = { sun: 'fire', rain: 'water', sand: 'rock', snow: 'ice' };
@@ -82,8 +90,11 @@ const DMG_CUES: [RegExp, CueId][] = [
 const HEAL_CUE = /いやしのこけ|わかばの めぐみ|あまつゆで|ゆきで かいふく|どくで げんきに|を たべて かいふく|で かいふくした|HPが \d+ かいふく/;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
-/** 奥（あいて）から */
-const BACK_FIRST: readonly Side[] = [1, 0];
+/** 奥（あいて）から（表示の 番号） */
+const BACK_FIRST: readonly number[] = [3, 1, 2, 0];
+/** イベントの side・slot → 表示の 番号 */
+const posOf = (e: { side: 0 | 1; slot?: number }): number => (e.slot ?? 0) * 2 + e.side;
+const ptOf = (p: Pos): number => p.slot * 2 + p.side;
 /** 合図の レシピは '$' の素材を 使わない（入れものだけ） */
 const NO_PARAMS: FxParams = {
   $elem: 'sparkle', $proj: 'orb', $rain: 'orb', $stream: 'smoke', $ground: 'dust', $aura: 'orb', $status: 'sparkle',
@@ -95,7 +106,7 @@ export class BattleFx {
   readonly sky = new WeatherFx();
   readonly ground = new TerrainFx();
   private mons = new MonDrawer();
-  private confused: [boolean, boolean] = [false, false];
+  private confused: boolean[] = [false, false, false, false];
   private cur: Cur | null = null;
   /** 技名の メッセージ（つづけて 演出が 出るので 待ちを みじかく） */
   private short = new Set<number>();
@@ -166,7 +177,9 @@ export class BattleFx {
     const charge = CHARGE.find(([re]) => re.test(text))?.[1] ?? null;
     const failed = FAILED.test(text);
     const blocked = BLOCKED.test(text);
-    const side = e.side;
+    const side = posOf(e);
+    // ダブル: ねらった 相手（まとめて あたる 技は 先頭。自分だけの 技は 正面）
+    const aim = (e.targets ?? []).map(ptOf).find((p) => p !== side);
     let run: Run | null = null;
     let id = 0;
     this.host.queue(() => {
@@ -189,10 +202,10 @@ export class BattleFx {
         else if (!charge && fx.tier === 1 && !rec.cast.some((o) => o.op === 'dim')) parts.push([BIG_CAST, off]);
         parts.push([rec.cast, off]);
         const ctx: PlayCtx = {
-          user: side, color: fx.color, terrain: TERRAIN_COLORS[mv.terrain ?? this.ground.cur ?? 'psychic'],
+          user: side, foe: aim, color: fx.color, terrain: TERRAIN_COLORS[mv.terrain ?? this.ground.cur ?? 'psychic'],
           params: fx.params, tier: charge ? 0 : fx.tier, hit: 0, blocked, onFeel: null,
         };
-        this.cur = charge ? null : { fx, rec, ctx, hits: 0 };
+        this.cur = charge ? null : { fx, rec, ctx, hits: new Map() };
         run = this.player.play(parts, ctx);
         id = run.id;
       }
@@ -200,13 +213,14 @@ export class BattleFx {
     });
   }
 
-  /** 当たった（side は 当たった側） */
+  /** 当たった（side・slot は 当たった モンスター） */
   hit(e: Extract<BattleEvent, { t: 'hit' }>, i: number, batch: BattleEvent[]): void {
+    const at = posOf(e);
     // 当たりの あとの HP（ダメージの 大きさ・たおしたか）
     let after = -1;
     for (let j = i + 1; j < batch.length; j++) {
       const x = batch[j];
-      if (x.t === 'hp' && x.side === e.side) { after = x.hp; break; }
+      if (x.t === 'hp' && posOf(x) === at) { after = x.hp; break; }
       if (x.t === 'hit' || x.t === 'use') break;
     }
     let run: Run | null = null;
@@ -214,16 +228,20 @@ export class BattleFx {
     let n = 0;
     this.host.queue(() => {
       if (n++ === 0) {
-        const d = this.host.disp[e.side];
+        const d = this.host.disp[at];
         const frac = after >= 0 ? clamp((d.hp - Math.max(0, after)) / d.maxHp, 0, 1) : 0.15;
         const ko = after >= 0 && after <= 0;
         const ohko = ko && d.hp >= d.maxHp;
-        const feel = (): void => this.feel(e.side, e.eff, e.crit, frac, ko, ohko);
+        const feel = (): void => this.feel(at, e.eff, e.crit, frac, ko, ohko);
         const c = this.cur;
         if (!this.anim || !c || !c.rec.impact) { feel(); return false; }
+        const k = c.hits.get(at) ?? 0;
+        c.hits.set(at, k + 1);
         const parts: [FxOp[], number][] = [[c.rec.impact, 0]];
-        if (c.fx.tier === 2 && c.hits === 0) parts.push([SIG_IMPACT, 0]);
-        const ctx: PlayCtx = { ...c.ctx, hit: c.hits++, blocked: false, onFeel: feel };
+        if (c.fx.tier === 2 && k === 0) parts.push([SIG_IMPACT, 0]);
+        // シングルは いつも 正面の 相手（foe は そのまま）。ダブルは 当たった 相手の 所で
+        const foe = this.host.double ? at : c.ctx.foe;
+        const ctx: PlayCtx = { ...c.ctx, foe, hit: k, blocked: false, onFeel: feel };
         run = this.player.play(parts, ctx);
         id = run.id;
         return false;
@@ -235,7 +253,7 @@ export class BattleFx {
   }
 
   /** 当たりの 手ごたえ（音・点滅・ヒットストップ・ゆれ・光・のけぞり） */
-  private feel(side: Side, eff: number, crit: boolean, frac: number, ko: boolean, ohko: boolean): void {
+  private feel(side: number, eff: number, crit: boolean, frac: number, ko: boolean, ohko: boolean): void {
     const audio = this.host.game.audio;
     audio.sfx(eff > 1 ? 'hitSuper' : eff < 1 ? 'hitWeak' : 'hit');
     const d = this.host.disp[side];
@@ -272,11 +290,12 @@ export class BattleFx {
 
   /** HP の バー（d.shownHp）を 動かす。大きいダメージほど 長く、でも 1 あたりは 速く */
   hp(e: Extract<BattleEvent, { t: 'hp' }>, i: number, batch: BattleEvent[]): void {
+    const at = posOf(e);
     const prev = batch[i - 1];
-    const afterHit = prev?.t === 'hit' && prev.side === e.side;
+    const afterHit = prev?.t === 'hit' && posOf(prev) === at;
     const next = batch[i + 1];
     const text = next?.t === 'msg' ? next.text : '';
-    const d = this.host.disp[e.side];
+    const d = this.host.disp[at];
     let from = 0;
     let to = 0;
     let dur = 1;
@@ -289,7 +308,7 @@ export class BattleFx {
         const frac = Math.abs(to - from) / d.maxHp;
         dur = Math.max(6, Math.round(8 + 50 * Math.sqrt(frac)));
         p = 0;
-        if (!afterHit && this.anim && to !== from) this.hpCue(e.side, to < from, text, batch, i);
+        if (!afterHit && this.anim && to !== from) this.hpCue(at, to < from, text, batch, i);
       }
       p = Math.min(1, p + this.speed / dur);
       d.shownHp = from + (to - from) * (1 - (1 - p) * (1 - p));
@@ -300,15 +319,15 @@ export class BattleFx {
   }
 
   /** 技いがいで HP が かわった ときの 合図（やけど・どく・すなあらし・やどりぎ・はんどう・かいふく） */
-  private hpCue(side: Side, down: boolean, text: string, batch: BattleEvent[], i: number): void {
+  private hpCue(side: number, down: boolean, text: string, batch: BattleEvent[], i: number): void {
     if (!down) {
       if (HEAL_CUE.test(text)) this.cue('heal', side);
       return;
     }
     const hit = DMG_CUES.find(([re]) => re.test(text));
     if (hit?.[1] === 'dmg_seed') {
-      // やどりぎ: すわれる側が foe、すう側が user
-      this.cue('dmg_seed', side === 0 ? 1 : 0);
+      // やどりぎ: すわれる側が foe、すう側が user（ダブルは 同じ 場所の 相手が すう）
+      this.cue('dmg_seed', side ^ 1, '#ffffff', side);
       return;
     }
     if (hit) { this.cue(hit[1], side); return; }
@@ -320,30 +339,31 @@ export class BattleFx {
   }
 
   /** 合図を すぐ出す（待たない） */
-  private cue(id: CueId, user: Side, color = '#ffffff'): void {
+  private cue(id: CueId, user: number, color = '#ffffff', foe?: number): void {
     if (!this.anim) return;
-    this.player.play([[CUES[id], 0]], this.ctxFor(user, color));
+    this.player.play([[CUES[id], 0]], this.ctxFor(user, color, foe));
   }
 
-  private ctxFor(user: Side, color: string): PlayCtx {
-    return { user, color, terrain: TERRAIN_COLORS[this.ground.cur ?? 'psychic'], params: NO_PARAMS, tier: 0, hit: 0, blocked: false, onFeel: null };
+  private ctxFor(user: number, color: string, foe?: number): PlayCtx {
+    return { user, foe, color, terrain: TERRAIN_COLORS[this.ground.cur ?? 'psychic'], params: NO_PARAMS, tier: 0, hit: 0, blocked: false, onFeel: null };
   }
 
   // ------------------------------------------------------------ 状態・能力・場
   status(e: Extract<BattleEvent, { t: 'status' }>): void {
-    const d = this.host.disp[e.side];
+    const at = posOf(e);
+    const d = this.host.disp[at];
     this.host.queue(() => {
       d.status = e.status;
       if (e.status) {
         this.host.game.audio.sfx('status');
-        this.cue(`st_${e.status}` as CueId, e.side);
+        this.cue(`st_${e.status}` as CueId, at);
       }
       return true;
     }, this.wait(e.status ? 24 : 1, e.status ? 16 : 1));
   }
 
-  /** 能力が かわった（音は battleScene が出す） */
-  boost(side: Side, up: boolean): void {
+  /** 能力が かわった（音は battleScene が出す。p は 表示の 番号） */
+  boost(side: number, up: boolean): void {
     this.cue(up ? 'up' : 'down', side);
   }
 
@@ -353,10 +373,10 @@ export class BattleFx {
 
   terrain(e: Extract<BattleEvent, { t: 'terrain' }>, i: number, batch: BattleEvent[]): void {
     // はった モンスター（直前の 技・くりだし）の 足元から ひろげる
-    let side: Side | -1 = -1;
+    let side = -1;
     for (let j = i - 1; j >= 0 && side < 0; j--) {
       const x = batch[j];
-      if (x.t === 'use' || x.t === 'send') side = x.side;
+      if (x.t === 'use' || x.t === 'send') side = posOf(x);
     }
     const from = side;
     this.host.queue(() => {
@@ -371,17 +391,23 @@ export class BattleFx {
 
   /** メッセージに あわせた 合図（こんらん・まもった・しびれた など。メッセージと 同時に 出す） */
   msg(text: string, i: number, batch: BattleEvent[]): void {
-    let side: Side = text.startsWith('やせいの ') || text.startsWith('あいての ') ? 1 : 0;
+    let side = text.startsWith('やせいの ') || text.startsWith('あいての ') ? 1 : 0;
+    /** だれの ことか（ダブルで 名前を さがす 文） */
+    let who = text;
     let id: CueId | null = null;
     if (/は こんらんした！$/.test(text)) id = 'confuse';
     else if (/こんらんが とけた/.test(text)) {
-      this.host.queue(() => { this.confused[side] = false; return true; });
+      this.host.queue(() => {
+        if (this.host.double) side = this.speaker(text, side);
+        this.confused[side] = false;
+        return true;
+      });
       return;
     } else if (/は こんらんしている！$/.test(text)) id = 'confuse';
     else if (/じぶんを こうげきした/.test(text)) {
       // 名前が ないので 直前の「こんらんしている」から
       const prev = batch[i - 1];
-      if (prev?.t === 'msg') side = prev.text.startsWith('やせいの ') || prev.text.startsWith('あいての ') ? 1 : 0;
+      if (prev?.t === 'msg') { who = prev.text; side = prev.text.startsWith('やせいの ') || prev.text.startsWith('あいての ') ? 1 : 0; }
       id = 'selfHit';
     } else if (/まもりを かためている！$/.test(text)) id = 'block';
     else if (/からだが しびれて うごけない/.test(text)) id = 'parJolt';
@@ -391,6 +417,8 @@ export class BattleFx {
     if (!id) return;
     const cue = id;
     this.host.queue(() => {
+      // ダブル: 名前で だれの ことか さがす（演出の 時点の 名前で）
+      if (this.host.double) side = this.speaker(who, side);
       if (cue === 'confuse') this.confused[side] = true;
       if (cue === 'selfHit') { this.host.game.audio.sfx('hitWeak'); this.player.startClip(side, 'recoil', 18, 0.8, 0); }
       this.cue(cue, side);
@@ -398,15 +426,27 @@ export class BattleFx {
     });
   }
 
+  /** ダブル: メッセージの 主（「あいての ○○は」・「○○は」）の 表示の 番号。見つからなければ fallback */
+  private speaker(text: string, fallback: number): number {
+    let best = fallback;
+    let len = 0;
+    this.host.disp.forEach((d, p) => {
+      if (!d.snap || !d.name) return;
+      const who = (p & 1) === 1 ? `あいての ${d.name}` : d.name;
+      if (who.length > len && text.startsWith(who)) { best = p; len = who.length; }
+    });
+    return best;
+  }
+
   // ------------------------------------------------------------ 出し入れ・たおれる
-  /** 入れかえ・たおれた: その側の 演出の 状態を もどす */
-  reset(side: Side): void {
+  /** 入れかえ・たおれた: その モンスター（表示の 番号）の 演出の 状態を もどす */
+  reset(side: number): void {
     this.confused[side] = false;
     this.player.resetSide(side);
   }
 
   /** たおれて 沈む（大きい絵ほど ゆっくり）。足元に すなけむり */
-  faint(side: Side): Step {
+  faint(side: number): Step {
     const d = this.host.disp[side];
     let p = -1;
     let dur = 16;
@@ -439,7 +479,7 @@ export class BattleFx {
       // 空や 地中から もどる（しびれて 技が 出なかった など）
       for (const s of BACK_FIRST) {
         const m = this.player.motion[s];
-        if (m.park && !this.host.hidden(s)) this.player.startClip(s, m.park === 1 ? 'drop' : 'emerge', 12, 1, s === 0 ? 1 : -1);
+        if (m.park && !this.host.hidden(s)) this.player.startClip(s, m.park === 1 ? 'drop' : 'emerge', 12, 1, (s & 1) === 0 ? 1 : -1);
       }
     }
     // 明るい背景のときの 素材を 1 フレームに 1 つずつ 用意する
@@ -461,7 +501,7 @@ export class BattleFx {
     this.player.drawBack(ctx);
   }
 
-  drawMon(ctx: CanvasRenderingContext2D, side: Side, img: Img, base: { x: number; y: number }, d: FxDisp): void {
+  drawMon(ctx: CanvasRenderingContext2D, side: number, img: Img, base: { x: number; y: number }, d: FxDisp): void {
     const p = this.player;
     this.mons.draw(ctx, side, img, base, d, p.motion[side], this.t, p.stop > 0 && p.stopSide === side);
   }
@@ -477,7 +517,7 @@ export class BattleFx {
       this.loopRect.y = r.y + m.oy + this.mons.lift[s];
       this.loopRect.w = r.w;
       this.loopRect.h = r.h;
-      drawStatusLoop(ctx, d.status, this.confused[s], this.loopRect, this.t, s);
+      drawStatusLoop(ctx, d.status, this.confused[s], this.loopRect, this.t, s & 1);
     }
     this.player.drawFront(ctx);
   }

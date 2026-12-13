@@ -197,6 +197,10 @@ export default async function (pt) {
     await pt.boost(22);
     await go(pt, 'route3');
     await pt.heal(); // とちゅうの こや（route3_hut）で やすむ かわり
+    // ダブル（2 人組）。見つかって いなければ こちらから 話しかける
+    await pt.talk('trainer_route3_pair');
+    await pt.expectFlag('trainer_route3_pair');
+    await pt.heal();
     await go(pt, 'kaneyama_mine');
     await pt.heal();
     await go(pt, 'kaneyama_mine_b1');

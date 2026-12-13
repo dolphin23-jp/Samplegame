@@ -18,6 +18,30 @@ const skyHealer: Script = async (s) => {
   }
 };
 
+/**
+ * かんぶ 2 人の けじめ（寄り道のダブルバトル）。大遺跡で べつべつに たおした シグレと ツムジが、
+ * はしの とちゅうで ふたりそろって まっている。どちらに 話しかけても はじまる。勝つと はしを さる。
+ * たたかえる モンスターが 1 体だけなら ことわられる（TrainerDef の decline）。
+ */
+const adminDuo: Script = async (s) => {
+  s.bgm('hq');
+  s.faceToPlayer('d_shigure');
+  s.faceToPlayer('d_tsumuji');
+  await s.say('……きたわね。 ボスは そらの さいだんで\nあなたを まっているわ。', WHO.shigure);
+  await s.say('けどよ！ オレたち ふたりとも おまえに\nまけっぱなしじゃ はなしが おわらねえ！', WHO.tsumuji);
+  await s.say('これは だんの めいれいじゃない。\nわたしたちの けじめよ。', WHO.shigure);
+  await s.say('あめと かぜ、 ふたりぶんの あらしだ！\nまとめて ふきとばしてやる！', WHO.tsumuji);
+  if (!(await s.battle('d_admins'))) { s.restoreBgm(); return; }
+  await s.say('……あめが やんで、 かぜも おさまった。', WHO.shigure);
+  await s.say('ちぇっ。 ふたりがかりでも かてねえのかよ。', WHO.tsumuji);
+  await s.say('いきなさい。 ユウナギさまを とめられるのは\nきっと あなただけ。', WHO.shigure);
+  await s.say('……ボスに よろしくな！', WHO.tsumuji);
+  s.sfx('run');
+  s.hide('d_shigure');
+  s.hide('d_tsumuji');
+  s.restoreBgm();
+};
+
 const BRIDGE: MapDef = {
   id: 'sky_bridge', name: 'てんの はし', theme: 'sky', bgm: 'sky',
   rows: [
@@ -91,6 +115,9 @@ const BRIDGE: MapDef = {
     { kind: 'trainer', x: 24, y: 23, trainer: 'bridge_4', sprite: 'ace_m', facing: 'left', sight: 5 },
     { kind: 'trainer', x: 7, y: 14, trainer: 'bridge_5', sprite: 'scientist', facing: 'right', sight: 2 },
     { kind: 'trainer', x: 20, y: 8, trainer: 'bridge_6', sprite: 'oldman', facing: 'left', sight: 4 },
+    // かんぶ 2 人の ダブルバトル（寄り道。勝つと いなくなる）
+    { kind: 'npc', id: 'd_shigure', x: 8, y: 32, sprite: 'shigure', facing: 'down', move: 'still', hideIf: 'trainer_d_admins', script: adminDuo },
+    { kind: 'npc', id: 'd_tsumuji', x: 9, y: 32, sprite: 'tsumuji', facing: 'down', move: 'still', hideIf: 'trainer_d_admins', script: adminDuo },
     { kind: 'item', x: 9, y: 31, item: 'tm21', flag: 'item_sky_bridge_1' },
     { kind: 'item', x: 25, y: 24, item: 'high_capsule', count: 3, flag: 'item_sky_bridge_2' },
     { kind: 'item', x: 2, y: 36, item: 'drop_max', flag: 'item_sky_bridge_3', hidden: true },

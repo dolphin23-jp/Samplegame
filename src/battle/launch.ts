@@ -82,8 +82,17 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     canLose: opts.canLose,
     place: 'other',
     weather: mapWeather(field.weather),
+    format: tr.format,
   });
 }
+
+/** ダブルの しょうぶが できるか（たたかえる モンスターが 2 体 いる） */
+export function canDouble(game: Game): boolean {
+  return game.save.party.filter((m) => !isFainted(m)).length >= 2;
+}
+
+/** ダブルの しょうぶを ことわる ときの ことば */
+export const DOUBLE_DECLINE = 'モンスターが 2ひき いないと しょうぶ できないね。\nげんきな モンスターを つれて きてよ！';
 
 /** 全滅: お金を少し失って、最後に休んだ場所へ戻る */
 export async function whiteout(game: Game, field: FieldScene): Promise<void> {

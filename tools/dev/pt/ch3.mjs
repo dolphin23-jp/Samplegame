@@ -146,6 +146,11 @@ export default async function (pt) {
 
   await pt.stage('sky_bridge', async () => {
     await pt.boost(56);
+    // かんぶ 2 人の ダブル（寄り道）。勝つと 2 人は いなくなる
+    await pt.talk('d_shigure');
+    await pt.expectFlag('trainer_d_admins');
+    if ((await pt.page.evaluate(() => window.__pt.actor('d_tsumuji')))?.visible) throw new Error('ツムジが のこっている');
+    await pt.heal();
     await pt.inspect(4, 7, 'bridge_statue');
     await pt.go('amatsushima');
   });

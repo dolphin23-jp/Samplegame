@@ -213,6 +213,10 @@ export const MAPS: MapDef[] = [
       { kind: 'npc', id: 'keeper', x: 16, y: 20, sprite: 'oldwoman', facing: 'left', move: 'still', showIf: 'trial5_done', hideIf: FLAGS.gotWindFeather, script: keeperOutside },
       { kind: 'trainer', x: 8, y: 21, trainer: 'shiosai_1', sprite: 'swimmer_m', facing: 'down', sight: 3 },
       { kind: 'trainer', x: 31, y: 25, trainer: 'shiosai_2', sprite: 'lass', facing: 'left', sight: 4 },
+      // ダブル（きょうだい。どちらに 見つかっても しょうぶ）
+      { kind: 'trainer', x: 35, y: 23, trainer: 'shiosai_pair', sprite: 'swimmer_f', facing: 'left', sight: 4 },
+      { kind: 'trainer', x: 35, y: 24, trainer: 'shiosai_pair', id: 'trainer_shiosai_pair_2', sprite: 'swimmer_m', facing: 'left', sight: 4,
+        after: 'ねえちゃんの さくせん、 まけると\nいつも ぼくの せいに されるんだ……' },
       { kind: 'trigger', x: 16, y: 2, w: 8, h: 1, hideIf: 'trial5_done', script: roughWaves },
       item(36, 4, 'pp_drop', 'item_shiosai_1', { hidden: true }),
       item(2, 26, 'drop_l', 'item_shiosai_2'),

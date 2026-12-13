@@ -5,10 +5,11 @@
  * - 素材や画面効果は あらかじめ作った入れもの（プール）を使いまわす。毎フレームの new は しない。
  * - 時間は 1 tick = 60fps の 1 フレーム。「はやい」設定では 1 フレームに 2 tick 進める（battleFx.ts）。
  * - ヒットストップ中は 時間を止める（素材も 動きも 止まる。画面の ゆれだけ続く）。
+ * - モンスターの 位置は 表示の 番号（slot * 2 + side。シングルは 0 = みかた・1 = あいて）。偶数が みかた・奇数が あいて。
+ *   'foe' は ctx.foe（ダブルで ねらった 相手。省略なら 正面の 相手 = user ^ 1）。
  */
 import type { SfxName } from '../../audio/sfx';
 import { H, W } from '../../engine/screen';
-import type { Side } from '../engine/state';
 import { fxDef, fxKeyed, fxStrip, type FxDef, type FxFamily } from './assets';
 import type { FxParams, Tier } from './moveFx';
 import type { Ease, FamRef, FxOp, MonAct, Pt, SpriteOp, TintRef } from './recipes';
@@ -18,8 +19,8 @@ export interface Rect { x: number; y: number; w: number; h: number }
 
 /** 画面の側（battleScene）から もらうもの */
 export interface FxHost {
-  /** モンスターの見える四角（休んでいるときの位置） */
-  rect(side: Side): Rect;
+  /** モンスターの見える四角（休んでいるときの位置）。p は 表示の 番号（slot * 2 + side） */
+  rect(p: number): Rect;
   sfx(name: SfxName, rate?: number, gain?: number): void;
   /** 背景が明るい（加算の素材を そのまま重ねると白く とぶ） */
   bright(): boolean;
@@ -27,7 +28,10 @@ export interface FxHost {
 
 /** レシピを 1 回 再生するときの 条件 */
 export interface PlayCtx {
-  user: Side;
+  /** 技を つかう モンスター（表示の 番号） */
+  user: number;
+  /** 'foe' の モンスター（表示の 番号。省略なら user ^ 1） */
+  foe?: number;
   /** 'type' の色 */
   color: string;
   /** 'terrain' の色 */
@@ -116,6 +120,8 @@ const easeF = (e: Ease, p: number): number => {
     default: return p;
   }
 };
+/** 'foe' の 表示の 番号（ねらった 相手。なければ 正面の 相手） */
+const foeOf = (ctx: PlayCtx): number => ctx.foe ?? ctx.user ^ 1;
 const rnd = (a = 0): number => (a ? (Math.random() * 2 - 1) * a : 0);
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
@@ -128,9 +134,10 @@ export class FxPlayer {
   private shake = { amp: 0, dur: 1, t: 1, y: false };
   /** ヒットストップの残り（tick） */
   stop = 0;
-  /** ヒットストップ中に 白く光らせる側 */
-  stopSide: Side | -1 = -1;
-  readonly motion: [Motion, Motion] = [new Motion(), new Motion()];
+  /** ヒットストップ中に 白く光らせる モンスター（表示の 番号） */
+  stopSide = -1;
+  /** 表示の 番号ごとの 動き（シングルは 0・1 だけ 使う） */
+  readonly motion: readonly Motion[] = [new Motion(), new Motion(), new Motion(), new Motion()];
   private px = 0;
   private py = 0;
 
@@ -192,9 +199,9 @@ export class FxPlayer {
     this.stop = 0;
   }
 
-  /** 片側の 動きを もとに もどす（入れかえ・たおれた とき） */
-  resetSide(side: Side): void {
-    const m = this.motion[side];
+  /** 1 体の 動きを もとに もどす（入れかえ・たおれた とき） */
+  resetSide(p: number): void {
+    const m = this.motion[p];
     for (const c of m.clips) c.on = false;
     m.park = 0;
   }
@@ -222,7 +229,7 @@ export class FxPlayer {
       if (!e.on) continue;
       if (++e.t >= e.tin + e.hold + e.tout) e.on = false;
     }
-    for (let s = 0; s < 2; s++) this.stepMotion(s as Side);
+    for (let p = 0; p < this.motion.length; p++) this.stepMotion(p);
   }
 
   private advance(run: Run): void {
@@ -268,8 +275,8 @@ export class FxPlayer {
         this.host.sfx(op.name, op.rate, op.gain);
         break;
       case 'mon': {
-        const side: Side = op.who === 'user' ? ctx.user : ctx.user === 0 ? 1 : 0;
-        this.startClip(side, op.act, op.dur, op.amp ?? 1, ctx.user === 0 ? 1 : -1);
+        const p = op.who === 'user' ? ctx.user : foeOf(ctx);
+        this.startClip(p, op.act, op.dur, op.amp ?? 1, (ctx.user & 1) === 0 ? 1 : -1);
         break;
       }
       case 'feel':
@@ -329,23 +336,23 @@ export class FxPlayer {
   }
 
   // ------------------------------------------------------------ モンスターの動き
-  startClip(side: Side, act: MonAct, dur: number, amp: number, attackDir: number): void {
-    const m = this.motion[side];
+  startClip(p: number, act: MonAct, dur: number, amp: number, attackDir: number): void {
+    const m = this.motion[p];
     const c = m.clips.find((x) => !x.on) ?? m.clips[0];
-    const r = this.host.rect(side);
+    const r = this.host.rect(p);
     c.on = true;
     c.act = act;
     c.t = 0;
     c.dur = Math.max(1, dur);
     c.amp = amp;
     // lunge・dash は 攻める向き、recoil は 攻撃して来た側から はなれる向き
-    c.dir = act === 'recoil' ? (side === 1 ? 1 : -1) : attackDir;
+    c.dir = act === 'recoil' ? ((p & 1) === 1 ? 1 : -1) : attackDir;
     c.size = Math.max(r.w, r.h);
     if (act === 'drop' || act === 'emerge') m.park = 0;
   }
 
-  private stepMotion(side: Side): void {
-    const m = this.motion[side];
+  private stepMotion(p: number): void {
+    const m = this.motion[p];
     m.ox = 0; m.oy = 0; m.sx = 1; m.sy = 1; m.white = 0; m.crop = m.park === 2 ? 1 : 0;
     if (m.park === 1) m.oy = -420;
     for (const c of m.clips) {
@@ -393,14 +400,14 @@ export class FxPlayer {
       }
       if (p >= 1) c.on = false;
     }
-    if (this.stop > 0 && this.stopSide === side) m.white = Math.max(m.white, 0.85);
+    if (this.stop > 0 && this.stopSide === p) m.white = Math.max(m.white, 0.85);
   }
 
   // ------------------------------------------------------------ 位置
   /** pt の位置を this.px / this.py に入れる */
   private resolve(pt: Pt, ctx: PlayCtx, def: FxDef | null): void {
-    const dir = ctx.user === 0 ? 1 : -1;
-    const foe: Side = ctx.user === 0 ? 1 : 0;
+    const dir = (ctx.user & 1) === 0 ? 1 : -1;
+    const foe = foeOf(ctx);
     let x: number;
     let y: number;
     if (pt.w === 'screen') {
@@ -412,8 +419,8 @@ export class FxPlayer {
       x = (a.x + a.w / 2 + b.x + b.w / 2) / 2;
       y = (a.y + a.h / 2 + b.y + b.h / 2) / 2;
     } else {
-      const side = pt.w === 'user' ? ctx.user : foe;
-      const r = this.host.rect(side);
+      const who = pt.w === 'user' ? ctx.user : foe;
+      const r = this.host.rect(who);
       const part = pt.p === 'auto' ? (def?.anchor === 'bottom' ? 'feet' : 'c') : pt.p ?? 'c';
       x = r.x + r.w / 2;
       y = r.y + r.h / 2;
@@ -421,7 +428,7 @@ export class FxPlayer {
       else if (part === 'top') y = r.y;
       else if (part === 'front') {
         y = r.y + r.h * 0.45;
-        x += (side === ctx.user ? dir : -dir) * r.w * 0.32;
+        x += (who === ctx.user ? dir : -dir) * r.w * 0.32;
       }
     }
     this.px = x + (pt.x ?? 0) * dir + rnd(pt.jx);
@@ -441,7 +448,7 @@ export class FxPlayer {
     const f0 = op.range ? op.range[0] : 0;
     const f1 = op.range ? Math.min(def.frames - 1, op.range[1]) : def.frames - 1;
     const art = def.dir === 'right' ? 1 : def.dir === 'left' ? -1 : 0;
-    const atk = ctx.user === 0 ? 1 : -1;
+    const atk = (ctx.user & 1) === 0 ? 1 : -1;
     for (let k = 0; k < n; k++) {
       const i = this.free();
       if (!i) return;

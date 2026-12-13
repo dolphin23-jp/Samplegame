@@ -40,6 +40,8 @@ export interface PartyOpts {
   prompt?: string;
   item?: string;
   active?: number;
+  /** 戦闘で 最初の カーソルを 置かない 枠（ダブルで もう 場に いる・入れかえに えらばれた モンスター） */
+  skip?: readonly number[];
   check?: (i: number) => string | null;
   onPick?: (i: number) => void;
   onClose?: () => void;
@@ -96,7 +98,7 @@ export class PartyScene extends Scene {
   constructor(game: Game, private opts: PartyOpts) {
     super(game);
     if (opts.mode === 'battle') {
-      const next = this.party.findIndex((m, i) => i !== opts.active && !isFainted(m));
+      const next = this.party.findIndex((m, i) => i !== opts.active && !opts.skip?.includes(i) && !isFainted(m));
       this.cursor = Math.max(0, next);
     }
   }

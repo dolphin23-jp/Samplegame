@@ -23,7 +23,7 @@ import { monsterSprite } from '../game/sprites';
 import { aliveCount, hasItem } from '../game/state';
 import { displayName, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
-import { battleBgFor, startWildBattle } from '../battle/launch';
+import { battleBgFor, canDouble, DOUBLE_DECLINE, startWildBattle } from '../battle/launch';
 import { FieldTouch } from './fieldTouch';
 import { arrive, dirTo, type Emote, type FollowState, followerMood, HOVER, moving, placeFollower, trailPos, trailStep, type TrailWorld } from './follower';
 import { followSprite, FOLLOW_FRAMES } from './followArt';
@@ -188,7 +188,7 @@ export class FieldScene extends Scene {
     const flags = this.game.save.flags;
     (this.map.def.objects ?? []).forEach((o, i) => {
       if (o.kind !== 'npc' && o.kind !== 'trainer') return;
-      const id = (o.kind === 'npc' && o.id) || (o.kind === 'trainer' ? `trainer_${o.trainer}` : `obj${i}`);
+      const id = (o.kind === 'npc' && o.id) || (o.kind === 'trainer' ? o.id ?? `trainer_${o.trainer}` : `obj${i}`);
       const a = this.makeActor(id, o, o.x, o.y, o.facing ?? 'down', o.sprite);
       a.visible = present(o, flags);
       a.speed = 2;
@@ -526,6 +526,8 @@ export class FieldScene extends Scene {
       const o = a.obj;
       if (!o || o.kind !== 'trainer' || !a.visible || o.sight <= 0) continue;
       if (this.game.save.flags[`trainer_${o.trainer}`]) continue;
+      // ダブルの トレーナーは こちらが 2 体 たたかえない ときは 声を かけてこない（話しかけると ことわる）
+      if (TRAINERS[o.trainer]?.format === 'double' && !canDouble(this.game)) continue;
       const [dx, dy] = DIRS[a.facing];
       // 水の上を 見通せるのは、自分が 水の上にいる（スイマーなど）か、プレイヤーが なみのり中のとき。
       // 岸の トレーナーは 水ぎわまでしか 歩いてこない（水の上は 歩かない）。水の上の岩や 人では さえぎられる
@@ -553,7 +555,12 @@ export class FieldScene extends Scene {
   async trainerEncounter(s: Parameters<Script>[0], a: Actor, o: TrainerObj, walk: number): Promise<void> {
     const tr = TRAINERS[o.trainer];
     if (!tr) { await s.say(`（トレーナー ${o.trainer} が みつかりません）`); return; }
+    // ダブル: たたかえる モンスターが 2 体 いなければ ことわる
+    if (tr.format === 'double' && !canDouble(this.game)) { await s.say(tr.decline ?? DOUBLE_DECLINE, `${tr.cls} ${tr.name}`); return; }
     if (tr.eyeBgm) s.bgm(tr.eyeBgm);
+    // 2 人組は もう 1 人も こちらに 気づく
+    const pair = this.actors.find((b) => b !== a && b.visible && b.obj?.kind === 'trainer' && b.obj.trainer === o.trainer);
+    if (pair) pair.exclaim = Math.max(pair.exclaim, 40);
     await s.exclaim(a.id);
     if (walk > 0) {
       const c: Record<Facing, string> = { up: 'u', down: 'd', left: 'l', right: 'r' };

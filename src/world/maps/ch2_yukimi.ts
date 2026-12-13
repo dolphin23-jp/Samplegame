@@ -68,6 +68,10 @@ export const MAPS: MapDef[] = [
       { kind: 'trainer', x: 8, y: 8, trainer: 'yukimi_skier2', sprite: 'skier', facing: 'left', sight: 4 },
       { kind: 'trainer', x: 33, y: 12, trainer: 'yukimi_oldman', sprite: 'oldman', facing: 'down', sight: 3 },
       { kind: 'trainer', x: 22, y: 24, trainer: 'yukimi_ace', sprite: 'ace_f', facing: 'up', sight: 3 },
+      // ダブル（2 人組。どちらに 見つかっても しょうぶ）
+      { kind: 'trainer', x: 15, y: 25, trainer: 'yukimi_pair', sprite: 'skier', facing: 'right', sight: 4 },
+      { kind: 'trainer', x: 15, y: 26, trainer: 'yukimi_pair', id: 'trainer_yukimi_pair_2', sprite: 'girl', facing: 'right', sight: 4,
+        after: 'ゆきの なかで ふたりで とっくん してたの。\nさむいけど たのしいよ！' },
       { kind: 'symbol', x: 30, y: 5, species: 'ginsetsu', level: 45, flag: 'sym_ginsetsu',
         text: 'ぎんいろの しかが しずかに こちらを みている。\nつのが オーロラの ように ひかった！' },
       item(36, 14, 'tm12', 'item_yukimi_1'),

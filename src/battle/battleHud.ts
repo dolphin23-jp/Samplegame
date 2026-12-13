@@ -4,6 +4,7 @@
  * 画面の配置（ENEMY_BOX など）は battleScene.ts のものを うけとって使い、ここでは決めない。
  * 表示する中身は BattleHud が持つ（エンジンの状態は 演出より先に進むので、入力を待っているときに写し、
  * 演出の あいだは 能力ランクの変化だけ イベントに合わせて動かす）。
+ * モンスターごとの 中身（能力ランク・ようすの窓）は 表示の 番号（slot * 2 + side。シングルは 0 = みかた・1 = あいて）で もつ。
  */
 import { ABILITIES } from '../data/abilities';
 import type { BoostKey, MajorStatus, MoveData } from '../data/schema';
@@ -73,8 +74,8 @@ export function revealsAbility(text: string, foeName: string, abilityId: string)
 const WEATHER_ABILITIES = new Set(['drought', 'drizzle', 'sand_stream', 'snow_warning']);
 
 export class BattleHud {
-  /** 表示している 能力ランク（[みかた, あいて]） */
-  stages: [Stages, Stages] = [zero(), zero()];
+  /** 表示している 能力ランク（表示の 番号ごと。シングルは [みかた, あいて]） */
+  stages: Stages[] = [zero(), zero(), zero(), zero()];
   field: FieldSnap = {
     weather: null, weatherTurns: 0, trickRoom: 0, terrain: null,
     sides: [
@@ -84,15 +85,18 @@ export class BattleHud {
   };
   /** この たたかいで 特性が わかった あいて（手持ちの番号） */
   readonly revealed = new Set<number>();
-  /** あいての ようすの窓（side）・わざの くわしい窓（わざの番号） */
-  info: Side | null = null;
+  /** ようすの窓（表示の 番号）・わざの くわしい窓（わざの番号） */
+  info: number | null = null;
   detail: number | null = null;
 
   /** エンジンの状態を写す（入力を待っているとき＝演出が追いついたとき） */
   sync(b: Battle): void {
     for (const s of [0, 1] as Side[]) {
-      const c = b.sides[s].active;
-      this.stages[s] = c ? { ...c.boosts } : zero();
+      const sd = b.sides[s];
+      sd.slots.forEach((x, slot) => {
+        const c = slot === 0 ? sd.active : x;
+        this.stages[slot * 2 + s] = c ? { ...c.boosts } : zero();
+      });
     }
     this.field = {
       weather: b.field.weather, weatherTurns: b.field.weatherTurns, trickRoom: b.field.trickRoom, terrain: terrainOf(b),
@@ -100,15 +104,15 @@ export class BattleHud {
     };
   }
 
-  /** 演出の とちゅうの 能力ランクの変化 */
-  boost(side: Side, stat: BoostKey, delta: number): void {
-    const st = this.stages[side];
+  /** 演出の とちゅうの 能力ランクの変化（p は 表示の 番号） */
+  boost(p: number, stat: BoostKey, delta: number): void {
+    const st = this.stages[p];
     st[stat] = Math.max(-6, Math.min(6, st[stat] + delta));
   }
 
   /** 入れかわった（ランクは もとに もどる） */
-  reset(side: Side): void {
-    this.stages[side] = zero();
+  reset(p: number): void {
+    this.stages[p] = zero();
   }
 
   /** ターンの イベントから、あいての特性が 見えたかを しらべる */
@@ -125,9 +129,9 @@ export class BattleHud {
     });
   }
 
-  /** 能力ランクの札（0 のものは出さない） */
-  stageChips(side: Side): Chip[] {
-    const st = this.stages[side];
+  /** 能力ランクの札（0 のものは出さない。p は 表示の 番号） */
+  stageChips(p: number): Chip[] {
+    const st = this.stages[p];
     return BOOST_KEYS.filter((k) => st[k]).map((k) => ({
       text: `${BOOST_SHORT[k]}${st[k] > 0 ? '+' : ''}${st[k]}`, color: st[k] > 0 ? '#d85838' : '#4868c8',
     }));

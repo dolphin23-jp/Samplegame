@@ -192,6 +192,10 @@ export const MAPS: MapDef[] = [
       { kind: 'trainer', x: 30, y: 8, trainer: 'r4_boy', sprite: 'boy', facing: 'down', sight: 3 },
       { kind: 'trainer', x: 40, y: 16, trainer: 'r4_bugkid', sprite: 'bugkid', facing: 'left', sight: 3 },
       { kind: 'trainer', x: 41, y: 21, trainer: 'r4_ace', sprite: 'ace_f', facing: 'down', sight: 2 },
+      // ダブル（ふたご。どちらに 見つかっても しょうぶ）
+      { kind: 'trainer', x: 34, y: 25, trainer: 'r4_twins', sprite: 'lass', facing: 'up', sight: 2 },
+      { kind: 'trainer', x: 35, y: 25, trainer: 'r4_twins', id: 'trainer_r4_twins_2', sprite: 'girl', facing: 'up', sight: 2,
+        after: 'ミミちゃんの ほうが おねえちゃん なんだよ。\n……5ふん だけ だけど。' },
       { kind: 'npc', id: 'kai', x: 31, y: 10, sprite: 'kai', facing: 'left', move: 'still', hideIf: 'rival2_done', text: '……' },
       { kind: 'trigger', x: 27, y: 10, w: 1, h: 2, hideIf: 'rival2_done', script: rival2 },
       item(15, 21, 'drop_m', 'item_route4_1'),
