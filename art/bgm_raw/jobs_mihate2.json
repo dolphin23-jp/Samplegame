@@ -1,0 +1,79 @@
+[
+ {
+  "name": "mh_marsh_try1",
+  "model": "lyria-3.5",
+  "prompt": "Flowing, airy exploration music for a vast reed-marsh delta where the tide comes in and out through winding channels, herons stand in the shallows and floating reeds become bridges at high tide. 100 BPM, 4/4, E Dorian, calm, curious and a little mysterious but inviting. A breathy, original melody on a bamboo reed flute and pan pipes, answered by a soft clarinet; rippling harp and kalimba-like arpeggios like water trickling between the reeds, marimba droplets, a gently pulsing upright bass, soft frame drum and shaker keeping steady eighth notes, and warm string pads that swell and ebb like the tide (always at the same level). Mist on the water at dawn, reeds whispering in the wind. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": false,
+  "note": "1 回目（Lyria）。通し作曲で一致度 0.949 止まり。ElevenLabs 版を採用。mp3 はリポジトリに入れていない"
+ },
+ {
+  "name": "mh_takayuka_try1",
+  "model": "lyria-3.5",
+  "prompt": "Soothing, earthy music for a quiet village of stilt houses built over a reed marsh, connected by plank walkways, where a wise herbalist grows medicinal plants in greenhouse ponds. 92 BPM, 4/4, F major, gentle, healing and homely with a fresh green feeling. An original, singable melody on a breathy reed flute, answered by a warm alto recorder; plucked kalimba and soft marimba like dripping water, fingerpicked nylon-string guitar, a round upright bass, a light guiro and woodblock like frogs, and soft bowed strings. Drying herbs on bamboo racks, rain barrels and lanterns over still water. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": false,
+  "note": "1 回目。RECITATION で音声なし（課金は安全側で計上）"
+ },
+ {
+  "name": "mh_canyon",
+  "model": "lyria-3.5",
+  "prompt": "Rugged, adventurous exploration music for a deep red-rock canyon with cliff ledges, climbing holds and a dry riverbed under a hot sky. 112 BPM, 4/4, D minor with a bright Phrygian-dominant color, bold, dusty and determined. Dry plucked strings carry an original, punchy melody: a banjo-like lute and a twangy steel-string guitar trading riffs over a slide guitar answer; crisp handclaps and foot stomps on the backbeat, a low frame drum and cajon groove, a plucked upright bass, a distant wooden flute call echoing off the canyon walls, and short brass swells in section B. Red dust, wind in the gorge, and the thrill of climbing higher. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_benigara",
+  "model": "lyria-3.5",
+  "prompt": "Proud, hardworking music for a town built on terraces carved into the cliffs of a red canyon, where people mine a red pigment that becomes the ink of every map. 108 BPM, 4/4, G major with a Mixolydian twist, sunny, sturdy and friendly. A warm original melody on a hammered dulcimer and a pan flute in unison, answered by a muted trumpet; strummed and plucked acoustic guitars, rhythmic metallic taps like miners' hammers on the beat, clay-pot and cajon percussion, handclaps, a bouncy upright bass, and a light accordion pad. Paint workshops with red-stained aprons, ladders and rope bridges between houses, laughter echoing down the canyon. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_watashi",
+  "model": "lyria-3.5",
+  "prompt": "Gentle, nostalgic evening music for a small ferry village on the bank of a great wide river, where a ferryman's boat waits at the wooden landing and the sunset turns the water gold. A gently rocking 6/8 at about 84 BPM, B-flat major with a wistful G minor shade, warm and calm. An original, tender melody on an alto flute, answered by a mellow harmonica-like reed and a soft accordion; fingerpicked acoustic guitar, a lap-steel guitar sigh, a round upright bass, soft brushes and a lazy shaker like oars dipping in slow water, and warm string pads. Lanterns lighting up one by one, the last ferry of the day, the river glowing. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_route_b",
+  "model": "lyria-3.5",
+  "prompt": "Bold, sweeping walking music for the second act's highland roads: steep switchback paths up a plateau cliff, windy ridges and wide views over the land you have already mapped. 132 BPM, 4/4, G major with an E minor section B, determined, broad and confident, more mature than the first roads. A soaring original melody on a fiddle doubled by a tin-whistle-like flute, with French horns answering; a driving strummed mandolin and steel-string guitar rhythm, galloping bodhran-like frame drum and snare, a reedy drone like a highland chanter in the background, pulsing low strings and a pumping bass. Higher ground, stronger wind and a longer stride. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_yotsutsuji",
+  "model": "lyria-3.5",
+  "prompt": "Bustling, cheerful music for a stone trading city on a highland plateau where four great roads meet, with a big covered market whose goods change every day, inns, craftsmen and travelers from every direction. 124 BPM, 4/4, F major, lively, colorful and welcoming, a little grand. A catchy original melody on trumpet and recorder in unison, answered by quick mandolin and oud-like lute runs; hammered dulcimer sparkle, pizzicato strings, tabla-like hand drums with tambourine and a light brushed kit, handclaps on the offbeats, a walking upright bass and a warm accordion pad. Merchants calling, carts rattling over cobblestones, flags flapping at the crossroads. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_dojo",
+  "model": "lyria-3.5",
+  "prompt": "Focused, spirited music for a training hall where challengers come for weekly rematches against seasoned trainers. 126 BPM, 4/4, D minor lifting to F major in section B, disciplined, energetic and encouraging. A strong original melody on a breathy bamboo flute and staccato strings, answered by plucked koto-like zither runs; steady taiko-like drums and a tight snare, a punchy bass line, crisp woodblock accents, and bold horn calls in section B. Polished wooden floors, banners on the walls, the sound of a fair challenge. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_admin_battle",
+  "model": "lyria-3.5",
+  "prompt": "Boss battle music against a masked executive of a fog-spreading gang that erases places from the map; more dangerous and grander than the battles against its grunts. 172 BPM, F minor, dark, heavy, theatrical and relentless, with a cold elegance. A menacing original melody on low brass and a distorted electric guitar, answered by a sharp, sinister violin; pounding taiko-like drums with a heavy rock kit and double-kick bursts, a gritty synth bass, a pipe-organ-like pad, whole-tone vibraphone smears and dissonant string glissandi like a rising fog, and stabbing orchestral hits. Power, mystery and a masked smile: the gang's elite steps forward. Instrumental only, no lead vocals or lyrics. Modern Japanese handheld-RPG battle music style: an orchestral-rock hybrid with taiko-like ensemble drums and a faint chiptune edge; punchy, clean mix, never harsh. Starts immediately at full energy with no intro. Keep one steady tempo and full intensity: main theme A, a contrasting section B, then A and B played again; no breakdown, no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true
+ },
+ {
+  "name": "mh_takayuka_try2",
+  "model": "lyria-3.5",
+  "prompt": "Soothing, earthy music for a quiet village of stilt houses standing over a reed marsh, joined by plank walkways, where a wise herbalist tends medicinal plants in little pond gardens. A gentle, lilting 3/4 at about 100 BPM, E-flat major, calm, healing and homely with a fresh green feeling. An original, singable melody on a mellow clarinet, answered by a breathy reed pipe; a steel-tongue drum and harp playing soft broken chords like raindrops on leaves, warm fingerpicked guitar, a round upright bass on the downbeats, small wooden shakers and a soft guiro like frogs at dusk, and quiet bowed strings underneath. Bundles of herbs drying under the eaves, lanterns reflected in still water, a place to rest and heal. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": false,
+  "note": "2 回目（3/4）。一致度 0.960 で 20.6 秒のループしか取れず。mp3 はリポジトリに入れていない"
+ },
+ {
+  "name": "mh_marsh_try2",
+  "model": "lyria-3.5",
+  "prompt": "Flowing exploration music for a wide reed-marsh delta where tides rise and fall through winding channels and floating reeds become bridges at high tide. 104 BPM, 4/4, E minor (Dorian), calm, curious and gently mysterious. A steady eighth-note marimba ostinato and a soft hand-drum groove run unchanged through the whole piece like lapping water; over it, an original, breathy melody on pan pipes, answered by a soft clarinet; rippling harp arpeggios, kalimba droplets, a pulsing upright bass, a light shaker, and warm string pads like mist over the water. Section A and section B are each 8 bars and are repeated exactly with the same instruments, so the piece feels like a steady, looping walk through the reeds. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": false,
+  "note": "2 回目（Lyria）。一致度 0.963・音量差 1.9 dB。ElevenLabs 版を採用"
+ },
+ {
+  "name": "mh_takayuka",
+  "model": "lyria-3.5",
+  "prompt": "Soothing, earthy music for a quiet village of stilt houses standing over a reed marsh, joined by plank walkways, where a wise herbalist tends medicinal plants in little pond gardens. 96 BPM, 4/4, D major, calm, healing and homely with a fresh green feeling. A steady, gently bouncing groove runs unchanged through the whole piece: fingerpicked acoustic guitar in eighth notes, a round upright bass, a soft cajon and shaker. Over it, an original, singable melody on a mellow clarinet, answered by a breathy reed pipe; a steel-tongue drum and harp add soft droplet-like chords, with warm bowed strings underneath. Section A and section B are each 8 bars and are repeated exactly with the same instruments. Bundles of herbs drying under the eaves, lanterns reflected in still water, a place to rest and heal. Instrumental only, no vocals. Modern Japanese handheld-RPG soundtrack style with a warm acoustic-orchestral sound (woodwinds, acoustic guitar, light strings) and only a faint chiptune sparkle; clean, warm, consistent mix, never harsh. Keep one steady tempo and the same overall volume from start to end. Loop-friendly structure: at most a 2-bar intro, then main theme A, a contrasting section B, then A and B played again; no fade-out and no final ending, so the end can loop back seamlessly. Length about 90 seconds.",
+  "adopted": true,
+  "note": "3 回目（採用）。「同じ伴奏がずっと続く」「A と B を同じ楽器でそのままくり返す」と書いた"
+ }
+]

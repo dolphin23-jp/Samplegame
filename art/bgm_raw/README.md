@@ -2,7 +2,7 @@
 
 このフォルダには、生成したままの音声（mp3）を保管する。ゲームが読むのは `public/audio/bgm/<id>.m4a` と `<id>.json`（`loopStart` / `loopEnd` 秒）。
 パイロットの 3 曲（route1・route1_lyria・wild_battle）の元データは `art/pilot/bgm_raw/` にある。
-本編（ミハテ地方）の曲 `mh_*.mp3` も ここに置く。指示は `jobs_mihate.json`（Lyria）と `jobs_mihate_higgsfield.json`（ElevenLabs・環境音）、作り方・ループ点・費用は `docs/v2/MUSIC.md`（loopify の `--tail-ms 500` を使う）。
+本編（ミハテ地方）の曲 `mh_*.mp3` も ここに置く。指示は `jobs_mihate.json`・`jobs_mihate2.json`（Lyria。2 回目の 15 曲は 2 のほう）と `jobs_mihate_higgsfield.json`（ElevenLabs・環境音）、作り方・ループ点・費用は `docs/v2/MUSIC.md`（loopify の `--tail-ms 500` を使う）。夜のアレンジ `mh_*_night.mp3`（plains_night 以外）は生成ではなく昼の曲の混ぜ直し（`tools/audio/night_remix.py`）。
 
 ## 作り方
 

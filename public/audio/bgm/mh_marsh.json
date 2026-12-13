@@ -1,0 +1,13 @@
+{
+  "loopStart": 29.024943,
+  "loopEnd": 65.963039,
+  "sampleRate": 44100,
+  "loopStartSample": 1280000,
+  "loopEndSample": 2908970,
+  "matchScore": 0.9822,
+  "waveCorr": 0.7399,
+  "source": "mh_marsh.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

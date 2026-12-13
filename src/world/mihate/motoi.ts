@@ -104,7 +104,7 @@ const naoMotoi: Script = async (s) => {
 };
 
 export const MOTOI: MapDef = {
-  id: 'motoi', name: 'モトイ', theme: 'city', bgm: 'mh_motoi', area: 'hub1',
+  id: 'motoi', name: 'モトイ', theme: 'city', bgm: 'mh_motoi', bgmNight: 'mh_motoi_night', area: 'hub1',
   fly: { x: 6, y: 28 }, townMap: { x: 0.36, y: 0.72 },
   rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTppTTT~~~~TTTTTTTTTTTTTTTTTT',

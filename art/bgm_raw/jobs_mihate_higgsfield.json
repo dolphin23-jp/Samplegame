@@ -33,5 +33,50 @@
   "adopted": true,
   "note": "環境音。art/amb_raw/waves_shore.mp3（モノラル 20 秒）",
   "prompt": "Calm ocean waves gently washing onto a sandy beach, soft rolling surf and foamy wash retreating over wet sand, steady and peaceful shoreline ambience, no seagulls, no birds, no voices, no music"
+ },
+ {
+  "name": "mh_mystery",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_mystery.mp3",
+  "prompt": "Instrumental music for a modern Japanese handheld monster-RPG: reading ancient lore carved on old stones, exploring quiet ruins and a half-sunken watchtower of a lost survey expedition. 84 BPM, 4/4, D minor (Dorian), mysterious, curious and a little haunting, with a sense of wonder rather than fear. A soft celesta and music-box ostinato in steady eighth notes, a plucked harp, a low sustained string drone with slow, gentle chord changes, a lonely oboe phrase that asks a question with a rising five-note motif (scale degrees 1, 2, 5, 6, then up to the high 1) answered by a muted horn, distant glassy bell tones and very soft low timpani pulses. The full ensemble plays from the very first bar at a level, quiet-moderate volume. Form: an 8-bar section A, an 8-bar section B, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar continues as if the music goes on, so it can loop seamlessly. Clean, spacious mix with gentle reverb, never harsh."
+ },
+ {
+  "name": "mh_cavern",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_cavern.mp3",
+  "prompt": "Instrumental dungeon music for a modern Japanese handheld monster-RPG: exploring dark mines and echoing caves, with dripping water, glittering ore veins and narrow tunnels. 92 BPM, 4/4, A minor, tense, cool and adventurous, mysterious but steady. A low pulsing synth-and-pizzicato bass ostinato in steady eighth notes, a dry marimba and kalimba pattern like water drops, a muted low-string drone, an original, sparse melody on a low wooden flute answered by a soft vibraphone, hollow woodblock and rim clicks like distant pickaxes, and a soft, deep frame drum on the downbeats. The full ensemble plays from the very first bar at a level volume. Form: an 8-bar section A, an 8-bar section B, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar continues the groove as if the music goes on, so it can loop seamlessly. Clean mix with a cavernous reverb, never harsh."
+ },
+ {
+  "name": "mh_sad",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_sad.mp3",
+  "prompt": "Instrumental sad scene music for a modern Japanese handheld monster-RPG: a quiet moment of loss and farewell, tender and heartfelt, with a faint glimmer of hope. 68 BPM, 4/4, A minor moving to F major and C major, slow and gentle. A simple, memorable original melody on solo piano, answered by a warm solo cello; soft sustained strings, a fingerpicked nylon-string guitar playing quiet arpeggios, and a faint music-box shimmer. No drums. The ensemble plays from the very first bar at a soft, level volume. Form: an 8-bar section A, an 8-bar section B, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no build-up, no crescendo, no ritardando and no fade-out; the last bar continues as if the music goes on, so it can loop seamlessly. Warm, intimate, clean mix."
+ },
+ {
+  "name": "mh_river",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_river.mp3",
+  "prompt": "Instrumental exploration music for a modern Japanese handheld monster-RPG: drifting across a great wide river on a small float, carried by the current past sandbanks, with patches of fog on the water and the far bank slowly coming closer. 108 BPM, 4/4, C major with an A minor section B, flowing, adventurous and a little mysterious. Rolling harp and fingerpicked guitar arpeggios like the current that never stop, an original, open melody on a wooden flute answered by a fiddle, warm string pads, a gently rocking upright bass, soft taiko-like drum on the downbeats and a steady shaker in eighth notes, and a faint wind-chime shimmer. The full ensemble plays from the very first bar at full, level volume. Form: an 8-bar section A, an 8-bar section B, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no quiet intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, clean, airy mix, never harsh."
+ },
+ {
+  "name": "mh_marsh",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用（Lyria の 2 回が通し作曲でループが取りにくかったので、ElevenLabs で作り直した）。art/bgm_raw/mh_marsh.mp3",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: a wide reed-marsh delta where the tide flows in and out through winding channels, herons stand in the shallows and floating reeds become bridges at high tide. 104 BPM, 4/4, E minor (Dorian), calm, curious and gently mysterious, inviting. The full band plays from the very first bar at a level volume: a steady eighth-note marimba ostinato like lapping water that never stops, a pulsing upright bass, a soft hand drum and shaker groove; an original, breathy melody on pan pipes and a bamboo reed flute, answered by a soft clarinet; rippling harp arpeggios, kalimba droplets and warm string pads like mist over the water. Form: an 8-bar section A, an 8-bar section B in G major, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no quiet intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, clean, airy mix, never harsh."
  }
 ]

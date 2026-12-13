@@ -1,0 +1,18 @@
+{
+  "loopStart": 20.897937,
+  "loopEnd": 56.452472,
+  "sampleRate": 44100,
+  "loopStartSample": 921599,
+  "loopEndSample": 2489554,
+  "matchScore": 0.9601,
+  "waveCorr": 0.4592,
+  "source": "mh_benigara.mp3",
+  "tailMs": 500.0,
+  "model": "lyria-3.5",
+  "loudnessTarget": -16.0,
+  "gainRamp": {
+    "from": 20.9,
+    "to": 56.45,
+    "db": -2.4
+  }
+}
