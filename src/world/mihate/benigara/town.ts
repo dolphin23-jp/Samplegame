@@ -146,7 +146,8 @@ const haniTownScript: Script = async (s) => {
 function objects(): MapObj[] {
   return [
     sign(4, 36, 'ベニガラまち\nべにの いろの まち'),
-    sign(22, 12, 'がけのぼりの しれん\nしるべもり ハニ', { style: 'post' }),
+    // 試練の 入口の 前は かいだん（BG_GATE）からだけ 入れる（左は 看板・右は でし）
+    sign(19, 9, 'がけのぼりの しれん\nしるべもり ハニ', { style: 'post' }),
     { kind: 'building', x: 16, y: 3, sprite: 'trial', to: 'trial_benigara', tx: 11, ty: 38 },
     // したの 段
     { kind: 'building', x: 13, y: 31, sprite: 'heal', to: 'benigara_heal', tx: 4, ty: 6 },

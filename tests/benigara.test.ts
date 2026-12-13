@@ -21,6 +21,7 @@ import { MIHATE_AREAS, MIHATE_GOALS } from '../src/world/mihate';
 import { BENIGARA_AREA } from '../src/world/mihate/benigara';
 import { BANDS, BENIGARA_DANI, CLIMBS, GATES, LEVELS, NORTH, RAFT, TOWN, WEST } from '../src/world/mihate/benigara/canyon';
 import { BADGE_BENI, BF, CAIRN, LM, Q } from '../src/world/mihate/benigara/flags';
+import { BENIGARA, BG_GATE, BG_TRIAL_DOOR, BG_WEST } from '../src/world/mihate/benigara/town';
 import { TRIAL_BENIGARA, TRIAL_ENTRY, TRIAL_GATES, TRIAL_HANI } from '../src/world/mihate/benigara/trial';
 import { TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
@@ -297,6 +298,24 @@ describe('ベニガラの 依頼・目あて・登録', () => {
     save.badges.push(BADGE_BENI);
     expect(now().some((t) => t?.startsWith('benigara'))).toBe(false);
     expect(now()).toContain('hatenashi');
+  });
+
+  it('町: 試練の 入口の 前へは かいだん（しらべの マス）を とおらないと 行けない', () => {
+    const m = parseMap(BENIGARA);
+    const deshi = BENIGARA.objects!.find((o) => o.kind === 'npc' && o.id === 'be_gate_deshi')!;
+    const wall = new Set([key(BG_GATE.x, BG_GATE.y), key(deshi.x, deshi.y)]);
+    const seen = new Set([key(BG_WEST.x, BG_WEST.y)]);
+    const q: Pt[] = [[BG_WEST.x, BG_WEST.y]];
+    for (let i = 0; i < q.length; i++) {
+      for (const [nx, ny] of steps(m, q[i][0], q[i][1], {})) {
+        const k = key(nx, ny);
+        if (seen.has(k) || wall.has(k)) continue;
+        seen.add(k);
+        q.push([nx, ny]);
+      }
+    }
+    expect(seen.has(key(BG_GATE.x, BG_GATE.y + 1))).toBe(true);
+    expect(seen.has(key(BG_TRIAL_DOOR.x, BG_TRIAL_DOOR.y + 1))).toBe(false);
   });
 
   it('依頼 Q25〜Q27 が ある', () => {

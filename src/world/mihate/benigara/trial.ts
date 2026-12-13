@@ -8,7 +8,7 @@
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
 import { prop, sign } from '../hatenashi/common';
-import { Grid, noise } from '../hatenashi/grid';
+import { Grid, smooth } from '../hatenashi/grid';
 import { BADGE_BENI, BF } from './flags';
 import { HANI } from './events';
 
@@ -23,7 +23,7 @@ export const TRIAL_GATES = [
 
 function terrain(): string[] {
   const g = new Grid(TW, TH, 'g');
-  g.paint('s', (x, y) => noise(x, y, 601) > 0.8);
+  g.paint('s', (x, y) => smooth(x, y, 3, 601) > 0.68);
   g.frame(0, 0, TW, TH, 'X').rect(0, 0, 2, TH, 'X').rect(TW - 2, 0, 2, TH, 'X');
   for (const b of [4, 13, 22, 31]) g.rect(0, b, TW, 2, 'X');
   // てっぺん → T3: のぼり場（まんなか）・段差（東）

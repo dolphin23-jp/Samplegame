@@ -328,8 +328,7 @@ function cliffTop(theme: Theme): string {
     case 'snow': return 'snow';
     case 'village': case 'field': case 'forest': case 'mountain': case 'sky': case 'shrine': case 'city': return 'grass';
     case 'beach': case 'sea': return 'grass';
-    case 'canyon': return 'dirt';
-    default: return 'rock';
+    default: return 'rock'; // canyon も あかい いわ（谷底の 土と みわける）
   }
 }
 
@@ -578,7 +577,8 @@ export function* bakePixels(p: GroundPlan, rect: Rect): Generator<void, ChunkPix
 function* wallMaskIn(p: GroundPlan, rect: Rect): Generator<void, Uint8Array | null, void> {
   if (!p.hasWall) return null;
   const indoor = p.theme === 'indoor';
-  const FACE = indoor ? TILE * 2 : 26;
+  // 谷（canyon）は がけが たかい（2 行の がけの ほとんどが 正面）
+  const FACE = indoor ? TILE * 2 : p.theme === 'canyon' ? 40 : 26;
   const x0 = Math.max(0, rect.x - 1);
   const y0 = Math.max(0, rect.y - 1);
   const x1 = Math.min(p.pw, rect.x + rect.w + 1);
@@ -637,9 +637,10 @@ function wallColor(v: number, x: number, y: number, ti: number, rock: Uint8Clamp
     return [top[ti] * k, top[ti + 1] * k, top[ti + 2] * k];
   }
   const d = v - 2;
-  if (d >= 24) return [rock[ti] * 1.05 * tint[0], rock[ti + 1] * 1.05 * tint[1], rock[ti + 2] * 1.05 * tint[2]]; // 崖の肩（明るい）
+  const face = theme === 'canyon' ? 40 : 26;
+  if (d >= face - 2) return [rock[ti] * 1.05 * tint[0], rock[ti + 1] * 1.05 * tint[1], rock[ti + 2] * 1.05 * tint[2]]; // 崖の肩（明るい）
   const streak = valueNoise(x * 3, y * 0.4, 6, 33) - 0.5;
-  const k = 0.5 + (d / 26) * 0.32 + streak * 0.16 - (d < 2 ? 0.18 : 0);
+  const k = 0.5 + (d / face) * 0.32 + streak * 0.16 - (d < 2 ? 0.18 : 0);
   return [rock[ti] * k * tint[0], rock[ti + 1] * k * tint[1], rock[ti + 2] * k * tint[2]];
 }
 
