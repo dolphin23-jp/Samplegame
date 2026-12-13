@@ -13,6 +13,14 @@ import { TitleScene } from './scenes/title';
 import { drawToast, showToast } from './ui/toast';
 import { startOfflineSupport } from './ui/regionSave';
 import { APP_BUILD, check, hardReload, onUpdateReady, startUpdates } from './engine/update';
+import { questHooks } from './game/quests';
+import { worldEnv } from './game/weather';
+import { currentClock } from './game/clock';
+
+// 依頼の 時間帯・天気・日替わりの 条件は フィールドの とけいと 天気で（game/quests.ts の questHooks）
+questHooks.time = () => worldEnv().time;
+questHooks.weather = () => worldEnv().weather;
+questHooks.day = (save) => currentClock(save).day;
 
 async function boot(): Promise<void> {
   const canvas = document.getElementById('screen') as HTMLCanvasElement;

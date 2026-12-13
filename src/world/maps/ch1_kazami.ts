@@ -180,6 +180,8 @@ const kazami: MapDef = {
     { kind: 'sign', x: 15, y: 8, text: 'カザミしの しれん\nしれんの ぬし ハヤテ 「かぜを よめ」' },
     { kind: 'sign', x: 6, y: 8, text: 'かぜみの とう\nむかし かぜの むきを しらべた とう' },
     { kind: 'sign', x: 37, y: 21, text: 'ひがし 2ばんどうろ\nささやきの もり ・ コモレビむら' },
+    // 依頼板（調べると 受けられる 依頼の 一覧。world/quests.ts）
+    { kind: 'sign', x: 14, y: 17, style: 'board', questBoard: 'kazami', text: 'カザミしの いらいばん\nまちの ひとからの おねがいが はってある。' },
     { kind: 'decor', x: 12, y: 5, sprite: 'statue', solid: true, text: 'かぜの かみさまの ぞう。\nおかの まちを みまもって いる。' },
     { kind: 'decor', x: 14, y: 28, sprite: 'fountain', solid: true, text: 'ふんすいの みずが かぜに ふかれて\nきらきら とんでいく。' },
     ...decor('lamp', [[16, 18], [23, 18], [17, 26], [22, 26], [17, 10], [25, 10]]),
@@ -297,7 +299,7 @@ const interiors: MapDef[] = [
   smallHouse('kazami_house1', 'カザミしの いえ', { to: 'kazami', x: 7, y: 31 }, [
     { kind: 'npc', x: 3, y: 4, sprite: 'oldwoman', facing: 'right', move: 'still',
       text: 'ささやきの もりの ほこらには\nむかしから ふしぎな いしが まつられとるよ。' },
-    { kind: 'npc', x: 6, y: 5, sprite: 'girl', facing: 'left', move: 'wander',
+    { kind: 'npc', id: 'kazami_girl', x: 6, y: 5, sprite: 'girl', facing: 'left', move: 'wander',
       text: 'わたしも おおきく なったら\nハヤテさんみたいに そらを とびたい！' },
   ], 'b'),
   smallHouse('kazami_house2', 'かぜの けんきゅういんの いえ', { to: 'kazami', x: 33, y: 8 }, [
@@ -308,7 +310,7 @@ const interiors: MapDef[] = [
       ], 'quick_capsule', 2, 'しれんの かぜは いつも おなじ むきに\nふいている。 じゅんばんを おぼえるんだ。', 'けんきゅういん') },
   ]),
   smallHouse('kazami_house3', 'たこやの いえ', { to: 'kazami', x: 31, y: 31 }, [
-    { kind: 'npc', x: 2, y: 4, sprite: 'oldman', facing: 'right', move: 'still',
+    { kind: 'npc', id: 'kite_maker', x: 2, y: 4, sprite: 'oldman', facing: 'right', move: 'still',
       text: 'わしは たこを つくっとる。\nひこうタイプは いわや でんきに よわいぞ。' },
     { kind: 'npc', x: 7, y: 5, sprite: 'boy', facing: 'left', move: 'wander',
       text: '2ばんどうろの かぜの つよい ところに\nたこみたいな モンスターが いるんだよ！' },

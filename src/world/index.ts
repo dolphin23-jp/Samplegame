@@ -5,8 +5,11 @@
  * 種族・技・特性・道具は 全地方で 共通（src/data/）。名前と はじめの 場所は world/campaign.ts（セーブからも よむ かるい ほう）。
  */
 import { SPECIES_LIST } from '../data/species';
+import type { GoalDef, QuestDef } from '../game/quests';
 import { CAMPAIGN_INFO, type Campaign, type CampaignInfo } from './campaign';
+import { GOALS } from './goals';
 import { ALL_MAPS } from './maps';
+import { QUESTS } from './quests';
 import { TRAINERS } from './trainers';
 import type { MapDef, TrainerDef } from './types';
 
@@ -19,6 +22,14 @@ export interface CampaignDef extends CampaignInfo {
   dexOrder: string[];
   /** かぜのはね（そらをとぶ）で とべる 町の マップ id */
   flyTowns: string[];
+  /** 依頼の 表（game/quests.ts。§6） */
+  quests: QuestDef[];
+  /** つぎの 目あての 表（表の 順。§10） */
+  goals: GoalDef[];
+  /** 名所の id（踏破率に 数える。§10） */
+  landmarks: string[];
+  /** メニューの「ちず」を 出すのに いる だいじなもの（省略は いつも 出す） */
+  mapItem?: string;
 }
 
 export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
@@ -28,6 +39,10 @@ export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
     trainers: TRAINERS,
     dexOrder: [...SPECIES_LIST].sort((a, b) => a.num - b.num).map((s) => s.id),
     flyTowns: ALL_MAPS.filter((m) => m.fly).map((m) => m.id),
+    quests: QUESTS,
+    goals: GOALS,
+    landmarks: [],
+    mapItem: 'town_map',
   },
   // まだ からっぽ（遊べるように なるまで タイトルで「じゅんびちゅう」）
   mihate: {
@@ -36,5 +51,8 @@ export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
     trainers: {},
     dexOrder: [],
     flyTowns: [],
+    quests: [],
+    goals: [],
+    landmarks: [],
   },
 };
