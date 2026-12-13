@@ -1,0 +1,14 @@
+{
+  "loopStart": 37.802086,
+  "loopEnd": 68.581723,
+  "sampleRate": 44100,
+  "loopStartSample": 1667072,
+  "loopEndSample": 3024454,
+  "matchScore": 0.9921,
+  "waveCorr": 0.5708,
+  "source": "mh_yotsutsuji_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_yotsutsuji"
+}

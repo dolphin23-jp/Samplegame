@@ -67,14 +67,15 @@ describe('エリアの 天気（日ごと）', () => {
     }
   });
 
-  it('戦闘の 天気: あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし。ほかは なし', () => {
+  it('戦闘の 天気: あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし、きり。ほかは なし', () => {
     expect(battleWeatherOf('rain')).toBe('rain');
     expect(battleWeatherOf('storm')).toBe('rain');
     expect(battleWeatherOf('snow')).toBe('snow');
     expect(battleWeatherOf('blizzard')).toBe('snow');
     expect(battleWeatherOf('sand')).toBe('sand');
     expect(battleWeatherOf('sun')).toBe('sun');
-    for (const w of ['clear', 'cloudy', 'fog', 'aurora'] as const) expect(battleWeatherOf(w)).toBeNull();
+    expect(battleWeatherOf('fog')).toBe('fog'); // 本編 第 3 幕（engine/mihateAct3.ts）
+    for (const w of ['clear', 'cloudy', 'aurora'] as const) expect(battleWeatherOf(w)).toBeNull();
     expect(battleWeatherOf(null)).toBeNull();
   });
 });

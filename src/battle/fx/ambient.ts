@@ -174,6 +174,7 @@ export class WeatherFx {
   private shown: Weather | null = null;
   private glow: HTMLCanvasElement | null = null;
   private sandHaze: HTMLCanvasElement | null = null;
+  private fogHaze: HTMLCanvasElement | null = null;
   private t = 0;
 
   set(w: Weather | null, instant = false): void {
@@ -199,6 +200,7 @@ export class WeatherFx {
     if (w === 'rain') this.rain(ctx, t, k);
     else if (w === 'snow') this.snow(ctx, t, k);
     else if (w === 'sand') this.sand(ctx, t, k);
+    else if (w === 'fog') this.fog(ctx, t, k);
     else this.sun(ctx, t, k);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -291,6 +293,22 @@ export class WeatherFx {
     }
   }
 
+  /** 霧（本編）: 白い もやを 2 枚 ゆっくり 逆に ながして かさねる */
+  private fog(ctx: CanvasRenderingContext2D, t: number, k: number): void {
+    if (!this.fogHaze) this.fogHaze = makeFogHaze();
+    ctx.globalAlpha = 0.18 * k;
+    ctx.fillStyle = '#e8eef4';
+    ctx.fillRect(-8, -8, W + 16, H + 16);
+    const a = Math.round((t * 0.5) % W);
+    const b = Math.round((t * 0.3) % W);
+    ctx.globalAlpha = 0.85 * k;
+    ctx.drawImage(this.fogHaze, -a, 0);
+    ctx.drawImage(this.fogHaze, W - a, 0);
+    ctx.globalAlpha = 0.5 * k;
+    ctx.drawImage(this.fogHaze, b - W, 40);
+    ctx.drawImage(this.fogHaze, b, 40);
+  }
+
   private sun(ctx: CanvasRenderingContext2D, t: number, k: number): void {
     if (!this.glow) this.glow = makeSunGlow();
     ctx.globalCompositeOperation = 'lighter';
@@ -348,6 +366,27 @@ function makeSandHaze(): HTMLCanvasElement {
     const x = hash(i * 47) * W;
     const w = 160 + hash(i * 53) * 240;
     g.fillStyle = `rgba(200,150,80,${(0.12 + hash(i * 59) * 0.14).toFixed(3)})`;
+    for (const dx of [-W, 0, W]) {
+      g.beginPath();
+      g.ellipse(x + dx, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  return c;
+}
+
+function makeFogHaze(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  // よこに 長い 白い もやの かたまり（左右が つながるように）
+  for (let i = 0; i < 12; i++) {
+    const y = H * 0.15 + hash(i * 61) * H * 0.8;
+    const h = 24 + hash(i * 67) * 46;
+    const x = hash(i * 71) * W;
+    const w = 180 + hash(i * 73) * 260;
+    g.fillStyle = `rgba(236,242,248,${(0.14 + hash(i * 79) * 0.16).toFixed(3)})`;
     for (const dx of [-W, 0, W]) {
       g.beginPath();
       g.ellipse(x + dx, y, w / 2, h / 2, 0, 0, Math.PI * 2);

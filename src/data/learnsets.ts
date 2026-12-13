@@ -4,11 +4,13 @@
  */
 import { MOVE_LIST, MOVES, MOVES_V2 } from './moves';
 import { EXTRA_V2_ACT2, MOVES_MIHATE_ACT2 } from './movesMihateAct2';
+import { EXTRA_V2_ACT3 } from './movesMihateAct3';
 import { MOVES_MIHATE_SHARED } from './movesMihateShared';
 import { MIHATE_ACT2_SPECIES } from './speciesMihateAct2';
 import type { MoveData, SpeciesData } from './schema';
 import { SPECIES } from './species';
 import { EXTRA_V2_ACT1 } from './speciesMihateAct1';
+import { MIHATE_ACT3_SPECIES } from './speciesMihateAct3';
 import type { TypeId } from './types';
 
 function seeded(id: string): () => number {
@@ -78,6 +80,8 @@ const EXTRA_V2: Record<string, [number, string][]> = {
   ...EXTRA_V2_ACT1,
   // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
   ...EXTRA_V2_ACT2,
+  // 第 3 幕と クリア後（霧の群島・天のふち高地・消された島・うつろいの遺跡・伝説と幻）
+  ...EXTRA_V2_ACT3,
 };
 
 /** 自動生成で えらぶ 技の 表（体験版の 種族は 体験版の 表だけ。本編の 種族は 本編の 技も。専用技は 入れない） */
@@ -94,7 +98,8 @@ let act2Pool: MoveData[] | null = null;
  * その 種族にも 覚えさせたい ときは EXTRA_V2 に 書く）
  */
 const ACT2_MOVES = new Set([...MOVES_MIHATE_ACT2, ...MOVES_MIHATE_SHARED].map((m) => m.id));
-const ACT2_SPECIES = new Set(MIHATE_ACT2_SPECIES.map((s) => s.id));
+/** 第 3 幕と クリア後の 種族も 第 2 幕と おなじ 表（第 3 幕の 技は どれも 専用技か extraOnly なので 表は かわらない） */
+const ACT2_SPECIES = new Set([...MIHATE_ACT2_SPECIES, ...MIHATE_ACT3_SPECIES].map((s) => s.id));
 
 /** 進化の段階（1 = たね、2、3） */
 export function stageOf(s: SpeciesData): number {

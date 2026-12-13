@@ -9,6 +9,6 @@ import type { MoveData } from './schema';
 
 export const MOVES_MIHATE_SHARED: MoveData[] = [
   { id: 'suna_kaminari', name: 'すなかみなり', type: 'electric', cat: 'spec', power: 90, acc: 90, pp: 10, weatherAcc: { sand: 0 }, status: 'par', statusChance: 10, desc: 'すなの くもから いなずまを おとす。すなあらしなら かならず あたる。' },
-  { id: 'ukishima_no_kage', name: 'うきしまのかげ', type: 'psychic', cat: 'spec', power: 85, acc: 100, pp: 10, boosts: { acc: -1 }, boostSelf: false, boostChance: 30, desc: 'まぼろしの しまの かげで つつむ。ときどき めいちゅうを さげる。' },
+  { id: 'ukishima_no_kage', name: 'うきしまのかげ', type: 'psychic', cat: 'spec', power: 85, acc: 100, pp: 10, boosts: { acc: -1 }, boostSelf: false, boostChance: 30, cond: { weather: ['fog'] }, condChance: 60, desc: 'まぼろしの しまの かげで つつむ。ときどき めいちゅうを さげる。きりの なかでは さげやすい。' },
   { id: 'kuronuri', name: 'くろぬり', type: 'dark', cat: 'spec', power: 80, acc: 100, pp: 15, boosts: { acc: -1 }, boostSelf: false, boostChance: 20, desc: 'まっくろに ぬりつぶす。ときどき めいちゅうを さげる。' },
 ];

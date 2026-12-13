@@ -1,0 +1,14 @@
+{
+  "loopStart": 22.848435,
+  "loopEnd": 64.581905,
+  "sampleRate": 44100,
+  "loopStartSample": 1007616,
+  "loopEndSample": 2848062,
+  "matchScore": 0.9673,
+  "waveCorr": 0.7856,
+  "source": "mh_taiga_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_taiga"
+}

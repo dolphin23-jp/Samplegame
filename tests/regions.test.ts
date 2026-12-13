@@ -139,7 +139,7 @@ describe('体験版（ソラツギ）の 素材', () => {
     expect([...sora, ...mihate].filter((p) => isCoreAsset(p))).toEqual([]);
     // ミハテだけの 曲（mh_）と 環境音は、ソラツギの 保険に 入らない（ソラツギを ほぞん しても とりに いかない）
     expect([...sora].filter((p) => p.startsWith('audio/bgm/mh_') || p.startsWith('audio/amb/'))).toEqual([]);
-    // ミハテの 曲（public/audio/bgm/mh_*.m4a）は ぜんぶ ミハテの 一覧に 入る（docs/v2/MUSIC.md。いまは 32 曲）
+    // ミハテの 曲（public/audio/bgm/mh_*.m4a）は ぜんぶ ミハテの 一覧に 入る（docs/v2/MUSIC.md。いまは 41 曲）
     const mhBgm = PUBLIC.filter((p) => p.startsWith('audio/bgm/mh_') && p.endsWith('.m4a'));
     expect(mhBgm.length).toBeGreaterThanOrEqual(32);
     expect([...mihate].filter((p) => p.startsWith('audio/bgm/mh_')).sort()).toEqual(mhBgm.sort());

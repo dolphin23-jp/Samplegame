@@ -171,6 +171,9 @@ const MIHATE_BGM = [
   // 2 回目の 15 曲（docs/v2/MUSIC.md §2。マップが まだ 無い 場所の 曲も 先に 入れておく）
   'mh_marsh', 'mh_takayuka', 'mh_canyon', 'mh_benigara', 'mh_cavern', 'mh_mystery', 'mh_dojo', 'mh_watashi', 'mh_river',
   'mh_route_b', 'mh_yotsutsuji', 'mh_admin_battle', 'mh_sad', 'mh_niihari_night', 'mh_motoi_night',
+  // 第2幕の 5 曲と 夜 4 曲（docs/v2/MUSIC.md §2。砂漠・雪の森・ソコゾラの マップは まだ 無い）
+  'mh_desert', 'mh_fuigo', 'mh_taiga', 'mh_shirakaba', 'mh_sokozora', 'mh_desert_night', 'mh_taiga_night',
+  'mh_yotsutsuji_night', 'mh_wadachi_night',
 ];
 /** 環境音（public/audio/amb。docs/v2/MUSIC.md §6）。マップの ambience からも 拾うが、マップが そろうまでは ぜんぶ 入れる */
 const MIHATE_AMB = AMBIENCE_IDS;
