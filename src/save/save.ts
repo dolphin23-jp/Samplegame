@@ -3,6 +3,7 @@
  * iPad の Safari はしばらく開かないサイトのデータを消すことがあるため、書き出しを保険にする。
  */
 import type { Monster } from '../game/monster';
+import { DEFAULT_DIFFICULTY, type Difficulty } from '../game/difficulty';
 import type { FacilitySave } from '../game/facility';
 
 export const SAVE_VERSION = 2;
@@ -21,6 +22,8 @@ export interface Settings {
   battleSpeed?: 1 | 2;
   /** 相手が倒れたとき、入れ替えるかたずねる（いれかえ）／たずねない（かちぬき） */
   battleStyle: 'shift' | 'set';
+  /** むずかしさ（game/difficulty.ts） */
+  difficulty: Difficulty;
   /** たたかいで わざの こうか（ばつぐん など）を 出す（あったことの ある あいてだけ） */
   typeHints: boolean;
   /** いこいのいえで やすんだら 自動で レポートを かく */
@@ -65,7 +68,7 @@ export const BOX_SIZE = 30;
 export function defaultSettings(): Settings {
   return {
     bgmVolume: 0.8, sfxVolume: 0.9, textSpeed: 1, touchControls: 'auto', battleAnim: true, battleStyle: 'shift',
-    typeHints: true, autosave: true, follower: true,
+    typeHints: true, autosave: true, follower: true, difficulty: DEFAULT_DIFFICULTY,
   };
 }
 

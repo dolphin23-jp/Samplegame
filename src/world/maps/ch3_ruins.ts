@@ -281,6 +281,8 @@ export const RUINS_MAPS: MapDef[] = [
       { kind: 'item', x: 2, y: 20, item: 'shiny_stone', flag: 'item_ruins_1f_1' },
       { kind: 'item', x: 25, y: 20, item: 'revive', flag: 'item_ruins_1f_2', hidden: true },
       { kind: 'item', x: 21, y: 18, item: 'drop_l', count: 2, flag: 'item_ruins_1f_3' },
+      { kind: 'item', x: 25, y: 5, item: 'niwa_stake', flag: 'item_ruins_1f_4' },
+      { kind: 'item', x: 3, y: 4, item: 'tm44', flag: 'item_ruins_1f_5' },
     ],
     warps: [
       { x: 13, y: 20, to: 'ruins', tx: 20, ty: 9, facing: 'down' },

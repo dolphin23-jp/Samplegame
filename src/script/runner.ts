@@ -127,7 +127,7 @@ export class ScriptRunner {
       },
       wild: async (species, level, opts = {}) => {
         markSeen(save, species);
-        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true });
+        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build });
         return r === 'flee' ? 'run' : r;
       },
       move: (id, path, opts = {}) => f.moveActor(id, path, opts.speed === 1 ? 1 : opts.speed === 2 ? 4 : 2),
@@ -178,6 +178,7 @@ export class ScriptRunner {
       credits: () => this.push<void>((done) => new CreditsScene(g, () => done())),
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
       weather: (w) => f.setWeather(w),
+      setDifficulty: (d) => { save.settings.difficulty = d; },
       ext: async (fn) => fn({ game: g, field: f }),
     };
     return ctx;

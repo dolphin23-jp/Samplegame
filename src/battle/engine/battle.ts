@@ -62,6 +62,12 @@ export interface BattleOpts {
   shift?: boolean;
   /** ダブルバトル（2 対 2）。省略は シングル */
   format?: BattleFormat;
+  /** ぬし・伝説: 戦闘の はじめに 相手に かかる 能力ランク（「つよい オーラを まとっている！」） */
+  startBoosts?: Partial<Record<BoostKey, number>>;
+  /** プレイヤーが バッグの 道具を つかえない（むずかしさ しんげき の 試練・ボス戦） */
+  noItems?: boolean;
+  /** がくしゅうのわ で 戦っていない 仲間が もらう 割合（ふだんは 0.5） */
+  expShareRate?: number;
   /** 経験値・努力値を くばらない（バトル施設など。レベルを 一時的に そろえた たたかい） */
   noExp?: boolean;
   /** 勝っても 賞金を もらわない（バトル施設など） */
@@ -274,6 +280,12 @@ export class Battle {
     }
     this.sendOut(1, e, false);
     this.sendOut(0, p, false);
+    const aura = this.opts.startBoosts;
+    if (aura && Object.values(aura).some((v) => v)) {
+      const foe = this.sides[1].active!;
+      this.msg(`${this.nameOf(foe)}は つよい オーラを まとっている！`);
+      this.boost(foe, aura, true);
+    }
     const first = this.order();
     this.entryEffectsOf(this.sides[first[0]].active);
     this.entryEffectsOf(this.sides[first[1]].active);
@@ -288,10 +300,23 @@ export class Battle {
       const ids = this.sides[side].party.map((_m, i) => i).filter((i) => !isFainted(this.sides[side].party[i])).slice(0, 2);
       ids.forEach((idx, slot) => this.sendOut(side, idx, false, slot));
     }
+    // オーラ（startBoosts）は 相手 2 体とも
+    const aura = this.opts.startBoosts;
+    if (aura && Object.values(aura).some((v) => v)) {
+      for (const foe of this.fielded(1)) {
+        this.msg(`${this.nameOf(foe)}は つよい オーラを まとっている！`);
+        this.boost(foe, aura, true);
+      }
+    }
     for (const c of this.orderAll()) this.entryEffectsOf(c);
     this.markParticipants();
     this.phase = 'action';
     return this.flush();
+  }
+
+  /** プレイヤーが 道具を つかえない ときの ことば（つかえるなら null） */
+  get itemBlockReason(): string | null {
+    return this.opts.noItems ? 'この しょうぶでは どうぐを つかえない！' : null;
   }
 
   /** プレイヤーが選べる技（PP・ちょうはつ・こだわり・いくさのベストを考慮） */
@@ -1868,7 +1893,7 @@ export class Battle {
       const fought = foughtSet.has(i);
       if (!fought && !this.opts.expShare) return;
       const lucky = !!m.item && ITEMS[m.item]?.held === 'lucky_egg';
-      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : 0.5 });
+      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : this.opts.expShareRate ?? 0.5 });
       addEvs(m, s.evYield);
       if (m.level >= 100) return;
       const from = expProgress(m);
@@ -2163,6 +2188,7 @@ export class Battle {
     const it = ITEMS[itemId];
     const m = this.sides[side].party[target];
     if (!it || !m) return;
+    if (side === 0 && this.opts.noItems) { this.msg(this.itemBlockReason!); return; }
     const who = side === 0 ? this.opts.playerName : this.opts.trainerName ?? 'あいて';
     this.msg(`${who}は ${it.name}を つかった！`);
     const c = this.sides[side].slots.find((x) => !!x && x.index === target) ?? null;

@@ -1,12 +1,13 @@
 /** 第3章のトレーナー（7ばんすいどう・ツキミヤ・大遺跡・天の橋・アマツシマ・天空の塔・クリア後） */
 import type { TrainerDef } from '../types';
+import { b } from './build';
 
 export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_sailor', cls: 'ふなびと', name: 'ゲンゾウ', sprite: 'sailor', ai: 1, prize: 40,
     party: [
-      { species: 'ikariika', level: 39 },
-      { species: 'sumougaeru', level: 40 },
+      { species: 'ikariika', level: 56 },
+      { species: 'sumougaeru', level: 57 },
     ],
     intro: 'おう！ この さんばしは おれの なわばりだ！\nうみの おとこの しょうぶ、 うけてみろ！',
     lose: 'ぐわっ！ いかりが ぬけちまった！',
@@ -15,9 +16,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_fisher1', cls: 'つりずき', name: 'ハルオ', sprite: 'fisher', ai: 1, prize: 32,
     party: [
-      { species: 'gangaze', level: 38 },
-      { species: 'dengasa', level: 38 },
-      { species: 'hanzaki', level: 39 },
+      { species: 'gangaze', level: 55 },
+      { species: 'dengasa', level: 55 },
+      { species: 'hanzaki', level: 56 },
     ],
     intro: 'しーっ！ いま おおものが かかりそうなんだ。\n……かわりに きみが つれたな！',
     lose: 'あーあ、 にがした さかなは おおきい……',
@@ -26,8 +27,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_fisher2', cls: 'つりずき', name: 'トメキチ', sprite: 'fisher', ai: 1, prize: 32,
     party: [
-      { species: 'tsurugiuo', level: 40 },
-      { species: 'sangohime', level: 40 },
+      { species: 'tsurugiuo', level: 57 },
+      { species: 'sangohime', level: 57 },
     ],
     intro: 'つりざおを みせびらかして いたら\nめが あったな！ しょうぶだ！',
     lose: 'つりざおより はやく まけた……',
@@ -36,8 +37,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_swim1', cls: 'うみのこ', name: 'カイト', sprite: 'swimmer_m', ai: 1, prize: 24,
     party: [
-      { species: 'dengasa', level: 39 },
-      { species: 'mizusashi', level: 39 },
+      { species: 'dengasa', level: 56 },
+      { species: 'mizusashi', level: 56 },
     ],
     intro: 'ぷはっ！ およいでたら ぶつかりそうに\nなったぞ！ しょうぶで おわびだ！',
     lose: 'ぶくぶく……',
@@ -46,7 +47,7 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_swim2', cls: 'うみのこ', name: 'ナミエ', sprite: 'swimmer_f', ai: 1, prize: 24,
     party: [
-      { species: 'sangohime', level: 40 },
+      { species: 'sangohime', level: 57 },
     ],
     intro: 'あたしの サンゴヒメ、 きれいでしょ？\nつよさも みせて あげる！',
     lose: 'さんごの いろが あおざめちゃった……',
@@ -55,8 +56,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_swim3', cls: 'うみのこ', name: 'リク', sprite: 'swimmer_m', ai: 1, prize: 24,
     party: [
-      { species: 'tamategame', level: 39 },
-      { species: 'gangaze', level: 39 },
+      { species: 'tamategame', level: 57 },
+      { species: 'gangaze', level: 57 },
     ],
     intro: 'およぎつかれた ところに あいてが\nきた！ ちょうど いい やすみだ！',
     lose: 'やすむ ひまも なかった……',
@@ -65,9 +66,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'sea7_ace', cls: 'うでききトレーナー', name: 'ミサキ', sprite: 'ace_f', ai: 2, prize: 60,
     party: [
-      { species: 'toudaimori', level: 41 },
-      { species: 'hauchiwa', level: 41 },
-      { species: 'shiokaze', level: 42 },
+      b('toudaimori', 57, 'ひかえめ', 'h252 c252 d4', ['ikazuchi_ya', 'giniro_beam', 'kokoro_oonami', 'hitoyasumi'], 'moss', 'analytic'),
+      b('hauchiwa', 57, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'], 'crit_lens', 'super_luck'),
+      b('shiokaze', 58, 'おくびょう', 'h4 c252 s252', ['suiryuu_hou', 'ryuu_todoroki', 'reiki_beam', 'hitoyasumi'], 'full_berry', 'multiscale'),
     ],
     intro: 'ここまで きた トレーナーなら\nあいてに とって ふそくなし！',
     lose: 'おみごと。 うみかぜみたいな さわやかな まけだわ。',
@@ -77,10 +78,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'rival3_a', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 2, prize: 100,
     party: [
-      { species: 'kazamidori', level: 39, moves: ['zusshiri_dive', 'sora_circus', 'tetsukabuto_zutsuki', 'isami_mai'] },
-      { species: 'kuwamogu', level: 39, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 40, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'] },
-      { species: 'hibanagiri', level: 41, moves: ['shakunetsu_hou', 'nagareboshi_punch', 'garigari_kajiri', 'hibikiwataru_koe'], item: 'full_berry' },
+      b('kazamidori', 56, 'ようき', 'h4 a252 s252', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 56, 'いじっぱり', 'h252 a252 d4', ['igaiga_baramaki', 'ooyure', 'nagareboshi_punch', 'hayate_gotoku'], 'power_band', 'tough_claws'),
+      b('hikarimai', 57, 'おくびょう', 'h4 c252 s252', ['habataki_mai', 'ikazuchi_ya', 'yurayura_kousen', 'tsukiakari_hou'], 'charm_electric', 'tinted_lens'),
+      b('hibanagiri', 58, 'いじっぱり', 'h4 a252 s252', ['ikitsugi_punch', 'hidaruma_tackle', 'nagareboshi_punch', 'sakatedori'], 'full_berry', 'blaze'),
     ],
     intro: 'まえより ずっと つよく なったぜ！\nさあ、 ほんきで いくぞ！',
     lose: '……くっそー！ また まけた！\nでも まえより ちかづいたよな！',
@@ -90,10 +91,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'rival3_b', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 2, prize: 100,
     party: [
-      { species: 'kazamidori', level: 39, moves: ['zusshiri_dive', 'sora_circus', 'tetsukabuto_zutsuki', 'isami_mai'] },
-      { species: 'kuwamogu', level: 39, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 40, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'] },
-      { species: 'narukamo', level: 41, moves: ['oonami_zabun', 'ikazuchi_ya', 'hibikiwataru_koe', 'reiki_beam'], item: 'full_berry' },
+      b('kazamidori', 58, 'ようき', 'h4 a252 s252', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 58, 'いじっぱり', 'h252 a252 d4', ['igaiga_baramaki', 'ooyure', 'nagareboshi_punch', 'hayate_gotoku'], 'power_band', 'tough_claws'),
+      b('hikarimai', 59, 'おくびょう', 'h4 c252 s252', ['habataki_mai', 'ikazuchi_ya', 'yurayura_kousen', 'tsukiakari_hou'], 'charm_electric', 'tinted_lens'),
+      b('narukamo', 60, 'ひかえめ', 'h4 c252 s252', ['amagumo_inori', 'suiryuu_hou', 'ooikazuchi', 'reiki_beam'], 'full_berry', 'swift_swim'),
     ],
     intro: 'まえより ずっと つよく なったぜ！\nさあ、 ほんきで いくぞ！',
     lose: '……くっそー！ また まけた！\nでも まえより ちかづいたよな！',
@@ -103,10 +104,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'rival3_c', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 2, prize: 100,
     party: [
-      { species: 'kazamidori', level: 39, moves: ['zusshiri_dive', 'sora_circus', 'tetsukabuto_zutsuki', 'isami_mai'] },
-      { species: 'kuwamogu', level: 39, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 40, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'] },
-      { species: 'oobake', level: 41, moves: ['midori_yaiba', 'garigari_kajiri', 'ooyure', 'isami_mai'], item: 'full_berry' },
+      b('kazamidori', 60, 'ようき', 'h4 a252 s252', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 60, 'いじっぱり', 'h252 a252 d4', ['igaiga_baramaki', 'ooyure', 'nagareboshi_punch', 'hayate_gotoku'], 'power_band', 'tough_claws'),
+      b('hikarimai', 61, 'おくびょう', 'h4 c252 s252', ['habataki_mai', 'ikazuchi_ya', 'yurayura_kousen', 'tsukiakari_hou'], 'charm_electric', 'tinted_lens'),
+      b('oobake', 62, 'いじっぱり', 'h252 a252 d4', ['nenne_kona', 'taiboku_otoshi', 'sakatedori', 'dashinuki_attack'], 'full_berry', 'prankster'),
     ],
     intro: 'まえより ずっと つよく なったぜ！\nさあ、 ほんきで いくぞ！',
     lose: '……くっそー！ また まけた！\nでも まえより ちかづいたよな！',
@@ -116,8 +117,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'trial7_1', cls: 'おやしろもり', name: 'スズネ', sprite: 'shrine', ai: 2, prize: 48,
     party: [
-      { species: 'kokeshin', level: 40 },
-      { species: 'bonbori', level: 40 },
+      { species: 'kokeshin', level: 58 },
+      { species: 'bonbori', level: 58 },
     ],
     intro: 'ひとだまの じんを ぬけるのは\nかんたんでは ありませんよ。',
     lose: 'ともしびが ゆれて しまいました。',
@@ -127,9 +128,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'trial7_2', cls: 'うらないし', name: 'オボロ', sprite: 'mystic', ai: 2, prize: 48,
     party: [
-      { species: 'fuuriri', level: 41 },
-      { species: 'kujiko', level: 41 },
-      { species: 'koumorigasa', level: 41 },
+      { species: 'fuuriri', level: 58 },
+      { species: 'kujiko', level: 58 },
+      { species: 'koumorigasa', level: 58 },
     ],
     intro: 'あなたの みらい…… みえました。\nここで わたしに まけるのです！',
     lose: '……うらないは あたらない ものですね。',
@@ -139,8 +140,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'trial7_3', cls: 'おやしろもり', name: 'カゲミツ', sprite: 'shrine', ai: 2, prize: 48,
     party: [
-      { species: 'tsukimidango', level: 41 },
-      { species: 'kageegitsune', level: 42 },
+      { species: 'tsukimidango', level: 58 },
+      { species: 'kageegitsune', level: 59 },
     ],
     intro: 'ミコさまの まえに たちはだかる\nさいごの ともしび、 それが わたしです！',
     lose: 'もえつきました……',
@@ -150,11 +151,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'leader_miko', cls: 'しれんの ぬし', name: 'ミコ', sprite: 'miko', ai: 3, prize: 100,
     party: [
-      { species: 'koumorigasa', level: 42, moves: ['obake_dama', 'ookaze_uzu', 'kokoro_oonami', 'fukai_kokyuu'] },
-      { species: 'kokeshin', level: 42, moves: ['obake_dama', 'tsukiakari_hou', 'hibikiwataru_koe', 'fukai_kokyuu'] },
-      { species: 'tsukigane', level: 43, moves: ['tetsukabuto_zutsuki', 'urameshi_konbou', 'ooyure', 'isami_mai'] },
-      { species: 'kageegitsune', level: 43, moves: ['yamiiro_wave', 'obake_dama', 'shakunetsu_hou', 'fukai_kokyuu'] },
-      { species: 'yomiakari', level: 44, moves: ['obake_dama', 'shakunetsu_hou', 'hibikiwataru_koe', 'fukai_kokyuu'], item: 'power_orb' },
+      b('kokeshin', 59, 'ひかえめ', 'h126 c126 d2', ['yumeutsutsu_niwa', 'kokoro_oonami', 'obake_dama', 'tsukiyo_iyashi'], 'niwa_stake', 'magic_guard'),
+      b('kageegitsune', 60, 'おくびょう', 'h2 c126 s126', ['kokoro_oonami', 'obake_dama', 'homura_ibuki', 'yamiiro_wave'], 'one_glasses', 'prankster'),
+      b('koumorigasa', 59, 'おくびょう', 'h2 c126 s126', ['kokoro_oonami', 'obake_dama', 'ookaze_uzu', 'madowashi_akari'], 'wise_glasses', 'unaware'),
+      b('tsukigane', 60, 'ゆうかん', 'h126 a126 b2', ['hirameki_zutsuki', 'urameshi_konbou', 'nagareboshi_punch', 'kachikochi_body'], 'moss', 'stamina'),
+      b('yomiakari', 61, 'ひかえめ', 'h4 c252 s252', ['obake_dama', 'homura_ibuki', 'kokoro_oonami', 'shakunetsu_hou'], 'power_orb', 'flash_fire'),
     ],
     intro: 'ともしびは まよう たましいを みちびく あかり。\nあなたの こころの ひかり、 みせてください！',
     lose: '……あたたかい ひかり。\nあなたの ともしびは きえませんね。',
@@ -164,8 +165,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g1', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
-      { species: 'kaitou', level: 42 },
-      { species: 'uwabami', level: 42 },
+      { species: 'kaitou', level: 60 },
+      { species: 'uwabami', level: 60 },
     ],
     intro: 'とまれ！ ここから さきは\nヨイヤミだんの なわばりだ！',
     lose: 'く、 くやしい！ ほうこくだ！',
@@ -174,8 +175,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g2', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
-      { species: 'ayatori', level: 42 },
-      { species: 'dokugasa', level: 43 },
+      { species: 'ayatori', level: 60 },
+      { species: 'dokugasa', level: 61 },
     ],
     intro: 'いせきの いしは ぜんぶ\nヨイヤミだんの ものよ！',
     lose: 'いしより わたしが くだけたわ……',
@@ -184,8 +185,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g3', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
-      { species: 'hauchiwa', level: 43 },
-      { species: 'koumorigasa', level: 43 },
+      { species: 'hauchiwa', level: 61 },
+      { species: 'koumorigasa', level: 61 },
     ],
     intro: 'ひろばの みはりは このおれ！\nねむくなんか ないぞ！ ふぁあ……',
     lose: 'め、 めが さめた……',
@@ -194,8 +195,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g4', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
-      { species: 'kageegitsune', level: 43 },
-      { species: 'yunohana', level: 43 },
+      { species: 'kageegitsune', level: 61 },
+      { species: 'yunohana', level: 61 },
     ],
     intro: 'しんでんに ちかづく やつは\nだれだろうと おいかえすわ！',
     lose: 'おいかえされたの わたしの ほう……',
@@ -204,9 +205,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_ace', cls: 'うでききトレーナー', name: 'ジン', sprite: 'ace_m', ai: 2, prize: 60,
     party: [
-      { species: 'runemask', level: 44 },
-      { species: 'karakurimaru', level: 44 },
-      { species: 'kintsugi', level: 45 },
+      b('runemask', 61, 'ずぶとい', 'h252 b252 d4', ['kagami_tobari', 'nijiiro_tobari', 'ukiishi_wana', 'kokoro_oonami'], 'long_clay', 'magic_guard'),
+      b('karakurimaru', 61, 'いじっぱり', 'h252 a252 d4', ['nagareboshi_punch', 'zenryoku_randa', 'shunkan_jab', 'kachikochi_body'], 'power_band', 'iron_fist'),
+      b('kintsugi', 62, 'ひかえめ', 'h252 c252 d4', ['torikaekko', 'daichi_unari', 'kokoro_oonami', 'tsukiakari_hou'], 'one_scarf', 'regenerator'),
     ],
     intro: 'ヨイヤミだんが いばってるから\nいらいらしてたんだ。 あいて してくれ！',
     lose: 'いい しょうぶだった！ すっきりしたよ。',
@@ -216,9 +217,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g5', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
-      { species: 'uwabami', level: 43 },
-      { species: 'kaitou', level: 43 },
-      { species: 'hauchiwa', level: 44 },
+      { species: 'uwabami', level: 61 },
+      { species: 'kaitou', level: 61 },
+      { species: 'hauchiwa', level: 62 },
     ],
     intro: 'しんにゅうしゃ はっけん！\nルーンの ちからで やっつけろ！',
     lose: 'ルーンは なにも してくれなかった……',
@@ -227,8 +228,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g6', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
-      { species: 'dengasa', level: 44 },
-      { species: 'ayatori', level: 44 },
+      { species: 'dengasa', level: 63 },
+      { species: 'ayatori', level: 63 },
     ],
     intro: 'あーあ、 まよって ここまで\nきちゃったのね。 かわいそうに！',
     lose: 'かわいそうなのは わたしだった……',
@@ -237,9 +238,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g7', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
-      { species: 'koumorigasa', level: 44 },
-      { species: 'gangaze', level: 44 },
-      { species: 'kaitou', level: 45 },
+      { species: 'koumorigasa', level: 62 },
+      { species: 'gangaze', level: 62 },
+      { species: 'kaitou', level: 63 },
     ],
     intro: 'ここまで きたのか！\nだが 2かいの まもりは かたいぞ！',
     lose: 'まもりが やぶれた……',
@@ -248,8 +249,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g8', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
-      { species: 'dokugasa', level: 45 },
-      { species: 'kageegitsune', level: 45 },
+      { species: 'dokugasa', level: 63 },
+      { species: 'kageegitsune', level: 63 },
     ],
     intro: 'ツムジさまの ところへは\nいかせないわよ！',
     lose: 'ツムジさまに おこられる……',
@@ -258,8 +259,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g9', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
-      { species: 'hauchiwa', level: 45 },
-      { species: 'uwabami', level: 46 },
+      { species: 'hauchiwa', level: 63 },
+      { species: 'uwabami', level: 64 },
     ],
     intro: 'さいだんの ぎしきの じゃまは\nさせないぞ！',
     lose: 'ぎしき、 まにあうかな……',
@@ -268,9 +269,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_g10', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
-      { species: 'yunohana', level: 45 },
-      { species: 'ayatori', level: 45 },
-      { species: 'koumorigasa', level: 46 },
+      { species: 'yunohana', level: 63 },
+      { species: 'ayatori', level: 63 },
+      { species: 'koumorigasa', level: 64 },
     ],
     intro: 'ユウナギさまの ゆめを\nこわさせない！',
     lose: 'ゆめが…… とおくなる……',
@@ -279,10 +280,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_shigure', cls: 'ヨイヤミだん かんぶ', name: 'シグレ', sprite: 'shigure', ai: 2, prize: 80,
     party: [
-      { species: 'koumorigasa', level: 43, moves: ['obake_dama', 'ookaze_uzu', 'kokoro_oonami', 'fukai_kokyuu'] },
-      { species: 'dengasa', level: 44, moves: ['ikazuchi_ya', 'doku_dango', 'oonami_zabun', 'fukai_kokyuu'] },
-      { species: 'gangaze', level: 44, moves: ['mizukiri_yaiba', 'murasaki_hari', 'ooyure', 'isami_mai'] },
-      { species: 'yamianko', level: 45, moves: ['mizukiri_yaiba', 'garigari_kajiri', 'murasaki_hari', 'isami_mai'], item: 'battle_vest' },
+      b('koumorigasa', 65, 'おくびょう', 'h252 s252 d4', ['kagami_tobari', 'nijiiro_tobari', 'obake_dama', 'madowashi_akari'], 'long_clay', 'unaware'),
+      b('gangaze', 66, 'いじっぱり', 'h4 a252 s252', ['amagumo_inori', 'mizukiri_yaiba', 'doku_oonadare', 'guruguru_drill'], 'amaoto_rock', 'swift_swim'),
+      b('dengasa', 66, 'ひかえめ', 'h252 c252 d4', ['ooikazuchi', 'doku_dango', 'oonami_zabun', 'inazuma_gaeri'], 'battle_vest', 'volt_absorb'),
+      b('shinkaiou', 67, 'いじっぱり', 'h4 a252 s252', ['isami_mai', 'mizukiri_yaiba', 'sakatedori', 'hyouga_otoshi'], 'full_berry', 'swift_swim'),
     ],
     intro: 'しずかに ふる あめの ように\nあなたを しずめて あげる。',
     lose: '……あめが やんだ。',
@@ -292,10 +293,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_tsumuji', cls: 'ヨイヤミだん かんぶ', name: 'ツムジ', sprite: 'tsumuji', ai: 2, prize: 80,
     party: [
-      { species: 'yakkodako', level: 43, moves: ['sora_circus', 'zenryoku_randa', 'garigari_kajiri', 'isami_mai'] },
-      { species: 'hauchiwa', level: 44, moves: ['garigari_kajiri', 'sora_circus', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'birisuzume', level: 44, moves: ['ikazuchi_ya', 'sora_circus', 'hibikiwataru_koe', 'isami_mai'] },
-      { species: 'kazebukuro', level: 45, moves: ['sora_circus', 'hibikiwataru_koe', 'reiki_beam', 'isami_mai'], item: 'crit_lens' },
+      b('yakkodako', 66, 'ようき', 'h4 a252 s252', ['soyokaze_march', 'zenryoku_randa', 'sora_circus', 'hayate_gotoku'], 'wide_lens', 'inner_focus'),
+      b('hauchiwa', 67, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'], 'crit_lens', 'super_luck'),
+      b('birisuzume', 67, 'おくびょう', 'h4 c252 s252', ['soyokaze_march', 'ikazuchi_ya', 'kogarashi_yaiba', 'giniro_beam'], 'charm_electric', 'static'),
+      b('kazebukuro', 68, 'ひかえめ', 'h4 c252 s252', ['hibikiwataru_koe', 'ookaze_uzu', 'reiki_beam', 'hane_tatamu'], 'full_berry', 'aerilate'),
     ],
     intro: 'こんどこそ ふきとばす！\nつむじかぜの ツムジさまだ！',
     lose: 'うわっ！ かぜが ぎゃくむきに！',
@@ -305,11 +306,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'ruins_yunagi', cls: 'ヨイヤミだん しゅりょう', name: 'ユウナギ', sprite: 'yunagi', ai: 3, prize: 120,
     party: [
-      { species: 'kageegitsune', level: 45, moves: ['yamiiro_wave', 'obake_dama', 'shakunetsu_hou', 'fukai_kokyuu'] },
-      { species: 'hauchiwa', level: 45, moves: ['garigari_kajiri', 'sora_circus', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'abekobe', level: 46, moves: ['garigari_kajiri', 'tsukiakari_hou', 'hibikiwataru_koe', 'isami_mai'] },
-      { species: 'kanabou', level: 46, moves: ['nobizakari_punch', 'garigari_kajiri', 'ooyure', 'isami_mai'] },
-      { species: 'jaodori', level: 47, moves: ['ryuu_todoroki', 'hibikiwataru_koe', 'shakunetsu_hou', 'ten_ni_noboru_mai'], item: 'full_berry' },
+      b('abekobe', 68, 'おだやか', 'h252 d252 b4', ['kagami_tobari', 'nijiiro_tobari', 'tsukiyo_iyashi', 'sakatedori'], 'long_clay', 'prankster'),
+      b('kageegitsune', 67, 'おくびょう', 'h4 c252 s252', ['hisohiso_sakusen', 'obake_dama', 'kokoro_oonami', 'yamiiro_wave'], 'wise_glasses', 'prankster'),
+      b('hauchiwa', 67, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'], 'crit_lens', 'super_luck'),
+      b('kanabou', 68, 'いじっぱり', 'h252 a252 d4', ['kitae_naoshi', 'zenryoku_randa', 'sakatedori', 'gake_kuzushi'], 'moss', 'intimidate'),
+      b('jaodori', 69, 'いじっぱり', 'h4 a252 s252', ['ten_ni_noboru_mai', 'ryuu_tsumeato', 'masshigura', 'kaen_kobushi'], 'full_berry', 'intimidate'),
     ],
     intro: 'ルーンの まえで ちからを しめせ。\nそれが いにしえの ならわしだ。',
     lose: '……そうか。 きみの ちからは ほんものだ。',
@@ -319,9 +320,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'bridge_1', cls: 'うでききトレーナー', name: 'アオイ', sprite: 'ace_f', ai: 2, prize: 60,
     party: [
-      { species: 'senbazuru', level: 45 },
-      { species: 'hagoromo', level: 45 },
-      { species: 'tamahanabi', level: 46 },
+      { species: 'senbazuru', level: 66 },
+      { species: 'hagoromo', level: 66 },
+      { species: 'tamahanabi', level: 67 },
     ],
     intro: 'くもの うえで しょうぶ なんて\nゆめみたい！ ほんきで いくよ！',
     lose: 'ゆめから さめちゃった……',
@@ -331,9 +332,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'bridge_2', cls: 'うらないし', name: 'ヒカゲ', sprite: 'mystic', ai: 2, prize: 48,
     party: [
-      { species: 'kiraboshi', level: 45 },
-      { species: 'fuuriri', level: 45 },
-      { species: 'daikichi', level: 46 },
+      { species: 'kiraboshi', level: 65 },
+      { species: 'fuuriri', level: 65 },
+      { species: 'daikichi', level: 66 },
     ],
     intro: 'ほしが いっています……\nあなたは ここで たちどまると。',
     lose: '……ほしよみは まだまだね。',
@@ -343,9 +344,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'bridge_3', cls: 'くもわたり', name: 'ゴンタ', sprite: 'hiker', ai: 1, prize: 40,
     party: [
-      { species: 'maruuroko', level: 46 },
-      { species: 'tsuruhashigi', level: 46 },
-      { species: 'kazamidori', level: 46 },
+      { species: 'maruuroko', level: 67 },
+      { species: 'tsuruhashigi', level: 67 },
+      { species: 'kazamidori', level: 67 },
     ],
     intro: 'やまの つぎは くもを のぼる！\nそれが くもわたりの いきかた！',
     lose: 'くもから おちそうに なった！',
@@ -354,9 +355,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'bridge_4', cls: 'うでききトレーナー', name: 'タケル', sprite: 'ace_m', ai: 2, prize: 60,
     party: [
-      { species: 'kamakenpou', level: 46 },
-      { species: 'raiun', level: 47 },
-      { species: 'kanabou', level: 47 },
+      { species: 'kamakenpou', level: 67 },
+      { species: 'raiun', level: 68 },
+      { species: 'kanabou', level: 68 },
     ],
     intro: 'はしを わたりきる まえに\nおれを こえて いけ！',
     lose: 'こえられたな……',
@@ -366,9 +367,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'bridge_5', cls: 'けんきゅうしゃ', name: 'ハカセダ', sprite: 'scientist', ai: 2, prize: 48,
     party: [
-      { species: 'tenkuuki', level: 46 },
-      { species: 'toudaimori', level: 46 },
-      { species: 'runrun', level: 45 },
+      { species: 'tenkuuki', level: 67 },
+      { species: 'toudaimori', level: 67 },
+      { species: 'runrun', level: 66 },
     ],
     intro: 'この はしの ルーン、 じつに きょうみぶかい！\nきみの モンスターも しらべさせて くれ！',
     lose: 'データは とれた！ まけたけど！',
@@ -378,8 +379,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'bridge_6', cls: 'ごいんきょ', name: 'ソラジイ', sprite: 'oldman', ai: 1, prize: 40,
     party: [
-      { species: 'kazebukuro', level: 47 },
-      { species: 'matsuryu', level: 48 },
+      { species: 'kazebukuro', level: 66 },
+      { species: 'matsuryu', level: 67 },
     ],
     intro: 'ほっほ。 わしは まいにち\nこの はしで くもを ながめておる。',
     lose: 'ほっほ、 まけたわい。',
@@ -388,9 +389,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'trial8_1', cls: 'りゅうの でし', name: 'リュウタ', sprite: 'ace_m', ai: 2, prize: 48,
     party: [
-      { species: 'kumotatsu', level: 48 },
-      { species: 'tonboryu', level: 48 },
-      { species: 'shiokaze', level: 49 },
+      { species: 'unryu', level: 67 },
+      { species: 'tonboryu', level: 67 },
+      { species: 'shiokaze', level: 68 },
     ],
     intro: 'かぜの みちを よみきれるか？\nまずは わたしが あいてだ！',
     lose: 'かぜに ながされた……',
@@ -400,8 +401,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'trial8_2', cls: 'りゅうの でし', name: 'カリン', sprite: 'ace_f', ai: 2, prize: 48,
     party: [
-      { species: 'matsuryu', level: 49 },
-      { species: 'kumotatsu', level: 49 },
+      { species: 'matsuryu', level: 69 },
+      { species: 'unryu', level: 69 },
     ],
     intro: 'ドラゴンは そらの おう。\nその ちから、 あじわいなさい！',
     lose: 'わたしの りゅうが……！',
@@ -411,9 +412,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'trial8_3', cls: 'りゅうの でし', name: 'ゲンリュウ', sprite: 'ace_m', ai: 2, prize: 48,
     party: [
-      { species: 'jaodori', level: 49 },
-      { species: 'shiokaze', level: 49 },
-      { species: 'tonboryu', level: 50 },
+      { species: 'jaodori', level: 68 },
+      { species: 'shiokaze', level: 68 },
+      { species: 'tonboryu', level: 69 },
     ],
     intro: 'しの もとへは とおさん！\nさいごの かべ、 やぶれるか！',
     lose: 'みごと……！',
@@ -423,11 +424,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'leader_ryuzen', cls: 'しれんの ぬし', name: 'リュウゼン', sprite: 'ryuzen', ai: 3, prize: 100,
     party: [
-      { species: 'tonboryu', level: 50, moves: ['chuuchuu_sui', 'ryuu_tsumeato', 'sora_circus', 'ten_ni_noboru_mai'] },
-      { species: 'shiokaze', level: 50, moves: ['oonami_zabun', 'ryuu_todoroki', 'reiki_beam', 'hitoyasumi'] },
-      { species: 'kodairyu', level: 51, moves: ['togari_iwa', 'ryuu_tsumeato', 'ooyure', 'isami_mai'] },
-      { species: 'matsuryu', level: 51, moves: ['midori_yaiba', 'ryuu_tsumeato', 'ooyure', 'ten_ni_noboru_mai'] },
-      { species: 'jaodori', level: 52, moves: ['ryuu_todoroki', 'masshigura', 'shakunetsu_hou', 'ten_ni_noboru_mai'], item: 'power_orb' },
+      b('kodairyu', 72, 'わんぱく', 'h252 b252 a4', ['ukiishi_wana', 'togari_iwa', 'ooyure', 'ryuu_tosshin'], 'spike_helmet', 'sturdy'),
+      b('tonboryu', 71, 'ようき', 'h4 a252 s252', ['ten_ni_noboru_mai', 'ryuu_tosshin', 'ookabuto_zuki', 'mizukiri_yaiba'], 'charm_dragon', 'speed_boost'),
+      b('shiokaze', 71, 'ひかえめ', 'h4 c252 s252', ['hoshifuru_ryuu', 'suiryuu_hou', 'reiki_beam', 'ryuu_todoroki'], 'one_glasses', 'multiscale'),
+      b('matsuryu', 72, 'いじっぱり', 'h252 a252 d4', ['ten_ni_noboru_mai', 'taiboku_otoshi', 'ryuu_tosshin', 'ooyure'], 'moss', 'regenerator'),
+      b('jaodori', 73, 'いじっぱり', 'h4 a252 s252', ['ten_ni_noboru_mai', 'ryuu_tsumeato', 'masshigura', 'kaen_kobushi'], 'power_orb', 'intimidate'),
     ],
     intro: 'ほう、 よくぞ かぜを よみきった。\nわが りゅうたちの いぶき、 うけてみよ！',
     lose: '……ふぉっふぉ。 あっぱれじゃ！\nそらが おぬしを みとめた。',
@@ -437,9 +438,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'altar_g1', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_m', ai: 1, prize: 40,
     party: [
-      { species: 'hauchiwa', level: 48 },
-      { species: 'kaitou', level: 49 },
-      { species: 'uwabami', level: 49 },
+      { species: 'hauchiwa', level: 69 },
+      { species: 'kaitou', level: 70 },
+      { species: 'uwabami', level: 70 },
     ],
     intro: 'ぎしきの じゃまは させない！\nここが さいごの まもりだ！',
     lose: 'もう まもれない……',
@@ -448,9 +449,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'altar_g2', cls: 'ヨイヤミだん', name: 'したっぱ', sprite: 'grunt_f', ai: 1, prize: 40,
     party: [
-      { species: 'kageegitsune', level: 49 },
-      { species: 'dokugasa', level: 49 },
-      { species: 'yamianko', level: 50 },
+      { species: 'kageegitsune', level: 69 },
+      { species: 'dokugasa', level: 69 },
+      { species: 'shinkaiou', level: 70 },
     ],
     intro: 'ここまで きたの！？\nでも ボスは ぜったい まけない！',
     lose: 'うそ……',
@@ -459,12 +460,12 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'altar_yunagi', cls: 'ヨイヤミだん しゅりょう', name: 'ユウナギ', sprite: 'yunagi', ai: 3, prize: 120,
     party: [
-      { species: 'kageegitsune', level: 51, moves: ['yamiiro_wave', 'obake_dama', 'shakunetsu_hou', 'fukai_kokyuu'] },
-      { species: 'hauchiwa', level: 51, moves: ['garigari_kajiri', 'sora_circus', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'abekobe', level: 52, moves: ['garigari_kajiri', 'tsukiakari_hou', 'hibikiwataru_koe', 'isami_mai'] },
-      { species: 'kanabou', level: 52, moves: ['zenryoku_randa', 'garigari_kajiri', 'ooyure', 'isami_mai'] },
-      { species: 'tenkuuki', level: 52, moves: ['giniro_beam', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'] },
-      { species: 'jaodori', level: 53, moves: ['ryuu_todoroki', 'masshigura', 'shakunetsu_hou', 'ten_ni_noboru_mai'], item: 'full_berry' },
+      b('abekobe', 73, 'おだやか', 'h252 d252 b4', ['kagami_tobari', 'nijiiro_tobari', 'tsukiyo_iyashi', 'sakatedori'], 'long_clay', 'prankster'),
+      b('kageegitsune', 72, 'おくびょう', 'h4 c252 s252', ['hisohiso_sakusen', 'obake_dama', 'kokoro_oonami', 'yamiiro_wave'], 'wise_glasses', 'prankster'),
+      b('hauchiwa', 72, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'], 'crit_lens', 'super_luck'),
+      b('kanabou', 73, 'いじっぱり', 'h252 a252 d4', ['kitae_naoshi', 'zenryoku_randa', 'sakatedori', 'gake_kuzushi'], 'moss', 'intimidate'),
+      b('tenkuuki', 73, 'ひかえめ', 'h252 c252 d4', ['giniro_beam', 'ookaze_uzu', 'ikazuchi_ya', 'kokoro_oonami'], 'charm_steel', 'analytic'),
+      b('jaodori', 74, 'いじっぱり', 'h4 a252 s252', ['ten_ni_noboru_mai', 'ryuu_tsumeato', 'masshigura', 'kaen_kobushi'], 'full_berry', 'intimidate'),
     ],
     intro: 'そらの おうの まえで\nけっちゃくを つけよう、 {player}！',
     lose: '……わたしの まけだ。\nそらは きみを えらんだ。',
@@ -474,101 +475,101 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'rival4_a', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 3, prize: 100,
     party: [
-      { species: 'kazamidori', level: 56, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kuwamogu', level: 56, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 57, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'], item: 'one_glasses' },
-      { species: 'kamakenpou', level: 57, moves: ['hirahira_gaeri', 'zenryoku_randa', 'sora_circus', 'kitae_naoshi'], item: 'endure_sash' },
-      { species: 'sangohime', level: 57, moves: ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'tsukiyo_iyashi'] },
-      { species: 'hibanagiri', level: 58, moves: ['hidaruma_tackle', 'nagareboshi_punch', 'garigari_kajiri', 'hitoyasumi'], item: 'full_berry' },
+      b('kazamidori', 67, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 67, 'いじっぱり', 'h126 a126 d2', ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'hayate_gotoku'], 'one_band', 'tough_claws'),
+      b('hikarimai', 68, 'おくびょう', 'h2 c126 s126', ['ooikazuchi', 'bunbun_chorus', 'tsukiakari_hou', 'kogarashi_yaiba'], 'one_glasses', 'tinted_lens'),
+      b('kamakenpou', 68, 'ようき', 'h2 a126 s126', ['zenryoku_randa', 'kirimomi_kuchibashi', 'garigari_kajiri', 'shunkan_jab'], 'endure_sash', 'technician'),
+      b('sangohime', 68, 'ひかえめ', 'h126 c126 d2', ['suiryuu_hou', 'tsukiakari_hou', 'reiki_beam', 'tsukiyo_iyashi'], 'moss', 'hydration'),
+      b('hibanagiri', 69, 'いじっぱり', 'h4 a252 s252', ['ikitsugi_punch', 'hidaruma_tackle', 'nagareboshi_punch', 'sakatedori'], 'full_berry', 'blaze'),
     ],
     intro: 'ここまで きたら もう ことばは いらない！\nおれの ぜんぶを ぶつける！',
     lose: '……ははっ。 やっぱり きみは すごいや。\nおれの じまんの ライバルだ！',
     after: 'さきに いけよ。\nおうじゃの ところまで、 まっすぐに！',
-    items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
+    items: ['drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
   },
   {
     id: 'rival5_a', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 3, prize: 100,
     party: [
-      { species: 'kazamidori', level: 66, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kuwamogu', level: 66, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 67, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'], item: 'one_glasses' },
-      { species: 'kamakenpou', level: 67, moves: ['hirahira_gaeri', 'zenryoku_randa', 'sora_circus', 'kitae_naoshi'], item: 'endure_sash' },
-      { species: 'sangohime', level: 68, moves: ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'tsukiyo_iyashi'] },
-      { species: 'hibanagiri', level: 70, moves: ['hidaruma_tackle', 'nagareboshi_punch', 'garigari_kajiri', 'hitoyasumi'], item: 'full_berry' },
+      b('kazamidori', 78, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 78, 'いじっぱり', 'h126 a126 d2', ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'hayate_gotoku'], 'one_band', 'tough_claws'),
+      b('hikarimai', 79, 'おくびょう', 'h2 c126 s126', ['ooikazuchi', 'bunbun_chorus', 'tsukiakari_hou', 'kogarashi_yaiba'], 'one_glasses', 'tinted_lens'),
+      b('kamakenpou', 79, 'ようき', 'h2 a126 s126', ['zenryoku_randa', 'kirimomi_kuchibashi', 'garigari_kajiri', 'shunkan_jab'], 'endure_sash', 'technician'),
+      b('sangohime', 79, 'ひかえめ', 'h126 c126 d2', ['suiryuu_hou', 'tsukiakari_hou', 'reiki_beam', 'tsukiyo_iyashi'], 'moss', 'hydration'),
+      b('hibanagiri', 81, 'いじっぱり', 'h4 a252 s252', ['ikitsugi_punch', 'hidaruma_tackle', 'nagareboshi_punch', 'sakatedori'], 'full_berry', 'blaze'),
     ],
     intro: 'でんどういりの あとも まいにち\nしゅぎょう してたんだ！ いくぞ！',
     lose: '……まだ とどかないか。\nでも たのしいな、 やっぱり！',
     after: 'また しょうぶ しような！\nおれたちの たびは つづくんだ。',
-    items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
+    items: ['drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
   },
   {
     id: 'rival4_b', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 3, prize: 100,
     party: [
-      { species: 'kazamidori', level: 56, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kuwamogu', level: 56, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 57, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'], item: 'one_glasses' },
-      { species: 'kamakenpou', level: 57, moves: ['hirahira_gaeri', 'zenryoku_randa', 'sora_circus', 'kitae_naoshi'], item: 'endure_sash' },
-      { species: 'watahime', level: 57, moves: ['komorebi_dama', 'tsukiakari_hou', 'daichi_unari', 'fukai_kokyuu'] },
-      { species: 'narukamo', level: 58, moves: ['oonami_zabun', 'ikazuchi_ya', 'reiki_beam', 'hitoyasumi'], item: 'full_berry' },
+      b('kazamidori', 69, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 69, 'いじっぱり', 'h126 a126 d2', ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'hayate_gotoku'], 'one_band', 'tough_claws'),
+      b('hikarimai', 70, 'おくびょう', 'h2 c126 s126', ['ooikazuchi', 'bunbun_chorus', 'tsukiakari_hou', 'kogarashi_yaiba'], 'one_glasses', 'tinted_lens'),
+      b('kamakenpou', 70, 'ようき', 'h2 a126 s126', ['zenryoku_randa', 'kirimomi_kuchibashi', 'garigari_kajiri', 'shunkan_jab'], 'endure_sash', 'technician'),
+      b('watahime', 70, 'おくびょう', 'h2 c126 s126', ['komorebi_dama', 'tsukiakari_hou', 'daichi_unari', 'kokoro_oonami'], 'niwa_stake', 'misty_surge'),
+      b('narukamo', 71, 'ひかえめ', 'h4 c252 s252', ['amagumo_inori', 'suiryuu_hou', 'ooikazuchi', 'reiki_beam'], 'full_berry', 'swift_swim'),
     ],
     intro: 'ここまで きたら もう ことばは いらない！\nおれの ぜんぶを ぶつける！',
     lose: '……ははっ。 やっぱり きみは すごいや。\nおれの じまんの ライバルだ！',
     after: 'さきに いけよ。\nおうじゃの ところまで、 まっすぐに！',
-    items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
+    items: ['drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
   },
   {
     id: 'rival5_b', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 3, prize: 100,
     party: [
-      { species: 'kazamidori', level: 66, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kuwamogu', level: 66, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 67, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'], item: 'one_glasses' },
-      { species: 'kamakenpou', level: 67, moves: ['hirahira_gaeri', 'zenryoku_randa', 'sora_circus', 'kitae_naoshi'], item: 'endure_sash' },
-      { species: 'watahime', level: 68, moves: ['kusabana_arashi', 'tsukiakari_hou', 'daichi_unari', 'fukai_kokyuu'] },
-      { species: 'narukamo', level: 70, moves: ['oonami_zabun', 'ikazuchi_ya', 'reiki_beam', 'hitoyasumi'], item: 'full_berry' },
+      b('kazamidori', 80, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 80, 'いじっぱり', 'h126 a126 d2', ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'hayate_gotoku'], 'one_band', 'tough_claws'),
+      b('hikarimai', 81, 'おくびょう', 'h2 c126 s126', ['ooikazuchi', 'bunbun_chorus', 'tsukiakari_hou', 'kogarashi_yaiba'], 'one_glasses', 'tinted_lens'),
+      b('kamakenpou', 81, 'ようき', 'h2 a126 s126', ['zenryoku_randa', 'kirimomi_kuchibashi', 'garigari_kajiri', 'shunkan_jab'], 'endure_sash', 'technician'),
+      b('watahime', 81, 'おくびょう', 'h2 c126 s126', ['komorebi_dama', 'tsukiakari_hou', 'daichi_unari', 'kokoro_oonami'], 'niwa_stake', 'misty_surge'),
+      b('narukamo', 83, 'ひかえめ', 'h4 c252 s252', ['amagumo_inori', 'suiryuu_hou', 'ooikazuchi', 'reiki_beam'], 'full_berry', 'swift_swim'),
     ],
     intro: 'でんどういりの あとも まいにち\nしゅぎょう してたんだ！ いくぞ！',
     lose: '……まだ とどかないか。\nでも たのしいな、 やっぱり！',
     after: 'また しょうぶ しような！\nおれたちの たびは つづくんだ。',
-    items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
+    items: ['drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
   },
   {
     id: 'rival4_c', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 3, prize: 100,
     party: [
-      { species: 'kazamidori', level: 56, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kuwamogu', level: 56, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 57, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'], item: 'one_glasses' },
-      { species: 'kamakenpou', level: 57, moves: ['hirahira_gaeri', 'zenryoku_randa', 'sora_circus', 'kitae_naoshi'], item: 'endure_sash' },
-      { species: 'hikeri', level: 57, moves: ['hidaruma_tackle', 'zenryoku_randa', 'ooyure', 'isami_mai'] },
-      { species: 'oobake', level: 58, moves: ['taiboku_otoshi', 'garigari_kajiri', 'ooyure', 'isami_mai'], item: 'full_berry' },
+      b('kazamidori', 69, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 69, 'いじっぱり', 'h126 a126 d2', ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'hayate_gotoku'], 'one_band', 'tough_claws'),
+      b('hikarimai', 70, 'おくびょう', 'h2 c126 s126', ['ooikazuchi', 'bunbun_chorus', 'tsukiakari_hou', 'kogarashi_yaiba'], 'one_glasses', 'tinted_lens'),
+      b('kamakenpou', 70, 'ようき', 'h2 a126 s126', ['zenryoku_randa', 'kirimomi_kuchibashi', 'garigari_kajiri', 'shunkan_jab'], 'endure_sash', 'technician'),
+      b('hikeri', 70, 'ようき', 'h2 a126 s126', ['hidaruma_tackle', 'zenryoku_randa', 'togari_iwa', 'shunkan_jab'], 'charm_fire', 'speed_boost'),
+      b('oobake', 71, 'いじっぱり', 'h252 a252 d4', ['nenne_kona', 'taiboku_otoshi', 'sakatedori', 'dashinuki_attack'], 'full_berry', 'prankster'),
     ],
     intro: 'ここまで きたら もう ことばは いらない！\nおれの ぜんぶを ぶつける！',
     lose: '……ははっ。 やっぱり きみは すごいや。\nおれの じまんの ライバルだ！',
     after: 'さきに いけよ。\nおうじゃの ところまで、 まっすぐに！',
-    items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
+    items: ['drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
   },
   {
     id: 'rival5_c', cls: 'おさななじみ', name: '{rival}', sprite: 'kai', ai: 3, prize: 100,
     party: [
-      { species: 'kazamidori', level: 66, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kuwamogu', level: 66, moves: ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'isami_mai'] },
-      { species: 'hikarimai', level: 67, moves: ['bunbun_chorus', 'ikazuchi_ya', 'tsukiakari_hou', 'habataki_mai'], item: 'one_glasses' },
-      { species: 'kamakenpou', level: 67, moves: ['hirahira_gaeri', 'zenryoku_randa', 'sora_circus', 'kitae_naoshi'], item: 'endure_sash' },
-      { species: 'hikeri', level: 68, moves: ['hidaruma_tackle', 'zenryoku_randa', 'ooyure', 'isami_mai'] },
-      { species: 'oobake', level: 70, moves: ['taiboku_otoshi', 'garigari_kajiri', 'ooyure', 'isami_mai'], item: 'full_berry' },
+      b('kazamidori', 82, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 82, 'いじっぱり', 'h126 a126 d2', ['ooyure', 'nagareboshi_punch', 'togari_iwa', 'hayate_gotoku'], 'one_band', 'tough_claws'),
+      b('hikarimai', 83, 'おくびょう', 'h2 c126 s126', ['ooikazuchi', 'bunbun_chorus', 'tsukiakari_hou', 'kogarashi_yaiba'], 'one_glasses', 'tinted_lens'),
+      b('kamakenpou', 83, 'ようき', 'h2 a126 s126', ['zenryoku_randa', 'kirimomi_kuchibashi', 'garigari_kajiri', 'shunkan_jab'], 'endure_sash', 'technician'),
+      b('hikeri', 83, 'ようき', 'h2 a126 s126', ['hidaruma_tackle', 'zenryoku_randa', 'togari_iwa', 'shunkan_jab'], 'charm_fire', 'speed_boost'),
+      b('oobake', 85, 'いじっぱり', 'h252 a252 d4', ['nenne_kona', 'taiboku_otoshi', 'sakatedori', 'dashinuki_attack'], 'full_berry', 'prankster'),
     ],
     intro: 'でんどういりの あとも まいにち\nしゅぎょう してたんだ！ いくぞ！',
     lose: '……まだ とどかないか。\nでも たのしいな、 やっぱり！',
     after: 'また しょうぶ しような！\nおれたちの たびは つづくんだ。',
-    items: ['drop_max', 'drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
+    items: ['drop_max', 'drop_all'], bgm: 'rival_battle', eyeBgm: 'rival',
   },
   {
     id: 'elite_hyoka', cls: 'してん', name: 'ヒョウカ', sprite: 'e_hyoka', ai: 3, prize: 120,
     party: [
-      { species: 'ginyoku', level: 56, moves: ['reiki_beam', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'] },
-      { species: 'tsuraragi', level: 56, moves: ['hyouga_otoshi', 'nagareboshi_punch', 'ooyure', 'isami_mai'] },
-      { species: 'houkiboshi', level: 57, moves: ['reiki_beam', 'houseki_beam', 'tsukiakari_hou', 'fukai_kokyuu'] },
-      { species: 'furappe', level: 57, moves: ['reiki_beam', 'tsukiakari_hou', 'oonami_zabun', 'fukai_kokyuu'], item: 'wise_glasses' },
-      { species: 'fubukimashira', level: 58, moves: ['hyouga_otoshi', 'zenryoku_randa', 'ooyure', 'kitae_naoshi'], item: 'full_berry' },
+      b('ginyoku', 73, 'おくびょう', 'h4 c252 s252', ['yukigumo_inori', 'yuki_ooarashi', 'kogarashi_yaiba', 'ookaze_uzu'], 'yukimuro_rock', 'ice_body'),
+      b('tsuraragi', 73, 'いじっぱり', 'h4 a252 s252', ['hyouga_otoshi', 'nagareboshi_punch', 'subayai_tsurara', 'isami_mai'], 'charm_ice', 'slush_rush'),
+      b('houkiboshi', 74, 'ひかえめ', 'h4 c252 s252', ['yuki_ooarashi', 'houseki_beam', 'kokoro_oonami', 'ukiishi_wana'], 'super_belt', 'levitate'),
+      b('furappe', 74, 'ひかえめ', 'h4 c252 s252', ['hibikiwataru_koe', 'tsukiakari_hou', 'yuki_ooarashi', 'oonami_zabun'], 'wise_glasses', 'refrigerate'),
+      b('fubukimashira', 75, 'いじっぱり', 'h4 a252 s252', ['hyouga_otoshi', 'zenryoku_randa', 'subayai_tsurara', 'kitae_naoshi'], 'full_berry', 'slush_rush'),
     ],
     intro: 'ようこそ、 てんくうの とうへ。 わたしは ヒョウカ。\nこころまで こおらせて あげる。',
     lose: '……とけて しまったわ。 あなたの ねつで。',
@@ -578,11 +579,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_hyoka_2', cls: 'してん', name: 'ヒョウカ', sprite: 'e_hyoka', ai: 3, prize: 120,
     party: [
-      { species: 'ginyoku', level: 66, moves: ['reiki_beam', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'] },
-      { species: 'tsuraragi', level: 66, moves: ['hyouga_otoshi', 'nagareboshi_punch', 'ooyure', 'isami_mai'] },
-      { species: 'houkiboshi', level: 67, moves: ['reiki_beam', 'houseki_beam', 'tsukiakari_hou', 'fukai_kokyuu'] },
-      { species: 'furappe', level: 67, moves: ['reiki_beam', 'tsukiakari_hou', 'oonami_zabun', 'fukai_kokyuu'], item: 'wise_glasses' },
-      { species: 'fubukimashira', level: 68, moves: ['hyouga_otoshi', 'zenryoku_randa', 'ooyure', 'kitae_naoshi'], item: 'full_berry' },
+      b('ginyoku', 86, 'おくびょう', 'h2 c126 s126', ['yukigumo_inori', 'yuki_ooarashi', 'kogarashi_yaiba', 'ookaze_uzu'], 'yukimuro_rock', 'ice_body'),
+      b('tsuraragi', 86, 'いじっぱり', 'h2 a126 s126', ['hyouga_otoshi', 'nagareboshi_punch', 'subayai_tsurara', 'isami_mai'], 'charm_ice', 'slush_rush'),
+      b('houkiboshi', 87, 'ひかえめ', 'h2 c126 s126', ['yuki_ooarashi', 'houseki_beam', 'kokoro_oonami', 'ukiishi_wana'], 'super_belt', 'levitate'),
+      b('furappe', 87, 'ひかえめ', 'h2 c126 s126', ['hibikiwataru_koe', 'tsukiakari_hou', 'yuki_ooarashi', 'oonami_zabun'], 'wise_glasses', 'refrigerate'),
+      b('fubukimashira', 88, 'いじっぱり', 'h4 a252 s252', ['hyouga_otoshi', 'zenryoku_randa', 'subayai_tsurara', 'kitae_naoshi'], 'full_berry', 'slush_rush'),
     ],
     intro: 'また きたのね。 いいえ、 まっていたわ。\nさあ、 ほんきの しょうぶよ！',
     lose: '……とけて しまったわ。 あなたの ねつで。',
@@ -592,11 +593,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_gouki', cls: 'してん', name: 'ゴウキ', sprite: 'e_gouki', ai: 3, prize: 120,
     party: [
-      { species: 'sumougaeru', level: 57, moves: ['mizukiri_yaiba', 'zenryoku_randa', 'ooyure', 'isami_mai'] },
-      { species: 'kineusa', level: 57, moves: ['zenryoku_randa', 'otenba_rush', 'ooyure', 'isami_mai'] },
-      { species: 'hikeri', level: 58, moves: ['hidaruma_tackle', 'zenryoku_randa', 'ooyure', 'isami_mai'] },
-      { species: 'kanabou', level: 58, moves: ['zenryoku_randa', 'garigari_kajiri', 'ooyure', 'isami_mai'], item: 'one_band' },
-      { species: 'oboromusha', level: 59, moves: ['urameshi_konbou', 'zenryoku_randa', 'garigari_kajiri', 'isami_mai'], item: 'full_berry' },
+      b('sumougaeru', 73, 'いじっぱり', 'h252 a252 d4', ['kitae_naoshi', 'mizukiri_yaiba', 'zenryoku_randa', 'shibuki_dash'], 'moss', 'guts'),
+      b('kineusa', 73, 'ようき', 'h4 a252 s252', ['otenba_rush', 'zenryoku_randa', 'shunkan_jab', 'kitae_naoshi'], 'power_band', 'iron_fist'),
+      b('hikeri', 74, 'ようき', 'h4 a252 s252', ['hidaruma_tackle', 'zenryoku_randa', 'togari_iwa', 'shunkan_jab'], 'endure_sash', 'speed_boost'),
+      b('kanabou', 74, 'いじっぱり', 'h252 a252 d4', ['zenryoku_randa', 'sakatedori', 'togari_iwa', 'shunkan_jab'], 'one_band', 'intimidate'),
+      b('oboromusha', 75, 'いじっぱり', 'h252 a252 d4', ['kitae_naoshi', 'urameshi_konbou', 'zenryoku_randa', 'sakatedori'], 'full_berry', 'justified'),
     ],
     intro: 'おう！ わしが ゴウキ！\nこぶしと こぶしで かたりあおうぞ！',
     lose: '……ぐうう！ よき こぶしであった！',
@@ -606,11 +607,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_gouki_2', cls: 'してん', name: 'ゴウキ', sprite: 'e_gouki', ai: 3, prize: 120,
     party: [
-      { species: 'sumougaeru', level: 67, moves: ['mizukiri_yaiba', 'zenryoku_randa', 'ooyure', 'isami_mai'] },
-      { species: 'kineusa', level: 67, moves: ['zenryoku_randa', 'otenba_rush', 'ooyure', 'isami_mai'] },
-      { species: 'hikeri', level: 68, moves: ['hidaruma_tackle', 'zenryoku_randa', 'ooyure', 'isami_mai'] },
-      { species: 'kanabou', level: 68, moves: ['zenryoku_randa', 'garigari_kajiri', 'ooyure', 'isami_mai'], item: 'one_band' },
-      { species: 'oboromusha', level: 69, moves: ['urameshi_konbou', 'zenryoku_randa', 'garigari_kajiri', 'isami_mai'], item: 'full_berry' },
+      b('sumougaeru', 84, 'いじっぱり', 'h252 a252 d4', ['kitae_naoshi', 'mizukiri_yaiba', 'zenryoku_randa', 'shibuki_dash'], 'moss', 'guts'),
+      b('kineusa', 84, 'ようき', 'h4 a252 s252', ['otenba_rush', 'zenryoku_randa', 'shunkan_jab', 'kitae_naoshi'], 'power_band', 'iron_fist'),
+      b('hikeri', 85, 'ようき', 'h4 a252 s252', ['hidaruma_tackle', 'zenryoku_randa', 'togari_iwa', 'shunkan_jab'], 'endure_sash', 'speed_boost'),
+      b('kanabou', 85, 'いじっぱり', 'h252 a252 d4', ['zenryoku_randa', 'sakatedori', 'togari_iwa', 'shunkan_jab'], 'one_band', 'intimidate'),
+      b('oboromusha', 86, 'いじっぱり', 'h252 a252 d4', ['kitae_naoshi', 'urameshi_konbou', 'zenryoku_randa', 'sakatedori'], 'full_berry', 'justified'),
     ],
     intro: 'まっていたぞ。 こんどは てかげん なしだ！',
     lose: '……ぐうう！ よき こぶしであった！',
@@ -620,11 +621,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_yami', cls: 'してん', name: 'ヤミ', sprite: 'e_yami', ai: 3, prize: 120,
     party: [
-      { species: 'ayatori', level: 58, moves: ['ookabuto_zuki', 'garigari_kajiri', 'murasaki_hari', 'isami_mai'] },
-      { species: 'hauchiwa', level: 58, moves: ['garigari_kajiri', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kaitou', level: 59, moves: ['garigari_kajiri', 'masshigura', 'mizukiri_yaiba', 'isami_mai'] },
-      { species: 'kageegitsune', level: 59, moves: ['yamiiro_wave', 'obake_dama', 'shakunetsu_hou', 'fukai_kokyuu'], item: 'crit_lens' },
-      { species: 'shinkaiou', level: 60, moves: ['mizukiri_yaiba', 'garigari_kajiri', 'hyouga_otoshi', 'isami_mai'], item: 'full_berry' },
+      b('ayatori', 74, 'ようき', 'h4 a252 s252', ['mochimono_otoshi', 'ookabuto_zuki', 'isami_mai', 'murasaki_hari'], 'crit_lens', 'sniper'),
+      b('hauchiwa', 74, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'], 'charm_dark', 'super_luck'),
+      b('kaitou', 75, 'ようき', 'h4 a252 s252', ['subashiko_attack', 'akkanbee', 'masshigura', 'mochimono_otoshi'], 'power_band', 'technician'),
+      b('kageegitsune', 75, 'おくびょう', 'h4 c252 s252', ['hisohiso_sakusen', 'obake_dama', 'yamiiro_wave', 'homura_ibuki'], 'wise_glasses', 'prankster'),
+      b('shinkaiou', 76, 'いじっぱり', 'h4 a252 s252', ['isami_mai', 'sakatedori', 'mizukiri_yaiba', 'hyouga_otoshi'], 'full_berry', 'intimidate'),
     ],
     intro: '……よく きたね。 ぼくは ヤミ。\nくらやみで なにが みえるか ためしてあげる。',
     lose: '……ひかりが まぶしいや。',
@@ -634,11 +635,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_yami_2', cls: 'してん', name: 'ヤミ', sprite: 'e_yami', ai: 3, prize: 120,
     party: [
-      { species: 'ayatori', level: 68, moves: ['ookabuto_zuki', 'garigari_kajiri', 'murasaki_hari', 'isami_mai'] },
-      { species: 'hauchiwa', level: 68, moves: ['garigari_kajiri', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'kaitou', level: 69, moves: ['garigari_kajiri', 'masshigura', 'mizukiri_yaiba', 'isami_mai'] },
-      { species: 'kageegitsune', level: 69, moves: ['yamiiro_wave', 'obake_dama', 'shakunetsu_hou', 'fukai_kokyuu'], item: 'crit_lens' },
-      { species: 'shinkaiou', level: 70, moves: ['mizukiri_yaiba', 'garigari_kajiri', 'hyouga_otoshi', 'isami_mai'], item: 'full_berry' },
+      b('ayatori', 84, 'ようき', 'h4 a252 s252', ['mochimono_otoshi', 'ookabuto_zuki', 'isami_mai', 'murasaki_hari'], 'crit_lens', 'sniper'),
+      b('hauchiwa', 85, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'], 'charm_dark', 'super_luck'),
+      b('kaitou', 85, 'ようき', 'h4 a252 s252', ['subashiko_attack', 'akkanbee', 'masshigura', 'mochimono_otoshi'], 'power_band', 'technician'),
+      b('kageegitsune', 86, 'おくびょう', 'h4 c252 s252', ['hisohiso_sakusen', 'obake_dama', 'yamiiro_wave', 'homura_ibuki'], 'wise_glasses', 'prankster'),
+      b('shinkaiou', 86, 'いじっぱり', 'h4 a252 s252', ['isami_mai', 'sakatedori', 'mizukiri_yaiba', 'hyouga_otoshi'], 'full_berry', 'intimidate'),
     ],
     intro: 'まっていたぞ。 こんどは てかげん なしだ！',
     lose: '……ひかりが まぶしいや。',
@@ -648,11 +649,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_hime', cls: 'してん', name: 'ヒメ', sprite: 'e_hime', ai: 3, prize: 120,
     party: [
-      { species: 'sangohime', level: 58, moves: ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'tsukiyo_iyashi'] },
-      { species: 'watahime', level: 58, moves: ['komorebi_dama', 'tsukiakari_hou', 'daichi_unari', 'fukai_kokyuu'] },
-      { species: 'hanasakainu', level: 59, moves: ['ooyure', 'otenba_rush', 'donguri_hou', 'isami_mai'] },
-      { species: 'daikichi', level: 59, moves: ['kokoro_oonami', 'tsukiakari_hou', 'ikazuchi_ya', 'fukai_kokyuu'], item: 'wise_glasses' },
-      { species: 'kiraboshi', level: 60, moves: ['tsukiakari_hou', 'kokoro_oonami', 'shakunetsu_hou', 'fukai_kokyuu'], item: 'full_berry' },
+      b('daikichi', 76, 'おくびょう', 'h2 c126 s126', ['kokoro_oonami', 'tsukiakari_hou', 'ikazuchi_ya', 'kagami_tobari'], 'niwa_stake', 'psychic_surge'),
+      b('watahime', 75, 'おくびょう', 'h126 s126 d2', ['kagami_tobari', 'nijiiro_tobari', 'tsukiakari_hou', 'komorebi_dama'], 'long_clay', 'chlorophyll'),
+      b('sangohime', 75, 'おだやか', 'h126 d126 c2', ['yurikago_uta', 'oonami_zabun', 'tsukiakari_hou', 'tsukiyo_iyashi'], 'moss', 'hydration'),
+      b('hanasakainu', 76, 'ようき', 'h2 a126 s126', ['otenba_rush', 'ooyure', 'igaiga_baramaki', 'isami_mai'], 'power_band', 'pickup'),
+      b('kiraboshi', 77, 'ひかえめ', 'h252 c252 d4', ['fukai_kokyuu', 'kokoro_oonami', 'tsukiakari_hou', 'homura_ibuki'], 'full_berry', 'magic_guard'),
     ],
     intro: 'ごきげんよう！ わたくしが ヒメですわ。\nかわいさと つよさ、 りょうほう みせてさしあげる！',
     lose: 'まあ……！ わたくしの まけですの？',
@@ -662,11 +663,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'elite_hime_2', cls: 'してん', name: 'ヒメ', sprite: 'e_hime', ai: 3, prize: 120,
     party: [
-      { species: 'sangohime', level: 68, moves: ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'tsukiyo_iyashi'] },
-      { species: 'watahime', level: 68, moves: ['kusabana_arashi', 'tsukiakari_hou', 'daichi_unari', 'fukai_kokyuu'] },
-      { species: 'hanasakainu', level: 69, moves: ['ooyure', 'otenba_rush', 'donguri_hou', 'isami_mai'] },
-      { species: 'daikichi', level: 69, moves: ['kokoro_oonami', 'tsukiakari_hou', 'ikazuchi_ya', 'fukai_kokyuu'], item: 'wise_glasses' },
-      { species: 'kiraboshi', level: 70, moves: ['tsukiakari_hou', 'kokoro_oonami', 'shakunetsu_hou', 'fukai_kokyuu'], item: 'full_berry' },
+      b('daikichi', 85, 'おくびょう', 'h2 c126 s126', ['kokoro_oonami', 'tsukiakari_hou', 'ikazuchi_ya', 'kagami_tobari'], 'niwa_stake', 'psychic_surge'),
+      b('watahime', 84, 'おくびょう', 'h126 s126 d2', ['kagami_tobari', 'nijiiro_tobari', 'tsukiakari_hou', 'komorebi_dama'], 'long_clay', 'chlorophyll'),
+      b('sangohime', 84, 'おだやか', 'h126 d126 c2', ['yurikago_uta', 'oonami_zabun', 'tsukiakari_hou', 'tsukiyo_iyashi'], 'moss', 'hydration'),
+      b('hanasakainu', 85, 'ようき', 'h2 a126 s126', ['otenba_rush', 'ooyure', 'igaiga_baramaki', 'isami_mai'], 'power_band', 'pickup'),
+      b('kiraboshi', 86, 'ひかえめ', 'h252 c252 d4', ['fukai_kokyuu', 'kokoro_oonami', 'tsukiakari_hou', 'homura_ibuki'], 'full_berry', 'magic_guard'),
     ],
     intro: 'また きたのね。 いいえ、 まっていたわ。\nさあ、 ほんきの しょうぶよ！',
     lose: 'まあ……！ わたくしの まけですの？',
@@ -676,31 +677,31 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'champion_sorane', cls: 'そらの おうじゃ', name: 'ソラネ', sprite: 'champion', ai: 3, prize: 150,
     party: [
-      { species: 'kazamidori', level: 62, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'raiun', level: 62, moves: ['ikazuchi_ya', 'ookaze_uzu', 'oonami_zabun', 'hane_tatamu'] },
-      { species: 'tenkuuki', level: 63, moves: ['giniro_beam', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'], item: 'spike_helmet' },
-      { species: 'senbazuru', level: 63, moves: ['tsukiakari_hou', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'] },
-      { species: 'tamahanabi', level: 63, moves: ['shakunetsu_hou', 'tsukiakari_hou', 'ikazuchi_ya', 'hitoyasumi'], item: 'one_glasses' },
-      { species: 'unryu', level: 64, moves: ['ryuu_tsumeato', 'otenba_rush', 'sora_circus', 'ten_ni_noboru_mai'], item: 'full_berry' },
+      b('raiun', 72, 'ひかえめ', 'h2 c126 s126', ['ikazuchi_ya', 'ookaze_uzu', 'oonami_zabun', 'soyokaze_march'], 'amaoto_rock', 'drizzle'),
+      b('kazamidori', 72, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('tenkuuki', 73, 'ずぶとい', 'h126 b126 c2', ['giniro_beam', 'ookaze_uzu', 'ikazuchi_ya', 'kokoro_oonami'], 'spike_helmet', 'levitate'),
+      b('senbazuru', 73, 'おくびょう', 'h2 c126 s126', ['ookaze_uzu', 'tsukiakari_hou', 'fukai_kokyuu', 'hane_tatamu'], 'moss', 'serene_grace'),
+      b('tamahanabi', 73, 'ひかえめ', 'h2 c126 s126', ['homura_ibuki', 'tsukiakari_hou', 'ikazuchi_ya', 'shakunetsu_hou'], 'one_glasses', 'competitive'),
+      b('unryu', 74, 'いじっぱり', 'h4 a252 s252', ['ten_ni_noboru_mai', 'ryuu_tosshin', 'otenba_rush', 'kirimomi_kuchibashi'], 'full_berry', 'inner_focus'),
     ],
     intro: 'ようこそ、 そらの いただきへ。 わたしは ソラネ。\nこの そらに ふさわしい ちから、 みせてちょうだい！',
     lose: '……すばらしいわ。 そらが あなたを\nあたらしい おうじゃと みとめたのね。',
     after: 'あなたの たびは まだ つづく。\nそらは どこまでも ひろいもの。',
-    items: ['drop_max', 'drop_max', 'drop_all', 'drop_all'], bgm: 'champion_battle',
+    items: ['drop_max', 'drop_all'], bgm: 'champion_battle',
   },
   {
     id: 'champion_sorane_2', cls: 'そらの おうじゃ', name: 'ソラネ', sprite: 'champion', ai: 3, prize: 150,
     party: [
-      { species: 'kazamidori', level: 70, moves: ['masshigura', 'hayabusa_otoshi', 'nagareboshi_punch', 'isami_mai'] },
-      { species: 'raiun', level: 70, moves: ['ikazuchi_ya', 'ookaze_uzu', 'oonami_zabun', 'hane_tatamu'] },
-      { species: 'tenkuuki', level: 71, moves: ['giniro_beam', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'], item: 'spike_helmet' },
-      { species: 'senbazuru', level: 71, moves: ['tsukiakari_hou', 'ookaze_uzu', 'hibikiwataru_koe', 'fukai_kokyuu'] },
-      { species: 'tamahanabi', level: 71, moves: ['shakunetsu_hou', 'tsukiakari_hou', 'ikazuchi_ya', 'hitoyasumi'], item: 'one_glasses' },
-      { species: 'unryu', level: 72, moves: ['ryuu_tsumeato', 'otenba_rush', 'sora_circus', 'ten_ni_noboru_mai'], item: 'full_berry' },
+      b('raiun', 80, 'ひかえめ', 'h2 c126 s126', ['ikazuchi_ya', 'ookaze_uzu', 'oonami_zabun', 'soyokaze_march'], 'amaoto_rock', 'drizzle'),
+      b('kazamidori', 80, 'ようき', 'h2 a126 s126', ['isami_mai', 'hayate_gotoku', 'hayabusa_otoshi', 'nagareboshi_punch'], 'crit_lens', 'super_luck'),
+      b('tenkuuki', 81, 'ずぶとい', 'h126 b126 c2', ['giniro_beam', 'ookaze_uzu', 'ikazuchi_ya', 'kokoro_oonami'], 'spike_helmet', 'levitate'),
+      b('senbazuru', 81, 'おくびょう', 'h2 c126 s126', ['ookaze_uzu', 'tsukiakari_hou', 'fukai_kokyuu', 'hane_tatamu'], 'moss', 'serene_grace'),
+      b('tamahanabi', 81, 'ひかえめ', 'h2 c126 s126', ['homura_ibuki', 'tsukiakari_hou', 'ikazuchi_ya', 'shakunetsu_hou'], 'one_glasses', 'competitive'),
+      b('unryu', 82, 'いじっぱり', 'h4 a252 s252', ['ten_ni_noboru_mai', 'ryuu_tosshin', 'otenba_rush', 'kirimomi_kuchibashi'], 'full_berry', 'inner_focus'),
     ],
     intro: 'おかえりなさい、 おうじゃさん。\nきょうの そらも あなたに ふさわしいかしら？',
     lose: 'ふふ……やっぱり かなわないわね。',
     after: 'また いつでも いらっしゃい。\nそらの いただきで まっているわ。',
-    items: ['drop_max', 'drop_max', 'drop_all', 'drop_all'], bgm: 'champion_battle',
+    items: ['drop_max', 'drop_all'], bgm: 'champion_battle',
   },
 ];

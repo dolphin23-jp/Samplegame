@@ -2,11 +2,15 @@
  * フィールドから戦闘を始める入口（野生・トレーナー）と、全滅したときの処理。
  */
 import type { Game } from '../engine/scene';
-import { createMonster, isFainted, maxHp, type Monster } from '../game/monster';
+import { createMonster, isFainted, maxHp } from '../game/monster';
 import { healParty, markSeen } from '../game/state';
 import type { FieldScene } from '../overworld/field';
 import { MessageScene } from '../ui/message';
-import type { MapDef, TrainerDef } from '../world/types';
+import type { MapDef, SymbolBuild, TrainerDef } from '../world/types';
+import { difficultyOf, trainerBattleOpts, wildBattleOpts } from '../game/difficulty';
+import { buildTrainerParty } from './party';
+// バトル施設（facilityLaunch.ts）なども ここから よぶ
+export { buildTrainerParty } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
 import type { Weather } from '../data/schema';
@@ -41,10 +45,13 @@ function mapWeather(w: Weather | null | undefined): Weather | null {
 }
 
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
-  opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean } = {}): Promise<BattleResult> {
-  const mon = createMonster(species, level, { hidden: opts.symbol, moves: opts.moves, metMap: field.map.id });
-  // シンボル個体は努力値つき（少し強い）
+  opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild } = {}): Promise<BattleResult> {
+  const b = opts.build;
+  const mon = createMonster(species, level, { hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? null });
+  // シンボル個体は努力値つき（少し強い）。ぬしの 型（world/nushi.ts）が あれば その 努力値と 特性
   if (opts.symbol && !opts.legend) for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const) mon.evs[k] = 40;
+  if (b?.evs) Object.assign(mon.evs, b.evs);
+  if (b?.ability) mon.ability = b.ability;
   mon.hp = maxHp(mon);
   markSeen(game.save, species);
   const r = await startBattle(game, {
@@ -57,21 +64,15 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     symbol: opts.symbol,
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
     weather: mapWeather(field.weather),
+    opts: { ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}) },
   });
   if (r === 'lose') await whiteout(game, field);
   return r;
 }
 
-export function buildTrainerParty(tr: TrainerDef): Monster[] {
-  return tr.party.map((p) => {
-    const m = createMonster(p.species, p.level, { moves: p.moves, item: p.item ?? null, nature: p.nature, evs: p.evs, shinyChance: 0 });
-    if (p.ability) m.ability = p.ability;
-    return m;
-  });
-}
-
 export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef, opts: { canLose?: boolean } = {}): Promise<BattleResult> {
-  const enemy = buildTrainerParty(tr);
+  const d = difficultyOf(game.save.settings);
+  const enemy = buildTrainerParty(tr, d);
   for (const m of enemy) markSeen(game.save, m.species);
   return startBattle(game, {
     kind: 'trainer',
@@ -83,6 +84,7 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     place: 'other',
     weather: mapWeather(field.weather),
     format: tr.format,
+    opts: trainerBattleOpts(tr, d, game.save.settings),
   });
 }
 

@@ -132,6 +132,18 @@ export interface SymbolObj extends ObjBase {
   /** 伝説など（にげられない・BGM が変わる） */
   legend?: boolean;
   moves?: string[];
+  /** ぬしの 型（オーラ・持ち物など）。省略時は world/nushi.ts の 表（flag ごと） */
+  build?: SymbolBuild;
+}
+
+/** ぬし・伝説の 型。aura は 戦闘の はじめの 能力ランク（「つよい オーラを まとっている！」） */
+export interface SymbolBuild {
+  aura?: Partial<Record<'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'acc' | 'eva', number>>;
+  item?: string;
+  nature?: string;
+  ability?: string;
+  evs?: Partial<Record<'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe', number>>;
+  moves?: string[];
 }
 
 /** 踏むと動くイベント（once なら flag を立てて二度と動かない） */
@@ -255,7 +267,7 @@ export interface ScriptCtx {
   /** トレーナー戦。勝てば true（負けたら全滅の処理をして false） */
   battle(trainerId: string, opts?: { canLose?: boolean }): Promise<boolean>;
   /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
-  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean }): Promise<'win' | 'caught' | 'run' | 'lose'>;
+  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
   move(id: string, path: string, opts?: { speed?: 1 | 2 }): Promise<void>;
   face(id: string, dir: Facing): void;
@@ -307,6 +319,8 @@ export interface ScriptCtx {
   relearn(): Promise<void>;
   /** 天気を変える（見た目） */
   weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
+  /** むずかしさを きめる（game/difficulty.ts） */
+  setDifficulty(d: 'normal' | 'hard' | 'extreme'): void;
   /**
    * ここに無い 大きな しかけ（バトル施設の 画面・連戦 など）を 動かす 出口。ゲームと フィールドを そのまま わたす。
    * ふつうの イベントでは つかわない（命令を ふやす ほうが 読みやすい）。

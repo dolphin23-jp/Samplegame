@@ -8,71 +8,71 @@ const e = (species: string, min: number, max: number, weight: number): EncSlot =
 
 /** 海の表（5ばん → 6ばん → ユキミで少しずつ強く） */
 const sea5: EncSlot[] = [
-  e('umimou', 26, 31, 28), e('birikura', 26, 29, 22), e('dengasa', 30, 31, 6), e('gangaze', 27, 31, 16),
-  e('ikariika', 27, 31, 14), e('tsurugiuo', 28, 31, 6), e('tamategame', 28, 31, 5), e('shiokaze', 29, 31, 3),
+  e('umimou', 31, 31, 14), e('sangohime', 36, 41, 14), e('dengasa', 36, 39, 22), e('dengasa', 40, 41, 6), e('gangaze', 37, 41, 16),
+  e('ikariika', 37, 41, 14), e('tsurugiuo', 38, 41, 6), e('tamategame', 38, 41, 5), e('shiokaze', 39, 41, 3),
 ];
 const sea6: EncSlot[] = [
-  e('dengasa', 31, 36, 22), e('ikariika', 31, 36, 20), e('gangaze', 31, 36, 20), e('tsurugiuo', 32, 36, 12),
-  e('tamategame', 32, 36, 8), e('sangohime', 32, 36, 8), e('shiokaze', 32, 36, 6), e('ankoro', 33, 36, 4),
+  e('dengasa', 40, 45, 22), e('ikariika', 40, 45, 20), e('gangaze', 40, 45, 20), e('tsurugiuo', 41, 45, 12),
+  e('tamategame', 41, 45, 8), e('sangohime', 41, 45, 8), e('shiokaze', 41, 45, 6), e('ankoro', 29, 29, 2), e('yamianko', 42, 45, 2),
 ];
 
 export const ENC: Record<string, Encounters> = {
   route4: {
     grass: [
-      e('numapyon', 20, 23, 20), e('yagori', 20, 24, 16), e('chikari', 20, 21, 8), e('hikarimai', 22, 25, 12),
-      e('tsumujidori', 20, 24, 14), e('birisuzume', 21, 24, 12), e('watagumo', 20, 24, 12), e('mizusashi', 22, 25, 6),
+      e('sumougaeru', 27, 30, 20), e('yagori', 27, 29, 16), e('hikarimai', 27, 28, 8), e('hikarimai', 29, 32, 12),
+      e('tsumujidori', 27, 31, 14), e('birisuzume', 28, 31, 12), e('watagumo', 27, 31, 12), e('mizusashi', 29, 32, 6),
     ],
-    water: [e('sansho', 22, 27, 45), e('numapyon', 22, 23, 22), e('sumougaeru', 24, 27, 13), e('mizusashi', 23, 27, 20)],
+    water: [e('sansho', 29, 29, 45), e('sumougaeru', 30, 31, 22), e('sumougaeru', 32, 35, 13), e('mizusashi', 31, 35, 20)],
   },
   minato: {
     grass: [
-      e('dontsuku', 20, 24, 22), e('karasuke', 20, 24, 16), e('komaneki', 20, 23, 14), e('kosodoro', 21, 24, 12),
-      e('birisuzume', 21, 25, 12), e('oriko', 21, 24, 10), e('yakkodako', 22, 25, 8), e('toudaimori', 23, 25, 6),
+      e('dontsuku', 27, 29, 22), e('karasuke', 27, 29, 16), e('komaneki', 27, 30, 14), e('kosodoro', 28, 29, 12),
+      e('birisuzume', 28, 32, 12), e('oriko', 28, 31, 10), e('yakkodako', 29, 32, 8), e('toudaimori', 30, 32, 6),
     ],
-    water: [e('umimou', 24, 28, 35), e('birikura', 24, 28, 30), e('ikariika', 25, 28, 20), e('gangaze', 25, 28, 15)],
+    water: [e('umimou', 31, 31, 35), e('birikura', 29, 29, 30), e('ikariika', 34, 37, 20), e('gangaze', 34, 37, 15)],
   },
   sea_route5: {
     water: sea5,
     grass: [
-      e('horafuki', 26, 30, 30), e('birikura', 26, 29, 20), e('umimou', 26, 30, 20), e('pachibi', 26, 30, 15),
-      e('gangaze', 27, 30, 10), e('toudaimori', 28, 30, 5),
+      e('horafuki', 37, 41, 30), e('birikura', 29, 29, 8), e('umimou', 31, 31, 5), e('sangohime', 37, 41, 10), e('pachibi', 31, 31, 4), e('tamahanabi', 37, 41, 8),
+      e('gangaze', 38, 41, 10), e('toudaimori', 39, 41, 5),
     ],
   },
   shiosai: {
     grass: [
-      e('horafuki', 27, 31, 28), e('umimou', 27, 31, 22), e('pachibi', 27, 31, 18), e('birikura', 27, 29, 14),
-      e('toudaimori', 29, 31, 10), e('tamategame', 29, 31, 8),
+      e('horafuki', 37, 41, 28), e('umimou', 31, 31, 11), e('sangohime', 37, 41, 11), e('pachibi', 31, 31, 9), e('tamahanabi', 37, 41, 9), e('dengasa', 37, 39, 14),
+      e('toudaimori', 39, 41, 10), e('tamategame', 39, 41, 8),
     ],
     water: sea5,
   },
   sea_route6: { water: sea6 },
   homura: {
     cave: [
-      e('sumikoro', 31, 35, 24), e('kokeri', 31, 35, 22), e('pachibi', 31, 34, 18), e('yunohana', 32, 36, 12),
-      e('okibi', 32, 36, 10), e('hikeri', 32, 36, 8), e('pokapii', 31, 34, 6),
+      e('sumikoro', 31, 31, 24), e('kokeri', 31, 31, 22), e('pachibi', 31, 31, 9), e('tamahanabi', 40, 43, 9), e('yunohana', 41, 45, 12),
+      e('okibi', 41, 45, 10), e('hikeri', 41, 45, 8), e('pokapii', 33, 33, 3), e('yuagari', 40, 43, 3),
     ],
     water: sea6,
   },
   volcano_base: {
     cave: [
-      e('sumikoro', 32, 35, 25), e('kokeri', 32, 35, 20), e('yunohana', 33, 36, 15), e('okibi', 32, 36, 12),
-      e('hikeri', 32, 36, 10), e('kiraseki', 32, 35, 10), e('torokkon', 33, 36, 8),
+      e('okibi', 45, 48, 25), e('hikeri', 45, 48, 20), e('yunohana', 46, 49, 15), e('okibi', 45, 49, 12),
+      e('hikeri', 45, 49, 10), e('kiraseki', 37, 37, 5), e('raiseki', 45, 48, 5), e('torokkon', 46, 49, 8),
     ],
   },
   yukimi: {
     grass: [
-      e('shimozaru', 33, 37, 22), e('fukumochi', 33, 37, 22), e('mizoreko', 33, 37, 18), e('ginyoku', 34, 38, 10),
-      e('tsuraragi', 35, 38, 10), e('kamakuran', 35, 38, 10), e('fubukimashira', 36, 40, 5), e('furappe', 37, 40, 3),
+      e('shimozaru', 33, 33, 4), e('fubukimashira', 51, 55, 11), e('fukumochi', 31, 31, 6), e('mizoreko', 51, 55, 18), e('ginyoku', 52, 56, 10),
+      e('tsuraragi', 53, 56, 10), e('kamakuran', 53, 56, 10), e('fubukimashira', 54, 58, 5), e('furappe', 55, 58, 3),
     ],
     water: [
-      e('dengasa', 33, 38, 20), e('ikariika', 33, 38, 20), e('gangaze', 33, 38, 18), e('tsurugiuo', 34, 38, 14),
-      e('sangohime', 34, 38, 12), e('shiokaze', 35, 38, 8), e('tamategame', 34, 38, 4), e('ankoro', 35, 38, 4),
+      e('dengasa', 51, 56, 20), e('ikariika', 51, 56, 20), e('gangaze', 51, 56, 18), e('tsurugiuo', 52, 56, 14),
+      e('sangohime', 52, 56, 12), e('shiokaze', 53, 56, 8), e('tamategame', 52, 56, 4), e('ankoro', 29, 29, 2), e('yamianko', 53, 56, 2),
     ],
   },
   yukimi_cave: {
     cave: [
-      e('tsuraragi', 35, 40, 25), e('shimozaru', 35, 39, 15), e('fukumochi', 35, 39, 15), e('mizoreko', 35, 39, 15),
-      e('koumorigasa', 35, 39, 10), e('kiraseki', 35, 38, 10), e('ginyoku', 36, 40, 10),
+      e('tsuraragi', 50, 55, 25), e('shimozaru', 33, 33, 7), e('fubukimashira', 50, 54, 8), e('ginyoku', 50, 54, 15), e('mizoreko', 50, 54, 15),
+      e('koumorigasa', 50, 54, 10), e('kiraseki', 37, 37, 5), e('raiseki', 50, 53, 5), e('ginyoku', 51, 55, 10),
     ],
   },
 };

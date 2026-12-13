@@ -27,7 +27,7 @@ import type { Rect } from '../engine/hits';
 import type { TrainerDef } from '../world/types';
 import { battleBackground, drawPlatform } from './backdrop';
 import { BattleHud, drawChip, drawChipColumn, drawChipRow, drawChipsRight, drawColorButton, drawMonInfo, drawMoveButton, drawMoveDetail, effectChip, chipWidth, type Chip } from './battleHud';
-import { Battle } from './engine/battle';
+import { Battle, type BattleOpts } from './engine/battle';
 import { BattleFx } from './fx/battleFx';
 import type { Action, BattleEvent, BattleFormat, BattleResult, Combatant, Pos, Side, Snap } from './engine/state';
 
@@ -44,6 +44,8 @@ export interface BattleSetup {
   canLose?: boolean;
   place: 'grass' | 'cave' | 'water' | 'other';
   weather: Weather | null;
+  /** むずかしさ・ぬしの オーラなど（launch.ts が きめる。下の 既定値を うわがき） */
+  opts?: Partial<BattleOpts>;
   /**
    * バトル施設の しょうぶ（src/game/facility.ts）。経験値・賞金なし、バッグは つかえない（にげる・つかまえるは トレーナー戦なので もとから できない）。
    * 手持ちは 呼ぶ側が レベルを そろえた 写しに さしかえておく。
@@ -209,6 +211,7 @@ export class BattleScene extends Scene {
       noExp: setup.facility,
       noPrize: setup.facility,
       format: setup.format,
+      ...setup.opts,
     });
     this.showTrainer.enemy = setup.kind === 'trainer';
     if (setup.kind === 'wild') {
@@ -963,9 +966,10 @@ export class BattleScene extends Scene {
         if (this.moveCursor >= me.mon.moves.length) this.moveCursor = 0;
         return;
       case 1:
-        if (this.setup.facility) {
+        const itemBlock = this.setup.facility ? 'この しょうぶでは どうぐは つかえない！' : b.itemBlockReason;
+        if (itemBlock) {
           this.mode = 'steps';
-          this.queue(this.say('この しょうぶでは どうぐは つかえない！'), this.call(() => this.openCommand()));
+          this.queue(this.say(itemBlock), this.call(() => this.openCommand()));
           return;
         }
         this.mode = 'wait';

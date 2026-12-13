@@ -7,7 +7,7 @@ import { chooseDoubleActions } from '../src/battle/engine/aiDouble';
 import { Battle, type BattleOpts } from '../src/battle/engine/battle';
 import { simulateBattle } from '../src/battle/engine/sim';
 import type { Action, BattleEvent } from '../src/battle/engine/state';
-import { learnsetOf, movesAtLevel } from '../src/data/learnsets';
+import { canLearnTm, learnsetOf, movesAtLevel } from '../src/data/learnsets';
 import { MOVE_LIST, MOVES, targetOf } from '../src/data/moves';
 import type { MoveData, MoveTarget } from '../src/data/schema';
 import { SPECIES } from '../src/data/species';
@@ -438,6 +438,15 @@ describe('ダブルの 再現と 自動対戦', () => {
 
 describe('ダブルの トレーナー（world/trainers/doubles.ts）', () => {
   const doubles = ALL_TRAINERS.filter((t) => t.format === 'double');
+  /** その レベルで しっている はずの 技か（進化まえの 技・まきもの も よい。tests/builds.test.ts と おなじ） */
+  const learnable = (species: string, move: string, level: number): boolean => {
+    if (MOVES[move]?.tm && canLearnTm(SPECIES[species], move)) return true;
+    for (let sp = SPECIES[species]; sp; sp = SPECIES[sp.prevo ?? '']) {
+      if (learnsetOf(sp).some(([lv, id]) => id === move && lv <= level)) return true;
+      if (!sp.prevo) break;
+    }
+    return false;
+  };
   const sprites = new Set<string>([...TRAINER_SPRITES, ...NPC_SPRITES]);
 
   it('2 人組が 4〜6 組と、かんぶ 2 人の けじめ', () => {
@@ -448,9 +457,13 @@ describe('ダブルの トレーナー（world/trainers/doubles.ts）', () => {
   });
 
   for (const t of doubles) {
-    it(`${t.id}: 2 体 以上・2 人目の 絵・ダブル用の 技`, () => {
+    it(`${t.id}: 2 体 以上・2 人目の 絵・型（技は その レベルで おぼえる もの）`, () => {
       expect(t.party.length).toBeGreaterThanOrEqual(2);
       if (t.sprite2) expect(sprites.has(t.sprite2), `${t.id}: 絵 ${t.sprite2}`).toBe(true);
+      for (const p of t.party) {
+        expect(p.nature && p.evs && p.item && p.moves?.length === 4, `${t.id} ${p.species}: 型`).toBe(true);
+        for (const mv of p.moves ?? []) expect(learnable(p.species, mv, p.level), `${t.id}: ${p.species} Lv${p.level} は ${mv} を おぼえない`).toBe(true);
+      }
       // 個体値・性格の 乱数も そろえる（毎回 おなじ 結果）
       const spy = vi.spyOn(Math, 'random').mockImplementation(seeded(3));
       const party = buildTrainerParty(t);

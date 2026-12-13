@@ -6,84 +6,86 @@
  * レベルは まわりの トレーナーに あわせる（docs/WORLD.md §4）。ダブル用の 技（おうえんエール・こっちこっち・
  * まとめてガード）は 自動の 技えらびに 入らないので、使わせるときは moves に 書く。
  */
-import type { TrainerDef, TrainerMon } from '../types';
-
-const m = (species: string, level: number, moves?: string[], extra: Partial<TrainerMon> = {}): TrainerMon =>
-  ({ species, level, ...(moves ? { moves } : {}), ...extra });
+import type { TrainerDef } from '../types';
+import { b } from './build';
 
 const DOUBLE = { format: 'double' as const };
 
 export const TRAINER_LIST: TrainerDef[] = [
-  // ───────── 1 章 3ばんどうろ（まわり Lv16〜19）─────────
+  // ───────── 1 章 3ばんどうろ（まわり Lv23〜25）。すなあらしで すばやく なる 2 体 ─────────
   {
     id: 'route3_pair', ...DOUBLE, cls: 'やまびこ きょうだい', name: 'ダイと ショウ', sprite: 'hiker', sprite2: 'boy', prize: 30, ai: 1,
-    party: [m('jariko', 17), m('moguta', 17), m('urokoro', 18)],
+    party: [
+      b('jariko', 24, 'いじっぱり', 'h85 a85', ['sunakaze_inori', 'iwa_ori', 'guruguru_drill', 'kawaii_nakimane'], 'sunadokei_rock', 'sand_force'),
+      b('moguta', 24, 'ようき', 'a85 s85', ['doshin_doshin', 'kurukuru_harai', 'sunakemuri', 'yasegaman'], 'bite_berry', 'sand_rush'),
+      b('urokoro', 25, 'いじっぱり', 'a85 s85', ['doshin_doshin', 'iwadama_rensha', 'kurukuru_harai', 'igaiga_baramaki'], 'bite_berry', 'sand_rush'),
+    ],
     intro: 'ヤッホー！ ……ヤッホー！\nやまびこ みたいに ふたりで しょうぶだ！',
     lose: 'ヤッホー……（こだまも ちいさい）',
     after: 'ふたりで たたかう ときは\nまとめて あたる わざが べんりなんだ。',
   },
 
-  // ───────── 2 章 4ばんどうろ（まわり Lv22〜26）─────────
+  // ───────── 2 章 4ばんどうろ（まわり Lv31〜34）。まとめて あたる 技 ─────────
   {
     id: 'r4_twins', ...DOUBLE, cls: 'ふたごちゃん', name: 'ミミと ララ', sprite: 'lass', sprite2: 'girl', prize: 20, ai: 1,
     party: [
-      m('komaneki', 23, ['hoshikuzu_shower', 'yumeiro_hikari', 'nebarigoshi', 'furifuri_shippo']),
-      m('watagumo', 23, ['hohoemi_kaze', 'nekko_suiage', 'rune_hikari', 'niwa_kodama']),
-      m('pettan', 24),
+      b('komaneki', 32, 'おくびょう', 'c85 s85', ['hoshikuzu_shower', 'yumeiro_hikari', 'furifuri_shippo', 'nebarigoshi'], 'bite_berry', 'technician'),
+      b('watagumo', 32, 'ひかえめ', 'c85 s85', ['hohoemi_kaze', 'nekko_suiage', 'rune_hikari', 'nenne_kona'], 'bite_berry', 'chlorophyll'),
+      b('pettan', 33, 'いじっぱり', 'a85 s85', ['hayate_gotoku', 'kirakira_kick', 'yasegaman', 'nebarigoshi'], 'power_band', 'guts'),
     ],
     intro: 'ミミだよ！ ララだよ！\nふたり そろって しょうぶ しよ！',
     lose: 'ふたり そろって まけちゃった……',
     after: 'つぎは ふたりで おなじ あいてを\nねらって みようかな。',
   },
 
-  // ───────── 2 章 シオサイじま（まわり Lv28〜32）─────────
+  // ───────── 2 章 シオサイじま（まわり Lv42〜43）。ひきつけ やく と、みずを すいとる あいぼう ─────────
   {
     id: 'shiosai_pair', ...DOUBLE, cls: 'うみのこ きょうだい', name: 'サザナと ミナモ', sprite: 'swimmer_f', sprite2: 'swimmer_m', prize: 24, ai: 1,
     party: [
-      m('horafuki', 30, ['kocchi_kocchi', 'houseki_beam', 'shiokara_nami', 'hoshikuzu_shower']),
-      m('sumougaeru', 30),
-      m('umimou', 31),
+      b('horafuki', 42, 'ずぶとい', 'h252 b252 d4', ['kocchi_kocchi', 'houseki_beam', 'shiokara_nami', 'hibikiwataru_koe'], 'moss', 'sturdy'),
+      b('sumougaeru', 42, 'いじっぱり', 'h4 a252 s252', ['sakamaku_taki', 'dosshiri_press', 'hyouga_otoshi', 'kitae_naoshi'], 'power_band', 'water_absorb'),
+      b('sangohime', 43, 'ひかえめ', 'h4 c252 s252', ['oonami_zabun', 'yumeiro_hikari', 'reiki_beam', 'amagumo_inori'], 'bite_berry', 'storm_drain'),
     ],
     intro: 'ホラフキが あいての わざを ひきつけて、\nその すきに もう 1ぴきが たたくの！',
     lose: 'さくせんは かんぺき だったのに〜！',
     after: 'ひきつけ やくが いると\nあいぼうは あんしんして たたかえるのよ。',
   },
 
-  // ───────── 2 章 ユキミじま（寄り道。まわり Lv36〜40）─────────
+  // ───────── 2 章 ユキミじま（寄り道。まわり Lv53〜56）。おうえんエール と ゆきの まとめうち ─────────
   {
     id: 'yukimi_pair', ...DOUBLE, cls: 'ゆきあそび なかま', name: 'シズリと ユキエ', sprite: 'skier', sprite2: 'girl', prize: 40, ai: 2,
     party: [
-      m('tsukimidango', 37, ['ouen_yell', 'fushigina_katamari', 'rune_hikari', 'fukai_kokyuu']),
-      m('fubukimashira', 38),
-      m('ginyoku', 37, ['shimokaze', 'kogarashi_yaiba', 'shimikomu_reiki', 'isami_mai']),
+      b('tsukimidango', 54, 'ずぶとい', 'h252 b252 d4', ['ouen_yell', 'fushigina_katamari', 'tsukiakari_hou', 'hitoyasumi'], 'moss', 'thick_fat'),
+      b('fubukimashira', 55, 'いじっぱり', 'h4 a252 s252', ['hyouga_otoshi', 'zenryoku_randa', 'tsumetai_genkotsu', 'guruguru_drill'], 'clear_berry', 'inner_focus'),
+      b('ginyoku', 54, 'おくびょう', 'h4 c252 s252', ['yuki_ooarashi', 'kogarashi_yaiba', 'yukigumo_inori', 'shimikomu_reiki'], 'wide_lens', 'ice_body'),
     ],
     intro: 'わたしが おうえんして、\nこの こが たたく！ ゆきやまの コンビわざよ！',
     lose: 'おうえんが たりなかった みたい……',
     after: 'おうえんエールで みかたの わざを\nつよく できるの。 ふたりならでは ね。',
   },
 
-  // ───────── 3 章 7ばんすいどう（まわり Lv38〜42）─────────
+  // ───────── 3 章 7ばんすいどう（まわり Lv55〜58）。おおゆれ と とんでいる あいぼう ─────────
   {
     id: 'sea7_pair', ...DOUBLE, cls: 'ふなのり コンビ', name: 'イサリと カジキ', sprite: 'sailor', sprite2: 'fisher', prize: 40, ai: 2,
     party: [
-      m('hanzaki', 40, ['ooyure', 'sakamaku_taki', 'isami_mai', 'sunakemuri']),
-      m('mizusashi', 40),
-      m('maruuroko', 41, ['matomete_guard', 'iwadama_rensha', 'guruguru_drill', 'isami_mai']),
+      b('hanzaki', 56, 'いじっぱり', 'h252 a252 d4', ['ooyure', 'sakamaku_taki', 'hyouga_otoshi', 'isami_mai'], 'moss', 'water_absorb'),
+      b('mizusashi', 56, 'ようき', 'h4 a252 s252', ['hayabusa_otoshi', 'sakamaku_taki', 'tetsukabuto_zutsuki', 'hirari_giri'], 'crit_lens', 'sniper'),
+      b('maruuroko', 57, 'わんぱく', 'h252 b252 a4', ['matomete_guard', 'guruguru_drill', 'togari_iwa', 'tetsukabuto_zutsuki'], 'spike_helmet', 'sturdy'),
     ],
     intro: 'うみの おとこは ふたりで ひとくみ！\nおおゆれに たえられるかな？',
     lose: 'ぐわっ！ ふねが ひっくりかえった きぶんだ！',
     after: 'あいぼうが とんでいれば\nおおゆれも へっちゃら なのさ。',
   },
 
-  // ───────── 3 章 てんの はし: かんぶ 2 人の けじめ（大遺跡の あと。まわり Lv45〜48）─────────
+  // ───────── 3 章 てんの はし: かんぶ 2 人の けじめ（大遺跡の あと。まわり Lv65〜68）─────────
   // 話しかけると イベント（maps/ch3_sky.ts の adminDuo）。勝つと 2 人は はしを さる
   {
     id: 'd_admins', ...DOUBLE, cls: 'ヨイヤミだん かんぶ', name: 'シグレと ツムジ', sprite: 'shigure', sprite2: 'tsumuji', prize: 80, ai: 3,
     party: [
-      m('yamianko', 47, ['mizukiri_yaiba', 'garigari_kajiri', 'murasaki_hari', 'isami_mai'], { ability: 'intimidate' }),
-      m('kazebukuro', 47, ['hibikiwataru_koe', 'sora_circus', 'reiki_beam', 'isami_mai']),
-      m('dengasa', 46, ['ikazuchi_ya', 'doku_dango', 'inazuma_gaeri', 'fukai_kokyuu']),
-      m('hauchiwa', 47, ['garigari_kajiri', 'sora_circus', 'nagareboshi_punch', 'isami_mai'], { item: 'crit_lens' }),
+      b('shinkaiou', 68, 'いじっぱり', 'h252 a252 d4', ['sakatedori', 'mizukiri_yaiba', 'hyouga_otoshi', 'gacchiri_guard'], 'full_berry', 'intimidate'),
+      b('kazebukuro', 68, 'ひかえめ', 'h4 c252 s252', ['hibikiwataru_koe', 'ookaze_uzu', 'reiki_beam', 'soyokaze_march'], 'wide_lens', 'aerilate'),
+      b('dengasa', 66, 'ひかえめ', 'h252 c252 d4', ['ooikazuchi', 'doku_dango', 'oonami_zabun', 'inazuma_gaeri'], 'battle_vest', 'volt_absorb'),
+      b('hauchiwa', 67, 'いじっぱり', 'h4 a252 s252', ['sakatedori', 'hayabusa_otoshi', 'nagareboshi_punch', 'gacchiri_guard'], 'crit_lens', 'super_luck'),
     ],
     intro: 'あめと かぜ、 ふたりぶんの あらしだ！\nまとめて ふきとばしてやる！',
     lose: 'あめも かぜも…… やんでしまったわ。',

@@ -10,6 +10,7 @@ import { showDialog } from './dom';
 import { drawCursor, drawWindow, MENU_ROW, ROW_H, selectOrConfirm, UI } from './window';
 import { exportSave, migrate, writeSave, writeSettings } from '../save/save';
 import { hasItem, playTime } from '../game/state';
+import { battleStyleFree, DIFFICULTIES, DIFFICULTY_NAME, difficultyOf } from '../game/difficulty';
 import type { FieldScene } from '../overworld/field';
 import { PartyScene } from './party';
 import { BagScene } from './bag';
@@ -256,8 +257,11 @@ export class SettingsScene extends Scene {
         get: () => touch.indexOf(s.touchControls), set: (i) => { s.touchControls = touch[i]; } },
       { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーション（はやい: 2ばいの はやさ）', options: ['ふつう', 'はやい', 'みない'],
         get: () => (!s.battleAnim ? 2 : s.battleSpeed === 2 ? 1 : 0), set: (i) => { s.battleAnim = i < 2; s.battleSpeed = i === 1 ? 2 : 1; } },
-      { kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（いれかえ）', options: ['いれかえ', 'かちぬき'],
-        get: () => (s.battleStyle === 'shift' ? 0 : 1), set: (i) => { s.battleStyle = i === 0 ? 'shift' : 'set'; } },
+      { kind: 'option', label: 'むずかしさ', help: 'あいての つよさ（いつでも かえられる）', options: DIFFICULTIES.map((d) => DIFFICULTY_NAME[d]),
+        get: () => DIFFICULTIES.indexOf(difficultyOf(s)), set: (i) => { s.difficulty = DIFFICULTIES[i]; } },
+      { kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（ふつう だけ）', options: ['いれかえ', 'かちぬき'],
+        get: () => (battleStyleFree(difficultyOf(s)) && s.battleStyle === 'shift' ? 0 : 1),
+        set: (i) => { if (battleStyleFree(difficultyOf(s))) s.battleStyle = i === 0 ? 'shift' : 'set'; } },
       { kind: 'option', label: 'わざの こうか', help: 'あった ことの ある あいてに わざの こうかを だす', options: ['だす', 'ださない'],
         get: () => (s.typeHints ? 0 : 1), set: (i) => { s.typeHints = i === 0; } },
       { kind: 'option', label: 'じどう レポート', help: 'いこいのいえで やすんだら レポートを かく', options: ['かく', 'かかない'],

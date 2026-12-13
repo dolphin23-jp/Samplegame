@@ -11,6 +11,7 @@ import { W } from '../engine/screen';
 import { ITEMS } from '../data/items';
 import type { ItemPocket } from '../data/schema';
 import { addItem, addMoney, ITEM_MAX, itemCount, pocketItems, removeItem } from '../game/state';
+import { buyPrice, difficultyOf } from '../game/difficulty';
 import { ChoiceScene } from './choice';
 import { MessageScene, MSG_BOX } from './message';
 import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
@@ -188,10 +189,11 @@ export class ShopScene extends Scene {
     if (this.mode === 'buy') {
       const owned = itemCount(s, id);
       const room = it.pocket === 'key' ? 1 - Math.min(1, owned) : ITEM_MAX - owned;
-      const afford = it.price > 0 ? Math.floor(s.money / it.price) : 99;
+      const price = buyPrice(it, difficultyOf(s.settings));
+      const afford = price > 0 ? Math.floor(s.money / price) : 99;
       if (room <= 0) { this.say(`${it.name}は もう これいじょう もてません。`); return; }
       if (afford <= 0) { this.say('おかねが たりない みたいですね……'); return; }
-      this.qty = { item: id, n: 1, max: Math.min(99, room, afford), unit: it.price, sell: false };
+      this.qty = { item: id, n: 1, max: Math.min(99, room, afford), unit: price, sell: false };
     } else {
       const price = this.sellPrice(id);
       if (price <= 0) { this.say(`${it.name}は かいとれません。`); return; }
@@ -400,7 +402,7 @@ export class ShopScene extends Scene {
       const it = ITEMS[rows[i].id];
       f.draw(ctx, it.name, x + 30, ry, UI.text, UI.shadow);
       if (this.mode === 'buy') {
-        f.drawRight(ctx, `${it.price}リン`, x + w - 24, ry, UI.text, UI.shadow);
+        f.drawRight(ctx, `${buyPrice(it, difficultyOf(this.game.save.settings))}リン`, x + w - 24, ry, UI.text, UI.shadow);
       } else {
         const price = this.sellPrice(it.id);
         f.drawRight(ctx, `×${rows[i].count}`, x + w - 132, ry, UI.text, UI.shadow);

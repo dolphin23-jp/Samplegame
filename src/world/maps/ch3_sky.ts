@@ -6,6 +6,7 @@
 import type { MapDef, MapObj, Script, ScriptCtx } from '../types';
 import { FLAGS, rivalTrainerId, VAR_STARTER } from '../story';
 import { healHouse, HEAL_ENTRY, HOUSE_ENTRY, shopHouse, SHOP_ENTRY, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { F3, rowWarps, WHO } from './ch3_util';
 import { ENC } from './ch3_enc';
 
@@ -125,6 +126,7 @@ const BRIDGE: MapDef = {
     { kind: 'item', x: 16, y: 26, item: 'revive_max', flag: 'item_sky_bridge_5', hidden: true },
     { kind: 'item', x: 2, y: 11, item: 'rune_capsule', count: 3, flag: 'item_sky_bridge_6' },
     { kind: 'item', x: 20, y: 3, item: 'ex_spe', flag: 'item_sky_bridge_7', hidden: true },
+    { kind: 'item', x: 10, y: 30, item: 'tm41', flag: 'item_sky_bridge_8' },
   ],
   warps: [
     { x: 12, y: 47, to: 'ruins_3f', tx: 12, ty: 3, facing: 'down' },
@@ -282,7 +284,8 @@ const AMATSU_ROOMS: MapDef[] = [
   shopHouse('amatsushima_shop', 'アマツシマの よろずや', { to: 'amatsushima', x: 32, y: 27 },
     ['high_capsule', 'quick_capsule', 'timer_capsule', 'drop_l', 'drop_max', 'drop_all', 'cure_all', 'revive', 'pp_drop', 'repel_l', 'return_thread'],
     [{ badges: 8, items: ['revive_max', 'x_atk', 'x_def', 'x_spa', 'x_spd', 'x_spe', 'x_acc', 'switch_bell', 'hidden_drop'] }],
-    [{ kind: 'npc', x: 1, y: 5, sprite: 'mystic', facing: 'right', move: 'still', showIf: FLAGS.gameClear, script: stoneSeller }]),
+    [{ kind: 'npc', x: 1, y: 5, sprite: 'mystic', facing: 'right', move: 'still', showIf: FLAGS.gameClear, script: stoneSeller },
+      heldVendor('amatsushima', 7, 5)]),
   smallHouse('amatsushima_house1', 'りゅうまつりの いえ', { to: 'amatsushima', x: 7, y: 25 }, [
     { kind: 'npc', x: 5, y: 3, sprite: 'oldwoman', facing: 'down', move: 'still', script: async (s) => {
       if (!s.flag('ch3_gift_dragon')) {

@@ -24,6 +24,7 @@ import { aliveCount, hasItem } from '../game/state';
 import { displayName, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
 import { battleBgFor, canDouble, DOUBLE_DECLINE, startWildBattle } from '../battle/launch';
+import { NUSHI } from '../world/nushi';
 import { FieldTouch } from './fieldTouch';
 import { arrive, dirTo, type Emote, type FollowState, followerMood, HOVER, moving, placeFollower, trailPos, trailStep, type TrailWorld } from './follower';
 import { followSprite, FOLLOW_FRAMES } from './followArt';
@@ -789,7 +790,7 @@ export class FieldScene extends Scene {
   private async symbolEncounter(s: Parameters<Script>[0], o: SymbolObj): Promise<void> {
     await s.say(o.text);
     await s.cry(o.species);
-    const r = await s.wild(o.species, o.level, { legend: o.legend, moves: o.moves, noRun: o.legend });
+    const r = await s.wild(o.species, o.level, { legend: o.legend, moves: o.moves, noRun: o.legend, build: o.build ?? NUSHI[o.flag] });
     if (r === 'win' || r === 'caught') s.set(o.flag);
   }
 
