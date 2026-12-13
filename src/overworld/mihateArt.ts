@@ -4,7 +4,7 @@
  *  big_rock ひとつ岩 / standing_stone たていし / shirube_stone しるべいし / campfire たき火 / wagon にばしゃ /
  *  gate_fence さくの とびら / bell_post やりなおしの かね / lone_tree ひとり木 / waterwheel すいしゃ / scarecrow かかし /
  *  haystack ほしくさ / stone_tablet いしぶみ
- *  しつげん（アシナミ）: reeds・reeds2 あしの しげみ / tide_pillar しおみばしら / water_gate すいもん / heron_nest さぎの す /
+ *  しつげん（アシナミ）: reeds・reeds2 あしの しげみ（reed_bed・reed_bed2 は せの ひくい めいろの かべ） / tide_pillar しおみばしら / water_gate すいもん / heron_nest さぎの す /
  *  pond_handle いけの ハンドル / greenhouse おんしつ / aobi よるの あおび / herb_mud どろの くすりぐさ /
  *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
  */
@@ -290,19 +290,30 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
     }
 
     case 'reeds':
-    case 'reeds2': {
-      // あしの しげみ（1 マスで 通れない かべ。穂が ゆれて 見える ように 2 種類）
-      const seed = name === 'reeds' ? 1 : 2;
-      const [c, g] = canvas(36, 60);
+    case 'reeds2':
+    case 'reed_bed':
+    case 'reed_bed2': {
+      // あしの しげみ（1 マスで 通れない かべ。穂が ゆれて 見える ように 2 種類）。
+      // reed_bed は せの ひくい しげみ（めいろの かべ。うしろの 通り道を かくさない）
+      const seed = name.endsWith('2') ? 2 : 1;
+      const low = name.startsWith('reed_bed');
+      const hgt = low ? 44 : 60;
+      const [c, g] = canvas(36, hgt);
+      const by = hgt - 4;
       g.fillStyle = 'rgba(10,24,10,0.32)';
-      g.beginPath(); g.ellipse(18, 55, 16, 5, 0, 0, Math.PI * 2); g.fill();
-      for (let i = 0; i < 22; i++) {
+      g.beginPath(); g.ellipse(18, by - 1, 16, 5, 0, 0, Math.PI * 2); g.fill();
+      if (low) {
+        // 足もとの こい しげみ
+        g.fillStyle = '#2f5222';
+        g.fillRect(2, by - 14, 32, 14);
+      }
+      for (let i = 0; i < (low ? 26 : 22); i++) {
         const x = 3 + hash(i, seed, 1) * 30;
-        const top = 6 + hash(i, seed, 2) * 22;
+        const top = low ? 8 + hash(i, seed, 2) * 14 : 6 + hash(i, seed, 2) * 22;
         const lean = (hash(i, seed, 3) - 0.5) * 8;
         g.strokeStyle = i % 3 === 0 ? '#3c6a2a' : i % 3 === 1 ? '#5a8a36' : '#7a9a44';
         g.lineWidth = 2;
-        g.beginPath(); g.moveTo(x, 56); g.quadraticCurveTo(x + lean * 0.3, (56 + top) / 2, x + lean, top); g.stroke();
+        g.beginPath(); g.moveTo(x, by); g.quadraticCurveTo(x + lean * 0.3, (by + top) / 2, x + lean, top); g.stroke();
         if (hash(i, seed, 4) > 0.55) {
           // 穂
           g.fillStyle = hash(i, seed, 5) > 0.5 ? '#a8885a' : '#c8a870';
@@ -310,7 +321,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
         }
       }
       g.fillStyle = 'rgba(200,220,140,0.35)';
-      for (let i = 0; i < 10; i++) g.fillRect(4 + Math.floor(hash(i, seed, 7) * 28), 20 + Math.floor(hash(i, seed, 8) * 30), 1, 4);
+      for (let i = 0; i < 10; i++) g.fillRect(4 + Math.floor(hash(i, seed, 7) * 28), (low ? 12 : 20) + Math.floor(hash(i, seed, 8) * (low ? 24 : 30)), 1, 4);
       return c;
     }
     case 'tide_pillar': {

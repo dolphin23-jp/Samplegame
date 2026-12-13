@@ -12,7 +12,7 @@ import { surfItem } from '../game/tools';
 import type { FieldScene } from './field';
 import type { MapData } from './map';
 import { blocked } from './fieldMove';
-import { hash, SURF, T, TILE } from './tiles';
+import { hash, SURF, T, TILE, valueNoise } from './tiles';
 
 interface TideState {
   key: string;
@@ -40,6 +40,24 @@ export function syncTide(s: FieldScene, entering = false): void {
   m.over = tideOverrides(def, m.w, m.h, sea, flags);
   states.set(m, { key, prev: entering ? null : prev, since: s.game.frame });
   if (!entering && st) keepPlayerSafe(s);
+}
+
+/**
+ * マップに 入った ところ（セーブから・出入口から）で 足もとが 潮の 水や どろ なら、
+ * うきぐが あれば 水に うき、なければ 近くの かわいた マスへ だまって うつす（loadMap が surfing を きめた あとに よぶ）
+ */
+export function landOnTide(s: FieldScene): void {
+  const p = s.player;
+  const t = s.map.over?.get(p.y * s.map.w + p.x);
+  if (t !== T.WATER && t !== T.VOID) return;
+  if (t === T.WATER && surfItem(s.game.save)) { s.surfing = true; return; }
+  s.surfing = false;
+  const spot = nearestDry(s);
+  if (!spot) return;
+  p.x = spot.x;
+  p.y = spot.y;
+  s.game.save.player.x = spot.x;
+  s.game.save.player.y = spot.y;
 }
 
 /** 足もとが 水に しずんだ／どろに なった ときの 手あて */
@@ -170,7 +188,7 @@ function drawLayer(s: FieldScene, ctx: CanvasRenderingContext2D, over: Map<numbe
     ctx.fillRect(-ox - wx, -oy - wy, W, H);
     ctx.restore();
     // にごった ぬまの 水の 色
-    ctx.fillStyle = 'rgba(70,96,60,0.22)';
+    ctx.fillStyle = 'rgba(60,84,52,0.1)';
     ctx.fill();
   }
   for (let y = ty0; y <= ty1; y++) {
@@ -181,13 +199,29 @@ function drawLayer(s: FieldScene, ctx: CanvasRenderingContext2D, over: Map<numbe
       const sx = x * TILE + ox;
       const sy = y * TILE + oy;
       if (water(x, y)) {
-        // 岸の あわ（水で ない となりの 辺）
-        ctx.fillStyle = 'rgba(236,244,226,0.55)';
+        // 岸: 水で ない となりの 辺に ぬれた 土の ふちと とぎれとぎれの あわ
         const fo = (frame >> 5) % 2;
-        if (!water(x, y - 1)) ctx.fillRect(sx, sy + fo, TILE, 2);
-        if (!water(x, y + 1)) ctx.fillRect(sx, sy + TILE - 2 - fo, TILE, 2);
-        if (!water(x - 1, y)) ctx.fillRect(sx + fo, sy, 2, TILE);
-        if (!water(x + 1, y)) ctx.fillRect(sx + TILE - 2 - fo, sy, 2, TILE);
+        const edges: [boolean, number, number, number, number][] = [
+          [!water(x, y - 1), sx, sy, TILE, 0], [!water(x, y + 1), sx, sy + TILE, TILE, 0],
+          [!water(x - 1, y), sx, sy, 0, TILE], [!water(x + 1, y), sx + TILE, sy, 0, TILE],
+        ];
+        edges.forEach(([on, ex, ey, ew, eh], i) => {
+          if (!on) return;
+          const inX = i === 2 ? 1 : i === 3 ? -1 : 0;
+          const inY = i === 0 ? 1 : i === 1 ? -1 : 0;
+          // ぬれた 土の ふち（3 ドット）
+          ctx.fillStyle = 'rgba(58,44,28,0.75)';
+          if (ew) ctx.fillRect(ex, inY > 0 ? ey : ey - 3, ew, 3);
+          else ctx.fillRect(inX > 0 ? ex : ex - 3, ey, 3, eh);
+          // あわ（4 つに わけて、ところどころ）
+          ctx.fillStyle = 'rgba(232,242,228,0.6)';
+          for (let k = 0; k < 4; k++) {
+            if (hash(x * 4 + k, y * 4 + i, 83 + fo) < 0.35) continue;
+            const len = 5 + Math.floor(hash(x * 4 + k, y * 4 + i, 87) * 3);
+            if (ew) ctx.fillRect(ex + k * 8, inY > 0 ? ey + 3 + fo : ey - 5 - fo, len, 2);
+            else ctx.fillRect(inX > 0 ? ex + 3 + fo : ex - 5 - fo, ey + k * 8, 2, len);
+          }
+        });
         // きらめき
         const ph = (frame / 6 + hash(x, y, 81) * 64) % 64;
         if (ph < 4) { ctx.fillStyle = '#f4fcff'; ctx.fillRect(sx + 4 + Math.floor(hash(x, y, 91) * 24), sy + 6 + Math.floor(hash(x, y, 96) * 20), 2, 1); }
@@ -212,21 +246,37 @@ function isHigh(over: Map<number, number>, mp: MapData, x: number, y: number): b
 
 /** ふかい どろ（ひきしおの みおすじ。ぬれて ひかる） */
 function mud(ctx: CanvasRenderingContext2D, sx: number, sy: number, x: number, y: number, reeds: boolean): void {
-  ctx.fillStyle = '#3e3022';
+  // 地の 色は 大きな むらで ゆらす（マスごとの 模様に 見えない ように）
+  const v = valueNoise(x * TILE, y * TILE, 5 * TILE, 71);
+  ctx.fillStyle = v < 0.38 ? '#382b1f' : v < 0.62 ? '#3e3022' : '#463626';
   ctx.fillRect(sx, sy, TILE, TILE);
-  ctx.fillStyle = '#4c3c2a';
-  for (let i = 0; i < 5; i++) {
-    const px = sx + Math.floor(hash(x, y, 10 + i) * 26);
-    const py = sy + Math.floor(hash(x, y, 20 + i) * 28);
-    ctx.fillRect(px, py, 4 + Math.floor(hash(x, y, 30 + i) * 6), 2);
+  // こまかい つぶ（明るい・暗い）
+  for (let i = 0; i < 7; i++) {
+    const px = sx + Math.floor(hash(x, y, 10 + i) * 30);
+    const py = sy + Math.floor(hash(x, y, 20 + i) * 30);
+    ctx.fillStyle = i % 2 ? 'rgba(90,72,50,0.55)' : 'rgba(30,22,14,0.5)';
+    ctx.fillRect(px, py, 2 + Math.floor(hash(x, y, 30 + i) * 3), 1 + (i % 2));
   }
-  // 水たまりの ひかり
-  ctx.fillStyle = 'rgba(150,176,186,0.45)';
-  const px = sx + 6 + Math.floor(hash(x, y, 41) * 16);
-  const py = sy + 8 + Math.floor(hash(x, y, 42) * 14);
-  ctx.beginPath(); ctx.ellipse(px, py, 5, 2, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(230,240,240,0.5)';
-  ctx.fillRect(px - 2, py - 1, 2, 1);
+  // ぬれた すじ（よこに ながい つや）
+  ctx.fillStyle = 'rgba(140,150,150,0.14)';
+  for (let i = 0; i < 2; i++) {
+    const py = sy + 6 + Math.floor(hash(x, y, 35 + i) * 20);
+    const px = sx + Math.floor(hash(x, y, 37 + i) * 14);
+    ctx.fillRect(px, py, 8 + Math.floor(hash(x, y, 39 + i) * 12), 1);
+  }
+  // 水たまり（あつまって ある 所だけ。空の いろを うつす）
+  const pool = valueNoise(x * TILE, y * TILE, 3 * TILE, 72);
+  if (pool > 0.58) {
+    const r = pool > 0.7 ? 10 : 6;
+    const px = sx + 8 + Math.floor(hash(x, y, 41) * 14);
+    const py = sy + 8 + Math.floor(hash(x, y, 42) * 14);
+    ctx.fillStyle = 'rgba(28,22,16,0.6)';
+    ctx.beginPath(); ctx.ellipse(px, py + 1, r + 1, r * 0.42 + 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(122,150,164,0.6)';
+    ctx.beginPath(); ctx.ellipse(px, py, r, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(225,236,238,0.55)';
+    ctx.fillRect(px - r + 3, py - 1, Math.max(2, r - 2), 1);
+  }
   if (reeds) {
     // どろに よこたわる うきあし
     ctx.fillStyle = '#6a6030';

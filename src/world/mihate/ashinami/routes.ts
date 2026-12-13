@@ -6,7 +6,7 @@
  */
 import type { MapDef, MapObj, Script } from '../../types';
 import { item, person, prop, sign } from '../hatenashi/common';
-import { Grid, noise, smooth } from '../hatenashi/grid';
+import { Grid, smooth } from '../hatenashi/grid';
 import { tideNow } from './events';
 import { AF } from './flags';
 
@@ -121,7 +121,7 @@ function hikataTerrain(): S3Terrain {
   // 南の ひがた（ひきしおで 歩ける。みちしおで 浅い 水）と うみ
   g.rect(2, 20, 44, 12, 'g');
   t.rect(2, 20, 44, 12, 'f');
-  g.paint('s', (x, y) => y >= 20 && noise(x, y, 84) > 0.6, 'g');
+  g.paint('s', (x, y) => y >= 20 && smooth(x, y, 4, 84) > 0.6, 'g');
   // ひがたの みおすじ（ひきしおでも ふかい どろ）
   t.paint('c', (x, y) => y >= 22 && Math.abs(x - (16 + Math.round(Math.sin(y / 2) * 2))) <= 0 && y < 31);
   t.paint('c', (x, y) => y >= 24 && Math.abs(x - (33 + Math.round(Math.cos(y / 2) * 2))) <= 0 && y < 31);

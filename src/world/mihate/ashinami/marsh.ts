@@ -175,7 +175,7 @@ function terrain(): Terrain {
 
   // ---- 霧の 中州（南東。陸の すなと あし）
   g.rect(FOG_RECT.x, FOG_RECT.y, FOG_RECT.w, FOG_RECT.h, '"', '~T.,"');
-  g.paint('s', (x, y) => noise(x, y, 63) > 0.55, '"');
+  g.paint('s', (x, y) => x >= FOG_RECT.x && x < FOG_RECT.x + FOG_RECT.w && y >= FOG_RECT.y && y < FOG_RECT.y + FOG_RECT.h && smooth(x, y, 3, 63) > 0.6, '"');
   g.rect(FOG_CLEAR.x, FOG_CLEAR.y, FOG_CLEAR.w, FOG_CLEAR.h, 's');
   g.rect(44, 64, 2, 1, '=');
 
@@ -217,7 +217,7 @@ const TER = terrain();
 function objects(): MapObj[] {
   const o: MapObj[] = [];
   // ---- あしの しげみ（めいろの かべ）
-  for (const [x, y] of TER.reeds) o.push(prop(noise(x, y, 64) > 0.5 ? 'reeds' : 'reeds2', x, y));
+  for (const [x, y] of TER.reeds) o.push(prop(noise(x, y, 64) > 0.5 ? 'reed_bed' : 'reed_bed2', x, y));
 
   // ---- 立て札
   o.push(
@@ -373,7 +373,7 @@ function clearUnder(rows: string[], objs: MapObj[]): string[] {
   const g = rows.map((r) => [...r]);
   for (const o of objs) {
     if (o.kind === 'building' || o.kind === 'trigger' || (o.kind === 'item' && o.hidden)) continue;
-    if (o.kind === 'decor' && (o.sprite === 'reeds' || o.sprite === 'reeds2')) continue;
+    if (o.kind === 'decor' && o.sprite.startsWith('reed')) continue;
     if ('To~'.includes(g[o.y]?.[o.x] ?? '') && TER.layer[o.y]?.[o.x] === ' ') g[o.y][o.x] = '.';
   }
   return g.map((r) => r.join(''));
@@ -385,7 +385,7 @@ const BASINS: TideBasin[] = [
 ];
 
 export const ASHINAMI: MapDef = {
-  id: 'ashinami', name: 'アシナミしつげん', theme: 'field', bgm: 'mh_route_a', // TODO(bgm): mh_marsh
+  id: 'ashinami', name: 'アシナミしつげん', theme: 'field', bgm: 'mh_marsh',
   area: 'marsh', battleBg: 'field',
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['evening', 'night'] }, { id: 'wind_plains', volume: 0.5 }],
   rows: clearUnder(TER.rows, OBJECTS),

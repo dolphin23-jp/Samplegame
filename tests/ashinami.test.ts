@@ -13,7 +13,7 @@ import { recordVisit } from '../src/game/explore';
 import { type Cond, currentGoals, type QuestEnv } from '../src/game/quests';
 import { levelAt, seaTide, tideOverrides, tideTile } from '../src/game/tide';
 import { parseMap, staticBlocked, type MapData } from '../src/overworld/map';
-import { RIDE_ONLY, T } from '../src/overworld/tiles';
+import { RIDE_ONLY, SOLID, T } from '../src/overworld/tiles';
 import { newSave } from '../src/save/save';
 import { MIHATE_GOALS } from '../src/world/mihate';
 import { ASHINAMI_AREA } from '../src/world/mihate/ashinami';
@@ -249,6 +249,17 @@ describe('マップの つながり・トレーナー', () => {
     expect((motoi.warps ?? []).some((w) => w.to === 'sokusen2' && w.entry === 'from_motoi')).toBe(true);
     const niihari = getMapDef('niihari');
     expect((niihari.warps ?? []).some((w) => w.to === 'sokusen3' && w.entry === 'from_niihari')).toBe(true);
+  });
+  it('人・トレーナーは 水や 木の 上に 立たない（どちらかの 潮で 歩ける マス）', () => {
+    for (const def of MAPS) {
+      // parseMap は おなじ マップを つかいまわす ので 潮ごとに じゅんに しらべる
+      const walk = (sea: 'low' | 'high', x: number, y: number) => { const m = mapAt(def, sea); return !SOLID.has(m.over?.get(y * m.w + x) ?? m.tiles[y * m.w + x]); };
+      for (const o of def.objects ?? []) {
+        if (o.kind !== 'npc' && o.kind !== 'trainer') continue;
+        const ok = walk('low', o.x, o.y) || walk('high', o.x, o.y);
+        expect(ok, `${def.id} ${o.kind} (${o.x},${o.y})`).toBe(true);
+      }
+    }
   });
   it('道具・トレーナー・種族が ある', () => {
     for (const m of MAPS) for (const o of m.objects ?? []) {

@@ -15,7 +15,7 @@ import { TOWER_DOOR } from './marsh';
 export const T1 = 'ashinami_tower';
 export const T2 = 'ashinami_tower_2f';
 export const TB = 'ashinami_tower_b1';
-const BGM = 'mh_institute'; // TODO(bgm): mh_mystery
+const BGM = 'mh_mystery';
 
 /** 1F の 入口・つた・かいだん・ふち */
 export const T1_ENTRY = { x: 9, y: 18 };

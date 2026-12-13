@@ -29,7 +29,7 @@ import { type MapData, parseMap, present, tileAt } from './map';
 import { SURF } from './tiles';
 import { loadFieldArt, type FieldArt } from './art';
 import { buildGround, disposeGround, type Ground } from './ground';
-import { syncTide } from './fieldTide';
+import { landOnTide, syncTide } from './fieldTide';
 import { fillText, ScriptRunner } from '../script/runner';
 import { checkQuests, flushQuestScripts, questMapEnter } from '../script/quests';
 import type { Monster } from '../game/monster';
@@ -170,6 +170,7 @@ export class FieldScene extends Scene {
       syncFieldTime(this);
       syncTide(this, true);
       this.surfing = SURF.has(tileAt(m, x, y));
+      landOnTide(this);
       resetTerrain(this);
       this.windRide = false;
       this.penned.clear();

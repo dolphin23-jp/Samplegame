@@ -72,7 +72,7 @@ export const DECOR = [
   'big_rock', 'standing_stone', 'shirube_stone', 'stone_tablet', 'campfire', 'wagon', 'gate_fence', 'bell_post',
   'lone_tree', 'waterwheel', 'scarecrow', 'haystack',
   // 本編（ミハテ）の しつげん
-  'reeds', 'reeds2', 'tide_pillar', 'water_gate', 'heron_nest', 'pond_handle', 'greenhouse', 'aobi', 'herb_mud', 'reed_flower',
+  'reeds', 'reeds2', 'reed_bed', 'reed_bed2', 'tide_pillar', 'water_gate', 'heron_nest', 'pond_handle', 'greenhouse', 'aobi', 'herb_mud', 'reed_flower',
   'glow_moss', 'drying_rack',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',

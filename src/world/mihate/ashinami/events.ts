@@ -177,6 +177,8 @@ export const stoneScript: Script = async (s) => {
   await s.fadeOut(20);
   s.set(AF.st1);
   s.set(AF.inc);
+  // とりのこされた りょうしは 村へ かえる
+  s.hide('stuck_fisher');
   s.setVar(VAR_YOHAKU, inc + 1);
   if (hakobe) s.set(AF.tag1);
   checkSurvey(s);

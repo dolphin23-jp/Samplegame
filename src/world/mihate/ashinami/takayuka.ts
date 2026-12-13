@@ -238,14 +238,14 @@ function objects(): MapObj[] {
       await s.say('よるの しつげんの あおびは\nどくの こたちの あつまりさ。', 'あおびの ばん');
     } }),
     person(10, 27, 'boy', { id: 'fog_child_home', showIf: AF.child, text: 'きりの なか、 こわかった……。\nはりばこ、 かっこいいね！' }),
-    person(31, 18, 'girl', { text: 'しおが ひくと しつげんに\nすなの みちが でるの。 ふしぎでしょ。' }),
+    person(33, 22, 'girl', { text: 'しおが ひくと しつげんに\nすなの みちが でるの。 ふしぎでしょ。' }),
   ];
 }
 
 const HOUSE_ENTRY_K = { tx: 4, ty: 6 };
 
 export const TAKAYUKA: MapDef = {
-  id: 'takayuka', name: 'タカユカむら', theme: 'field', bgm: 'mh_wadachi', // TODO(bgm): mh_takayuka
+  id: 'takayuka', name: 'タカユカむら', theme: 'field', bgm: 'mh_takayuka',
   area: 'marsh', battleBg: 'field',
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night', 'evening'] }, { id: 'waves_shore', volume: 0.4 }],
   rows: terrain(),

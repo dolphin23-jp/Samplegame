@@ -421,6 +421,10 @@
 | A10 | 道具の届け（証 1：のりくら、証 2：うきぐ） | 証をもらった町 | 証の数 | `mh_tool_norikura` `mh_tool_ukigu` |
 | A11 | ケイ 2 | `motoi` おおはし | 証 2 で モトイに入る | `mh_kei2_done` |
 | A12 | 第1幕の報告会（しるべの すず、北の許し） | `motoi_institute_2f` | 証 3 | `mh_act1_report`、`mh_tool_bell` |
+| A-西1 | （アシナミ）霧の 中州の 子を つれもどす | `ashinami` 霧の 中州 | — （はりばこ） | `mh_as_child` |
+| A-西2 | （アシナミ）水門を 内側から あける（ちかみち） | `ashinami` すいもん | — | `mh_as_suimon` |
+| A-西3 | （アシナミ）試練の あと・道具の届け | `trial_takayuka` → `takayuka` 北の さく | 証 `mb_hishi` | `mh_trial_takayuka_done` → `mh_ty_delivered` |
+| A-西4 | （アシナミ）ひがたみちを ぬけて ニイハリへ（目あての おわり） | `sokusen3` 東の はし | — | `mh_as_south` |
 
 ### 5.3 中盤
 | # | できごと | 場所 | 条件 | 立つフラグ |
@@ -2282,6 +2286,10 @@
 | `mh_trial_wadachi_done` | フラグ | 試練の場を出たとき 道具の届けを呼ぶ |
 | `mh_kei_cameo1` | フラグ | 証 1 の道具の届けのあとの ケイ（どの町でも 1 回） |
 | `mh_act1_called` | フラグ | 証 3 で院長に呼ばれる（つぎの めあて） |
+| `mh_trial_takayuka_done` `mh_ty_delivered` | フラグ | アシナミの 試練の あと（池が 干上がる）・タカユカの 北の さくで 道具の届け |
+| `mh_as_*` `mh_tt_*` | フラグ | アシナミの 区域の 中だけ（`src/world/mihate/ashinami/flags.ts`。試練の 池は `mh_tt_pond1`〜`3`） |
+| `bitter_grass` `herb_mud` `reed_flower` `glow_moss` `fever_medicine` `tower_journal` | だいじなもの | Q15・Q16・Q18 の 集め物・届け物 |
+| `tm_poison` | わざの まきもの | ヒシの証のほうび（どくの ぬめり） |
 | `wansho` | だいじなもの | みならいの わんしょう（入院式） |
 | `hakarizao` | だいじなもの | Q04 の届け物 |
 | `in_letter` | だいじなもの | Q08 いんちょうの てがみ |
