@@ -80,9 +80,11 @@ export function syncFieldTime(s: FieldScene): void {
     t.areaKey = key;
     t.areaWeather = areaWeatherOn(area, t.day);
   }
-  const env: WorldEnv = { time: timeOfDay(t.minute), weather: s.weather ?? 'clear' };
+  const env: WorldEnv = { time: timeOfDay(t.minute), weather: s.weather ?? 'clear', area, map: s.map?.def.id, campaign: save.campaign };
   const cur = worldEnv();
-  if (env.time !== cur.time || env.weather !== cur.weather) {
+  // エリア・マップ・地方だけ かわった ときは 書くだけ（進化の 条件 EvoCond.area・campaign で みる）
+  if ((env.area !== cur.area || env.map !== cur.map || env.campaign !== cur.campaign) && env.time === cur.time && env.weather === cur.weather) setWorldEnv(env);
+  else if (env.time !== cur.time || env.weather !== cur.weather) {
     setWorldEnv(env);
     refreshWhen(s);
     // くもがわり: 手持ちは フィールドの 天気の 姿に（潮の 姿は 戦闘の はじめだけ）

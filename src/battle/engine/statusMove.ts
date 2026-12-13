@@ -30,7 +30,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   }
   if (mv.weather) { setWeather(b, mv.weather, c, true); return; }
   if (mv.terrain) { setTerrain(b, mv.terrain, c, true); return; }
-  if (statusMoveV2(b, c, mv)) return;
+  if (statusMoveV2(b, c, mv, t)) return;
   switch (mv.special) {
     case 'protect':
     case 'endure': {
@@ -191,7 +191,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     }
     case 'defog': {
       for (const s of [0, 1] as Side[]) {
-        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0;
+        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false;
         b.sides[s].reflect = 0; b.sides[s].lightScreen = 0;
       }
       b.msg('きりを はらって ばを きれいに した！');

@@ -118,6 +118,14 @@ export const ABILITY_LIST: AbilityData[] = [
   A('mawaridasu', 'まわりだす', 'かぜの わざを つかうか うけると とくこうが あがる。'),
   A('akahara', 'あかはら', 'ふれた あいてを ときどき もうどくに する。'),
   A('dokunuma', 'どくぬま', 'ばに でると あいての ばに どくの とげを まく。'),
+  // 第 1 幕と なかほど（speciesMihateAct1.ts）
+  A('gake_nobori', 'がけのぼり', 'ばの しかけの こうかを うけない。'),
+  A('noborikaze', 'のぼりかぜ', 'はれの とき ひこうの わざが 1.5ばいに なる。'),
+  A('chisou_no_yoroi', 'ちそうのよろい', 'こうかばつぐんの わざを うけると ぼうぎょと とくぼうが あがる。'),
+  A('sunatsumuji', 'すなつむじ', 'かぜの わざが 1.3ばいに なる。すなあらしの ダメージを うけない。'),
+  A('fukitsu', 'ふきつ', 'ばに でると あいての あがっている のうりょくを もとに もどす。'),
+  A('kiri_oyogi', 'きりおよぎ', 'きりの とき すばやさが 2ばいに なる。'),
+  A('dokumi', 'どくみ', 'どくの わざを うけると ダメージの かわりに とくこうが あがる。'),
 ];
 
 export const ABILITIES: Record<string, AbilityData> = Object.fromEntries(ABILITY_LIST.map((a) => [a.id, a]));

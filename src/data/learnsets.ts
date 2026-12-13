@@ -5,6 +5,7 @@
 import { MOVE_LIST, MOVES, MOVES_V2 } from './moves';
 import type { MoveData, SpeciesData } from './schema';
 import { SPECIES } from './species';
+import { EXTRA_V2_ACT1 } from './speciesMihateAct1';
 import type { TypeId } from './types';
 
 function seeded(id: string): () => number {
@@ -70,12 +71,14 @@ const EXTRA_V2: Record<string, [number, string][]> = {
   yagori_mihate: [[14, 'doku_no_numeri'], [22, 'numa_no_dokuki']],
   tonboryu_mihate: [[14, 'doku_no_numeri'], [22, 'numa_no_dokuki'], [34, 'sakeme_no_kiba']],
   itomaki_mihate: [[16, 'susukinami']], ayatori_mihate: [[16, 'susukinami'], [24, 'fuwari_ito']],
+  // 第 1 幕と なかほど（speciesMihateAct1.ts）
+  ...EXTRA_V2_ACT1,
 };
 
 /** 自動生成で えらぶ 技の 表（体験版の 種族は 体験版の 表だけ。本編の 種族は 本編の 技も。専用技は 入れない） */
 function poolOf(s: SpeciesData): MoveData[] {
   if (s.num <= 150 && !s.regionalOf) return MOVE_LIST;
-  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive)]);
+  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly)]);
 }
 let v2Pool: MoveData[] | null = null;
 
@@ -189,7 +192,8 @@ export function canLearnTm(s: SpeciesData, moveId: string): boolean {
   const m = MOVES[moveId];
   if (!m) return false;
   if (m.special && UNIVERSAL.has(m.special)) return true;
-  if (m.special === 'recharge') return !s.evo?.length;
+  // 地方を かぎった 分岐（EvoCond.campaign）は かぞえない（体験版の 覚える技を かえない）
+  if (m.special === 'recharge') return !s.evo?.some((e) => !e.campaign);
   if (s.types.includes(m.type)) return true;
   if (s.coverage?.includes(m.type)) return true;
   // ノーマルの攻撃技は、攻撃寄り・特攻寄りが合えば覚えられる

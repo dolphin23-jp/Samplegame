@@ -224,4 +224,6 @@ export const HOVER: ReadonlySet<string> = new Set([
   'oriko', 'senbazuru', 'houkiboshi', 'kumoei', 'amakakeru',
   // 本編（ミハテ）
   'yuukage', 'hitsujigumo', 'tonboryu_mihate', 'agehibari',
+  // 第 1 幕と なかほど（speciesMihateAct1.ts）
+  'kazebukuro_mihate', 'taniwatari', 'minawa', 'kenkadako', 'daikyou', 'sunagumo',
 ]);

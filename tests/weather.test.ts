@@ -168,7 +168,8 @@ describe('進化の 条件（時間帯・天気）', () => {
 
   it('体験版の 進化は 条件を もたない（いつでも 今までどおり）', () => {
     for (const sp of SPECIES_LIST) {
-      for (const e of sp.evo ?? []) expect('time' in e || 'weather' in e, `${sp.id} → ${e.to}`).toBe(false);
+      // 本編の 種族への 分岐（campaign: 'mihate'）は 体験版では はたらかない（tests/mihateAct1.test.ts）
+      for (const e of sp.evo ?? []) if (!e.campaign) expect('time' in e || 'weather' in e, `${sp.id} → ${e.to}`).toBe(false);
     }
     const m = createMonster('ponha', 16);
     for (const time of TIMES_OF_DAY) {

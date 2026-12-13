@@ -21,6 +21,7 @@ import { effectiveness, type TypeId } from '../../data/types';
 import { movesAtLevel } from '../../data/learnsets';
 import { isFainted, speciesOf } from '../../game/monster';
 import type { Battle } from './battle';
+import { aiStatusV2 } from './mihate';
 import type { Action, Combatant, Side } from './state';
 
 export type AiLevel = 0 | 1 | 2 | 3;
@@ -449,6 +450,8 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
     const d = weatherDelta(ctx, mv.weather);
     return d <= 5 ? -1 : Math.min(60, d) * safety * survive;
   }
+  const v2 = aiStatusV2(me, mv, mySide, foeSide, ctx.myAlive, ctx.foeAlive);
+  if (v2 !== null) return v2 < 0 ? -1 : v2 * Math.max(0.4, safety) * survive;
   switch (mv.special) {
     case 'protect': {
       if (me.v.protectChain > 0) return 1;

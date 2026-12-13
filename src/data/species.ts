@@ -132,7 +132,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'horewan', num: 18, name: 'ホレワン', types: ['ground'], base: [55, 60, 50, 35, 40, 50],
     abilities: ['pickup', 'run_away'], hidden: 'sand_rush', catchRate: 220, expYield: 56, growth: 'medium_fast', evYield: { atk: 1 },
-    evo: [{ to: 'hanasakainu', friendship: 220 }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['village', 'field'], rarity: 'common',
+    evo: [{ to: 'kagiwake', level: 2, heldItem: 'dowsing_pendulum', campaign: 'mihate' }, { to: 'hanasakainu', friendship: 220 }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['village', 'field'], rarity: 'common',
     dex: { category: 'ほりほりモンスター', height: 0.4, weight: 6.5, text: 'ここ ほれと ほえて あなを ほる。 ほりあてた どうぐを とくいげに もってきて くれる。' },
     art: 'A cheerful shiba-style puppy with tan and white fur, a curly tail, dirt-smudged front paws and a little green scarf. Big happy eyes; cute.',
   },
@@ -174,7 +174,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'numapyon', num: 24, name: 'ヌマピョン', types: ['water'], base: [55, 55, 50, 45, 40, 45],
     abilities: ['swift_swim', 'water_absorb'], hidden: 'guts', catchRate: 200, expYield: 56, growth: 'medium_slow', evYield: { hp: 1 },
-    evo: [{ to: 'sumougaeru', level: 24 }], style: 'physical', coverage: ['fighting', 'normal'], habitat: ['village', 'river'], rarity: 'common',
+    evo: [{ to: 'samidare', level: 24, weather: ['rain', 'storm'], campaign: 'mihate' }, { to: 'sumougaeru', level: 24 }], style: 'physical', coverage: ['fighting', 'normal'], habitat: ['village', 'river'], rarity: 'common',
     dex: { category: 'たんぼガエルモンスター', height: 0.3, weight: 2.4, text: 'あめあがりの たんぼで ぴょんぴょん はねる。 おなかの ふくろに みずを ためて あるく。' },
     art: 'A small round green frog with a pale belly, a lotus-leaf hat, big bubbly eyes and springy legs. Cute rice-paddy vibe.',
   },
@@ -210,7 +210,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'yakkodako', num: 29, name: 'ヤッコダコ', types: ['flying', 'fighting'], base: [70, 100, 65, 55, 65, 115],
     abilities: ['inner_focus', 'limber'], hidden: 'aerilate', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { spe: 2 },
-    style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
+    evo: [{ to: 'kenkadako', level: 2, area: ['prairie_windpath'], campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
     dex: { category: 'たこあげモンスター', height: 1.2, weight: 3.0, text: 'かぜの つよい ひに そらへ あがり りょううでを ひろげて おおきく みえを きる。' },
     art: 'A traditional paper kite creature shaped like a little samurai servant with outstretched sleeve-arms, a bold painted face, a long trailing string tail and tassels. Red, indigo and paper-white; dynamic anime-cool pose.',
   },
@@ -387,7 +387,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kiraseki', num: 54, name: 'キラセキ', types: ['rock'], base: [65, 85, 100, 50, 60, 50],
     abilities: ['sturdy', 'rock_head'], hidden: 'sand_force', catchRate: 120, expYield: 135, growth: 'medium_slow', evYield: { def: 2 },
-    evo: [{ to: 'raiseki', level: 38 }], prevo: 'jariko', style: 'physical', coverage: ['ground', 'electric'], habitat: ['cave'], rarity: 'uncommon',
+    evo: [{ to: 'meiseki', level: 38, area: ['undercity'], campaign: 'mihate' }, { to: 'raiseki', level: 38 }], prevo: 'jariko', style: 'physical', coverage: ['ground', 'electric'], habitat: ['cave'], rarity: 'uncommon',
     dex: { category: 'すいしょうモンスター', height: 0.9, weight: 120.0, text: 'からだから はえた すいしょうを こすりあわせると ぱちぱちと ひばなが とぶ。' },
     art: 'A sturdy rock body with clusters of clear quartz crystals growing from its back and shoulders, small sparks between them and determined eyes. Grey stone with pale cyan crystals; same palette as its pebble form.',
   },
@@ -743,7 +743,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kujiko', num: 104, name: 'クジコ', types: ['psychic'], base: [50, 35, 45, 70, 60, 40],
     abilities: ['super_luck', 'serene_grace'], hidden: 'psychic_surge', catchRate: 190, expYield: 58, growth: 'fast', evYield: { spa: 1 },
-    evo: [{ to: 'daikichi', item: 'shiny_stone' }], style: 'special', coverage: ['fairy', 'normal'], habitat: ['ruins', 'city'], rarity: 'common',
+    evo: [{ to: 'daikichi', item: 'shiny_stone' }, { to: 'daikyou', item: 'dusk_stone', campaign: 'mihate' }], style: 'special', coverage: ['fairy', 'normal'], habitat: ['ruins', 'city'], rarity: 'common',
     dex: { category: 'おみくじモンスター', height: 0.3, weight: 0.2, text: 'からだの かみに その ひの うんせいが うかびあがる。 わるい ひは しょんぼり して かくれて しまう。' },
     art: 'A small folded paper fortune creature with a white slip body tied with a red string bow, a little round face and stubby paper arms. Cute.',
   },
@@ -935,7 +935,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'mokumoku', num: 131, name: 'モクモク', types: ['electric'], base: [50, 40, 45, 70, 55, 40],
     abilities: ['static', 'levitate'], hidden: 'drizzle', catchRate: 150, expYield: 58, growth: 'medium_fast', evYield: { spa: 1 },
-    evo: [{ to: 'raiun', level: 36 }], style: 'special', coverage: ['water', 'flying'], habitat: ['sky'], rarity: 'common',
+    evo: [{ to: 'sunagumo', level: 36, weather: ['sand'], campaign: 'mihate' }, { to: 'raiun', level: 36 }], style: 'special', coverage: ['water', 'flying'], habitat: ['sky'], rarity: 'common',
     dex: { category: 'あまぐもモンスター', height: 0.4, weight: 0.6, text: 'もくもく ふくらんで ちいさな かみなりを ごろごろ ならす。 きげんが わるいと あめを ふらせる。' },
     art: 'A small puffy grey storm-cloud creature with a round fluffy body, tiny raindrop feet, a little lightning-bolt tuft on top and grumpy-cute eyes. Grey, white and electric yellow.',
   },
@@ -971,7 +971,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'oriko', num: 136, name: 'オリコ', types: ['fairy'], base: [45, 40, 50, 60, 65, 40],
     abilities: ['natural_cure', 'keen_eye'], hidden: 'serene_grace', catchRate: 150, expYield: 58, growth: 'fast', evYield: { spd: 1 },
-    evo: [{ to: 'senbazuru', friendship: 220 }], style: 'special', coverage: ['flying', 'psychic'], habitat: ['sky', 'city'], rarity: 'uncommon',
+    evo: [{ to: 'orifune', item: 'water_stone', campaign: 'mihate' }, { to: 'senbazuru', friendship: 220 }], style: 'special', coverage: ['flying', 'psychic'], habitat: ['sky', 'city'], rarity: 'uncommon',
     dex: { category: 'おりがみモンスター', height: 0.3, weight: 0.1, text: 'いちまいの かみから うまれた。 かぜに ふかれると ぱたぱたと はねて どこまでも とんでいく。' },
     art: 'A tiny origami paper crane creature folded from pink and white washi, with crisp paper wings, a little folded beak and two dot eyes. Delicate and cute.',
   },

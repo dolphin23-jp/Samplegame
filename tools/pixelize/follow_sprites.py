@@ -54,6 +54,8 @@ FRONT_FACES_RIGHT = {
     # ミハテ地方（v2）
     "hikoro", "susurou", "hariko", "namibari", "hanekoma", "hitsujigumo", "hitsujigumo_hizakari",
     "hitsujigumo_kosame", "tobiko", "yagori_mihate",
+    # 第 1 幕と なかほど（speciesMihateAct1.ts）
+    "kagiwake",
 }
 
 

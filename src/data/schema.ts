@@ -102,6 +102,14 @@ export type SpecialEffect =
   | 'moss_heal' // HP を 1/2 回復（あめ 2/3、はれ 1/4）
   | 'float' // 3 ターン 浮く（じめんの 技・しかけを うけない）
   | 'clear_grassy' // わかばのにわを 消す（消せる ときは cond・condPower で 威力が あがる）
+  // 第 1 幕と なかほど（data/movesMihateAct1.ts）
+  | 'random_power' // 威力が でたらめ（40/70/100/130/160。出やすさ 20/30/25/15/10%）
+  | 'ignore_evasion' // 相手の 回避の 上がりを 無視する
+  | 'lock_on' // 相手の 持ち物を 知り、次の ターン 自分の 技が 必ず 当たる
+  | 'crack' // 相手の 場に ひびわれ（出てきた 相手に じめんの 相性で 最大 HP の 1/8。浮いている者・ひこうは うけない）
+  | 'survey' // 5 ターン 味方の 場の 技の 命中 1.3 倍
+  | 'guidepost' // 5 ターン 交代で 出てきた 味方の すばやさ +1
+  | 'tidepool' // 5 ターン 味方 全員の HP を 毎ターン 1/16 回復
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**
@@ -173,6 +181,11 @@ export interface MoveData {
   dualType?: TypeId;
   /** 専用技（覚える技の 自動生成に 入れない。learnsets.ts の EXTRA_V2 で 覚えさせる） */
   exclusive?: boolean;
+  /**
+   * 覚える技の 自動生成に 入れない（専用技では ない が、あとから 足した 技で 本編の ほかの 種族の 覚える技が
+   * ずれないように。learnsets.ts の EXTRA_V2 で 覚えさせる。movesMihateAct1.ts）
+   */
+  extraOnly?: boolean;
   /** 説明文（オリジナル。全角 40 文字程度） */
   desc: string;
 }
@@ -244,6 +257,18 @@ export type EvoMethod = (
 export interface EvoCond {
   time?: TimeOfDay[];
   weather?: WeatherKind[];
+  /**
+   * この 持ち物を 持たせて レベルアップ（進化すると 持ち物は なくなる）。
+   * level: 2 と くみあわせて「どの レベルでも」（レベルアップの あとは かならず 2 以上。docs/v2/MONSTERS.md §8.3）
+   */
+  heldItem?: string;
+  /** この エリアで レベルアップ（マップの area か マップの id。大草原の 風の道のような 場所も id で 書く） */
+  area?: string[];
+  /**
+   * この 地方の 冒険の なかだけ（体験版の 種族から 本編の 種族への 分岐。体験版では はたらかず、体験版の 進化は かわらない）。
+   * いまの 地方は game/weather.ts の worldEnv().campaign（フィールドが セーブから 書く）
+   */
+  campaign?: 'mihate';
 }
 
 /** 生息地。出現表と図鑑の分布表示に使う */

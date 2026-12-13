@@ -68,8 +68,11 @@ export function rollWeather(table: readonly WeatherRoll[] | undefined, day: numb
 }
 
 // ------------------------------------------------------------ 条件
-/** いまの ようす（時間帯と 天気） */
-export interface WorldEnv { time: TimeOfDay; weather: WeatherKind }
+/**
+ * いまの ようす（時間帯と 天気）。area・map は いまの マップの エリアの id と マップの id、campaign は いまの 冒険の 地方
+ * （どれも 進化の 条件 EvoCond で みる。フィールドに 出る まえは なし＝体験版と おなじ）
+ */
+export interface WorldEnv { time: TimeOfDay; weather: WeatherKind; area?: string; map?: string; campaign?: string }
 
 /** 時間帯・天気の 条件（省略した ものは いつでも） */
 export interface EnvCond { time?: readonly TimeOfDay[]; weather?: readonly WeatherKind[] }
@@ -98,5 +101,9 @@ export function worldEnv(): WorldEnv {
 
 /** いまの ようすを 書く（フィールドの 毎フレーム・テスト） */
 export function setWorldEnv(env: WorldEnv | null): void {
-  current = env ? { time: env.time, weather: env.weather } : DEFAULT_ENV;
+  if (!env) { current = DEFAULT_ENV; return; }
+  current = { time: env.time, weather: env.weather };
+  if (env.area) current.area = env.area;
+  if (env.map) current.map = env.map;
+  if (env.campaign) current.campaign = env.campaign;
 }
