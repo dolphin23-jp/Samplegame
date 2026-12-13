@@ -6,7 +6,7 @@ Everything below is original: prompts describe the game's own characters/places 
 tools/pixelize/build_more_assets.sh [chars|trainers|buildings|props|tex|battle|all]
 ```
 
-(verified: a full `all` rebuild reproduces all 176 PNGs byte-for-byte). Full prompt texts: `art/chars/prompts_walk.json`, `art/trainers/prompts_trainers.json`, `art/buildings/prompts_buildings.json`, `art/props/prompts_props.json`, `art/tex/prompts_tex.json`, `art/battle/prompts_battle.json`. Contact sheets: `art/preview/{chars_walk,trainers,buildings,props,textures,battle_bgs}.png`.
+(verified: a full `all` rebuild reproduces all 176 PNGs byte-for-byte; the 3 battle-facility PNGs added later — `battle/facility`, `trainers/mikaze`, `field/chars/mikaze` — were re-checked with the `battle` and `trainers` sections). Full prompt texts: `art/chars/prompts_walk.json`, `art/trainers/prompts_trainers.json`, `art/buildings/prompts_buildings.json`, `art/props/prompts_props.json`, `art/tex/prompts_tex.json`, `art/battle/prompts_battle.json`. Contact sheets: `art/preview/{chars_walk,trainers,buildings,props,textures,battle_bgs}.png`.
 
 ## Spend
 
@@ -19,7 +19,9 @@ tools/pixelize/build_more_assets.sh [chars|trainers|buildings|props|tex|battle|a
 | Battle backgrounds | Gemini `gemini-nano-banana-2.1` 16:9 (tools/gen/gemini_image.py) | 16 | $2.41 |
 | Ground textures | Gemini `gemini-nano-banana-2.1` 1:1 | 14 | $2.09 |
 | Battle effects (41 families + 5 recipe tests / redraws) | `gpt_image_2_6` native animated GIF 288×288 (1 test with `nano_banana_2_1`) | 46 (+2 failed, not charged) | 46.5 credits |
-| **Total** | | | **122.5 Higgsfield credits, ≈ $4.49 Gemini** |
+| Postgame battle facility: battle bg `facility` | Higgsfield `nano_banana_2_1` 16:9 1k | 1 | 1.5 credits |
+| Postgame battle facility: master `mikaze` walk sheet + portrait | `gpt_image_2_6` 1k medium (walk: transparent; portrait: 2:3, walk-sheet job as image reference) | 2 | 2 credits |
+| **Total** | | | **126 Higgsfield credits, ≈ $4.49 Gemini** |
 
 Per-asset cost = sheet cost ÷ objects on the sheet (walk sheet 1 credit; portrait 1/3 credit; building 1/2–1/3; prop 1/8–1/2; Gemini ≈ $0.15 each).
 
@@ -74,6 +76,7 @@ Source `art/chars/raw/<name>_gpt.webp` (one character per sheet), `gpt_image_2_6
 | guard | guard_gpt.webp | A town guard with a navy blue uniform, a peaked cap, white gloves, black boots |
 | mystic | mystic_gpt.webp | A fortune teller woman with long silver hair, a dark purple hooded shawl, golden… |
 | skier | skier_gpt.webp | A skier with a red ski jacket, a knit beanie with a pompom, ski goggles on the forehead,… |
+| mikaze | mikaze_gpt.webp | A tall calm man in his thirties who is the master of a battle hall in the sky: swept-back… (battle-facility master) |
 
 Rejected (kept only as raw): `tetsuji_v1_gpt.webp` (red shirt + blue overalls + moustache looked like a famous plumber), `bugkid_v1_gpt.webp` (straw hat with red band looked like a famous manga hero).
 
@@ -119,6 +122,7 @@ Three characters per sheet (`art/trainers/raw/sheet_pN_gpt.webp`), the character
 | shrine | sheet_p12_gpt.webp | a middle-aged shrine keeper man with a white robe, light blue hakama trousers, a small… |
 | mystic | sheet_p12_gpt.webp | a fortune teller woman with long silver hair, a dark purple hooded shawl, golden… |
 | skier | sheet_p12_gpt.webp | a young woman skier with brown hair, a red ski jacket, a knit beanie with a pompom, ski… |
+| mikaze | mikaze_gpt.webp | (one character, 2:3, ref = his walk sheet) a tall composed man in his thirties with tousled silver-grey hair and a single teal streak… (battle-facility master) |
 | player_back | player_back_gpt.webp | hero from behind (red cap, short brown hair, blue zip jacket, yellow backpack), cropped at the knees, arm forward; ref = player walk sheet |
 
 p9 note: the first p9 request (swimsuits, three references) was blocked by the provider's safety filter and refunded; the retry dresses the swimmers in rash guards and knee-length swim shorts and only references the hiker's walk sheet. The swimmer walk sprites still wear classic swimsuits (blue), so portrait and field outfits differ slightly.
@@ -244,6 +248,7 @@ Gemini `gemini-nano-banana-2.1` 16:9 (1376×768) → centre crop 16:9 → 1280×
 | trial | trial_gnb21.webp | inside a grand arena hall, tall white marble pillars, plain hanging banners without any… |
 | tower | tower_gnb21.webp | the top of a tall white-and-gold sky tower, open bright sky with clouds far below, a low… |
 | night | night_gnb21.webp | a grassy meadow at night, a starry sky with a large bright moon, dark blue hills in the… |
+| facility | facility_hnb21.webp | (Higgsfield `nano_banana_2_1`, 1.5 credits) inside a grand open-air battle hall on a floating island, white pillars with teal and gold trim, weathervane ornaments, blank sky-blue banners… |
 
 ## Battle effects → `public/sprites/fx/<family>.png` + `public/sprites/fx/manifest.json`
 

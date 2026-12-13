@@ -45,7 +45,8 @@
   "clerk": "A friendly shop clerk young man with short brown hair, a green apron over a white shirt, black trousers",
   "guard": "A town guard with a navy blue uniform, a peaked cap, white gloves, black boots",
   "mystic": "A fortune teller woman with long silver hair, a dark purple hooded shawl, golden jewelry, a flowing violet robe, holding a small crystal ball",
-  "skier": "A skier with a red ski jacket, a knit beanie with a pompom, ski goggles on the forehead, black snow pants, chunky ski boots"
+  "skier": "A skier with a red ski jacket, a knit beanie with a pompom, ski goggles on the forehead, black snow pants, chunky ski boots",
+  "mikaze": "A tall calm man in his thirties who is the master of a battle hall in the sky: swept-back silver-grey hair with a single teal streak, sharp amber eyes, a long deep teal coat with gold trim and a high collar, a white sash at the waist with a small brass weathervane-shaped buckle, a short pale sky-blue cape, dark trousers and tall black boots"
  },
  "note": "tetsuji v1 (art/chars/raw/tetsuji_v1_gpt.webp, rejected) used: A burly bearded miner with a yellow helmet with a headlamp, blue denim overalls over a red shirt, heavy brown work boots, thick arms | bugkid v1 (art/chars/raw/bugkid_v1_gpt.webp, rejected: straw hat with red band looked too close to a famous manga hero) used: A young kid with a straw hat, a white tank top, green shorts, holding a bug net, a small insect cage on a strap",
  "model": "gpt_image_2_6 (Higgsfield), 1k, medium, background transparent, 1 credit per sheet"

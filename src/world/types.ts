@@ -4,6 +4,8 @@
  * イベントは async 関数（ScriptCtx の命令を await しながら順に実行する）。
  */
 import type { Facing } from '../save/save';
+import type { Game } from '../engine/scene';
+import type { FieldScene } from '../overworld/field';
 
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
@@ -160,6 +162,8 @@ export interface MapDef {
   fly?: { x: number; y: number };
   /** 屋内（名前の表示をしない、走れる、天気なし） */
   indoor?: boolean;
+  /** つれあるきを 出さない マップ（対戦施設の たいせんしつ など） */
+  noFollower?: boolean;
   /** 天気（見た目と戦闘の天気） */
   weather?: 'rain' | 'snow' | 'sand' | 'sun';
   /** 暗い（洞窟の奥など。視界がせまくなる） */
@@ -292,4 +296,9 @@ export interface ScriptCtx {
   relearn(): Promise<void>;
   /** 天気を変える（見た目） */
   weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
+  /**
+   * ここに無い 大きな しかけ（バトル施設の 画面・連戦 など）を 動かす 出口。ゲームと フィールドを そのまま わたす。
+   * ふつうの イベントでは つかわない（命令を ふやす ほうが 読みやすい）。
+   */
+  ext<T>(fn: (env: { game: Game; field: FieldScene }) => Promise<T> | T): Promise<T>;
 }

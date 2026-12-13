@@ -10,8 +10,10 @@
  *   export default async function (pt) { await pt.stage('なまえ', async () => { await pt.go('route1'); ... }); }
  * 先頭に指定した章は start の状態から（start が無ければ タイトルから）、続く章は 前の章の続きから あそぶ。
  *
- * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed]
+ * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
+ *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
+ * 章の ファイルは pt.handle('なにかScene', async (top) => {...}) で、settle が 知らない 画面の 進めかたを 足せる。
  */
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -20,7 +22,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const argv = process.argv.slice(2);
 const VALUED = new Set(['--out', '--starter', '--from']);
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
@@ -29,6 +31,7 @@ if (!chapters.length) chapters.push('ch0');
 const out = opt('--out', `tmp/playthrough/${chapters.join('_')}`);
 const starterIdx = Number(opt('--starter', '1'));
 const fromStage = opt('--from', null);
+const ipad = argv.includes('--ipad');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const logFile = path.join(out, 'log.txt');
@@ -40,7 +43,7 @@ await server.listen();
 const url = server.resolvedUrls.local[0];
 const base = new URL(url).pathname; // /Samplegame/
 const browser = await chromium.launch({ headless: !argv.includes('--headed') });
-const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })).newPage();
+const page = await (await browser.newContext(ipad ? { ...devices['iPad Pro 11 landscape'] } : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })).newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.stack || e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`[console] ${m.text()}`); });
@@ -48,7 +51,8 @@ const sleep = (ms) => page.waitForTimeout(ms);
 let shotNo = 0;
 const shot = async (name) => {
   const file = path.join(out, `${String(++shotNo).padStart(3, '0')}_${name}.png`);
-  await page.locator('canvas#screen').screenshot({ path: file });
+  if (ipad) await page.screenshot({ path: file, scale: 'css' });
+  else await page.locator('canvas#screen').screenshot({ path: file });
   log(`  [shot] ${file}`);
 };
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
@@ -243,10 +247,16 @@ const flags = () => page.evaluate(() => window.__pt.flags());
 let lastText = '';
 let battles = 0;
 const choiceRules = [];
-/** 選択肢のきまり（章のファイルから pt.choose(/問い/, '答え') で足せる。あとから足したものが優先） */
+/** 画面ごとの 進めかた（章のファイルから pt.handle で足す） */
+const sceneHandlers = new Map();
+/** 選択肢のきまり（章のファイルから pt.choose(/問い/, '答え') で足せる。答えは (問い, 選択肢) => 答え でもよい。あとから足したものが優先） */
 function pickChoice(q, options) {
   const text = `${q ?? ''}`;
-  for (const [re, ans] of choiceRules) if (re.test(text) && options.includes(ans)) return options.indexOf(ans);
+  for (const [re, rule] of choiceRules) {
+    if (!re.test(text)) continue;
+    const ans = typeof rule === 'function' ? rule(text, options) : rule;
+    if (options.includes(ans)) return options.indexOf(ans);
+  }
   if (/ニックネーム|なまえを つけ/.test(text)) return options.indexOf('いいえ');
   if (/いれかえ|こうたい|とりかえ|かえますか/.test(text) || options.includes('そのまま')) {
     const k = options.findIndex((o) => o === 'いいえ' || o === 'そのまま');
@@ -264,6 +274,8 @@ async function settle(limit = 3000) {
   for (let i = 0; i < limit; i++) {
     const t = await top();
     if (t.text && t.text !== lastText) { lastText = t.text; log(`  「${t.text.replace(/\n/g, ' ')}」`); }
+    const handler = sceneHandlers.get(t.name);
+    if (handler) { await handler(t); continue; }
     switch (t.name) {
       case 'FieldScene': {
         const p = await pos();
@@ -374,6 +386,8 @@ const pt = {
   page, log, shot, sleep, press, settle, step, top, pos, flags,
   /** 選択肢のきまりを足す（問いが re に合えば answer を選ぶ） */
   choose(re, answer) { choiceRules.unshift([re, answer]); },
+  /** settle が その画面（constructor の なまえ）に いるとき、fn(top) で 進める */
+  handle(sceneName, fn) { sceneHandlers.set(sceneName, fn); },
   /** となりのマップへ（出入口・端）。そのマップに入ったら撮る */
   async go(target, { shoot = true } = {}) {
     const p0 = await pos();
