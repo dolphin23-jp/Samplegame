@@ -43,6 +43,8 @@ export interface Volatile {
   drawFire: boolean;
   /** ダブル: ためる技の ねらい（2 ターン目に つかう） */
   aim: Pos | null;
+  /** 本編: 浮いている のこりの ターン（ふわりいと。engine/mihate.ts） */
+  float?: number;
 }
 
 export function freshVolatile(): Volatile {
@@ -138,7 +140,11 @@ export type BattleEvent =
   | { t: 'end'; result: BattleResult };
 
 /** くりだした時点の見た目 */
-export interface Snap { species: string; level: number; hp: number; maxHp: number; status: MajorStatus | null; exp: number; shiny: boolean }
+export interface Snap {
+  species: string; level: number; hp: number; maxHp: number; status: MajorStatus | null; exp: number; shiny: boolean;
+  /** 姿の 絵の id（種族の 絵と ちがう 姿の ときだけ。data/forms.ts） */
+  sprite?: string;
+}
 
 /** shift: 相手が次を出す前に、こちらも入れかえるか聞く（入れかえ戦） */
 export type Phase = 'action' | 'switch' | 'pivot' | 'shift' | 'end';

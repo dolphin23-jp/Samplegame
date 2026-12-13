@@ -15,6 +15,7 @@ import { Scene, type Game } from '../engine/scene';
 import { inRect, type DragInfo } from '../engine/hits';
 import { H, W } from '../engine/screen';
 import { ITEMS } from '../data/items';
+import { spriteOf } from '../data/forms';
 import { BOX_COUNT, BOX_SIZE } from '../save/save';
 import { addItem, PARTY_MAX } from '../game/state';
 import { displayName, fullHeal, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
@@ -91,7 +92,7 @@ function opaqueBounds(img: Img): [number, number, number, number] {
 
 /** モンスターの正面の絵を、余白を除いて size×size の枠に収めて描く（足元をそろえる） */
 export function drawMonIcon(ctx: CanvasRenderingContext2D, m: Monster, cx: number, cy: number, size: number, alpha = 1): void {
-  const img = monsterSprite(m.species, 'front', m.shiny);
+  const img = monsterSprite(spriteOf(m), 'front', m.shiny);
   const [bx, by, bw, bh] = opaqueBounds(img);
   const k = Math.min(size / bw, size / bh, 1);
   const dw = Math.max(1, Math.round(bw * k));
@@ -541,7 +542,7 @@ export class BoxScene extends Scene {
       f.drawCenter(ctx, '――', cx, 64, UI.dim);
       return;
     }
-    const img = monsterSprite(m.species, 'front', m.shiny);
+    const img = monsterSprite(spriteOf(m), 'front', m.shiny);
     drawSpriteAt(ctx, img, cx, 12 + 118, fitScale(img, INFO_WIN.w - 20, 114));
     f.drawCenter(ctx, displayName(m), cx, 138, UI.text, UI.shadow);
     f.drawCenter(ctx, isFainted(m) ? `Lv${m.level}　ひんし` : `Lv${m.level}`, cx, 158, isFainted(m) ? UI.accent : UI.text, UI.shadow);

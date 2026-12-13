@@ -11,6 +11,7 @@ import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import { FACILITY_EXCHANGE, FACILITY_NAME } from '../data/facility';
 import { ITEMS } from '../data/items';
+import { spriteOf } from '../data/forms';
 import {
   canAdd, FACILITY_FORMATS, FACILITY_RULES, facilitySymbol, FORMAT_NAME, getFacility, spendPoints, type FacilityRules, type TeamIssue,
 } from '../game/facility';
@@ -183,7 +184,7 @@ export class TeamSelectScene extends Scene {
       ctx.fillRect(r.x, r.y + 2, 3, r.h - 4);
       ctx.fillRect(r.x + r.w - 3, r.y + 2, 3, r.h - 4);
     }
-    drawMonSprite(ctx, m.species, m.shiny, r.x + 48, r.y + 82, 72, blocked ? 0.45 : 1);
+    drawMonSprite(ctx, spriteOf(m), m.shiny, r.x + 48, r.y + 82, 72, blocked ? 0.45 : 1);
     const tc = blocked ? UI.dim : UI.text;
     f.draw(ctx, displayName(m), r.x + 96, r.y + 12, tc, UI.shadow);
     f.draw(ctx, m.level === this.rules.level ? `Lv${m.level}` : `Lv${m.level}→${this.rules.level}`, r.x + 96, r.y + 36, tc, UI.shadow);

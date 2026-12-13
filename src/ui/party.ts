@@ -14,6 +14,7 @@ import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import type { FieldScene } from '../overworld/field';
 import { ITEMS } from '../data/items';
+import { spriteOf } from '../data/forms';
 import { MOVES } from '../data/moves';
 import { NATURES } from '../data/natures';
 import type { Stats } from '../data/schema';
@@ -596,7 +597,7 @@ export class PartyScene extends Scene {
       const m = this.party[dr.from];
       const to = this.slotAt(dr.x, dr.y);
       if (to >= 0 && to !== dr.from) drawFrame(ctx, slotRect(to), '#40b060', 4);
-      if (m) drawMonSprite(ctx, m.species, m.shiny, dr.x, dr.y + 36, 72, 0.92);
+      if (m) drawMonSprite(ctx, spriteOf(m), m.shiny, dr.x, dr.y + 36, 72, 0.92);
     }
   }
 
@@ -625,7 +626,7 @@ export class PartyScene extends Scene {
     }
     // 絵（選んでいると はねる。ひんしは うすく）
     const bob = sel && !fainted ? (Math.floor(this.t / 10) % 2) * -3 : 0;
-    drawMonSprite(ctx, m.species, m.shiny, r.x + 52, r.y + 90 + bob, 80, fainted ? 0.4 : 1);
+    drawMonSprite(ctx, spriteOf(m), m.shiny, r.x + 52, r.y + 90 + bob, 80, fainted ? 0.4 : 1);
     if (m.item) drawItemMark(ctx, r.x + 80, r.y + 70);
     // 名前・レベル
     const tc = fainted ? UI.dim : active ? '#3050a8' : UI.text;

@@ -45,6 +45,20 @@ export function timeOfDay(minute: number): TimeOfDay {
   return 'evening';
 }
 
+/**
+ * 潮（みちしお high・ひきしお low）。1 日に 2 回ずつ（docs/v2/FEATURES.md §2）:
+ * みちしお 0:00〜5:59 と 12:00〜17:59、ひきしお 6:00〜11:59 と 18:00〜23:59。
+ * 潮の ある エリア（world/weather.ts の TIDE_AREAS）で シオマチの 姿を きめる。
+ */
+export type Tide = 'high' | 'low';
+export const TIDE_NAME: Record<Tide, string> = { high: 'みちしお', low: 'ひきしお' };
+
+/** その 時刻（ClockSave か その日の 分）の 潮 */
+export function tideAt(c: Pick<ClockSave, 'minute'> | number): Tide {
+  const m = wrapMinute(typeof c === 'number' ? c : c.minute);
+  return Math.floor(m / (6 * 60)) % 2 === 0 ? 'high' : 'low';
+}
+
 function wrapMinute(m: number): number {
   return ((m % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 }

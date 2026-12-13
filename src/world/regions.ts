@@ -12,6 +12,7 @@ import { bgmFallback } from '../audio/bgmFallback';
 import { FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_SETS } from '../data/facility';
 import { BIG_FRONT } from '../data/sizes';
 import { SPECIES } from '../data/species';
+import { MIHATE_SPECIES_LIST } from '../data/speciesMihate';
 import { ALL_MAPS } from './maps/index';
 import { buildRegionManifests, type AssetFile, type RegionBuildInput, type RegionBuildResult, type RegionId } from './regionManifest';
 import { STARTERS } from './story';
@@ -123,6 +124,10 @@ export function refPaths(r: RegionRefs, exists?: (path: string) => boolean): str
   for (const id of r.species) {
     out.push(`sprites/monsters/${id}_front.png`, `sprites/monsters/${id}_back.png`, `sprites/follow/${id}.png`);
     if (BIG_FRONT.includes(id)) out.push(`sprites/monsters/${id}_front_big.png`);
+    // 姿ちがいの 絵（ヒツジグモ・シオマチ。data/forms.ts の spriteOf）
+    for (const f of SPECIES[id]?.forms ?? []) {
+      if (f.sprite) out.push(`sprites/monsters/${f.sprite}_front.png`, `sprites/monsters/${f.sprite}_back.png`, `sprites/follow/${f.sprite}.png`);
+    }
   }
   for (const n of r.trainerSprites) out.push(`sprites/trainers/${n}.png`);
   for (const n of r.chars) out.push(n === 'player' ? 'sprites/field/player.png' : `sprites/field/chars/${n}.png`);
@@ -146,7 +151,8 @@ export const REGIONS: readonly RegionDef[] = [
     trainers: ALL_TRAINERS,
     // イベントで 鳴らす 曲（s.bgm）・タイトル・エンディング・伝説・施設
     extraBgm: ['title', 'ending', 'rival', 'hq', 'villain', 'legend_battle', 'champion_battle', 'facility'],
-    extraSpecies: [...STARTERS, 'amakakeru', ...FACILITY_SPECIES],
+    // 本編（ミハテ）の 種族は ミハテの 地方が できるまで ここに 入れる（REGION_IDS に 'mihate' を 足したら そちらへ うつす）
+    extraSpecies: [...STARTERS, 'amakakeru', ...FACILITY_SPECIES, ...MIHATE_SPECIES_LIST.map((s) => s.id)],
     extraTrainerSprites: [FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],
     extraChars: [FACILITY_MASTER.sprite],
     // 体験版は 全部の 素材を つかうので、データから 拾いきれない ものも ぜんぶ 入れる

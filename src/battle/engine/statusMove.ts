@@ -9,6 +9,7 @@ import type { Battle } from './battle';
 import { ignoresAbility, other, selfTargeted, terrainBlocks } from './calc';
 import { boost, confuse, damage, heal, pos, rememberItem, setHp, setStatus, setTerrain, setWeather, tryStatus } from './effects';
 import { finish } from './faint';
+import { boostsOf, keepsItem, restSleep, statusMoveV2 } from './mihate';
 import { freshBoosts, type Combatant, type Side } from './state';
 import { switchTo } from './switching';
 
@@ -29,6 +30,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   }
   if (mv.weather) { setWeather(b, mv.weather, c, true); return; }
   if (mv.terrain) { setTerrain(b, mv.terrain, c, true); return; }
+  if (statusMoveV2(b, c, mv)) return;
   switch (mv.special) {
     case 'protect':
     case 'endure': {
@@ -68,7 +70,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       if (c.mon.hp >= c.stats.hp || c.ability === 'insomnia' || terrainBlocks(b, c, 'slp')) return fail();
       c.mon.status = null;
       setStatus(b, c, 'slp');
-      c.mon.sleep = 3;
+      c.mon.sleep = restSleep(b, c, mv);
       heal(b, c, c.stats.hp);
       b.msg(`${b.nameOf(c)}は ぐっすり ねむって げんきに なった！`);
       return;
@@ -181,6 +183,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       return;
     case 'trick': {
       if (!c.mon.item && !t.mon.item) return fail();
+      if (t !== c && keepsItem(b, t)) return;
       if (b.opts.kind === 'trainer' || c.side === 1) rememberItem(b, c.side === 0 ? c.mon : t.mon);
       const a = c.mon.item; c.mon.item = t.mon.item; t.mon.item = a;
       b.msg('おたがいの もちものを いれかえた！');
@@ -203,6 +206,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   }
   if (mv.status) did = tryStatus(b, c, t, mv.status, false) || did;
   if (mv.confuse) did = confuse(b, t) || did;
-  if (mv.boosts) did = boost(b, mv.boostSelf || self ? c : t, mv.boosts, !!(mv.boostSelf || self), c) || did;
+  const bs = boostsOf(b, c, mv);
+  if (bs) did = boost(b, mv.boostSelf || self ? c : t, bs, !!(mv.boostSelf || self), c) || did;
   if (!did) fail();
 }

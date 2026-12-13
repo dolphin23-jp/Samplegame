@@ -2,6 +2,7 @@
  * バトルエンジンの くりだす・交代・場に 出たときの 効果（しかけの ダメージ・登場時の 特性）。
  */
 import { ABILITIES } from '../../data/abilities';
+import { spriteOf } from '../../data/forms';
 import type { Terrain, Weather } from '../../data/schema';
 import { effectiveness } from '../../data/types';
 import { calcStats, displayName, expProgress, isFainted, speciesOf } from '../../game/monster';
@@ -9,6 +10,7 @@ import type { Battle } from './battle';
 import { grounded, other } from './calc';
 import { boost, damage, pos, pushHp, setTerrain, setWeather, tryStatus } from './effects';
 import { checkFaints } from './faint';
+import { entryV2 } from './mihate';
 import { freshBoosts, freshVolatile, type Combatant, type Side } from './state';
 
 const SURGE: Record<string, Terrain> = { electric_surge: 'electric', grassy_surge: 'grassy', psychic_surge: 'psychic', misty_surge: 'misty' };
@@ -33,7 +35,7 @@ export function sendOut(b: Battle, side: Side, index: number, effects = true, sl
     b.msg(`${b.opts.trainerName}は ${displayName(c.mon)}を くりだした！`);
   }
   const m = c.mon;
-  b.ev.push({ t: 'send', ...pos(c), index, snap: { species: m.species, level: m.level, hp: m.hp, maxHp: c.stats.hp, status: m.status, exp: expProgress(m), shiny: m.shiny } });
+  b.ev.push({ t: 'send', ...pos(c), index, snap: { species: m.species, ...(m.formKey ? { sprite: spriteOf(m) } : {}), level: m.level, hp: m.hp, maxHp: c.stats.hp, status: m.status, exp: expProgress(m), shiny: m.shiny } });
   pushHp(b, c, c.mon.hp);
   if (effects) {
     hazardDamage(b, c);
@@ -115,6 +117,7 @@ export function entryEffectsOf(b: Battle, c: Combatant | null): void {
       setTerrain(b, SURGE[c.ability], c, false);
       break;
     case 'pressure': b.reveal(c); b.msg(`${b.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
+    default: entryV2(b, c);
   }
 }
 

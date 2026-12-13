@@ -3,7 +3,7 @@
  * 効果の「仕組み」は現行世代を継承し、名前と説明文はオリジナル（設計書 §2）。
  */
 import type { TypeId } from './types';
-import type { TimeOfDay } from '../game/clock';
+import type { TimeOfDay, Tide } from '../game/clock';
 import type { WeatherKind } from '../game/weather';
 
 export type StatKey = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
@@ -96,6 +96,12 @@ export type SpecialEffect =
   | 'ally_cheer' // ダブル: そのターン 味方の 技の 威力 1.5 倍（味方が もう 動いていたら 失敗）
   | 'draw_fire' // ダブル: そのターン 相手の 1 体を ねらう 技を 自分に ひきつける（シングルでは 失敗）
   | 'spread_guard' // ダブル: そのターン 味方の 場を まとめて ねらう 技から まもる（連続で 使うと 失敗しやすい）
+  // ここから 本編（ミハテ）の 技（data/movesMihate.ts。処理は battle/engine/mihate.ts）
+  | 'form_type' // 使う者の 姿の タイプ（いまの 1 つめの タイプ）の 技になる
+  | 'screen_break' // 相手の 場の かべ（ぶつり・とくしゅ）を こわしてから 攻撃する
+  | 'moss_heal' // HP を 1/2 回復（あめ 2/3、はれ 1/4）
+  | 'float' // 3 ターン 浮く（じめんの 技・しかけを うけない）
+  | 'clear_grassy' // わかばのにわを 消す（消せる ときは cond・condPower で 威力が あがる）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**
@@ -154,8 +160,32 @@ export interface MoveData {
   special?: SpecialEffect;
   /** わざマシンの番号（ある技だけ） */
   tm?: number;
+  /**
+   * 本編の 技の 条件（docs/v2/MONSTERS.md §8.4）。すべて みたすと 下の cond〜 が はたらく
+   * condPower: 威力の 倍率 / condPrio: 優先度に たす / condHits: 当たる 回数 / condBoosts: boosts の かわり
+   */
+  cond?: MoveCond;
+  condPower?: number;
+  condPrio?: number;
+  condHits?: [number, number];
+  condBoosts?: Partial<Record<BoostKey, number>>;
+  /** もう 1 つの タイプの 相性も かける（ゆうれいぶね: ゴースト＋みず） */
+  dualType?: TypeId;
+  /** 専用技（覚える技の 自動生成に 入れない。learnsets.ts の EXTRA_V2 で 覚えさせる） */
+  exclusive?: boolean;
   /** 説明文（オリジナル。全角 40 文字程度） */
   desc: string;
+}
+
+/** 本編の 技の 条件（省略した ものは いつでも） */
+export interface MoveCond {
+  /** 戦闘の 天気（fog は 霧を 戦闘の 天気に 入れるまで みたさない） */
+  weather?: (Weather | 'fog')[];
+  /** 時間帯（フィールドの いまの 時間帯。BattleOpts.time か game/weather.ts の worldEnv） */
+  time?: TimeOfDay[];
+  terrain?: Terrain;
+  /** 自分の 場に おいかぜ（そよかぜマーチ）が ふいている */
+  sideBreeze?: boolean;
 }
 
 export interface AbilityData {
@@ -227,13 +257,29 @@ export interface SpeciesForm {
   types?: [TypeId] | [TypeId, TypeId];
   base?: [number, number, number, number, number, number];
   ability?: string;
+  /**
+   * ここから 本編（ミハテ）の 姿変化（game/forms.ts）。key は 姿の id（Monster.formKey に 入る）。
+   * trigger: fieldWeather はフィールドの 天気・tide は 潮で きまる（出会った とき・戦闘の はじめに きめなおす）
+   */
+  key?: string;
+  trigger?: 'fieldWeather' | 'tide';
+  weather?: WeatherKind[];
+  tide?: Tide;
+  /** 姿の 画像の id（省略で 種族の id の 画像） */
+  sprite?: string;
+  /** 姿の 絵の ちがい（英語。種族の art に たして 絵を 作る） */
+  art?: string;
 }
 
 export interface SpeciesData {
   /** 英小文字の id（画像ファイル名にも使う） */
   id: string;
-  /** 図鑑番号（1〜150） */
+  /** 図鑑番号（体験版は 1〜150、本編の 新種は 151〜。地方の姿は 元の 種族と おなじ） */
   num: number;
+  /** 地方の姿なら 元の 種族の id（id は <元の id>_mihate。docs/v2/MONSTERS.md §8.2） */
+  regionalOf?: string;
+  /** 地方の姿の 名前（「ミハテのすがた」） */
+  formName?: string;
   /** オリジナルの名前（カタカナ 6 文字以内） */
   name: string;
   types: [TypeId] | [TypeId, TypeId];

@@ -7,6 +7,7 @@ import type { MajorStatus, MoveData, StatKey, Terrain } from '../../data/schema'
 import { SPECIES } from '../../data/species';
 import { effectiveness, type TypeId } from '../../data/types';
 import type { Battle } from './battle';
+import { abilityPowerMod, condBasePower, condPriority, floating, moveTypeV2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
@@ -38,10 +39,12 @@ const BREAKABLE = new Set([
 /** 相手を対象にしない（まもるで防がれず、命中判定もない）変化技 */
 const FIELD_SPECIALS = new Set([
   'stealth_rock', 'spikes', 'toxic_spikes', 'reflect', 'light_screen', 'tailwind', 'trick_room', 'haze', 'heal_bell',
-  'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost',
+  'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost', 'moss_heal', 'float',
 ]);
 
 export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
+  const v2 = moveTypeV2(c, mv);
+  if (v2) return v2;
   if (mv.special === 'terrain_pulse') {
     const tr = b.field.terrain?.id;
     if (tr && grounded(c)) return TERRAIN_PULSE[tr];
@@ -67,6 +70,8 @@ export function moveEffectiveness(b: Battle, c: Combatant, t: Combatant, mv: Mov
     if (mv.special === 'freeze_dry' && d === 'water') m = 2;
     e *= m;
   }
+  // ゆうれいぶね: もう 1 つの タイプの 相性も かける
+  if (mv.dualType) e *= effectiveness(mv.dualType, t.types);
   if (type === 'ground' && !grounded(t) && !ignoresAbility(c, t)) e = 0;
   if (type === 'ground' && !grounded(t) && t.types.includes('flying')) e = 0;
   return e;
@@ -77,7 +82,7 @@ export function ignoresAbility(c: Combatant, t: Combatant): boolean {
 }
 
 export function grounded(c: Combatant): boolean {
-  if (c.types.includes('flying')) return false;
+  if (c.types.includes('flying') || floating(c)) return false;
   if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
   return true;
 }
@@ -112,7 +117,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
       break;
     }
   }
-  return p;
+  return condBasePower(b, c, mv, p);
 }
 
 /** spread: まとめて あたる 技が 2 体以上に あたる（ダブル。0.75 倍） */
@@ -136,6 +141,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (ab === 'analytic' && t.v.moved) power *= 1.3;
   if (ab === 'sky_sovereign' && type === 'flying') power *= 1.3;
   if (ab === 'tide_heart' && type === 'water') power *= 1.3;
+  power *= abilityPowerMod(c, t, mv);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
@@ -294,8 +300,8 @@ export function speedOf(b: Battle, c: Combatant): number {
 }
 
 /** 技の優先度（いたずらずき・かぜきりを ふくむ） */
-export function priorityOf(c: Combatant, mv: MoveData): number {
-  let prio = mv.prio ?? 0;
+export function priorityOf(c: Combatant, mv: MoveData, b?: Battle): number {
+  let prio = (mv.prio ?? 0) + condPriority(b, c, mv);
   if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
   if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
   return prio;

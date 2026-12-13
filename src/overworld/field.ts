@@ -36,6 +36,7 @@ import { followerAt, followerLead, followerTapped, resetFollower, talkToFollower
 import { renderField } from './fieldRender';
 import { type FieldWeather, updateWeather, type WeatherParticle } from './fieldWeather';
 import { fieldWeatherNow, installTimeDebug, newFieldTime, syncFieldTime, tickFieldTime } from './fieldTime';
+import { spriteOf } from '../data/forms';
 
 export { DIRS, OPPOSITE, type Actor } from './fieldActor';
 
@@ -114,7 +115,7 @@ export class FieldScene extends Scene {
     this.game.input.clear();
     this.touch.cancel();
     // てもちが かわったかもしれない（ならべかえ・つかまえた・ボックス）。つれあるきの絵を 先に 読んでおく
-    for (const m of this.game.save.party) void followSprite.load(m.species);
+    for (const m of this.game.save.party) void followSprite.load(spriteOf(m));
   }
 
   // ------------------------------------------------------------ マップの読み込み
@@ -143,7 +144,7 @@ export class FieldScene extends Scene {
       this.buildActors();
       resetFollower(this);
       const lead = this.followerLead();
-      if (lead) await followSprite.load(lead.species);
+      if (lead) await followSprite.load(spriteOf(lead));
       if (def.fly) this.game.save.flags[`visited_${id}`] = true;
       this.playFieldBgm();
       this.loading = false;

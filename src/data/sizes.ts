@@ -20,7 +20,8 @@
  * - 背面（味方の側）は BACK_STEP だけ大きいクラスで作り、下の方はメッセージ欄に隠れる（昔の携帯機と同じ見せ方）。
  * - フィールドに姿の見える強い個体（シンボル）と伝説は、一段大きい正面の絵（<id>_front_big.png）も作り、その戦闘で使う。
  */
-import { SPECIES_LIST } from './species';
+import { FORM_SPRITES } from './forms';
+import { ALL_SPECIES_LIST, SPECIES } from './species';
 
 export type SizeClass = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
 
@@ -77,12 +78,22 @@ const OVERRIDE: Record<string, SizeClass> = {
   oboromusha: 'XL', // 刀と けむりで横に広く、L だと カラムシャより低い
   // ── 平たい・長い体
   hanzaki: 'L', // 1.6m は全長。M だと サンショと ほとんど同じ高さ
+  // ── 本編（ミハテ）。地方の姿は 元の 種族と おなじ クラス（下の classOf）
+  kitaboshi: 'L', // 3.4m は 全長（よこに 長い いっかく）。最初の 3 匹の 最後は L に そろえる
 };
 
-/** 種族 id → サイズクラス */
-export const SIZE_CLASS: Record<string, SizeClass> = Object.fromEntries(
-  SPECIES_LIST.map((s) => [s.id, OVERRIDE[s.id] ?? classFromHeight(s.dex.height)]),
-);
+/** 種族の クラス（地方の姿は 元の 種族の クラス） */
+function classOf(id: string): SizeClass {
+  const s = SPECIES[id];
+  if (s.regionalOf && SPECIES[s.regionalOf]) return classOf(s.regionalOf);
+  return OVERRIDE[id] ?? classFromHeight(s.dex.height);
+}
+
+/** 種族 id → サイズクラス（姿の 絵の id は その 種族と おなじ クラス） */
+export const SIZE_CLASS: Record<string, SizeClass> = Object.fromEntries([
+  ...ALL_SPECIES_LIST.map((s) => [s.id, classOf(s.id)]),
+  ...FORM_SPRITES.map((f) => [f.id, classOf(f.species)]),
+]);
 
 /**
  * フィールドに姿の見える強い個体（シンボル）と伝説。一段大きい正面の絵（_front_big）を作る。
@@ -91,6 +102,8 @@ export const SIZE_CLASS: Record<string, SizeClass> = Object.fromEntries(
 export const BIG_FRONT: readonly string[] = [
   'henoheno', 'runemask', 'tsuruhashigi', 'fubukimashira', 'tsukigane', 'shiokaze',
   'shimakujira', 'enzan', 'ginsetsu', 'kagamimori', 'kumoei', 'amakakeru', 'tsuchinomiya', 'kakehashi',
+  // 本編（ミハテ）: 大草原の 群れの 長（MONSTERS.md §8.8）
+  'ashinami',
 ];
 
 function stepGrid(c: SizeClass, step: number): number {
@@ -110,9 +123,8 @@ export interface MonsterSize {
 
 /** 種族ごとの絵の格子（切り出しのツールも これを読む: node tools/dev/tsrun.mjs src/data/sizes.ts MONSTER_SIZES） */
 export const MONSTER_SIZES: Record<string, MonsterSize> = Object.fromEntries(
-  SPECIES_LIST.map((s) => {
-    const cls = SIZE_CLASS[s.id];
-    return [s.id, { cls, front: SIZE_GRID[cls], back: stepGrid(cls, BACK_STEP), big: BIG_FRONT.includes(s.id) ? stepGrid(cls, 1) : 0 }];
+  Object.entries(SIZE_CLASS).map(([id, cls]) => {
+    return [id, { cls, front: SIZE_GRID[cls], back: stepGrid(cls, BACK_STEP), big: BIG_FRONT.includes(id) ? stepGrid(cls, 1) : 0 }];
   }),
 );
 

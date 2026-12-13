@@ -12,6 +12,7 @@ import { confusionDamage, grounded, hits, ignoresAbility, moveType, other, prior
 import { damage, faintUser, pos, setStatus } from './effects';
 import { checkFaints } from './faint';
 import type { Combatant, Pos, Side } from './state';
+import { afterUse } from './mihate';
 import { statusMove } from './statusMove';
 
 const STRUGGLE: MoveData = {
@@ -122,6 +123,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     c.v.lastMove = mv.id;
     if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
     executeDouble(b, c, mv, targets);
+    afterUse(b, c, mv);
     return;
   }
   announce(b, c, mv);
@@ -140,7 +142,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
       return;
     }
     // ゆめうつつのにわ: 地面に いる 相手には 先制の技が とどかない
-    if (b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv) > 0) {
+    if (b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv, b) > 0) {
       b.msg(`${b.nameOf(t)}は ふしぎな ちからに まもられている！`);
       return;
     }
@@ -157,11 +159,9 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     }
   }
 
-  if (mv.cat === 'status') {
-    statusMove(b, c, t, mv);
-    return;
-  }
-  attack(b, c, t, mv);
+  if (mv.cat === 'status') statusMove(b, c, t, mv);
+  else attack(b, c, t, mv);
+  afterUse(b, c, mv);
 }
 
 /**
@@ -219,7 +219,7 @@ function executeDouble(b: Battle, c: Combatant, mv: MoveData, targets: Combatant
     const foe = t.side !== c.side;
     if (t.v.protect && mv.special !== 'roar') { b.msg(`${b.nameOf(t)}は まもりを かためている！`); continue; }
     if (spread && b.sides[t.side].spreadGuard) { b.msg(`${b.nameOf(t)}は いわの かべに まもられている！`); continue; }
-    if (foe && b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv) > 0) {
+    if (foe && b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv, b) > 0) {
       b.msg(`${b.nameOf(t)}は ふしぎな ちからに まもられている！`);
       continue;
     }

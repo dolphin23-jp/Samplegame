@@ -8,7 +8,7 @@ import {
   trailPos, trailStep, type TrailWorld,
 } from '../src/overworld/follower';
 import { migrate, newSave } from '../src/save/save';
-import { SPECIES_LIST } from '../src/data/species';
+import { ALL_SPECIES_LIST, SPECIES_LIST } from '../src/data/species';
 import type { Facing } from '../src/save/save';
 
 /** つれあるきの絵を data URL で読む（ファイル名 → data:image/png;base64,...） */
@@ -249,7 +249,7 @@ describe('つれあるきの絵と せってい', () => {
   });
 
   it('うかぶ 種族は 実在する id', () => {
-    const ids = new Set(SPECIES_LIST.map((s) => s.id));
+    const ids = new Set(ALL_SPECIES_LIST.map((s) => s.id));
     for (const id of HOVER) expect(ids.has(id), id).toBe(true);
   });
 

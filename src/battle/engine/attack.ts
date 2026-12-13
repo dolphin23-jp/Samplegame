@@ -12,12 +12,14 @@ import type { Battle } from './battle';
 import { calcDamage, ignoresAbility, moveEffectiveness, moveType, rollCrit } from './calc';
 import { boost, confuse, damage, faintUser, heal, pos, recoil, rememberItem, setStatus, tryStatus } from './effects';
 import { checkFaints } from './faint';
+import { beforeAttack, hitRange, keepsItem, onHit } from './mihate';
 import type { Combatant } from './state';
 import { switchTo } from './switching';
 
 const CONTACT_PUNISH = new Set(['rough_skin', 'iron_barbs']);
 
 export function attack(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
+  beforeAttack(b, c, t, mv);
   const type = moveType(b, c, mv);
   const r = strike(b, c, t, mv, type, false);
   if (r === 'absorbed') return;
@@ -31,6 +33,7 @@ export function attack(b: Battle, c: Combatant, t: Combatant, mv: MoveData): voi
 
 /** ダブル: 何体かに まとめて あてる（ダメージを ぜんぶ 先に、追加効果と 自分への 効果は あとで） */
 export function attackMulti(b: Battle, c: Combatant, targets: Combatant[], mv: MoveData, spread: boolean): void {
+  for (const t of targets) beforeAttack(b, c, t, mv);
   const type = moveType(b, c, mv);
   const done: [Combatant, number][] = [];
   for (const t of targets) {
@@ -82,8 +85,9 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
   }
   // 連続攻撃
   let hitsN = 1;
-  if (mv.hits) {
-    const [lo, hi] = mv.hits;
+  const range = hitRange(b, c, mv);
+  if (range) {
+    const [lo, hi] = range;
     if (c.ability === 'skill_link') hitsN = hi;
     else if (lo === 2 && hi === 5) { const r = b.rng(); hitsN = r < 0.35 ? 2 : r < 0.7 ? 3 : r < 0.85 ? 4 : 5; }
     else hitsN = lo + Math.floor(b.rng() * (hi - lo + 1));
@@ -122,6 +126,7 @@ function absorbs(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: Type
   };
   if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin')) return healIt();
   if (type === 'electric' && ab === 'volt_absorb') return healIt();
+  if (type === 'ice' && ab === 'hatsunetsu') return healIt();
   if (type === 'fire' && ab === 'flash_fire') {
     b.reveal(t);
     t.v.flashFire = true;
@@ -162,6 +167,7 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
   if (!multi) recoilAndOrb(b, c, mv, dealt);
   // 接触の特性・持ち物
   if (dealt > 0 && mv.flags?.includes('contact') && !isFainted(c.mon)) contactEffects(b, c, t);
+  onHit(b, c, t, mv, dealt);
   // 受けたときの特性
   if (dealt > 0 && !isFainted(t.mon)) {
     if (t.ability === 'weak_armor' && mv.cat === 'phys') { b.reveal(t); boost(b, t, { def: -1, spe: 2 }, true); }
@@ -173,14 +179,14 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
   // 技ごとの特別な効果
   switch (mv.special) {
     case 'knock_off':
-      if (t.mon.item && !isFainted(t.mon) && dealt > 0) {
+      if (t.mon.item && !isFainted(t.mon) && dealt > 0 && !keepsItem(b, t)) {
         b.msg(`${b.nameOf(t)}の ${ITEMS[t.mon.item]?.name ?? 'もちもの'}を はたきおとした！`);
         if (t.side === 0) rememberItem(b, t.mon);
         t.mon.item = null;
       }
       break;
     case 'thief':
-      if (!c.mon.item && t.mon.item && dealt > 0) {
+      if (!c.mon.item && t.mon.item && dealt > 0 && !keepsItem(b, t)) {
         b.msg(`${b.nameOf(c)}は ${ITEMS[t.mon.item]?.name ?? 'もちもの'}を うばいとった！`);
         if (t.side === 0) rememberItem(b, t.mon);
         else if (b.opts.kind === 'trainer') rememberItem(b, c.mon);
@@ -273,6 +279,7 @@ function contactEffects(b: Battle, c: Combatant, t: Combatant): void {
     if (ab === 'static') ok = tryStatus(b, t, c, 'par', true);
     else if (ab === 'flame_body') ok = tryStatus(b, t, c, 'brn', true);
     else if (ab === 'poison_point') ok = tryStatus(b, t, c, 'psn', true);
+    else if (ab === 'akahara') ok = tryStatus(b, t, c, 'tox', true);
     if (ok) b.reveal(t);
   }
   if (ab === 'stamina' && !isFainted(t.mon)) { b.reveal(t); boost(b, t, { def: 1 }, true); }

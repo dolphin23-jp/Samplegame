@@ -5,6 +5,7 @@
  * 並びはタイプごと（攻撃技はおおむね威力の順、そのあとに変化技）。ダブルバトル向けの 技は 最後に まとめる。
  * target（対象）は ダブルバトルで つかう（targetOf()。シングルでは 自分・場の技 以外は みな 相手 1 体）。
  */
+import { MOVES_V2 } from './movesMihate';
 import type { MoveData, MoveTarget } from './schema';
 
 export const MOVE_LIST: MoveData[] = [
@@ -278,7 +279,7 @@ export function targetOf(mv: MoveData): MoveTarget {
     case 'reflect': case 'light_screen': case 'tailwind': case 'spread_guard': return 'allySide';
     case 'trick_room': case 'haze': return 'field';
     case 'heal_bell': case 'protect': case 'endure': case 'rest': case 'focus_energy': case 'belly_drum': case 'weather_heal':
-    case 'roost': case 'draw_fire': return 'self';
+    case 'roost': case 'draw_fire': case 'moss_heal': case 'float': return 'self';
     case 'ally_cheer': return 'ally';
   }
   if (mv.heal || (mv.boosts && mv.boostSelf)) return 'self';
@@ -295,4 +296,6 @@ export function picksTarget(t: MoveTarget): boolean {
   return t === 'foe' || t === 'any';
 }
 
-export const MOVES: Record<string, MoveData> = Object.fromEntries(MOVE_LIST.map((m) => [m.id, m]));
+/** 体験版の 技（MOVE_LIST）と 本編の 技（movesMihate.ts の MOVES_V2）の 全部 */
+export const MOVES: Record<string, MoveData> = Object.fromEntries([...MOVE_LIST, ...MOVES_V2].map((m) => [m.id, m]));
+export { MOVES_V2 };

@@ -29,6 +29,7 @@
  * - actions.ts    にげる・カプセル・道具
  */
 import { MOVES, targetOf } from '../../data/moves';
+import type { TimeOfDay } from '../../game/clock';
 import type { BoostKey, MajorStatus, MoveData, Weather } from '../../data/schema';
 import { TYPE_NAMES, type TypeId } from '../../data/types';
 import { displayName, isFainted, type Monster } from '../../game/monster';
@@ -61,6 +62,8 @@ export interface BattleOpts {
   /** 場所（よるカプセル・もぐりカプセル用） */
   place?: 'grass' | 'cave' | 'water' | 'night' | 'other';
   weather?: Weather | null;
+  /** 時間帯（本編の 技の 条件。省略は フィールドの いまの 時間帯。engine/mihate.ts） */
+  time?: TimeOfDay;
   /** 賞金の基準（トレーナーごと） */
   prizeBase?: number;
   /** にげられない（伝説など） */
@@ -312,7 +315,7 @@ export class Battle {
   // ------------------------------------------------------------ 計算（中身は calc.ts）
   /** 技の優先度（いたずらずき・かぜきりを ふくむ） */
   priorityOf(c: Combatant, mv: MoveData): number {
-    return calc.priorityOf(c, mv);
+    return calc.priorityOf(c, mv, this);
   }
 
   /** 相手に 向けて 出す技か（場や自分に はたらく 変化技は false。まもる・命中判定の 対象外） */

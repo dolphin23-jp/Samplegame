@@ -4,7 +4,8 @@
  *  - mihate: 本編。まだ からっぽ（src/world/mihate/ が できたら ここに つなぐ）
  * 種族・技・特性・道具は 全地方で 共通（src/data/）。名前と はじめの 場所は world/campaign.ts（セーブからも よむ かるい ほう）。
  */
-import { SPECIES_LIST } from '../data/species';
+import { MIHATE_DEX } from '../data/dexMihate';
+import { SPECIES, SPECIES_LIST } from '../data/species';
 import { CAMPAIGN_INFO, type Campaign, type CampaignInfo } from './campaign';
 import { ALL_MAPS } from './maps';
 import { TRAINERS } from './trainers';
@@ -34,7 +35,8 @@ export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
     ...CAMPAIGN_INFO.mihate,
     maps: [],
     trainers: {},
-    dexOrder: [],
+    // ミハテ図鑑の ならびの うち、データの ある 種族だけ（ふえれば 自然に のびる）
+    dexOrder: MIHATE_DEX.filter((id) => SPECIES[id]),
     flyTowns: [],
   },
 };

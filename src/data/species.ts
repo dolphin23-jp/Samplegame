@@ -5,6 +5,7 @@
  * art は画像生成用の英語の指示。同じ進化系統は配色とモチーフをそろえる。
  */
 import type { SpeciesData } from './schema';
+import { MIHATE_SPECIES_LIST } from './speciesMihate';
 
 export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 最初の 3 匹（さとやまの村の研究所）─────────
@@ -1076,4 +1077,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
 ];
 
-export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(SPECIES_LIST.map((s) => [s.id, s]));
+/** 体験版（SPECIES_LIST）と 本編の 新しい 種族・地方の姿（speciesMihate.ts）を あわせた 全部 */
+export const ALL_SPECIES_LIST: SpeciesData[] = [...SPECIES_LIST, ...MIHATE_SPECIES_LIST];
+
+export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(ALL_SPECIES_LIST.map((s) => [s.id, s]));
