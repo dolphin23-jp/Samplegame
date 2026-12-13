@@ -162,6 +162,8 @@ export interface MapDef {
   fly?: { x: number; y: number };
   /** 屋内（名前の表示をしない、走れる、天気なし） */
   indoor?: boolean;
+  /** つれあるきを 出さない マップ（対戦施設の たいせんしつ など） */
+  noFollower?: boolean;
   /** 天気（見た目と戦闘の天気） */
   weather?: 'rain' | 'snow' | 'sand' | 'sun';
   /** 暗い（洞窟の奥など。視界がせまくなる） */

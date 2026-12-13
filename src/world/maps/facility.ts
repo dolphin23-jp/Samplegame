@@ -93,7 +93,7 @@ const LOBBY: MapDef = {
 
 // ------------------------------------------------------------ バトルルーム
 const HALL: MapDef = {
-  id: 'kazashirube_hall', name: FACILITY_NAME, theme: 'indoor', bgm: 'facility', indoor: true, battleBg: 'facility', onEnter: hallEnter,
+  id: 'kazashirube_hall', name: FACILITY_NAME, theme: 'indoor', bgm: 'facility', indoor: true, noFollower: true, battleBg: 'facility', onEnter: hallEnter,
   rows: [
     '|||||||||||||',
     '|||||||||||||',

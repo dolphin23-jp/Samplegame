@@ -88,7 +88,7 @@ export class TeamSelectScene extends Scene {
     }
     this.picked.push(i);
     g.audio.sfx('confirm');
-    this.note = this.ready() ? 'この 3びきで いいですか？ 「けってい」で はじめます。' : '';
+    this.note = this.ready() ? 'この 3びきで いいですか？' : '';
     if (this.ready()) this.cursor = 6;
   }
 
