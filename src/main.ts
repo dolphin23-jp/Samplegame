@@ -12,6 +12,7 @@ import { defaultSettings, loadMeta, newSave, requestPersistence, type SaveMeta }
 import { TitleScene } from './scenes/title';
 import { drawToast, showToast } from './ui/toast';
 import { startOfflineSupport } from './ui/regionSave';
+import { APP_BUILD, check, hardReload, onUpdateReady, startUpdates } from './engine/update';
 
 async function boot(): Promise<void> {
   const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -81,6 +82,11 @@ async function boot(): Promise<void> {
   audio.preload(['wild_battle', 'route1']);
   game.scenes.push(new TitleScene(game));
   void startOfflineSupport(game);
+  // あたらしい バージョン（engine/update.ts）。タイトルでは タイトルが すぐ 読みなおす。あそんでいる ときは お知らせだけ
+  startUpdates();
+  onUpdateReady(() => {
+    if (!(game.scenes.bottom instanceof TitleScene)) showToast('あたらしい バージョンが とどいた！\nレポートを かくと こうしん できます', 360);
+  });
   document.getElementById('loading')?.remove();
   relayout();
 
@@ -113,6 +119,8 @@ async function boot(): Promise<void> {
   };
   requestAnimationFrame(loop);
   (window as unknown as { __game: Game }).__game = game;
+  // 更新の しらべ（tools/dev/updatecheck.mjs・こまった ときの コンソール用）
+  (window as unknown as { __update: object }).__update = { build: APP_BUILD, check, hardReload };
 }
 
 boot().catch((e) => {

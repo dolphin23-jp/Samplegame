@@ -5,6 +5,8 @@
  *  データ     … スロットごとに かきだす・よみこむ・けす（scenes/slots.ts）
  *  せってい   … 音の大きさ・文字の速さなど（スロットに 共通）
  * はじめの会話（名前を決める）は マップのイベントが受け持つ。
+ * 右上の バージョン（ビルドの 日時）を タップすると さいしんかを しらべる。あたらしい バージョンが とどいたら、
+ * タイトルに いる あいだに すぐ 読みなおす（engine/update.ts）。
  */
 import { loadImage } from '../engine/assets';
 import { Scene } from '../engine/scene';
@@ -16,10 +18,18 @@ import type { Campaign } from '../world/campaign';
 import { NEW_GAME_CLOCK } from '../game/clock';
 import { SettingsScene } from '../ui/startMenu';
 import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from '../ui/window';
+import { showDialog, type DialogButton } from '../ui/dom';
+import { hideToast, showToast } from '../ui/toast';
+import { APP_BUILD, applyUpdate, autoApplyUpdate, check, hardReload, updateReady } from '../engine/update';
 import { SlotScene, type SlotHost } from './slots';
 
 type Item = 'continue' | 'new' | 'data' | 'settings';
 const LABEL: Record<Item, string> = { continue: 'つづきから', new: 'はじめから', data: 'データ', settings: 'せってい' };
+
+/** 右上の バージョンの 文字 */
+function versionText(): string {
+  return updateReady() ? 'こうしん します……' : `ver ${APP_BUILD.label}`;
+}
 
 /** メニューの まど（行は y + 8 から MENU_ROW ごと。タップで えらび もう一度で けってい） */
 const MENU = { x: W / 2 - 84, y: 112, w: 168 };
@@ -38,6 +48,12 @@ export class TitleScene extends Scene implements SlotHost {
   private fade = 0;
   /** 3 つの スロット（読みおわるまで null。メニューは 読みおわってから） */
   slots: SlotInfo[] | null = null;
+  /** バージョンを しらべている あいだ */
+  private checking = false;
+  /** 「あとで」と いわれたら、タイトルでも じどうで 読みなおさない */
+  private updateDeclined = false;
+  /** 読みなおして いる ところ（なにも うけつけない） */
+  private reloading = false;
 
   /** メニューの 項目（つづきから は レポートの ある スロットが あるときだけ） */
   private get items(): Item[] {
@@ -81,6 +97,12 @@ export class TitleScene extends Scene implements SlotHost {
       if (this.fade >= 1) g.scenes.reset(new FieldScene(g));
       return;
     }
+    // あたらしい バージョンが とどいたら、タイトルに いる あいだに 読みなおす（すすみぐあいは 消えない）
+    if (this.reloading) return;
+    if (updateReady() && !this.updateDeclined && autoApplyUpdate()) {
+      this.reloading = true;
+      return;
+    }
     // スロットを 読みおわるまでは まつ（ふつうは すぐ）
     if (!this.slots) return;
     if (this.phase === 'tap') {
@@ -102,6 +124,8 @@ export class TitleScene extends Scene implements SlotHost {
         tap: () => selectOrConfirm(g, i, this.cursor, (k) => { this.cursor = k; }, (k) => { chosen = k; }),
       });
     });
+    const vw = g.font.measure(versionText());
+    g.hits.add('title:version', { x: W - vw - 20, y: 0, w: vw + 20, h: 30 }, { tap: () => { void this.versionCheck(); } });
     g.hits.dispatch(inp);
     if (chosen < 0) return;
     this.cursor = chosen;
@@ -131,6 +155,43 @@ export class TitleScene extends Scene implements SlotHost {
     if (overwrite) void writeSave(g.save, slot).catch(() => { /* つぎの レポートで かく */ });
     else void writeMeta({ lastSlot: slot, settings: g.save.settings }).catch(() => { /* おぼえられなくても あそべる */ });
     this.leave();
+  }
+
+  /** バージョンを しらべる（右上を タップ）。結果を ダイアログで 出す */
+  private async versionCheck(): Promise<void> {
+    if (this.checking) return;
+    this.checking = true;
+    this.game.audio.sfx('confirm');
+    showToast('さいしんの バージョンを しらべています……', 60 * 30);
+    const r = await check({ force: true, waitMs: 20000 });
+    hideToast();
+    this.checking = false;
+    const now = `いまの バージョン: ${APP_BUILD.label}`;
+    const close: DialogButton = { label: 'とじる', primary: true };
+    const later: DialogButton = { label: 'あとで', onClick: () => { this.updateDeclined = true; } };
+    if (r.kind === 'unsupported') {
+      await showDialog('バージョン', `${now}\n（この かんきょうでは じどうの こうしんを つかいません）`, [close]);
+    } else if (r.kind === 'offline') {
+      await showDialog('バージョン', `${now}\n\nインターネットに つながって いないので しらべられませんでした。`, [close]);
+    } else if (r.kind === 'latest') {
+      await showDialog('バージョン', `${now}\nさいしん です。\n\nあたらしく ならない ときは「キャッシュを けして よみなおす」を ためして ください（レポートは きえません）。`, [
+        { label: 'キャッシュを けして よみなおす', onClick: () => { void hardReload(); } },
+        close,
+      ]);
+    } else {
+      const to = r.remote ? `（${r.remote.label}）` : '';
+      if (r.ready) {
+        await showDialog('バージョン', `${now}\nあたらしい バージョン${to}を よみこみました。`, [
+          { label: 'いま こうしん する', primary: true, onClick: applyUpdate },
+          later,
+        ]);
+      } else {
+        await showDialog('バージョン', `${now}\nあたらしい バージョン${to}が あります。\nダウンロードして よみなおします（レポートは きえません）。`, [
+          { label: 'こうしん する', primary: true, onClick: () => { void hardReload(); } },
+          later,
+        ]);
+      }
+    }
   }
 
   /** スロットの 画面などを とじて、フェードして フィールドへ */
@@ -211,8 +272,7 @@ export class TitleScene extends Scene implements SlotHost {
         if (i === this.cursor) drawCursor(ctx, MENU.x + 22, this.rowY(i));
       });
     }
-    const v = 'v0.9';
-    f.drawRight(ctx, v, W - 8, 6, '#f0f6ff', '#203040');
+    f.drawRight(ctx, versionText(), W - 8, 6, '#f0f6ff', '#203040');
     if (this.fade > 0) {
       ctx.fillStyle = `rgba(16,16,24,${this.fade})`;
       ctx.fillRect(0, 0, W, H);

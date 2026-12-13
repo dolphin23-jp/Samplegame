@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { corePrecacheFiles, regionAssets } from './tools/regions/plugin.ts';
+import { appVersion } from './tools/version/plugin.ts';
 import { RUNTIME_ASSET_CACHE } from './src/world/regionManifest.ts';
 
 // GitHub Pages では https://<user>.github.io/Samplegame/ で配信される
@@ -14,8 +15,13 @@ export default defineConfig({
   plugins: [
     // 地方ごとの 素材の 一覧 regions/<id>.json（docs/v2/FEATURES.md §13）
     regionAssets(),
+    // ビルドの バージョン（__APP_VERSION__ と version.json。src/engine/update.ts）
+    appVersion(),
     VitePWA({
+      // あたらしい SW は すぐ 入れかわる（skipWaiting・clientsClaim）。登録と「いつ 読みなおすか」は src/engine/update.ts が きめる
+      // （あそんでいる とちゅうで かってに 読みなおさない・もどってきた ときにも 更新を しらべる）
       registerType: 'autoUpdate',
+      injectRegister: false,
       // アイコンは 土台の 一覧（icons/*）に 入っているので、manifest の アイコンを 二重に 入れない
       includeManifestIcons: false,
       manifest: {
@@ -33,6 +39,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // あたらしい SW は またずに 入れかわり、開いている ページも すぐ うけもつ（→ controllerchange で「とどいた」を しる）
+        skipWaiting: true,
+        clientsClaim: true,
         // 先読み（precache）は 土台だけ: コード・地方の 一覧・src/world/regionManifest.ts の CORE_PATTERNS に 合う 素材
         globPatterns: ['**/*.{js,css,html}', 'regions/*.json', ...corePrecacheFiles(fileURLToPath(new URL('./public', import.meta.url)))],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,

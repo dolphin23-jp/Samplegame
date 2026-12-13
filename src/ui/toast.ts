@@ -15,6 +15,11 @@ export function showToast(text: string, frames = SHOW): void {
   current = { lines: text.split('\n'), t: 0, show: frames };
 }
 
+/** いま 出ている お知らせを けす */
+export function hideToast(): void {
+  current = null;
+}
+
 export function drawToast(ctx: CanvasRenderingContext2D, font: BitmapFont, _frame: number): void {
   if (!current) return;
   const c = current;

@@ -51,7 +51,7 @@ html, body {
 .dlg-wrap { position: fixed; inset: 0; background: rgba(8,8,16,0.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
 .dlg { background: #f8f8f0; color: #303040; border: 4px solid #283048; border-radius: 10px; padding: 18px 20px; max-width: 420px; margin: 16px; }
 .dlg-title { font-weight: bold; font-size: 18px; margin-bottom: 8px; }
-.dlg-body { font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
+.dlg-body { font-size: 14px; line-height: 1.6; margin-bottom: 14px; white-space: pre-line; }
 .dlg-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .dlg-btn { appearance: none; border: 2px solid #283048; background: #fff; color: #303040; border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: bold; cursor: pointer; }
 .dlg-btn.primary { background: #3878d8; color: #fff; border-color: #2858a8; }

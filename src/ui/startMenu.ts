@@ -6,6 +6,7 @@ import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { MessageBox, MessageScene } from './message';
 import { ChoiceScene } from './choice';
+import { applyUpdate, updateReady } from '../engine/update';
 import { drawCursor, drawWindow, MENU_ROW, ROW_H, selectOrConfirm, UI } from './window';
 import { exportSave, readSlots, writeSave, writeSettings } from '../save/save';
 import { askImportSlot, importInto, modalDialog, readImportFile, slotName } from '../scenes/slots';
@@ -133,6 +134,14 @@ export class StartMenu extends Scene {
         if (!ok) { this.say('レポートを かけませんでした……\nもういちど ためしてください。'); return; }
         void g.audio.jingle('save');
         this.say(`${g.save.name}は\nレポートに しっかり かきのこした！`, () => {
+          // あたらしい バージョンが とどいていたら、かきのこした いまが こうしんの しどき（engine/update.ts）
+          if (updateReady()) {
+            g.scenes.push(new ChoiceScene(g, 'あたらしい バージョンが とどいています。\nいま こうしん しますか？', ['はい', 'あとで'], (k) => {
+              if (k === 0) { applyUpdate(); return; }
+              if (g.scenes.top === this) g.scenes.pop();
+            }));
+            return;
+          }
           if (g.scenes.top === this) g.scenes.pop();
         });
       }));

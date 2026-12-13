@@ -46,6 +46,11 @@ export class SceneStack {
     return this.stack[this.stack.length - 1];
   }
 
+  /** いちばん 下（タイトルか フィールドか） */
+  get bottom(): Scene | undefined {
+    return this.stack[0];
+  }
+
   push(s: Scene): void {
     this.stack.push(s);
     s.enter();
