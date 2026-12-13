@@ -11,6 +11,7 @@ import { TouchControls } from './engine/touch';
 import { loadSave, newSave, requestPersistence } from './save/save';
 import { TitleScene } from './scenes/title';
 import { drawToast, showToast } from './ui/toast';
+import { startOfflineSupport } from './ui/regionSave';
 
 async function boot(): Promise<void> {
   const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -76,6 +77,7 @@ async function boot(): Promise<void> {
 
   audio.preload(['wild_battle', 'route1']);
   game.scenes.push(new TitleScene(game, !!saved?.savedAt));
+  void startOfflineSupport(game);
   document.getElementById('loading')?.remove();
   relayout();
 

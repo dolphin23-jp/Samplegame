@@ -17,6 +17,7 @@ import { BagScene } from './bag';
 import { DexScene } from './dex';
 import { TrainerCardScene } from './trainerCard';
 import { BoxScene, boxAccessAt } from './box';
+import { RegionRowStatus, RegionSaveScene } from './regionSave';
 
 type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'card' | 'report' | 'settings' | 'data' | 'close';
 interface Entry { id: EntryId; label: string }
@@ -221,6 +222,8 @@ class SavingScene extends Scene {
 type SettingRow =
   | { kind: 'volume'; label: string; help: string; get: () => number; set: (v: number) => void }
   | { kind: 'option'; label: string; help: string; options: string[]; get: () => number; set: (i: number) => void }
+  /** えらぶと 別の 画面を 開く 行（右に いまの ようすを 出す） */
+  | { kind: 'action'; label: string; help: string; status: () => string; run: () => void }
   | { kind: 'back'; label: string; help: string };
 
 /** 1 行の高さ（iPad で 44pt 以上）。行が ふえて 入りきらないときは、もどるボタンの上に 収まるまで つめる */
@@ -241,6 +244,7 @@ export class SettingsScene extends Scene {
   private cursor = 0;
   private rows: SettingRow[];
   private rowH = SET_ROW;
+  private region = new RegionRowStatus();
 
   constructor(game: Game, _field: FieldScene | null) {
     super(game);
@@ -268,13 +272,29 @@ export class SettingsScene extends Scene {
         get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
       { kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
         get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
+      { kind: 'action', label: 'この ちほうを たんまつに ほぞん', help: 'でんぱが なくても あそべるように おんがくと えを ほぞん',
+        status: () => this.region.text, run: () => game.scenes.push(new RegionSaveScene(game)) },
       { kind: 'back', label: 'もどる', help: 'せっていを おわる' },
     ];
     this.rowH = Math.min(SET_ROW, Math.floor((BACK_BTN.y - 10 - SET_Y) / (this.rows.length - 1)));
   }
 
+  enter(): void {
+    this.region.refresh(this.game);
+  }
+
+  /** ほぞんの 画面から もどったとき */
+  resume(): void {
+    this.region.refresh(this.game);
+  }
+
   private rowY(i: number): number {
     return SET_Y + i * this.rowH;
+  }
+
+  /** 行の 文字の y（行が つまっても 行の 中に おさまるように） */
+  private textY(y: number): number {
+    return y + Math.max(3, Math.min(7, Math.round((this.rowH - 16) / 2)));
   }
 
   private close(): void {
@@ -313,13 +333,14 @@ export class SettingsScene extends Scene {
     if (inp.pressed('b') || inp.pressed('start')) { this.close(); return; }
     const row = this.rows[this.cursor];
     const d = inp.repeat('right') ? 1 : inp.repeat('left') ? -1 : 0;
-    if (d && row.kind !== 'back') {
+    if (d && (row.kind === 'volume' || row.kind === 'option')) {
       if (row.kind === 'volume' && (row.get() + d < 0 || row.get() + d > 10)) g.audio.sfx('bump');
       this.apply(row, row.get() + d);
     }
     if (inp.pressed('a')) {
       if (row.kind === 'back') { this.close(); return; }
       if (row.kind === 'option') this.apply(row, row.get() + 1);
+      if (row.kind === 'action') { g.audio.sfx('confirm'); row.run(); return; }
     }
     // タッチ: 札は 1 回の タップで えらぶ（すぐ 反映）。音量は 目盛りを タップか ドラッグ
     const hits = g.hits;
@@ -328,6 +349,10 @@ export class SettingsScene extends Scene {
       const y = this.rowY(i);
       if (r.kind === 'back') return;
       const focus = () => { if (this.cursor !== i) this.cursor = i; };
+      if (r.kind === 'action') {
+        hits.add(`set:${i}`, { x: 12, y, w: W - 24, h: this.rowH }, { tap: () => { focus(); g.audio.sfx('confirm'); r.run(); } });
+        return;
+      }
       if (r.kind === 'volume') {
         const level = (x: number) => Math.max(0, Math.min(10, Math.floor((x - VOL.blocks) / VOL.block) + 1));
         hits.add(`set:${i}:minus`, { x: VOL.minus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() - 1); } });
@@ -353,7 +378,7 @@ export class SettingsScene extends Scene {
     this.rows.forEach((r, i) => {
       if (r.kind === 'back') return;
       const y = this.rowY(i);
-      const ty = y + 7;
+      const ty = this.textY(y);
       if (i === this.cursor) {
         ctx.fillStyle = UI.fillShade;
         ctx.fillRect(12, y + 1, W - 24, this.rowH - 2);
@@ -361,7 +386,11 @@ export class SettingsScene extends Scene {
       }
       f.draw(ctx, r.label, 32, ty, UI.text, UI.shadow);
       if (r.kind === 'volume') this.drawVolume(ctx, r.get(), ty);
-      else this.drawOptions(ctx, r.options, r.get(), y);
+      else if (r.kind === 'action') {
+        const st = r.status();
+        f.drawRight(ctx, st, W - 40, ty, st === 'ほぞんずみ' ? '#3878d8' : UI.dim);
+        tri(ctx, W - 32, ty + 2, 'r', UI.text);
+      } else this.drawOptions(ctx, r.options, r.get(), y);
     });
     // 下の段: 説明ともどるボタン
     ctx.fillStyle = UI.fillShade;
@@ -384,16 +413,19 @@ export class SettingsScene extends Scene {
   }
 
   private drawOptions(ctx: CanvasRenderingContext2D, options: string[], cur: number, y: number): void {
+    // 行が つまったら 札の 上下の すき間も へらす（文字が 札から はみ出ないように）
+    const pad = this.rowH >= 28 ? 3 : 1;
+    const ty = this.rowH >= 28 ? y + 6 : this.textY(y);
     options.forEach((o, k) => {
       const r = chipRect(options.length, k, y, this.rowH);
       if (k === cur) {
         ctx.fillStyle = UI.frameOuter;
-        ctx.fillRect(r.x, y + 3, r.w, this.rowH - 6);
+        ctx.fillRect(r.x, y + pad, r.w, this.rowH - pad * 2);
         ctx.fillStyle = '#3878d8';
-        ctx.fillRect(r.x + 2, y + 5, r.w - 4, this.rowH - 10);
-        this.game.font.drawCenter(ctx, o, r.x + r.w / 2, y + 6, UI.textLight, '#203060');
+        ctx.fillRect(r.x + 2, y + pad + 2, r.w - 4, this.rowH - pad * 2 - 4);
+        this.game.font.drawCenter(ctx, o, r.x + r.w / 2, ty, UI.textLight, '#203060');
       } else {
-        this.game.font.drawCenter(ctx, o, r.x + r.w / 2, y + 6, UI.dim);
+        this.game.font.drawCenter(ctx, o, r.x + r.w / 2, ty, UI.dim);
       }
     });
   }

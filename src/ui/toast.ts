@@ -1,26 +1,30 @@
 /**
  * 画面の上の みじかい お知らせ（オートセーブしたときなど）。どの画面の上にも出て、すこしたつと消える。
- * main のループが毎フレーム drawToast を呼ぶ。
+ * main のループが毎フレーム drawToast を呼ぶ。\n で 2 行以上にも できる。
  */
 import type { BitmapFont } from '../engine/font';
 import { W } from '../engine/screen';
 import { drawWindow, UI } from './window';
 
-let current: { text: string; t: number } | null = null;
+let current: { lines: string[]; t: number; show: number } | null = null;
 const SHOW = 150;
+const LINE_H = 20;
 
-export function showToast(text: string): void {
-  current = { text, t: 0 };
+/** frames: 出しておく フレーム数（ふつうは 2.5 秒） */
+export function showToast(text: string, frames = SHOW): void {
+  current = { lines: text.split('\n'), t: 0, show: frames };
 }
 
 export function drawToast(ctx: CanvasRenderingContext2D, font: BitmapFont, _frame: number): void {
   if (!current) return;
   const c = current;
   c.t++;
-  if (c.t > SHOW) { current = null; return; }
-  const slide = c.t < 10 ? (10 - c.t) * 4 : c.t > SHOW - 10 ? (c.t - (SHOW - 10)) * 4 : 0;
-  const w = font.measure(c.text) + 36;
+  if (c.t > c.show) { current = null; return; }
+  const h = 34 + (c.lines.length - 1) * LINE_H;
+  const out = Math.ceil((h + 6) / 10);  // 10 フレームで 画面の 外まで（1 行なら 4）
+  const slide = c.t < 10 ? (10 - c.t) * out : c.t > c.show - 10 ? (c.t - (c.show - 10)) * out : 0;
+  const w = Math.max(...c.lines.map((l) => font.measure(l))) + 36;
   const x = Math.round((W - w) / 2);
-  drawWindow(ctx, x, 4 - slide, w, 34);
-  font.draw(ctx, c.text, x + 18, 12 - slide, UI.text, UI.shadow);
+  drawWindow(ctx, x, 4 - slide, w, h);
+  c.lines.forEach((l, i) => font.draw(ctx, l, x + 18, 12 - slide + i * LINE_H, UI.text, UI.shadow));
 }
