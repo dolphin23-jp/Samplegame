@@ -52,6 +52,8 @@
 | 建物・場面 | `mh_home` `mh_institute`（測図院） `mh_trial`（試練の場） `mh_dojo`（手合わせ所） `mh_yohaku`（ヨハク団に見つかったとき・本拠） `mh_toomi` `mh_tower` `mh_kiri`（霧の主の場面） `mh_kayoiji`（雲の通い路） `mh_ending` `mh_title` `mh_sad`（悲しい場面） `mh_mystery`（伝承を読む場面） |
 | 戦闘 | `mh_wild_battle` `mh_trainer_battle` `mh_leader_battle`（しるべ守） `mh_rival_battle`（ケイ） `mh_tag_battle`（ハコベと組む） `mh_yohaku_battle`（ぬりて） `mh_admin_battle`（幹部） `mh_usuzumi_battle`（団長） `mh_shiho_battle`（四方守） `mh_kuga_battle`（院長） `mh_legend_battle`（主たち） |
 
+- 第3幕・終章・クリア後（§4.12〜4.16）の曲は 9 曲と夜 2 曲だけ作った。まだ無い id（`mh_route_c` `mh_mitsuke` `mh_itadaki` `mh_kiri` `mh_toomi` `mh_kizami` `mh_shiho_battle`）は書くと体験版の曲が鳴るので、マップの `bgm` / `bgmNight` は MUSIC.md §2「4 回目」の表の かわりの曲を書く。
+
 ### 0.4 新しい地形（マップの文字と仕掛け）
 文字の割り当ては仕組み担当（FEATURES.md）が決める。ここでは **マップを作る人が使える部品** として名前を決める。
 

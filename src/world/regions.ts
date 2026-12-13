@@ -174,6 +174,9 @@ const MIHATE_BGM = [
   // 第2幕の 5 曲と 夜 4 曲（docs/v2/MUSIC.md §2。砂漠・雪の森・ソコゾラの マップは まだ 無い）
   'mh_desert', 'mh_fuigo', 'mh_taiga', 'mh_shirakaba', 'mh_sokozora', 'mh_desert_night', 'mh_taiga_night',
   'mh_yotsutsuji_night', 'mh_wadachi_night',
+  // 第3幕・終章・クリア後の 9 曲と 夜 2 曲（docs/v2/MUSIC.md §2。ノロシ・霧の海・あまのふち・塔などの マップは まだ 無い）
+  'mh_noroshi', 'mh_fogsea', 'mh_highland', 'mh_tower', 'mh_kayoiji', 'mh_usuzumi_battle', 'mh_legend_battle',
+  'mh_kuga_battle', 'mh_ending', 'mh_noroshi_night', 'mh_fogsea_night',
 ];
 /** 環境音（public/audio/amb。docs/v2/MUSIC.md §6）。マップの ambience からも 拾うが、マップが そろうまでは ぜんぶ 入れる */
 const MIHATE_AMB = AMBIENCE_IDS;
