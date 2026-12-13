@@ -53,8 +53,8 @@ export function damage(b: Battle, c: Combatant, amount: number, mv?: MoveData): 
   if (mv && dmg >= c.mon.hp) {
     const full = c.mon.hp === c.stats.hp;
     const sash = c.mon.item && ITEMS[c.mon.item]?.held === 'focus_sash' && full;
-    if (c.v.endure) { dmg = c.mon.hp - 1; pushHp(b, c, c.mon.hp - dmg); b.msg(`${b.nameOf(c)}は こらえた！`); c.mon.hp -= dmg; return dmg; }
-    if (full && c.ability === 'sturdy') { b.reveal(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は ふんばって もちこたえた！`); return dmg; }
+    if (c.v.endure) { dmg = c.mon.hp - 1; pushHp(b, c, c.mon.hp - dmg); b.msg(`${b.nameOf(c)}は こらえた！`); c.mon.hp -= dmg; berryCheck(b, c); return dmg; }
+    if (full && c.ability === 'sturdy') { b.reveal(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は ふんばって もちこたえた！`); berryCheck(b, c); return dmg; }
     if (sash) { dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; return dmg; }
   }
   c.mon.hp -= dmg;
