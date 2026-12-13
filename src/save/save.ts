@@ -16,6 +16,8 @@ export interface Settings {
   touchControls: 'auto' | 'always' | 'hidden' | 'touch';
   /** わざのアニメーション */
   battleAnim: boolean;
+  /** わざの アニメーションの はやさ（2 = はやい。省略は ふつう） */
+  battleSpeed?: 1 | 2;
   /** 相手が倒れたとき、入れ替えるかたずねる（いれかえ）／たずねない（かちぬき） */
   battleStyle: 'shift' | 'set';
   /** たたかいで わざの こうか（ばつぐん など）を 出す（あったことの ある あいてだけ） */
