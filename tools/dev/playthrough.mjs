@@ -201,12 +201,27 @@ function installHelpers(base) {
       if (e.e?.to === target) for (let y = 0; y < m.h; y++) goals.push([m.w - 1, y, 'right']);
       return goals;
     },
-    /** 手持ちを すべて lv 以上にして 全回復 */
+    /**
+     * 手持ちを すべて lv 以上にして 全回復。きたえた チームに する（ボスは 型つきなので）:
+     * レベルで しんかする すがたまで すすめ、こうげきか とくこうの たかい ほう と すばやさに 努力値 252
+     */
     async boost(lv) {
       const { createMonster, fullHeal } = await mod('game/monster.ts');
+      const { SPECIES } = await mod('data/species.ts');
+      const evolve = (id) => {
+        let cur = SPECIES[id];
+        for (let k = 0; k < 4; k++) {
+          const e = (cur.evo ?? []).find((x) => 'level' in x && lv >= x.level);
+          if (!e) break;
+          cur = SPECIES[e.to];
+        }
+        return cur.id;
+      };
+      const evsFor = (id) => (SPECIES[id].base[1] >= SPECIES[id].base[3] ? { hp: 4, atk: 252, spe: 252 } : { hp: 4, spa: 252, spe: 252 });
       g.save.party = g.save.party.map((m) => {
         if (m.level >= lv) return m;
-        const n = createMonster(m.species, lv, { nature: m.nature });
+        const sp = evolve(m.species);
+        const n = createMonster(sp, lv, { nature: m.nature, evs: evsFor(sp) });
         for (const k of ['uid', 'nickname', 'friendship', 'ot', 'item', 'ball']) if (k in m) n[k] = m[k];
         return n;
       });
@@ -248,6 +263,8 @@ function pickChoice(q, options) {
   const text = `${q ?? ''}`;
   for (const [re, ans] of choiceRules) if (re.test(text) && options.includes(ans)) return options.indexOf(ans);
   if (/ニックネーム|なまえを つけ/.test(text)) return options.indexOf('いいえ');
+  // むずかしさは はじめの せってい（むずかしい）で ためす
+  if (/むずかしさ/.test(text) && options.includes('むずかしい')) return options.indexOf('むずかしい');
   if (/いれかえ|こうたい|とりかえ|かえますか/.test(text) || options.includes('そのまま')) {
     const k = options.findIndex((o) => o === 'いいえ' || o === 'そのまま');
     if (k >= 0) return k;
