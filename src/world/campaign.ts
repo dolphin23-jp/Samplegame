@@ -2,7 +2,7 @@
  * 地方（campaign）の 名前と はじめの 場所。セーブ（save/save.ts）からも よむので、ここは かるく たもつ
  * （マップ・トレーナーなど 重い ものの 登録は world/index.ts の CAMPAIGNS）。
  *  - soratsugi: 体験版（ソラツギ地方）。いまの マップ・トレーナーを そのまま つかう
- *  - mihate: 本編（ミハテ地方）。遊べるように なるまでは タイトルで「じゅんびちゅう」と 出して えらべない
+ *  - mihate: 本編（ミハテ地方）。いまは 縦切り（ハテナシの はらまで）。区域が そろうまでは「とちゅうまで」と 出す
  */
 export type Campaign = 'soratsugi' | 'mihate';
 
@@ -11,7 +11,7 @@ export const CAMPAIGN_IDS: readonly Campaign[] = ['soratsugi', 'mihate'];
 /** 古い セーブ（v1・v2）は みな 体験版 */
 export const DEFAULT_CAMPAIGN: Campaign = 'soratsugi';
 
-/** ミハテの 旅が 遊べるように なったら true に する（タイトルの「はじめから」で えらべる） */
+/** ミハテの 旅を タイトルの「はじめから」で えらべるか（縦切りから えらべる） */
 export const MIHATE_READY = true;
 
 /** ミハテの 区域が ぜんぶ そろったら true（図鑑の 出現しらべなど。縦切りの あいだは false） */
