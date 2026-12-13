@@ -37,6 +37,9 @@ export const FOG_START = { x: 48, y: 40 };
 export const FOG_ROUTE = 'uuu' + 'lllllll' + 'uuuu' + 'rrrrrrrrrrrrr' + 'uuu';
 export const FOG_BACK = { x: 48, y: 42 };
 
+/** いしの わの たていし */
+const STONE_RING: [number, number][] = [[7, 59], [10, 60], [12, 62], [10, 68], [7, 69], [4, 68], [2, 66], [2, 62], [4, 60]];
+
 /** 輪の 道 C（ひとつ岩の まわり。朝 右まわり・夕 左まわり。角は 時間で 向きが かわる） */
 function ringC(): WindDef[] {
   const L = 43;
@@ -124,7 +127,7 @@ function terrain(): string[] {
   // A・B の 両わきは 草を ひくく（風の 流れが 見える）
   g.rect(13, 8, 1, 63, ',', '"T').rect(16, 8, 1, 63, ',', '"T').rect(81, 12, 1, 55, ',', '"T').rect(84, 12, 1, 55, ',', '"T');
   // A・B を 道が よこぎる 所
-  g.rect(14, 56, 2, 1, '*').rect(82, 28, 2, 1, '*');
+  g.rect(14, 56, 2, 1, '=').rect(82, 28, 2, 1, '=');
 
   // 霧の 中（ひとつ岩の まわり）: 木を はらい、道の まわりは ひらく
   g.rect(FOG_RECT.x, FOG_RECT.y, FOG_RECT.w, FOG_RECT.h, '"', 'To');
@@ -137,6 +140,7 @@ function terrain(): string[] {
   // いしの わ（南西）: 石の 輪の 中は ひらく
   g.ellipse(7, 64, 5, 5, '.', '.,"*To');
   g.rect(12, 63, 2, 3, '.');
+  for (const [x, y] of STONE_RING) g.set(x, y, '.');
   // ひとり木（東）
   g.rect(84, 37, 7, 7, '"').rect(85, 40, 5, 2, '.');
   // 砂丘（南東。やわらかい すな ＝ のりくら）
@@ -173,8 +177,7 @@ function objects(): MapObj[] {
       script: youngNScript },
   );
   // ---- いしの わ（しるべいし 3・いしぶみ・夜の かくし道具）
-  const ring: [number, number][] = [[7, 59], [10, 60], [12, 62], [10, 68], [7, 69], [4, 68], [2, 66], [2, 62], [4, 60]];
-  ring.forEach(([x, y], i) => o.push(prop('standing_stone', x, y, {
+  STONE_RING.forEach(([x, y], i) => o.push(prop('standing_stone', x, y, {
     script: async (s) => {
       if (i === 3 && s.time() === 'night') { await s.say('いしの すきまで なにかが\nほのかに ひかって いる。'); return; }
       await s.say('まるく ならんだ ふるい たていし。\nかぜが いしの あいだを うたう。');
@@ -308,10 +311,24 @@ function objects(): MapObj[] {
   return o;
 }
 
+const OBJECTS = objects();
+
+/** 人・置き物の 足もとの 木や 岩は 草に する（地形は ゆらぎで 描くので かさなる ことが ある） */
+function clearUnder(rows: string[], objs: MapObj[]): string[] {
+  const g = rows.map((r) => [...r]);
+  for (const o of objs) {
+    if (o.kind === 'building' || o.kind === 'trigger' || (o.kind === 'item' && o.hidden)) continue;
+    if ('To'.includes(g[o.y]?.[o.x] ?? '')) g[o.y][o.x] = '.';
+  }
+  return g.map((r) => r.join(''));
+}
+
 export const HATENASHI: MapDef = {
   id: 'hatenashi', name: 'ハテナシの はら', theme: 'field', bgm: 'mh_plains', bgmNight: 'mh_plains_night', area: 'prairie', battleBg: 'field',
-  rows: terrain(),
-  objects: objects(),
+  // 風の 音（夜は 虫・雨の 日は 雨）
+  ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night'] }, { id: 'wind_plains', volume: 0.8 }],
+  rows: clearUnder(terrain(), OBJECTS),
+  objects: OBJECTS,
   warps: [
     { x: HA_WEST.x, y: HA_WEST.y, to: 'sokusen4', tx: 38, ty: 6, entry: 'from_hatenashi' },
     { x: HA_EAST.x, y: HA_EAST.y, to: 'wadachi', tx: 1, ty: 20, entry: 'from_hatenashi' },

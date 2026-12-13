@@ -1,0 +1,116 @@
+{
+  "template": "Pixel art character portrait sheet for the dialogue window of a 2D monster-collecting RPG. The SAME character drawn 6 times on an even 3-column by 2-row grid with wide empty space between the cells. Each cell is a head-and-shoulders bust cropped at mid-chest, the head large in the cell, body turned slightly to the right (three-quarter view facing right). Each cell shows a different facial expression. Top row, left to right: {e1}; {e2}; {e3}. Bottom row, left to right: {e4}; {e5}; {e6}. Character: {d}. Identical design, hairstyle, outfit, colors, size and framing in every cell; only the eyes, eyebrows, mouth, small hand gestures near the face and a slight head tilt change. Anime style with large expressive eyes, crisp pixels, clean dark outlines, soft cel shading, light from the upper left, vibrant colors. Transparent background. No text, no labels, no frames, no borders, no grid lines.",
+  "settings": "image model, 3:2, 1k, quality high, background transparent (1.25 credits each)",
+  "characters": {
+    "mh_player": {
+      "d": "a 12-year-old apprentice surveyor child with a gender-neutral look: short dark hair under a wide-brim canvas field hat with a small brass compass pin, round friendly eyes, a navy field jacket with many pockets over a cream shirt, a leather satchel strap across the chest, an armband with a compass-rose crest that has a dot at its center",
+      "e": [
+        "normal: calm neutral face, small closed smile",
+        "smile: happy warm smile",
+        "surprised: wide eyes and open mouth",
+        "determined: confident narrowed eyes, firm mouth, fist raised near the chin",
+        "worried: raised inner eyebrows, small frown",
+        "laugh: eyes closed in a big happy laugh, open mouth"
+      ]
+    },
+    "mh_nagame": {
+      "d": "a woman around 40 who is a field biologist: messy chestnut hair in a loose bun with two pencils stuck in it, round glasses pushed up on top of her head, freckles, warm brown eyes, a long khaki field coat with a high collar over a green shirt, a smudge of mud on her cheek",
+      "e": [
+        "smile: bright friendly smile",
+        "excited: sparkling starry eyes, open-mouthed grin, hands clasped",
+        "thinking: chewing on the end of a pencil, eyes looking up",
+        "worried: raised eyebrows, uneasy frown",
+        "serious: calm focused eyes, closed mouth",
+        "sheepish: embarrassed laugh, one hand scratching the back of her head, sweat drop"
+      ]
+    },
+    "mh_kuga": {
+      "d": "a tall man in his mid-60s, director of a survey institute: short neat white hair and a short white beard, deep-set stern dark eyes under heavy brows, weathered face, a dark green long coat with a high collar and brass buttons, a brass sextant on a strap over one shoulder",
+      "e": [
+        "stern: hard unsmiling gaze",
+        "smile: a slight, rare gentle smile",
+        "pained: eyes squeezed, teeth clenched in pain",
+        "angry: furious glare, shouting",
+        "regret: eyes cast down, sorrowful",
+        "proud: warm proud expression, chin raised, faint smile"
+      ]
+    },
+    "mh_kei": {
+      "d": "a 13-year-old boy with neat dark-blue hair parted to one side and sharp narrow blue-grey eyes, a high-collared white shirt under a short navy capelet bearing a family crest (a straight ink line with a small plumb weight), a brass ruler-shaped stylus pen tucked at his collar",
+      "e": [
+        "smug: proud smirk, eyes half-closed, one hand flicking his hair",
+        "annoyed: irritated frown, cheek twitch, looking aside",
+        "determined: intense sharp eyes, firm mouth",
+        "shocked: pupils shrunk, mouth agape, sweat drop",
+        "sad: downcast eyes, trembling lip",
+        "smile: small genuine soft smile"
+      ]
+    },
+    "mh_hakobe": {
+      "d": "a 12-year-old girl with freckles and messy short green-brown hair held by a leaf-shaped hair clip, big bright amber eyes, an oversized magnifying glass on a cord around her neck, faded blue overalls over a yellow t-shirt, a smear of mud on her nose",
+      "e": [
+        "grin: huge toothy grin",
+        "surprised: wide eyes, open mouth, hands up",
+        "pout: cheeks puffed, sulking, looking away",
+        "worried: anxious frown, hands near her chin",
+        "sparkle: starry sparkling eyes, fascinated, holding the magnifying glass up",
+        "determined: confident fierce smile, fist pumped"
+      ]
+    },
+    "mh_ito": {
+      "d": "a small grandmother around 70 with white hair in a neat bun, kind crinkled eyes with smile lines, a faded indigo fisherman's apron over a simple light kimono-style top with crossed collar",
+      "e": [
+        "smile: gentle kind smile",
+        "laugh: eyes closed, laughing with a hand near her mouth",
+        "serious: sharp, focused, serious eyes",
+        "nostalgic: eyes half-closed looking into the distance, wistful soft smile",
+        "worried: concerned frown",
+        "surprised: eyebrows raised, small open mouth"
+      ]
+    },
+    "mh_abumi": {
+      "d": "a sturdy 42-year-old woman who leads a caravan: sun-tanned skin, strong shoulders, a red bandana over wild auburn hair, bold green eyes, a brown leather vest decorated with saddle studs and small brass bells over a cream shirt with rolled sleeves",
+      "e": [
+        "normal: hearty confident grin",
+        "laugh: big booming laugh, eyes closed, head tilted back",
+        "serious: calm focused look, closed mouth",
+        "determined: fierce confident smile, arms crossed",
+        "angry: shouting loudly, eyebrows furrowed",
+        "worried: worried frown, looking aside"
+      ]
+    },
+    "mh_fusen": {
+      "d": "a polite 24-year-old receptionist of a map-making institute: a neat dark-teal bob haircut with side-swept bangs, thin rectangular glasses, a cream blouse with a navy vest, colorful small sticky notes stuck on the vest and one on her sleeve, a pencil behind her ear",
+      "e": [
+        "normal: polite professional smile",
+        "smile: bright cheerful smile, eyes closed",
+        "surprised: eyebrows raised, small open mouth",
+        "worried: troubled frown, holding a sticky note",
+        "serious: focused look, adjusting her glasses",
+        "laugh: giggling with a hand over her mouth"
+      ]
+    },
+    "mh_nijimi": {
+      "d": "a lanky 22-year-old male showman: messy lavender hair, colorful bleeding-ink face paint with soft blots of teal, pink and yellow running down from his eyes, a battered black top hat with a white hollow-circle emblem on the band, a patchwork tailcoat in mustard and teal splattered with paint",
+      "e": [
+        "grin: sly mischievous grin",
+        "laugh: theatrical laughing, head thrown back",
+        "bored: half-lidded bored eyes, sulking pout",
+        "surprised: shocked wide eyes, mouth open",
+        "wink: playful wink with tongue out, finger near his face",
+        "serious: rare serious expression, cold eyes"
+      ]
+    }
+  },
+  "jobs": {
+    "mh_player": "012f6b9f-86e4-4d59-9f20-4ed3e87af1ea",
+    "mh_nagame": "4f46771f-90d2-4b37-b898-8140312fe4fe",
+    "mh_kei": "7e0664af-8e0f-4479-abe7-b355a85bbbb2",
+    "mh_hakobe": "2b957cec-12dc-44e5-b756-d1d72218af93",
+    "mh_ito": "9ac66e43-1d8d-4d95-95b9-86e900a66f91",
+    "mh_abumi": "8b4b22df-2d6f-4813-9b07-48f2a0e5b63d",
+    "mh_kuga": "64cfba27-d9a8-4ae0-84c3-271c3ba3f22c",
+    "mh_fusen": "fac22883-afd8-428f-91bb-44bb762c0eb3",
+    "mh_nijimi": "9d5245fa-d283-4d7a-9a94-c088eb5e9f85"
+  }
+}

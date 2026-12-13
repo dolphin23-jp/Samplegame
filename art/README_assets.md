@@ -1,4 +1,4 @@
-# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds, battle effects, monster sprites)
+# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds, battle effects, monster sprites, portraits)
 
 Everything below is original: prompts describe the game's own characters/places and never name existing games, franchises or characters; no text in images. Raw AI images are archived as lossless WebP (`exact=True`) under `art/<area>/raw/`; every game PNG can be rebuilt from them with
 
@@ -371,6 +371,57 @@ The lead party member walks one tile behind the player on the field. Its small s
 ```
 tools/pixelize/build_follow.sh [id,id,...]   # ≈35 s for all 150; also redraws art/monsters/follow_contact.png
 ```
+
+## Mihate cast: portraits, walk sheets, trainers
+
+Main-campaign (Mihate) characters. All designs are original and described only by their own looks (see the prompt files); prompts never name existing games or characters. Generated with the Higgsfield image tools (one image model for everything below; model names are kept out of this log on purpose). Raw images are lossless WebP under `art/faces/raw/`, `art/chars/raw/mh_*.webp`, `art/trainers/raw/sheet_mh*.webp`; contact sheets: `art/preview/mihate_{faces,chars_walk,trainers}.png`.
+
+| What | Settings | Jobs | Cost |
+|---|---|---|---|
+| Portrait expression sheets, 9 characters × 6 expressions | 3:2, 1k, quality high, transparent | 9 | 11.25 credits |
+| Walk-sheet test (`mh_kei`, with the pilot walk sheet as an extra format reference — rejected: the capelet became a long coat) | 1:1, 1k, medium, transparent | 1 | 1 credit |
+| Walk sheets, 10 characters (each with its portrait sheet as reference; townsfolk `mh_yohaku_m/f` without) | 1:1, 1k, medium, transparent | 10 | 10 credits |
+| Battle trainer sprites, 3 sheets × 3 (walk + portrait jobs of the three as references) | 3:2, 1k, medium, transparent | 3 | 3 credits |
+| Mihate protagonist: walk sheet `mh_player` (ref = portrait sheet) + battle back `mh_player_back` (refs = walk + portrait) | 1:1 / 2:3, 1k, medium, transparent | 2 | 2 credits |
+| **Total** | | **25** | **27.25 credits** |
+
+Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
+
+### Portraits → `public/sprites/faces/<id>_<expr>.png` (96×96, transparent)
+
+One 3×2 expression sheet per character (same bust, only the face changes). `tools/pixelize/faces.py` cuts the 6 busts, picks **one** scale for the whole sheet (median bust height → 90 % of 96 px), centres on the head (column centroid of the top 45 %), bottom-aligns, mode-downscales and quantizes with one shared 32-colour k-means palette, then outlines — so the 6 expressions of a character match pixel-for-pixel apart from the face.
+
+| id (`CAST.face`) | expressions (file suffix, in sheet order; the first is the default) |
+|---|---|
+| `mh_player` | normal, smile, surprised, determined, worried, laugh |
+| `mh_nagame` | smile, excited, thinking, worried, serious, sheepish (sheet came with a semi-transparent background: `--alpha 200 --min-area 3000`) |
+| `mh_kei` | smug, annoyed, determined, shocked, sad, smile |
+| `mh_hakobe` | grin, surprised, pout, worried, sparkle, determined |
+| `mh_ito` | smile, laugh, serious, nostalgic, worried, surprised |
+| `mh_abumi` | normal, laugh, serious, determined, angry, worried |
+| `mh_kuga` | stern, smile, pained, angry, regret, proud |
+| `mh_fusen` | normal, smile, surprised, worried, serious, laugh |
+| `mh_nijimi` | grin, laugh, bored, surprised, wink, serious |
+
+The Japanese expression names used in scripts (`talk(s, 'kei', 'きりっ', …)`) map to these suffixes in `CAST[*].expr` (`src/world/mihate/cast.ts`).
+
+### Walk sheets → `public/sprites/field/chars/mh_*.png` and trainers → `public/sprites/trainers/mh_*.png`
+
+Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga. `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
+
+```
+tools/pixelize/build_faces.sh                       # portraits (54 PNGs)
+tools/pixelize/build_mihate_cast.sh [chars|trainers|all]
+```
+
+(verified: both scripts rebuild every committed PNG byte-for-byte.) In-game check: `node tools/dev/faceshot.mjs` (a dialogue with each portrait, a no-portrait dialogue, three cut-ins, the three settings pages).
+
+### Notes / gaps
+
+- The protagonist's look depends on the save's campaign (`src/game/playerLook.ts`): the pilot (ソラツギ) keeps `player` / `player_back` (red cap), Mihate uses `mh_player` / `mh_player_back`. Field walking, riding, gliding, battle and tag-battle intros and the trainer card all go through it; check with `node tools/dev/playershot.mjs`.
+- `mh_nijimi` (trainer): the juggling balls float apart from the body and are dropped by `cutfit` (a larger gap merges the three figures).
+- `mh_abumi` (field): the red bandana is only a few pixels at 32×48.
+- `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` still use pilot stand-ins and have no portraits.
 
 ## Quality notes
 

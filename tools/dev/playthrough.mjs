@@ -14,7 +14,8 @@
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
  * 章の ファイルは pt.handle('なにかScene', async (top) => {...}) で、settle が 知らない 画面の 進めかたを 足せる。
- * タイトル（セーブ v3）: はじめは pt.titleNewGame()（はじめから → からっぽの スロット → ソラツギの たび）、
+ * タイトル（セーブ v3）: はじめは pt.titleNewGame()（はじめから → からっぽの スロット → ソラツギの たび。
+ * pt.titleNewGame({ campaign: 'mihate' }) で ミハテの たび。かいはつ用の サーバーなので じゅんびちゅう でも えらべる）、
  * とちゅうで タイトルに もどったら（施設の「やすむ」など）settle が いまの スロットの つづきから えらぶ。
  */
 import { createServer } from 'vite';
@@ -441,7 +442,7 @@ async function settle(limit = 3000) {
  * タイトルを とおって フィールドへ。fresh: はじめから（からっぽの スロット → ソラツギの たび）／
  * そうでなければ つづきから（いまの スロット）。shots なら メニュー・スロット・地方の 画面を 1 まいずつ 撮る。
  */
-async function throughTitle({ fresh = false, shots = false } = {}) {
+async function throughTitle({ fresh = false, shots = false, campaign = 'soratsugi' } = {}) {
   const want = fresh ? 'new' : 'continue';
   const shotOnce = new Set();
   const snap = async (name) => { if (shots && !shotOnce.has(name)) { shotOnce.add(name); await sleep(300); await shot(name); } };
@@ -482,10 +483,11 @@ async function throughTitle({ fresh = false, shots = false } = {}) {
         break;
       }
       case 'CampaignScene': {
-        const k = t.campaigns.indexOf('soratsugi');
+        const k = t.campaigns.indexOf(campaign);
+        if (k < 0) throw new Error(`地方 ${campaign} が えらべない（${t.campaigns.join(',')}）`);
         if (t.cursor !== k) { await toward(t.cursor, k); break; }
         await snap('title_campaign');
-        log('  [campaign] soratsugi');
+        log(`  [campaign] ${campaign}`);
         await press('z', 300);
         break;
       }
@@ -618,7 +620,7 @@ const pt = {
     log(`  [mihate] ${JSON.stringify(await pos())}`);
   },
   async setState(st) { await page.evaluate((s) => window.__pt.setState(s), st); await sleep(800); await settle(); log(`  [state] ${st.map} (${st.x},${st.y})`); },
-  /** タイトルから はじめから（からっぽの スロット → ソラツギの たび）。フィールドに 出るまで まつ */
+  /** タイトルから はじめから（からっぽの スロット → ソラツギの たび。opts.campaign で 地方を えらぶ）。フィールドに 出るまで まつ */
   async titleNewGame(opts = {}) {
     await throughTitle({ fresh: true, ...opts });
     for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);

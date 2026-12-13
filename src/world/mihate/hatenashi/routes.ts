@@ -41,6 +41,7 @@ const S4 = 'sokusen4';
 
 export const SOKUSEN4: MapDef = {
   id: 'sokusen4', name: '4ばん そくせん あぜみち', theme: 'field', bgm: 'mh_route_a', area: 'prairie',
+  ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night', 'evening'] }, { id: 'wind_plains', volume: 0.5 }],
   rows: azeTerrain(),
   objects: [
     sign(3, 44, '4ばん そくせん あぜみち\nにし モトイ ・ きたひがし ハテナシの はら'),
@@ -136,6 +137,7 @@ const benchScript: Script = async (s) => {
 
 export const SOKUSEN5: MapDef = {
   id: 'sokusen5', name: '5ばん そくせん すすきみち', theme: 'field', bgm: 'mh_route_a', area: 'prairie',
+  ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night'] }, { id: 'wind_plains', volume: 0.8 }],
   rows: susukiTerrain(),
   objects: [
     sign(21, 2, '5ばん そくせん すすきみち\nきた ハテナシの はら ・ みなみ ベニガラだに'),

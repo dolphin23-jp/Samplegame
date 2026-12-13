@@ -26,6 +26,8 @@ export type Facing = 'up' | 'down' | 'left' | 'right';
 export interface Settings {
   bgmVolume: number; // 0..1
   sfxVolume: number;
+  /** 環境音（風・波・虫など）の 大きさ 0..1（省略は AMB_VOLUME_DEFAULT。docs/v2/MUSIC.md §6） */
+  ambVolume?: number;
   textSpeed: 0 | 1 | 2 | 3; // おそい / ふつう / はやい / いっしゅん
   /** 画面の操作ボタン（touch = ボタンを出さず タッチだけで あそぶ） */
   touchControls: 'auto' | 'always' | 'hidden' | 'touch';
@@ -102,6 +104,9 @@ export interface SaveData {
   /** 見つけた 名所の id */
   landmarks?: string[];
 }
+
+/** 環境音の 大きさの 既定（せっていに まだ 無い とき） */
+export const AMB_VOLUME_DEFAULT = 0.8;
 
 export const BOX_COUNT = 8;
 export const BOX_SIZE = 30;

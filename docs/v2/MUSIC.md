@@ -141,7 +141,7 @@
 
 ## 6. 環境音（`public/audio/amb/`）
 
-**ファイルだけ作った。鳴らすしくみはまだ無い**（あとでゲームに足す）。形は曲と同じ（`<id>.m4a` と `<id>.json`。`loopStart` / `loopEnd` 秒）なので、`AudioBufferSourceNode` の `loopStart` / `loopEnd` でそのままくり返せる。
+**鳴らすしくみも できた**：`MapDef.ambience`（id か `{ id, volume?, time?, weather? … }` の 一覧。さいしょに 条件が あう もの）を フィールドが 毎フレーム えらび（`src/world/ambience.ts` の `ambienceFor`）、`AudioManager.setAmbience` が 静かに くり返す（マップを かえると 1.2 秒で クロスフェード。戦闘・ファンファーレの あいだは 小さく する。タイトル・エンディングでは 止める）。音量は せっていの「かんきょうおん」（はじめは 8）。ミハテの マップは まだ 無いので、いまは どの マップも 鳴らさない。形は曲と同じ（`<id>.m4a` と `<id>.json`。`loopStart` / `loopEnd` 秒）なので、`AudioBufferSourceNode` の `loopStart` / `loopEnd` でそのままくり返せる。
 
 | id | 使う所（案） | 作り方 | ループ | サイズ |
 |---|---|---|---|---|

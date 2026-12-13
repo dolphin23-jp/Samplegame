@@ -48,7 +48,8 @@ export function notifyQuests(events: readonly QuestEvent[]): void {
   const done = events.filter((e) => e.kind === 'done');
   if (done.length) {
     const q = done[done.length - 1].quest;
-    showToast(`いらい「${q.title}」 …… おわった！\n${q.giver.name}に ほうこく しよう`, 200);
+    // 物語の 依頼は 台本で ほうこく する（その場で おわる ことも ある）ので「ほうこく しよう」は 出さない
+    showToast(q.story ? `いらい「${q.title}」 …… おわった！` : `いらい「${q.title}」 …… おわった！\n${q.giver.name}に ほうこく しよう`, 200);
     return;
   }
   const step = events.filter((e) => e.kind === 'step');

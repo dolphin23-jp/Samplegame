@@ -77,6 +77,7 @@ export class TitleScene extends Scene implements SlotHost {
     void loadFieldArt();
     // 音声が まだ使えないときは、さいしょの タップで 鳴りはじめる
     void this.game.audio.playBgm('title', { fadeIn: 1 });
+    this.game.audio.setAmbience(null);
     void this.refresh();
   }
 

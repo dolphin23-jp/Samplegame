@@ -168,6 +168,7 @@ function inPen(x: number, y: number, showIf: string): MapObj {
 
 export const TRIAL_WADACHI: MapDef = {
   id: 'trial_wadachi', name: 'まきばの しれん', theme: 'field', bgm: 'mh_trial', area: 'prairie', battleBg: 'field', noRide: true,
+  ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'wind_plains', volume: 0.6 }],
   rows: TRIAL_ROWS,
   objects: [
     // ぶたい

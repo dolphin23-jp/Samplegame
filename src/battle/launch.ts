@@ -17,6 +17,7 @@ import { battleWeatherOf } from '../game/weather';
 import { whiteoutLoss } from '../game/relief';
 import { applyForm, refreshForms } from '../game/forms';
 import { fieldFormEnv } from '../overworld/fieldTime';
+import { trainerCutIn } from '../ui/cutIn';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -78,6 +79,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
  * 相手の format に かかわらず ダブルに なり、こちらは たたかえる モンスターが 1 体でも はじめられる。
  * 味方の 手持ちは この 戦いの ための もの（終わったら すてる ＝ つぎも 全回復）。
  * 勝ったのに プレイヤーの 手持ちが ぜんぶ たおれていたら（味方が 勝ちきった）、手持ちを 全回復する。
+ * tr.face（顔絵）が あれば 戦闘の 前に カットイン。
  */
 export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef,
   opts: { canLose?: boolean; partner?: PartnerDef } = {}): Promise<BattleResult> {
@@ -86,6 +88,8 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
   const enemy = buildTrainerParty(tr, d, game.save.badges.length);
   refreshForms([...enemy, ...game.save.party], fieldFormEnv(field));
   for (const m of enemy) markSeen(game.save, m.species);
+  // 顔絵の ある トレーナー（ライバル・試練の主・幹部）は 名前の 帯と 顔絵の カットイン（ui/cutIn.ts）
+  await trainerCutIn(game, tr);
   const p = opts.partner;
   const r = await startBattle(game, {
     kind: 'trainer',

@@ -339,6 +339,8 @@ function objects(): MapObj[] {
 
 export const WADACHI: MapDef = {
   id: 'wadachi', name: 'ワダチむら', theme: 'village', bgm: 'mh_wadachi', area: 'prairie',
+  // よるは たき火（村の まんなかの うたの 輪）
+  ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'campfire', time: ['night', 'evening'] }, { id: 'wind_plains', volume: 0.5 }],
   rows: terrain(),
   objects: objects(),
   warps: [

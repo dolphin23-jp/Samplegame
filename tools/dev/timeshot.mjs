@@ -150,7 +150,9 @@ try {
     const base = new URL(document.baseURI).pathname;
     const { SettingsScene } = await import(`${base}src/ui/startMenu.ts`);
     const g = window.__game;
-    g.scenes.push(new SettingsScene(g, null));
+    const s = new SettingsScene(g, null);
+    s.page = 2; // とけい・みち
+    g.scenes.push(s);
   });
   await frames(10);
   await shot('settings');

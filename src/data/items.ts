@@ -133,6 +133,12 @@ const BASE: ItemData[] = [
   I({ id: 'herd_fluff', name: 'ふわふわのけ', pocket: 'key', price: 0, desc: 'むれの こが おとした やわらかい け。 くらやの じいさんが あつめている。' }),
   I({ id: 'watabou_seed', name: 'わたぼうしのたね', pocket: 'held', price: 0, held: 'type_boost', heldType: 'flying', desc: 'かぜみちで ひろった わたげの たね。 もたせると ひこうタイプの わざが すこし つよくなる。' }),
   I({ id: 'tm_normal', name: 'まきもの のかけ', pocket: 'tm', price: 0, tmMove: 'nokake', desc: 'のかけを おぼえさせる まきもの。 だれでも おぼえられる まいにちの わざ。 なんどでも つかえる。' }),
+  // ---- 本編（ミハテ）の 物語の だいじなもの（docs/v2/STORY.md §11.31）
+  I({ id: 'sokuzucho', name: 'そくずちょう', pocket: 'key', price: 0, desc: 'あるいた ところが ちずに なる ふしぎな ちょうめん。めじるしを しらべると かきこまれる。' }),
+  I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),
+  I({ id: 'hakarizao', name: 'はかりざお', pocket: 'key', price: 0, desc: 'めもりの ついた ながい さお。みなとの じむしょへ とどける。' }),
+  I({ id: 'in_letter', name: 'いんちょうのてがみ', pocket: 'key', price: 0, desc: 'クガいんちょうの てがみ。ワダチむらの くらやさんへ とどける。なかみは ないしょ。' }),
+  I({ id: 'nao_ruler', name: 'かすれたものさし', pocket: 'key', price: 0, desc: 'めもりの かすれた ものさし。みならいの ナオの もの。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

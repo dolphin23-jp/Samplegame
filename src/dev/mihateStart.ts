@@ -46,7 +46,7 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   s.caught = [...s.seen];
   s.vars.starter = starter;
   for (const f of MIHATE_PROLOGUE_FLAGS) s.flags[f] = true;
-  Object.assign(s.bag, { harikobako: 1, yabukiri: 1, capsule: 10, drop_s: 5 });
+  Object.assign(s.bag, { sokuzucho: 1, wansho: 1, harikobako: 1, yabukiri: 1, capsule: 10, drop_s: 5 });
   s.money = 3000;
   // 全滅したら あぜみちの 西の はしへ（ワダチの いこいの テントで やすむと そこに かわる）
   s.respawn = { map: 'sokusen4', x: 1, y: 46 };

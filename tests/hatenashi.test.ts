@@ -20,7 +20,7 @@ import { HATENASHI_AREA } from '../src/world/mihate/hatenashi';
 import { HF, LM, Q } from '../src/world/mihate/hatenashi/flags';
 import { FOG_BACK, FOG_RECT, FOG_START, HATENASHI, ROCK_CLEAR, WIND_A } from '../src/world/mihate/hatenashi/plain';
 import { TRIAL_PENS, TRIAL_WADACHI, TRIAL_YOUNG } from '../src/world/mihate/hatenashi/trial';
-import { hasMap } from '../src/world/maps';
+import { getMapDef, hasMap } from '../src/world/maps';
 import { TRAINERS } from '../src/world/trainers';
 import type { MapDef, MapObj } from '../src/world/types';
 
@@ -238,16 +238,19 @@ describe('出る ポケモン・名所・群れ', () => {
 });
 
 describe('マップの つながり', () => {
-  it('出入口の 先の マップと 入口が ある（モトイは まだ なくても よい）', () => {
+  it('出入口の 先の マップと 入口が ある（モトイ ↔ あぜみち も）', () => {
     for (const m of MAPS) {
       for (const w of m.warps ?? []) {
-        if (!hasMap(w.to)) { expect(w.to, `${m.id} → ${w.to}`).toBe('motoi'); continue; }
-        const to = byId.get(w.to);
+        expect(hasMap(w.to), `${m.id} → ${w.to}`).toBe(true);
+        const to = byId.get(w.to) ?? getMapDef(w.to);
         if (w.entry && to) expect(to.entries?.[w.entry], `${m.id} → ${w.to}.${w.entry}`).toBeDefined();
       }
       for (const o of m.objects ?? []) if (o.kind === 'building' && o.to) expect(hasMap(o.to), `${m.id} → ${o.to}`).toBe(true);
     }
     expect(byId.get('sokusen4')!.entries!.from_motoi).toBeDefined();
+    const motoi = getMapDef('motoi');
+    expect(motoi.entries?.from_sokusen4).toBeDefined();
+    expect((motoi.warps ?? []).some((w) => w.to === 'sokusen4' && w.entry === 'from_motoi')).toBe(true);
   });
   it('入口と 出入口は 歩ける マス', () => {
     for (const m of MAPS) {

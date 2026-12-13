@@ -60,8 +60,15 @@ export default async function (pt) {
     await pt.setState({ facing: 'up', ...RESUME[fromArg] });
   }
 
+  // mh0（序章〜モトイ）の つづきなら モトイの 東の もんから。ひとりで はしらせる ときは プロローグ あとの セーブを つくる
+  const chained = !fromArg && await page.evaluate(() => window.__game.save.campaign === 'mihate' && !!window.__game.save.flags.mh_initiated);
+
   await pt.stage('あぜみち', async () => {
-    await pt.devMihate(TEAM);
+    if (chained) {
+      const sp = await page.evaluate(() => window.__game.save.party[0].species);
+      await pt.setState({ map: 'motoi', x: 53, y: 20, facing: 'right', party: [[sp, 14], ...TEAM.extra] });
+      await pt.go('sokusen4');
+    } else await pt.devMihate(TEAM);
     await pt.time(10);
     await pt.boost(22);
     await sleep(400);
@@ -230,10 +237,17 @@ export default async function (pt) {
     await pt.time(13);
     const lead = await page.evaluate(() => window.__pt.actor('herd_lead'));
     log(`  さきがしら: ${JSON.stringify(lead)}`);
-    await pt.approach('herd_lead');
-    await pt.press('z', 200);
-    await settle();
+    // 群れは うろうろ するので、となりに ついて 話しかけるまで くりかえす
+    for (let i = 0; i < 8; i++) {
+      await pt.approach('herd_lead');
+      if (!(await riding())) await ride(true);
+      await pt.press('z', 200);
+      await settle();
+      const q = await pos();
+      if (q.x >= 86 && q.y <= 9) break;
+    }
     const p = await pos();
+    if (!(p.x >= 86 && p.y <= 9)) throw new Error(`むれと はしれない（${p.x},${p.y}）`);
     log(`  むれと はしった: (${p.x},${p.y})`);
     await shot('herd_run_end');
     // すなの おか（やわらかい すな）

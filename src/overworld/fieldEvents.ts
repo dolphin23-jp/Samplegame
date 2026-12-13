@@ -112,7 +112,7 @@ export async function trainerEncounter(f: FieldScene, s: Parameters<Script>[0], 
     await f.moveActor(a.id, c[a.facing].repeat(walk));
   }
   f.player.facing = OPPOSITE[a.facing];
-  await s.say(trainerIntro(tr, f.game.save.badges.length), `${tr.cls} ${tr.name}`);
+  await s.say(trainerIntro(tr, f.game.save.badges.length), `${tr.cls} ${tr.name}`, tr.face ? { face: tr.face } : undefined);
   await s.battle(o.trainer);
 }
 

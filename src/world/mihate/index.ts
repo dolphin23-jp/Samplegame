@@ -8,6 +8,8 @@
 import type { GoalDef, QuestDef } from '../../game/quests';
 import type { MapDef, TrainerDef } from '../types';
 import { HATENASHI_AREA } from './hatenashi';
+import { MOTOI_AREA } from './motoi';
+import { PROLOGUE_AREA } from './prologue';
 
 export interface MihateArea {
   id: string;
@@ -21,6 +23,8 @@ export interface MihateArea {
 
 /** 物語の 順 */
 export const MIHATE_AREAS: MihateArea[] = [
+  PROLOGUE_AREA,
+  MOTOI_AREA,
   HATENASHI_AREA,
 ];
 
