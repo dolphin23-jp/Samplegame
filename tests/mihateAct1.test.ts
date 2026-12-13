@@ -144,12 +144,12 @@ describe('進化の 条件（§1.6・§8.3）', () => {
     expect(evolutionTarget(mon('hanegai', 29, ['nokake']), { level: true }, { ...MIHATE, weather: 'fog' })).toBeNull();
   });
 
-  it('場所: ヤッコダコ（大草原の 風の道）・キラセキ（地底の 洞窟都市）', () => {
+  it('場所: ヤッコダコ（ハテナシの はら）・キラセキ（地底の 洞窟都市）', () => {
     const tako = mon('yakkodako', 5, ['nokake']);
-    expect(evolutionTarget(tako, { level: true }, { ...MIHATE, map: 'prairie_windpath' })).toBe('kenkadako');
-    expect(evolutionTarget(tako, { level: true }, { ...MIHATE, area: 'prairie_windpath' })).toBe('kenkadako');
+    expect(evolutionTarget(tako, { level: true }, { ...MIHATE, map: 'hatenashi' })).toBe('kenkadako');
+    expect(evolutionTarget(tako, { level: true }, { ...MIHATE, area: 'prairie', map: 'wadachi' })).toBeNull();
     expect(evolutionTarget(tako, { level: true }, { ...MIHATE, map: 'sokusen1' })).toBeNull();
-    expect(evolutionTarget(tako, { level: true }, { ...PILOT, map: 'prairie_windpath' })).toBeNull();
+    expect(evolutionTarget(tako, { level: true }, { ...PILOT, map: 'hatenashi' })).toBeNull();
     const kira = mon('kiraseki', 38, ['nokake']);
     expect(evolutionTarget(kira, { level: true }, { ...MIHATE, area: 'undercity' })).toBe('meiseki');
     expect(evolutionTarget(kira, { level: true }, MIHATE)).toBe('raiseki');

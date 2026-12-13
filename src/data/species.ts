@@ -210,7 +210,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'yakkodako', num: 29, name: 'ヤッコダコ', types: ['flying', 'fighting'], base: [70, 100, 65, 55, 65, 115],
     abilities: ['inner_focus', 'limber'], hidden: 'aerilate', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { spe: 2 },
-    evo: [{ to: 'kenkadako', levelUp: true, area: ['prairie_windpath'], campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
+    evo: [{ to: 'kenkadako', levelUp: true, area: ['hatenashi'], campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
     dex: { category: 'たこあげモンスター', height: 1.2, weight: 3.0, text: 'かぜの つよい ひに そらへ あがり りょううでを ひろげて おおきく みえを きる。' },
     art: 'A traditional paper kite creature shaped like a little samurai servant with outstretched sleeve-arms, a bold painted face, a long trailing string tail and tassels. Red, indigo and paper-white; dynamic anime-cool pose.',
   },
