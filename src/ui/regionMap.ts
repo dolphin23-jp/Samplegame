@@ -201,10 +201,6 @@ export class MapScene extends Scene {
     // 場所
     const cur = this.shown[this.cursor];
     for (const p of this.shown) if (p !== cur) this.marker(ctx, p, false);
-    // 目あて（赤い はた）
-    const wave = Math.floor(g.frame / 14) % 2;
-    // 地図の 上の はしでは はたが はみでないように 下げる
-    for (const p of this.goalPlaces) this.flag(ctx, this.sx(p) + 3, Math.max(MAP.y + 20, this.sy(p) - 4), wave);
     // いま いる 場所
     if (this.here) {
       const bob = Math.floor(g.frame / 20) % 2;
@@ -226,6 +222,10 @@ export class MapScene extends Scene {
       ctx.lineWidth = 2;
       ctx.strokeRect(Math.round(this.sx(cur)) - k, Math.round(this.sy(cur)) - k, k * 2, k * 2);
     }
+    // 目あて（赤い はた。いちばん 上に）
+    const wave = Math.floor(g.frame / 14) % 2;
+    // 地図の 上の はしでは はたが はみでないように 下げる
+    for (const p of this.goalPlaces) this.flag(ctx, this.sx(p) + 3, Math.max(MAP.y + 20, this.sy(p) - 4), wave);
 
     this.drawGoal(ctx);
     this.drawBar(ctx, cur);

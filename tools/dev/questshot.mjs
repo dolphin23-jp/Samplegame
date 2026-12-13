@@ -203,7 +203,9 @@ try {
   await page.evaluate(() => {
     const f = window.__game.scenes.top;
     const girl = f.actors.find((a) => a.id === 'kazami_girl');
-    girl.x = 5; girl.y = 3; girl.path = []; girl.progress = 0;
+    // 歩きまわらない ように して となりに 立たせる（タイミングで ずれない ように）
+    girl.obj = { ...girl.obj, move: 'still' };
+    girl.x = 5; girl.y = 3; girl.path = []; girl.progress = 0; girl.facing = 'left';
     Object.assign(f.player, { x: 4, y: 3, facing: 'right' });
   });
   await frames(4);
