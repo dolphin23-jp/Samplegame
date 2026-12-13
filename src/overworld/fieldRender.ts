@@ -1,0 +1,226 @@
+/**
+ * フィールドの 描画の 流れ（FieldScene.render の 中身）。
+ * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人・つれあるき）を足元の y 順に
+ *           → つれあるきの しるし → タッチの 道 → 天気 → 暗さ → 地名の表示 → タッチの 部品 → 暗転。
+ * 画面に 入る マスだけ 描く（カメラの まわり 数マス）。
+ */
+import { H, W } from '../engine/screen';
+import type { MapDef } from '../world/types';
+import { BUILDINGS } from '../world/assets';
+import { drawWindow, UI } from '../ui/window';
+import type { BitmapFont } from '../engine/font';
+import { buildingImage, charSheet, propImage, specialTree, themeArt, type FieldArt, type Img } from './art';
+import type { FieldScene } from './field';
+import { actorPos, DIRS } from './fieldActor';
+import { drawFollowerFx, followerDrawables } from './fieldFollower';
+import {
+  clumpAt, type Drawable, drawBoard, drawCapsule, drawChar, drawExclaim, drawSymbol, fenceImage, GRASS_FRONT, treeAt, wobble,
+} from './fieldSprites';
+import { drawWeather } from './fieldWeather';
+import { drawLiquids, type Ground } from './ground';
+import { present, tileAt } from './map';
+import { hash, T, TILE } from './tiles';
+
+/** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
+interface Camera { offX: number; offY: number; cx: number; cy: number }
+
+export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void {
+  const art = s.art;
+  const gr = s.ground;
+  if (!art || !gr || !s.map) {
+    ctx.fillStyle = '#101018';
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+  const frame = s.game.frame;
+  const m = s.map;
+  const theme = m.def.theme;
+  const [px, py] = actorPos(s.player);
+  const cam = fieldCamera(s, px, py, frame);
+  drawGround(s, ctx, gr, cam, frame);
+
+  // 立っている物を 足もとの y 順に
+  const ox = cam.offX - cam.cx;
+  const oy = cam.offY - cam.cy;
+  const ta = themeArt(art, theme);
+  const list: Drawable[] = [];
+  tileDrawables(s, ctx, list, art, ta, cam, frame);
+  objectDrawables(s, ctx, list, art, ox, oy, frame);
+  followerDrawables(s, ctx, list, ox, oy, frame, ta.tall);
+  actorDrawables(s, ctx, list, art, ta.tall, ox, oy, frame);
+  list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
+  drawFollowerFx(s, ctx, ox, oy);
+  s.touch.render(ctx);
+
+  // 画面 全体に かける もの
+  drawWeather(ctx, s.weather, s.particles);
+  drawDarkness(ctx, m.def, px + ox, py + oy);
+  if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t);
+  s.touch.renderUi(ctx);
+  if (s.fade > 0) {
+    ctx.fillStyle = `rgba(8,8,12,${s.fade})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+/** カメラ（マップが画面より小さいときは真ん中に置く。ゆれ（shake）の あいだは 少し ずらす） */
+function fieldCamera(s: FieldScene, px: number, py: number, frame: number): Camera {
+  const m = s.map;
+  const mw = m.w * TILE;
+  const mh = m.h * TILE;
+  const offX = mw < W ? Math.floor((W - mw) / 2) : 0;
+  const offY = mh < H ? Math.floor((H - mh) / 2) : 0;
+  let cx = mw < W ? 0 : Math.round(Math.max(0, Math.min(mw - W, px + TILE / 2 - W / 2)));
+  let cy = mh < H ? 0 : Math.round(Math.max(0, Math.min(mh - H, py + TILE / 2 - H / 2)));
+  if (s.shakeFrames > 0) { cx += (frame % 4 < 2 ? 2 : -2); cy += (frame % 6 < 3 ? 1 : -1); }
+  return { offX, offY, cx, cy };
+}
+
+/** 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 */
+function drawGround(s: FieldScene, ctx: CanvasRenderingContext2D, gr: Ground, cam: Camera, frame: number): void {
+  const m = s.map;
+  const mw = m.w * TILE;
+  const mh = m.h * TILE;
+  const { offX, offY, cx, cy } = cam;
+  ctx.fillStyle = '#08080c';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(offX, offY);
+  ctx.drawImage(gr.base, Math.max(0, cx), Math.max(0, cy), Math.min(W, mw), Math.min(H, mh), 0, 0, Math.min(W, mw), Math.min(H, mh));
+  ctx.restore();
+  drawLiquids(ctx, gr, s.scratch, cx, cy, frame, m.w, offX, offY);
+  if (gr.over) ctx.drawImage(gr.over, -cx + offX, -cy + offY);
+}
+
+/** 地形の 立っている物（木・草むら・岩・看板・柱・柵）。画面の まわりの マスだけ */
+function tileDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawable[], art: FieldArt,
+  ta: { trees: Record<string, Img>; tall: Img[] }, cam: Camera, frame: number): void {
+  const m = s.map;
+  const theme = m.def.theme;
+  const { cx, cy } = cam;
+  const ox = cam.offX - cx;
+  const oy = cam.offY - cy;
+  const x0 = Math.floor(cx / TILE) - 2;
+  const x1 = Math.floor((cx + W) / TILE) + 2;
+  const y0 = Math.floor(cy / TILE) - 1;
+  const y1 = Math.floor((cy + H) / TILE) + 4;
+  for (let ty = Math.max(0, y0); ty <= Math.min(m.h - 1, y1); ty++) {
+    for (let tx = Math.max(0, x0); tx <= Math.min(m.w - 1, x1); tx++) {
+      const id = tileAt(m, tx, ty);
+      const sx = tx * TILE + ox;
+      const sy = ty * TILE + oy;
+      const foot = ty * TILE + TILE - 1;
+      if (id === T.TREE) {
+        const [img, jx, jy] = treeAt(m, ta.trees, tx, ty);
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1) + jx, sy + TILE - img.height + jy) });
+      } else if (id === T.PINE || id === T.PALM) {
+        const img = specialTree(art, id === T.PINE ? 'pine_snow' : 'palm');
+        const jx = Math.floor(hash(tx, ty, 13) * 5) - 2;
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1) + jx, sy + TILE - img.height) });
+      } else if (id === T.TALL) {
+        const [img, jx, jy] = clumpAt(ta.tall, tx, ty);
+        const dx = sx + 16 - (img.width >> 1) + jx + wobble(s.shaking, ty * m.w + tx);
+        list.push({ y: ty * TILE + 18, draw: () => ctx.drawImage(img, dx, sy + TILE + 2 + jy - img.height) });
+      } else if (id === T.ROCK) {
+        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' ? propImage(art, 'boulder') : art.props.rock;
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height) });
+      } else if (id === T.SIGN) {
+        const img = art.props.sign;
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 1 - img.height) });
+      } else if (id === T.RUIN) {
+        const img = art.pillar[Math.floor(frame / 20) % art.pillar.length];
+        list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - img.height) });
+      } else if (id === T.FENCE) {
+        const img = fenceImage(s.fences, tileAt(m, tx - 1, ty) === T.FENCE, tileAt(m, tx + 1, ty) === T.FENCE);
+        list.push({ y: foot - 4, draw: () => ctx.drawImage(img, sx, sy) });
+      }
+    }
+  }
+}
+
+/** マップの 置き物（建物・置き物・看板・落ちている道具・シンボル） */
+function objectDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawable[], art: FieldArt, ox: number, oy: number, frame: number): void {
+  const flags = s.game.save.flags;
+  for (const o of s.map.def.objects ?? []) {
+    if (!present(o, flags)) continue;
+    const sx = o.x * TILE + ox;
+    const sy = o.y * TILE + oy;
+    // 背の高い 建物や 置き物は 上の はしが 画面の 外でも 足もとが 見えて いれば 描く
+    const oh = o.kind === 'building' ? BUILDINGS[o.sprite].h * TILE : o.kind === 'decor' ? (o.h ?? 1) * TILE : TILE;
+    if (sx < -320 || sx > W + 64 || sy + oh < -64 || sy > H + 320) continue;
+    if (o.kind === 'building') {
+      const b = BUILDINGS[o.sprite];
+      const img = buildingImage(o.sprite, b.w, b.h);
+      const foot = (o.y + b.h) * TILE - 1;
+      // 絵の扉は絵の真ん中にあるので、扉のマスの真ん中にそろえる（幅が偶数の建物は半マス右へ）
+      list.push({ y: foot, draw: () => ctx.drawImage(img, sx + b.door[0] * TILE + (TILE >> 1) - (img.width >> 1), sy + b.h * TILE + 3 - img.height) });
+    } else if (o.kind === 'decor') {
+      const img = propImage(art, o.sprite);
+      const flat = o.sprite === 'rug' || o.sprite === 'window';
+      const fw = o.w ?? 1;
+      const fh = o.h ?? 1;
+      const y = flat ? o.y * TILE : (o.y + fh) * TILE - 1;
+      list.push({ y, draw: () => ctx.drawImage(img, sx + ((fw * TILE) >> 1) - (img.width >> 1), sy + fh * TILE - 2 - img.height + (flat ? 2 : 0)) });
+    } else if (o.kind === 'sign' && o.style !== 'none') {
+      const img = o.style === 'board' ? propImage(art, 'sign_board') : art.props.sign;
+      list.push({ y: o.y * TILE + TILE - 1, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 1 - img.height) });
+    } else if (o.kind === 'item' && !o.hidden) {
+      list.push({ y: o.y * TILE + TILE - 2, draw: () => drawCapsule(ctx, sx, sy) });
+    } else if (o.kind === 'symbol') {
+      list.push({ y: o.y * TILE + TILE - 2, draw: () => drawSymbol(ctx, o, sx, sy, frame) });
+    }
+  }
+}
+
+/** 人（町の人・トレーナー・主人公。なみのり中は うしおボード）と、草むらの中なら 足もとを かくす 手前の草 */
+function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawable[], art: FieldArt, tall: Img[], ox: number, oy: number, frame: number): void {
+  const m = s.map;
+  for (const a of [...s.actors, s.player]) {
+    if (!a.visible) continue;
+    const [ax, ay] = actorPos(a);
+    const sx = ax + ox;
+    const sy = ay + oy;
+    if (sx < -64 || sx > W + 32 || sy < -64 || sy > H + 64) continue;
+    const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 ? (a.step ? 1 : 2) : 0;
+    const sheet = a === s.player ? art.player : charSheet(art, a.sprite);
+    const footY = a.y * TILE - DIRS[a.facing][1] * a.progress + TILE - 2;
+    const surf = a === s.player && s.surfing;
+    list.push({ y: footY, draw: () => {
+      if (surf) drawBoard(ctx, sx, sy, frame);
+      drawChar(ctx, sheet, sx, sy - (surf ? 6 + Math.round(Math.sin(frame / 12)) : 0), a.facing, stepFrame, !surf && a.jump === 0);
+      if (a.exclaim > 0) drawExclaim(ctx, sx, sy);
+    } });
+    // 草むらの中にいるときは、足元を手前の草で隠す
+    if (tileAt(m, a.x, a.y) === T.TALL && a.progress < TILE / 2 && a.jump === 0) {
+      const [img, jx, jy] = clumpAt(tall, a.x, a.y);
+      const dx = a.x * TILE + ox + 16 - (img.width >> 1) + jx + wobble(s.shaking, a.y * m.w + a.x);
+      const top = img.height - GRASS_FRONT;
+      list.push({
+        y: footY + 0.5,
+        draw: () => ctx.drawImage(img, 0, top, img.width, GRASS_FRONT, dx, a.y * TILE + oy + TILE + 2 + jy - GRASS_FRONT, img.width, GRASS_FRONT),
+      });
+    }
+  }
+}
+
+/** 暗さ: 暗い マップは 主人公の まわりだけ 見える（px・py は 主人公の 画面の 位置）。洞窟は うすく 暗く */
+function drawDarkness(ctx: CanvasRenderingContext2D, def: MapDef, px: number, py: number): void {
+  if (def.dark) {
+    const g = ctx.createRadialGradient(px + 16, py + 16, 40, px + 16, py + 16, 150);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.88)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  } else if (def.theme === 'cave') {
+    ctx.fillStyle = 'rgba(10,6,20,0.18)';
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+/** 地名の 表示（上から すべりこみ、しばらくして もどる） */
+function drawBanner(ctx: CanvasRenderingContext2D, f: BitmapFont, text: string, t: number): void {
+  const w = f.measure(text) + 40;
+  const slide = t < 16 ? (16 - t) * 4 : t > 150 ? (t - 150) * 4 : 0;
+  drawWindow(ctx, 6, 6 - slide, w, 36);
+  f.draw(ctx, text, 26, 15 - slide, UI.text, UI.shadow);
+}

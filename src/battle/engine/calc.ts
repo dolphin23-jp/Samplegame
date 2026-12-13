@@ -1,0 +1,333 @@
+/**
+ * バトルエンジンの 計算（ダメージ・タイプ相性・命中・急所・すばやさと 行動の 順・技の 対象の 判定）。
+ * 状態は 変えない（命中・急所・順の 判定では 乱数を つかう）。Battle の 同じ 名前の 公開メソッドは ここを 呼ぶ。
+ */
+import { ITEMS } from '../../data/items';
+import type { MajorStatus, MoveData, StatKey, Terrain } from '../../data/schema';
+import { SPECIES } from '../../data/species';
+import { effectiveness, type TypeId } from '../../data/types';
+import type { Battle } from './battle';
+import type { Combatant, Side } from './state';
+
+export const other = (s: Side): Side => (s === 0 ? 1 : 0);
+
+/** フィールドで つよくなる タイプ（地面に いる モンスターの 技だけ） */
+const TERRAIN_TYPE: Record<Terrain, TypeId | null> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: null };
+/** にわのこだま の タイプ */
+const TERRAIN_PULSE: Record<Terrain, TypeId> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: 'fairy' };
+
+export function stageMult(n: number): number {
+  return n >= 0 ? (2 + n) / 2 : 2 / (2 - n);
+}
+export function accMult(n: number): number {
+  const c = Math.max(-6, Math.min(6, n));
+  return c >= 0 ? (3 + c) / 3 : 3 / (3 - c);
+}
+/** 0.5 ちょうどは切り捨てる丸め */
+export function pokeRound(x: number): number {
+  return Math.ceil(x - 0.5);
+}
+
+/** おかまいなし（mold_breaker）で無視される、守りの特性 */
+const BREAKABLE = new Set([
+  'levitate', 'sturdy', 'thick_fat', 'water_absorb', 'volt_absorb', 'flash_fire', 'sap_sipper', 'lightning_rod', 'storm_drain',
+  'clear_body', 'hyper_cutter', 'inner_focus', 'shield_dust', 'marvel_scale', 'multiscale', 'solid_rock', 'insomnia', 'immunity',
+  'limber', 'water_veil', 'own_tempo', 'overcoat', 'unaware', 'soundproof', 'dry_skin', 'keen_eye', 'sky_sovereign', 'rune_ward',
+]);
+
+/** 相手を対象にしない（まもるで防がれず、命中判定もない）変化技 */
+const FIELD_SPECIALS = new Set([
+  'stealth_rock', 'spikes', 'toxic_spikes', 'reflect', 'light_screen', 'tailwind', 'trick_room', 'haze', 'heal_bell',
+  'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost',
+]);
+
+export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
+  if (mv.special === 'terrain_pulse') {
+    const tr = b.field.terrain?.id;
+    if (tr && grounded(c)) return TERRAIN_PULSE[tr];
+  }
+  if (mv.special === 'weather_ball') {
+    const w = b.field.weather;
+    return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : 'normal';
+  }
+  if (mv.type === 'normal' && mv.special !== 'struggle') {
+    if (c.ability === 'pixilate') return 'fairy';
+    if (c.ability === 'aerilate') return 'flying';
+    if (c.ability === 'refrigerate') return 'ice';
+  }
+  return mv.type;
+}
+
+export function moveEffectiveness(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type = moveType(b, c, mv)): number {
+  if (mv.special === 'struggle') return 1;
+  let e = 1;
+  for (const d of t.types) {
+    let m = effectiveness(type, [d]);
+    if (m === 0 && c.ability === 'scrappy' && d === 'ghost' && (type === 'normal' || type === 'fighting')) m = 1;
+    if (mv.special === 'freeze_dry' && d === 'water') m = 2;
+    e *= m;
+  }
+  if (type === 'ground' && !grounded(t) && !ignoresAbility(c, t)) e = 0;
+  if (type === 'ground' && !grounded(t) && t.types.includes('flying')) e = 0;
+  return e;
+}
+
+export function ignoresAbility(c: Combatant, t: Combatant): boolean {
+  return c.ability === 'mold_breaker' && BREAKABLE.has(t.ability);
+}
+
+export function grounded(c: Combatant): boolean {
+  if (c.types.includes('flying')) return false;
+  if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
+  return true;
+}
+
+/** フィールドが その状態異常を ふせぐか（地面に いる モンスターだけ） */
+export function terrainBlocks(b: Battle, c: Combatant, s: MajorStatus): boolean {
+  const tr = b.field.terrain?.id;
+  if (!tr || !grounded(c)) return false;
+  return tr === 'misty' || (tr === 'electric' && s === 'slp');
+}
+
+export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number {
+  let p = mv.power;
+  switch (mv.special) {
+    case 'facade': if (c.mon.status) p *= 2; break;
+    case 'hex': if (t.mon.status) p *= 2; break;
+    case 'knock_off': if (t.mon.item) p = Math.floor(p * 1.5); break;
+    case 'venoshock': if (t.mon.status === 'psn' || t.mon.status === 'tox') p *= 2; break;
+    case 'brine': if (t.mon.hp * 2 <= t.stats.hp) p *= 2; break;
+    case 'acrobatics': if (!c.mon.item) p *= 2; break;
+    case 'payback': if (t.v.moved) p *= 2; break;
+    case 'weather_ball': if (b.field.weather) p *= 2; break;
+    case 'terrain_pulse': if (b.field.terrain && grounded(c)) p *= 2; break;
+    // ひだまりほう: あめ・すなあらし・ゆきでは 威力が 半分
+    case 'solar_beam': if (b.field.weather && b.field.weather !== 'sun') p = Math.floor(p / 2); break;
+    case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
+    case 'gyro_ball': p = Math.min(150, Math.floor((25 * speedOf(b, t)) / Math.max(1, speedOf(b, c))) + 1); break;
+    case 'eruption': p = Math.max(1, Math.floor((150 * c.mon.hp) / c.stats.hp)); break;
+    case 'reversal': {
+      const x = Math.floor((48 * c.mon.hp) / c.stats.hp);
+      p = x <= 1 ? 200 : x <= 4 ? 150 : x <= 9 ? 100 : x <= 16 ? 80 : x <= 32 ? 40 : 20;
+      break;
+    }
+  }
+  return p;
+}
+
+/** spread: まとめて あたる 技が 2 体以上に あたる（ダブル。0.75 倍） */
+export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeId, crit: boolean, roll: number, spread = false): { damage: number; eff: number } {
+  const eff = moveEffectiveness(b, c, t, mv, type);
+  if (eff === 0) return { damage: 0, eff };
+  const phys = mv.cat === 'phys';
+  let power = basePower(b, c, t, mv);
+  const ab = c.ability;
+  const item = c.mon.item ? ITEMS[c.mon.item] : undefined;
+  // 威力の補正
+  if (ab === 'technician' && power <= 60) power *= 1.5;
+  if (ab === 'iron_fist' && mv.flags?.includes('punch')) power *= 1.2;
+  if (ab === 'strong_jaw' && mv.flags?.includes('bite')) power *= 1.5;
+  if (ab === 'mega_launcher' && mv.flags?.includes('pulse')) power *= 1.5;
+  if (ab === 'tough_claws' && mv.flags?.includes('contact')) power *= 1.3;
+  if (ab === 'reckless' && mv.recoil) power *= 1.2;
+  if (ab === 'sheer_force' && (mv.statusChance || mv.flinch || mv.confuse || (mv.boosts && !mv.boostSelf && mv.boostChance))) power *= 1.3;
+  if ((ab === 'pixilate' || ab === 'aerilate' || ab === 'refrigerate') && mv.type === 'normal') power *= 1.2;
+  if (ab === 'sand_force' && b.field.weather === 'sand' && ['rock', 'ground', 'steel'].includes(type)) power *= 1.3;
+  if (ab === 'analytic' && t.v.moved) power *= 1.3;
+  if (ab === 'sky_sovereign' && type === 'flying') power *= 1.3;
+  if (ab === 'tide_heart' && type === 'water') power *= 1.3;
+  if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
+  if (item?.held === 'muscle_band' && phys) power *= 1.1;
+  if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
+  const low = c.mon.hp * 3 <= c.stats.hp;
+  if (low && ((ab === 'overgrow' && type === 'grass') || (ab === 'blaze' && type === 'fire') || (ab === 'torrent' && type === 'water') || (ab === 'swarm' && type === 'bug'))) power *= 1.5;
+  if (c.v.flashFire && type === 'fire') power *= 1.5;
+  if (c.v.cheer) power *= 1.5;
+  if (!ignoresAbility(c, t)) {
+    if (t.ability === 'thick_fat' && (type === 'fire' || type === 'ice')) power *= 0.5;
+    if (t.ability === 'dry_skin' && type === 'fire') power *= 1.25;
+  }
+  // フィールド: 地面に いる 側の 技が 1.3 倍。あさもやは ドラゴンの技、わかばは 地面を ゆらす技を 半分に
+  const terr = b.field.terrain?.id;
+  if (terr) {
+    if (TERRAIN_TYPE[terr] === type && grounded(c)) power *= 1.3;
+    if (terr === 'misty' && type === 'dragon' && grounded(t)) power *= 0.5;
+    if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(t)) power *= 0.5;
+  }
+  power = Math.max(1, Math.floor(power));
+
+  // 攻撃と防御
+  let atkSrc: Combatant = c;
+  let atkKey: StatKey = phys ? 'atk' : 'spa';
+  if (mv.special === 'foul_play') { atkSrc = t; atkKey = 'atk'; }
+  if (mv.special === 'body_press') atkKey = 'def';
+  const defKey: StatKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
+  let aStage = atkSrc.boosts[atkKey];
+  let dStage = t.boosts[defKey];
+  if (t.ability === 'unaware' && !ignoresAbility(c, t)) aStage = 0;
+  if (c.ability === 'unaware') dStage = 0;
+  if (crit) { aStage = Math.max(0, aStage); dStage = Math.min(0, dStage); }
+  let A = Math.floor(atkSrc.stats[atkKey] * stageMult(aStage));
+  let D = Math.floor(t.stats[defKey] * stageMult(dStage));
+  if (atkSrc === c) {
+    if (phys && (ab === 'huge_power')) A *= 2;
+    if (phys && ab === 'guts' && c.mon.status) A = Math.floor(A * 1.5);
+    if (phys && ab === 'hustle') A = Math.floor(A * 1.5);
+    if (!phys && ab === 'solar_power' && b.field.weather === 'sun') A = Math.floor(A * 1.5);
+    if (item?.held === 'choice_band' && phys) A = Math.floor(A * 1.5);
+    if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
+  }
+  const tItem = t.mon.item ? ITEMS[t.mon.item] : undefined;
+  if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
+  if (tItem?.held === 'eviolite' && SPECIES[t.mon.species]?.evo?.length) D = Math.floor(D * 1.5);
+  if (defKey === 'spd' && tItem?.held === 'assault_vest') D = Math.floor(D * 1.5);
+  if (defKey === 'spd' && b.field.weather === 'sand' && t.types.includes('rock')) D = Math.floor(D * 1.5);
+  if (defKey === 'def' && b.field.weather === 'snow' && t.types.includes('ice')) D = Math.floor(D * 1.5);
+  D = Math.max(1, D);
+
+  let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
+  if (spread) dmg = pokeRound(dmg * 0.75);
+  // 天気
+  const w = b.field.weather;
+  if (w === 'sun') { if (type === 'fire') dmg = pokeRound(dmg * 1.5); else if (type === 'water') dmg = pokeRound(dmg * 0.5); }
+  if (w === 'rain') { if (type === 'water') dmg = pokeRound(dmg * 1.5); else if (type === 'fire') dmg = pokeRound(dmg * 0.5); }
+  if (crit) dmg = Math.floor(dmg * (ab === 'sniper' ? 2.25 : 1.5));
+  dmg = Math.floor(dmg * roll);
+  // タイプ一致
+  if (mv.special !== 'struggle' && c.types.includes(type)) dmg = pokeRound(dmg * (ab === 'adaptability' ? 2 : 1.5));
+  dmg = Math.floor(dmg * eff);
+  if (phys && c.mon.status === 'brn' && ab !== 'guts' && mv.special !== 'facade') dmg = pokeRound(dmg * 0.5);
+  // その他の補正
+  let other = 1;
+  const sideT = b.sides[t.side];
+  // かべ: シングルは 半分、ダブルは 2/3 ほど
+  if (!crit && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= b.isDouble ? 2732 / 4096 : 0.5;
+  if (!ignoresAbility(c, t)) {
+    if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
+    if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
+  }
+  if (ab === 'tinted_lens' && eff < 1) other *= 2;
+  if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
+  if (item?.held === 'life_orb') other *= 1.3;
+  dmg = pokeRound(dmg * other);
+  return { damage: Math.max(1, dmg), eff };
+}
+
+export function rollCrit(b: Battle, c: Combatant, t: Combatant, mv: MoveData): boolean {
+  void t;
+  let stage = mv.crit ?? 0;
+  if (c.v.focusEnergy) stage += 2;
+  if (c.ability === 'super_luck') stage += 1;
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'scope_lens') stage += 1;
+  const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
+  return b.rng() < p;
+}
+
+/** こんらんの 自分への こうげき（威力 40 の タイプなし 物理。乱数 85〜100%） */
+export function confusionDamage(b: Battle, c: Combatant): number {
+  const A = Math.floor(c.stats.atk * stageMult(c.boosts.atk));
+  const D = Math.max(1, Math.floor(c.stats.def * stageMult(c.boosts.def)));
+  const base = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * 40 * A) / D) / 50) + 2;
+  const roll = 85 + Math.floor(b.rng() * 16);
+  return Math.max(1, Math.floor((base * roll) / 100));
+}
+
+/** AI 用: 予想ダメージ（乱数は中央値、急所なし） */
+export function estimate(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number {
+  if (mv.cat === 'status') return 0;
+  const type = moveType(b, c, mv);
+  if (mv.special === 'fixed_level') return c.mon.level;
+  if (mv.special === 'half_hp' || mv.special === 'super_fang') return Math.floor(t.mon.hp / 2);
+  const r = calcDamage(b, c, t, mv, type, false, 0.925);
+  let d = r.eff === 0 ? 0 : r.damage;
+  if (mv.hits) d *= (mv.hits[0] + mv.hits[1]) / 2;
+  if (!ignoresAbility(c, t)) {
+    const ab = t.ability;
+    if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
+      || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')) d = 0;
+  }
+  return d * ((mv.acc || 100) / 100);
+}
+
+export function hits(b: Battle, c: Combatant, t: Combatant, mv: MoveData): boolean {
+  const acc = accuracyRaw(b, c, t, mv);
+  if (acc === 'always') return true;
+  return b.rng() * 100 < acc;
+}
+
+/** 当たる確率（0〜1。AI の見積もり用） */
+export function accuracyOf(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number {
+  const acc = accuracyRaw(b, c, t, mv);
+  return acc === 'always' ? 1 : Math.max(0, Math.min(1, acc / 100));
+}
+
+/** 命中（% の数。'always' は 判定なしで 当たる） */
+function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number | 'always' {
+  if (c.ability === 'no_guard' || t.ability === 'no_guard') return 'always';
+  // どくタイプが つかう もうどくの技は 必ず 当たる
+  if (mv.cat === 'status' && mv.status === 'tox' && c.types.includes('poison')) return 'always';
+  if (t.v.semi) return 0;
+  const w = b.field.weather;
+  const wAcc = w ? mv.weatherAcc?.[w] : undefined;
+  const base = wAcc ?? mv.acc;
+  if (!base) return 'always';
+  if (mv.cat === 'status' && t.side === c.side) return 'always';
+  let acc = base;
+  const ignoreEva = c.ability === 'keen_eye';
+  const stage = c.boosts.acc - (ignoreEva || c.ability === 'unaware' ? 0 : t.boosts.eva);
+  acc *= accMult(stage);
+  if (c.ability === 'compound_eyes') acc *= 1.3;
+  if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
+  return acc;
+}
+
+export function speedOf(b: Battle, c: Combatant): number {
+  let s = Math.floor(c.stats.spe * stageMult(c.boosts.spe));
+  const w = b.field.weather;
+  if ((c.ability === 'swift_swim' && w === 'rain') || (c.ability === 'chlorophyll' && w === 'sun')
+    || (c.ability === 'sand_rush' && w === 'sand') || (c.ability === 'slush_rush' && w === 'snow')) s *= 2;
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'choice_scarf') s = Math.floor(s * 1.5);
+  if (b.sides[c.side].tailwind > 0) s *= 2;
+  if (c.mon.status === 'par') s = Math.floor(s / 2);
+  return s;
+}
+
+/** 技の優先度（いたずらずき・かぜきりを ふくむ） */
+export function priorityOf(c: Combatant, mv: MoveData): number {
+  let prio = mv.prio ?? 0;
+  if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
+  if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
+  return prio;
+}
+
+/** 場に出たときの特性・ターンの終わりの順（速い順。同じなら でたらめ。さかさまのへやでは 遅い順） */
+export function orderSides(b: Battle): [Side, Side] {
+  const s0 = speedOf(b, b.sides[0].active!);
+  const s1 = speedOf(b, b.sides[1].active!);
+  let first: Side;
+  if (s0 === s1) first = b.rng() < 0.5 ? 0 : 1;
+  else first = (s0 > s1) !== (b.field.trickRoom > 0) ? 0 : 1;
+  return first === 0 ? [0, 1] : [1, 0];
+}
+
+/** ダブル: 場の 全員を 速い順に（同じなら でたらめ。さかさまのへやでは 遅い順） */
+export function orderAll(b: Battle): Combatant[] {
+  const tr = b.field.trickRoom > 0;
+  const list = [...b.fielded(0), ...b.fielded(1)].map((c) => ({ c, s: speedOf(b, c), tie: b.rng() }));
+  list.sort((x, y) => (x.s !== y.s ? (tr ? x.s - y.s : y.s - x.s) : x.tie - y.tie));
+  return list.map((x) => x.c);
+}
+
+/** 相手に 向けて 出す技か（場や自分に はたらく 変化技は false。まもる・命中判定の 対象外） */
+export function targetsFoe(mv: MoveData): boolean {
+  return !(mv.cat === 'status' && (FIELD_SPECIALS.has(mv.special ?? '') || mv.weather || mv.terrain || selfTargeted(mv)));
+}
+
+export function selfTargeted(mv: MoveData): boolean {
+  const tg = mv.target;
+  if (tg === 'self' || tg === 'field' || tg === 'allySide' || tg === 'foeSide' || tg === 'ally') return true;
+  if (mv.heal) return true;
+  if (mv.boosts && mv.boostSelf) return true;
+  return false;
+}
