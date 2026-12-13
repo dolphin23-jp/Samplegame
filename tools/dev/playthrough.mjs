@@ -206,7 +206,10 @@ function installHelpers(base) {
       }
       // 霧（MapDef.fogs）の 中で 道から はずれる マスは ふまない（入口へ もどされる。霧の 道は 章の ファイルで 1 マスずつ 歩く）
       const lost = new Set();
-      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf]));
+      // when（時間帯・天気。ノロシの したの だんは 霧の 日だけ）も みる
+      const env = window.__game.debug?.info?.() ?? null;
+      const envOk = (c) => !c || !env || ((!c.time?.length || c.time.includes(env.time)) && (!c.weather?.length || c.weather.includes(env.weather)));
+      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf])) && envOk(fg.when);
       const inR = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
       for (const fg of m.def.fogs ?? []) {
         if (!fogOn(fg)) continue;

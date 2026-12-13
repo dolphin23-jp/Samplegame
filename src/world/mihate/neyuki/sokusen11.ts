@@ -2,7 +2,8 @@
  * きたのねみち（`sokusen11`。40×64 の 南の ぶん。docs/v2/WORLD.md §4.10）。ネユキの もりの 北から ノロシの まちへ むかう 山道。
  *  - 南（x=19・20）が ネユキの もり。まんなかの がけ（y=30・31）は つた（よじのぼり・証 4）で のぼる。かえりは 東の だんさ。
  *  - 北の はし: きたの とうげの もんと みはり。証 6 と よじのぼりが ないと ここまで 来られない（がけと もりの 北の もん）。
- *    第3幕（ノロシ）は まだ ないので、みはりの 前で とまる（「いまは まだ ここまで」）。
+ *    院長の ゆるし（mh_act2_report。chuuban/act2end.ts）までは みはりが とめる。ゆるしの あとは もんが ひらき、
+ *    北の はし（x=19・20, y=0）から ノロシ（noroshi の from_sokusen11）へ。
  */
 import type { MapDef, MapObj, Script } from '../../types';
 import { item, prop, sign } from '../hatenashi/common';
@@ -13,8 +14,10 @@ import { clearUnder } from './clear';
 const W = 40;
 const H = 64;
 const M = 'sokusen11';
+/** 院長の 北の ゆるし（chuuban/act2end.ts。MH_FLAGS.act2Report） */
+const ACT2_REPORT = 'mh_act2_report';
 
-/** みはりの 前（ここより 北へは 行けない） */
+/** みはりの 前（院長の ゆるしまで ここより 北へは 行けない） */
 export const S11_GUARD_LINE = 6;
 
 function terrain(): string[] {
@@ -33,8 +36,8 @@ function terrain(): string[] {
   g.set(19, 30, 'Z').set(19, 31, 'Z');
   g.set(24, 30, 'n').set(24, 31, 'v');
   g.rect(18, 32, 3, 2, '=').rect(18, 28, 3, 2, '=').rect(23, 28, 3, 2, 'n').rect(23, 32, 3, 2, 'n');
-  // 北の とうげの もん（いまは とざされて いる）
-  g.rect(2, 0, W - 4, 4, 'P').rect(17, 1, 6, 3, 'X').rect(19, 2, 2, 2, '=');
+  // 北の とうげの もん（院長の ゆるしで ひらく。その 先は ノロシ）
+  g.rect(2, 0, W - 4, 4, 'P').rect(17, 0, 6, 4, 'X').rect(19, 0, 2, 4, '=');
   g.rect(15, 4, 10, 4, 'n').rect(19, 4, 2, 4, '=');
   // 西の いわば（よけ道と かくし）
   g.rect(4, 50, 7, 5, 'n', 'P"o').set(6, 52, 'o');
@@ -54,10 +57,10 @@ function objects(): MapObj[] {
     sign(22, 34, 'この さき つたの がけ。\nよじのぼりで のぼれる。'),
     sign(16, 9, 'きたの とうげ\nこの さき ノロシ'),
     // 北の もん と みはり
-    prop('gate_fence', 19, 4, { text: 'とうげの もん。\nかたく とざされて いる。' }),
-    prop('gate_fence', 20, 4, { text: 'とうげの もん。\nかたく とざされて いる。' }),
+    prop('gate_fence', 19, 4, { text: 'とうげの もん。\nかたく とざされて いる。', hideIf: ACT2_REPORT }),
+    prop('gate_fence', 20, 4, { text: 'とうげの もん。\nかたく とざされて いる。', hideIf: ACT2_REPORT }),
     { kind: 'npc', id: 'north_guard', x: 21, y: 5, sprite: 'worker', facing: 'down', move: 'still', script: northGuardScript },
-    { kind: 'trigger', x: 15, y: S11_GUARD_LINE, w: 10, h: 1, script: guardLine },
+    { kind: 'trigger', x: 15, y: S11_GUARD_LINE, w: 10, h: 1, hideIf: ACT2_REPORT, script: guardLine },
     prop('snow_lantern', 18, 5), prop('firewood', 23, 6), prop('sled', 16, 7, { solid: false }),
     // しらかばと まつ
     ...([[15, 55], [24, 52], [11, 44], [25, 41], [16, 24], [24, 20], [13, 14], [26, 12]] as [number, number][])
@@ -90,9 +93,13 @@ export const SOKUSEN11: MapDef = {
   warps: [
     { x: 19, y: H - 1, to: 'neyuki', tx: 60, ty: 1, entry: 'from_sokusen11' },
     { x: 20, y: H - 1, to: 'neyuki', tx: 61, ty: 1, entry: 'from_sokusen11' },
+    // 北の とうげの もんの 先（ノロシ。院長の ゆるしの あと）
+    { x: 19, y: 0, to: 'noroshi', tx: 42, ty: 50, entry: 'from_sokusen11' },
+    { x: 20, y: 0, to: 'noroshi', tx: 43, ty: 50, entry: 'from_sokusen11' },
   ],
   entries: {
     from_neyuki: { x: 19, y: H - 2, facing: 'up' },
+    from_noroshi: { x: 19, y: 1, facing: 'down' },
   },
   encounters: {
     grass: [

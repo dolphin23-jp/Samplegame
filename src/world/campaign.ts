@@ -2,7 +2,7 @@
  * 地方（campaign）の 名前と はじめの 場所。セーブ（save/save.ts）からも よむので、ここは かるく たもつ
  * （マップ・トレーナーなど 重い ものの 登録は world/index.ts の CAMPAIGNS）。
  *  - soratsugi: 体験版（ソラツギ地方）。いまの マップ・トレーナーを そのまま つかう
- *  - mihate: 本編（ミハテ地方）。いまは 縦切り（ヨツツジまで）。区域が そろうまでは「とちゅうまで」と 出す
+ *  - mihate: 本編（ミハテ地方）。いまは 縦切り（ノロシまで）。区域が そろうまでは「とちゅうまで」と 出す
  */
 export type Campaign = 'soratsugi' | 'mihate';
 
@@ -49,7 +49,7 @@ export const CAMPAIGN_INFO: Record<Campaign, CampaignInfo> = {
     id: 'mihate',
     short: 'ミハテ',
     label: 'ミハテの たび（とちゅうまで）',
-    help: 'ちずに ない しまじまへ。 いまは ヨツツジまで',
+    help: 'ちずに ない しまじまへ。 いまは ノロシまで',
     ready: MIHATE_READY,
     // ニイハリむらの じぶんの へや（src/world/mihate/niihari.ts）。たおれたら 1かいの おばあちゃんの そば
     start: { map: 'niihari_home_2f', x: 4, y: 4, facing: 'down' },

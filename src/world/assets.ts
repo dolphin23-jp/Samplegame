@@ -99,13 +99,15 @@ export const DECOR = [
   'crystal_lamp_off', 'crystal_lamp_on', 'crystal_mirror_a', 'crystal_mirror_b', 'light_spring', 'crystal_door',
   'big_crystal_dim', 'big_crystal', 'star_stone_off', 'star_stone_on', 'fog_crystal', 'crystal_cluster', 'reset_stone',
   'mural', 'sand_pile',
+  // 本編（ミハテ）の 霧の うみの のろし台の 町（ノロシ）
+  'light_road', 'net_rack', 'bollard', 'fog_bell',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',
 ] as const;
 
 /** 地面に はりつく 置き物（足もとの y で ならべず、人の 下に 描く） */
-export const FLAT_DECOR: ReadonlySet<string> = new Set(['sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand']);
+export const FLAT_DECOR: ReadonlySet<string> = new Set(['sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road']);
 
 /** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */
 export const BATTLE_BGS = [
