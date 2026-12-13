@@ -23,7 +23,7 @@ import { monsterSprite } from '../game/sprites';
 import { aliveCount, hasItem } from '../game/state';
 import { displayName, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
-import { battleBgFor, canDouble, DOUBLE_DECLINE, startWildBattle } from '../battle/launch';
+import { battleBgFor, canDouble, DOUBLE_DECLINE, startWildBattle, trainerIntro } from '../battle/launch';
 import { NUSHI } from '../world/nushi';
 import { FieldTouch } from './fieldTouch';
 import { arrive, dirTo, type Emote, type FollowState, followerMood, HOVER, moving, placeFollower, trailPos, trailStep, type TrailWorld } from './follower';
@@ -568,7 +568,7 @@ export class FieldScene extends Scene {
       await this.moveActor(a.id, c[a.facing].repeat(walk));
     }
     this.player.facing = OPPOSITE[a.facing];
-    await s.say(tr.intro, `${tr.cls} ${tr.name}`);
+    await s.say(trainerIntro(tr, this.game.save.badges.length), `${tr.cls} ${tr.name}`);
     await s.battle(o.trainer);
   }
 

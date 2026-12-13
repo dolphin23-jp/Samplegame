@@ -8,7 +8,7 @@ import { Input } from './engine/input';
 import { SceneStack, type Game } from './engine/scene';
 import { computeLayout, H, readSafeArea, Screen, W } from './engine/screen';
 import { TouchControls } from './engine/touch';
-import { loadSave, newSave, requestPersistence } from './save/save';
+import { defaultSettings, loadMeta, newSave, requestPersistence, type SaveMeta } from './save/save';
 import { TitleScene } from './scenes/title';
 import { drawToast, showToast } from './ui/toast';
 
@@ -18,13 +18,16 @@ async function boot(): Promise<void> {
   const input = new Input();
   const audio = new AudioManager();
   const touch = new TouchControls(input);
-  const [font, saved] = await Promise.all([BitmapFont.load(), loadSave()]);
-  const save = saved ?? newSave();
+  // せっていは スロットに 共通（meta）。どの スロットで あそぶかは タイトルで えらぶ
+  const fallback: { meta: SaveMeta; fresh: boolean } = { meta: { lastSlot: 1, settings: defaultSettings() }, fresh: true };
+  const [font, stored] = await Promise.all([BitmapFont.load(), loadMeta().catch(() => fallback)]);
+  const save = newSave();
+  save.settings = stored.meta.settings;
   void requestPersistence();
 
   const isTouchDevice = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   // はじめて遊ぶ iPad では、画面の ボタンを出さず タッチだけで あそぶ（せっていで いつでも かえられる）
-  if (!saved && isTouchDevice) save.settings.touchControls = 'touch';
+  if (stored.fresh && isTouchDevice) save.settings.touchControls = 'touch';
 
   const relayout = () => {
     const s = save.settings.touchControls;
@@ -37,7 +40,7 @@ async function boot(): Promise<void> {
 
   const timers: { at: number; fn: () => void }[] = [];
   const game: Game = {
-    input, font, audio, save, frame: 0,
+    input, font, audio, save, slot: stored.meta.lastSlot, frame: 0,
     hits: new Hits(),
     toast: (text: string) => showToast(text),
     scenes: new SceneStack(),
@@ -75,7 +78,7 @@ async function boot(): Promise<void> {
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
   audio.preload(['wild_battle', 'route1']);
-  game.scenes.push(new TitleScene(game, !!saved?.savedAt));
+  game.scenes.push(new TitleScene(game));
   document.getElementById('loading')?.remove();
   relayout();
 

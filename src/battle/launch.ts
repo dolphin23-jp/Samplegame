@@ -9,8 +9,8 @@ import { MessageScene } from '../ui/message';
 import type { MapDef, SymbolBuild, TrainerDef } from '../world/types';
 import { difficultyOf, trainerBattleOpts, wildBattleOpts } from '../game/difficulty';
 import { buildTrainerParty } from './party';
-// バトル施設（facilityLaunch.ts）なども ここから よぶ
-export { buildTrainerParty } from './party';
+// バトル施設（facilityLaunch.ts）・フィールド（証の 数で かわる 言葉）なども ここから よぶ
+export { buildTrainerParty, trainerIntro } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
 import type { Weather } from '../data/schema';
@@ -72,7 +72,8 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
 
 export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef, opts: { canLose?: boolean } = {}): Promise<BattleResult> {
   const d = difficultyOf(game.save.settings);
-  const enemy = buildTrainerParty(tr, d);
+  // 証の 数で 手持ちの 段を えらんでから むずかしさの 補正（docs/v2/FEATURES.md §11）
+  const enemy = buildTrainerParty(tr, d, game.save.badges.length);
   for (const m of enemy) markSeen(game.save, m.species);
   return startBattle(game, {
     kind: 'trainer',

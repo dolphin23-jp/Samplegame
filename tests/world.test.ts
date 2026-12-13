@@ -133,12 +133,18 @@ describe('トレーナー', () => {
   for (const t of ALL_TRAINERS) {
     it(t.id, () => {
       expect(trainerSprites.has(t.sprite) || npcSprites.has(t.sprite), `${t.id}: 絵 ${t.sprite}`).toBe(true);
-      expect(t.party.length).toBeGreaterThan(0);
-      expect(t.party.length).toBeLessThanOrEqual(6);
-      for (const m of t.party) {
-        expect(SPECIES[m.species], `${t.id}: ${m.species}`).toBeTruthy();
-        for (const mv of m.moves ?? []) expect(MOVES[mv], `${t.id}: 技 ${mv}`).toBeTruthy();
-        if (m.item) expect(ITEMS[m.item], `${t.id}: 道具 ${m.item}`).toBeTruthy();
+      // 証の 数で かわる 段（tiers）も おなじ きまり。段の 数は 0〜8（証の 数）
+      for (const k of [...Object.keys(t.tiers ?? {}), ...Object.keys(t.introByTier ?? {})]) {
+        expect(Number.isInteger(Number(k)) && Number(k) >= 0 && Number(k) <= 8, `${t.id}: 段 ${k}`).toBe(true);
+      }
+      for (const party of [t.party, ...Object.values(t.tiers ?? {})]) {
+        expect(party.length).toBeGreaterThan(0);
+        expect(party.length).toBeLessThanOrEqual(6);
+        for (const m of party) {
+          expect(SPECIES[m.species], `${t.id}: ${m.species}`).toBeTruthy();
+          for (const mv of m.moves ?? []) expect(MOVES[mv], `${t.id}: 技 ${mv}`).toBeTruthy();
+          if (m.item) expect(ITEMS[m.item], `${t.id}: 道具 ${m.item}`).toBeTruthy();
+        }
       }
       for (const it of t.items ?? []) expect(ITEMS[it], `${t.id}: 道具 ${it}`).toBeTruthy();
     });

@@ -208,13 +208,21 @@ export interface TrainerDef {
   name: string;
   /** 戦闘の絵（assets.ts の TRAINER_SPRITES） */
   sprite: string;
+  /** 手持ち（tiers が あるときは どの 段にも あてはまらない ときの 予備） */
   party: TrainerMon[];
+  /**
+   * 証の 数で かわる 手持ち（証の 数 → 手持ち）。挑んだ ときの 証の 数 n について、n 以下で いちばん 大きい 段を つかう
+   * （無ければ party）。むずかしさの 補正は 段を えらんだ あとに かける（battle/party.ts の buildTrainerParty）
+   */
+  tiers?: Record<number, TrainerMon[]>;
   /** 0〜3（ai.ts） */
   ai?: 0 | 1 | 2 | 3;
   /** 賞金の基準（最後の 1 匹のレベル × これ） */
   prize?: number;
   /** 目が合ったとき／話しかけたときの言葉 */
   intro: string;
+  /** 証の 数で かわる 言葉（tiers と おなじ えらびかた。無ければ intro） */
+  introByTier?: Record<number, string>;
   /** 負けたときに戦闘画面で言う言葉 */
   lose: string;
   /** 勝負のあとフィールドで話しかけたときの言葉 */

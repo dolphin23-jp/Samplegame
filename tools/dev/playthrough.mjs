@@ -14,6 +14,8 @@
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
  * 章の ファイルは pt.handle('なにかScene', async (top) => {...}) で、settle が 知らない 画面の 進めかたを 足せる。
+ * タイトル（セーブ v3）: はじめは pt.titleNewGame()（はじめから → からっぽの スロット → ソラツギの たび）、
+ * とちゅうで タイトルに もどったら（施設の「やすむ」など）settle が いまの スロットの つづきから えらぶ。
  */
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -88,6 +90,22 @@ function installHelpers(base) {
       return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
     },
     flags() { return g.save.flags; },
+    /** タイトル・スロット・地方の 画面の ようす（スロットの 中身は save/save.ts の slotUsed で みる） */
+    async titleState() {
+      const t = g.scenes.top;
+      const name = t?.constructor.name ?? 'none';
+      const r = { name, cursor: t?.cursor, slot: g.slot };
+      if (name === 'TitleScene') { r.phase = t.phase; r.loaded = !!t.slots; r.items = t.slots ? t.items : []; }
+      if (name === 'SlotScene') {
+        const { slotUsed } = await mod('save/save.ts');
+        r.mode = t.mode;
+        r.slots = (t.host.slots ?? []).map((x) => ({ slot: x.slot, used: slotUsed(x.save), error: !!x.error }));
+      }
+      if (name === 'CampaignScene') r.campaigns = [...t.campaigns];
+      if (name === 'ChoiceScene') { r.options = t.options; r.ready = !!t.ready; r.question = t.text; }
+      r.underTitle = g.scenes.stack.some((x) => x.constructor.name === 'TitleScene');
+      return r;
+    },
     summary() {
       const s = g.save;
       return { party: s.party.map((m) => `${m.species} Lv${m.level} ${m.hp}hp`), badges: s.badges, money: s.money, caught: s.caught.length };
@@ -389,11 +407,71 @@ async function settle(limit = 3000) {
         break;
       }
       case 'StartMenu': case 'BagScene': case 'SummaryScene': case 'DexScene': await press('x', 150); break;
+      // とちゅうで タイトルに もどった（施設の「やすむ」など）: いまの スロットの つづきから
+      case 'TitleScene': case 'SlotScene': case 'CampaignScene': await throughTitle({ fresh: false }); break;
       case 'CreditsScene': await press('z', 400); break;
       default: await press('z', 100);
     }
   }
   throw new Error(`settle: 終わらない（${JSON.stringify(await top())}）`);
+}
+
+/**
+ * タイトルを とおって フィールドへ。fresh: はじめから（からっぽの スロット → ソラツギの たび）／
+ * そうでなければ つづきから（いまの スロット）。shots なら メニュー・スロット・地方の 画面を 1 まいずつ 撮る。
+ */
+async function throughTitle({ fresh = false, shots = false } = {}) {
+  const want = fresh ? 'new' : 'continue';
+  const shotOnce = new Set();
+  const snap = async (name) => { if (shots && !shotOnce.has(name)) { shotOnce.add(name); await sleep(300); await shot(name); } };
+  const toward = async (cur, k) => press(cur < k ? 'ArrowDown' : 'ArrowUp', 80);
+  for (let i = 0; i < 400; i++) {
+    const t = await page.evaluate(() => window.__pt.titleState());
+    if (!t.underTitle && !['TitleScene', 'SlotScene', 'CampaignScene'].includes(t.name)) return t.name;
+    switch (t.name) {
+      case 'TitleScene': {
+        if (!t.loaded || t.phase === 'leaving') { await sleep(50); break; }
+        if (t.phase === 'tap') { await press('z', 400); break; }
+        const k = t.items.indexOf(want);
+        if (k < 0) throw new Error(`タイトルに ${want} が ない（${t.items.join(',')}）`);
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        await snap('title_menu');
+        log(`  [title] ${want}`);
+        await press('z', 300);
+        break;
+      }
+      case 'SlotScene': {
+        // はじめから: からっぽの スロット（なければ 1）／つづきから: いまの スロット（なければ レポートの ある さいしょ）
+        let k = fresh ? t.slots.findIndex((x) => !x.used && !x.error) : t.slots.findIndex((x) => x.slot === t.slot && x.used);
+        if (k < 0) k = fresh ? 0 : t.slots.findIndex((x) => x.used);
+        if (k < 0) throw new Error(`スロットが えらべない（${JSON.stringify(t.slots)}）`);
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        await snap(`title_slots_${t.mode}`);
+        log(`  [slot] ${t.slots[k].slot}（${t.mode}）`);
+        await press('z', 300);
+        break;
+      }
+      case 'ChoiceScene': {
+        // うわがきの たしかめ（2 回）は「はい」
+        if (!t.ready) { await sleep(50); break; }
+        const k = t.options.indexOf('はい');
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        log(`  ? ${t.question?.replace(/\n/g, ' ')} → はい`);
+        await press('z', 300);
+        break;
+      }
+      case 'CampaignScene': {
+        const k = t.campaigns.indexOf('soratsugi');
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        await snap('title_campaign');
+        log('  [campaign] soratsugi');
+        await press('z', 300);
+        break;
+      }
+      default: await sleep(50);
+    }
+  }
+  throw new Error(`タイトルから すすめない（${JSON.stringify(await top())}）`);
 }
 
 /** 1 マス歩く（向きが違えば 向きを変えてから） */
@@ -508,6 +586,16 @@ const pt = {
   async boost(lv) { await page.evaluate((l) => window.__pt.boost(l), lv); log(`  [boost] Lv${lv}`); },
   async heal() { await page.evaluate(() => window.__pt.heal()); },
   async setState(st) { await page.evaluate((s) => window.__pt.setState(s), st); await sleep(800); await settle(); log(`  [state] ${st.map} (${st.x},${st.y})`); },
+  /** タイトルから はじめから（からっぽの スロット → ソラツギの たび）。フィールドに 出るまで まつ */
+  async titleNewGame(opts = {}) {
+    await throughTitle({ fresh: true, ...opts });
+    for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+  },
+  /** タイトルから いまの スロットの つづきから */
+  async titleContinue(opts = {}) {
+    await throughTitle({ fresh: false, ...opts });
+    for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+  },
   /** 段階。--from で 途中から はじめるときは、それより前を とばす */
   async stage(name, fn) {
     if (skipping && name === fromStage) skipping = false;
@@ -530,8 +618,7 @@ try {
     if (first && modu.start) {
       // タイトルを とばして はじめる
       await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
-      await press('z', 500); await press('z', 300);
-      for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+      await pt.titleNewGame();
       await settle();
       await pt.setState(modu.start);
     }

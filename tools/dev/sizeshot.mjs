@@ -186,7 +186,7 @@ try {
       const base = new URL(document.baseURI).pathname;
       const { TitleScene } = await import(`${base}src/scenes/title.ts`);
       const g = window.__game;
-      const t = new TitleScene(g, false);
+      const t = new TitleScene(g);
       g.scenes.reset(t);
     }, 1500);
   }

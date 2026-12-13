@@ -1,0 +1,40 @@
+/**
+ * 地方ごとの 登録（docs/v2/FEATURES.md §1）。マップ・トレーナー・はじめの 場所・図鑑の 並び・とべる 町。
+ *  - soratsugi: 体験版。いまの 場所（world/maps・world/trainers）の ものを そのまま 登録する（ファイルは うごかさない）
+ *  - mihate: 本編。まだ からっぽ（src/world/mihate/ が できたら ここに つなぐ）
+ * 種族・技・特性・道具は 全地方で 共通（src/data/）。名前と はじめの 場所は world/campaign.ts（セーブからも よむ かるい ほう）。
+ */
+import { SPECIES_LIST } from '../data/species';
+import { CAMPAIGN_INFO, type Campaign, type CampaignInfo } from './campaign';
+import { ALL_MAPS } from './maps';
+import { TRAINERS } from './trainers';
+import type { MapDef, TrainerDef } from './types';
+
+export { CAMPAIGN_IDS, CAMPAIGN_INFO, campaignReady, isCampaign, MIHATE_READY, type Campaign } from './campaign';
+
+export interface CampaignDef extends CampaignInfo {
+  maps: MapDef[];
+  trainers: Record<string, TrainerDef>;
+  /** 地方の 図鑑の 並び（種族の id） */
+  dexOrder: string[];
+  /** かぜのはね（そらをとぶ）で とべる 町の マップ id */
+  flyTowns: string[];
+}
+
+export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
+  soratsugi: {
+    ...CAMPAIGN_INFO.soratsugi,
+    maps: ALL_MAPS,
+    trainers: TRAINERS,
+    dexOrder: [...SPECIES_LIST].sort((a, b) => a.num - b.num).map((s) => s.id),
+    flyTowns: ALL_MAPS.filter((m) => m.fly).map((m) => m.id),
+  },
+  // まだ からっぽ（遊べるように なるまで タイトルで「じゅんびちゅう」）
+  mihate: {
+    ...CAMPAIGN_INFO.mihate,
+    maps: [],
+    trainers: {},
+    dexOrder: [],
+    flyTowns: [],
+  },
+};

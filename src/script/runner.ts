@@ -52,7 +52,7 @@ export class ScriptRunner {
     const { save, remind } = this.after;
     this.after = { save: false, remind: false };
     if (save) void autosave(this.game);
-    if (remind) remindExport(this.game.save);
+    if (remind) remindExport(this.game);
   }
 
   /** 画面を積んで、閉じるまで待つ */

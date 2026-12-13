@@ -6,9 +6,9 @@ import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { MessageBox, MessageScene } from './message';
 import { ChoiceScene } from './choice';
-import { showDialog } from './dom';
 import { drawCursor, drawWindow, MENU_ROW, ROW_H, selectOrConfirm, UI } from './window';
-import { exportSave, migrate, writeSave, writeSettings } from '../save/save';
+import { exportSave, readSlots, writeSave, writeSettings } from '../save/save';
+import { askImportSlot, importInto, modalDialog, readImportFile, slotName } from '../scenes/slots';
 import { hasItem, playTime } from '../game/state';
 import { battleStyleFree, DIFFICULTIES, DIFFICULTY_NAME, difficultyOf } from '../game/difficulty';
 import type { FieldScene } from '../overworld/field';
@@ -138,20 +138,28 @@ export class StartMenu extends Scene {
 
   private dataDialog(): void {
     const g = this.game;
-    void showDialog('セーブデータ', 'iPad の Safari は、しばらく開かないサイトのデータを消すことがあります。ときどき「書き出す」で「ファイル」アプリに保存しておくと安心です。', [
-      { label: '書き出す', primary: true, onClick: () => { exportSave(g.save); void writeSave(g.save); } },
-      {
-        label: '読み込む', file: (f) => {
-          void f.text().then((t) => {
-            const data = migrate(JSON.parse(t));
-            Object.assign(g.save, data);
-            void writeSave(g.save);
-            location.reload();
-          }).catch((e: Error) => this.say(`読み込めませんでした。\n${e.message}`));
-        },
-      },
+    void modalDialog(g, `セーブデータ（${slotName(g.slot)}）`, 'iPad の Safari は、しばらく開かないサイトのデータを消すことがあります。ときどき「書き出す」で「ファイル」アプリに保存しておくと安心です。', [
+      { label: '書き出す', primary: true, onClick: () => { exportSave(g.save, g.slot); void writeSave(g.save, g.slot); } },
+      { label: '読み込む', file: (f) => { void this.importFile(f); } },
       { label: 'とじる' },
     ]);
+  }
+
+  /** 読み込む: どの スロットに 入れるか たずねる。いま あそんでいる スロットなら タイトルから やりなおす */
+  private async importFile(f: File): Promise<void> {
+    const g = this.game;
+    const data = await readImportFile(g, f);
+    if (!data) return;
+    const slot = await askImportSlot(g, await readSlots());
+    if (!slot) return;
+    try {
+      await importInto(g, data, slot);
+    } catch (e) {
+      this.say(`読み込めませんでした。\n${(e as Error).message}`);
+      return;
+    }
+    if (slot === g.slot) { location.reload(); return; }
+    this.say(`${slotName(slot)}に ${data.name}の レポートを よみこんだ。`);
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -201,7 +209,7 @@ class SavingScene extends Scene {
   }
 
   enter(): void {
-    writeSave(this.game.save).then(() => { this.result = true; }, () => { this.result = false; });
+    writeSave(this.game.save, this.game.slot).then(() => { this.result = true; }, () => { this.result = false; });
   }
 
   update(): void {
@@ -323,6 +331,8 @@ export class SettingsScene extends Scene {
     }
     // タッチ: 札は 1 回の タップで えらぶ（すぐ 反映）。音量は 目盛りを タップか ドラッグ
     const hits = g.hits;
+    // 窓の 地は いちばん 下に（あとから 足した ものが 上。さいごに 足すと ぜんぶの タップを うけて しまう）
+    hits.add('set:win', { x: 4, y: 4, w: W - 8, h: H - 8 }, { highlight: false, tap: () => undefined });
     hits.add('set:back', BACK_BTN, { tap: () => this.close() });
     this.rows.forEach((r, i) => {
       const y = this.rowY(i);
@@ -341,7 +351,6 @@ export class SettingsScene extends Scene {
       }
       hits.add(`set:${i}`, { x: 12, y, w: CHIP.x - 16, h: this.rowH }, { highlight: false, tap: () => { if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); } } });
     });
-    hits.add('set:win', { x: 4, y: 4, w: W - 8, h: H - 8 }, { highlight: false, tap: () => undefined });
     hits.dispatch(inp, () => this.close());
   }
 
