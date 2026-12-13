@@ -635,6 +635,26 @@
 | `gatekeeper` | 【空路の門番】（幻） | 雲の通い路 | 雲の渡し守。旅人を試す。体験版の「橋の守り手」と役が重ならない見た目（案：ひこう／ゴースト） |
 | `nushi_hatenashi` | ハテナシの ぬし | 北の おか | 群れの長の大きな個体でもよい（Lv 24） |
 
+### 9.1 決まった種族（MONSTERS.md との対応）
+
+台本の `{sp:仮id}` は、書き起こすときに下の id に置きかえる。名前は MONSTERS.md が正。
+
+| 仮の id | 決まった種族（id／名前） | メモ |
+|---|---|---|
+| `starter_g` `starter_f` `starter_w` | `mebaku` メバク／`hikoro` ヒコロ／`hariko` ハリコ | 進化：シダバク→コケヤマ、ススロウ→ノロシガミ、ナミバリ→キタボシ |
+| `hakobe_partner` | `yadomochi` ヤドモチ | しおだまり育ち。かいがらの姿。第2幕のタッグのあと進化 |
+| `herd_young` `herd_adult` | `hanekoma` ハネコマ → `ashinami` アシナミ | 群れは 2 段。試練の「押すと前へ歩く子」は ハネコマ |
+| `herd_leader`・`nushi_hatenashi` | `ashinami` アシナミ（ぬし Lv24） | |
+| `windseed` | `itomaki_mihate` イトマキ（ミハテの姿） | 風の強い朝に多い。Q20 |
+| `fogling` | `hanegai` ハネガイ | 本来は霧の群島の種族。霧のできごとの間だけ現れる（第3幕の伏線） |
+| `tidelight` | `hanegai` ハネガイ（夜の しおだまりに 迷いこんだ 1 匹） | Q01。つかまえられない見せるだけの出会いにしてもよい |
+| `painter_pet` `fog_lantern` | P3 で決める（縦切りの ぬりては 体験版の種族と 大草原の 種族で 組む） | |
+| `abumi_ace` | `ashinami` アシナミ（段階 0〜1 は ハネコマ） | ノーマルの しるべ守 |
+| `kiri_lord` | `hitoyojima` ヒトヨジマ（みず／ゴースト） | 【霧の主】 |
+| `kizami_lord` | `ishibumi` イシブミ（いわ／はがね） | 【刻みの主】 |
+| `gatekeeper` | `amanoseki` アマノセキ（でんき／ドラゴン、幻） | 【空路の門番】 |
+| （MONSTERS で足した） | `hoshiyomi` ホシヨミ（あく／エスパー） | クリア後に ミハテを うろつく 準伝説（夜・晴れ）。物語での 前ぶれは P3 で決める |
+
 ---
 
 ## 10. 会話の量の目安

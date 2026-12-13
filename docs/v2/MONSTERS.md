@@ -127,7 +127,7 @@
 | 霧・現れたり消えたりする島・時間の扉 | 霧の群島 | ヒトヨジマ、ハネガイ・ミナワ、モヤムシ・キリガ、イチマツ、オリフネ | 霧の日の進化（ミナワ）、霧ですばやさ2倍（きりおよぎ）、霧で威力2倍のわざ。霧の主は霧そのもの |
 | 滑空の風・浮き岩 | 天のふち高地 | フワイシ・ハクウンセキ、タカネコ・ミネオロシ、オニッコ・カナボウ（ミハテ）、ソラウタイ | 浮き岩の上にだけいる、かくとうの試練の修行者（ミハテの オニッコ系） |
 | 消された場所 | 消された島・各地の空白 | ハケコ・ヌリツブシ | 敵の組織が「消した」場所の白い地面から出る。能力変化を消す特性（はくし） |
-| 島と島の間の海 | 海・川 | トビコ・ナミトビ、ホクシン | 波乗り中の出現。ホクシンは水上の乗り姿 |
+| 島と島の間の海 | 海・川 | トビコ・ナミトビ、キタボシ | 波乗り中の出現。キタボシは水上の乗り姿 |
 | 二つの空（物語の主題） | 天測の塔・各地の夜 | ホシヨミ、チカボシ、キョッコウ、イシブミ | 夜空（ホシヨミ）と地の底の星空（チカボシ）、オーロラ。星を測って地図を作る測図隊の話につなげる |
 
 ### 1.5 めずらしさ
@@ -218,14 +218,14 @@
 | id | 名前 | タイプ | 段階・進化 | H/A/B/C/D/S | 計 | 特性（★は新） | 型 / 技範囲 | 専用技 | 生息地（時間・天気） | 希少 | 大きさ | 乗 | 捕獲/経験/成長 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | hariko | ハリコ | water | 1/3 Lv16→ナミバリ | 52/50/52/56/55/45 | 310 | あおいしぶき（隠れ ゆきはしり） | special / ice,normal | － | 海辺の開拓村（最初の3匹） | special | S | － | 45/62/medium_slow |
-| namibari | ナミバリ | water | 2/3 Lv36→ホクシン | 68/62/66/76/70/63 | 405 | あおいしぶき（隠れ ゆきはしり） | special / ice,normal | － | （進化のみ） | special | M | － | 45/142/medium_slow |
-| hokushin | ホクシン | water/ice | 3/3 － | 90/80/82/108/90/75 | 525 | あおいしぶき（隠れ ゆきはしり） | special / psychic,flying | hokushin_shirube ほくしんのしるべ | （進化のみ） | special | L（既定 XL。横に長い体。高さで見る） | 水上 | 45/265/medium_slow |
+| namibari | ナミバリ | water | 2/3 Lv36→キタボシ | 68/62/66/76/70/63 | 405 | あおいしぶき（隠れ ゆきはしり） | special / ice,normal | － | （進化のみ） | special | M | － | 45/142/medium_slow |
+| kitaboshi | キタボシ | water/ice | 3/3 － | 90/80/82/108/90/75 | 525 | あおいしぶき（隠れ ゆきはしり） | special / psychic,flying | kitaboshi_shirube きたぼしのしるべ | （進化のみ） | special | L（既定 XL。横に長い体。高さで見る） | 水上 | 45/265/medium_slow |
 
 | id | 分類 / 高さ / 重さ | 図鑑（ひとこと） | 絵の種（英語） |
 |---|---|---|---|
 | hariko | つのくじらモンスター / 0.5m / 12kg | まだ短いらせんの角は、眠るときもいつも北を向いている。 | A chubby baby narwhal with a short spiralled tusk like a compass needle, a white belly, star-shaped freckles on its grey-blue back and tiny flippers. Ice blue, slate and white; cute. |
 | namibari | なみばりモンスター / 1.6m / 80kg | 背中のそばかすが星座の形にならぶ。角の先がきらりと光った方角には陸がある。 | A sleek young narwhal with a longer spiral tusk that glints at the tip, freckles forming a constellation along its back, fins edged with frost. Slate blue, white and silver; cool. |
-| hokushin | ほくしんモンスター / 3.4m / 520kg | 角の先に北の星の光を宿す。霧の海でもこの角だけは方角をまちがえない。 | A great narwhal with a long spiral tusk tipped by a glowing north-star point, a back mapped with star freckles, ice-floe plates on its shoulders and a broad tail. Deep navy, ice white and a gold star; majestic. |
+| kitaboshi | きたぼしモンスター / 3.4m / 520kg | 角の先に北の星の光を宿す。霧の海でもこの角だけは方角をまちがえない。 | A great narwhal with a long spiral tusk tipped by a glowing north-star point, a back mapped with star freckles, ice-floe plates on its shoulders and a broad tail. Deep navy, ice white and a gold star; majestic. |
 
 ### 2.2 序盤のふつうの種族（11）
 
@@ -533,7 +533,7 @@
 | tobiko | とびうおモンスター / 0.3m / 0.6kg | 波の上をはねて船を追いかける。群れで跳ぶと海面に銀色の橋ができる。 | A tiny flying fish with oversized wing-like pectoral fins, a silver body and bright orange roe-bead eyes, leaping from a wave. Silver blue and orange; cute. |
 | namitobi | なみとびモンスター / 1.1m / 12kg | 広げた胸びれで波から波へ何百メートルも滑空する。測図船の先導役。 | A sleek flying fish with huge glider fins spread like wings, a streamlined blue-silver body and a forked tail, skimming over waves. Silver, deep blue and orange; cool. |
 
-ほかの節の種族：ホクシン（水上の乗り姿）、ナミトビ。
+ほかの節の種族：キタボシ（水上の乗り姿）、ナミトビ。
 
 ### 2.5 既存の系統の新しい進化（9）
 
@@ -686,7 +686,7 @@
 | 006 | noroshigami | ノロシガミ | fire/ghost | 新種 | 海辺の開拓村・沖 |
 | 007 | hariko | ハリコ | water | 新種 | 海辺の開拓村・沖 |
 | 008 | namibari | ナミバリ | water | 新種 | 海辺の開拓村・沖 |
-| 009 | hokushin | ホクシン | water/ice | 新種 | 海辺の開拓村・沖 |
+| 009 | kitaboshi | キタボシ | water/ice | 新種 | 海辺の開拓村・沖 |
 | 010 | piichiku | ピーチク | flying | 新種 | 海辺の開拓村・沖 |
 | 011 | agehibari | アゲヒバリ | flying | 新種 | 海辺の開拓村・沖 |
 | 012 | sorautai | ソラウタイ | flying | 新種 | 海辺の開拓村・沖 |
@@ -884,7 +884,7 @@
 | kagerou_yurashi | かげろうゆらし | fire | 特殊 | 85 | 85 | 10 | 0 | foe | － | 晴れのときは必ず当たる。30%でこんらん | シンキロウ・カマクラン（ミハテ）・ヨイマチ・ノロシガミ | 既存（weatherAcc sun・confuse） | － |
 | yakeishi_nage | やけいしなげ | fire | 物理 | 85 | 100 | 10 | 0 | foe | bullet | 10%でやけど。砂あらしのとき威力1.3倍 | カマクラン（ミハテ）・スナオヨギ系・コブコ系・ゼッペキ・アカツチ系 | 新（天気で威力） | － |
 | yukidoke_no_homura | ゆきどけのほむら | fire | 特殊 | 80 | 100 | 10 | 0 | foe | thaw | 雪のとき威力2倍 | ゴコウソウ専用（ザゼンボも覚える） | 新（天気で威力） | － |
-| hokushin_shirube | ほくしんのしるべ | water | 特殊 | 90 | － | 10 | 0 | foe | － | 必ず当たる（命中・回避の変化も霧も無視） | ハリコ系専用 | 既存（acc 0） | － |
+| kitaboshi_shirube | きたぼしのしるべ | water | 特殊 | 90 | － | 10 | 0 | foe | － | 必ず当たる（命中・回避の変化も霧も無視） | ハリコ系専用 | 既存（acc 0） | － |
 | shiodoki_no_nami | しおどきのなみ | water | 特殊 | 60 | 100 | 15 | 0 | foe | － | 雨のとき威力2倍 | TM候補・シオマチ・サンショ（ミハテ）系・サミダレ・ハリコ系・ハネガイ系 | 新（天気で威力） | ○ |
 | doromizu_nagashi | どろみずながし | water | 物理 | 85 | 90 | 10 | 0 | foes | － | 30%で命中-1 | シオマチ・ハンザキ（ミハテ）・サミダレ・コケヤマ・チソウリュウ | 既存 | － |
 | koori_wari_no_tsuno | こおりわりのつの | water | 物理 | 80 | 100 | 15 | 0 | foe | contact | 相手の場のかがみのとばり・にじいろのとばりを壊してから攻撃 | ハリコ系・ナミトビ・イカリイカ・ツルギウオ | 新（かべ壊し） | － |
@@ -900,7 +900,7 @@
 | tsunagu_ikazuchi | つなぐいかずち | electric | 特殊 | 70 | 100 | 15 | 0 | foe | － | このターン、先に味方がでんきのわざを使っていたら威力2倍 | TM候補・でんきタイプ | 新（連係） | ダブル |
 | kanmon_raimei | かんもんらいめい | electric | 特殊 | 100 | 100 | 5 | 0 | foes | sound | このターンに交代で出てきた相手には威力2倍。20%でまひ | アマノセキ専用 | 新（交代で出たしるし） | － |
 | kyokkou_no_maku | きょっこうのまく | ice | 特殊 | 90 | 100 | 10 | 0 | foe | － | 30%でまひ | キョッコウ専用 | 既存 | － |
-| yuki_shimaki | ゆきしまき | ice | 特殊 | 70 | 95 | 15 | 0 | foes | wind | 雪のとき威力1.5倍。10%でこおり | TM候補・ユキエナガ・ボンボリ（ミハテ）系・ホクシン・マツリュウ（ミハテ） | 新（天気で威力） | ○ |
+| yuki_shimaki | ゆきしまき | ice | 特殊 | 70 | 95 | 15 | 0 | foes | wind | 雪のとき威力1.5倍。10%でこおり | TM候補・ユキエナガ・ボンボリ（ミハテ）系・キタボシ・マツリュウ（ミハテ） | 新（天気で威力） | ○ |
 | koori_suberi | こおりすべり | ice | 物理 | 60 | 100 | 20 | 0 | foe | contact | 雪のときは先制+1 | ソリコ系・ハリコ系・タカネコ系・ヒョウガジカ・コロリン（ミハテ） | 新（天気で先制） | － |
 | yuki_oroshi | ゆきおろし | ice | 物理 | 100 | 90 | 10 | 0 | foe | － | 雪のとき威力2倍になり、そのあと雪がやむ | マツリュウ（ミハテ）専用 | 新 | － |
 | iwahada_keri | いわはだけり | fighting | 物理 | 70 | 100 | 20 | 0 | foe | contact | 当てたあと控えと交代する | TM候補・ガケコ系・タカネコ系・ケンカダコ・シオマチ | 既存（「くるりんターン」と同じ処理） | ○ |
@@ -920,7 +920,7 @@
 | takoito_giri | たこいとぎり | flying | 物理 | 85 | 100 | 10 | 0 | foe | slice | 急所に当たりやすい | ケンカダコ専用 | 既存（crit） | － |
 | nobori_kiryuu | のぼりきりゅう | flying | 変化 | － | － | 15 | 0 | self | － | すばやさ+1。晴れのときは+2 | タニワタリ・ピーチク系・ナミトビ・ケンカダコ・フウシャ | 新（天気で上がり幅） | － |
 | habataki_okuri | はばたきおくり | flying | 変化 | － | － | 15 | +1 | ally | － | 味方のすばやさ+2 | TM候補・ひこうタイプ | 既存（ally に boosts） | ダブル |
-| namikiri_kakkuu | なみきりかっくう | flying | 物理 | 80 | 100 | 10 | 0 | foe | contact | 雨のとき威力1.5倍 | ナミトビ系・ミズサシ・ホクシン | 新（天気で威力） | － |
+| namikiri_kakkuu | なみきりかっくう | flying | 物理 | 80 | 100 | 10 | 0 | foe | contact | 雨のとき威力1.5倍 | ナミトビ系・ミズサシ・キタボシ | 新（天気で威力） | － |
 | ukishima_no_kage | うきしまのかげ | psychic | 特殊 | 85 | 100 | 10 | 0 | foe | － | 30%で命中-1（霧のときは60%） | ヒトヨジマ・シンキロウ・ヤドモチ（びん）・キリガ・ミナワ・ウツシミ | 既存＋霧の条件 | － |
 | hoshizora_no_ito | ほしぞらのいと | psychic | 特殊 | 70 | 100 | 15 | 0 | foe | － | 50%ですばやさ-1 | イトボシ系専用級 | 既存 | － |
 | suishou_no_me | すいしょうのめ | psychic | 特殊 | 80 | 100 | 10 | 0 | foe | － | 急所に当たりやすい。相手の回避の上がりを無視 | メイセキ専用級 | 新（回避の無視） | － |
@@ -1071,7 +1071,7 @@
 | 6 | noroshigami | ノロシガミ | 御三家・乗り姿 | けむりの柱がうねる・目が光る |
 | 7 | hariko | ハリコ | 御三家 | ひれをぱたぱた・角が北へ向き直る |
 | 8 | namibari | ナミバリ | 御三家 | 背の星がまたたく |
-| 9 | hokushin | ホクシン | 御三家・乗り姿 | 角の先の星が脈打つ・尾びれ |
+| 9 | kitaboshi | キタボシ | 御三家・乗り姿 | 角の先の星が脈打つ・尾びれ |
 | 10 | piichiku | ピーチク | P2 | 口を開けて鳴く・羽ばたき |
 | 11 | kayane | カヤネ | P2 | しっぽで草にぶら下がって揺れる |
 | 12 | hashiriko | ハシリコ | P2 | 足ぶみして振り返る |
@@ -1137,7 +1137,7 @@
 
 ### 7.4 乗り姿
 
-乗る絵（ライドの鞍）の専用の姿を作るのは「乗」欄が ○・水上 の 10 種：コケヤマ、ノロシガミ、ホクシン（水上）、アシナミ、ゼッペキ、チソウリュウ、シンキロウ、ユキワタリ、ヒョウガジカ、アマノセキ。
+乗る絵（ライドの鞍）の専用の姿を作るのは「乗」欄が ○・水上 の 10 種：コケヤマ、ノロシガミ、キタボシ（水上）、アシナミ、ゼッペキ、チソウリュウ、シンキロウ、ユキワタリ、ヒョウガジカ、アマノセキ。
 それ以外の種族は共通の乗り姿（先頭の種族の小さい絵を鞍の上に置く）でよい。
 
 ---
