@@ -21,15 +21,28 @@ import { buildGround, drawLiquids, type Ground } from './ground';
 import { fillText, ScriptRunner } from '../script/runner';
 import { monsterSprite } from '../game/sprites';
 import { aliveCount, hasItem } from '../game/state';
-import { isFainted } from '../game/monster';
+import { displayName, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
 import { StartMenu } from '../ui/startMenu';
 import { battleBgFor, startWildBattle } from '../battle/launch';
 import { NUSHI } from '../world/nushi';
+import { FieldTouch } from './fieldTouch';
+import { arrive, dirTo, type Emote, type FollowState, followerMood, HOVER, moving, placeFollower, trailPos, trailStep, type TrailWorld } from './follower';
+import { followSprite, FOLLOW_FRAMES } from './followArt';
+import { playCry } from '../audio/cry';
 
 export const DIRS: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 export const OPPOSITE: Record<Facing, Facing> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 /** 草むらに立つと、足元からこの高さまでが手前の草に隠れる */
 const GRASS_FRONT = 20;
+/** つれあるきの 頭の上の しるし（ドット絵） */
+const EMOTE_ICON: Record<Emote, { color: string; rows: string[] }> = {
+  note: { color: '#3870d8', rows: ['...##..', '...###.', '...#.##', '...#..#', '...#...', '.###...', '####...', '.##....'] },
+  heart: { color: '#e84868', rows: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'] },
+  dots: { color: '#404858', rows: ['##..##..##', '##..##..##'] },
+  exclaim: { color: '#e84838', rows: ['##', '##', '##', '##', '##', '..', '##'] },
+  sweat: { color: '#48a0e0', rows: ['..#..', '..#..', '.###.', '#####', '#####', '.###.'] },
+  zzz: { color: '#6070c0', rows: ['....####', '......#.', '.....#..', '########', '..#.....', '.#......', '####....'] },
+};
 
 export interface Actor {
   id: string;
@@ -85,6 +98,22 @@ export class FieldScene extends Scene {
   private lastMapName = '';
   private pendingWild = false;
   private walkSteps = 0;
+  /** タッチ操作（タップした所へ歩く・スティック） */
+  readonly touch: FieldTouch;
+  /** つれあるき（手持ちの先頭が 1 マス うしろを ついて歩く。きまりは follower.ts） */
+  follow: FollowState;
+  /** 主人公が 最後に いた マス（動いたら つれあるきを 動かす） */
+  private followLast = { x: 0, y: 0 };
+  /** 主人公の 今の 1 歩の 長さ（ドット。0 なら 止まっている）と、その 進み具合（0〜1） */
+  private followTotal = 0;
+  private followT = 1;
+  /** 頭の上の しるし（♪ など）。hold のあいだ（話している間）は 消さない */
+  private followEmote: { kind: Emote; t: number; hold: boolean } | null = null;
+  /** 出てきた・かくれたときの きらきら（マスの左上のドット） */
+  private followPoof: { x: number; y: number; t: number } | null = null;
+  /** 出てきてからの フレーム（ぴょんと はねる） */
+  private followPop = 0;
+  private followUid = '';
 
   constructor(game: Game) {
     super(game);
@@ -94,6 +123,8 @@ export class FieldScene extends Scene {
     this.scratch.width = W;
     this.scratch.height = H;
     this.runner = new ScriptRunner(game, this);
+    this.touch = new FieldTouch(game, this);
+    this.follow = { x: p.x, y: p.y, facing: p.facing, hidden: true, fromX: p.x, fromY: p.y, jump: false };
   }
 
   private makeActor(id: string, obj: MapObj | null, x: number, y: number, facing: Facing, sprite: string): Actor {
@@ -109,6 +140,9 @@ export class FieldScene extends Scene {
 
   resume(): void {
     this.game.input.clear();
+    this.touch.cancel();
+    // てもちが かわったかもしれない（ならべかえ・つかまえた・ボックス）。つれあるきの絵を 先に 読んでおく
+    for (const m of this.game.save.party) void followSprite.load(m.species);
   }
 
   // ------------------------------------------------------------ マップの読み込み
@@ -134,6 +168,9 @@ export class FieldScene extends Scene {
       this.weatherOverride = undefined;
       this.particles = [];
       this.buildActors();
+      this.resetFollower();
+      const lead = this.followerLead();
+      if (lead) await followSprite.load(lead.species);
       if (def.fly) this.game.save.flags[`visited_${id}`] = true;
       this.playFieldBgm();
       this.loading = false;
@@ -300,9 +337,10 @@ export class FieldScene extends Scene {
     this.updateWeather();
     for (const a of this.actors) this.updateActor(a);
     this.updateActor(this.player);
-    if (this.player.progress > 0 || this.player.path.length || this.player.onDone) return;
-    if (this.busy || this.runner.running) return;
-    this.playerInput();
+    this.touch.frame();
+    const idle = !(this.player.progress > 0 || this.player.path.length || this.player.onDone);
+    if (idle && !this.busy && !this.runner.running) this.playerInput();
+    this.updateFollower();
   }
 
   private playerInput(): void {
@@ -315,10 +353,14 @@ export class FieldScene extends Scene {
       return;
     }
     if (inp.pressed('a')) {
+      this.touch.cancel();
       this.interact();
       return;
     }
     const d = inp.dir() as Facing | null;
+    // キーボード・パッドで動かしたら タッチの道は やめる。動かしていなければ タッチの道・スティック
+    if (d) this.touch.cancel();
+    else if (this.touch.step()) return;
     if (!d) { this.turnTimer = 0; return; }
     if (d !== p.facing) {
       p.facing = d;
@@ -330,7 +372,7 @@ export class FieldScene extends Scene {
     this.tryMove(d);
   }
 
-  private tryMove(d: Facing): void {
+  tryMove(d: Facing): void {
     const g = this.game;
     const p = this.player;
     const [dx, dy] = DIRS[d];
@@ -523,8 +565,152 @@ export class FieldScene extends Scene {
     await s.battle(o.trainer);
   }
 
+  // ------------------------------------------------------------ つれあるき
+  /** つれあるきに 出る 手持ち（せっていが OFF・全員 たおれている なら null） */
+  followerLead(): Monster | null {
+    if (this.game.save.settings.follower === false) return null;
+    return this.game.save.party.find((m) => !isFainted(m)) ?? null;
+  }
+
+  /** つれあるきから見た マップ（人は よけるが、当たり判定には 入らない） */
+  private followWorld(): TrailWorld {
+    const m = this.map;
+    const flags = this.game.save.flags;
+    return {
+      canStand: (x, y) => {
+        if (!inside(m, x, y) || staticBlocked(m, x, y, flags)) return false;
+        const t = tileAt(m, x, y);
+        if (SURF.has(t) || t === T.LEDGE || this.warpAt(x, y)) return false;
+        return !this.actors.some((a) => a.visible && a.x === x && a.y === y);
+      },
+      water: (x, y) => SURF.has(tileAt(m, x, y)),
+    };
+  }
+
+  /** マップに入った: 主人公の うしろに 置く（立てなければ 足もとに かくれる） */
+  private resetFollower(): void {
+    const p = this.player;
+    this.follow = placeFollower(p.x, p.y, p.facing, this.followWorld(), this.surfing);
+    this.followLast = { x: p.x, y: p.y };
+    this.followTotal = 0;
+    this.followT = 1;
+    this.followEmote = null;
+    this.followPoof = null;
+    this.followPop = 0;
+    this.followUid = this.followerLead()?.uid ?? '';
+  }
+
+  /** 毎フレーム: 主人公が 動き出したら ついていく。進み具合は 主人公の 歩きに そろえる */
+  private updateFollower(): void {
+    const p = this.player;
+    const before = this.follow;
+    let f = before;
+    const last = this.followLast;
+    if (p.x !== last.x || p.y !== last.y) {
+      const n = Math.abs(p.x - last.x) + Math.abs(p.y - last.y);
+      const straight = p.x === last.x || p.y === last.y;
+      if (p.progress > 0 && (n === 1 || (n === 2 && straight))) {
+        // ふつうの 1 歩・段差の とびおり
+        f = trailStep(f, last, p, this.followWorld(), this.surfing);
+        this.followTotal = p.progress;
+        if (moving(f) && tileAt(this.map, f.x, f.y) === T.TALL) this.shaking.set(f.y * this.map.w + f.x, 18);
+      } else {
+        // イベントで 主人公が 移された: うしろに 置きなおす
+        f = placeFollower(p.x, p.y, p.facing, this.followWorld(), this.surfing);
+        this.followTotal = 0;
+      }
+      this.followLast = { x: p.x, y: p.y };
+    }
+    this.followT = this.followTotal > 0 ? 1 - p.progress / this.followTotal : 1;
+    if (this.followT >= 1) { f = arrive(f); this.followTotal = 0; }
+    // 人が つれあるきの マスへ 入ってきたら、いったん 主人公の 足もとに かくれる（次の 1 歩で 出てくる）
+    if (!f.hidden && !moving(f) && this.actors.some((a) => a.visible && a.x === f.x && a.y === f.y)) {
+      f = { ...f, x: p.x, y: p.y, fromX: p.x, fromY: p.y, hidden: true, jump: false };
+    }
+    // 先頭が 入れかわった（たおれた・ならべかえた・せってい）
+    const lead = this.followerLead();
+    const uid = lead?.uid ?? '';
+    const shown = !!lead && !f.hidden;
+    const wasShown = !!this.followUid && !before.hidden;
+    if (shown !== wasShown || (shown && uid !== this.followUid)) {
+      const at = shown ? f : before;
+      this.followPoof = { x: at.x * TILE, y: at.y * TILE, t: 0 };
+      if (shown) this.followPop = 1;
+    }
+    this.followUid = uid;
+    this.follow = f;
+    if (this.followPop > 0 && ++this.followPop > 14) this.followPop = 0;
+    if (this.followPoof && ++this.followPoof.t > 16) this.followPoof = null;
+    const e = this.followEmote;
+    if (e && ++e.t > 40 && !e.hold) this.followEmote = null;
+  }
+
+  /** そのマスに 見えている つれあるきが 立っているか */
+  followerAt(x: number, y: number): boolean {
+    const f = this.follow;
+    return !moving(f) && f.x === x && f.y === y && !!this.followerRect();
+  }
+
+  /** つれあるきの絵の 範囲（マップの ドット）。見えていなければ null */
+  private followerRect(): { x: number; y: number; w: number; h: number; foot: number } | null {
+    const lead = this.followerLead();
+    const f = this.follow;
+    if (!lead || f.hidden || !this.player.visible) return null;
+    const img = followSprite.get(lead.species);
+    if (!img) return null;
+    const fw = img.width / FOLLOW_FRAMES;
+    const { x, y } = trailPos(f, this.followT, TILE);
+    const lift = HOVER.has(lead.species) ? 5 : 0;
+    return { x: x + (TILE - fw) / 2, y: y + TILE - 2 - img.height - lift, w: fw, h: img.height, foot: y + TILE - 2 };
+  }
+
+  /**
+   * タップした所（マップの ドット）が つれあるきか。主人公と 重なる所は、手前に 描かれているほうを 優先する
+   * （主人公の絵は マスの下から 44 ドット・はば 20 ドットくらい）。
+   */
+  followerTapped(mx: number, my: number): boolean {
+    const r = this.followerRect();
+    if (!r || moving(this.follow)) return false;
+    const pad = 3;
+    if (mx < r.x - pad || mx >= r.x + r.w + pad || my < r.y - pad || my >= r.y + r.h + pad) return false;
+    const p = this.player;
+    const px = p.x * TILE;
+    const py = p.y * TILE;
+    const onPlayer = mx >= px + 6 && mx < px + TILE - 6 && my >= py + TILE - 46 && my < py + TILE;
+    return !onPlayer || r.foot > py + TILE - 2;
+  }
+
+  /** つれあるきに 話しかける（A で むかいあう・タップ） */
+  talkToFollower(): void {
+    const g = this.game;
+    const lead = this.followerLead();
+    const f = this.follow;
+    const p = this.player;
+    if (!lead || f.hidden || moving(f) || this.runner.running) return;
+    if (f.x !== p.x || f.y !== p.y) {
+      p.facing = dirTo(p.x, p.y, f.x, f.y);
+      f.facing = dirTo(f.x, f.y, p.x, p.y);
+    }
+    const sp = speciesOf(lead);
+    const def = this.map.def;
+    const mood = followerMood({
+      name: displayName(lead), player: g.save.name, types: sp.types, friendship: lead.friendship,
+      hp: lead.hp, maxHp: maxHp(lead), status: lead.status, weather: this.weather, theme: def.theme,
+      indoor: !!def.indoor, dark: !!def.dark, roll: Math.random(),
+    });
+    const emote = { kind: mood.emote, t: 0, hold: true };
+    this.followEmote = emote;
+    void this.runner.run(async (s) => {
+      void playCry(g, lead.species).catch(() => undefined);
+      await s.wait(26);
+      await s.say(mood.text);
+      emote.hold = false;
+      emote.t = Math.max(emote.t, 30);
+    });
+  }
+
   // ------------------------------------------------------------ 調べる・話す
-  private interact(): void {
+  interact(): void {
     const g = this.game;
     const p = this.player;
     const [dx, dy] = DIRS[p.facing];
@@ -581,6 +767,8 @@ export class FieldScene extends Scene {
           return;
       }
     }
+    // うしろを ついてくる 手持ち
+    if (this.followerAt(p.x + dx, p.y + dy)) { this.talkToFollower(); return; }
     // 水に向かって A → うしおボード
     if (SURF.has(tileAt(this.map, tx, ty)) && !this.surfing) {
       void this.runner.run(async (s) => {
@@ -727,6 +915,7 @@ export class FieldScene extends Scene {
         list.push({ y: o.y * TILE + TILE - 2, draw: () => this.drawSymbol(ctx, o, sx, sy, frame) });
       }
     }
+    this.followerDrawables(ctx, list, ox, oy, frame, ta.tall);
     for (const a of [...this.actors, this.player]) {
       if (!a.visible) continue;
       const [ax, ay] = this.pos(a);
@@ -754,6 +943,8 @@ export class FieldScene extends Scene {
       }
     }
     list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
+    this.drawFollowerFx(ctx, ox, oy);
+    this.touch.render(ctx);
 
     this.drawWeather(ctx);
     if (m.def.dark) {
@@ -767,6 +958,7 @@ export class FieldScene extends Scene {
       ctx.fillRect(0, 0, W, H);
     }
     if (this.banner) this.drawBanner(ctx, this.banner.text, this.banner.t);
+    this.touch.renderUi(ctx);
     if (this.fade > 0) {
       ctx.fillStyle = `rgba(8,8,12,${this.fade})`;
       ctx.fillRect(0, 0, W, H);
@@ -873,6 +1065,103 @@ export class FieldScene extends Scene {
     return c;
   }
 
+  /** つれあるきの絵（足もとの y で 人と いっしょに 並べる）と、草むらの中なら 手前の草 */
+  private followerDrawables(ctx: CanvasRenderingContext2D, list: Drawable[], ox: number, oy: number, frame: number, tall: Img[]): void {
+    const r = this.followerRect();
+    const lead = this.followerLead();
+    const img = lead && followSprite.get(lead.species);
+    if (!r || !lead || !img) return;
+    const f = this.follow;
+    const m = this.map;
+    const { x, y, lift } = trailPos(f, this.followT, TILE);
+    const sx = x + ox;
+    const sy = y + oy;
+    if (sx < -96 || sx > W + 64 || sy < -64 || sy > H + 96) return;
+    const fw = r.w;
+    const fh = r.h;
+    const walking = moving(f);
+    const hover = HOVER.has(lead.species);
+    const t = this.followT;
+    // コマ: 歩きは 前半に 1 ドット はねて、後半は ちぢんだ一歩のコマ。止まっているときは ゆっくり 息をする
+    let col = f.facing === 'up' ? 2 : f.facing === 'down' ? 0 : 4;
+    let bob = 0;
+    if (walking && !f.jump) { if (t < 0.5) bob = 1; else col += 1; }
+    else if (!walking && Math.floor(frame / 32) % 2 === 1) col += 1;
+    if (hover) bob = 5 + Math.round(Math.sin(frame / 14) * 1.5);
+    const pop = this.followPop > 0 ? Math.round(Math.sin((this.followPop / 14) * Math.PI) * 6) : 0;
+    const dx = Math.round(sx + (TILE - fw) / 2);
+    const dy = sy + TILE - 2 - fh - lift - bob - pop;
+    const foot = y + TILE - 2;
+    const sw = Math.max(10, Math.min(32, Math.round((fw * 0.55) / 2) * 2)) - (hover ? 4 : 0);
+    const cx = sx + (TILE >> 1);
+    list.push({ y: foot, draw: () => {
+      if (lift === 0) {
+        ctx.fillStyle = hover ? 'rgba(8,24,12,0.2)' : 'rgba(8,24,12,0.3)';
+        ctx.fillRect(cx - sw / 2, sy + TILE - 4, sw, 3);
+        ctx.fillRect(cx - sw / 2 + 2, sy + TILE - 5, sw - 4, 5);
+      }
+      if (f.facing === 'right') {
+        ctx.save();
+        ctx.translate(dx + fw, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, col * fw, 0, fw, fh, 0, 0, fw, fh);
+        ctx.restore();
+      } else ctx.drawImage(img, col * fw, 0, fw, fh, dx, dy, fw, fh);
+    } });
+    // 草むらの中では 足もとを 手前の草で隠す（人と同じ）
+    if (!hover && tileAt(m, f.x, f.y) === T.TALL && (!walking || t >= 0.5) && lift === 0) {
+      const [gi, jx, jy] = this.clumpAt(tall, f.x, f.y);
+      const gx = f.x * TILE + ox + 16 - (gi.width >> 1) + jx + this.wobble(f.y * m.w + f.x);
+      const top = gi.height - GRASS_FRONT;
+      list.push({ y: foot + 0.5, draw: () => ctx.drawImage(gi, 0, top, gi.width, GRASS_FRONT, gx, f.y * TILE + oy + TILE + 2 + jy - GRASS_FRONT, gi.width, GRASS_FRONT) });
+    }
+  }
+
+  /** つれあるきの 頭の上の しるしと、出てきた・かくれたときの きらきら */
+  private drawFollowerFx(ctx: CanvasRenderingContext2D, ox: number, oy: number): void {
+    const pf = this.followPoof;
+    if (pf) {
+      const k = pf.t / 16;
+      const cx = pf.x + ox + 16;
+      const cy = pf.y + oy + 18;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.4;
+        const d = 4 + k * 14;
+        ctx.fillStyle = i % 2 ? `rgba(255,255,255,${1 - k})` : `rgba(255,236,150,${1 - k})`;
+        const s = k < 0.5 ? 2 : 1;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy + Math.sin(a) * d * 0.7 - k * 6), s, s);
+      }
+    }
+    const e = this.followEmote;
+    const r = this.followerRect();
+    if (!e || !r) return;
+    const icon = EMOTE_ICON[e.kind];
+    const bw = 18;
+    const bh = 16;
+    // 主人公が すぐ上に いるときは、主人公に かからないよう 頭の 右よこに 出す
+    const fo = this.follow;
+    const side = this.player.x === fo.x && this.player.y < fo.y ? Math.max(14, r.w / 2 + 2) : 0;
+    const bx = Math.round(r.x + ox + r.w / 2 - bw / 2 + side);
+    const rise = e.t < 6 ? 6 - e.t : 0;
+    const by = Math.round(Math.max(r.y + oy, r.foot + oy - 52)) - bh - 6 + rise;
+    ctx.fillStyle = '#283048';
+    ctx.fillRect(bx + 1, by, bw - 2, bh);
+    ctx.fillRect(bx, by + 1, bw, bh - 2);
+    ctx.fillRect(bx + 7, by + bh, 4, 2);
+    ctx.fillRect(bx + 8, by + bh + 2, 2, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+    ctx.fillRect(bx + 8, by + bh - 1, 2, 2);
+    ctx.fillStyle = icon.color;
+    const iw = icon.rows[0].length;
+    const ih = icon.rows.length;
+    const ix = bx + ((bw - iw) >> 1);
+    const iy = by + ((bh - ih) >> 1);
+    icon.rows.forEach((row, yy) => {
+      for (let xx = 0; xx < row.length; xx++) if (row[xx] === '#') ctx.fillRect(ix + xx, iy + yy, 1, 1);
+    });
+  }
+
   private drawChar(ctx: CanvasRenderingContext2D, sheet: Img, x: number, y: number, f: Facing, step: 0 | 1 | 2, shadow: boolean): void {
     const i = frameIndex(f, step);
     const rx = Math.round(x);
@@ -948,7 +1237,8 @@ export class FieldScene extends Scene {
       ctx.fillRect(Math.round(sx), Math.round(sy), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
     }
     const bob = Math.round(Math.sin(t * 0.8) * 1.5);
-    const scale = o.legend ? 0.75 : 0.5;
+    // 戦闘の絵の半分（1 ドット = 1px）。絵の大きさは種族のサイズクラスで変わる（伝説はもとから大きい）
+    const scale = 0.5;
     const w = Math.round(img.width * scale);
     const h = Math.round(img.height * scale);
     ctx.drawImage(img, Math.round(mx - w / 2), y + TILE - 2 - h + bob, w, h);

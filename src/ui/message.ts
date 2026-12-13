@@ -1,5 +1,6 @@
 /**
- * 会話・メッセージウィンドウ。1 文字ずつ表示し、A（またはタップ）で次へ進む。
+ * 会話・メッセージウィンドウ。1 文字ずつ表示し、A（または画面のどこかをタップ）で次へ進む。
+ * 画面を押しつづけると早送り（文字を すぐに出し、ページも どんどん進める）。
  * 単独のシーンとしても、バトル画面などに埋め込む部品としても使える。
  */
 import { H, W } from '../engine/screen';
@@ -9,6 +10,16 @@ import { drawNextArrow, drawWindow, UI } from './window';
 export const MSG_BOX = { x: 4, y: H - 76, w: W - 8, h: 72 };
 /** メッセージの行送り（ドット） */
 const MSG_LINE = 24;
+/** 押しつづけて早送りになるまで（ミリ秒） */
+const HOLD_MS = 300;
+/** 早送りのとき 1 ページを見せる フレーム数 */
+const HOLD_PAGE = 7;
+
+/**
+ * 早送りに使う「押しかた」の番号。メッセージが出ているあいだに押した指だけで早送りする
+ * （フィールドで歩くために押していた指で、急に会話が とばされないように）。会話が続けば次の窓にも引きつぐ。
+ */
+let holdPress = -1;
 
 export class MessageBox {
   private pages: string[][] = [];
@@ -36,24 +47,36 @@ export class MessageBox {
   }
 
   private get speed(): number {
-    return [1, 2, 4][this.game.save.settings.textSpeed] ?? 2;
+    return [1, 2, 4, 999][this.game.save.settings.textSpeed] ?? 2;
+  }
+
+  /** 画面を押しつづけて早送りしている */
+  get holding(): boolean {
+    const p = this.game.input.pointer;
+    return p.down && p.press === holdPress && p.ms >= HOLD_MS;
   }
 
   update(): void {
     if (this.done) return;
     const total = [...this.pageText].length;
     const g = this.game;
+    const p = g.input.pointer;
+    if (g.input.gestures.some((e) => e.kind === 'down')) holdPress = p.press;
+    const hold = this.holding;
+    // 早送りした指は はなしても タップにしない（次の画面を押してしまわないように）
+    if (hold) g.input.claimLong();
     const advance = g.input.pressed('a') || g.input.pressed('b') || !!g.input.tap;
     if (this.shown < total) {
-      if (this.waitFrames > 0) { this.waitFrames--; return; }
+      if (this.waitFrames > 0 && !hold) { this.waitFrames--; return; }
       this.shown = Math.min(total, this.shown + this.speed);
-      if (advance || g.input.down('b')) this.shown = total;
+      if (advance || hold || g.input.down('b')) { this.shown = total; if (hold) this.waitFrames = HOLD_PAGE; }
       return;
     }
     const last = this.page >= this.pages.length - 1;
     if (last && this.autoClose) { this.done = true; return; }
-    if (advance) {
-      g.audio.sfx('cursor');
+    if (hold && this.waitFrames > 0) { this.waitFrames--; return; }
+    if (advance || hold) {
+      if (!hold) g.audio.sfx('cursor');
       if (last) this.done = true;
       else { this.page++; this.shown = 0; }
     }

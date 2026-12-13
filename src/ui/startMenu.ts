@@ -1,13 +1,13 @@
 /**
- * フィールドで START を押したときのメニュー（右上）と、せってい画面。
- * どの項目もタップで選べる。メニューの外をタップするか B／START で閉じる。
+ * フィールドで START（またはフィールドの「メニュー」ボタン）を押したときのメニュー（右上）と、せってい画面。
+ * どの項目もタップで えらび、もう一度タップで けってい。メニューの外をタップするか B／START で閉じる。
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { MessageBox, MessageScene } from './message';
 import { ChoiceScene } from './choice';
 import { showDialog } from './dom';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
+import { drawCursor, drawWindow, MENU_ROW, ROW_H, selectOrConfirm, UI } from './window';
 import { exportSave, migrate, writeSave, writeSettings } from '../save/save';
 import { hasItem, playTime } from '../game/state';
 import { battleStyleFree, DIFFICULTIES, DIFFICULTY_NAME, difficultyOf } from '../game/difficulty';
@@ -16,8 +16,9 @@ import { PartyScene } from './party';
 import { BagScene } from './bag';
 import { DexScene } from './dex';
 import { TrainerCardScene } from './trainerCard';
+import { BoxScene, boxAccessAt } from './box';
 
-type EntryId = 'dex' | 'party' | 'bag' | 'card' | 'report' | 'settings' | 'data' | 'close';
+type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'card' | 'report' | 'settings' | 'data' | 'close';
 interface Entry { id: EntryId; label: string }
 
 /** 前に選んだ項目（次に開いたとき、そこにカーソルを置く） */
@@ -41,6 +42,8 @@ export class StartMenu extends Scene {
     const list: Entry[] = [];
     if (hasItem(s, 'dex')) list.push({ id: 'dex', label: 'ずかん' });
     if (s.party.length) list.push({ id: 'party', label: 'モンスター' });
+    // ボックスは どこでも見られる（あずける・ひきだすは いこいのいえ・パソコンの そばだけ）
+    if (s.party.length) list.push({ id: 'box', label: 'ボックス' });
     list.push(
       { id: 'bag', label: 'バッグ' },
       { id: 'card', label: s.name },
@@ -60,7 +63,7 @@ export class StartMenu extends Scene {
 
   private box() {
     const w = Math.max(160, ...this.entries.map((e) => this.game.font.measure(e.label) + 48));
-    return { x: W - w - 8, y: 8, w, h: ROW_H * this.entries.length + 20 };
+    return { x: W - w - 8, y: 8, w, h: MENU_ROW * this.entries.length + 16 };
   }
 
   private close(): void {
@@ -79,13 +82,20 @@ export class StartMenu extends Scene {
     if (inp.repeat('up')) this.cursor = (this.cursor + n - 1) % n;
     if (prev !== this.cursor) g.audio.sfx('cursor');
     if (inp.pressed('b') || inp.pressed('start')) { this.close(); return; }
+    if (inp.pressed('a')) { this.choose(this.entries[this.cursor].id); return; }
     const b = this.box();
-    let chosen = inp.pressed('a') ? this.cursor : -1;
+    g.hits.add('menu:box', b, { highlight: false, tap: () => undefined });
     for (let i = 0; i < n; i++) {
-      if (hit(inp.tap, b.x, b.y + 8 + i * ROW_H, b.w, ROW_H)) { this.cursor = i; chosen = i; }
+      g.hits.add(`menu:${this.entries[i].id}`, this.row(i), {
+        tap: () => selectOrConfirm(g, i, this.cursor, (k) => { this.cursor = k; }, (k) => this.choose(this.entries[k].id)),
+      });
     }
-    if (inp.tap && chosen < 0 && !hit(inp.tap, b.x, b.y, b.w, b.h)) { this.close(); return; }
-    if (chosen >= 0) this.choose(this.entries[chosen].id);
+    g.hits.dispatch(inp, () => this.close());
+  }
+
+  private row(i: number) {
+    const b = this.box();
+    return { x: b.x + 6, y: b.y + 8 + i * MENU_ROW, w: b.w - 12, h: MENU_ROW };
   }
 
   private say(text: string, onDone?: () => void): void {
@@ -99,6 +109,7 @@ export class StartMenu extends Scene {
     switch (id) {
       case 'dex': g.scenes.push(new DexScene(g)); break;
       case 'party': g.scenes.push(new PartyScene(g, { mode: 'menu', field: this.field })); break;
+      case 'box': g.scenes.push(new BoxScene(g, undefined, boxAccessAt(this.field.map?.def))); break;
       case 'bag': g.scenes.push(new BagScene(g, { mode: 'field', field: this.field })); break;
       case 'card': g.scenes.push(new TrainerCardScene(g)); break;
       case 'report': this.report(); break;
@@ -148,7 +159,7 @@ export class StartMenu extends Scene {
     const b = this.box();
     drawWindow(ctx, b.x, b.y, b.w, b.h);
     this.entries.forEach((e, i) => {
-      const y = b.y + 11 + i * ROW_H;
+      const y = this.row(i).y + 6;
       f.draw(ctx, e.label, b.x + 30, y, UI.text, UI.shadow);
       if (i === this.cursor) drawCursor(ctx, b.x + 14, y);
     });
@@ -212,49 +223,63 @@ type SettingRow =
   | { kind: 'option'; label: string; help: string; options: string[]; get: () => number; set: (i: number) => void }
   | { kind: 'back'; label: string; help: string };
 
-/** 1 行の高さ（タップしやすいように広め） */
-const SET_ROW = 33;
-const SET_Y = 44;
+/** 1 行の高さ（iPad で 44pt 以上）。行が ふえて 入りきらないときは、もどるボタンの上に 収まるまで つめる */
+const SET_ROW = 30;
+const SET_Y = 42;
 /** 音量の目盛り（10 こ）と左右の矢印の位置 */
 const VOL = { minus: 228, blocks: 270, block: 18, plus: 456, value: 520 };
-/** 選択肢の札 */
-const CHIP = { x: 232, w: 112, gap: 8 };
-const BACK_BTN = { x: W - 152, y: H - 60, w: 132, h: 40 };
+/** 選択肢の札（数に合わせて幅を決める） */
+const CHIP = { x: 232, right: W - 20, gap: 6 };
+const BACK_BTN = { x: W - 152, y: H - 50, w: 132, h: 40 };
+
+function chipRect(n: number, k: number, y: number, h = SET_ROW) {
+  const w = Math.min(112, Math.floor((CHIP.right - CHIP.x - (n - 1) * CHIP.gap) / n));
+  return { x: CHIP.x + k * (w + CHIP.gap), y, w, h };
+}
 
 export class SettingsScene extends Scene {
   private cursor = 0;
   private rows: SettingRow[];
+  private rowH = SET_ROW;
 
   constructor(game: Game, _field: FieldScene | null) {
     super(game);
     this.overlay = true;
     const s = game.save.settings;
     const level = (v: number) => Math.round(v * 10);
-    const touch = ['auto', 'always', 'hidden'] as const;
+    const touch = ['auto', 'always', 'hidden', 'touch'] as const;
     this.rows = [
       { kind: 'volume', label: 'BGM', help: 'おんがくの おおきさ', get: () => level(s.bgmVolume), set: (v) => { s.bgmVolume = v / 10; } },
       { kind: 'volume', label: 'こうかおん', help: 'こうかおんと なきごえの おおきさ', get: () => level(s.sfxVolume), set: (v) => { s.sfxVolume = v / 10; } },
-      { kind: 'option', label: 'もじの はやさ', help: 'メッセージの もじが でる はやさ', options: ['おそい', 'ふつう', 'はやい'],
-        get: () => s.textSpeed, set: (i) => { s.textSpeed = i as 0 | 1 | 2; } },
-      { kind: 'option', label: 'タッチそうさ', help: 'がめんの ボタン（じどう: さわったら だす）', options: ['じどう', 'いつも', 'かくす'],
+      { kind: 'option', label: 'もじの はやさ', help: 'メッセージの もじが でる はやさ（おしつづけると はやおくり）', options: ['おそい', 'ふつう', 'はやい', 'いっしゅん'],
+        get: () => s.textSpeed, set: (i) => { s.textSpeed = i as 0 | 1 | 2 | 3; } },
+      { kind: 'option', label: 'そうさボタン', help: 'がめんの ボタン（タッチだけ: ボタンなしで ぜんぶ タップ）', options: ['じどう', 'いつも', 'かくす', 'タッチだけ'],
         get: () => touch.indexOf(s.touchControls), set: (i) => { s.touchControls = touch[i]; } },
-      { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーションを みるか どうか', options: ['みる', 'みない'],
-        get: () => (s.battleAnim ? 0 : 1), set: (i) => { s.battleAnim = i === 0; } },
+      { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーション（はやい: 2ばいの はやさ）', options: ['ふつう', 'はやい', 'みない'],
+        get: () => (!s.battleAnim ? 2 : s.battleSpeed === 2 ? 1 : 0), set: (i) => { s.battleAnim = i < 2; s.battleSpeed = i === 1 ? 2 : 1; } },
       { kind: 'option', label: 'むずかしさ', help: 'あいての つよさ（いつでも かえられる）', options: DIFFICULTIES.map((d) => DIFFICULTY_NAME[d]),
         get: () => DIFFICULTIES.indexOf(difficultyOf(s)), set: (i) => { s.difficulty = DIFFICULTIES[i]; } },
-      { kind: 'option', label: 'しあいの ルール', help: 'たおしたとき いれかえるか きく（ふつう だけ）', options: ['いれかえ', 'かちぬき'],
+      { kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（ふつう だけ）', options: ['いれかえ', 'かちぬき'],
         get: () => (battleStyleFree(difficultyOf(s)) && s.battleStyle === 'shift' ? 0 : 1),
         set: (i) => { if (battleStyleFree(difficultyOf(s))) s.battleStyle = i === 0 ? 'shift' : 'set'; } },
+      { kind: 'option', label: 'わざの こうか', help: 'あった ことの ある あいてに わざの こうかを だす', options: ['だす', 'ださない'],
+        get: () => (s.typeHints ? 0 : 1), set: (i) => { s.typeHints = i === 0; } },
+      { kind: 'option', label: 'じどう レポート', help: 'いこいのいえで やすんだら レポートを かく', options: ['かく', 'かかない'],
+        get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
+      { kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
+        get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
       { kind: 'back', label: 'もどる', help: 'せっていを おわる' },
     ];
+    this.rowH = Math.min(SET_ROW, Math.floor((BACK_BTN.y - 10 - SET_Y) / (this.rows.length - 1)));
   }
 
   private rowY(i: number): number {
-    return SET_Y + i * SET_ROW;
+    return SET_Y + i * this.rowH;
   }
 
   private close(): void {
     const g = this.game;
+    if (g.scenes.top !== this) return;
     g.audio.sfx('cancel');
     void writeSettings(g.save.settings);
     g.scenes.pop();
@@ -265,7 +290,7 @@ export class SettingsScene extends Scene {
     const g = this.game;
     if (row.kind === 'volume') {
       const v = Math.max(0, Math.min(10, value));
-      if (v === row.get()) { g.audio.sfx('bump'); return; }
+      if (v === row.get()) return;
       row.set(v);
     } else if (row.kind === 'option') {
       const n = row.options.length;
@@ -288,45 +313,50 @@ export class SettingsScene extends Scene {
     if (inp.pressed('b') || inp.pressed('start')) { this.close(); return; }
     const row = this.rows[this.cursor];
     const d = inp.repeat('right') ? 1 : inp.repeat('left') ? -1 : 0;
-    if (d && row.kind !== 'back') this.apply(row, row.get() + d);
+    if (d && row.kind !== 'back') {
+      if (row.kind === 'volume' && (row.get() + d < 0 || row.get() + d > 10)) g.audio.sfx('bump');
+      this.apply(row, row.get() + d);
+    }
     if (inp.pressed('a')) {
       if (row.kind === 'back') { this.close(); return; }
       if (row.kind === 'option') this.apply(row, row.get() + 1);
     }
-    const tap = inp.tap;
-    if (!tap) return;
-    if (hit(tap, BACK_BTN.x, BACK_BTN.y, BACK_BTN.w, BACK_BTN.h)) { this.close(); return; }
-    for (let i = 0; i < n; i++) {
-      const r = this.rows[i];
+    // タッチ: 札は 1 回の タップで えらぶ（すぐ 反映）。音量は 目盛りを タップか ドラッグ
+    const hits = g.hits;
+    hits.add('set:back', BACK_BTN, { tap: () => this.close() });
+    this.rows.forEach((r, i) => {
       const y = this.rowY(i);
-      if (r.kind === 'back' || !hit(tap, 12, y, W - 24, SET_ROW)) continue;
-      if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); }
+      if (r.kind === 'back') return;
+      const focus = () => { if (this.cursor !== i) this.cursor = i; };
       if (r.kind === 'volume') {
-        if (hit(tap, VOL.minus - 8, y, 40, SET_ROW)) this.apply(r, r.get() - 1);
-        else if (hit(tap, VOL.plus - 8, y, 40, SET_ROW)) this.apply(r, r.get() + 1);
-        else if (tap.x >= VOL.blocks && tap.x < VOL.blocks + VOL.block * 10) this.apply(r, Math.floor((tap.x - VOL.blocks) / VOL.block) + 1);
-      } else {
-        r.options.forEach((_, k) => {
-          if (hit(tap, CHIP.x + k * (CHIP.w + CHIP.gap), y, CHIP.w, SET_ROW)) this.apply(r, k);
+        const level = (x: number) => Math.max(0, Math.min(10, Math.floor((x - VOL.blocks) / VOL.block) + 1));
+        hits.add(`set:${i}:minus`, { x: VOL.minus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() - 1); } });
+        hits.add(`set:${i}:plus`, { x: VOL.plus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() + 1); } });
+        hits.add(`set:${i}:bar`, { x: VOL.blocks - 6, y, w: VOL.block * 10 + 8, h: this.rowH }, {
+          tap: (p) => { focus(); this.apply(r, level(p.x)); },
+          drag: (dr) => { focus(); this.apply(r, level(dr.x)); },
         });
+      } else {
+        r.options.forEach((_, k) => hits.add(`set:${i}:${k}`, chipRect(r.options.length, k, y, this.rowH), { tap: () => { focus(); this.apply(r, k); } }));
       }
-    }
-    // 窓の外をタップしたら閉じる
-    if (!hit(tap, 4, 4, W - 8, H - 8)) this.close();
+      hits.add(`set:${i}`, { x: 12, y, w: CHIP.x - 16, h: this.rowH }, { highlight: false, tap: () => { if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); } } });
+    });
+    hits.add('set:win', { x: 4, y: 4, w: W - 8, h: H - 8 }, { highlight: false, tap: () => undefined });
+    hits.dispatch(inp, () => this.close());
   }
 
   render(ctx: CanvasRenderingContext2D): void {
     const f = this.game.font;
     drawWindow(ctx, 4, 4, W - 8, H - 8);
-    f.draw(ctx, 'せってい', 24, 16, UI.text, UI.shadow);
-    f.drawRight(ctx, '←→で かえる', W - 24, 16, UI.dim);
+    f.draw(ctx, 'せってい', 24, 14, UI.text, UI.shadow);
+    f.drawRight(ctx, 'タップか ←→で かえる', W - 24, 14, UI.dim);
     this.rows.forEach((r, i) => {
       if (r.kind === 'back') return;
       const y = this.rowY(i);
-      const ty = y + 10;
+      const ty = y + 7;
       if (i === this.cursor) {
         ctx.fillStyle = UI.fillShade;
-        ctx.fillRect(12, y + 2, W - 24, SET_ROW - 4);
+        ctx.fillRect(12, y + 1, W - 24, this.rowH - 2);
         drawCursor(ctx, 18, ty);
       }
       f.draw(ctx, r.label, 32, ty, UI.text, UI.shadow);
@@ -335,8 +365,8 @@ export class SettingsScene extends Scene {
     });
     // 下の段: 説明ともどるボタン
     ctx.fillStyle = UI.fillShade;
-    ctx.fillRect(16, BACK_BTN.y - 12, W - 32, 1);
-    f.draw(ctx, this.rows[this.cursor].help, 24, BACK_BTN.y + 12, UI.text, UI.shadow);
+    ctx.fillRect(16, BACK_BTN.y - 8, W - 32, 1);
+    f.draw(ctx, this.rows[this.cursor].help, 24, BACK_BTN.y + 11, UI.text, UI.shadow);
     drawButton(ctx, this.game, 'もどる', BACK_BTN.x, BACK_BTN.y, BACK_BTN.w, BACK_BTN.h, this.rows[this.cursor].kind === 'back');
   }
 
@@ -355,15 +385,15 @@ export class SettingsScene extends Scene {
 
   private drawOptions(ctx: CanvasRenderingContext2D, options: string[], cur: number, y: number): void {
     options.forEach((o, k) => {
-      const x = CHIP.x + k * (CHIP.w + CHIP.gap);
+      const r = chipRect(options.length, k, y, this.rowH);
       if (k === cur) {
         ctx.fillStyle = UI.frameOuter;
-        ctx.fillRect(x, y + 5, CHIP.w, SET_ROW - 10);
+        ctx.fillRect(r.x, y + 3, r.w, this.rowH - 6);
         ctx.fillStyle = '#3878d8';
-        ctx.fillRect(x + 2, y + 7, CHIP.w - 4, SET_ROW - 14);
-        this.game.font.drawCenter(ctx, o, x + CHIP.w / 2, y + 10, UI.textLight, '#203060');
+        ctx.fillRect(r.x + 2, y + 5, r.w - 4, this.rowH - 10);
+        this.game.font.drawCenter(ctx, o, r.x + r.w / 2, y + 6, UI.textLight, '#203060');
       } else {
-        this.game.font.drawCenter(ctx, o, x + CHIP.w / 2, y + 10, UI.dim);
+        this.game.font.drawCenter(ctx, o, r.x + r.w / 2, y + 6, UI.dim);
       }
     });
   }

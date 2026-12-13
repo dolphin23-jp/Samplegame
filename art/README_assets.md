@@ -1,4 +1,4 @@
-# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds, battle effects)
+# Generated art assets (walk sprites, trainers, buildings, props, ground textures, battle backgrounds, battle effects, monster sprites)
 
 Everything below is original: prompts describe the game's own characters/places and never name existing games, franchises or characters; no text in images. Raw AI images are archived as lossless WebP (`exact=True`) under `art/<area>/raw/`; every game PNG can be rebuilt from them with
 
@@ -334,6 +334,34 @@ python3 tools/pixelize/fx_sheet.py --only heal,beam --no-preview
 - `beam` is only the body tile; use `orb` (muzzle) and `punch`/`explosion` (impact) at the ends. `drain`/`heal` are meant for the user's side.
 - `heal` (raw frame 0) and `stat_down` (raw frame 7) drop a fully black raw frame; their faint glow halo is cut with a higher black threshold. `rocks` and `splash` use only the lower part of their frame (bottom anchor).
 - Not covered (could be added for ≈1 credit each): status-condition loops (sleep, confusion), a web/string effect, a petal (pink) swirl, a beam end cap.
+
+## Monster battle sprites → `public/sprites/monsters/<id>_{front,back,front_big}.png` (size classes)
+
+Source: one raw sheet per evolution line, `art/monsters/raw/mon_<first id>.webp` (front+back of every stage on magenta; prompts in `tools/gen/monster_art.py`, log in `art/monsters/raw/jobs_log.json`). shiokaze and runemask still come from the pilot raws (`art/pilot/raw/`).
+
+Pixel density is the same for every species (1 art pixel = 2 screen px, nearest-neighbour); only the canvas grows with the species' **size class** (`src/data/sizes.ts`: XS 48, S 60, M 72, L 84, XL 96, XXL 104 art px; default from dex height, hand overrides for serpents, wide/flat bodies, floating blobs; evolutions never shrink).
+
+| file | canvas (art px, ×2 on disk) | used for |
+|---|---|---|
+| `<id>_front.png` | class grid wide × min(grid, 88) high | enemy side, party/summary/dex/box/evolution/credits |
+| `<id>_back.png` | one class larger × min(grid, 108) high | own side (bottom ~10 % hidden behind the message box) |
+| `<id>_front_big.png` | one class larger than front (XXL → 112), height ≤ 88 | only the 14 overworld-symbol / legend species (`BIG_FRONT`) in symbol and legend battles |
+
+Rebuild (≈80 s for all 150; pass ids to redo only those lines):
+
+```
+tools/pixelize/build_monsters.sh [id,id,...]
+```
+
+It exports species + `MONSTER_SIZES` to `tmp/*.json`, runs `monster_art.py slice` (→ `tools/pixelize/monster_sheet.py`: split figures, 15-colour k-means, mode downscale into the class canvas, outline, 2× upscale) and then `tools/pixelize/monster_contact.py`, which redraws the review sheets: `art/monsters/contact_01..05.png` (dex order, front/back/big with class labels), `contact_size_<CLS>.png` (one sheet per class), `contact_size_lines.png` (evolution lines side by side) and `contact_size_lineup.png` (all fronts sorted by class and height). After changing a class, look at the lines/lineup sheets, then check battles with `node tools/dev/sizeshot.mjs` (screenshots in `tmp/sizes/`, `--ui` adds party/dex/box/evolution/field shots). `tests/sizes.test.ts` checks PNG sizes against `sizes.ts`. On the overworld, strong-individual symbols draw `<id>_front.png` at ½ (1 art px = 1 screen px); the old pilot file `runemask_field.png` is not touched by this pipeline.
+
+## Follower sprites → `public/sprites/follow/<id>.png`
+
+The lead party member walks one tile behind the player on the field. Its small sprite is cut from the **same raw sheets** as the battle sprites (no new generation): `tools/pixelize/follow_sprites.py` reuses `monster_sheet.py`'s figure split, 14-colour k-means, mode downscale and outline, but at the field's density (1 art px = 1 screen px, like the 32×48 walk sheets) and without upscaling. Canvas height by size class: XS 24, S 30, M 36, L 42, XL 48, XXL 54 (1 px margin top/bottom is cropped, so the tallest figure per class is 22…52 px; width may grow to 1.25×). Each PNG is a strip of 6 equal frames: down, down-step, up, up-step, left, left-step (right = left mirrored at draw time). The step frame removes one row ~30 % above the feet (a 1-px squash). The front art is a 3/4 view; species whose front faces right are listed in `FRONT_FACES_RIGHT` (checked by eye) and flipped for the side frames. Feet sit on the bottom row, centred.
+
+```
+tools/pixelize/build_follow.sh [id,id,...]   # ≈35 s for all 150; also redraws art/monsters/follow_contact.png
+```
 
 ## Quality notes
 

@@ -1,7 +1,10 @@
 /**
  * わざの おもいだし（おだいは いらない）。てもちから 1 匹えらび、レベルで覚える技のうち
  * いまのレベルまでに覚えられて、いま覚えていない技を えらぶ。覚えさせるのは LearnMoveScene。
+ * monIndex を わたすと その 1 匹の 技の一覧から はじめる（手持ちの画面の「わざを おもいだす」。もどると とじる）。
+ * タッチ: 行を タップで えらび（下に せつめい）、もう一度タップで おぼえる。一覧は ドラッグで スクロール。
  */
+import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import { learnsetOf } from '../data/learnsets';
@@ -11,7 +14,7 @@ import { LearnMoveScene } from './learnMove';
 import { MessageBox, MessageScene, MSG_BOX } from './message';
 import { drawMonIcon, drawHpBar } from './box';
 import { drawTypeTag } from './dex';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
+import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
 
 const PICK_WIN = { x: 112, y: 8, w: 416, h: 268 };
 const PICK_ROW = 34;
@@ -50,13 +53,26 @@ export class RelearnScene extends Scene {
   private mon: Monster | null = null;
   private moves: string[] = [];
   private mcursor = 0;
-  private mtop = 0;
+  private scroll = new Scroller(MENU_ROW);
+  /** 1 匹だけの おもいだし（手持ちの画面から） */
+  private only = false;
 
-  constructor(game: Game, private onClose?: () => void) {
+  constructor(game: Game, private onClose?: () => void, monIndex?: number) {
     super(game);
     this.overlay = true;
     this.msg = new MessageBox(game);
     this.msg.show('わざを おもいださせて あげよう。\nだれの わざを おもいださせる？', true);
+    const m = monIndex === undefined ? undefined : game.save.party[monIndex];
+    if (m) {
+      this.only = true;
+      this.mon = m;
+      this.moves = relearnableMoves(m);
+      this.state = 'moves';
+    }
+  }
+
+  private get mtop(): number {
+    return this.scroll.index;
   }
 
   private close(): void {
@@ -66,6 +82,7 @@ export class RelearnScene extends Scene {
   }
 
   private backToPick(text = 'だれの わざを おもいださせる？'): void {
+    if (this.only) { this.close(); return; }
     this.state = 'pick';
     this.mon = null;
     this.msg.show(text, true);
@@ -85,7 +102,7 @@ export class RelearnScene extends Scene {
     this.moves = list;
     this.state = 'moves';
     this.mcursor = 0;
-    this.mtop = 0;
+    this.scroll.index = 0;
   }
 
   private learn(moveId: string): void {
@@ -119,22 +136,31 @@ export class RelearnScene extends Scene {
     if (prev !== this.cursor) g.audio.sfx('cursor');
     if (inp.pressed('b')) { this.close(); return; }
     let chosen = inp.pressed('a') ? this.cursor : -1;
-    const tap = inp.tap;
-    if (tap) {
-      for (let i = 0; i < n; i++) {
-        if (hit(tap, PICK_WIN.x + 6, PICK_WIN.y + 8 + i * PICK_ROW, PICK_WIN.w - 12, PICK_ROW)) { this.cursor = i; chosen = i; }
-      }
-      if (chosen < 0 && !hit(tap, PICK_WIN.x, PICK_WIN.y, PICK_WIN.w, PICK_WIN.h) && !hit(tap, MSG_BOX.x, MSG_BOX.y, MSG_BOX.w, MSG_BOX.h)) {
-        this.close();
-        return;
-      }
+    let cancel = false;
+    const hits = g.hits;
+    hits.add('relearn:win', PICK_WIN);
+    hits.add('relearn:msg', MSG_BOX);
+    for (let i = 0; i < n; i++) {
+      hits.add(`relearn:${i}`, { x: PICK_WIN.x + 6, y: PICK_WIN.y + 8 + i * PICK_ROW, w: PICK_WIN.w - 12, h: PICK_ROW }, {
+        tap: () => selectOrConfirm(g, i, this.cursor, (k) => { this.cursor = k; }, (k) => { chosen = k; }),
+      });
     }
+    hits.dispatch(inp, () => { cancel = true; });
+    if (cancel) { this.close(); return; }
     if (chosen >= 0) this.choose(chosen);
   }
 
   private visibleMoves(): number {
-    const all = Math.floor((MOVE_WIN.h - MOVE_TOP - 8) / ROW_H);
+    const all = Math.floor((MOVE_WIN.h - MOVE_TOP - 8) / MENU_ROW);
     return this.moves.length + 1 > all ? all - 1 : all;
+  }
+
+  private moveRow(k: number): { x: number; y: number; w: number; h: number } {
+    return { x: MOVE_WIN.x + 6, y: MOVE_WIN.y + MOVE_TOP - 6 + k * MENU_ROW, w: MOVE_WIN.w - 12, h: MENU_ROW };
+  }
+
+  private pagerY(): number {
+    return MOVE_WIN.y + MOVE_TOP + this.visibleMoves() * MENU_ROW - 4;
   }
 
   private updateMoves(): void {
@@ -150,21 +176,36 @@ export class RelearnScene extends Scene {
     if (prev !== this.mcursor) g.audio.sfx('cursor');
     if (inp.pressed('b')) { g.audio.sfx('cancel'); this.backToPick(); return; }
     let chosen = inp.pressed('a') ? this.mcursor : -1;
-    const tap = inp.tap;
-    if (tap) {
-      for (let k = 0; k < vis && this.mtop + k < n; k++) {
-        if (hit(tap, MOVE_WIN.x + 6, MOVE_WIN.y + MOVE_TOP - 4 + k * ROW_H, MOVE_WIN.w - 12, ROW_H)) { this.mcursor = this.mtop + k; chosen = this.mcursor; }
-      }
-      if (n > vis) {
-        const py = MOVE_WIN.y + MOVE_TOP + vis * ROW_H - 2;
-        const right = MOVE_WIN.x + MOVE_WIN.w - 12;
-        if (hit(tap, right - PAGER_W * 2 - 6, py, PAGER_W, ROW_H)) { this.mcursor = Math.max(0, this.mtop - vis); g.audio.sfx('cursor'); }
-        if (hit(tap, right - PAGER_W, py, PAGER_W, ROW_H)) { this.mcursor = Math.min(n - 1, this.mtop + vis); g.audio.sfx('cursor'); }
-      }
-      if (chosen < 0 && !hit(tap, 0, 0, W, MSG_BOX.y)) { g.audio.sfx('cancel'); this.backToPick(); return; }
+    let cancel = false;
+    // キーで動かしたら カーソルが見えるように
+    this.scroll.setRows(n, vis);
+    if (prev !== this.mcursor) {
+      if (this.mcursor < this.mtop) this.scroll.index = this.mcursor;
+      if (this.mcursor >= this.mtop + vis) this.scroll.index = this.mcursor - vis + 1;
     }
-    if (this.mcursor < this.mtop) this.mtop = this.mcursor;
-    if (this.mcursor >= this.mtop + vis) this.mtop = this.mcursor - vis + 1;
+    const hits = g.hits;
+    hits.add('relearn:top', { x: 0, y: 0, w: W, h: MSG_BOX.y });
+    hits.add('relearn:list', { x: MOVE_WIN.x, y: MOVE_WIN.y, w: MOVE_WIN.w, h: vis * MENU_ROW + MOVE_TOP }, { drag: (d) => this.scroll.drag(d) });
+    for (let k = 0; k < vis && this.mtop + k < n; k++) {
+      const i = this.mtop + k;
+      hits.add(`relearn:m${k}`, this.moveRow(k), {
+        tap: () => selectOrConfirm(g, i, this.mcursor, (j) => { this.mcursor = j; }, (j) => { chosen = j; }),
+        drag: (d) => this.scroll.drag(d),
+      });
+    }
+    if (n > vis) {
+      const py = this.pagerY();
+      const right = MOVE_WIN.x + MOVE_WIN.w - 12;
+      hits.add('relearn:prev', { x: right - PAGER_W * 2 - 6, y: py, w: PAGER_W, h: MENU_ROW }, {
+        tap: () => { this.scroll.index = Math.max(0, this.mtop - vis); this.mcursor = this.mtop; g.audio.sfx('cursor'); },
+      });
+      hits.add('relearn:next', { x: right - PAGER_W, y: py, w: PAGER_W, h: MENU_ROW }, {
+        tap: () => { this.scroll.index = this.mtop + vis; this.mcursor = this.mtop; g.audio.sfx('cursor'); },
+      });
+    }
+    hits.dispatch(inp, () => { cancel = true; });
+    this.scroll.update();
+    if (cancel) { g.audio.sfx('cancel'); this.backToPick(); return; }
     if (chosen < 0) return;
     if (chosen >= this.moves.length) { g.audio.sfx('cancel'); this.backToPick(); return; }
     this.learn(this.moves[chosen]);
@@ -220,7 +261,7 @@ export class RelearnScene extends Scene {
     f.draw(ctx, 'いま おぼえている わざ', ix + 14, INFO_WIN.y + 86, UI.dim);
     m.moves.forEach((s, i) => {
       const mv = MOVES[s.id];
-      const ry = INFO_WIN.y + 110 + i * ROW_H;
+      const ry = INFO_WIN.y + 110 + i * 24;
       f.draw(ctx, mv?.name ?? s.id, ix + 22, ry, UI.text, UI.shadow);
       f.drawRight(ctx, `${s.pp}/${maxPp(s)}`, ix + INFO_WIN.w - 16, ry, UI.dim);
     });
@@ -231,8 +272,13 @@ export class RelearnScene extends Scene {
     const vis = this.visibleMoves();
     for (let k = 0; k < vis && this.mtop + k < n; k++) {
       const i = this.mtop + k;
-      const ry = y + MOVE_TOP + k * ROW_H;
-      if (i === this.mcursor) drawCursor(ctx, x + 14, ry);
+      const ry = y + MOVE_TOP + k * MENU_ROW;
+      if (i === this.mcursor) {
+        const r = this.moveRow(k);
+        ctx.fillStyle = '#e4ecf8';
+        ctx.fillRect(r.x + 2, r.y + 1, r.w - 4, r.h - 2);
+        drawCursor(ctx, x + 14, ry);
+      }
       const id = this.moves[i];
       if (!id) { f.draw(ctx, 'やめる', x + 30, ry, UI.text, UI.shadow); continue; }
       const mv = MOVES[id];
@@ -241,10 +287,10 @@ export class RelearnScene extends Scene {
       f.drawRight(ctx, `PP ${mv.pp}`, x + w - 18, ry, UI.text, UI.shadow);
     }
     if (n > vis) {
-      const py = y + MOVE_TOP + vis * ROW_H - 2;
+      const py = this.pagerY();
       const right = x + w - 12;
-      button(ctx, g, '▲まえ', right - PAGER_W * 2 - 6, py, PAGER_W, ROW_H);
-      button(ctx, g, '▼つぎ', right - PAGER_W, py, PAGER_W, ROW_H);
+      button(ctx, g, '▲まえ', right - PAGER_W * 2 - 6, py, PAGER_W, MENU_ROW);
+      button(ctx, g, '▼つぎ', right - PAGER_W, py, PAGER_W, MENU_ROW);
     }
     // 下: 技のくわしい説明
     drawWindow(ctx, MSG_BOX.x, MSG_BOX.y, MSG_BOX.w, MSG_BOX.h);

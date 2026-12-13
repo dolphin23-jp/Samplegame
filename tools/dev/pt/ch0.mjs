@@ -11,7 +11,7 @@ export default async function (pt) {
     await pt.shot('title_menu');
     await pt.press('z', 300); // はじめから
     for (let i = 0; i < 200 && (await pt.top()).name !== 'FieldScene'; i++) await pt.sleep(50);
-    await pt.page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+    await pt.page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
     await pt.settle();
     await pt.shot('after_intro');
     await pt.expectFlag('intro_done');
