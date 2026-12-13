@@ -18,6 +18,7 @@ import { type Actor, DIRS } from './fieldActor';
 import { tileAt } from './map';
 import { SURF, T, TILE } from './tiles';
 import { dismount } from './fieldRide';
+import { worldEnv } from '../game/weather';
 
 /** はじけとぶ 絵（切った 葉・いわの かけら・あわ など）。時間（フレーム）だけで 形が きまる */
 export interface TerrainFx {
@@ -191,7 +192,7 @@ export function toolInteract(s: FieldScene, tx: number, ty: number): boolean {
   const here = diveAt(def, p.x, p.y);
   if (here && (here.up || s.surfing)) { diveOrSurface(s, here, false); return true; }
   if (tileAt(s.map, p.x, p.y) === T.GLIDE) {
-    const gl = glideFrom(def, p.x, p.y, p.facing);
+    const gl = glideFrom(def, p.x, p.y, p.facing, worldEnv());
     if (gl) {
       if (!hasItem(save, TOOL.glide)) say(s, TOOL_HINT.glide);
       else glide(s, gl.tx, gl.ty, gl.dist);

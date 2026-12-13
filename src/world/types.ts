@@ -13,7 +13,7 @@ import type { QuestStatus } from '../game/quests';
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
   | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow' | 'canyon'
-  | 'ruins' | 'sky' | 'shrine' | 'indoor' | 'desert';
+  | 'ruins' | 'sky' | 'shrine' | 'indoor' | 'desert' | 'highland';
 
 /** 出現表の 1 行。time・weather を 書くと その 時間帯・天気の ときだけ 出る（ほかの 行だけで 抽選。のこらなければ 出ない） */
 export interface EncSlot {
@@ -297,6 +297,35 @@ export interface MapDef {
   pens?: PenDef[];
   /** 潮と 水位で 道が 出たり 沈んだり する マス（ひがた・みおすじ・うきあし。game/tide.ts） */
   tides?: TideDef;
+  /** 上昇気流（とびだし台からの 滑空が 上を とおると 遠くまで のびる。game/tools.ts の glideFrom） */
+  updrafts?: UpdraftDef[];
+  /** うきいわ（決まった 横の 線を 時間帯で 行き来する 浮いた 岩。乗ると 向こうの 乗り場まで 運ばれる。game/ukiiwa.ts） */
+  ukiiwa?: UkiiwaDef[];
+}
+
+/**
+ * 上昇気流（あまのふち。docs/v2/WORLD.md §4.14）。とびだし台からの 滑空が この 四角の マスを とおると、
+ * そこから lift マス ぶん 先まで のびる（四角ごとに 1 回。いくつも つづけて のれる）。when の ときだけ ふく。
+ */
+export interface UpdraftDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  lift: number;
+  when?: EnvCond;
+}
+
+/**
+ * うきいわ（docs/v2/WORLD.md §0.4・§4.14）。y の 行の x0 と x1 が 乗り場（歩ける 地面）で、あいだ（雲）を 岩が 流れる。
+ * 流れの 向きは 時間帯で きまる（省略は あさ ひがしへ・ゆう にしへ。ひる・よるは とまる）。
+ * 流れて くる がわの 乗り場から 流れの 向きへ 歩くと、岩に 乗って 向こうの 乗り場まで 運ばれる。
+ */
+export interface UkiiwaDef {
+  y: number;
+  x0: number;
+  x1: number;
+  flow?: Partial<Record<TimeOfDay, 'east' | 'west'>>;
 }
 
 /**

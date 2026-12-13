@@ -415,6 +415,7 @@ function themeColor(t: Place['theme']): string {
     case 'snow': return '#e8f0ff';
     case 'ruins': case 'shrine': return '#c8a8e8';
     case 'sky': return '#f8f8c8';
+    case 'highland': return '#b8e0a0';
     default: return '#f8e8a0';
   }
 }

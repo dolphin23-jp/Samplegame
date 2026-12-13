@@ -234,6 +234,10 @@ export function themeArt(art: FieldArt, theme: Theme): { trees: Record<string, I
     tall = art.tall.map((t) => tint(t, 'dry'));
   } else if (theme === 'sky') {
     tall = art.tall.map((t) => tint(t, 'teal'));
+  } else if (theme === 'highland') {
+    // 雲より 上の 高原: 草むらは かぜに さらされた 金いろ、木は すこし 青みの ある みどり
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, tint(v, 'teal')]));
+    tall = art.tall.map((t) => tint(t, 'dry'));
   }
   const out = { trees, tall };
   themeCache.set(theme, out);

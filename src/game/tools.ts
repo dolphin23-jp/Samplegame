@@ -12,6 +12,7 @@ import type { Facing } from '../save/save';
 import type { GateDef, MapDef } from '../world/types';
 import { RIDE_ONLY, SOLID, SURF, T } from '../overworld/tiles';
 import { hasItem } from './state';
+import { envMatches, type WorldEnv } from './weather';
 
 /** 道具の だいじなもの id */
 export const TOOL = {
@@ -170,12 +171,38 @@ export function vineTop(tileAt: (x: number, y: number) => number, x: number, y: 
   return { x, y: vy, vines };
 }
 
-/** とびだし台の 滑空（台の上で facing を 向いている）。着地点は 台から まっすぐ */
-export function glideFrom(def: MapDef, x: number, y: number, facing: Facing): { tx: number; ty: number; dist: number } | null {
+const GLIDE_STEP: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+/**
+ * とびだし台の 滑空（台の上で facing を 向いている）。着地点は 台から まっすぐ（GlideDef の tx・ty）。
+ * 上昇気流（MapDef.updrafts）の マスを とおると、その 四角ごとに 1 回 lift マス 先まで のびる（env の ときに ふく もの だけ。
+ * env を わたさなければ when の ない 気流だけ）。lifts は のった 気流の 数。
+ */
+export function glideFrom(def: MapDef, x: number, y: number, facing: Facing, env?: WorldEnv):
+  { tx: number; ty: number; dist: number; lifts: number } | null {
   const g = def.glides?.find((v) => v.x === x && v.y === y && v.facing === facing);
   if (!g) return null;
-  const dist = Math.abs(g.tx - x) + Math.abs(g.ty - y);
-  return { tx: g.tx, ty: g.ty, dist };
+  let left = Math.abs(g.tx - x) + Math.abs(g.ty - y);
+  const drafts = (def.updrafts ?? []).filter((u) => (u.when ? !!env && envMatches(u.when, env) : true));
+  if (!drafts.length) return { tx: g.tx, ty: g.ty, dist: left, lifts: 0 };
+  const [dx, dy] = GLIDE_STEP[facing];
+  const used = new Set<number>();
+  let cx = x;
+  let cy = y;
+  let dist = 0;
+  // まっすぐ 1 マスずつ。のこりが なくなった マスが 着地点（気流の マスに おりる ときは、そこで また もちあげる）
+  while (left > 0 && dist < 400) {
+    cx += dx;
+    cy += dy;
+    dist++;
+    left--;
+    drafts.forEach((u, i) => {
+      if (used.has(i) || cx < u.x || cy < u.y || cx >= u.x + u.w || cy >= u.y + u.h) return;
+      used.add(i);
+      left += u.lift;
+    });
+  }
+  return { tx: cx, ty: cy, dist, lifts: used.size };
 }
 
 /** もぐれる ふち・うきあがる 所 */

@@ -326,7 +326,7 @@ export function themeGround(theme: Theme): string {
 function cliffTop(theme: Theme): string {
   switch (theme) {
     case 'snow': return 'snow';
-    case 'village': case 'field': case 'forest': case 'mountain': case 'sky': case 'shrine': case 'city': return 'grass';
+    case 'village': case 'field': case 'forest': case 'mountain': case 'sky': case 'shrine': case 'city': case 'highland': return 'grass';
     case 'beach': case 'sea': return 'grass';
     default: return 'rock'; // canyon も あかい いわ（谷底の 土と みわける）
   }
@@ -964,6 +964,8 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
 /** テーマで 色の ちがう 地面の 絵（あかい たにの 土・砂・岩など）。無ければ ふつうの 絵 */
 const THEME_TEX: Partial<Record<Theme, Record<string, string>>> = {
   canyon: { dirt: 'reddirt', sand: 'redsand', rock: 'redrock' },
+  // 雲より 上の 高原（あまのふち）: みじかい 黄みどりの 草
+  highland: { grass: 'alpine' },
 };
 export function themeTexture(theme: Theme, kind: string): string {
   return THEME_TEX[theme]?.[kind] ?? kind;
