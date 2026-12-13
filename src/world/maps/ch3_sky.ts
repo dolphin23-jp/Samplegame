@@ -6,6 +6,7 @@
 import type { MapDef, MapObj, Script, ScriptCtx } from '../types';
 import { FLAGS, rivalTrainerId, VAR_STARTER } from '../story';
 import { healHouse, HEAL_ENTRY, HOUSE_ENTRY, shopHouse, SHOP_ENTRY, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { F3, rowWarps, WHO } from './ch3_util';
 import { ENC } from './ch3_enc';
 
@@ -16,6 +17,30 @@ const skyHealer: Script = async (s) => {
     await s.heal();
     await s.say('いってらっしゃい。\nそらの ごかごが ありますように。', 'そらの みこ');
   }
+};
+
+/**
+ * かんぶ 2 人の けじめ（寄り道のダブルバトル）。大遺跡で べつべつに たおした シグレと ツムジが、
+ * はしの とちゅうで ふたりそろって まっている。どちらに 話しかけても はじまる。勝つと はしを さる。
+ * たたかえる モンスターが 1 体だけなら ことわられる（TrainerDef の decline）。
+ */
+const adminDuo: Script = async (s) => {
+  s.bgm('hq');
+  s.faceToPlayer('d_shigure');
+  s.faceToPlayer('d_tsumuji');
+  await s.say('……きたわね。 ボスは そらの さいだんで\nあなたを まっているわ。', WHO.shigure);
+  await s.say('けどよ！ オレたち ふたりとも おまえに\nまけっぱなしじゃ はなしが おわらねえ！', WHO.tsumuji);
+  await s.say('これは だんの めいれいじゃない。\nわたしたちの けじめよ。', WHO.shigure);
+  await s.say('あめと かぜ、 ふたりぶんの あらしだ！\nまとめて ふきとばしてやる！', WHO.tsumuji);
+  if (!(await s.battle('d_admins'))) { s.restoreBgm(); return; }
+  await s.say('……あめが やんで、 かぜも おさまった。', WHO.shigure);
+  await s.say('ちぇっ。 ふたりがかりでも かてねえのかよ。', WHO.tsumuji);
+  await s.say('いきなさい。 ユウナギさまを とめられるのは\nきっと あなただけ。', WHO.shigure);
+  await s.say('……ボスに よろしくな！', WHO.tsumuji);
+  s.sfx('run');
+  s.hide('d_shigure');
+  s.hide('d_tsumuji');
+  s.restoreBgm();
 };
 
 const BRIDGE: MapDef = {
@@ -91,6 +116,9 @@ const BRIDGE: MapDef = {
     { kind: 'trainer', x: 24, y: 23, trainer: 'bridge_4', sprite: 'ace_m', facing: 'left', sight: 5 },
     { kind: 'trainer', x: 7, y: 14, trainer: 'bridge_5', sprite: 'scientist', facing: 'right', sight: 2 },
     { kind: 'trainer', x: 20, y: 8, trainer: 'bridge_6', sprite: 'oldman', facing: 'left', sight: 4 },
+    // かんぶ 2 人の ダブルバトル（寄り道。勝つと いなくなる）
+    { kind: 'npc', id: 'd_shigure', x: 8, y: 32, sprite: 'shigure', facing: 'down', move: 'still', hideIf: 'trainer_d_admins', script: adminDuo },
+    { kind: 'npc', id: 'd_tsumuji', x: 9, y: 32, sprite: 'tsumuji', facing: 'down', move: 'still', hideIf: 'trainer_d_admins', script: adminDuo },
     { kind: 'item', x: 9, y: 31, item: 'tm21', flag: 'item_sky_bridge_1' },
     { kind: 'item', x: 25, y: 24, item: 'high_capsule', count: 3, flag: 'item_sky_bridge_2' },
     { kind: 'item', x: 2, y: 36, item: 'drop_max', flag: 'item_sky_bridge_3', hidden: true },
@@ -98,6 +126,7 @@ const BRIDGE: MapDef = {
     { kind: 'item', x: 16, y: 26, item: 'revive_max', flag: 'item_sky_bridge_5', hidden: true },
     { kind: 'item', x: 2, y: 11, item: 'rune_capsule', count: 3, flag: 'item_sky_bridge_6' },
     { kind: 'item', x: 20, y: 3, item: 'ex_spe', flag: 'item_sky_bridge_7', hidden: true },
+    { kind: 'item', x: 10, y: 30, item: 'tm41', flag: 'item_sky_bridge_8' },
   ],
   warps: [
     { x: 12, y: 47, to: 'ruins_3f', tx: 12, ty: 3, facing: 'down' },
@@ -174,7 +203,7 @@ const AMATSU: MapDef = {
     'CC..................ppp.............pCCCCCCC',
     'CC..................ppp.............pCCCCCCC',
     'CC....pppppppp......ppp.............pCCCCCCC',
-    'CC..ppppppppppppppppppppppppppppppppp.....CC',
+    'ppppppppppppppppppppppppppppppppppppp.....CC',
     'CC..ppppppppppppppppppppppppppppppppp.....CC',
     'CC..................ppp...................CC',
     'CC...........T......ppp.....T...........T.CC',
@@ -227,6 +256,9 @@ const AMATSU: MapDef = {
     // クリア後
     { kind: 'npc', id: 'kai', x: 24, y: 28, sprite: 'kai', facing: 'down', move: 'look', showIf: FLAGS.gameClear, script: kaiPostgame },
     { kind: 'npc', x: 12, y: 20, sprite: 'scientist', facing: 'down', move: 'look', showIf: FLAGS.gameClear, text: 'カネヤマこうどうの いちばん おくで\nじめんが うなる おとが するらしい。\nだいちの おう ツチノミヤかも しれない！' },
+    // クリア後: にしの はしから バトル施設の こじまへ（クリアまでは みはりが とおさない）
+    { kind: 'npc', x: 1, y: 19, sprite: 'guard', facing: 'right', move: 'still', hideIf: FLAGS.gameClear, text: 'この さきの こじまは つよい トレーナーの やかた。\nそらの おうじゃに なった ものしか とおせないよ。' },
+    { kind: 'sign', x: 3, y: 18, style: 'post', text: '← かざしるべの やかた\nそらの おうじゃに なった トレーナーの しょうぶの やかた' },
     { kind: 'symbol', x: 39, y: 8, species: ENC.kumoei.species, level: ENC.kumoei.level, flag: 'sym_kumoei', text: ENC.kumoei.text },
     { kind: 'item', x: 6, y: 36, item: 'dawn_stone', flag: 'item_amatsushima_1' },
     { kind: 'item', x: 40, y: 3, item: 'tm23', flag: 'item_amatsushima_2' },
@@ -238,6 +270,7 @@ const AMATSU: MapDef = {
   warps: [
     ...rowWarps(20, 22, 39, 'sky_bridge', 12, 1, 'down'),
     { x: 43, y: 13, to: 'sky_altar', tx: 9, ty: 24, facing: 'up' },
+    { x: 0, y: 19, to: 'kazashirube', tx: 22, ty: 11, facing: 'left' },
   ],
   encounters: ENC.amatsushima,
   fly: { x: 16, y: 33 },
@@ -250,8 +283,9 @@ const AMATSU_ROOMS: MapDef[] = [
   ]),
   shopHouse('amatsushima_shop', 'アマツシマの よろずや', { to: 'amatsushima', x: 32, y: 27 },
     ['high_capsule', 'quick_capsule', 'timer_capsule', 'drop_l', 'drop_max', 'drop_all', 'cure_all', 'revive', 'pp_drop', 'repel_l', 'return_thread'],
-    [{ badges: 8, items: ['revive_max', 'x_atk', 'x_def', 'x_spa', 'x_spd', 'x_spe', 'x_acc'] }],
-    [{ kind: 'npc', x: 1, y: 5, sprite: 'mystic', facing: 'right', move: 'still', showIf: FLAGS.gameClear, script: stoneSeller }]),
+    [{ badges: 8, items: ['revive_max', 'x_atk', 'x_def', 'x_spa', 'x_spd', 'x_spe', 'x_acc', 'switch_bell', 'hidden_drop'] }],
+    [{ kind: 'npc', x: 1, y: 5, sprite: 'mystic', facing: 'right', move: 'still', showIf: FLAGS.gameClear, script: stoneSeller },
+      heldVendor('amatsushima', 7, 5)]),
   smallHouse('amatsushima_house1', 'りゅうまつりの いえ', { to: 'amatsushima', x: 7, y: 25 }, [
     { kind: 'npc', x: 5, y: 3, sprite: 'oldwoman', facing: 'down', move: 'still', script: async (s) => {
       if (!s.flag('ch3_gift_dragon')) {

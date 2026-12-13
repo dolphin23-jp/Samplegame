@@ -34,7 +34,7 @@ export default async function (pt) {
   const resume = async (name) => {
     if (fromArg !== name || !RESUME[name]) return;
     await pt.setState(RESUME[name]);
-    await pt.boost(66); // 通しで 来たときと ちがい とちゅうの 経験が ないので 少し 高めに
+    await pt.boost(90); // 通しで 来たときと ちがい とちゅうの 経験が ないので 少し 高めに
   };
   // イベントの とちゅうを 撮る。settle が すすめている うらで 画面を みはり、rules に あった ときに 1 まいずつ
   const watchShots = (rules) => {
@@ -65,7 +65,7 @@ export default async function (pt) {
 
   await pt.stage('sea_route7', async () => {
     await pt.shot('start_on_water');
-    await pt.boost(42);
+    await pt.boost(66);
     // なみのり中の 道さがしは 水の上だけなので、まず きたの すなはまに あがる
     await pt.walk(17, 8);
     await pt.go('tsukimiya');
@@ -80,13 +80,13 @@ export default async function (pt) {
 
   await pt.stage('rival3', async () => {
     await pt.go('tsukimiya');
-    await pt.boost(46);
+    await pt.boost(74);
     await pt.walk(21, 15); // けいだいの でぐちで ライバル
     await pt.expectFlag('ch3_rival3_done');
   });
 
   await pt.stage('trial7', async () => {
-    await pt.boost(48);
+    await pt.boost(74);
     await pt.go('trial7');
     await lane(16, 16, 'up'); // ともしびの まえの じん → 2 ばんめの へや
     await pt.expectMap('trial7');
@@ -95,7 +95,7 @@ export default async function (pt) {
     await lane(10, 9, 'left');
     p = await pt.pos();
     if (p.y !== 6) throw new Error(`trial7: ミコの へやに いない (${p.x},${p.y})`);
-    await pt.boost(50);
+    await pt.boost(72);
     await pt.inspect(10, 3, 'miko');
     await pt.expectFlag('ch3_b7');
     await pt.summary();
@@ -104,7 +104,7 @@ export default async function (pt) {
   });
 
   await pt.stage('ruins_outside', async () => {
-    await pt.boost(50);
+    await pt.boost(72);
     await pt.go('ruins');
     await pt.inspect(22, 35, 'prof_camp');
     await pt.expectFlag('ch3_prof_ruins');
@@ -116,7 +116,7 @@ export default async function (pt) {
     await pt.inspect(23, 3, 'rune_moon');
     await pt.inspect(4, 19, 'rune_star');
     await pt.expectFlag('ch3_rune_door');
-    await pt.boost(52);
+    await pt.boost(80);
     await pt.walk(13, 6); // シグレ
     await pt.expectFlag('trainer_ruins_shigure');
     await pt.go('ruins_2f');
@@ -127,14 +127,14 @@ export default async function (pt) {
     await pt.expectFlag('ch3_r2_west');
     await pt.inspect(13, 4, 'rune_north');
     await pt.expectFlag('ch3_r2_north');
-    await pt.boost(53);
+    await pt.boost(78);
     await pt.talk('tsumuji');
     await pt.expectFlag('trainer_ruins_tsumuji');
     await pt.go('ruins_3f');
   });
 
   await pt.stage('ruins_3f', async () => {
-    await pt.boost(55);
+    await pt.boost(80);
     await pt.walk(12, 9); // ルーンの さいだん
     await pt.expectFlag('bridge_open');
     const has = await pt.page.evaluate(() => window.__game.save.bag.sky_key ?? 0);
@@ -145,19 +145,31 @@ export default async function (pt) {
   });
 
   await pt.stage('sky_bridge', async () => {
-    await pt.boost(56);
+    await pt.boost(80);
+    // かんぶ 2 人の ダブル（寄り道）。たたかえる モンスターが 1 体だけだと ことわられる
+    await pt.approach('d_shigure');
+    await pt.page.evaluate(() => window.__game.save.party.forEach((m, i) => { if (i > 0) m.hp = 0; }));
+    await pt.talk('d_shigure');
+    await pt.expectFlag('trainer_d_admins', false);
+    if (!(await pt.page.evaluate(() => window.__pt.actor('d_shigure')))?.visible) throw new Error('ことわったのに シグレが いない');
+    await pt.heal();
+    // 2 体 いれば しょうぶ。勝つと 2 人は いなくなる
+    await pt.talk('d_shigure');
+    await pt.expectFlag('trainer_d_admins');
+    if ((await pt.page.evaluate(() => window.__pt.actor('d_tsumuji')))?.visible) throw new Error('ツムジが のこっている');
+    await pt.heal();
     await pt.inspect(4, 7, 'bridge_statue');
     await pt.go('amatsushima');
   });
 
   await pt.stage('trial8', async () => {
-    await pt.boost(56);
+    await pt.boost(80);
     await pt.go('trial8');
     await lane(8, 17, 'up'); // にしの かぜ → A
     await lane(8, 9, 'up'); // A → しの いる ところ
     let p = await pt.pos();
     if (p.y > 6) throw new Error(`trial8: リュウゼンの ゆかに いない (${p.x},${p.y})`);
-    await pt.boost(58);
+    await pt.boost(84);
     await pt.inspect(11, 3, 'ryuzen');
     await pt.expectFlag('ch3_b8');
     await lane(13, 6, 'down'); // かえりの かぜ
@@ -169,7 +181,8 @@ export default async function (pt) {
   await pt.stage('sky_altar', async () => {
     await resume('sky_altar');
     await pt.go('sky_altar');
-    await pt.boost(60);
+    // したっぱ 2 人の あと 回復なしで ユウナギ（アベコベの つきよのいやし＋まんたんしずく 2 つ）。84 では たまに ねばりまけする
+    await pt.boost(88);
     // walk(9,10) だと イベントで 2 歩 すすんだあと 歩きなおして もどってしまうので、となりから 1 歩で のる
     const stopA = watchShots([['altar_wake_mid', (t) => (t.text ?? '').includes('まばゆい ひかり')]]);
     await pt.walk(9, 11);
@@ -178,7 +191,7 @@ export default async function (pt) {
     await stopA();
     await pt.expectFlag('yunagi_defeated');
     await pt.shot('amakakeru_awake');
-    await pt.boost(62);
+    await pt.boost(88);
     await pt.inspect(9, 5, 'amakakeru');
     await pt.expectFlag('sym_amakakeru');
     await pt.go('amatsushima'); // かえりみちで つかまえたか しらべる
@@ -191,7 +204,7 @@ export default async function (pt) {
     await pt.go('sky_tower');
     await pt.talk('guard');
     await pt.expectFlag('ch3_tower_gate');
-    await pt.boost(70); // ライバル4（Lv56〜58・かいふく 3こ）は この固定パーティだと 相性が わるく、64 では ときどき まける
+    await pt.boost(90); // ライバル4（Lv67〜71・型つき・かいふく 2こ）。この固定パーティは わざが レベルで おぼえる ものだけなので 高めに
     await pt.go('sky_tower_2');
     await pt.go('sky_tower_3'); // とちゅうで ライバル
     await pt.expectFlag('ch3_rival4_done');
@@ -201,7 +214,7 @@ export default async function (pt) {
     const rooms = [['sky_tower_3', 'sky_tower_4', 'ch3_e4_hyoka'], ['sky_tower_4', 'sky_tower_5', 'ch3_e4_gouki'], ['sky_tower_5', 'sky_tower_6', 'ch3_e4_yami'], ['sky_tower_6', 'sky_tower_top', 'ch3_e4_hime']];
     for (const [here, next, flag] of rooms) {
       await pt.expectMap(here);
-      await pt.boost(66);
+      await pt.boost(96);
       await pt.inspect(6, 4, here);
       await pt.expectFlag(flag);
       await pt.go(next);
@@ -209,7 +222,7 @@ export default async function (pt) {
   });
 
   await pt.stage('champion', async () => {
-    await pt.boost(70);
+    await pt.boost(96);
     // エンディングの とちゅう（おくじょうの 場面・スタッフロール）も 撮る
     const stop = watchShots([
       ['ending_rooftop', (t) => (t.text ?? '').includes('ずっと みまもって')],
@@ -228,7 +241,7 @@ export default async function (pt) {
   await pt.stage('postgame_kakehashi', async () => {
     await resume('postgame_kakehashi');
     await pt.setState({ map: 'sky_bridge', x: 8, y: 11, facing: 'left' });
-    await pt.boost(75);
+    await pt.boost(98);
     await pt.shot('kakehashi');
     await pt.inspect(4, 7, 'kakehashi');
     await pt.expectFlag('sym_kakehashi');
@@ -236,7 +249,7 @@ export default async function (pt) {
 
   await pt.stage('postgame_amakakeru', async () => {
     await pt.setState({ map: 'sky_altar', x: 9, y: 24, facing: 'up' });
-    await pt.boost(75);
+    await pt.boost(98);
     await pt.shot('amakakeru_retry');
     await pt.inspect(9, 5, 'amakakeru_retry');
     await pt.expectFlag('sym_amakakeru_2');
@@ -245,7 +258,7 @@ export default async function (pt) {
   });
 
   await pt.stage('postgame_rival', async () => {
-    await pt.boost(85); // カイの さいごの チームは Lv66〜70。この固定パーティは あたりにくい技が おおく、80 でも はずれが つづくと まけた
+    await pt.boost(100); // カイの さいごの チームは Lv77〜83（型つき）。この固定パーティは あたりにくい技が おおいので 上限まで
     await pt.talk('kai');
     await pt.expectFlag('ch3_rival5_done');
   });
@@ -254,7 +267,7 @@ export default async function (pt) {
     await pt.go('sky_tower');
     await pt.go('sky_tower_2');
     await pt.go('sky_tower_3');
-    await pt.boost(80);
+    await pt.boost(100);
     await pt.inspect(6, 4, 'hyoka_rematch');
     await pt.expectFlag('trainer_elite_hyoka_2');
     await pt.go('sky_tower_2'); // クリア後は もどれる

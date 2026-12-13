@@ -2,16 +2,21 @@
  * よろずや（かう・うる）。フィールドの上に重ねて出す。
  * かう: 品物 → 数（上下で ±1、左右で ±10）→ たしかめて 払う。カプセルを 10 こ以上 まとめて買うと 1 こ おまけ。
  * うる: ポケット（◁ ▷）→ 道具 → 数。値段は 買う値段の半分。値段 0 の道具と だいじなものは うれない。
- * どの操作もタップでできる（数は −10 −1 ＋1 ＋10 のボタン、品物は行をタップ）。
+ * どの操作もタップでできる（数は −10 −1 ＋1 ＋10 のボタン、品物は行をタップで えらび もう一度タップで けってい）。
+ * 一覧は ドラッグで スクロール。
  */
+import { Scroller, type DragInfo, type Rect } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import { ITEMS } from '../data/items';
 import type { ItemPocket } from '../data/schema';
 import { addItem, addMoney, ITEM_MAX, itemCount, pocketItems, removeItem } from '../game/state';
+import { buyPrice, difficultyOf } from '../game/difficulty';
 import { ChoiceScene } from './choice';
 import { MessageScene, MSG_BOX } from './message';
-import { drawCursor, drawWindow, hit, ROW_H, UI } from './window';
+import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window';
+
+const ROW_H = MENU_ROW;
 
 /** うるときに えらべる ポケット（だいじなものは うれない） */
 const SELL_POCKETS: { id: ItemPocket; name: string }[] = [
@@ -64,9 +69,18 @@ export class ShopScene extends Scene {
   private stock: string[];
   private mode: Mode = 'top';
   private cursor = 0;
-  private top = 0;
+  /** 一覧の スクロール（top = いちばん上の行） */
+  private scroller = new Scroller(ROW_H);
   private pocket = 0;
   private qty: Qty | null = null;
+
+  private get top(): number {
+    return this.scroller.index;
+  }
+
+  private set top(v: number) {
+    this.scroller.index = v;
+  }
 
   constructor(game: Game, stock: string[], private onClose?: () => void) {
     super(game);
@@ -145,8 +159,13 @@ export class ShopScene extends Scene {
     return n > all ? all - 1 : all;
   }
 
+  /** k 行目の文字の y */
   private rowY(k: number): number {
-    return this.listTop() + k * ROW_H;
+    return this.listTop() + k * ROW_H + 6;
+  }
+
+  private rowRect(k: number): Rect {
+    return { x: LIST_WIN.x + 6, y: this.listTop() + k * ROW_H, w: LIST_WIN.w - 12, h: ROW_H };
   }
 
   private sellPrice(id: string): number {
@@ -170,10 +189,11 @@ export class ShopScene extends Scene {
     if (this.mode === 'buy') {
       const owned = itemCount(s, id);
       const room = it.pocket === 'key' ? 1 - Math.min(1, owned) : ITEM_MAX - owned;
-      const afford = it.price > 0 ? Math.floor(s.money / it.price) : 99;
+      const price = buyPrice(it, difficultyOf(s.settings));
+      const afford = price > 0 ? Math.floor(s.money / price) : 99;
       if (room <= 0) { this.say(`${it.name}は もう これいじょう もてません。`); return; }
       if (afford <= 0) { this.say('おかねが たりない みたいですね……'); return; }
-      this.qty = { item: id, n: 1, max: Math.min(99, room, afford), unit: it.price, sell: false };
+      this.qty = { item: id, n: 1, max: Math.min(99, room, afford), unit: price, sell: false };
     } else {
       const price = this.sellPrice(id);
       if (price <= 0) { this.say(`${it.name}は かいとれません。`); return; }
@@ -252,29 +272,45 @@ export class ShopScene extends Scene {
     }
     if (inp.pressed('b')) { this.backToTop(); return; }
     let chosen = inp.pressed('a') ? this.cursor : -1;
-    const tap = inp.tap;
-    if (tap) {
-      for (let k = 0; k < vis && this.top + k < n; k++) {
-        if (hit(tap, LIST_WIN.x + 6, this.rowY(k) - 4, LIST_WIN.w - 12, ROW_H)) { this.cursor = this.top + k; chosen = this.cursor; }
-      }
-      if (n > vis) {
-        const py = this.rowY(vis) - 2;
-        const right = LIST_WIN.x + LIST_WIN.w - 12;
-        if (hit(tap, right - PAGER_W * 2 - 6, py, PAGER_W, ROW_H)) { this.cursor = Math.max(0, this.top - vis); g.audio.sfx('cursor'); }
-        if (hit(tap, right - PAGER_W, py, PAGER_W, ROW_H)) { this.cursor = Math.min(n - 1, this.top + vis); g.audio.sfx('cursor'); }
-      }
-      if (this.mode === 'sell') {
-        const py = LIST_WIN.y + POCKET_ROW.y;
-        if (hit(tap, LIST_WIN.x + 6, py, 64, POCKET_ROW.h)) this.setPocket(-1);
-        if (hit(tap, LIST_WIN.x + LIST_WIN.w - 70, py, 64, POCKET_ROW.h)) this.setPocket(1);
-      }
-      // 窓の外（お金の窓・説明の欄 いがい）をタップしたら もどる
-      if (!hit(tap, LIST_WIN.x, LIST_WIN.y, LIST_WIN.w, LIST_WIN.h) && !hit(tap, MSG_BOX.x, MSG_BOX.y, MSG_BOX.w, MSG_BOX.h)
-        && !hit(tap, 0, 0, MONEY_WIN.x + MONEY_WIN.w, OWN_WIN.y + OWN_WIN.h)) { this.backToTop(); return; }
+    let leave = false;
+    this.scroller.setRows(n, vis);
+    // キーで動かしたら カーソルが見えるように並びをずらす
+    if (prev !== this.cursor) {
+      if (this.cursor < this.top) this.top = this.cursor;
+      if (this.cursor >= this.top + vis) this.top = this.cursor - vis + 1;
     }
-    // カーソルが見えるように並びをずらす
-    if (this.cursor < this.top) this.top = this.cursor;
-    if (this.cursor >= this.top + vis) this.top = this.cursor - vis + 1;
+    const hits = g.hits;
+    // お金の窓・説明の欄は タップしても なにもしない。それ いがいの 窓の外は もどる
+    hits.add('shop:info', { x: 0, y: 0, w: MONEY_WIN.x + MONEY_WIN.w, h: OWN_WIN.y + OWN_WIN.h });
+    hits.add('shop:msg', MSG_BOX);
+    const drag = (d: DragInfo) => this.scroller.drag(d);
+    hits.add('shop:list', LIST_WIN, { drag });
+    for (let k = 0; k < vis && this.top + k < n; k++) {
+      const i = this.top + k;
+      hits.add(`shop:row:${k}`, this.rowRect(k), {
+        tap: () => selectOrConfirm(g, i, this.cursor, (j) => { this.cursor = j; }, (j) => { chosen = j; }),
+        drag,
+      });
+    }
+    if (n > vis) {
+      const py = this.rowY(vis) - 8;
+      const right = LIST_WIN.x + LIST_WIN.w - 12;
+      hits.add('shop:prev', { x: right - PAGER_W * 2 - 6, y: py, w: PAGER_W, h: ROW_H }, {
+        tap: () => { this.top = Math.max(0, this.top - vis); this.cursor = this.top; g.audio.sfx('cursor'); },
+      });
+      hits.add('shop:next', { x: right - PAGER_W, y: py, w: PAGER_W, h: ROW_H }, {
+        tap: () => { this.top = this.top + vis; this.cursor = Math.min(n - 1, this.top); g.audio.sfx('cursor'); },
+      });
+    }
+    if (this.mode === 'sell') {
+      const py = LIST_WIN.y + POCKET_ROW.y;
+      hits.add('shop:pl', { x: LIST_WIN.x + 6, y: py, w: 64, h: POCKET_ROW.h }, { tap: () => this.setPocket(-1) });
+      hits.add('shop:pr', { x: LIST_WIN.x + LIST_WIN.w - 70, y: py, w: 64, h: POCKET_ROW.h }, { tap: () => this.setPocket(1) });
+    }
+    hits.dispatch(inp, () => { leave = true; });
+    this.scroller.update();
+    if (this.scroller.moving) this.cursor = Math.max(this.top, Math.min(this.top + vis - 1, this.cursor, n - 1));
+    if (leave) { this.backToTop(); return; }
     if (chosen < 0) return;
     if (chosen >= rows.length) { this.backToTop(); return; }
     g.audio.sfx('confirm');
@@ -290,15 +326,17 @@ export class ShopScene extends Scene {
     if (inp.repeat('left')) this.changeQty(-10);
     if (inp.pressed('b')) { g.audio.sfx('cancel'); this.qty = null; return; }
     if (inp.pressed('a')) { this.confirmQty(); return; }
-    const tap = inp.tap;
-    if (!tap) return;
+    const hits = g.hits;
+    let relist = false;
     for (const b of QTY_BTNS) {
-      if (hit(tap, QTY_WIN.x + b.x, QTY_BTN.y, QTY_BTN.w, QTY_BTN.h)) { this.changeQty(b.d); return; }
+      hits.add(`shop:q${b.d}`, { x: QTY_WIN.x + b.x, y: QTY_BTN.y, w: QTY_BTN.w, h: QTY_BTN.h }, { tap: () => this.changeQty(b.d) });
     }
-    if (hit(tap, QTY_OK.x, QTY_OK.y, QTY_OK.w, QTY_OK.h)) { this.confirmQty(); return; }
-    if (hit(tap, QTY_NO.x, QTY_NO.y, QTY_NO.w, QTY_NO.h)) { g.audio.sfx('cancel'); this.qty = null; return; }
+    hits.add('shop:qok', QTY_OK, { tap: () => this.confirmQty() });
+    hits.add('shop:qno', QTY_NO, { tap: () => { g.audio.sfx('cancel'); this.qty = null; } });
     // 一覧をタップしたら、数の窓を閉じて そのまま一覧で えらびなおす
-    if (hit(tap, LIST_WIN.x, LIST_WIN.y, LIST_WIN.w, LIST_WIN.h)) { this.qty = null; this.updateList(); }
+    hits.add('shop:qlist', LIST_WIN, { tap: () => { this.qty = null; relist = true; }, highlight: false });
+    hits.dispatch(inp);
+    if (relist) g.audio.sfx('cancel');
   }
 
   // ------------------------------------------------------------ 描画
@@ -345,27 +383,39 @@ export class ShopScene extends Scene {
     }
     const n = rows.length + 1;
     const vis = this.visibleRows(n);
-    for (let k = 0; k < vis && this.top + k < n; k++) {
-      const i = this.top + k;
-      const ry = this.rowY(k);
-      if (i === this.cursor) drawCursor(ctx, x + 14, ry, this.qty ? UI.dim : UI.text);
+    // ドラッグ中は ドット単位で ずらして描く（窓の中だけ）
+    const first = Math.floor(this.scroller.pos / ROW_H);
+    const off = Math.round(this.scroller.pos - first * ROW_H);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 4, this.listTop() - 2, w - 8, vis * ROW_H + 4);
+    ctx.clip();
+    for (let k = 0; k <= vis && first + k < n; k++) {
+      const i = first + k;
+      const ry = this.rowY(k) - off;
+      if (i === this.cursor) {
+        ctx.fillStyle = this.qty ? '#eceff4' : '#e4ecf8';
+        ctx.fillRect(x + 8, ry - 5, w - 16, ROW_H - 2);
+        drawCursor(ctx, x + 14, ry, this.qty ? UI.dim : UI.text);
+      }
       if (i >= rows.length) { f.draw(ctx, 'やめる', x + 30, ry, UI.text, UI.shadow); continue; }
       const it = ITEMS[rows[i].id];
       f.draw(ctx, it.name, x + 30, ry, UI.text, UI.shadow);
       if (this.mode === 'buy') {
-        f.drawRight(ctx, `${it.price}リン`, x + w - 24, ry, UI.text, UI.shadow);
+        f.drawRight(ctx, `${buyPrice(it, difficultyOf(this.game.save.settings))}リン`, x + w - 24, ry, UI.text, UI.shadow);
       } else {
         const price = this.sellPrice(it.id);
         f.drawRight(ctx, `×${rows[i].count}`, x + w - 132, ry, UI.text, UI.shadow);
         f.drawRight(ctx, price > 0 ? `${price}リン` : 'うれない', x + w - 24, ry, price > 0 ? UI.text : UI.dim, price > 0 ? UI.shadow : undefined);
       }
     }
+    ctx.restore();
     if (n > vis) {
-      const py = this.rowY(vis) - 2;
+      const py = this.rowY(vis) - 8;
       const right = x + w - 12;
       button(ctx, g, '▲まえ', right - PAGER_W * 2 - 6, py, PAGER_W, ROW_H);
       button(ctx, g, '▼つぎ', right - PAGER_W, py, PAGER_W, ROW_H);
-      f.draw(ctx, `${Math.floor(this.top / vis) + 1}/${Math.ceil(n / vis)}`, x + 30, py + 4, UI.dim);
+      f.draw(ctx, `${Math.floor(this.top / vis) + 1}/${Math.ceil(n / vis)}`, x + 30, py + 7, UI.dim);
     }
   }
 

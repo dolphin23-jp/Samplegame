@@ -1,10 +1,12 @@
 /**
  * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの試練の証（バッジ）を見せる。
  * バッジの絵はコードで描く（タイプの色の円盤に、ドットで描いた模様）。どこをタップしても閉じる。
+ * バトル施設の あるじに かつと、主人公の絵の 右上に やかたの しるし（銀・金）が つく。シングルは 上、ダブルは その下（矢が 2 本の しるし）。
  */
 import { loadImage } from '../engine/assets';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
+import { facilitySymbol, type FacilityFormat, type MasterKind } from '../game/facility';
 import { hasBadge, hasItem, playTime } from '../game/state';
 import { TYPE_COLORS, type TypeId } from '../data/types';
 import { UI } from './window';
@@ -148,6 +150,10 @@ export class TrainerCardScene extends Scene {
       // 歩行シートの「下向き・立ち」（2 コマ目）を 2 倍で
       ctx.drawImage(this.portrait, 32, 0, 32, 48, px + 38, py + 30, 64, 96);
     }
+    const sym = facilitySymbol(s, 'single');
+    if (sym) drawFacilitySymbol(ctx, px + 116, py + 24, sym, 16);
+    const symD = facilitySymbol(s, 'double');
+    if (symD) drawFacilitySymbol(ctx, px + 116, py + 62, symD, 16, 'double');
 
     // 下: バッジ
     const by = y + 206;
@@ -211,4 +217,38 @@ export function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number,
     ctx.fillRect(cx + 9, cy - 16, 1, 9);
     ctx.fillRect(cx + 5, cy - 12, 9, 1);
   }
+}
+
+/** やかたの しるし（かざみの はねを まるで かこんだ もの。ダブルは 矢が 2 本 ならぶ）。cx, cy は まんなか、r は はんけい */
+export function drawFacilitySymbol(ctx: CanvasRenderingContext2D, cx: number, cy: number, kind: MasterKind, r = 13, format: FacilityFormat = 'single'): void {
+  const pal = kind === 'gold'
+    ? { rim: '#8a5a10', face: '#f4c43c', hi: '#fff0a0', mark: '#a86c10' }
+    : { rim: '#5a6478', face: '#c8d2e0', hi: '#ffffff', mark: '#6a7890' };
+  disc(ctx, cx + 1, cy + 2, r, 'rgba(40,32,24,0.35)');
+  disc(ctx, cx, cy, r, pal.rim);
+  disc(ctx, cx, cy, r - 2, pal.face);
+  disc(ctx, cx - Math.round(r * 0.3), cy - Math.round(r * 0.3), Math.round(r * 0.35), pal.hi);
+  // かざみの はね（矢）: ななめの じくと 先の さんかく、うしろに 2 まいの はね
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-Math.PI / 4);
+  ctx.fillStyle = pal.mark;
+  const L = Math.round(r * 0.75);
+  if (format === 'double') {
+    // 2 本の 矢（ならんで とぶ かざみ）。矢じりは 小さめ
+    const d = Math.max(3, Math.round(r * 0.3));
+    for (const oy of [-d, d]) {
+      ctx.fillRect(-L + 2, oy - 1, L * 2 - 6, 2);
+      ctx.beginPath(); ctx.moveTo(L, oy); ctx.lineTo(L - 5, oy - 3); ctx.lineTo(L - 5, oy + 3); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-L + 2, oy - 3, 4, 1);
+      ctx.fillRect(-L + 2, oy + 2, 4, 1);
+    }
+    ctx.restore();
+    return;
+  }
+  ctx.fillRect(-L, -1, L * 2 - 4, 2);
+  ctx.beginPath(); ctx.moveTo(L, 0); ctx.lineTo(L - 6, -5); ctx.lineTo(L - 6, 5); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-L, -5, 6, 2);
+  ctx.fillRect(-L, 3, 6, 2);
+  ctx.restore();
 }

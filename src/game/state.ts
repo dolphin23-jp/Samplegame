@@ -54,8 +54,18 @@ export function addMoney(s: SaveData, n: number): void {
 }
 
 // ------------------------------------------------------------ 図鑑
+/** さいきん はじめて見た種類（バトル画面が「前から 知っていた あいてか」を 決めるのに使う） */
+const newlySeen = new Set<string>();
+
 export function markSeen(s: SaveData, species: string): void {
-  if (!s.seen.includes(species)) s.seen.push(species);
+  if (!s.seen.includes(species)) { s.seen.push(species); newlySeen.add(species); }
+}
+
+/** さいきん はじめて見た種類を うけとって 空にする */
+export function takeNewlySeen(): Set<string> {
+  const out = new Set(newlySeen);
+  newlySeen.clear();
+  return out;
 }
 
 export function markCaught(s: SaveData, species: string): void {

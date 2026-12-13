@@ -5,6 +5,7 @@
 import type { MapDef, Script } from '../types';
 import { FLAGS } from '../story';
 import { HEAL_ENTRY, healHouse, HOUSE_ENTRY, SHOP_ENTRY, shopHouse, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { giftOnce, item, pushBack } from './ch2_util';
 import { ENC } from './ch2_enc';
 
@@ -130,7 +131,7 @@ export const MAPS: MapDef[] = [
       { kind: 'trainer', x: 30, y: 14, trainer: 'sr5_swim2', sprite: 'swimmer_f', facing: 'left', sight: 4 },
       { kind: 'trainer', x: 27, y: 19, trainer: 'sr5_fisher', sprite: 'fisher', facing: 'right', sight: 4 },
       { kind: 'trainer', x: 12, y: 24, trainer: 'sr5_swim3', sprite: 'swimmer_m', facing: 'right', sight: 3 },
-      { kind: 'symbol', x: 34, y: 35, species: 'shimakujira', level: 45, flag: 'sym_shimakujira',
+      { kind: 'symbol', x: 34, y: 35, species: 'shimakujira', level: 43, flag: 'sym_shimakujira',
         text: 'うみに うかぶ ちいさな しまが…… いきを している！？' },
       item(23, 17, 'tm06', 'item_sea_route5_1'),
       item(12, 6, 'drop_l', 'item_sea_route5_2', { hidden: true }),
@@ -138,6 +139,7 @@ export const MAPS: MapDef[] = [
       item(16, 29, 'revive', 'item_sea_route5_4', { hidden: true }),
       item(2, 31, 'high_capsule', 'item_sea_route5_5'),
       item(34, 29, 'pp_drop', 'item_sea_route5_6', { hidden: true }),
+      item(5, 12, 'amaoto_rock', 'item_sea_route5_7'),
     ],
     edges: { n: { to: 'minato', offset: 0 }, e: { to: 'shiosai', offset: -14 } },
     encounters: ENC.sea_route5,
@@ -213,6 +215,10 @@ export const MAPS: MapDef[] = [
       { kind: 'npc', id: 'keeper', x: 16, y: 20, sprite: 'oldwoman', facing: 'left', move: 'still', showIf: 'trial5_done', hideIf: FLAGS.gotWindFeather, script: keeperOutside },
       { kind: 'trainer', x: 8, y: 21, trainer: 'shiosai_1', sprite: 'swimmer_m', facing: 'down', sight: 3 },
       { kind: 'trainer', x: 31, y: 25, trainer: 'shiosai_2', sprite: 'lass', facing: 'left', sight: 4 },
+      // ダブル（きょうだい。どちらに 見つかっても しょうぶ）
+      { kind: 'trainer', x: 35, y: 23, trainer: 'shiosai_pair', sprite: 'swimmer_f', facing: 'left', sight: 4 },
+      { kind: 'trainer', x: 35, y: 24, trainer: 'shiosai_pair', id: 'trainer_shiosai_pair_2', sprite: 'swimmer_m', facing: 'left', sight: 4,
+        after: 'ねえちゃんの さくせん、 まけると\nいつも ぼくの せいに されるんだ……' },
       { kind: 'trigger', x: 16, y: 2, w: 8, h: 1, hideIf: 'trial5_done', script: roughWaves },
       item(36, 4, 'pp_drop', 'item_shiosai_1', { hidden: true }),
       item(2, 26, 'drop_l', 'item_shiosai_2'),
@@ -229,6 +235,7 @@ export const MAPS: MapDef[] = [
     ['capsule', 'good_capsule', 'net_capsule', 'dive_capsule', 'drop_m', 'drop_l', 'cure_par', 'cure_psn', 'cure_all', 'revive', 'repel_m'],
     [{ badges: 5, items: ['high_capsule', 'repel_l'] }, { badges: 6, items: ['drop_max'] }], [
       { kind: 'npc', x: 6, y: 5, sprite: 'sailor', move: 'look', text: 'もぐりカプセルは うみの モンスターに\nよく きくんだ。 ふなのりの ひつじゅひん！' },
+      heldVendor('shiosai', 7, 5),
     ]),
   smallHouse('shiosai_house1', 'シオサイの いえ', { to: 'shiosai', x: 26, y: 18 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'woman', move: 'look', text: 'ナギサさんの しれんは うずしお。\nどの うずに のるかで いきさきが かわるの。' },

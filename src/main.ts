@@ -2,12 +2,15 @@
 import './style.css';
 import { AudioManager } from './audio/audio';
 import { BitmapFont } from './engine/font';
+import { clientToGame, DRAG_SLOP_CSS } from './engine/gesture';
+import { drawPressed, Hits } from './engine/hits';
 import { Input } from './engine/input';
 import { SceneStack, type Game } from './engine/scene';
 import { computeLayout, H, readSafeArea, Screen, W } from './engine/screen';
 import { TouchControls } from './engine/touch';
 import { loadSave, newSave, requestPersistence } from './save/save';
 import { TitleScene } from './scenes/title';
+import { drawToast, showToast } from './ui/toast';
 
 async function boot(): Promise<void> {
   const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -20,6 +23,8 @@ async function boot(): Promise<void> {
   void requestPersistence();
 
   const isTouchDevice = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  // はじめて遊ぶ iPad では、画面の ボタンを出さず タッチだけで あそぶ（せっていで いつでも かえられる）
+  if (!saved && isTouchDevice) save.settings.touchControls = 'touch';
 
   const relayout = () => {
     const s = save.settings.touchControls;
@@ -33,6 +38,8 @@ async function boot(): Promise<void> {
   const timers: { at: number; fn: () => void }[] = [];
   const game: Game = {
     input, font, audio, save, frame: 0,
+    hits: new Hits(),
+    toast: (text: string) => showToast(text),
     scenes: new SceneStack(),
     wait: (frames: number) => new Promise<void>((resolve) => { timers.push({ at: game.frame + Math.max(1, frames), fn: resolve }); }),
     onSettingsChanged: () => {
@@ -49,11 +56,19 @@ async function boot(): Promise<void> {
   const unlock = () => { void audio.unlock(); };
   for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.addEventListener(ev, unlock, { capture: true });
 
-  // ゲーム画面のタップ → ゲーム座標
-  canvas.addEventListener('pointerdown', (e) => {
-    const r = canvas.getBoundingClientRect();
-    input.queueTap(((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H);
+  // 画面のタッチ → ゲーム座標のジェスチャー。ゲーム画面の外（レターボックス）も 会話を送るなどに使う。
+  // 画面の操作ボタンとダイアログの上は のぞく
+  const toGame = (e: PointerEvent) => clientToGame(e.clientX, e.clientY, canvas.getBoundingClientRect(), W, H);
+  const skip = (e: PointerEvent) => !!(e.target as Element | null)?.closest?.('.touch-root, .dlg-wrap');
+  window.addEventListener('pointerdown', (e) => {
+    if (skip(e) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const p = toGame(e);
+    const slop = DRAG_SLOP_CSS / Math.max(0.25, screen.layout?.cssScale ?? 1);
+    input.pointerDown(e.pointerId, p.x, p.y, slop, e.pointerType !== 'mouse');
   });
+  window.addEventListener('pointermove', (e) => { const p = toGame(e); input.pointerMove(e.pointerId, p.x, p.y); });
+  window.addEventListener('pointerup', (e) => { const p = toGame(e); input.pointerUp(e.pointerId, p.x, p.y); });
+  window.addEventListener('pointercancel', (e) => { input.pointerUp(e.pointerId, 0, 0, true); });
   // iOS のピンチ拡大・ダブルタップ拡大・スクロールを防ぐ
   document.addEventListener('gesturestart', (e) => e.preventDefault());
   document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -73,6 +88,7 @@ async function boot(): Promise<void> {
     last = now;
     while (acc >= STEP) {
       input.update();
+      game.hits.clear();
       game.scenes.update();
       game.frame++;
       for (let i = timers.length - 1; i >= 0; i--) {
@@ -83,6 +99,10 @@ async function boot(): Promise<void> {
     screen.ctx.fillStyle = '#101018';
     screen.ctx.fillRect(0, 0, W, H);
     game.scenes.render(screen.ctx);
+    // 押している的を光らせる・お知らせ
+    const pressed = game.hits.pressed(input.pointer);
+    if (pressed) drawPressed(screen.ctx, pressed.rect);
+    drawToast(screen.ctx, font, game.frame);
     screen.present();
     requestAnimationFrame(loop);
   };

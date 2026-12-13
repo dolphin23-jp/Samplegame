@@ -1,5 +1,5 @@
 /**
- * バトルエンジン（シングルバトル）。画面に依存しない純粋な TypeScript。
+ * バトルエンジン（シングルバトルと ダブルバトル）。画面に依存しない純粋な TypeScript。
  *
  * 使い方:
  *   const b = new Battle({ player, enemy, kind: 'wild', playerName });
@@ -8,22 +8,29 @@
  *   b.phase が 'switch' なら b.submitSwitch(i)、'pivot' なら（とんぼ返り系のあと）b.submitSwitch(i)
  *   b.phase が 'end' なら b.result を見る
  *
+ * ダブルバトル（opts.format === 'double'）: 場は 2 つずつ（sides[s].slots）。submit には 場の 順に 行動の 配列を わたす
+ * （技は aim で ねらう 位置）。たおれた 場所は ターンの 終わりに 控えから うめる（phase 'switch' で b.switchSlot を うめる）。
+ * 控えが いなければ その 場所は あく（1 体だけで たたかう）。シングルの 計算・乱数の 順・イベントは 変わらない。
+ *
  * 計算は現行世代の式（設計書 §6.3）。補正は 4096 分率の代わりに小数で掛け、要所で丸める。
+ * 天気（battle.field.weather）と フィールド（battle.terrain）は 5 ターン。始まり・終わりは 'weather'・'terrain' イベントで知らせる。
+ * 相手に 見せた 特性・技・モンスターは記録しておき、AI（ai.ts）は それだけを 手がかりにする（abilityKnown など）。
  */
 import { ABILITIES } from '../../data/abilities';
 import { expGain } from '../../data/growth';
 import { ITEMS } from '../../data/items';
-import { MOVES } from '../../data/moves';
-import type { BoostKey, MajorStatus, MoveData, StatKey, Weather } from '../../data/schema';
+import { isSpread, MOVES, targetOf } from '../../data/moves';
+import type { BoostKey, MajorStatus, MoveData, StatKey, Terrain, Weather } from '../../data/schema';
 import { SPECIES } from '../../data/species';
 import { effectiveness, TYPE_NAMES, type TypeId } from '../../data/types';
 import {
   addEvs, addExp, calcStats, displayName, expProgress, isFainted, maxHp, maxPp, speciesOf, type Monster,
 } from '../../game/monster';
 import { chooseEnemyAction, chooseEnemyReplacement } from './ai';
+import { chooseDoubleActions, chooseReplacementDouble } from './aiDouble';
 import {
-  freshBoosts, freshVolatile, type Action, type BattleEvent, type BattleResult, type Combatant, type FieldState,
-  type Phase, type Side, type SideState,
+  freshBoosts, freshVolatile, TERRAIN_NAMES, type Action, type BattleEvent, type BattleFormat, type BattleResult, type Combatant,
+  type FieldState, type Phase, type Pos, type Side, type SideState, type TerrainState,
 } from './state';
 
 export interface BattleOpts {
@@ -51,8 +58,20 @@ export interface BattleOpts {
   symbol?: boolean;
   /** 相手トレーナーが使う回復の道具（AI レベル 2 以上） */
   enemyItems?: string[];
-  /** 入れかえ戦（相手が次を出す前に、こちらも入れかえるか聞く） */
+  /** 入れかえ戦（相手が次を出す前に、こちらも入れかえるか聞く。シングルだけ） */
   shift?: boolean;
+  /** ダブルバトル（2 対 2）。省略は シングル */
+  format?: BattleFormat;
+  /** ぬし・伝説: 戦闘の はじめに 相手に かかる 能力ランク（「つよい オーラを まとっている！」） */
+  startBoosts?: Partial<Record<BoostKey, number>>;
+  /** プレイヤーが バッグの 道具を つかえない（むずかしさ しんげき の 試練・ボス戦） */
+  noItems?: boolean;
+  /** がくしゅうのわ で 戦っていない 仲間が もらう 割合（ふだんは 0.5） */
+  expShareRate?: number;
+  /** 経験値・努力値を くばらない（バトル施設など。レベルを 一時的に そろえた たたかい） */
+  noExp?: boolean;
+  /** 勝っても 賞金を もらわない（バトル施設など） */
+  noPrize?: boolean;
 }
 
 const STAT_NAMES: Record<BoostKey, string> = {
@@ -68,6 +87,21 @@ const WEATHER_START: Record<Weather, string> = {
 const WEATHER_END: Record<Weather, string> = {
   sun: 'ひざしが もとに もどった。', rain: 'あめが やんだ。', sand: 'すなあらしが おさまった。', snow: 'ゆきが やんだ。',
 };
+/** 天気を 8 ターンに のばす 持ち物（道具が あれば） */
+const WEATHER_ROCK: Record<Weather, string> = { sun: 'heat_rock', rain: 'damp_rock', sand: 'smooth_rock', snow: 'icy_rock' };
+const TERRAIN_START: Record<Terrain, string> = {
+  electric: 'あしもとを でんきが かけめぐった！', grassy: 'あしもとに わかばが しげった！',
+  psychic: 'あしもとが ふしぎな ちからに つつまれた！', misty: 'あしもとに あさもやが たちこめた！',
+};
+const TERRAIN_END: Record<Terrain, string> = {
+  electric: 'あしもとの でんきが きえた。', grassy: 'あしもとの わかばが かれた。',
+  psychic: 'あしもとの ふしぎな ちからが きえた。', misty: 'あしもとの あさもやが はれた。',
+};
+/** フィールドで つよくなる タイプ（地面に いる モンスターの 技だけ） */
+const TERRAIN_TYPE: Record<Terrain, TypeId | null> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: null };
+/** にわのこだま の タイプ */
+const TERRAIN_PULSE: Record<Terrain, TypeId> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: 'fairy' };
+const SURGE: Record<string, Terrain> = { electric_surge: 'electric', grassy_surge: 'grassy', psychic_surge: 'psychic', misty_surge: 'misty' };
 
 export function stageMult(n: number): number {
   return n >= 0 ? (2 + n) / 2 : 2 / (2 - n);
@@ -95,7 +129,9 @@ const FIELD_SPECIALS = new Set([
   'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost',
 ]);
 
-interface QueuedAction { side: Side; action: Action; prio: number; speed: number; tie: number }
+interface QueuedAction { side: Side; action: Action; prio: number; speed: number; tie: number; c?: Combatant }
+
+const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
 export class Battle {
   readonly opts: BattleOpts;
@@ -119,28 +155,121 @@ export class Battle {
   /** 相手の行動（不意打ち系の判定用） */
   private chosen: [Action | null, Action | null] = [null, null];
   private ended = false;
+  readonly format: BattleFormat;
+  /** ダブル: 相手 1 体ずつ（uid）、その相手と 場に いっしょに いた 味方（経験値の分配用） */
+  private foeParticipants = new Map<string, Set<number>>();
+  /** ダブル: 行動を えらんだ モンスターごとの 行動（不意打ち系の判定用） */
+  private chosenBy = new Map<Combatant, Action>();
+  /** ダブル: うめる 場所（phase 'switch'） */
+  private pendingSwitch: number[] = [];
+  /** とんぼ返り系で 交代する 場所 */
+  private pivotSlot = 0;
+  /** いま 行動している モンスター */
+  private acting: Combatant | null = null;
   /** 相手に はたきおとされた・うばわれた・いれかえられた 味方の持ち物（戦闘後に戻す） */
   private restoreItems = new Map<string, string | null>();
   private enemyItems: string[];
+  /** 相手に 知られた 特性・技・モンスター（uid ごと。AI は これだけを 見る） */
+  private shownAbility = new Set<string>();
+  private shownMoves = new Map<string, Set<string>>();
+  private shownMons = new Set<string>();
 
   constructor(opts: BattleOpts) {
     this.opts = opts;
     this.rng = opts.rng ?? Math.random;
+    this.format = opts.format ?? 'single';
+    const n = this.format === 'double' ? 2 : 1;
     const side = (party: Monster[]): SideState => ({
-      party, active: null, hazards: { rocks: false, spikes: 0, tspikes: 0 }, reflect: 0, lightScreen: 0, tailwind: 0,
+      party, active: null, slots: Array.from({ length: n }, () => null), hazards: { rocks: false, spikes: 0, tspikes: 0 },
+      reflect: 0, lightScreen: 0, tailwind: 0, spreadGuard: false,
     });
     this.sides = [side(opts.player), side(opts.enemy)];
-    this.field = { weather: opts.weather ?? null, weatherTurns: opts.weather ? 9999 : 0, trickRoom: 0, turn: 0 };
+    this.field = { weather: opts.weather ?? null, weatherTurns: opts.weather ? 9999 : 0, terrain: null, trickRoom: 0, turn: 0 };
     this.enemyItems = [...(opts.enemyItems ?? [])];
   }
 
   // ------------------------------------------------------------ 公開 API
-  get player(): Combatant { return this.sides[0].active!; }
-  get enemy(): Combatant { return this.sides[1].active!; }
+  get player(): Combatant { return this.lead(0)!; }
+  get enemy(): Combatant { return this.lead(1)!; }
+  get isDouble(): boolean { return this.format === 'double'; }
+
+  /** 場の 先頭（シングルは active。ダブルは たおれていない 方を 先に） */
+  private lead(s: Side): Combatant | null {
+    const sd = this.sides[s];
+    if (!this.isDouble) return sd.active;
+    return sd.slots.find((c) => !!c && !isFainted(c.mon)) ?? sd.slots.find((c) => !!c) ?? null;
+  }
+
+  /** 場に いる（たおれていない）モンスター。場の 順 */
+  fielded(s: Side): Combatant[] {
+    return this.sides[s].slots.filter((c): c is Combatant => !!c && !isFainted(c.mon));
+  }
+
+  /** その 位置の モンスター（いなければ null） */
+  at(p: Pos): Combatant | null {
+    return this.sides[p.side].slots[p.slot] ?? null;
+  }
+
+  /** 味方（ダブルの となり。いなければ null） */
+  allyOf(c: Combatant): Combatant | null {
+    if (!this.isDouble) return null;
+    return this.fielded(c.side).find((x) => x !== c) ?? null;
+  }
+
+  /** 場に 出ている 手持ちの 番号（たおれていても 場に いれば ふくむ） */
+  onField(s: Side): number[] {
+    return this.sides[s].slots.filter((c): c is Combatant => !!c).map((c) => c.index);
+  }
+
+  /** 控え（場に いない、たたかえる モンスターの 番号） */
+  benchOf(s: Side): number[] {
+    const on = this.onField(s);
+    return this.sides[s].party.map((_m, i) => i).filter((i) => !isFainted(this.sides[s].party[i]) && !on.includes(i));
+  }
+
+  /** phase が 'switch'・'pivot' の とき、うめる 場所 */
+  get switchSlot(): number {
+    if (this.phase === 'pivot') return this.pivotSlot;
+    return this.pendingSwitch[0] ?? 0;
+  }
+
+  /**
+   * ダブル: その技で えらべる ねらい（相手 1 体の技は 場の 相手、だれでもの技は 味方も）。
+   * えらばない技（まとめて・自分・場）は あたる 位置を かえす（画面の しるし用）。
+   */
+  targetOptions(c: Combatant, mv: MoveData): { pick: boolean; targets: Pos[] } {
+    const tg = targetOf(mv);
+    const pos = (x: Combatant): Pos => ({ side: x.side, slot: x.slot });
+    const foes = this.fielded(other(c.side)).map(pos);
+    const ally = this.allyOf(c);
+    switch (tg) {
+      case 'foe': case 'randomFoe': return { pick: tg === 'foe' && foes.length > 1, targets: foes };
+      case 'any': {
+        const t = [...foes, ...(ally ? [pos(ally)] : [])];
+        return { pick: t.length > 1, targets: t };
+      }
+      case 'ally': return { pick: false, targets: ally ? [pos(ally)] : [] };
+      case 'foes': case 'foeSide': return { pick: false, targets: foes };
+      case 'all': return { pick: false, targets: [...foes, ...(ally ? [pos(ally)] : [])] };
+      case 'allySide': return { pick: false, targets: [pos(c), ...(ally ? [pos(ally)] : [])] };
+      case 'field': return { pick: false, targets: [...foes, pos(c), ...(ally ? [pos(ally)] : [])] };
+      default: return { pick: false, targets: [pos(c)] };
+    }
+  }
   get isWild(): boolean { return this.opts.kind === 'wild'; }
+  /** いまの フィールド（なければ null）。turns は のこりの ターン数 */
+  get terrain(): TerrainState | null { return this.field.terrain; }
+
+  /** その特性が 相手にも わかっているか（はたらいて 見えた） */
+  abilityKnown(m: Monster): boolean { return this.shownAbility.has(m.uid); }
+  /** 相手にも 見えた 技（つかった技） */
+  knownMoves(m: Monster): string[] { return [...(this.shownMoves.get(m.uid) ?? [])]; }
+  /** 場に 出たことが あるか（相手に 見えたか） */
+  wasSeen(m: Monster): boolean { return this.shownMons.has(m.uid); }
 
   start(): BattleEvent[] {
     this.ev = [];
+    if (this.isDouble) return this.startDouble();
     const e = this.sides[1].party.findIndex((m) => !isFainted(m));
     const p = this.sides[0].party.findIndex((m) => !isFainted(m));
     if (this.opts.kind === 'wild') {
@@ -151,24 +280,62 @@ export class Battle {
     }
     this.sendOut(1, e, false);
     this.sendOut(0, p, false);
-    this.entryEffects(this.order()[0]);
-    this.entryEffects(this.order()[1]);
+    const aura = this.opts.startBoosts;
+    if (aura && Object.values(aura).some((v) => v)) {
+      const foe = this.sides[1].active!;
+      this.msg(`${this.nameOf(foe)}は つよい オーラを まとっている！`);
+      this.boost(foe, aura, true);
+    }
+    const first = this.order();
+    this.entryEffectsOf(this.sides[first[0]].active);
+    this.entryEffectsOf(this.sides[first[1]].active);
     this.phase = 'action';
     return this.flush();
   }
 
+  /** ダブル: 2 体ずつ くりだす（1 体しか いなければ 1 体） */
+  private startDouble(): BattleEvent[] {
+    this.msg(this.opts.kind === 'wild' ? 'やせいの モンスターが あらわれた！' : `${this.opts.trainerName}が しょうぶを しかけて きた！`);
+    for (const side of [1, 0] as Side[]) {
+      const ids = this.sides[side].party.map((_m, i) => i).filter((i) => !isFainted(this.sides[side].party[i])).slice(0, 2);
+      ids.forEach((idx, slot) => this.sendOut(side, idx, false, slot));
+    }
+    // オーラ（startBoosts）は 相手 2 体とも
+    const aura = this.opts.startBoosts;
+    if (aura && Object.values(aura).some((v) => v)) {
+      for (const foe of this.fielded(1)) {
+        this.msg(`${this.nameOf(foe)}は つよい オーラを まとっている！`);
+        this.boost(foe, aura, true);
+      }
+    }
+    for (const c of this.orderAll()) this.entryEffectsOf(c);
+    this.markParticipants();
+    this.phase = 'action';
+    return this.flush();
+  }
+
+  /** プレイヤーが 道具を つかえない ときの ことば（つかえるなら null） */
+  get itemBlockReason(): string | null {
+    return this.opts.noItems ? 'この しょうぶでは どうぐを つかえない！' : null;
+  }
+
   /** プレイヤーが選べる技（PP・ちょうはつ・こだわり・いくさのベストを考慮） */
   usableMoves(): boolean[] {
-    const c = this.player;
+    return this.usableMovesOf(this.player);
+  }
+
+  /** そのモンスターが 選べる技（ダブルで 場の 2 体目にも つかう） */
+  usableMovesOf(c: Combatant): boolean[] {
     return c.mon.moves.map((s) => this.moveUsable(c, s.id, s.pp));
   }
 
-  mustStruggle(): boolean {
-    return this.usableMoves().every((x) => !x);
+  mustStruggle(c: Combatant = this.player): boolean {
+    return this.usableMovesOf(c).every((x) => !x);
   }
 
   canSwitchTo(i: number): boolean {
     const m = this.sides[0].party[i];
+    if (this.isDouble) return !!m && !isFainted(m) && !this.onField(0).includes(i);
     return !!m && !isFainted(m) && i !== this.player?.index;
   }
 
@@ -177,8 +344,8 @@ export class Battle {
   }
 
   /** 反動・ため技などで、このターンの行動が決まっている */
-  isForced(side: Side): boolean {
-    const c = this.sides[side].active;
+  isForced(side: Side, slot = 0): boolean {
+    const c = this.sides[side].slots[slot];
     return !!c && !!this.forcedAction(c);
   }
 
@@ -206,8 +373,11 @@ export class Battle {
     return this.rng();
   }
 
-  submit(action: Action): BattleEvent[] {
+  /** 1 ターン 進める。ダブルでは 場の 順に 行動の 配列（あいた 場所は 何でもよい） */
+  submit(actions: Action | (Action | null)[]): BattleEvent[] {
     if (this.phase !== 'action') return [];
+    if (this.isDouble) return this.submitDouble(Array.isArray(actions) ? actions : [actions]);
+    const action = Array.isArray(actions) ? actions[0]! : actions;
     this.ev = [];
     const pa = this.forcedAction(this.player) ?? action;
     const ea = this.forcedAction(this.enemy) ?? chooseEnemyAction(this);
@@ -226,17 +396,57 @@ export class Battle {
     return this.flush();
   }
 
-  /** ひんしの後の交代、またはとんぼ返り系の交代先を選ぶ */
+  private submitDouble(acts: (Action | null)[]): BattleEvent[] {
+    this.ev = [];
+    const foeActs = chooseDoubleActions(this, 1);
+    this.field.turn++;
+    this.turnsElapsed++;
+    this.chosenBy.clear();
+    const list: { side: Side; action: Action; c: Combatant }[] = [];
+    for (const side of [0, 1] as Side[]) {
+      this.sides[side].spreadGuard = false;
+      this.sides[side].slots.forEach((c, slot) => {
+        if (!c || isFainted(c.mon)) return;
+        const pick = side === 0 ? acts[slot] : foeActs[slot];
+        const action = this.forcedAction(c) ?? pick ?? this.fallbackAction(c);
+        this.chosenBy.set(c, action);
+        c.v.moved = false;
+        c.v.damageTaken = null;
+        c.v.flinch = false;
+        c.v.cheer = false;
+        c.v.drawFire = false;
+        c.v.turnsOut++;
+        list.push({ side, action, c });
+      });
+    }
+    this.markParticipants();
+    this.queue = this.orderActions(list);
+    this.runQueue();
+    return this.flush();
+  }
+
+  /** 行動が わたされなかった ときの 技（つかえる 最初の技。なければ やけっぱち） */
+  private fallbackAction(c: Combatant): Action {
+    return { kind: 'move', slot: this.usableMovesOf(c).indexOf(true) };
+  }
+
+  /** ひんしの後の交代、またはとんぼ返り系の交代先を選ぶ（ダブルは b.switchSlot の 場所に 出す） */
   submitSwitch(index: number): BattleEvent[] {
     this.ev = [];
     if (this.phase === 'pivot') {
-      this.switchTo(0, index);
+      this.switchTo(0, index, true, false, this.pivotSlot);
       this.pendingPivot = null;
       this.phase = 'action';
       this.runQueue();
       return this.flush();
     }
     if (this.phase !== 'switch') return [];
+    if (this.isDouble) {
+      const slot = this.pendingSwitch.shift() ?? 0;
+      this.switchTo(0, index, false, false, slot);
+      if (!this.ended && !this.pendingSwitch.length) this.afterTurnDouble(true);
+      return this.flush();
+    }
     this.switchTo(0, index, false);
     if (!this.ended) this.afterTurnReplacements();
     return this.flush();
@@ -272,6 +482,15 @@ export class Battle {
   private runQueue(): void {
     while (this.queue.length && !this.ended) {
       const q = this.queue.shift()!;
+      if (this.isDouble) {
+        // 交代・ひんしで 場を はなれた モンスターの 行動は とばす
+        const qc = q.c!;
+        if (this.sides[q.side].slots[qc.slot] !== qc || isFainted(qc.mon)) continue;
+        this.doAction(q.side, q.action, qc);
+        if (this.ended) return;
+        if (this.pendingPivot === 0) { this.phase = 'pivot'; return; }
+        continue;
+      }
       const c = this.sides[q.side].active;
       if (!c || isFainted(c.mon)) continue;
       this.doAction(q.side, q.action);
@@ -281,7 +500,43 @@ export class Battle {
     if (this.ended) return;
     this.endOfTurn();
     if (this.ended) return;
-    this.afterTurnReplacements();
+    if (this.isDouble) this.afterTurnDouble();
+    else this.afterTurnReplacements();
+  }
+
+  /**
+   * ダブル: ターンの 終わりに あいた 場所を 控えから うめる（プレイヤーが 先、相手が あと）。
+   * 控えが たりなければ その 場所は あける。playerDone は プレイヤーが 出し終えた とき。
+   */
+  private afterTurnDouble(playerDone = false): void {
+    if (this.checkEnd()) return;
+    if (!playerDone) {
+      this.pendingSwitch = [];
+      let bench = this.benchOf(0).length;
+      this.sides[0].slots.forEach((c, slot) => {
+        if (c && !isFainted(c.mon)) return;
+        if (bench > 0) { this.pendingSwitch.push(slot); bench--; } else if (c) this.place(0, slot, null);
+      });
+      if (this.pendingSwitch.length) { this.phase = 'switch'; return; }
+    }
+    this.enemyFillDouble();
+    if (this.ended) return;
+    this.phase = 'action';
+  }
+
+  private enemyFillDouble(): void {
+    // 出てすぐ しかけで たおれたら、続けて次を出す
+    for (let guard = 0; guard < 12 && !this.ended; guard++) {
+      const sd = this.sides[1];
+      const slot = sd.slots.findIndex((c) => !c || isFainted(c.mon));
+      if (slot < 0) return;
+      const next = this.benchOf(1).length ? chooseReplacementDouble(this, 1, slot, false) : -1;
+      if (next < 0) {
+        sd.slots.forEach((c, i) => { if (c && isFainted(c.mon)) this.place(1, i, null); });
+        return;
+      }
+      this.switchTo(1, next, false, false, slot);
+    }
   }
 
   private afterTurnReplacements(): void {
@@ -322,6 +577,8 @@ export class Battle {
     if (!alive(1)) {
       if (this.opts.kind === 'trainer') {
         this.msg(`${this.opts.trainerName}との しょうぶに かった！`);
+      }
+      if (this.opts.kind === 'trainer' && !this.opts.noPrize) {
         const last = this.sides[1].party[this.sides[1].party.length - 1];
         let prize = (this.opts.prizeBase ?? 40) * (last?.level ?? 5);
         if (this.sides[0].party.some((m) => m.item && ITEMS[m.item]?.held === 'amulet_coin')) prize *= 2;
@@ -360,19 +617,14 @@ export class Battle {
     return null;
   }
 
-  private orderActions(list: { side: Side; action: Action }[]): QueuedAction[] {
-    const q = list.map(({ side, action }) => {
-      const c = this.sides[side].active!;
+  private orderActions(list: { side: Side; action: Action; c?: Combatant }[]): QueuedAction[] {
+    const q = list.map(({ side, action, c: who }): QueuedAction => {
+      const c = who ?? this.sides[side].active!;
       let prio = 0;
       if (action.kind === 'switch') prio = 7;
       else if (action.kind === 'item' || action.kind === 'ball' || action.kind === 'run') prio = 8;
-      else if (action.kind === 'move') {
-        const mv = this.moveForSlot(c, action.slot);
-        prio = mv.prio ?? 0;
-        if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
-        if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
-      }
-      return { side, action, prio, speed: this.speedOf(c), tie: this.rng() };
+      else if (action.kind === 'move') prio = this.priorityOf(c, this.moveForSlot(c, action.slot));
+      return { side, action, prio, speed: this.speedOf(c), tie: this.rng(), ...(who ? { c: who } : {}) };
     });
     const tr = this.field.trickRoom > 0;
     q.sort((a, b) => {
@@ -383,18 +635,61 @@ export class Battle {
     return q;
   }
 
+  /** 技の優先度（いたずらずき・かぜきりを ふくむ） */
+  priorityOf(c: Combatant, mv: MoveData): number {
+    let prio = mv.prio ?? 0;
+    if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
+    if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
+    return prio;
+  }
+
+  /** 場に出たときの特性・ターンの終わりの順（速い順。同じなら でたらめ。さかさまのへやでは 遅い順） */
   private order(): [Side, Side] {
     const a = this.speedOf(this.sides[0].active!);
     const b = this.speedOf(this.sides[1].active!);
-    return a >= b ? [0, 1] : [1, 0];
+    let first: Side;
+    if (a === b) first = this.rng() < 0.5 ? 0 : 1;
+    else first = (a > b) !== (this.field.trickRoom > 0) ? 0 : 1;
+    return first === 0 ? [0, 1] : [1, 0];
+  }
+
+  /** ダブル: 場の 全員を 速い順に（同じなら でたらめ。さかさまのへやでは 遅い順） */
+  private orderAll(): Combatant[] {
+    const tr = this.field.trickRoom > 0;
+    const list = [...this.fielded(0), ...this.fielded(1)].map((c) => ({ c, s: this.speedOf(c), tie: this.rng() }));
+    list.sort((a, b) => (a.s !== b.s ? (tr ? a.s - b.s : b.s - a.s) : a.tie - b.tie));
+    return list.map((x) => x.c);
+  }
+
+  /** 相手（場に いて たおれていない。シングルは 正面の 1 体） */
+  private foesOf(c: Combatant): Combatant[] {
+    if (this.isDouble) return this.fielded(other(c.side));
+    const f = this.sides[other(c.side)].active;
+    return f && !isFainted(f.mon) ? [f] : [];
+  }
+
+  /** ダブル: 相手と 場に いっしょに いる 味方を、その相手の 経験値の 分配先に くわえる */
+  private markParticipants(): void {
+    const mine = this.fielded(0).map((c) => c.index);
+    for (const f of this.fielded(1)) {
+      let set = this.foeParticipants.get(f.mon.uid);
+      if (!set) this.foeParticipants.set(f.mon.uid, (set = new Set()));
+      for (const i of mine) set.add(i);
+    }
+  }
+
+  private place(side: Side, slot: number, c: Combatant | null): void {
+    this.sides[side].slots[slot] = c;
+    if (slot === 0) this.sides[side].active = c;
   }
 
   // ------------------------------------------------------------ 行動
-  private doAction(side: Side, a: Action): void {
-    const c = this.sides[side].active!;
+  private doAction(side: Side, a: Action, c: Combatant = this.sides[side].active!): void {
+    this.acting = c;
     switch (a.kind) {
       case 'switch':
-        this.switchTo(side, a.to);
+        if (this.isDouble && !this.benchOf(side).includes(a.to)) return; // もう 場に いる・たおれた
+        this.switchTo(side, a.to, true, false, c.slot);
         return;
       case 'run':
         this.tryRun();
@@ -412,7 +707,7 @@ export class Battle {
           c.v.moved = true;
           return;
         }
-        this.useMove(c, a.slot);
+        this.useMove(c, a.slot, a.aim);
         c.v.moved = true;
       }
     }
@@ -432,7 +727,7 @@ export class Battle {
     return true;
   }
 
-  private useMove(c: Combatant, slot: number): void {
+  private useMove(c: Combatant, slot: number, aim?: Pos): void {
     const foeSide: Side = c.side === 0 ? 1 : 0;
     const t = this.sides[foeSide].active!;
     let mv = this.moveForSlot(c, slot);
@@ -506,6 +801,7 @@ export class Battle {
       c.v.lastMove = mv.id;
       if (slot >= 0) this.spendPp(c, slot);
       c.v.charging = mv.id;
+      if (this.isDouble) c.v.aim = aim ?? null;
       if (mv.special === 'charge_turn') {
         c.v.semi = true;
         this.msg(mv.type === 'ground' ? `${this.nameOf(c)}は じめんに もぐった！` : `${this.nameOf(c)}は そらたかく とびあがった！`);
@@ -513,16 +809,38 @@ export class Battle {
       return;
     }
     if (charging) { c.v.charging = null; c.v.semi = false; } else if (slot >= 0) this.spendPp(c, slot);
+    if (this.isDouble) {
+      const targets = this.resolveTargets(c, mv, aim ?? c.v.aim);
+      c.v.aim = null;
+      this.announce(c, mv, targets);
+      c.v.lastMove = mv.id;
+      if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
+      this.executeDouble(c, mv, targets);
+      return;
+    }
     this.announce(c, mv);
     c.v.lastMove = mv.id;
     if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
 
     // ---- 対象への命中判定
-    const targetsFoe = !(mv.cat === 'status' && (FIELD_SPECIALS.has(mv.special ?? '') || mv.weather || this.selfTargeted(mv)));
-    if (targetsFoe) {
+    if (this.targetsFoe(mv)) {
       if (isFainted(t.mon)) { this.msg('しかし あいてが いない！'); return; }
       if (t.v.protect && mv.special !== 'roar') {
         this.msg(`${this.nameOf(t)}は まもりを かためている！`);
+        return;
+      }
+      if (this.sides[t.side].spreadGuard && isSpread(targetOf(mv))) {
+        this.msg(`${this.nameOf(t)}は いわの かべに まもられている！`);
+        return;
+      }
+      // ゆめうつつのにわ: 地面に いる 相手には 先制の技が とどかない
+      if (this.field.terrain?.id === 'psychic' && this.grounded(t) && this.priorityOf(c, mv) > 0) {
+        this.msg(`${this.nameOf(t)}は ふしぎな ちからに まもられている！`);
+        return;
+      }
+      // いたずらずきで 先に だした 変化技は あくタイプに きかない
+      if (mv.cat === 'status' && c.ability === 'prankster' && t.types.includes('dark')) {
+        this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
         return;
       }
       if (!this.checkSpecialPrecondition(c, t, mv)) return;
@@ -540,8 +858,95 @@ export class Battle {
     this.attack(c, t, mv);
   }
 
+  /**
+   * ダブル: 技の 対象を きめる。相手 1 体の技は ねらった 相手が いなければ もう 1 体へ。
+   * ひきつける技（draw_fire）と かみなりよせ・みずよせの 特性は 相手 1 体の技を よせる。自分・場の技は 空。
+   */
+  private resolveTargets(c: Combatant, mv: MoveData, aim: Pos | null): Combatant[] {
+    const tg = targetOf(mv);
+    const foes = this.fielded(other(c.side));
+    const ally = this.allyOf(c);
+    switch (tg) {
+      case 'self': case 'allySide': case 'foeSide': case 'field': return [];
+      case 'ally': return ally ? [ally] : [];
+      case 'foes': return foes;
+      case 'all': return ally ? [...foes, ally] : foes;
+      case 'randomFoe': return foes.length ? [foes[Math.floor(this.rng() * foes.length)]] : [];
+    }
+    // 1 体を ねらう技（foe・any）
+    if (aim && aim.side === c.side) {
+      const a = this.at(aim);
+      return tg === 'any' && a && a !== c && !isFainted(a.mon) ? [a] : [];
+    }
+    let t = foes.find((f) => f.slot === (aim?.slot ?? c.slot)) ?? foes[0];
+    if (!t) return [];
+    if (!t.v.drawFire) {
+      const lure = foes.find((f) => f.v.drawFire);
+      if (lure) t = lure;
+      else {
+        const type = this.moveType(c, mv);
+        const rod = type === 'electric' ? 'lightning_rod' : type === 'water' ? 'storm_drain' : null;
+        if (rod && t.ability !== rod) {
+          const r = [...foes, ...(ally ? [ally] : [])].find((x) => x !== t && x.ability === rod && !this.ignoresAbility(c, x));
+          if (r) t = r;
+        }
+      }
+    }
+    return [t];
+  }
+
+  /** ダブル: 対象ごとに まもる・命中を しらべてから、まとめて あてる（2 体以上なら 威力 0.75 倍） */
+  private executeDouble(c: Combatant, mv: MoveData, targets: Combatant[]): void {
+    const tg = targetOf(mv);
+    if (tg === 'self' || tg === 'allySide' || tg === 'foeSide' || tg === 'field') {
+      this.statusMove(c, c, mv);
+      return;
+    }
+    if (!targets.length) {
+      this.msg(tg === 'ally' ? 'しかし うまく きまらなかった！' : 'しかし あいてが いない！');
+      return;
+    }
+    const spread = isSpread(tg);
+    const hit: Combatant[] = [];
+    for (const t of targets) {
+      if (isFainted(t.mon)) continue;
+      const foe = t.side !== c.side;
+      if (t.v.protect && mv.special !== 'roar') { this.msg(`${this.nameOf(t)}は まもりを かためている！`); continue; }
+      if (spread && this.sides[t.side].spreadGuard) { this.msg(`${this.nameOf(t)}は いわの かべに まもられている！`); continue; }
+      if (foe && this.field.terrain?.id === 'psychic' && this.grounded(t) && this.priorityOf(c, mv) > 0) {
+        this.msg(`${this.nameOf(t)}は ふしぎな ちからに まもられている！`);
+        continue;
+      }
+      if (foe && mv.cat === 'status' && c.ability === 'prankster' && t.types.includes('dark')) {
+        this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
+        continue;
+      }
+      if (!this.checkSpecialPrecondition(c, t, mv)) continue;
+      if (!this.hits(c, t, mv)) { this.msg(`しかし ${this.nameOf(t)}には あたらなかった！`); continue; }
+      hit.push(t);
+    }
+    if (!hit.length) {
+      if (mv.special === 'explosion') { this.faintUser(c); this.checkFaints(c); }
+      return;
+    }
+    if (mv.cat === 'status') {
+      for (const t of hit) {
+        if (this.ended) return;
+        this.statusMove(c, t, mv);
+      }
+      return;
+    }
+    this.attackMulti(c, hit, mv, spread && hit.length > 1);
+  }
+
+  /** 相手に 向けて 出す技か（場や自分に はたらく 変化技は false。まもる・命中判定の 対象外） */
+  targetsFoe(mv: MoveData): boolean {
+    return !(mv.cat === 'status' && (FIELD_SPECIALS.has(mv.special ?? '') || mv.weather || mv.terrain || this.selfTargeted(mv)));
+  }
+
   private selfTargeted(mv: MoveData): boolean {
-    if (mv.target === 'self' || mv.target === 'field') return true;
+    const tg = mv.target;
+    if (tg === 'self' || tg === 'field' || tg === 'allySide' || tg === 'foeSide' || tg === 'ally') return true;
     if (mv.heal) return true;
     if (mv.boosts && mv.boostSelf) return true;
     return false;
@@ -552,7 +957,7 @@ export class Battle {
     const fail = () => { this.msg('しかし うまく きまらなかった！'); return false; };
     switch (mv.special) {
       case 'sucker_punch': {
-        const ta = this.chosen[t.side];
+        const ta = this.isDouble ? this.chosenBy.get(t) : this.chosen[t.side];
         if (t.v.moved || !ta || ta.kind !== 'move') return fail();
         const tm = this.moveForSlot(t, ta.slot);
         if (tm.cat === 'status') return fail();
@@ -575,44 +980,101 @@ export class Battle {
   }
 
   private hits(c: Combatant, t: Combatant, mv: MoveData): boolean {
-    if (c.ability === 'no_guard' || t.ability === 'no_guard') return true;
-    if (t.v.semi) return false;
-    if (!mv.acc) return true;
-    if (mv.cat === 'status' && t.side === c.side) return true;
-    let acc = mv.acc;
+    const acc = this.accuracyRaw(c, t, mv);
+    if (acc === 'always') return true;
+    return this.rng() * 100 < acc;
+  }
+
+  /** 当たる確率（0〜1。AI の見積もり用） */
+  accuracyOf(c: Combatant, t: Combatant, mv: MoveData): number {
+    const acc = this.accuracyRaw(c, t, mv);
+    return acc === 'always' ? 1 : Math.max(0, Math.min(1, acc / 100));
+  }
+
+  /** 命中（% の数。'always' は 判定なしで 当たる） */
+  private accuracyRaw(c: Combatant, t: Combatant, mv: MoveData): number | 'always' {
+    if (c.ability === 'no_guard' || t.ability === 'no_guard') return 'always';
+    // どくタイプが つかう もうどくの技は 必ず 当たる
+    if (mv.cat === 'status' && mv.status === 'tox' && c.types.includes('poison')) return 'always';
+    if (t.v.semi) return 0;
+    const w = this.field.weather;
+    const wAcc = w ? mv.weatherAcc?.[w] : undefined;
+    const base = wAcc ?? mv.acc;
+    if (!base) return 'always';
+    if (mv.cat === 'status' && t.side === c.side) return 'always';
+    let acc = base;
     const ignoreEva = c.ability === 'keen_eye';
     const stage = c.boosts.acc - (ignoreEva || c.ability === 'unaware' ? 0 : t.boosts.eva);
     acc *= accMult(stage);
     if (c.ability === 'compound_eyes') acc *= 1.3;
     if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
     if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
-    return this.rng() * 100 < acc;
+    return acc;
   }
 
   // ------------------------------------------------------------ 攻撃技
   private attack(c: Combatant, t: Combatant, mv: MoveData): void {
     const type = this.moveType(c, mv);
+    const r = this.strike(c, t, mv, type, false);
+    if (r === 'absorbed') return;
+    if (r === 'immune') {
+      if (mv.special === 'explosion') this.faintUser(c);
+      return;
+    }
+    if (mv.special === 'struggle') this.recoil(c, Math.max(1, Math.round(c.stats.hp / 4)), true);
+    else this.afterHit(c, t, mv, r.dealt, r.crit);
+  }
+
+  /** ダブル: 何体かに まとめて あてる（ダメージを ぜんぶ 先に、追加効果と 自分への 効果は あとで） */
+  private attackMulti(c: Combatant, targets: Combatant[], mv: MoveData, spread: boolean): void {
+    const type = this.moveType(c, mv);
+    const done: [Combatant, number][] = [];
+    for (const t of targets) {
+      const r = this.strike(c, t, mv, type, spread);
+      if (typeof r === 'object') done.push([t, r.dealt]);
+    }
+    if (mv.special === 'struggle') {
+      if (done.length) this.recoil(c, Math.max(1, Math.round(c.stats.hp / 4)), true);
+      this.checkFaints(c, ...targets);
+      return;
+    }
+    let total = 0;
+    for (const [t, dealt] of done) {
+      this.afterHit(c, t, mv, dealt, false, true);
+      total += dealt;
+    }
+    this.afterUser(c, mv, total, done.length > 0);
+    this.checkFaints(c, ...targets);
+  }
+
+  /**
+   * 1 体への ダメージ（連続攻撃も ふくむ）。吸収されたら 'absorbed'、きかなければ 'immune'。
+   * 追加効果は まだ（afterHit）。spread は まとめて あたる 技が 2 体以上に あたる とき。
+   */
+  private strike(c: Combatant, t: Combatant, mv: MoveData, type: TypeId, spread: boolean): { dealt: number; crit: boolean } | 'absorbed' | 'immune' {
     // 吸収・無効の特性
-    if (this.absorbs(c, t, mv, type)) return;
+    if (this.absorbs(c, t, mv, type)) return 'absorbed';
     let eff = this.effectiveness(c, t, mv, type);
     if (mv.special === 'fixed_level' || mv.special === 'half_hp' || mv.special === 'super_fang' || mv.special === 'counter'
       || mv.special === 'mirror_coat' || mv.special === 'struggle') {
-      if (eff === 0 && mv.special !== 'struggle') { this.msg(`${this.nameOf(t)}には きかない みたいだ……`); return; }
+      if (eff === 0 && mv.special !== 'struggle') {
+        this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
+        if (type === 'ground' && !t.types.includes('flying')) this.reveal(t);
+        return 'immune';
+      }
       let dmg = 0;
       if (mv.special === 'fixed_level') dmg = c.mon.level;
       else if (mv.special === 'half_hp' || mv.special === 'super_fang') dmg = Math.max(1, Math.floor(t.mon.hp / 2));
       else if (mv.special === 'counter' || mv.special === 'mirror_coat') dmg = (c.v.damageTaken?.amount ?? 0) * 2;
-      else dmg = this.calcDamage(c, t, mv, type, false, 1).damage;
-      this.ev.push({ t: 'hit', side: t.side, eff: 1, crit: false });
-      const dealt = this.damage(t, dmg, mv);
-      if (mv.special === 'struggle') this.recoil(c, Math.max(1, Math.floor(c.stats.hp / 4)), true);
-      else this.afterHit(c, t, mv, dealt, false);
-      return;
+      else dmg = this.calcDamage(c, t, mv, type, false, 1, spread).damage;
+      this.ev.push({ t: 'hit', ...this.pos(t), eff: 1, crit: false });
+      return { dealt: this.damage(t, dmg, mv), crit: false };
     }
     if (eff === 0) {
       this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
-      if (mv.special === 'explosion') this.faintUser(c);
-      return;
+      // ひこうタイプでないのに じめんの技が きかない → 浮いている 特性だと わかる
+      if (type === 'ground' && !t.types.includes('flying')) this.reveal(t);
+      return 'immune';
     }
     // 連続攻撃
     let hitsN = 1;
@@ -629,9 +1091,9 @@ export class Battle {
       if (isFainted(t.mon) || isFainted(c.mon)) break;
       const crit = this.rollCrit(c, t, mv);
       const roll = 85 + Math.floor(this.rng() * 16);
-      const r = this.calcDamage(c, t, mv, type, crit, roll / 100);
+      const r = this.calcDamage(c, t, mv, type, crit, roll / 100, spread);
       eff = r.eff;
-      this.ev.push({ t: 'hit', side: t.side, eff, crit });
+      this.ev.push({ t: 'hit', ...this.pos(t), eff, crit });
       const dealt = this.damage(t, r.damage, mv);
       total += dealt;
       anyCrit ||= crit;
@@ -639,13 +1101,16 @@ export class Battle {
       if (crit) this.msg('きゅうしょを とらえた！');
     }
     if (hitsN > 1) this.msg(`${count}かい あたった！`);
-    if (eff > 1) this.msg('ばつぐんに きいた！');
-    else if (eff < 1) this.msg('あまり きいていない ようだ……');
-    this.afterHit(c, t, mv, total, anyCrit);
+    if (eff > 1) this.msg(this.isDouble ? `${this.nameOf(t)}に ばつぐんに きいた！` : 'ばつぐんに きいた！');
+    else if (eff < 1) this.msg(this.isDouble ? `${this.nameOf(t)}には あまり きいていない ようだ……` : 'あまり きいていない ようだ……');
+    return { dealt: total, crit: anyCrit };
   }
 
-  /** ダメージのあとの処理（反動・吸収・追加効果・接触の特性・持ち物） */
-  private afterHit(c: Combatant, t: Combatant, mv: MoveData, dealt: number, _crit: boolean): void {
+  /**
+   * ダメージのあとの処理（反動・吸収・追加効果・接触の特性・持ち物）。
+   * multi（ダブルで まとめて あてた とき）は 相手ごとの 効果だけ。自分への 効果は afterUser で 1 回。
+   */
+  private afterHit(c: Combatant, t: Combatant, mv: MoveData, dealt: number, _crit: boolean, multi = false): void {
     if (dealt > 0) {
       t.v.damageTaken = { amount: dealt, cat: mv.cat };
       // こおりは ほのおの技で とける
@@ -659,21 +1124,13 @@ export class Battle {
       const amt = Math.max(1, Math.floor(dealt * mv.drain));
       if (this.heal(c, amt)) this.msg(`${this.nameOf(t)}から たいりょくを すいとった！`);
     }
-    // 反動
-    if (mv.recoil && dealt > 0 && c.ability !== 'rock_head' && c.ability !== 'magic_guard') {
-      this.recoil(c, Math.max(1, Math.floor(dealt * mv.recoil)), false);
-    }
-    // ちからのほうじゅ
-    if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'life_orb' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
-      this.damage(c, Math.max(1, Math.floor(c.stats.hp / 10)));
-      this.msg(`${this.nameOf(c)}は いのちを すこし けずった！`);
-    }
+    if (!multi) this.recoilAndOrb(c, mv, dealt);
     // 接触の特性・持ち物
     if (dealt > 0 && mv.flags?.includes('contact') && !isFainted(c.mon)) this.contactEffects(c, t);
     // 受けたときの特性
     if (dealt > 0 && !isFainted(t.mon)) {
-      if (t.ability === 'weak_armor' && mv.cat === 'phys') this.boost(t, { def: -1, spe: 2 }, true);
-      if (t.ability === 'justified' && this.moveType(c, mv) === 'dark') this.boost(t, { atk: 1 }, true);
+      if (t.ability === 'weak_armor' && mv.cat === 'phys') { this.reveal(t); this.boost(t, { def: -1, spe: 2 }, true); }
+      if (t.ability === 'justified' && this.moveType(c, mv) === 'dark') { this.reveal(t); this.boost(t, { atk: 1 }, true); }
     }
     // 追加効果
     if (dealt > 0 && !isFainted(t.mon)) this.secondary(c, t, mv);
@@ -697,6 +1154,22 @@ export class Battle {
         }
         break;
       case 'rapid_spin':
+      case 'recharge':
+      case 'explosion':
+      case 'pivot':
+        if (!multi) this.userSpecial(c, mv);
+        break;
+      case 'fake_out':
+        if (!isFainted(t.mon) && t.ability !== 'inner_focus') t.v.flinch = true;
+        break;
+    }
+    if (!multi) this.checkFaints(c, t);
+  }
+
+  /** 技を 出した 自分に はたらく 効果（はらう・反動で うごけない・ばくはつ・交代） */
+  private userSpecial(c: Combatant, mv: MoveData): void {
+    switch (mv.special) {
+      case 'rapid_spin':
         if (!isFainted(c.mon)) {
           const h = this.sides[c.side].hazards;
           if (h.rocks || h.spikes || h.tspikes || c.v.leechSeed) this.msg(`${this.nameOf(c)}は まわりの ものを はらいのけた！`);
@@ -710,9 +1183,15 @@ export class Battle {
       case 'explosion':
         this.faintUser(c);
         break;
-      case 'dream_eater':
-        break;
       case 'pivot':
+        if (this.isDouble) {
+          if (isFainted(c.mon) || !this.benchOf(c.side).length) break;
+          if (c.side === 0) { this.pendingPivot = 0; this.pivotSlot = c.slot; } else {
+            const next = chooseReplacementDouble(this, 1, c.slot, true);
+            if (next >= 0) this.switchTo(1, next, true, false, c.slot);
+          }
+          break;
+        }
         if (!isFainted(c.mon) && this.sides[c.side].party.some((m, i) => !isFainted(m) && i !== c.index)) {
           if (c.side === 0) this.pendingPivot = 0;
           else {
@@ -721,11 +1200,26 @@ export class Battle {
           }
         }
         break;
-      case 'fake_out':
-        if (!isFainted(t.mon) && t.ability !== 'inner_focus') t.v.flinch = true;
-        break;
     }
-    this.checkFaints(c, t);
+  }
+
+  /** 反動と ちからのほうじゅ */
+  private recoilAndOrb(c: Combatant, mv: MoveData, dealt: number): void {
+    // 反動
+    if (mv.recoil && dealt > 0 && c.ability !== 'rock_head' && c.ability !== 'magic_guard') {
+      this.recoil(c, Math.max(1, Math.floor(dealt * mv.recoil)), false);
+    }
+    // ちからのほうじゅ
+    if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'life_orb' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
+      this.damage(c, Math.max(1, Math.floor(c.stats.hp / 10)));
+      this.msg(`${this.nameOf(c)}は いのちを すこし けずった！`);
+    }
+  }
+
+  /** ダブル: まとめて あてた あとの 自分への 効果（反動・ほうじゅ・はらう・反動で うごけない・ばくはつ・交代）。any は 1 体でも あたった */
+  private afterUser(c: Combatant, mv: MoveData, total: number, any: boolean): void {
+    this.recoilAndOrb(c, mv, total);
+    if (any || mv.special === 'explosion') this.userSpecial(c, mv);
   }
 
   private rememberItem(m: Monster): void {
@@ -735,6 +1229,7 @@ export class Battle {
   private contactEffects(c: Combatant, t: Combatant): void {
     const ab = t.ability;
     if (CONTACT_PUNISH.has(ab) && c.ability !== 'magic_guard') {
+      this.reveal(t);
       this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8)));
       this.msg(`${this.nameOf(c)}は ${ABILITIES[ab].name}で きずついた！`);
     }
@@ -743,11 +1238,13 @@ export class Battle {
       this.msg(`${this.nameOf(c)}は とげとげかぶとで きずついた！`);
     }
     if (this.rng() < 0.3 && !isFainted(c.mon)) {
-      if (ab === 'static') this.tryStatus(t, c, 'par', true);
-      else if (ab === 'flame_body') this.tryStatus(t, c, 'brn', true);
-      else if (ab === 'poison_point') this.tryStatus(t, c, 'psn', true);
+      let ok = false;
+      if (ab === 'static') ok = this.tryStatus(t, c, 'par', true);
+      else if (ab === 'flame_body') ok = this.tryStatus(t, c, 'brn', true);
+      else if (ab === 'poison_point') ok = this.tryStatus(t, c, 'psn', true);
+      if (ok) this.reveal(t);
     }
-    if (ab === 'stamina' && !isFainted(t.mon)) this.boost(t, { def: 1 }, true);
+    if (ab === 'stamina' && !isFainted(t.mon)) { this.reveal(t); this.boost(t, { def: 1 }, true); }
   }
 
   private secondary(c: Combatant, t: Combatant, mv: MoveData): void {
@@ -769,12 +1266,19 @@ export class Battle {
     const fail = () => this.msg('しかし うまく きまらなかった！');
     const self = this.selfTargeted(mv);
     if (!self && t.ability === 'soundproof' && mv.flags?.includes('sound') && !this.ignoresAbility(c, t)) {
+      this.reveal(t);
       this.msg(`${this.nameOf(t)}には きこえて いない みたいだ……`); return;
     }
     if (!self && mv.flags?.includes('powder') && (t.types.includes('grass') || t.ability === 'overcoat')) {
+      if (!t.types.includes('grass')) this.reveal(t);
       this.msg(`${this.nameOf(t)}には きかない みたいだ……`); return;
     }
-    if (mv.weather) { this.setWeather(mv.weather, c); return; }
+    // でんきの 変化技（まひの技）は じめんタイプに きかない
+    if (!self && mv.status && mv.type === 'electric' && effectiveness('electric', t.types) === 0) {
+      this.msg(`${this.nameOf(t)}には きかない みたいだ……`); return;
+    }
+    if (mv.weather) { this.setWeather(mv.weather, c, true); return; }
+    if (mv.terrain) { this.setTerrain(mv.terrain, c, true); return; }
     switch (mv.special) {
       case 'protect':
       case 'endure': {
@@ -786,13 +1290,32 @@ export class Battle {
         } else { c.v.protectChain = 0; fail(); }
         return;
       }
+      case 'spread_guard': {
+        const p = c.v.protectChain === 0 ? 1 : 1 / Math.pow(3, c.v.protectChain);
+        if (this.rng() < p && this.queue.length > 0) {
+          this.sides[c.side].spreadGuard = true;
+          this.msg(`${this.sideName(c.side)}の まえに いわの かべが そびえたった！`);
+          c.v.protectChain++;
+        } else { c.v.protectChain = 0; fail(); }
+        return;
+      }
+      case 'ally_cheer':
+        if (!this.isDouble || t.side !== c.side || t === c || isFainted(t.mon) || t.v.moved) return fail();
+        t.v.cheer = true;
+        this.msg(`${this.nameOf(c)}は ${this.nameOf(t)}を おうえんしている！`);
+        return;
+      case 'draw_fire':
+        if (!this.isDouble) return fail();
+        c.v.drawFire = true;
+        this.msg(`${this.nameOf(c)}は ちゅうもくの まとに なった！`);
+        return;
       case 'leech_seed':
         if (t.types.includes('grass') || t.v.leechSeed) return fail();
         t.v.leechSeed = true;
         this.msg(`${this.nameOf(t)}に たねを うえつけた！`);
         return;
       case 'rest':
-        if (c.mon.hp >= c.stats.hp || c.ability === 'insomnia') return fail();
+        if (c.mon.hp >= c.stats.hp || c.ability === 'insomnia' || this.terrainBlocks(c, 'slp')) return fail();
         c.mon.status = null;
         this.setStatus(c, 'slp');
         c.mon.sleep = 3;
@@ -806,30 +1329,34 @@ export class Battle {
           this.finish(c.side === 0 ? 'flee' : 'run');
           return;
         }
-        const cand = this.sides[t.side].party.map((_m, i) => i).filter((i) => i !== t.index && !isFainted(this.sides[t.side].party[i]));
+        const cand = this.isDouble ? this.benchOf(t.side)
+          : this.sides[t.side].party.map((_m, i) => i).filter((i) => i !== t.index && !isFainted(this.sides[t.side].party[i]));
         if (!cand.length) return fail();
-        this.switchTo(t.side, cand[Math.floor(this.rng() * cand.length)], true, true);
+        this.switchTo(t.side, cand[Math.floor(this.rng() * cand.length)], true, true, t.slot);
         return;
       }
       case 'stealth_rock': {
-        const h = this.sides[t.side].hazards;
+        const fs = other(c.side);
+        const h = this.sides[fs].hazards;
         if (h.rocks) return fail();
         h.rocks = true;
-        this.msg(`${this.sideName(t.side)}の まわりに とがった いわが ういた！`);
+        this.msg(`${this.sideName(fs)}の まわりに とがった いわが ういた！`);
         return;
       }
       case 'spikes': {
-        const h = this.sides[t.side].hazards;
+        const fs = other(c.side);
+        const h = this.sides[fs].hazards;
         if (h.spikes >= 3) return fail();
         h.spikes++;
-        this.msg(`${this.sideName(t.side)}の あしもとに とげが ちらばった！`);
+        this.msg(`${this.sideName(fs)}の あしもとに とげが ちらばった！`);
         return;
       }
       case 'toxic_spikes': {
-        const h = this.sides[t.side].hazards;
+        const fs = other(c.side);
+        const h = this.sides[fs].hazards;
         if (h.tspikes >= 2) return fail();
         h.tspikes++;
-        this.msg(`${this.sideName(t.side)}の あしもとに どくの とげが ちらばった！`);
+        this.msg(`${this.sideName(fs)}の あしもとに どくの とげが ちらばった！`);
         return;
       }
       case 'reflect':
@@ -853,7 +1380,7 @@ export class Battle {
         else { this.field.trickRoom = 5; this.msg('くうかんが ゆがんで おそい ものから うごくように なった！'); }
         return;
       case 'haze':
-        for (const s of [0, 1] as Side[]) { const x = this.sides[s].active; if (x) x.boosts = freshBoosts(); }
+        for (const s of [0, 1] as Side[]) for (const x of this.sides[s].slots) if (x) x.boosts = freshBoosts();
         this.msg('すべての のうりょくの へんかが もとに もどった！');
         return;
       case 'focus_energy':
@@ -865,7 +1392,7 @@ export class Battle {
         if (c.mon.hp <= c.stats.hp / 2 || c.boosts.atk >= 6) return fail();
         this.damage(c, Math.floor(c.stats.hp / 2));
         c.boosts.atk = 6;
-        this.ev.push({ t: 'boost', side: c.side, stat: 'atk', delta: 6 });
+        this.ev.push({ t: 'boost', ...this.pos(c), stat: 'atk', delta: 6 });
         this.msg(`${this.nameOf(c)}は たいりょくを けずって こうげきを さいだいまで あげた！`);
         return;
       case 'pain_split': {
@@ -877,7 +1404,7 @@ export class Battle {
       }
       case 'heal_bell':
         for (const m of this.sides[c.side].party) { m.status = null; m.sleep = undefined; }
-        this.ev.push({ t: 'status', side: c.side, status: null });
+        for (const x of this.isDouble ? this.fielded(c.side) : [c]) this.ev.push({ t: 'status', ...this.pos(x), status: null });
         this.msg('なかまの じょうたいいじょうが すべて なおった！');
         return;
       case 'taunt':
@@ -886,7 +1413,7 @@ export class Battle {
         this.msg(`${this.nameOf(t)}は ちょうはつに のって しまった！`);
         return;
       case 'yawn':
-        if (t.v.yawn > 0 || t.mon.status) return fail();
+        if (t.v.yawn > 0 || t.mon.status || this.terrainBlocks(t, 'slp')) return fail();
         t.v.yawn = 2;
         this.msg(`${this.nameOf(t)}の まぶたが おもく なってきた……`);
         return;
@@ -932,6 +1459,10 @@ export class Battle {
 
   // ------------------------------------------------------------ ダメージ計算
   moveType(c: Combatant, mv: MoveData): TypeId {
+    if (mv.special === 'terrain_pulse') {
+      const tr = this.field.terrain?.id;
+      if (tr && this.grounded(c)) return TERRAIN_PULSE[tr];
+    }
     if (mv.special === 'weather_ball') {
       const w = this.field.weather;
       return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : 'normal';
@@ -973,6 +1504,7 @@ export class Battle {
     if (this.ignoresAbility(c, t)) return false;
     const ab = t.ability;
     const healIt = () => {
+      this.reveal(t);
       if (!this.heal(t, Math.floor(t.stats.hp / 4))) this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
       else this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で かいふくした！`);
       return true;
@@ -980,14 +1512,21 @@ export class Battle {
     if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin')) return healIt();
     if (type === 'electric' && ab === 'volt_absorb') return healIt();
     if (type === 'fire' && ab === 'flash_fire') {
+      this.reveal(t);
       t.v.flashFire = true;
       this.msg(`${this.nameOf(t)}の ほのおの いきおいが ました！`);
       return true;
     }
-    if (type === 'grass' && ab === 'sap_sipper') { this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`); this.boost(t, { atk: 1 }, true); return true; }
-    if (type === 'electric' && ab === 'lightning_rod') { this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`); this.boost(t, { spa: 1 }, true); return true; }
-    if (type === 'water' && ab === 'storm_drain') { this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`); this.boost(t, { spa: 1 }, true); return true; }
-    if (mv.flags?.includes('sound') && ab === 'soundproof') { this.msg(`${this.nameOf(t)}には きこえて いない みたいだ……`); return true; }
+    const catchIt = (b: Partial<Record<BoostKey, number>>) => {
+      this.reveal(t);
+      this.msg(`${this.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`);
+      this.boost(t, b, true);
+      return true;
+    };
+    if (type === 'grass' && ab === 'sap_sipper') return catchIt({ atk: 1 });
+    if (type === 'electric' && ab === 'lightning_rod') return catchIt({ spa: 1 });
+    if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
+    if (mv.flags?.includes('sound') && ab === 'soundproof') { this.reveal(t); this.msg(`${this.nameOf(t)}には きこえて いない みたいだ……`); return true; }
     return false;
   }
 
@@ -1012,6 +1551,9 @@ export class Battle {
       case 'acrobatics': if (!c.mon.item) p *= 2; break;
       case 'payback': if (t.v.moved) p *= 2; break;
       case 'weather_ball': if (this.field.weather) p *= 2; break;
+      case 'terrain_pulse': if (this.field.terrain && this.grounded(c)) p *= 2; break;
+      // ひだまりほう: あめ・すなあらし・ゆきでは 威力が 半分
+      case 'solar_beam': if (this.field.weather && this.field.weather !== 'sun') p = Math.floor(p / 2); break;
       case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
       case 'gyro_ball': p = Math.min(150, Math.floor((25 * this.speedOf(t)) / Math.max(1, this.speedOf(c))) + 1); break;
       case 'eruption': p = Math.max(1, Math.floor((150 * c.mon.hp) / c.stats.hp)); break;
@@ -1024,7 +1566,8 @@ export class Battle {
     return p;
   }
 
-  calcDamage(c: Combatant, t: Combatant, mv: MoveData, type: TypeId, crit: boolean, roll: number): { damage: number; eff: number } {
+  /** spread: まとめて あたる 技が 2 体以上に あたる（ダブル。0.75 倍） */
+  calcDamage(c: Combatant, t: Combatant, mv: MoveData, type: TypeId, crit: boolean, roll: number, spread = false): { damage: number; eff: number } {
     const eff = this.effectiveness(c, t, mv, type);
     if (eff === 0) return { damage: 0, eff };
     const phys = mv.cat === 'phys';
@@ -1050,9 +1593,17 @@ export class Battle {
     const low = c.mon.hp * 3 <= c.stats.hp;
     if (low && ((ab === 'overgrow' && type === 'grass') || (ab === 'blaze' && type === 'fire') || (ab === 'torrent' && type === 'water') || (ab === 'swarm' && type === 'bug'))) power *= 1.5;
     if (c.v.flashFire && type === 'fire') power *= 1.5;
+    if (c.v.cheer) power *= 1.5;
     if (!this.ignoresAbility(c, t)) {
       if (t.ability === 'thick_fat' && (type === 'fire' || type === 'ice')) power *= 0.5;
       if (t.ability === 'dry_skin' && type === 'fire') power *= 1.25;
+    }
+    // フィールド: 地面に いる 側の 技が 1.3 倍。あさもやは ドラゴンの技、わかばは 地面を ゆらす技を 半分に
+    const terr = this.field.terrain?.id;
+    if (terr) {
+      if (TERRAIN_TYPE[terr] === type && this.grounded(c)) power *= 1.3;
+      if (terr === 'misty' && type === 'dragon' && this.grounded(t)) power *= 0.5;
+      if (terr === 'grassy' && mv.flags?.includes('quake') && this.grounded(t)) power *= 0.5;
     }
     power = Math.max(1, Math.floor(power));
 
@@ -1086,6 +1637,7 @@ export class Battle {
     D = Math.max(1, D);
 
     let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
+    if (spread) dmg = pokeRound(dmg * 0.75);
     // 天気
     const w = this.field.weather;
     if (w === 'sun') { if (type === 'fire') dmg = pokeRound(dmg * 1.5); else if (type === 'water') dmg = pokeRound(dmg * 0.5); }
@@ -1099,7 +1651,8 @@ export class Battle {
     // その他の補正
     let other = 1;
     const sideT = this.sides[t.side];
-    if (!crit && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= 0.5;
+    // かべ: シングルは 半分、ダブルは 2/3 ほど
+    if (!crit && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= this.isDouble ? 2732 / 4096 : 0.5;
     if (!this.ignoresAbility(c, t)) {
       if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
       if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
@@ -1111,10 +1664,13 @@ export class Battle {
     return { damage: Math.max(1, dmg), eff };
   }
 
+  /** こんらんの 自分への こうげき（威力 40 の タイプなし 物理。乱数 85〜100%） */
   private confusionDamage(c: Combatant): number {
     const A = Math.floor(c.stats.atk * stageMult(c.boosts.atk));
     const D = Math.max(1, Math.floor(c.stats.def * stageMult(c.boosts.def)));
-    return Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * 40 * A) / D) / 50) + 2;
+    const base = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * 40 * A) / D) / 50) + 2;
+    const roll = 85 + Math.floor(this.rng() * 16);
+    return Math.max(1, Math.floor((base * roll) / 100));
   }
 
   speedOf(c: Combatant): number {
@@ -1137,7 +1693,7 @@ export class Battle {
       const full = c.mon.hp === c.stats.hp;
       const sash = c.mon.item && ITEMS[c.mon.item]?.held === 'focus_sash' && full;
       if (c.v.endure) { dmg = c.mon.hp - 1; this.pushHp(c, c.mon.hp - dmg); this.msg(`${this.nameOf(c)}は こらえた！`); c.mon.hp -= dmg; return dmg; }
-      if (full && c.ability === 'sturdy') { dmg = c.mon.hp - 1; c.mon.hp -= dmg; this.pushHp(c, c.mon.hp); this.msg(`${this.nameOf(c)}は ふんばって もちこたえた！`); return dmg; }
+      if (full && c.ability === 'sturdy') { this.reveal(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; this.pushHp(c, c.mon.hp); this.msg(`${this.nameOf(c)}は ふんばって もちこたえた！`); return dmg; }
       if (sash) { dmg = c.mon.hp - 1; c.mon.hp -= dmg; this.pushHp(c, c.mon.hp); this.msg(`${this.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; return dmg; }
     }
     c.mon.hp -= dmg;
@@ -1166,7 +1722,12 @@ export class Battle {
   }
 
   private pushHp(c: Combatant, hp: number): void {
-    this.ev.push({ t: 'hp', side: c.side, hp });
+    this.ev.push({ t: 'hp', ...this.pos(c), hp });
+  }
+
+  /** イベント用の 位置（slot 0 は はぶく。シングルの イベントは 前と おなじ 形） */
+  private pos(c: Combatant): { side: Side; slot?: number } {
+    return c.slot ? { side: c.side, slot: c.slot } : { side: c.side };
   }
 
   private berryCheck(c: Combatant): void {
@@ -1196,10 +1757,15 @@ export class Battle {
       || ((s === 'psn' || s === 'tox') && (t.types.includes('poison') || t.types.includes('steel')))
       || (s === 'frz' && t.types.includes('ice'));
     const immuneAb = (s === 'slp' && ab === 'insomnia') || ((s === 'psn' || s === 'tox') && ab === 'immunity')
-      || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward'
-      || (s === 'frz' && this.field.weather === 'sun');
-    if (immuneType || immuneAb) {
+      || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward';
+    const immuneSun = s === 'frz' && this.field.weather === 'sun';
+    if (immuneType || immuneAb || immuneSun) {
+      if (immuneAb && !immuneType) this.reveal(t);
       if (!fromAbility) this.msg(`${this.nameOf(t)}には きかない みたいだ……`);
+      return false;
+    }
+    if (this.terrainBlocks(t, s)) {
+      if (!fromAbility) this.msg(`${this.nameOf(t)}は ${TERRAIN_NAMES[this.field.terrain!.id]}に まもられている！`);
       return false;
     }
     this.setStatus(t, s);
@@ -1222,11 +1788,13 @@ export class Battle {
   private setStatus(c: Combatant, s: MajorStatus | null): void {
     c.mon.status = s;
     if (!s) c.mon.sleep = undefined;
-    this.ev.push({ t: 'status', side: c.side, status: s });
+    this.ev.push({ t: 'status', ...this.pos(c), status: s });
   }
 
   private confuse(t: Combatant): boolean {
-    if (t.v.confusion > 0 || t.ability === 'own_tempo' || isFainted(t.mon)) return false;
+    if (t.v.confusion > 0 || isFainted(t.mon)) return false;
+    if (t.ability === 'own_tempo') { this.reveal(t); return false; }
+    if (this.field.terrain?.id === 'misty' && this.grounded(t)) return false;
     t.v.confusion = 2 + Math.floor(this.rng() * 4);
     this.msg(`${this.nameOf(t)}は こんらんした！`);
     return true;
@@ -1240,9 +1808,9 @@ export class Battle {
       if (!d) continue;
       if (d < 0 && !self && src && src.side !== c.side) {
         const ign = this.ignoresAbility(src, c);
-        if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward')) { this.msg(`${this.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
-        if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { this.msg(`${this.nameOf(c)}の こうげきは さがらなかった！`); continue; }
-        if (!ign && c.ability === 'keen_eye' && k === 'acc') { this.msg(`${this.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
+        if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward')) { this.reveal(c); this.msg(`${this.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
+        if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { this.reveal(c); this.msg(`${this.nameOf(c)}の こうげきは さがらなかった！`); continue; }
+        if (!ign && c.ability === 'keen_eye' && k === 'acc') { this.reveal(c); this.msg(`${this.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
       }
       const cur = c.boosts[k];
       const next = Math.max(-6, Math.min(6, cur + d));
@@ -1250,23 +1818,41 @@ export class Battle {
       if (d === 0) { this.msg(`${this.nameOf(c)}の ${STAT_NAMES[k]}は もう ${d0 > 0 ? 'あがらない' : 'さがらない'}！`); continue; }
       c.boosts[k] = next;
       any = true;
-      this.ev.push({ t: 'boost', side: c.side, stat: k, delta: d });
+      this.ev.push({ t: 'boost', ...this.pos(c), stat: k, delta: d });
       const deg = Math.abs(d) >= 3 ? 'ものすごく ' : Math.abs(d) === 2 ? 'ぐんと ' : '';
       this.msg(`${this.nameOf(c)}の ${STAT_NAMES[k]}が ${deg}${d > 0 ? 'あがった！' : 'さがった！'}`);
       if (d < 0 && src && src.side !== c.side) {
-        if (c.ability === 'defiant') this.boost(c, { atk: 2 }, true);
-        if (c.ability === 'competitive') this.boost(c, { spa: 2 }, true);
+        if (c.ability === 'defiant') { this.reveal(c); this.boost(c, { atk: 2 }, true); }
+        if (c.ability === 'competitive') { this.reveal(c); this.boost(c, { spa: 2 }, true); }
       }
     }
     return any;
   }
 
-  private setWeather(w: Weather, by: Combatant | null): void {
-    if (this.field.weather === w) { if (by) this.msg('しかし うまく きまらなかった！'); return; }
+  /** 天気を変える（5 ターン。天気を のばす 持ち物なら 8 ターン）。fromMove は 技（失敗の言葉を出す） */
+  private setWeather(w: Weather, by: Combatant | null, fromMove: boolean): void {
+    if (this.field.weather === w) { if (fromMove) this.msg('しかし うまく きまらなかった！'); return; }
+    const rock = !!by?.mon.item && ITEMS[by.mon.item]?.held === WEATHER_ROCK[w];
     this.field.weather = w;
-    this.field.weatherTurns = 5;
+    this.field.weatherTurns = rock ? 8 : 5;
     this.ev.push({ t: 'weather', weather: w });
     this.msg(WEATHER_START[w]);
+  }
+
+  /** フィールドを変える（5 ターン。のばす 持ち物なら 8 ターン） */
+  private setTerrain(id: Terrain, by: Combatant | null, fromMove: boolean): void {
+    if (this.field.terrain?.id === id) { if (fromMove) this.msg('しかし うまく きまらなかった！'); return; }
+    const ext = !!by?.mon.item && ITEMS[by.mon.item]?.held === 'terrain_extender';
+    this.field.terrain = { id, turns: ext ? 8 : 5 };
+    this.ev.push({ t: 'terrain', terrain: id });
+    this.msg(TERRAIN_START[id]);
+  }
+
+  /** フィールドが その状態異常を ふせぐか（地面に いる モンスターだけ） */
+  terrainBlocks(c: Combatant, s: MajorStatus): boolean {
+    const tr = this.field.terrain?.id;
+    if (!tr || !this.grounded(c)) return false;
+    return tr === 'misty' || (tr === 'electric' && s === 'slp');
   }
 
   private checkFaints(...cs: Combatant[]): void {
@@ -1275,14 +1861,16 @@ export class Battle {
       c.v.faintDone = true;
       c.v.charging = null;
       c.v.semi = false;
-      this.ev.push({ t: 'faint', side: c.side });
+      this.ev.push({ t: 'faint', ...this.pos(c) });
       this.msg(`${this.nameOf(c)}は めを まわした！`);
       c.mon.status = null;
       c.mon.sleep = undefined;
       if (c.side === 0) c.mon.friendship = Math.max(0, c.mon.friendship - 1);
-      const other = this.sides[c.side === 0 ? 1 : 0].active;
-      if (other && !isFainted(other.mon) && other.ability === 'moxie') this.boost(other, { atk: 1 }, true);
+      // いきおいづく: シングルは 正面の 相手、ダブルは たおした 相手
+      const foe = this.isDouble ? (this.acting && this.acting.side !== c.side ? this.acting : null) : this.sides[c.side === 0 ? 1 : 0].active;
+      if (foe && !isFainted(foe.mon) && foe.ability === 'moxie') { this.reveal(foe); this.boost(foe, { atk: 1 }, true); }
       if (c.side === 1) this.awardExp(c);
+      else if (this.isDouble) for (const set of this.foeParticipants.values()) set.delete(c.index);
       else this.participants.delete(c.index);
       const alive = (s: Side) => this.sides[s].party.some((m) => !isFainted(m));
       if (!alive(0) || !alive(1)) this.checkEnd();
@@ -1290,15 +1878,22 @@ export class Battle {
   }
 
   // ------------------------------------------------------------ 経験値
+  /**
+   * たおした・つかまえた 相手 1 匹ぶんの 経験値と努力値を くばる（現行世代: つかまえても もらえる）。
+   * その相手と 戦った 仲間は まるごと、がくしゅうのわ が オンなら 戦っていない 仲間も 半分。
+   */
   private awardExp(foe: Combatant): void {
+    if (this.opts.noExp) return;
     const s = speciesOf(foe.mon);
     const party = this.sides[0].party;
+    // ダブル: その相手と 場に いっしょに いた 味方が 戦った ことになる
+    const foughtSet = this.isDouble ? this.foeParticipants.get(foe.mon.uid) ?? new Set<number>() : this.participants;
     party.forEach((m, i) => {
       if (isFainted(m)) return;
-      const fought = this.participants.has(i);
+      const fought = foughtSet.has(i);
       if (!fought && !this.opts.expShare) return;
       const lucky = !!m.item && ITEMS[m.item]?.held === 'lucky_egg';
-      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : 0.5 });
+      const gained = expGain(s.expYield, foe.mon.level, m.level, { lucky, share: fought ? undefined : this.opts.expShareRate ?? 0.5 });
       addEvs(m, s.evYield);
       if (m.level >= 100) return;
       const from = expProgress(m);
@@ -1309,15 +1904,17 @@ export class Battle {
         this.leveled.add(m.uid);
         this.ev.push({ t: 'level', index: i, level: u.level, before: u.before, after: u.after });
         this.msg(`${displayName(m)}は レベル ${u.level}に あがった！`);
-        const act = this.sides[0].active;
-        if (act && act.index === i) {
-          act.stats = calcStats(m);
-          this.pushHp(act, m.hp);
+        for (const act of this.sides[0].slots) {
+          if (act && act.index === i) {
+            act.stats = calcStats(m);
+            this.pushHp(act, m.hp);
+          }
         }
         for (const id of u.learned) this.msg(`${displayName(m)}は ${MOVES[id]?.name}を おぼえた！`);
         for (const id of u.pending) this.ev.push({ t: 'learn', index: i, move: id });
       }
     });
+    if (this.isDouble) { this.foeParticipants.delete(foe.mon.uid); return; }
     // 次の相手に向けて、いま場にいる味方だけを参加者にする
     this.participants.clear();
     const act = this.sides[0].active;
@@ -1325,44 +1922,46 @@ export class Battle {
   }
 
   // ------------------------------------------------------------ 交代
-  private makeCombatant(side: Side, index: number): Combatant {
+  private makeCombatant(side: Side, index: number, slot = 0): Combatant {
     const mon = this.sides[side].party[index];
     const s = speciesOf(mon);
     return {
-      mon, index, side, stats: calcStats(mon), boosts: freshBoosts(), types: [...s.types], ability: mon.ability, v: freshVolatile(),
+      mon, index, side, slot, stats: calcStats(mon), boosts: freshBoosts(), types: [...s.types], ability: mon.ability, v: freshVolatile(),
     };
   }
 
-  private sendOut(side: Side, index: number, effects = true): void {
-    const c = this.makeCombatant(side, index);
-    this.sides[side].active = c;
+  private sendOut(side: Side, index: number, effects = true, slot = 0): void {
+    const c = this.makeCombatant(side, index, slot);
+    this.place(side, slot, c);
+    this.shownMons.add(c.mon.uid);
+    if (this.isDouble) this.markParticipants();
     if (side === 0) {
-      this.participants.add(index);
+      if (!this.isDouble) this.participants.add(index);
       this.msg(`ゆけっ！ ${displayName(c.mon)}！`);
     } else if (this.opts.kind === 'trainer') {
       this.msg(`${this.opts.trainerName}は ${displayName(c.mon)}を くりだした！`);
     }
     const m = c.mon;
-    this.ev.push({ t: 'send', side, index, snap: { species: m.species, level: m.level, hp: m.hp, maxHp: c.stats.hp, status: m.status, exp: expProgress(m), shiny: m.shiny } });
+    this.ev.push({ t: 'send', ...this.pos(c), index, snap: { species: m.species, level: m.level, hp: m.hp, maxHp: c.stats.hp, status: m.status, exp: expProgress(m), shiny: m.shiny } });
     this.pushHp(c, c.mon.hp);
     if (effects) {
       this.hazardDamage(c);
-      if (!isFainted(c.mon)) this.entryEffects(side);
+      if (!isFainted(c.mon)) this.entryEffectsOf(c);
     }
   }
 
-  private switchTo(side: Side, index: number, announce = true, forced = false): void {
-    const old = this.sides[side].active;
+  private switchTo(side: Side, index: number, announce = true, forced = false, slot = 0): void {
+    const old = this.sides[side].slots[slot];
     if (old && !isFainted(old.mon)) {
       if (old.ability === 'natural_cure' && old.mon.status) old.mon.status = null;
       if (old.ability === 'regenerator') old.mon.hp = Math.min(old.stats.hp, old.mon.hp + Math.floor(old.stats.hp / 3));
       if (old.v.roost) old.types = [...speciesOf(old.mon).types];
       if (announce && !forced) this.msg(side === 0 ? `もどれ！ ${displayName(old.mon)}！` : `${this.opts.trainerName}は ${displayName(old.mon)}を ひっこめた！`);
-      this.ev.push({ t: 'recall', side });
+      this.ev.push({ t: 'recall', ...this.pos(old) });
     }
     if (forced) this.msg(`${displayName(this.sides[side].party[index])}は ばに ひきずりだされた！`);
-    this.sendOut(side, index, true);
-    this.checkFaints(this.sides[side].active!);
+    this.sendOut(side, index, true, slot);
+    this.checkFaints(this.sides[side].slots[slot]!);
   }
 
   private hazardDamage(c: Combatant): void {
@@ -1384,29 +1983,40 @@ export class Battle {
     }
   }
 
-  private entryEffects(side: Side): void {
-    const c = this.sides[side].active;
-    const foe = this.sides[side === 0 ? 1 : 0].active;
+  /** 場に 出たときの 特性（すごみは 場の 相手 全員に） */
+  private entryEffectsOf(c: Combatant | null): void {
     if (!c || isFainted(c.mon)) return;
+    const weather: Record<string, Weather> = { drought: 'sun', drizzle: 'rain', sand_stream: 'sand', snow_warning: 'snow' };
     switch (c.ability) {
-      case 'intimidate':
-        if (foe && !isFainted(foe.mon)) {
-          this.msg(`${this.nameOf(c)}の すごみ！`);
-          if (foe.ability === 'inner_focus' || foe.ability === 'own_tempo') this.msg(`${this.nameOf(foe)}には きかなかった！`);
+      case 'intimidate': {
+        const foes = this.foesOf(c);
+        if (!foes.length) break;
+        this.reveal(c);
+        this.msg(`${this.nameOf(c)}の すごみ！`);
+        for (const foe of foes) {
+          if (foe.ability === 'inner_focus' || foe.ability === 'own_tempo') { this.reveal(foe); this.msg(`${this.nameOf(foe)}には きかなかった！`); }
           else this.boost(foe, { atk: -1 }, false, c);
         }
         break;
-      case 'drought': this.setWeather('sun', null); break;
-      case 'drizzle': this.setWeather('rain', null); break;
-      case 'sand_stream': this.setWeather('sand', null); break;
-      case 'snow_warning': this.setWeather('snow', null); break;
-      case 'pressure': this.msg(`${this.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
+      }
+      case 'drought': case 'drizzle': case 'sand_stream': case 'snow_warning':
+        this.reveal(c);
+        this.setWeather(weather[c.ability], c, false);
+        break;
+      case 'electric_surge': case 'grassy_surge': case 'psychic_surge': case 'misty_surge':
+        this.reveal(c);
+        if (this.field.terrain?.id !== SURGE[c.ability]) this.msg(`${this.nameOf(c)}の ${ABILITIES[c.ability].name}！`);
+        this.setTerrain(SURGE[c.ability], c, false);
+        break;
+      case 'pressure': this.reveal(c); this.msg(`${this.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
     }
   }
 
   // ------------------------------------------------------------ ターンの終わり
   private endOfTurn(): void {
-    const order = this.order();
+    this.acting = null;
+    // 速い順（シングルは 2 体の 順、ダブルは 場の 全員）
+    const order: (Combatant | null)[] = this.isDouble ? this.orderAll() : this.order().map((s) => this.sides[s].active);
     const w = this.field.weather;
     // 天気
     if (w && this.field.weatherTurns < 9999) {
@@ -1418,30 +2028,31 @@ export class Battle {
       }
     }
     const w2 = this.field.weather;
-    for (const s of order) {
-      const c = this.sides[s].active;
+    for (const c of order) {
       if (!c || isFainted(c.mon)) continue;
       if (w2 === 'sand' && !c.types.some((t) => t === 'rock' || t === 'ground' || t === 'steel')
         && !['sand_rush', 'sand_force', 'overcoat', 'magic_guard'].includes(c.ability)) {
         this.damage(c, Math.max(1, Math.floor(c.stats.hp / 16)));
         this.msg(`すなあらしが ${this.nameOf(c)}を おそう！`);
       }
-      if (w2 === 'rain' && (c.ability === 'rain_dish' || c.ability === 'tide_heart') && this.heal(c, Math.floor(c.stats.hp / 16))) this.msg(`${this.nameOf(c)}は あまつゆで かいふくした！`);
-      if (w2 === 'rain' && c.ability === 'dry_skin' && this.heal(c, Math.floor(c.stats.hp / 8))) this.msg(`${this.nameOf(c)}は あめで うるおった！`);
-      if (w2 === 'sun' && (c.ability === 'dry_skin' || c.ability === 'solar_power')) { this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8))); this.msg(`${this.nameOf(c)}は ひざしで たいりょくが へった！`); }
-      if (w2 === 'snow' && c.ability === 'ice_body' && this.heal(c, Math.floor(c.stats.hp / 16))) this.msg(`${this.nameOf(c)}は ゆきで かいふくした！`);
-      if (w2 === 'rain' && c.ability === 'hydration' && c.mon.status) { this.setStatus(c, null); this.msg(`${this.nameOf(c)}の じょうたいが なおった！`); }
+      if (w2 === 'rain' && (c.ability === 'rain_dish' || c.ability === 'tide_heart') && this.heal(c, Math.floor(c.stats.hp / 16))) { this.reveal(c); this.msg(`${this.nameOf(c)}は あまつゆで かいふくした！`); }
+      if (w2 === 'rain' && c.ability === 'dry_skin' && this.heal(c, Math.floor(c.stats.hp / 8))) { this.reveal(c); this.msg(`${this.nameOf(c)}は あめで うるおった！`); }
+      if (w2 === 'sun' && (c.ability === 'dry_skin' || c.ability === 'solar_power')) { this.reveal(c); this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8))); this.msg(`${this.nameOf(c)}は ひざしで たいりょくが へった！`); }
+      if (w2 === 'snow' && c.ability === 'ice_body' && this.heal(c, Math.floor(c.stats.hp / 16))) { this.reveal(c); this.msg(`${this.nameOf(c)}は ゆきで かいふくした！`); }
+      if (w2 === 'rain' && c.ability === 'hydration' && c.mon.status) { this.reveal(c); this.setStatus(c, null); this.msg(`${this.nameOf(c)}の じょうたいが なおった！`); }
       this.checkFaints(c);
       if (this.ended) return;
     }
-    for (const s of order) {
-      const c = this.sides[s].active;
+    for (const c of order) {
       if (!c || isFainted(c.mon)) continue;
       const it = c.mon.item ? ITEMS[c.mon.item] : undefined;
+      // わかばのにわ: 地面に いる モンスターは 1/16 かいふく
+      if (this.field.terrain?.id === 'grassy' && this.grounded(c) && this.heal(c, Math.max(1, Math.floor(c.stats.hp / 16)))) this.msg(`${this.nameOf(c)}は わかばの めぐみで かいふくした！`);
       if (it?.held === 'leftovers' && this.heal(c, Math.max(1, Math.floor(c.stats.hp / 16)))) this.msg(`${this.nameOf(c)}は いやしのこけで すこし かいふくした。`);
       // やどりぎ
       if (c.v.leechSeed) {
-        const foe = this.sides[s === 0 ? 1 : 0].active;
+        const fs = this.fielded(other(c.side));
+        const foe = this.isDouble ? fs.find((f) => f.slot === c.slot) ?? fs[0] ?? null : this.sides[other(c.side)].active;
         if (foe && !isFainted(foe.mon) && c.ability !== 'magic_guard') {
           const d = this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8)));
           this.heal(foe, d);
@@ -1452,9 +2063,15 @@ export class Battle {
       if (!isFainted(c.mon) && c.ability !== 'magic_guard') {
         if (c.mon.status === 'brn') { this.damage(c, Math.max(1, Math.floor(c.stats.hp / 16))); this.msg(`${this.nameOf(c)}は やけどの いたみに たえている！`); }
         if (c.mon.status === 'psn' || c.mon.status === 'tox') {
-          if (c.ability === 'poison_heal') { if (this.heal(c, Math.floor(c.stats.hp / 8))) this.msg(`${this.nameOf(c)}は どくで げんきに なった！`); }
+          if (c.ability === 'poison_heal') { if (this.heal(c, Math.floor(c.stats.hp / 8))) { this.reveal(c); this.msg(`${this.nameOf(c)}は どくで げんきに なった！`); } }
           else if (c.mon.status === 'psn') { this.damage(c, Math.max(1, Math.floor(c.stats.hp / 8))); this.msg(`${this.nameOf(c)}は どくで くるしんでいる！`); }
-          else { c.v.toxic = Math.max(1, c.v.toxic); this.damage(c, Math.max(1, Math.floor((c.stats.hp * c.v.toxic) / 16))); c.v.toxic++; this.msg(`${this.nameOf(c)}は もうどくで くるしんでいる！`); }
+          else {
+            // もうどく: n/16（n は 1 から 1 ターンごとに ふえ、15 まで）
+            c.v.toxic = Math.min(15, Math.max(1, c.v.toxic));
+            this.damage(c, Math.max(1, Math.floor((c.stats.hp * c.v.toxic) / 16)));
+            c.v.toxic++;
+            this.msg(`${this.nameOf(c)}は もうどくで くるしんでいる！`);
+          }
         }
       }
       // あくび
@@ -1464,25 +2081,32 @@ export class Battle {
       }
       if (c.v.taunt > 0) { c.v.taunt--; if (c.v.taunt === 0) this.msg(`${this.nameOf(c)}の ちょうはつの こうかが とけた。`); }
       if (!isFainted(c.mon)) {
-        if (c.ability === 'speed_boost' && c.v.turnsOut > 0) this.boost(c, { spe: 1 }, true);
-        if (c.ability === 'shed_skin' && c.mon.status && this.rng() < 1 / 3) { this.setStatus(c, null); this.msg(`${this.nameOf(c)}は ぬけがわって げんきに なった！`); }
+        if (c.ability === 'speed_boost' && c.v.turnsOut > 0) { this.reveal(c); this.boost(c, { spe: 1 }, true); }
+        if (c.ability === 'shed_skin' && c.mon.status && this.rng() < 1 / 3) { this.reveal(c); this.setStatus(c, null); this.msg(`${this.nameOf(c)}は ぬけがわって げんきに なった！`); }
         if (it?.held === 'flame_orb' && !c.mon.status) this.tryStatus(c, c, 'brn', true);
         if (it?.held === 'toxic_orb' && !c.mon.status) this.tryStatus(c, c, 'tox', true);
       }
       if (c.v.roost) { c.v.roost = false; c.types = [...speciesOf(c.mon).types]; }
       c.v.protect = false;
       c.v.endure = false;
-      if (c.v.lastMove && !['protect', 'endure'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;
+      if (c.v.lastMove && !['protect', 'endure', 'spread_guard'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;
       this.checkFaints(c);
       if (this.ended) return;
     }
     for (const s of [0, 1] as Side[]) {
       const sd = this.sides[s];
+      sd.spreadGuard = false;
       if (sd.reflect > 0 && --sd.reflect === 0) this.msg(`${this.sideName(s)}の ぶつりの かべが きえた。`);
       if (sd.lightScreen > 0 && --sd.lightScreen === 0) this.msg(`${this.sideName(s)}の とくしゅの かべが きえた。`);
       if (sd.tailwind > 0 && --sd.tailwind === 0) this.msg(`${this.sideName(s)}の おいかぜが やんだ。`);
     }
     if (this.field.trickRoom > 0 && --this.field.trickRoom === 0) this.msg('ゆがんだ くうかんが もとに もどった！');
+    const tr = this.field.terrain;
+    if (tr && --tr.turns <= 0) {
+      this.field.terrain = null;
+      this.ev.push({ t: 'terrain', terrain: null });
+      this.msg(TERRAIN_END[tr.id]);
+    }
   }
 
   // ------------------------------------------------------------ 逃げる・カプセル・道具
@@ -1522,7 +2146,7 @@ export class Battle {
       case 'dusk': ball = this.opts.place === 'cave' || this.opts.place === 'night' ? 3 : 1; break;
       case 'net': ball = t.types.includes('water') || t.types.includes('bug') ? 3.5 : 1; break;
       case 'repeat': ball = this.opts.caught?.has(s.id) ? 3.5 : 1; break;
-      case 'timer': ball = Math.min(4, 1 + turn * 0.3); break;
+      case 'timer': ball = Math.min(4, 1 + (turn - 1) * 0.3); break;
       case 'dive': ball = this.opts.place === 'water' ? 3.5 : 1; break;
     }
     const master = it?.ballKind === 'master';
@@ -1552,6 +2176,8 @@ export class Battle {
       t.mon.ball = itemId;
       if (it?.ballKind === 'heal') { t.mon.hp = maxHp(t.mon); t.mon.status = null; for (const sl of t.mon.moves) sl.pp = maxPp(sl); }
       this.caughtMon = t.mon;
+      // 現行世代: つかまえても たおしたときと 同じ 経験値と努力値が もらえる
+      this.awardExp(t);
       this.finish('caught');
     } else {
       this.msg(['ああっ！ カプセルから でて しまった！', 'おしい！ もうすこしだったのに！', 'あと ちょっとで つかまえられたのに！', 'くっ！ しくじった！'][Math.min(3, shakes)]);
@@ -1562,10 +2188,10 @@ export class Battle {
     const it = ITEMS[itemId];
     const m = this.sides[side].party[target];
     if (!it || !m) return;
+    if (side === 0 && this.opts.noItems) { this.msg(this.itemBlockReason!); return; }
     const who = side === 0 ? this.opts.playerName : this.opts.trainerName ?? 'あいて';
     this.msg(`${who}は ${it.name}を つかった！`);
-    const act = this.sides[side].active;
-    const c = act && act.index === target ? act : null;
+    const c = this.sides[side].slots.find((x) => !!x && x.index === target) ?? null;
     if (it.battleBoost && c) { this.boost(c, it.battleBoost, true); return; }
     if (it.revive && isFainted(m)) {
       m.hp = Math.max(1, Math.floor(maxHp(m) * it.revive));
@@ -1582,7 +2208,7 @@ export class Battle {
     }
     if (it.cure) {
       const ok = it.cure === 'all' || (Array.isArray(it.cure) && m.status && it.cure.includes(m.status));
-      if (ok && m.status) { m.status = null; m.sleep = undefined; if (c) this.ev.push({ t: 'status', side, status: null }); this.msg(`${displayName(m)}の じょうたいいじょうが なおった！`); did = true; }
+      if (ok && m.status) { m.status = null; m.sleep = undefined; if (c) this.ev.push({ t: 'status', ...this.pos(c), status: null }); this.msg(`${displayName(m)}の じょうたいいじょうが なおった！`); did = true; }
       if (it.cure === 'all' && c && c.v.confusion) { c.v.confusion = 0; did = true; }
     }
     if (it.pp) {
@@ -1597,13 +2223,18 @@ export class Battle {
   private spendPp(c: Combatant, slot: number): void {
     const s = c.mon.moves[slot];
     if (!s) return;
-    const foe = this.sides[c.side === 0 ? 1 : 0].active;
-    const cost = foe && foe.ability === 'pressure' ? 2 : 1;
+    const foes = this.isDouble ? this.fielded(other(c.side)) : [this.sides[c.side === 0 ? 1 : 0].active];
+    const cost = foes.some((foe) => foe && foe.ability === 'pressure') ? 2 : 1;
     s.pp = Math.max(0, s.pp - cost);
   }
 
-  private announce(c: Combatant, mv: MoveData): void {
-    this.ev.push({ t: 'use', side: c.side, move: mv.id });
+  private announce(c: Combatant, mv: MoveData, targets?: Combatant[]): void {
+    this.ev.push({ t: 'use', ...this.pos(c), move: mv.id, ...(targets ? { targets: targets.map((x) => ({ side: x.side, slot: x.slot })) } : {}) });
+    if (MOVES[mv.id] && mv.special !== 'struggle') {
+      let set = this.shownMoves.get(c.mon.uid);
+      if (!set) this.shownMoves.set(c.mon.uid, (set = new Set()));
+      set.add(mv.id);
+    }
     this.msg(`${this.nameOf(c)}の ${mv.name}！`);
   }
 
@@ -1611,6 +2242,11 @@ export class Battle {
     const n = displayName(c.mon);
     if (c.side === 0) return n;
     return this.isWild ? `やせいの ${n}` : `あいての ${n}`;
+  }
+
+  /** 特性が 相手にも わかった（はたらいて 見えた） */
+  private reveal(c: Combatant): void {
+    this.shownAbility.add(c.mon.uid);
   }
 
   private sideName(s: Side): string {

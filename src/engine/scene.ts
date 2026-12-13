@@ -4,11 +4,14 @@
  */
 import type { AudioManager } from '../audio/audio';
 import type { BitmapFont } from './font';
+import type { Hits } from './hits';
 import type { Input } from './input';
 import type { SaveData } from '../save/save';
 
 export interface Game {
   input: Input;
+  /** タップできる場所（いちばん上のシーンが update の中で登録する） */
+  hits: Hits;
   font: BitmapFont;
   audio: AudioManager;
   scenes: SceneStack;
@@ -18,6 +21,8 @@ export interface Game {
   onSettingsChanged(): void;
   /** n フレーム待つ（イベント用） */
   wait(frames: number): Promise<void>;
+  /** 画面の上に みじかい お知らせを出す（オートセーブなど） */
+  toast(text: string): void;
 }
 
 export abstract class Scene {

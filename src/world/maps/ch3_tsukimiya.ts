@@ -6,6 +6,7 @@
 import type { MapDef, Script } from '../types';
 import { FLAGS, rivalTrainerId, VAR_STARTER } from '../story';
 import { healHouse, HEAL_ENTRY, HOUSE_ENTRY, relearnScript, shopHouse, SHOP_ENTRY, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { F3, rowWarps, WHO } from './ch3_util';
 import { ENC } from './ch3_enc';
 
@@ -337,7 +338,8 @@ export const TSUKIMIYA_MAPS: MapDef[] = [
   shopHouse('tsukimiya_shop', 'ツキミヤ よろずや', { to: 'tsukimiya', x: 27, y: 32 },
     ['capsule', 'good_capsule', 'high_capsule', 'dusk_capsule', 'drop_m', 'drop_l', 'cure_all', 'revive', 'repel_m', 'repel_l', 'return_thread'],
     [{ badges: 7, items: ['drop_max', 'timer_capsule', 'x_atk', 'x_spa', 'x_spe'] }],
-    [{ kind: 'npc', x: 2, y: 5, sprite: 'oldman', facing: 'right', move: 'look', text: 'よるカプセルは どうくつや いせきで\nよく きくんじゃ。 だいいせきにも もってゆけ。' }]),
+    [{ kind: 'npc', x: 2, y: 5, sprite: 'oldman', facing: 'right', move: 'look', text: 'よるカプセルは どうくつや いせきで\nよく きくんじゃ。 だいいせきにも もってゆけ。' },
+      heldVendor('tsukimiya', 7, 5)]),
   smallHouse('tsukimiya_house1', 'ちょうちん こうぼう', { to: 'tsukimiya', x: 27, y: 26 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'oldman', facing: 'down', move: 'look', script: async (s) => {
       if (!s.flag('ch3_gift_charm')) {

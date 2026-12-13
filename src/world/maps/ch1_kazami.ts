@@ -106,16 +106,16 @@ const route1: MapDef = {
   edges: { s: { to: 'satoyama', offset: 0 }, n: { to: 'kazami', offset: 4 } },
   encounters: {
     grass: [
-      { species: 'chunpi', min: 2, max: 4, weight: 25 },
-      { species: 'kororin', min: 2, max: 4, weight: 20 },
-      { species: 'watabo', min: 2, max: 4, weight: 20 },
-      { species: 'pettan', min: 3, max: 5, weight: 13 },
-      { species: 'horewan', min: 3, max: 5, weight: 12 },
-      { species: 'moguta', min: 3, max: 5, weight: 10 },
+      { species: 'chunpi', min: 3, max: 5, weight: 25 },
+      { species: 'kororin', min: 3, max: 5, weight: 20 },
+      { species: 'watabo', min: 3, max: 5, weight: 20 },
+      { species: 'pettan', min: 4, max: 6, weight: 13 },
+      { species: 'horewan', min: 4, max: 6, weight: 12 },
+      { species: 'moguta', min: 4, max: 6, weight: 10 },
     ],
     water: [
-      { species: 'numapyon', min: 8, max: 14, weight: 70 },
-      { species: 'sansho', min: 8, max: 14, weight: 30 },
+      { species: 'numapyon', min: 13, max: 19, weight: 70 },
+      { species: 'sansho', min: 13, max: 19, weight: 30 },
     ],
   },
 };

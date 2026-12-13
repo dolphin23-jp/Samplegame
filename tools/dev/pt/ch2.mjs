@@ -12,7 +12,8 @@ export const start = {
     'visited_kazami', 'visited_komorebi', 'visited_kaneyama',
   ],
   badges: ['b1', 'b2', 'b3'],
-  party: [['hiitachi', 24], ['tsumujidori', 22], ['kiraseki', 22]],
+  // ボスは 4〜5 匹 そろえて くるので こちらも 5 匹（3 章の はじめの チームに つながる）
+  party: [['hiitachi', 24], ['tsumujidori', 22], ['kiraseki', 22], ['numapyon', 22], ['chikari', 21]],
   items: { capsule: 10, good_capsule: 5, drop_s: 5, drop_m: 5, cure_par: 2 },
   money: 5000,
 };
@@ -194,7 +195,7 @@ export default async function (pt) {
   });
 
   await pt.stage('route4', async () => {
-    await pt.boost(32);
+    await pt.boost(48);
     await pt.walk(28, 10); // はしを わたりきると カイが まっている
     await pt.expectFlag('rival2_done');
     await pt.expectFlag('trainer_rival2_b');
@@ -209,7 +210,7 @@ export default async function (pt) {
   });
 
   await pt.stage('warehouse', async () => {
-    await pt.boost(33);
+    await pt.boost(52);
     await pt.go('minato_warehouse');
     await pt.walk(9, 5); // ツムジの まえ（イベント）
     await pt.expectFlag('trainer_tsumuji1');
@@ -227,7 +228,7 @@ export default async function (pt) {
     await pt.walk(4, 10);
     await pt.walk(17, 9); // スイッチ 2
     await pt.expectFlag('t4_sw', false);
-    await pt.boost(42);
+    await pt.boost(56);
     await pt.inspect(9, 3, 'raika');
     await pt.expectFlag('trial4_done');
     await pt.expectFlag('got_tide_board');
@@ -238,7 +239,7 @@ export default async function (pt) {
     await pt.walk(9, 31);
     await surf(pt, 9, 32);
     await sea(pt, 'sea_route5');
-    await pt.boost(38);
+    await pt.boost(56);
     await sea(pt, 'shiosai');
   });
 
@@ -247,7 +248,7 @@ export default async function (pt) {
     await surf(pt, 8, 15);
     await sea(pt, 'sea_route5');
     await sea(pt, [33, 35]);
-    await pt.boost(56);
+    await pt.boost(60);
     await pt.inspect(34, 35, 'shimakujira');
     await pt.expectFlag('sym_shimakujira');
     await sea(pt, 'shiosai');
@@ -275,7 +276,7 @@ export default async function (pt) {
     await steps(pt, 'down left left left left left'); // うずしお C1 → D
     p = await pt.pos();
     if (p.x !== 13 || p.y !== 6) throw new Error(`うずしお C1 の いきさきが ちがう (${p.x},${p.y})`);
-    await pt.boost(46);
+    await pt.boost(62);
     await pt.walk(10, 3);
     await pt.inspect(10, 2, 'nagisa');
     await pt.expectFlag('trial5_done');
@@ -294,7 +295,7 @@ export default async function (pt) {
     await pt.walk(20, 5);
     await surf(pt, 20, 4);
     await sea(pt, 'sea_route6');
-    await pt.boost(42);
+    await pt.boost(62);
     await sea(pt, 'homura');
   });
 
@@ -313,13 +314,13 @@ export default async function (pt) {
     await inspectChoose(pt, 23, 8, 'あかい つき', 'password panel');
     await pt.expectFlag('base_gate_open');
     await pt.go('volcano_base_2f');
-    await pt.boost(45);
+    await pt.boost(70);
     await pt.walk(15, 8);
     await steps(pt, 'down'); // シグレ（イベント）
     await pt.expectFlag('trainer_shigure1');
     await pt.expectFlag('volcano_base_cleared');
     await pt.shot('base_cleared');
-    await pt.boost(56);
+    await pt.boost(68);
     await pt.inspect(24, 3, 'enzan');
     await pt.expectFlag('sym_enzan');
     await pt.goPath('volcano_base_1f', 'homura');
@@ -333,7 +334,7 @@ export default async function (pt) {
     await pt.inspect(4, 7, 'brazier west');
     await pt.inspect(11, 8, 'brazier center');
     await pt.expectFlag('t6_open');
-    await pt.boost(56);
+    await pt.boost(74);
     await pt.inspect(11, 2, 'kagari');
     await pt.expectFlag('trial6_done');
     await pt.go('homura');
@@ -348,20 +349,20 @@ export default async function (pt) {
     await surf(pt, 6, 20);
     await sea(pt, 'sea_route6');
     await sea(pt, 'yukimi');
-    await pt.boost(45);
+    await pt.boost(74);
     await pt.go('yukimi_cave');
     await pt.inspect(2, 5, 'ice_stone');
     await pt.inspect(27, 19, 'old_wing');
     await pt.expectFlag('item_yukimi_cave_1');
     await pt.expectFlag('item_yukimi_cave_2');
-    await pt.boost(56);
+    await pt.boost(74);
     await pt.inspect(26, 16, 'fubukimashira');
     await pt.expectFlag('sym_fubukimashira');
     await pt.walk(25, 1);
     await steps(pt, 'up'); // がけの うえへ
     await pt.expectMap('yukimi');
     await pt.shot('yukimi_plateau');
-    await pt.boost(56);
+    await pt.boost(76);
     await pt.inspect(30, 5, 'ginsetsu');
     await pt.expectFlag('sym_ginsetsu');
     await pt.walk(28, 10); // だんさを とびおりて むらへ

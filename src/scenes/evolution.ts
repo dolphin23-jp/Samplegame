@@ -8,12 +8,12 @@ import { H, W } from '../engine/screen';
 import { playCry } from '../audio/cry';
 import { displayName, evolve, speciesOf, type Monster } from '../game/monster';
 import { markCaught } from '../game/state';
-import { monsterSprite, type Img } from '../game/sprites';
+import { monsterSprite, spriteBounds, type Img } from '../game/sprites';
 import { LearnMoveScene } from '../ui/learnMove';
 import { MessageBox } from '../ui/message';
 import { drawButton, hitRect, type Rect } from '../ui/summary';
 
-/** すがたの中心と大きさ */
+/** すがたの中心と、光の粒を出す範囲の大きさ（絵は戦闘と同じ原寸。進化で大きくなるのが見えるように） */
 const CX = W / 2;
 const CY = 128;
 const SIZE = 160;
@@ -194,13 +194,13 @@ export class EvolutionScene extends Scene {
     return c;
   }
 
-  /** 中心をそろえて、scale 倍で描く */
+  /** 見える部分の中心を (CX, CY) にそろえて、原寸の scale 倍で描く */
   private drawCentered(ctx: CanvasRenderingContext2D, img: Img, scale: number, alpha = 1): void {
-    const k = (SIZE / Math.max(img.width, img.height, 1)) * scale;
-    const w = Math.round(img.width * k);
-    const h = Math.round(img.height * k);
+    const b = spriteBounds(img);
+    const w = Math.max(1, Math.round(b.w * scale));
+    const h = Math.max(1, Math.round(b.h * scale));
     ctx.globalAlpha = alpha;
-    ctx.drawImage(img, Math.round(CX - w / 2), Math.round(CY - h / 2), w, h);
+    ctx.drawImage(img, b.x, b.y, b.w, b.h, Math.round(CX - w / 2), Math.round(CY - h / 2), w, h);
     ctx.globalAlpha = 1;
   }
 

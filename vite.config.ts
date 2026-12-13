@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -5,6 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: '/Samplegame/',
   build: { target: 'es2022', assetsInlineLimit: 0 },
+  // 並行作業用の worktree（.claude/worktrees）の中のテストは数えない
+  test: { exclude: ['**/node_modules/**', '**/dist/**', '.claude/**'] },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',

@@ -5,6 +5,7 @@
 import { MOVE_LIST } from './moves';
 import type { ItemData } from './schema';
 import { TYPES, TYPE_NAMES } from './types';
+import { EXTRA_HELD, withShopPrice } from './heldItems';
 
 const I = (d: ItemData): ItemData => d;
 
@@ -48,6 +49,8 @@ const BASE: ItemData[] = [
   I({ id: 'ex_spe', name: 'すばやさエキス', pocket: 'medicine', price: 9800, ev: { spe: 10 }, desc: 'すばやさの どりょくちが 10 ふえる。' }),
   I({ id: 'forget_berry', name: 'わすれのみ', pocket: 'berries', price: 3000, ev: { hp: -999, atk: -999, def: -999, spa: -999, spd: -999, spe: -999 }, desc: 'たべると どりょくちが すべて 0に もどる。' }),
   I({ id: 'nature_mint', name: 'きまぐれミント', pocket: 'medicine', price: 20000, mint: 'choose', desc: 'においを かぐと のうりょくの のびかたが すきな せいかくと おなじに なる。' }),
+  I({ id: 'switch_bell', name: 'きりかえのすず', pocket: 'medicine', price: 20000, abilityChange: 'swap', desc: 'きかせると ふたつ ある ふつうの とくせいが もう ひとつの ほうに いれかわる。' }),
+  I({ id: 'hidden_drop', name: 'ひめたるしずく', pocket: 'medicine', price: 50000, abilityChange: 'hidden', desc: 'のませると めったに みられない かくれた とくせいに めざめる。 もとには もどせない。' }),
   I({ id: 'repel_s', name: 'よけのおこう', pocket: 'medicine', price: 400, repel: 100, desc: 'よわい やせいの モンスターが 100ぽ でてこなくなる。' }),
   I({ id: 'repel_m', name: 'よけのおこう+', pocket: 'medicine', price: 700, repel: 200, desc: 'よわい やせいの モンスターが 200ぽ でてこなくなる。' }),
   I({ id: 'repel_l', name: 'つよいよけのおこう', pocket: 'medicine', price: 900, repel: 250, desc: 'よわい やせいの モンスターが 250ぽ でてこなくなる。' }),
@@ -131,7 +134,7 @@ const SCROLLS: ItemData[] = MOVE_LIST.filter((m) => m.tm).sort((a, b) => (a.tm ?
   desc: `${m.name}を おぼえさせる まきもの。 なんどでも つかえる。`,
 }));
 
-export const ITEM_LIST: ItemData[] = [...BASE, ...TYPE_CHARMS, ...SCROLLS];
+export const ITEM_LIST: ItemData[] = [...BASE, ...TYPE_CHARMS, ...SCROLLS, ...EXTRA_HELD].map(withShopPrice);
 export const ITEMS: Record<string, ItemData> = Object.fromEntries(ITEM_LIST.map((i) => [i.id, i]));
 
 /** あとから道具を足す（イベント用の特別な道具など） */

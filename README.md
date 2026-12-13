@@ -32,7 +32,7 @@ node tools/dev/playthrough.mjs ch0   # 本物のキー入力で 序章を通し�
 
 | ツール | 内容 |
 |---|---|
-| `tools/pixelize/pixelize.py` | 生成したモンスターの画像を、戦闘用 160px（正面・背面）やシンボル用 48px のドット絵にする |
+| `tools/pixelize/pixelize.py` | 生成したモンスターの画像を、戦闘用（サイズクラスごとに 96〜224px）やシンボル用 48px のドット絵にする |
 | `tools/pixelize/sheet.py` | AI が描いた素材シート（木・家・小物・歩行シートなど）を、同じ縮尺・同じパレットのドット絵に切り分ける |
 | `tools/pixelize/texture.py` | 地面のテクスチャ（草・土・水）を、継ぎ目なく敷き詰められるドット絵にする |
 | `tools/pixelize/build_field_assets.sh` | フィールドの素材（`public/sprites/field/`）を元画像（`art/field/raw/`）からすべて作り直す |
@@ -41,12 +41,17 @@ node tools/dev/playthrough.mjs ch0   # 本物のキー入力で 序章を通し�
 | `tools/gen/gemini_image.py` | Gemini API で画像を生成する。月40ドルの上限を台帳で管理 |
 | `tools/gen/gemini_music.py` | Gemini（Lyria）で BGM を生成する。同じ台帳で予算を管理 |
 | `tools/gen/monster_art.py` | 種族データから、進化の系統ごとのモンスター画像の生成ジョブを作り、生成した画像をスプライトに切り分ける |
-| `tools/pixelize/monster_sheet.py` | 系統ごとの 1 枚の画像（正面の段・背面の段）を、種族ごとの 160px スプライトに切り分けてドット化する |
+| `tools/pixelize/monster_sheet.py` | 系統ごとの 1 枚の画像（正面の段・背面の段）を、種族ごとのサイズクラスの大きさのスプライトに切り分けてドット化する |
+| `tools/pixelize/build_monsters.sh` | モンスターの戦闘画像（正面・背面・大きい正面）を、`src/data/sizes.ts` のサイズクラスで元画像から作り直し、確認用の一覧シート（`tools/pixelize/monster_contact.py`）も作る |
+| `tools/pixelize/build_follow.sh` | つれあるき（主人公の うしろを 歩く 手持ち）の小さな絵（`public/sprites/follow/`）を、戦闘の絵と同じ元画像から作り直し、一覧 `art/monsters/follow_contact.png` も作る（AI の生成は 使わない） |
 | `tools/pixelize/build_more_assets.sh` | 人物・トレーナー・建物・小物・地面・戦闘背景を元画像（`art/*/raw/`）から作り直す |
 | `tools/dev/mapshot.mjs` | マップ全体を、ゲームの本当の描画で 1 枚の画像に撮る（マップ作りの確認用） |
 | `tools/dev/battleshot.mjs` | 野生戦・トレーナー戦を自動で動かして、場面ごとに画面を撮る |
+| `tools/dev/followshot.mjs` | つれあるきを 村・家の出入り・段差・なみのり・草むらで 歩かせて 画面を撮り、場所を 確かめる（iPad よこむき） |
+| `tools/dev/sizeshot.mjs` | 小さい種族と大きい種族を戦わせた画面を撮る（サイズクラスの確認用。`--ui` で図鑑・てもちなども） |
 | `tools/dev/playthrough.mjs` | 本物のキー入力で通しプレイ（道は当たり判定どおりに探し、会話・選択肢・戦闘は自動）。章ごとの道すじは `tools/dev/pt/ch*.mjs`。出力は `tmp/playthrough/<章>/` |
 | `tools/dev/level_curve.mts` | 物語の順に戦ったときの レベルの伸びを ためす（`npx tsx tools/dev/level_curve.mts`、バランス調整用） |
+| `tools/dev/bench.mts` | ボスの 勝率を はかる（その時点で ありそうな チームと AI どうしで 何度も 戦わせる。`npx tsx tools/dev/bench.mts`、`ONLY=` `DIFF=` `SHIFT=`） |
 | `tools/dev/tsrun.mjs` | ゲームのデータ（TypeScript）を JSON に書き出す（ツールから種族データなどを使うため） |
 
 ## ライセンス

@@ -6,7 +6,7 @@
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { displayName } from '../game/monster';
-import { monsterSprite } from '../game/sprites';
+import { drawSpriteAt, fitScale, monsterSprite, spriteBounds } from '../game/sprites';
 
 type Line = { kind: 'title' | 'head' | 'name'; text: string } | { kind: 'gap'; size: number };
 
@@ -153,10 +153,10 @@ export class CreditsScene extends Scene {
       if (my < -140 || my > H + 20) return;
       const cx = i % 2 ? W - 92 : 92;
       const img = monsterSprite(m.species, 'front', m.shiny);
-      const s = Math.min(1, 112 / Math.max(img.width, img.height));
-      const dw = Math.round(img.width * s);
-      const dh = Math.round(img.height * s);
-      ctx.drawImage(img, Math.round(cx - dw / 2), Math.round(my), dw, dh);
+      // 原寸（1 ドット = 2px）で、112px の四角に入らない大きい種族だけ縮める
+      const s = fitScale(img, 112, 112);
+      const dh = Math.round(spriteBounds(img).h * s);
+      drawSpriteAt(ctx, img, cx, Math.round(my + dh), s);
       const name = displayName(m);
       f.drawOutlined(ctx, name, Math.round(cx - f.measure(name) / 2), Math.round(my + dh + 2), '#ffffff', '#202848');
     });

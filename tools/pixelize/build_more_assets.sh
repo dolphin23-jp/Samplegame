@@ -77,7 +77,8 @@ PY
 CHARS="kai:44 tsukumo:46 mama:45 kai_mama:45 hayate:46 hotaru:42 tetsuji:46:tetsuji_v2_gpt raika:44 nagisa:46 kagari:46 miko:43
 ryuzen:45 e_hyoka:46 e_gouki:47 e_yami:46 e_hime:45 champion:47 yunagi:47 shigure:46 tsumuji:46 grunt_m:45 grunt_f:45
 boy:40 girl:40 man:46 woman:45 oldman:43 oldwoman:41 hiker:46 swimmer_m:45 swimmer_f:44 fisher:45 scientist:45
-worker:46 sailor:46 bugkid:39:bugkid_v2_gpt lass:43 ace_m:45 ace_f:45 shrine:46 nurse:45 clerk:45 guard:46 mystic:45 skier:45"
+worker:46 sailor:46 bugkid:39:bugkid_v2_gpt lass:43 ace_m:45 ace_f:45 shrine:46 nurse:45 clerk:45 guard:46 mystic:45 skier:45
+mikaze:47"
 if want chars; then
   mkdir -p "$F/chars"
   for e in $CHARS; do
@@ -238,11 +239,14 @@ if want trainers; then
     python3 "$TMP/cutfit.py" art/trainers/raw/sheet_${s}_gpt.webp public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
   done
   python3 "$TMP/cutfit.py" art/trainers/raw/player_back_gpt.webp public/sprites/trainers/ --names player_back --fit-h 156 --colors 28 --gap 3
+  # バトル施設の あるじ（1 人だけの 絵）
+  python3 "$TMP/cutfit.py" art/trainers/raw/mikaze_gpt.webp public/sprites/trainers/ --names mikaze --fit-h 156 --colors 28 --gap 3
 fi
 
 # ------------------------------------------------------------------ 建物（正面・少し上から。幅 ≒ タイル数×32、高さ ≦ タイル数×32+56）
 # 大きさは「幅x高さの枠に収める」。b1 は背景が白く塗られて出てきたので --flood で消す。
 # b2 の shop・b3 の tower・b4（city_a/city_b）は不採用（shop の飾り窓に既存作品に似た玉、tower と city は縦長すぎ）→ b8・b9 を使う
+# b10 は バトル施設の やかた（2 案の 右）
 B=$F/buildings
 if want buildings; then
   mkdir -p "$B"
@@ -255,6 +259,8 @@ if want buildings; then
   python3 "$TMP/cutfit.py" $R/sheet_b7_gpt.webp $B/ --names tent,gate,cave_mouth --sizes tent=128x152,gate=128x152,cave_mouth=96x152 --colors 32 --gap 2
   python3 "$TMP/cutfit.py" $R/sheet_b8_gpt.webp $B/ --names city_a,city_b --sizes city_a=192x248,city_b=192x248 --colors 32
   python3 "$TMP/cutfit.py" $R/sheet_b9_gpt.webp $B/ --names tower,shop --sizes tower=192x312,shop=160x184 --colors 32
+  # バトル施設 かざしるべの やかた（b10 は 2 つの 案。右の 案を つかう。左は つばさの しるしが 試練の 建物に にているので 不採用）
+  python3 "$TMP/cutfit.py" $R/sheet_b10_gpt.webp $B/ --names kazashirube_a,kazashirube --only kazashirube --sizes kazashirube=256x248 --colors 32
 fi
 
 # ------------------------------------------------------------------ 置き物（屋外・屋内。1 つずつパレット 18 色）
@@ -332,11 +338,13 @@ dist = ((mean[..., None, :] - pal[None, None]) ** 2).sum(-1)
 small = (counts - dist / (dist.max() + 1) * 0.5).argmax(-1)
 Image.fromarray(np.clip(pal[small], 0, 255).astype(np.uint8)).save(dst)
 PY
-BGS="field forest cave mountain city beach sea volcano snow ruins sky shrine indoor trial tower night"
+# facility は Higgsfield の nano_banana_2_1 で 描いた（元画像は facility_hnb21.webp）
+BGS="field forest cave mountain city beach sea volcano snow ruins sky shrine indoor trial tower night facility"
 if want battle; then
   mkdir -p public/sprites/battle
   for n in $BGS; do
     raw=art/battle/raw/${n}_gnb21.webp
+    [ -f "$raw" ] || raw=art/battle/raw/${n}_hnb21.webp
     [ -f "$raw" ] || { echo "skip battle $n (元画像なし)"; continue; }
     python3 "$TMP/bg.py" "$raw" "public/sprites/battle/$n.png" 48
     echo "battle $n"

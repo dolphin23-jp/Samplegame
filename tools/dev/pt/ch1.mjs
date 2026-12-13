@@ -107,7 +107,7 @@ export default async function (pt) {
   await pt.stage('kazami', async () => {
     await pt.expectMap('kazami');
     await pt.shot('kazami_arrive');
-    await pt.boost(12); // 2ばんどうろの トレーナー 2 人に 回復なしで 勝てるように（流れを 見るため）
+    await pt.boost(21); // 2ばんどうろの トレーナー 2 人に 回復なしで 勝てるように（流れを 見るため）
     // 試練の前は 2ばんどうろの もりの いりぐちが とじている
     await go(pt, 'route2');
     await arrive(pt, 32, 6);
@@ -142,7 +142,7 @@ export default async function (pt) {
     await wind(pt, 'down', 15, 6); // (21,14) の風
     await pt.heal();
     await pt.shot('trial1_top');
-    await pt.boost(20);
+    await pt.boost(21);
     await pt.talk('hayate');
     await pt.expectFlag('trial1_done');
     await pt.shot('trial1_after');
@@ -156,7 +156,7 @@ export default async function (pt) {
 
   await pt.stage('route2_forest', async () => {
     await ensure(pt, 'trial1_done', { map: 'kazami', x: 36, y: 19, flags: F1, badges: ['b1'] });
-    await pt.boost(15);
+    await pt.boost(26);
     await go(pt, 'route2');
     await go(pt, 'sasayaki_forest');
     await pt.talk('grunt_boss');
@@ -170,7 +170,7 @@ export default async function (pt) {
 
   await pt.stage('trial2', async () => {
     await ensure(pt, 'got_learn_ring', { map: 'komorebi', x: 30, y: 10, flags: F2, badges: ['b1'], items: { learn_ring: 1 } });
-    await pt.boost(23);
+    await pt.boost(34);
     await go(pt, 'trial2');
     await pt.talk('hotaru');
     await pt.expectFlag('trial2_done');
@@ -194,21 +194,34 @@ export default async function (pt) {
 
   await pt.stage('route3_mine', async () => {
     await ensure(pt, 'trial2_done', { map: 'komorebi', x: 20, y: 4, flags: F3, badges: ['b1', 'b2'] });
-    await pt.boost(22);
+    await pt.boost(32);
     await go(pt, 'route3');
     await pt.heal(); // とちゅうの こや（route3_hut）で やすむ かわり
+    // ダブル（2 人組）。たたかえる モンスターが 1 体だけだと ことわられる（目が あっても 声を かけてこない）。
+    // とちゅうの トレーナーに つかまらないよう 2 人の となりへ とんで たしかめ、もとの 場所へ もどる
+    const back = await pt.pos();
+    await pt.page.evaluate(() => window.__game.save.party.forEach((m, i) => { if (i > 0) m.hp = 0; }));
+    await pt.setState({ map: 'route3', x: 21, y: 14, facing: 'left' });
+    await pt.talk('trainer_route3_pair_2');
+    await pt.expectFlag('trainer_route3_pair', false);
+    await pt.heal();
+    await pt.setState({ map: back.map, x: back.x, y: back.y, facing: back.facing });
+    // 2 体 いれば しょうぶ（見つかって いなければ こちらから 話しかける）
+    await pt.talk('trainer_route3_pair');
+    await pt.expectFlag('trainer_route3_pair');
+    await pt.heal();
     await go(pt, 'kaneyama_mine');
     await pt.heal();
     await go(pt, 'kaneyama_mine_b1');
     await pt.heal();
     await pt.inspect(24, 3, 'こはくのかせき');
     await pt.inspect(17, 8, 'つきあかりいし');
-    await pt.boost(24);
+    await pt.boost(35);
     await pt.talk('mine_boss');
     await pt.expectFlag('mine_event_done');
     await pt.expectFlag('got_rune_shard');
     await pt.shot('mine_after');
-    await pt.boost(26); // でぐちの まえの マサル（トロッコン）に そなえる
+    await pt.boost(37); // でぐちの まえの マサル（トロッコン）に そなえる
     await arrive(pt, 36, 4);
     await go(pt, 'kaneyama_mine');
     await go(pt, 'kaneyama');
@@ -239,7 +252,7 @@ export default async function (pt) {
       map: 'kaneyama', x: 19, y: 10, flags: F4, badges: ['b1', 'b2'],
       party: [['hiitachi', 26], ['tsumujidori', 26], ['moguta', 26], ['gaikouo', 26], ['kohakubane', 26]],
     });
-    await pt.boost(28);
+    await pt.boost(38);
     await go(pt, 'trial3');
     await pt.inspect(9, 17, 'いしきり（つるはし）');
     await pt.expectFlag('trial3_pickaxe');
@@ -251,7 +264,7 @@ export default async function (pt) {
     await pt.heal();
     await pt.inspect(11, 4, 'ひびの いわ 3');
     await pt.expectFlag('trial3_rock_3');
-    await pt.boost(30);
+    await pt.boost(44);
     await pt.shot('trial3_top');
     await pt.talk('tetsuji');
     await pt.expectFlag('trial3_done');

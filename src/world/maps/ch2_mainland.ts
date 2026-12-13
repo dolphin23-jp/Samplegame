@@ -5,6 +5,7 @@
 import type { MapDef, Script } from '../types';
 import { FLAGS, rivalTrainerId, VAR_STARTER } from '../story';
 import { HEAL_ENTRY, healHouse, HOUSE_ENTRY, relearnScript, SHOP_ENTRY, shopHouse, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { comeTo, giftOnce, item } from './ch2_util';
 import { ENC } from './ch2_enc';
 
@@ -192,6 +193,10 @@ export const MAPS: MapDef[] = [
       { kind: 'trainer', x: 30, y: 8, trainer: 'r4_boy', sprite: 'boy', facing: 'down', sight: 3 },
       { kind: 'trainer', x: 40, y: 16, trainer: 'r4_bugkid', sprite: 'bugkid', facing: 'left', sight: 3 },
       { kind: 'trainer', x: 41, y: 21, trainer: 'r4_ace', sprite: 'ace_f', facing: 'down', sight: 2 },
+      // ダブル（ふたご。どちらに 見つかっても しょうぶ）
+      { kind: 'trainer', x: 34, y: 25, trainer: 'r4_twins', sprite: 'lass', facing: 'up', sight: 2 },
+      { kind: 'trainer', x: 35, y: 25, trainer: 'r4_twins', id: 'trainer_r4_twins_2', sprite: 'girl', facing: 'up', sight: 2,
+        after: 'ミミちゃんの ほうが おねえちゃん なんだよ。\n……5ふん だけ だけど。' },
       { kind: 'npc', id: 'kai', x: 31, y: 10, sprite: 'kai', facing: 'left', move: 'still', hideIf: 'rival2_done', text: '……' },
       { kind: 'trigger', x: 27, y: 10, w: 1, h: 2, hideIf: 'rival2_done', script: rival2 },
       item(15, 21, 'drop_m', 'item_route4_1'),
@@ -328,6 +333,7 @@ export const MAPS: MapDef[] = [
   ]),
   shopHouse('minato_shop', 'ミナトの よろずや', { to: 'minato', x: 13, y: 10 }, shopStock, shopMore, [
     { kind: 'npc', x: 6, y: 5, sprite: 'lass', move: 'look', text: 'しれんの あかしが ふえると いい カプセルを\nうって もらえるのよ。 たのしみ！' },
+    heldVendor('minato', 7, 5),
   ]),
   smallHouse('minato_house1', 'ふなだいくの いえ', { to: 'minato', x: 20, y: 10 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'worker', facing: 'down', move: 'still', script: async (s) => {

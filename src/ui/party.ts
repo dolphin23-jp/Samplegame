@@ -6,7 +6,10 @@
  *  - item:   バッグの道具を使う（フィールド）。使えたら道具を減らして閉じる（わざのまきものは減らさない）
  *  - give:   バッグの道具を持たせる
  * タップだけでも、ボタンだけでも操作できる。技を選ぶ・性格を選ぶ・レベルアップの能力の窓もここに置く。
+ * タッチ: 1 回目のタップで選び、選んでいる枠を もう一度タップで決める。長押しで つよさを みる。
+ * menu では 枠を ドラッグして ほかの枠に はなすと ならびかえ（あいている枠なら いちばん うしろへ）。
  */
+import { inRect, type DragInfo } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import type { FieldScene } from '../overworld/field';
@@ -28,7 +31,8 @@ import {
   DOWN_COLOR, drawBadge, drawButton, drawHpBar, drawMenuBg, drawMonSprite, drawStatusBadge, drawTypeBadge, fillRound,
   hitRect, natureEffect, SummaryScene, UP_COLOR, type Rect,
 } from './summary';
-import { drawCursor, drawNextArrow, drawWindow, hit, ROW_H, UI } from './window';
+import { RelearnScene, relearnableMoves } from './relearn';
+import { drawCursor, drawNextArrow, drawWindow, MENU_ROW, UI } from './window';
 
 export type PartyMode = 'menu' | 'select' | 'battle' | 'item' | 'give';
 export interface PartyOpts {
@@ -36,6 +40,8 @@ export interface PartyOpts {
   prompt?: string;
   item?: string;
   active?: number;
+  /** 戦闘で 最初の カーソルを 置かない 枠（ダブルで もう 場に いる・入れかえに えらばれた モンスター） */
+  skip?: readonly number[];
   check?: (i: number) => string | null;
   onPick?: (i: number) => void;
   onClose?: () => void;
@@ -86,11 +92,13 @@ export class PartyScene extends Scene {
   private waiters: { until: () => boolean; resolve: () => void }[] = [];
   /** 能力の窓を出しているあいだ 下に のこしておく メッセージ */
   private note = '';
+  /** ドラッグで ならびかえ中（元の枠と 指の位置） */
+  private dragging: { from: number; x: number; y: number } | null = null;
 
   constructor(game: Game, private opts: PartyOpts) {
     super(game);
     if (opts.mode === 'battle') {
-      const next = this.party.findIndex((m, i) => i !== opts.active && !isFainted(m));
+      const next = this.party.findIndex((m, i) => i !== opts.active && !opts.skip?.includes(i) && !isFainted(m));
       this.cursor = Math.max(0, next);
     }
   }
@@ -151,16 +159,82 @@ export class PartyScene extends Scene {
         w.resolve();
       }
     }
-    if (this.busy || this.closed) return;
+    if (this.busy || this.closed) { this.dragging = null; return; }
     if (this.sub) { this.updateSub(); return; }
     const inp = this.game.input;
-    const tap = inp.tap;
-    if (inp.pressed('b') || (this.showBack && hitRect(tap, BACK_BTN))) { this.back(); return; }
+    if (inp.pressed('b')) { this.back(); return; }
     this.moveCursor();
+    if (inp.pressed('a') && this.party.length) { this.choose(this.cursor); return; }
+    this.touch();
+  }
+
+  // ------------------------------------------------------------ タッチ
+  private touch(): void {
+    const hits = this.game.hits;
+    if (this.showBack) hits.add('party:back', BACK_BTN, { tap: () => this.back() });
+    const reorder = this.opts.mode === 'menu';
     for (let i = 0; i < this.party.length; i++) {
-      if (hitRect(tap, slotRect(i))) { this.cursor = i; this.choose(i); return; }
+      hits.add(`party:${i}`, slotRect(i), {
+        tap: () => this.tapSlot(i),
+        long: () => {
+          if (this.swapFrom >= 0) return;
+          this.cursor = i;
+          this.game.audio.sfx('confirm');
+          this.showSummary(i);
+        },
+        drag: reorder ? (d) => this.dragSlot(i, d) : undefined,
+      });
     }
-    if (inp.pressed('a') && this.party.length) this.choose(this.cursor);
+    hits.dispatch(this.game.input);
+  }
+
+  /** 1 回目のタップで選び、選んでいる枠を もう一度タップで決める（ならびかえ中は すぐ いどう） */
+  private tapSlot(i: number): void {
+    if (this.swapFrom >= 0) { this.choose(i); return; }
+    if (i !== this.cursor) { this.cursor = i; this.game.audio.sfx('cursor'); return; }
+    if (this.opts.mode === 'battle') {
+      // 戦闘の入れかえは 2 回目のタップで すぐ くりだす（つよさは 長押しで みられる）
+      this.game.audio.sfx('confirm');
+      this.flow(() => this.pickChecked(i));
+      return;
+    }
+    this.choose(i);
+  }
+
+  /** その点の枠（あいている枠も ふくむ。どこでもなければ -1） */
+  private slotAt(x: number, y: number): number {
+    for (let i = 0; i < 6; i++) if (inRect({ x, y }, slotRect(i))) return i;
+    return -1;
+  }
+
+  private dragSlot(i: number, d: DragInfo): void {
+    if (d.phase === 'start') {
+      this.dragging = { from: i, x: d.x, y: d.y };
+      this.swapFrom = -1;
+      this.cursor = i;
+      this.game.audio.sfx('cursor');
+      return;
+    }
+    const dr = this.dragging;
+    if (!dr) return;
+    dr.x = d.x;
+    dr.y = d.y;
+    if (d.phase !== 'end') return;
+    this.dragging = null;
+    const to = this.slotAt(d.x, d.y);
+    const p = this.party;
+    if (to < 0 || to === dr.from) { this.game.audio.sfx('cancel'); return; }
+    if (to >= p.length) {
+      // あいている枠: いちばん うしろへ
+      if (dr.from === p.length - 1) { this.game.audio.sfx('cancel'); return; }
+      const [m] = p.splice(dr.from, 1);
+      p.push(m);
+      this.cursor = p.length - 1;
+      this.game.audio.sfx('confirm');
+      return;
+    }
+    this.swapFrom = dr.from;
+    this.doSwap(to);
   }
 
   private animateHp(): void {
@@ -202,21 +276,30 @@ export class PartyScene extends Scene {
     const s = this.sub!;
     const f = this.game.font;
     const w = Math.max(96, ...s.items.map((it) => f.measure(it.label))) + 44;
-    const h = s.items.length * ROW_H + 16;
+    const h = s.items.length * MENU_ROW + 16;
     return { x: W - 6 - w, y: BOTTOM.y - h - 2, w, h };
+  }
+
+  private subRow(i: number): Rect {
+    const b = this.subBox();
+    return { x: b.x + 6, y: b.y + 8 + i * MENU_ROW, w: b.w - 12, h: MENU_ROW };
   }
 
   private updateSub(): void {
     const s = this.sub!;
     const inp = this.game.input;
-    const b = this.subBox();
     const n = s.items.length;
     const prev = s.cursor;
     if (inp.repeat('down')) s.cursor = (s.cursor + 1) % n;
     if (inp.repeat('up')) s.cursor = (s.cursor + n - 1) % n;
     if (prev !== s.cursor) this.game.audio.sfx('cursor');
     let chosen = inp.pressed('a') ? s.cursor : -1;
-    for (let i = 0; i < n; i++) if (hit(inp.tap, b.x, b.y + 8 + i * ROW_H, b.w, ROW_H)) chosen = i;
+    let cancel = inp.pressed('b');
+    // タッチ: 行を タップで すぐ決める（窓の外を タップで とじる）
+    const hits = this.game.hits;
+    hits.add('party:sub', this.subBox());
+    for (let i = 0; i < n; i++) hits.add(`party:sub:${i}`, this.subRow(i), { tap: () => { s.cursor = i; chosen = i; } });
+    hits.dispatch(inp, () => { cancel = true; });
     if (chosen >= 0) {
       const it = s.items[chosen];
       this.sub = null;
@@ -224,10 +307,21 @@ export class PartyScene extends Scene {
       it.run();
       return;
     }
-    if (inp.pressed('b') || (inp.tap && !hitRect(inp.tap, b))) {
+    if (cancel) {
       this.game.audio.sfx('cancel');
       this.sub = null;
     }
+  }
+
+  /** わざを おもいだす（いつでも。おもいだせる わざが なければ そう言う） */
+  private relearn(i: number): void {
+    const m = this.party[i];
+    if (!m) return;
+    if (!relearnableMoves(m).length) {
+      this.flow(() => this.say(`${displayName(m)}は\nおもいだせる わざが ないようだ。`));
+      return;
+    }
+    this.flow(() => this.push<void>((done) => new RelearnScene(this.game, () => done(), i)));
   }
 
   // ------------------------------------------------------------ 選んだとき
@@ -243,6 +337,7 @@ export class PartyScene extends Scene {
         this.openSub(`${name}を どうする？`, [
           ['つよさを みる', () => this.showSummary(i)],
           ['ならびかえ', () => { this.swapFrom = i; }],
+          ['わざを おもいだす', () => this.relearn(i)],
           ['もちもの', () => this.itemMenu(i)],
           ['やめる', () => undefined],
         ]);
@@ -282,7 +377,9 @@ export class PartyScene extends Scene {
   }
 
   private showSummary(i: number): void {
-    this.game.scenes.push(new SummaryScene(this.game, this.party, i));
+    // 手持ちの画面（たたかいの外）から 開いたときは、わざのページから わざを おもいだせる
+    const relearn = this.opts.mode === 'menu' ? { count: (m: Monster) => relearnableMoves(m).length, open: (k: number) => this.relearn(k) } : undefined;
+    this.game.scenes.push(new SummaryScene(this.game, this.party, i, undefined, relearn));
   }
 
   private doSwap(j: number): void {
@@ -406,7 +503,7 @@ export class PartyScene extends Scene {
     } else if (it.ev) {
       g.audio.sfx(Object.values(it.ev).some((v) => (v ?? 0) < 0) ? 'statDown' : 'statUp');
     } else {
-      g.audio.sfx(it.mint ? 'sparkle' : 'heal');
+      g.audio.sfx(it.mint || it.abilityChange ? 'sparkle' : 'heal');
     }
     await this.say(r.text);
     this.finish(i);
@@ -485,9 +582,21 @@ export class PartyScene extends Scene {
       const b = this.subBox();
       drawWindow(ctx, b.x, b.y, b.w, b.h);
       this.sub.items.forEach((it, i) => {
-        f.draw(ctx, it.label, b.x + 30, b.y + 9 + i * ROW_H, UI.text, UI.shadow);
-        if (i === this.sub!.cursor) drawCursor(ctx, b.x + 14, b.y + 9 + i * ROW_H);
+        const r = this.subRow(i);
+        if (i === this.sub!.cursor) {
+          fillRound(ctx, r.x, r.y + 1, r.w, r.h - 2, '#fff0c0', 2);
+          drawCursor(ctx, b.x + 14, r.y + 6);
+        }
+        f.draw(ctx, it.label, b.x + 30, r.y + 6, UI.text, UI.shadow);
       });
+    }
+    // ドラッグ中の モンスター（指の位置）と、はなす先の枠
+    const dr = this.dragging;
+    if (dr) {
+      const m = this.party[dr.from];
+      const to = this.slotAt(dr.x, dr.y);
+      if (to >= 0 && to !== dr.from) drawFrame(ctx, slotRect(to), '#40b060', 4);
+      if (m) drawMonSprite(ctx, m.species, m.shiny, dr.x, dr.y + 36, 72, 0.92);
     }
   }
 
@@ -508,6 +617,12 @@ export class PartyScene extends Scene {
     else if (active) { ctx.fillStyle = 'rgba(80,120,220,0.14)'; ctx.fillRect(r.x + 6, r.y + 6, r.w - 12, r.h - 12); }
     if (this.swapFrom === i) drawFrame(ctx, r, '#40b060');
     else if (sel) drawFrame(ctx, r, Math.floor(this.t / 20) % 2 ? '#f8a030' : '#f8c050');
+    if (this.dragging?.from === i) {
+      // ドラッグ中の元の枠は うすく
+      ctx.fillStyle = 'rgba(232,236,244,0.7)';
+      ctx.fillRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8);
+      return;
+    }
     // 絵（選んでいると はねる。ひんしは うすく）
     const bob = sel && !fainted ? (Math.floor(this.t / 10) % 2) * -3 : 0;
     drawMonSprite(ctx, m.species, m.shiny, r.x + 52, r.y + 90 + bob, 80, fainted ? 0.4 : 1);

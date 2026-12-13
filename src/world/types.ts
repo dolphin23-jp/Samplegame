@@ -4,6 +4,8 @@
  * イベントは async 関数（ScriptCtx の命令を await しながら順に実行する）。
  */
 import type { Facing } from '../save/save';
+import type { Game } from '../engine/scene';
+import type { FieldScene } from '../overworld/field';
 
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
@@ -66,8 +68,10 @@ export interface NpcObj extends ObjBase {
 /** トレーナー（目が合うと勝負。勝ったらフラグ trainer_<id> が立つ） */
 export interface TrainerObj extends ObjBase {
   kind: 'trainer';
-  /** trainers の id */
+  /** trainers の id（2 人組の ダブルは 2 つの 人が おなじ id。どちらに 見つかっても しょうぶ） */
   trainer: string;
+  /** イベントで動かすときの名前（省略時 trainer_<trainer>。2 人組の 2 人目に つける） */
+  id?: string;
   sprite: string;
   facing: Facing;
   /** 見える距離（マス）。0 なら話しかけたときだけ */
@@ -128,6 +132,18 @@ export interface SymbolObj extends ObjBase {
   /** 伝説など（にげられない・BGM が変わる） */
   legend?: boolean;
   moves?: string[];
+  /** ぬしの 型（オーラ・持ち物など）。省略時は world/nushi.ts の 表（flag ごと） */
+  build?: SymbolBuild;
+}
+
+/** ぬし・伝説の 型。aura は 戦闘の はじめの 能力ランク（「つよい オーラを まとっている！」） */
+export interface SymbolBuild {
+  aura?: Partial<Record<'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'acc' | 'eva', number>>;
+  item?: string;
+  nature?: string;
+  ability?: string;
+  evs?: Partial<Record<'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe', number>>;
+  moves?: string[];
 }
 
 /** 踏むと動くイベント（once なら flag を立てて二度と動かない） */
@@ -160,6 +176,8 @@ export interface MapDef {
   fly?: { x: number; y: number };
   /** 屋内（名前の表示をしない、走れる、天気なし） */
   indoor?: boolean;
+  /** つれあるきを 出さない マップ（対戦施設の たいせんしつ など） */
+  noFollower?: boolean;
   /** 天気（見た目と戦闘の天気） */
   weather?: 'rain' | 'snow' | 'sand' | 'sun';
   /** 暗い（洞窟の奥など。視界がせまくなる） */
@@ -207,6 +225,15 @@ export interface TrainerDef {
   bgm?: string;
   /** 目が合ったときの曲（省略時 なし） */
   eyeBgm?: string;
+  /**
+   * ダブルバトル（2 対 2）。手持ちの 先頭 2 体を いっしょに 出す。こちらの たたかえる モンスターが 1 体だけなら
+   * しょうぶを ことわる（overworld/field.ts）。2 人組は 1 つの TrainerDef に まとめ、sprite2 に 2 人目の 絵。
+   */
+  format?: 'single' | 'double';
+  /** 2 人組の 2 人目の 戦闘の絵（ダブル。省略なら 1 人） */
+  sprite2?: string;
+  /** ダブルを ことわる ときの ことば（省略時は battle/launch.ts の DOUBLE_DECLINE） */
+  decline?: string;
 }
 
 /** イベントの命令（src/script/runner.ts が実装する） */
@@ -240,7 +267,7 @@ export interface ScriptCtx {
   /** トレーナー戦。勝てば true（負けたら全滅の処理をして false） */
   battle(trainerId: string, opts?: { canLose?: boolean }): Promise<boolean>;
   /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
-  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean }): Promise<'win' | 'caught' | 'run' | 'lose'>;
+  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
   move(id: string, path: string, opts?: { speed?: 1 | 2 }): Promise<void>;
   face(id: string, dir: Facing): void;
@@ -292,4 +319,11 @@ export interface ScriptCtx {
   relearn(): Promise<void>;
   /** 天気を変える（見た目） */
   weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
+  /** むずかしさを きめる（game/difficulty.ts） */
+  setDifficulty(d: 'normal' | 'hard' | 'extreme'): void;
+  /**
+   * ここに無い 大きな しかけ（バトル施設の 画面・連戦 など）を 動かす 出口。ゲームと フィールドを そのまま わたす。
+   * ふつうの イベントでは つかわない（命令を ふやす ほうが 読みやすい）。
+   */
+  ext<T>(fn: (env: { game: Game; field: FieldScene }) => Promise<T> | T): Promise<T>;
 }

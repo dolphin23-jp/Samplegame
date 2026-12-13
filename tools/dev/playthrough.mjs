@@ -10,8 +10,10 @@
  *   export default async function (pt) { await pt.stage('なまえ', async () => { await pt.go('route1'); ... }); }
  * 先頭に指定した章は start の状態から（start が無ければ タイトルから）、続く章は 前の章の続きから あそぶ。
  *
- * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed]
+ * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
+ *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
+ * 章の ファイルは pt.handle('なにかScene', async (top) => {...}) で、settle が 知らない 画面の 進めかたを 足せる。
  */
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -20,7 +22,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const argv = process.argv.slice(2);
 const VALUED = new Set(['--out', '--starter', '--from']);
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
@@ -29,6 +31,7 @@ if (!chapters.length) chapters.push('ch0');
 const out = opt('--out', `tmp/playthrough/${chapters.join('_')}`);
 const starterIdx = Number(opt('--starter', '1'));
 const fromStage = opt('--from', null);
+const ipad = argv.includes('--ipad');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const logFile = path.join(out, 'log.txt');
@@ -40,7 +43,7 @@ await server.listen();
 const url = server.resolvedUrls.local[0];
 const base = new URL(url).pathname; // /Samplegame/
 const browser = await chromium.launch({ headless: !argv.includes('--headed') });
-const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })).newPage();
+const page = await (await browser.newContext(ipad ? { ...devices['iPad Pro 11 landscape'] } : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 })).newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.stack || e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`[console] ${m.text()}`); });
@@ -48,7 +51,8 @@ const sleep = (ms) => page.waitForTimeout(ms);
 let shotNo = 0;
 const shot = async (name) => {
   const file = path.join(out, `${String(++shotNo).padStart(3, '0')}_${name}.png`);
-  await page.locator('canvas#screen').screenshot({ path: file });
+  if (ipad) await page.screenshot({ path: file, scale: 'css' });
+  else await page.locator('canvas#screen').screenshot({ path: file });
   log(`  [shot] ${file}`);
 };
 const KEY = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
@@ -95,19 +99,41 @@ function installHelpers(base) {
       const b = t.b;
       const { MOVES } = await mod('data/moves.ts');
       const { effectiveness } = await mod('data/types.ts');
-      const me = b.player;
-      const foe = b.enemy;
+      // ダブルは いま えらんでいる 1 体と、場の 相手の うち いちばん 効く 相手
+      const me = b.isDouble ? t.chooserMon() : b.player;
+      const foes = b.isDouble ? b.fielded(1) : [b.enemy];
       let best = 0;
       let bestScore = -1;
       me.mon.moves.forEach((slot, i) => {
         if (!b.canUseMove(me, i)) return;
         const m = MOVES[slot.id];
         if (!m) return;
-        let score = m.cat === 'status' ? 1 : (m.power || 40) * (m.hits ? (m.hits[0] + m.hits[1]) / 2 : 1) * effectiveness(m.type, foe.types) * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100) ** 2; // あたりにくい技は さけぎみに
+        const eff = Math.max(...foes.map((f) => effectiveness(m.type, f.types)));
+        let score = m.cat === 'status' ? 1 : (m.power || 40) * (m.hits ? (m.hits[0] + m.hits[1]) / 2 : 1) * eff * (me.types.includes(m.type) ? 1.5 : 1) * ((m.acc || 100) / 100) ** 2; // あたりにくい技は さけぎみに
         if (m.cat !== 'status') score *= m.cat === 'phys' ? me.stats.atk : me.stats.spa;
         if (score > bestScore) { bestScore = score; best = i; }
       });
       t.moveCursor = best;
+      return best;
+    },
+    /** ダブルの ねらい: いちばん 効く 相手に カーソルを あわせる（えらべる 技のとき） */
+    async bestTarget() {
+      const t = g.scenes.top;
+      const b = t.b;
+      const a = t.aim;
+      if (!a || !a.pick) return null;
+      const { MOVES } = await mod('data/moves.ts');
+      const { effectiveness } = await mod('data/types.ts');
+      const m = MOVES[t.chooserMon().mon.moves[a.slot]?.id];
+      let best = -1;
+      let bestScore = -1;
+      a.targets.forEach((p, i) => {
+        const c = b.at(p);
+        if (!c || p.side !== 1 || !m) return;
+        const score = effectiveness(m.type, c.types) * 1000 - c.mon.hp / 1000;
+        if (score > bestScore) { bestScore = score; best = i; }
+      });
+      if (best >= 0) a.cursor = best;
       return best;
     },
     /** (tx,ty) まで（adjOf なら その人の となりまで）の道 */
@@ -201,12 +227,27 @@ function installHelpers(base) {
       if (e.e?.to === target) for (let y = 0; y < m.h; y++) goals.push([m.w - 1, y, 'right']);
       return goals;
     },
-    /** 手持ちを すべて lv 以上にして 全回復 */
+    /**
+     * 手持ちを すべて lv 以上にして 全回復。きたえた チームに する（ボスは 型つきなので）:
+     * レベルで しんかする すがたまで すすめ、こうげきか とくこうの たかい ほう と すばやさに 努力値 252
+     */
     async boost(lv) {
       const { createMonster, fullHeal } = await mod('game/monster.ts');
+      const { SPECIES } = await mod('data/species.ts');
+      const evolve = (id) => {
+        let cur = SPECIES[id];
+        for (let k = 0; k < 4; k++) {
+          const e = (cur.evo ?? []).find((x) => 'level' in x && lv >= x.level);
+          if (!e) break;
+          cur = SPECIES[e.to];
+        }
+        return cur.id;
+      };
+      const evsFor = (id) => (SPECIES[id].base[1] >= SPECIES[id].base[3] ? { hp: 4, atk: 252, spe: 252 } : { hp: 4, spa: 252, spe: 252 });
       g.save.party = g.save.party.map((m) => {
         if (m.level >= lv) return m;
-        const n = createMonster(m.species, lv, { nature: m.nature });
+        const sp = evolve(m.species);
+        const n = createMonster(sp, lv, { nature: m.nature, evs: evsFor(sp) });
         for (const k of ['uid', 'nickname', 'friendship', 'ot', 'item', 'ball']) if (k in m) n[k] = m[k];
         return n;
       });
@@ -243,11 +284,23 @@ const flags = () => page.evaluate(() => window.__pt.flags());
 let lastText = '';
 let battles = 0;
 const choiceRules = [];
-/** 選択肢のきまり（章のファイルから pt.choose(/問い/, '答え') で足せる。あとから足したものが優先） */
+/** 問いが 出きった ところで 1 まい 撮る 選択肢（pt.shotChoice） */
+const choiceShots = [];
+/** 戦闘画面で ふだんの すすめかたの まえに よぶ（pt.beforeBattle。撮る だけ など） */
+const battleHooks = [];
+/** 画面ごとの 進めかた（章のファイルから pt.handle で足す） */
+const sceneHandlers = new Map();
+/** 選択肢のきまり（章のファイルから pt.choose(/問い/, '答え') で足せる。答えは (問い, 選択肢) => 答え でもよい。あとから足したものが優先） */
 function pickChoice(q, options) {
   const text = `${q ?? ''}`;
-  for (const [re, ans] of choiceRules) if (re.test(text) && options.includes(ans)) return options.indexOf(ans);
+  for (const [re, rule] of choiceRules) {
+    if (!re.test(text)) continue;
+    const ans = typeof rule === 'function' ? rule(text, options) : rule;
+    if (options.includes(ans)) return options.indexOf(ans);
+  }
   if (/ニックネーム|なまえを つけ/.test(text)) return options.indexOf('いいえ');
+  // むずかしさは はじめの せってい（むずかしい）で ためす
+  if (/むずかしさ/.test(text) && options.includes('むずかしい')) return options.indexOf('むずかしい');
   if (/いれかえ|こうたい|とりかえ|かえますか/.test(text) || options.includes('そのまま')) {
     const k = options.findIndex((o) => o === 'いいえ' || o === 'そのまま');
     if (k >= 0) return k;
@@ -264,6 +317,8 @@ async function settle(limit = 3000) {
   for (let i = 0; i < limit; i++) {
     const t = await top();
     if (t.text && t.text !== lastText) { lastText = t.text; log(`  「${t.text.replace(/\n/g, ' ')}」`); }
+    const handler = sceneHandlers.get(t.name);
+    if (handler) { await handler(t); continue; }
     switch (t.name) {
       case 'FieldScene': {
         const p = await pos();
@@ -275,11 +330,17 @@ async function settle(limit = 3000) {
       case 'ChoiceScene': {
         if (!t.options) { await press('z'); break; }
         const want = Math.max(0, pickChoice(t.question ?? t.text, t.options));
-        // 問いの文を出しきってから（ready）カーソルを動かす。ready のあとの z は「決定」になるので押さない
-        for (let k = 0; k < 40 && !(await top()).ready; k++) {
-          if ((await top()).name !== 'ChoiceScene') break;
+        // 問いの文を出しきってから（ready）カーソルを動かす。ready のあとの z は「決定」になるので押さない。
+        // 文は ひとりでに 出きるので まず まつ（z を おした しゅんかんに 出きると 1 ばんめを えらんで しまう）。
+        // まっても ready に ならない（つぎの ページを まっている）ときだけ z
+        for (let k = 0; k < 40; k++) {
+          for (let w = 0; w < 30 && !(await top()).ready && (await top()).name === 'ChoiceScene'; w++) await sleep(50);
+          const now = await top();
+          if (now.ready || now.name !== 'ChoiceScene') break;
           await press('z', 80);
         }
+        const cs = choiceShots.find((x) => !x.done && x.re.test(`${t.question ?? t.text ?? ''}`));
+        if (cs && (await top()).name === 'ChoiceScene') { cs.done = true; await sleep(250); await shot(cs.name); }
         for (let k = 0; k < 10; k++) {
           const c = (await top()).cursor;
           if (c === undefined || c === want) break;
@@ -290,6 +351,7 @@ async function settle(limit = 3000) {
         break;
       }
       case 'BattleScene': {
+        for (const h of battleHooks) await h(t);
         if (lastBattle !== `${t.kind}:${t.trainer}`) {
           lastBattle = `${t.kind}:${t.trainer}`;
           battles++;
@@ -303,6 +365,9 @@ async function settle(limit = 3000) {
           await press('z', 120);
         } else if (t.mode === 'moves') {
           await page.evaluate(() => window.__pt.bestMove());
+          await press('z', 120);
+        } else if (t.mode === 'target') {
+          await page.evaluate(() => window.__pt.bestTarget());
           await press('z', 120);
         } else await press('z', 70);
         break;
@@ -374,6 +439,12 @@ const pt = {
   page, log, shot, sleep, press, settle, step, top, pos, flags,
   /** 選択肢のきまりを足す（問いが re に合えば answer を選ぶ） */
   choose(re, answer) { choiceRules.unshift([re, answer]); },
+  /** settle が その画面（constructor の なまえ）に いるとき、fn(top) で 進める */
+  handle(sceneName, fn) { sceneHandlers.set(sceneName, fn); },
+  /** 問いが re に 合う 選択肢を、はじめて 出たときに 撮る */
+  shotChoice(re, name) { choiceShots.push({ re, name, done: false }); },
+  /** 戦闘画面に いる たびに fn(top) を よぶ（すすめかたは ふだんの まま） */
+  beforeBattle(fn) { battleHooks.push(fn); },
   /** となりのマップへ（出入口・端）。そのマップに入ったら撮る */
   async go(target, { shoot = true } = {}) {
     const p0 = await pos();
@@ -399,6 +470,13 @@ const pt = {
     log(`🔍 ${label}`);
     await press('z', 200);
     await settle();
+  },
+  /** 人の となりまで 歩いて そちらを 向く（話しかけない） */
+  async approach(id) {
+    const a = await page.evaluate((i) => window.__pt.actor(i), id);
+    if (!a) throw new Error(`approach: ${id} が いない`);
+    const last = await follow(new Function(`return window.__pt.route([], [${a.x},${a.y}])`), `approach ${id}`);
+    if (last && last !== 'moved') await pt.face(last);
   },
   /** 人に話しかける */
   async talk(id) {
@@ -451,14 +529,14 @@ try {
     log(`######## ${ch}`);
     if (first && modu.start) {
       // タイトルを とばして はじめる
-      await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+      await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
       await press('z', 500); await press('z', 300);
       for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
       await settle();
       await pt.setState(modu.start);
     }
     first = false;
-    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
     await modu.default(pt);
     await pt.summary();
   }

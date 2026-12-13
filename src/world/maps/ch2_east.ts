@@ -5,6 +5,7 @@
 import type { MapDef, MapObj, Script } from '../types';
 import { FLAGS } from '../story';
 import { HEAL_ENTRY, healHouse, HOUSE_ENTRY, SHOP_ENTRY, shopHouse, smallHouse } from './common';
+import { heldVendor } from './vendors';
 import { comeTo, giftOnce, item } from './ch2_util';
 import { ENC } from './ch2_enc';
 
@@ -310,6 +311,7 @@ export const MAPS: MapDef[] = [
     ['good_capsule', 'high_capsule', 'dusk_capsule', 'drop_m', 'drop_l', 'cure_brn', 'cure_frz', 'cure_all', 'revive', 'repel_l', 'x_def', 'x_spd'],
     [{ badges: 6, items: ['drop_max', 'quick_capsule'] }], [
       { kind: 'npc', x: 6, y: 5, sprite: 'woman', move: 'look', text: 'やけどなおしは ホムラの ひつじゅひん。\nおんせんでも やけどするのよ。 ほんとよ。' },
+      heldVendor('homura', 7, 5),
     ]),
   smallHouse('homura_house1', 'ホムラの いえ', { to: 'homura', x: 13, y: 30 }, [
     { kind: 'npc', x: 3, y: 3, sprite: 'woman', move: 'look', text: 'かざんの ほらあなに ヨイヤミだんが\nすみついてから やまが ずっと うなってるの。' },
@@ -382,6 +384,7 @@ export const MAPS: MapDef[] = [
       item(3, 13, 'tm05', 'item_volcano_base_1', { hidden: true }),
       item(26, 16, 'drop_l', 'item_volcano_base_2'),
       item(18, 12, 'revive', 'item_volcano_base_3'),
+      item(25, 7, 'kagerou_rock', 'item_volcano_base_7'),
     ],
     warps: [
       { x: 14, y: 23, to: 'homura', tx: 29, ty: 12, facing: 'down' },
@@ -431,7 +434,7 @@ export const MAPS: MapDef[] = [
       { kind: 'npc', id: 'shigure', x: 15, y: 11, sprite: 'shigure', facing: 'up', move: 'still', hideIf: FLAGS.volcanoBaseCleared, text: '……' },
       { kind: 'trigger', x: 12, y: 9, w: 7, h: 1, hideIf: FLAGS.volcanoBaseCleared, script: shigureEvent },
       { kind: 'trainer', x: 6, y: 10, trainer: 'base_grunt4', sprite: 'grunt_f', facing: 'left', sight: 3, hideIf: FLAGS.volcanoBaseCleared },
-      { kind: 'symbol', x: 24, y: 3, species: 'enzan', level: 45, flag: 'sym_enzan', text: enzanText },
+      { kind: 'symbol', x: 24, y: 3, species: 'enzan', level: 52, flag: 'sym_enzan', text: enzanText },
       item(22, 6, 'charm_fire', 'item_volcano_base_4'),
       item(3, 18, 'drop_l', 'item_volcano_base_5', { hidden: true }),
       item(18, 3, 'cure_all', 'item_volcano_base_6'),

@@ -1,6 +1,6 @@
 /**
  * 特性（効果は現行世代を継承、名前と説明文はオリジナル）。
- * 効果の処理は src/battle/engine/abilities.ts に id ごとに書く。
+ * 効果の処理は src/battle/engine/battle.ts に id ごとに書く（場に出たとき・ダメージ補正・ターンの終わり…）。
  */
 import type { AbilityData } from './schema';
 
@@ -26,6 +26,10 @@ export const ABILITY_LIST: AbilityData[] = [
   A('drizzle', 'あまよび', 'ばに でると てんきを あめに する。'),
   A('sand_stream', 'すなよび', 'ばに でると てんきを すなあらしに する。'),
   A('snow_warning', 'ゆきよび', 'ばに でると てんきを ゆきに する。'),
+  A('electric_surge', 'いなずまよび', 'ばに でると あしもとを いなずまのにわに する。'),
+  A('grassy_surge', 'わかばよび', 'ばに でると あしもとを わかばのにわに する。'),
+  A('psychic_surge', 'ゆめよび', 'ばに でると あしもとを ゆめうつつのにわに する。'),
+  A('misty_surge', 'もやよび', 'ばに でると あしもとを あさもやのにわに する。'),
   A('water_absorb', 'みずのみ', 'みずタイプの わざを うけると ダメージの かわりに HPが かいふくする。'),
   A('volt_absorb', 'でんきぐい', 'でんきタイプの わざを うけると ダメージの かわりに HPが かいふくする。'),
   A('flash_fire', 'ひくらい', 'ほのおタイプの わざを うけず じぶんの ほのおの わざが つよくなる。'),

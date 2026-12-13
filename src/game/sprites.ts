@@ -1,13 +1,16 @@
 /**
  * モンスターの絵（正面・背面）。public/sprites/monsters/<id>_front.png と <id>_back.png。
+ * 絵の大きさは種族のサイズクラスで変わる（src/data/sizes.ts。どれも 1 ドット = 2 px）。
+ * フィールドに姿の見える強い個体と伝説には、一段大きい正面の絵 <id>_front_big.png もある（その戦闘で使う）。
  * まだ絵が無い種族は、タイプの色で描いた仮の姿を出す。色違いは色相をずらして作る。
  */
 import { loadImage } from '../engine/assets';
+import { MONSTER_SIZES, spriteFrame } from '../data/sizes';
 import { SPECIES } from '../data/species';
 import { TYPE_COLORS } from '../data/types';
 
 export type Img = HTMLImageElement | HTMLCanvasElement;
-type View = 'front' | 'back';
+export type View = 'front' | 'back' | 'front_big';
 
 const cache = new Map<string, Img>();
 const loading = new Map<string, Promise<Img>>();
@@ -23,10 +26,14 @@ export function loadMonster(id: string, view: View, shiny = false): Promise<Img>
   if (!p) {
     p = (async () => {
       let img: Img;
-      try {
-        img = await loadImage(`sprites/monsters/${id}_${view}.png`);
-      } catch {
-        img = placeholder(id, view);
+      if (view === 'front_big' && !MONSTER_SIZES[id]?.big) {
+        img = await loadMonster(id, 'front');  // 大きい絵の無い種族は ふつうの正面
+      } else {
+        try {
+          img = await loadImage(`sprites/monsters/${id}_${view}.png`);
+        } catch {
+          img = view === 'front_big' ? await loadMonster(id, 'front') : placeholder(id, view);
+        }
       }
       if (shiny) img = shinyOf(img, id);
       cache.set(k, img);
@@ -46,6 +53,55 @@ export function monsterSprite(id: string, view: View, shiny = false): Img {
   return placeholder(id, view);
 }
 
+/** 絵の中の、透明でない部分の四角（絵の左上が 0,0。絵ごとに一度だけ調べる） */
+export interface SpriteBounds { x: number; y: number; w: number; h: number }
+const boundsCache = new WeakMap<Img, SpriteBounds>();
+
+export function spriteBounds(img: Img): SpriteBounds {
+  const hit = boundsCache.get(img);
+  if (hit) return hit;
+  let b: SpriteBounds = { x: 0, y: 0, w: img.width, h: img.height };
+  try {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) {
+      for (let x = 0; x < c.width; x++) {
+        if (d[(y * c.width + x) * 4 + 3] < 128) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    if (x1 >= x0) b = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  } catch { /* 読めない絵は全体 */ }
+  if (img.width > 0) boundsCache.set(img, b);  // 読み込み前（大きさ 0）は覚えない
+  return b;
+}
+
+/**
+ * 絵を maxW × maxH の枠に収まる倍率（見える部分で測る）。原寸より大きくはしない（ドットがくずれるので）。
+ * 大きさの順は保たれる（小さい種族は小さく、枠に入らない大きい種族だけ縮める）。
+ */
+export function fitScale(img: Img, maxW: number, maxH: number): number {
+  const b = spriteBounds(img);
+  return Math.min(1, maxW / Math.max(1, b.w), maxH / Math.max(1, b.h));
+}
+
+/** 見える部分の足元（下の中央）を (cx, bottom) に合わせて、scale 倍で描く */
+export function drawSpriteAt(ctx: CanvasRenderingContext2D, img: Img, cx: number, bottom: number, scale = 1): void {
+  const b = spriteBounds(img);
+  const w = Math.max(1, Math.round(b.w * scale));
+  const h = Math.max(1, Math.round(b.h * scale));
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, b.x, b.y, b.w, b.h, Math.round(cx - w / 2), Math.round(bottom - h), w, h);
+}
+
 function hashStr(s: string): number {
   let h = 2166136261;
   for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -61,15 +117,17 @@ function placeholder(id: string, view: View): HTMLCanvasElement {
   if (hit) return hit;
   const s = SPECIES[id];
   const h = hashStr(id);
-  const size = s ? Math.max(56, Math.min(120, 56 + (s.dex?.height ?? 1) * 22)) : 72;
+  // 本物の絵と同じ大きさの台紙（読み込みが終わっても配置が動かないように）
+  const frame = spriteFrame(id, view);
+  const size = Math.min(frame.w, frame.h) * 0.7;
   const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 128;
+  c.width = frame.w;
+  c.height = frame.h;
   const g = c.getContext('2d')!;
   const main = TYPE_COLORS[s?.types[0] ?? 'normal'] ?? '#a8a878';
   const sub = TYPE_COLORS[s?.types[1] ?? s?.types[0] ?? 'normal'] ?? main;
-  const cx = 64;
-  const bottom = 124;
+  const cx = frame.w / 2;
+  const bottom = frame.h - 4;
   const bw = size * (0.38 + ((h >> 3) % 10) / 60);
   const bh = size * (0.42 + ((h >> 7) % 10) / 70);
   const cy = bottom - bh - 6;
@@ -100,7 +158,7 @@ function placeholder(id: string, view: View): HTMLCanvasElement {
   g.fillStyle = '#28202a';
   g.fillRect(cx - bw * 0.55, cy + bh * 0.75, bw * 0.35, bh * 0.3);
   g.fillRect(cx + bw * 0.2, cy + bh * 0.75, bw * 0.35, bh * 0.3);
-  if (view === 'front') {
+  if (view !== 'back') {
     // 目
     const ey = cy - bh * 0.15;
     for (const sx of [-1, 1]) {

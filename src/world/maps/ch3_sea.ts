@@ -68,6 +68,10 @@ export const SEA_MAPS: MapDef[] = [
       { kind: 'trainer', x: 11, y: 19, trainer: 'sea7_swim3', sprite: 'swimmer_m', facing: 'left', sight: 2 },
       { kind: 'trainer', x: 21, y: 22, trainer: 'sea7_fisher2', sprite: 'fisher', facing: 'right', sight: 4 },
       { kind: 'trainer', x: 4, y: 26, trainer: 'sea7_ace', sprite: 'ace_f', facing: 'down', sight: 3 },
+      // ダブル（こじまの 2 人組。どちらに 見つかっても しょうぶ）
+      { kind: 'trainer', x: 24, y: 17, trainer: 'sea7_pair', sprite: 'sailor', facing: 'down', sight: 3 },
+      { kind: 'trainer', x: 25, y: 17, trainer: 'sea7_pair', id: 'trainer_sea7_pair_2', sprite: 'fisher', facing: 'down', sight: 3,
+        after: 'あにきの おおゆれ、 たまに おれの\nふねまで ゆらすんだよなあ。' },
       // 道具
       { kind: 'item', x: 34, y: 4, item: 'high_capsule', count: 2, flag: 'item_sea_route7_1' },
       { kind: 'item', x: 29, y: 19, item: 'drop_l', flag: 'item_sea_route7_2' },
