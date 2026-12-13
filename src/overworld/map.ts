@@ -16,6 +16,8 @@ export interface MapData {
   tiles: Uint8Array;
   /** 建物・固い置き物でふさがっているマス（1 = 通れない）。扉のマスは 0 */
   blockers: Uint8Array;
+  /** 潮と 水位で かわった マス（マスの 番号 → タイル。game/tide.ts。地面の 絵は もとの tiles で 焼く） */
+  over?: Map<number, number>;
 }
 
 const cache = new Map<string, MapData>();
@@ -55,7 +57,19 @@ export function parseMap(def: MapDef): MapData {
   return m;
 }
 
+/** いまの タイル（潮で かわった マスは かわった あとの もの） */
 export function tileAt(m: MapData, x: number, y: number): number {
+  if (x < 0 || y < 0 || x >= m.w || y >= m.h) return T.VOID;
+  const i = y * m.w + x;
+  if (m.over) {
+    const o = m.over.get(i);
+    if (o !== undefined) return o;
+  }
+  return m.tiles[i];
+}
+
+/** もとの タイル（潮を 見ない。地面の 絵を 焼く ground.ts が つかう） */
+export function baseTileAt(m: MapData, x: number, y: number): number {
   if (x < 0 || y < 0 || x >= m.w || y >= m.h) return T.VOID;
   return m.tiles[y * m.w + x];
 }
@@ -165,7 +179,7 @@ export function objectsMaxH(m: MapData): number {
 /** 動かない物で ふさがっているか（人は含まない）。overTile=true なら床の種類（水など）は見ず、物だけを見る（なみのり・水の上の視線） */
 export function staticBlocked(m: MapData, x: number, y: number, flags: Record<string, boolean>, overTile = false): boolean {
   if (!inside(m, x, y)) return true;
-  const t = m.tiles[y * m.w + x];
+  const t = tileAt(m, x, y);
   if (!overTile && SOLID.has(t)) return true;
   const objs = m.def.objects ?? [];
   // そのマスに かかる 物だけを 見る（索引。番号の 小さい 順なので、前と 同じ 物が 先に 見つかる）

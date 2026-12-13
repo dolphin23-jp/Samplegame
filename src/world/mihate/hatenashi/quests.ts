@@ -4,6 +4,7 @@
  * Q08（いんちょうの おつかい）は モトイの 区域の もの（とどけ先が ワダチの くらや ＝ npc 'kuraya'）。
  */
 import type { GoalDef, QuestDef } from '../../../game/quests';
+import { ACT1_GROUP, chainGoals } from '../goals';
 import { BADGE_WADACHI, HF, Q } from './flags';
 
 const KURAYA = 'くらやの じいさん';
@@ -99,8 +100,8 @@ export const HATENASHI_QUESTS: QuestDef[] = [
   },
 ];
 
-/** つぎの 目あて（§11.29。ハテナシの ぶん。上から 順） */
-export const HATENASHI_GOALS: GoalDef[] = [
+/** つぎの 目あて（§11.29。ハテナシの ぶん。上から 順。第1幕の ほかの 区域と 組で 並ぶ） */
+export const HATENASHI_GOALS: GoalDef[] = chainGoals(ACT1_GROUP, [
   { until: { flag: HF.metTabi }, text: 'ひがしの あぜみちを ぬけて ハテナシの はらへ', target: 'hatenashi' },
   { until: { flag: HF.asked }, text: 'ハテナシの ひがしの ワダチむらへ いこう', target: 'wadachi' },
   { until: { all: [{ flag: HF.youngN }, { flag: HF.youngSw }] }, text: 'はぐれた むれの こを さがそう（かぜの もん・いしの わ）', target: 'hatenashi' },
@@ -110,4 +111,4 @@ export const HATENASHI_GOALS: GoalDef[] = [
   { until: { flag: HF.wadachiDelivered }, text: 'まきばを でて ワダチの さくの まえへ', target: 'wadachi' },
   // 縦切りの おわり［たいけんばん］（本編では のこりの 区域へ）
   { until: { flag: HF.sliceEnd }, text: 'のりくらで はらを ぬけて みなみの すすきみちへ', target: 'sokusen5' },
-];
+]);

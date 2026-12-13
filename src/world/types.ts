@@ -291,6 +291,36 @@ export interface MapDef {
   fogs?: FogDef[];
   /** 押して 運ぶ 子（NpcObj.push）を 入れる 囲い。入ると flag が 立ち、script が 動く */
   pens?: PenDef[];
+  /** 潮と 水位で 道が 出たり 沈んだり する マス（ひがた・みおすじ・うきあし。game/tide.ts） */
+  tides?: TideDef;
+}
+
+/**
+ * 潮と 水位の 層（docs/v2/WORLD.md §0.4・§4.4）。layer は rows と おなじ 大きさの 文字の 図:
+ *   f ひがた   … ひきしおで 歩ける（地面は rows の まま）／みちしおで 浅い 水（うきぐで わたる）
+ *   c みおすじ … ひきしおで ふかい どろ（通れない）／みちしおで 水
+ *   r うきあし … ひきしおで どろに しずむ（通れない）／みちしおで 浮いて 橋に なる
+ *   ほかの 文字は 潮に かかわらない。水が ひいた（dry）所は f・c・r とも 歩ける
+ * 水位は 海の 潮（時計。雨・あらしの 日は 一日中 みちしお）。basins（後に 書いた ものが 先）で 四角ごとに きめられる
+ * （水門で ひあがった みおすじ、試練の 池の ハンドルなど。flag が 立つと flagLevel）。
+ */
+export interface TideDef {
+  layer: string[];
+  basins?: TideBasin[];
+}
+
+export type WaterLevel = 'low' | 'high' | 'dry';
+
+export interface TideBasin {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** ふだんの 水位（'tide' は 海の 潮の まま。省略も おなじ。ただし flag の ある 四角で 省略すると フラグが 立つ まで きかない） */
+  level?: WaterLevel | 'tide';
+  /** この フラグが 立つと flagLevel */
+  flag?: string;
+  flagLevel?: WaterLevel | 'tide';
 }
 
 /**

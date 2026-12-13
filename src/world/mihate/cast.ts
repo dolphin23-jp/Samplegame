@@ -43,6 +43,8 @@ export const CAST = {
     expr: { ふつう: 'normal', わらう: 'laugh', まじめ: 'serious', きりっ: 'determined',
       にかっ: 'normal', おおわらい: 'laugh', おこる: 'angry', しんぱい: 'worried', みとめる: 'determined' } },
   tabi: { name: 'タビ', char: 'boy', trainer: 'boy' },
+  // ヒシ（STORY.md §3.9）は まだ 専用の 絵が ない。体験版の 絵で 代わりに する（顔絵なし）
+  hishi: { name: 'ヒシ', char: 'mystic', trainer: 'mystic' },
   koma: { name: 'コマ', char: 'bugkid', trainer: 'bugkid' },
   yohaku_m: { name: 'ヨハクだん', char: 'mh_yohaku_m', trainer: 'mh_yohaku_m' },
   yohaku_f: { name: 'ヨハクだん', char: 'mh_yohaku_f', trainer: 'mh_yohaku_f' },

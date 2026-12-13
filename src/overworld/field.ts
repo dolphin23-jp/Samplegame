@@ -29,6 +29,7 @@ import { type MapData, parseMap, present, tileAt } from './map';
 import { SURF } from './tiles';
 import { loadFieldArt, type FieldArt } from './art';
 import { buildGround, disposeGround, type Ground } from './ground';
+import { syncTide } from './fieldTide';
 import { fillText, ScriptRunner } from '../script/runner';
 import { checkQuests, flushQuestScripts, questMapEnter } from '../script/quests';
 import type { Monster } from '../game/monster';
@@ -69,7 +70,8 @@ export class FieldScene extends Scene {
   turnTimer = 0;
   bumpCooldown = 0;
   encounterGrace = 2;
-  private loading = true;
+  /** マップを 読んで いる あいだ（潮の 層は loadMap が あわせる） */
+  loading = true;
   /** 0 = 明るい、1 = まっくら */
   fade = 1;
   private fadeTarget = 0;
@@ -163,6 +165,10 @@ export class FieldScene extends Scene {
       this.player.facing = facing;
       this.player.progress = 0;
       this.player.path = [];
+      // 潮の 層（天気と 時刻を 先に あわせる）
+      this.weatherOverride = undefined;
+      syncFieldTime(this);
+      syncTide(this, true);
       this.surfing = SURF.has(tileAt(m, x, y));
       resetTerrain(this);
       this.windRide = false;

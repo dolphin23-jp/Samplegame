@@ -23,7 +23,7 @@ import { H, W } from '../engine/screen';
 import type { Theme } from '../world/types';
 import { BUILDINGS } from '../world/assets';
 import { pixels, propImage, texture, type FieldArt, type Img } from './art';
-import { type MapData, tileAt } from './map';
+import { type MapData, baseTileAt as tileAt } from './map';
 import { bayer, GROUND_OF, hash, T, TILE, valueNoise } from './tiles';
 
 /** かたまりの 1 辺（マス） */

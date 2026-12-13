@@ -4,10 +4,14 @@
  *  big_rock ひとつ岩 / standing_stone たていし / shirube_stone しるべいし / campfire たき火 / wagon にばしゃ /
  *  gate_fence さくの とびら / bell_post やりなおしの かね / lone_tree ひとり木 / waterwheel すいしゃ / scarecrow かかし /
  *  haystack ほしくさ / stone_tablet いしぶみ
+ *  しつげん（アシナミ）: reeds・reeds2 あしの しげみ / tide_pillar しおみばしら / water_gate すいもん / heron_nest さぎの す /
+ *  pond_handle いけの ハンドル / greenhouse おんしつ / aobi よるの あおび / herb_mud どろの くすりぐさ /
+ *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
  */
 import { H, W } from '../engine/screen';
 import type { FieldScene } from './field';
 import { present } from './map';
+import { worldEnv } from '../game/weather';
 import { hash, TILE } from './tiles';
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -284,6 +288,180 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       g.fillStyle = '#8a6a28'; g.fillRect(6, 18, 20, 1);
       return c;
     }
+
+    case 'reeds':
+    case 'reeds2': {
+      // あしの しげみ（1 マスで 通れない かべ。穂が ゆれて 見える ように 2 種類）
+      const seed = name === 'reeds' ? 1 : 2;
+      const [c, g] = canvas(36, 60);
+      g.fillStyle = 'rgba(10,24,10,0.32)';
+      g.beginPath(); g.ellipse(18, 55, 16, 5, 0, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 22; i++) {
+        const x = 3 + hash(i, seed, 1) * 30;
+        const top = 6 + hash(i, seed, 2) * 22;
+        const lean = (hash(i, seed, 3) - 0.5) * 8;
+        g.strokeStyle = i % 3 === 0 ? '#3c6a2a' : i % 3 === 1 ? '#5a8a36' : '#7a9a44';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x, 56); g.quadraticCurveTo(x + lean * 0.3, (56 + top) / 2, x + lean, top); g.stroke();
+        if (hash(i, seed, 4) > 0.55) {
+          // 穂
+          g.fillStyle = hash(i, seed, 5) > 0.5 ? '#a8885a' : '#c8a870';
+          g.fillRect(Math.round(x + lean) - 1, Math.round(top) - 6, 3, 7);
+        }
+      }
+      g.fillStyle = 'rgba(200,220,140,0.35)';
+      for (let i = 0; i < 10; i++) g.fillRect(4 + Math.floor(hash(i, seed, 7) * 28), 20 + Math.floor(hash(i, seed, 8) * 30), 1, 4);
+      return c;
+    }
+    case 'tide_pillar': {
+      // しおみばしら（潮の めもりの ついた 高い 柱）
+      const [c, g] = canvas(32, 96);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.fillRect(4, 90, 24, 5);
+      g.fillStyle = '#3a2a1a'; g.fillRect(9, 6, 14, 88);
+      g.fillStyle = '#a07a52'; g.fillRect(10, 7, 12, 86);
+      g.fillStyle = '#c89a68'; g.fillRect(10, 7, 4, 86);
+      // めもり（白と 赤）
+      for (let i = 0; i < 9; i++) {
+        g.fillStyle = i % 2 ? '#d84838' : '#f0ece0';
+        g.fillRect(10, 20 + i * 8, 12, 3);
+        g.fillStyle = '#3a2a1a'; g.fillRect(22, 21 + i * 8, 3, 1);
+      }
+      // 水の あと（下の 方が こく ぬれている）
+      g.fillStyle = 'rgba(40,70,60,0.35)'; g.fillRect(10, 62, 12, 31);
+      // 頭の かざり
+      g.fillStyle = '#3a2a1a'; g.fillRect(6, 2, 20, 6);
+      g.fillStyle = '#5a8ab8'; g.fillRect(7, 3, 18, 4);
+      g.fillStyle = '#e8c048'; g.fillRect(15, 0, 2, 3);
+      return c;
+    }
+    case 'water_gate': {
+      // すいもん（木の 枠と 板。上に まわす 車）
+      const [c, g] = canvas(64, 72);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.fillRect(2, 66, 60, 5);
+      g.fillStyle = '#2e2014';
+      g.fillRect(4, 14, 8, 56); g.fillRect(52, 14, 8, 56); g.fillRect(2, 12, 60, 8);
+      g.fillStyle = '#8a6440';
+      g.fillRect(5, 15, 6, 54); g.fillRect(53, 15, 6, 54); g.fillRect(3, 13, 58, 6);
+      // 板（すいもんの とびら）
+      g.fillStyle = '#5a3e24'; g.fillRect(12, 22, 40, 44);
+      for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? '#7a5634' : '#6e4c2c'; g.fillRect(13, 23 + i * 9, 38, 8); }
+      g.fillStyle = 'rgba(40,70,60,0.45)'; g.fillRect(13, 50, 38, 16);
+      // まわす 車
+      g.strokeStyle = '#2e2014'; g.lineWidth = 3;
+      g.beginPath(); g.arc(32, 8, 7, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#b08850'; g.lineWidth = 2;
+      g.beginPath(); g.arc(32, 8, 7, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(25, 8); g.lineTo(39, 8); g.moveTo(32, 1); g.lineTo(32, 15); g.stroke();
+      return c;
+    }
+    case 'heron_nest': {
+      // しろい さぎの す（くいの 上の す と さぎ）
+      const [c, g] = canvas(40, 76);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.fillRect(10, 70, 20, 4);
+      g.fillStyle = '#3a2a1a'; g.fillRect(17, 36, 6, 38);
+      g.fillStyle = '#7a5a3a'; g.fillRect(18, 37, 4, 36);
+      // す
+      g.fillStyle = '#5a4428';
+      g.beginPath(); g.ellipse(20, 36, 17, 6, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#9a7a4a'; g.lineWidth = 1;
+      for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(4 + i * 4, 34 + (i % 2)); g.lineTo(8 + i * 4, 39 - (i % 2)); g.stroke(); }
+      // さぎ（白い からだ・ながい くび・きいろい くちばし）
+      g.fillStyle = '#f4f4ee';
+      g.beginPath(); g.ellipse(22, 28, 9, 6, -0.2, 0, Math.PI * 2); g.fill();
+      g.fillRect(14, 10, 3, 18);
+      g.beginPath(); g.ellipse(16, 9, 4, 3, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#e8b030'; g.fillRect(4, 8, 9, 2);
+      g.fillStyle = '#202020'; g.fillRect(15, 7, 1, 1);
+      g.fillStyle = '#c8ccc8'; g.fillRect(24, 26, 8, 3);
+      return c;
+    }
+    case 'pond_handle': {
+      // いけの すいもんの ハンドル（くいの 上の 車）
+      const [c, g] = canvas(32, 48);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.fillRect(8, 43, 16, 4);
+      g.fillStyle = '#3a2a1a'; g.fillRect(13, 14, 6, 32);
+      g.fillStyle = '#8a6440'; g.fillRect(14, 15, 4, 30);
+      g.fillStyle = '#2e2014'; g.beginPath(); g.arc(16, 12, 11, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#c84838'; g.beginPath(); g.arc(16, 12, 9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#2e2014'; g.beginPath(); g.arc(16, 12, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#c84838';
+      g.fillRect(15, 3, 2, 18); g.fillRect(7, 11, 18, 2);
+      g.fillStyle = '#e8c048'; g.fillRect(15, 11, 2, 2);
+      return c;
+    }
+    case 'greenhouse': {
+      // ヒシの おんしつ（4×3 マス。ガラスの 屋根と 木の 枠）
+      const [c, g] = canvas(128, 112);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.fillRect(4, 104, 120, 6);
+      g.fillStyle = '#4a3a24'; g.fillRect(6, 44, 116, 62);
+      g.fillStyle = 'rgba(170,220,200,0.85)'; g.fillRect(9, 47, 110, 56);
+      // 中の 草
+      for (let i = 0; i < 24; i++) {
+        g.fillStyle = i % 2 ? '#3c7a34' : '#5aa040';
+        g.beginPath(); g.arc(14 + hash(i, 3, 1) * 100, 76 + hash(i, 3, 2) * 24, 5 + hash(i, 3, 3) * 5, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = 'rgba(220,250,240,0.35)'; g.fillRect(9, 47, 110, 18);
+      // 屋根
+      g.fillStyle = '#4a3a24';
+      g.beginPath(); g.moveTo(0, 48); g.lineTo(64, 4); g.lineTo(128, 48); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(180,230,215,0.9)';
+      g.beginPath(); g.moveTo(6, 45); g.lineTo(64, 9); g.lineTo(122, 45); g.closePath(); g.fill();
+      g.strokeStyle = '#4a3a24'; g.lineWidth = 2;
+      for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(64, 9); g.lineTo(6 + i * 19.3, 45); g.stroke(); }
+      for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(9 + i * 18.5, 47); g.lineTo(9 + i * 18.5, 103); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(30, 30, 18, 2); g.fillRect(70, 22, 14, 2);
+      // とびら
+      g.fillStyle = '#4a3a24'; g.fillRect(52, 74, 24, 32);
+      g.fillStyle = 'rgba(170,220,200,0.9)'; g.fillRect(55, 77, 18, 29);
+      return c;
+    }
+    case 'aobi': {
+      // よるの あおび（光は drawPropFx で うごかす。ここは 足もとの こけだけ）
+      const [c, g] = canvas(32, 16);
+      g.fillStyle = 'rgba(60,120,140,0.35)';
+      g.beginPath(); g.ellipse(16, 10, 12, 4, 0, 0, Math.PI * 2); g.fill();
+      return c;
+    }
+    case 'herb_mud':
+    case 'reed_flower':
+    case 'glow_moss': {
+      const [c, g] = canvas(32, 32);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.beginPath(); g.ellipse(16, 28, 10, 3, 0, 0, Math.PI * 2); g.fill();
+      if (name === 'herb_mud') {
+        // どろの くすりぐさ（こい みどりの ぎざぎざの 葉と 白い 小花）
+        for (let i = 0; i < 7; i++) {
+          const a = -Math.PI / 2 + (i - 3) * 0.38;
+          g.strokeStyle = i % 2 ? '#2a5a2a' : '#3e7a34'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(16, 28); g.lineTo(16 + Math.cos(a) * 13, 28 + Math.sin(a) * 15); g.stroke();
+        }
+        g.fillStyle = '#f0f0e0'; g.fillRect(15, 10, 3, 3); g.fillRect(10, 13, 2, 2); g.fillRect(21, 12, 2, 2);
+      } else if (name === 'reed_flower') {
+        // あしの はな（ふさふさの 紫がかった 穂）
+        g.strokeStyle = '#6a8a3a'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(14, 29); g.lineTo(13, 8); g.moveTo(19, 29); g.lineTo(20, 12); g.stroke();
+        g.fillStyle = '#b090b8'; g.beginPath(); g.ellipse(13, 8, 4, 7, -0.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#c8a8c8'; g.beginPath(); g.ellipse(20, 11, 3, 6, 0.2, 0, Math.PI * 2); g.fill();
+      } else {
+        // ひかりごけ（夜に ひかる。drawPropFx で 光る）
+        g.fillStyle = '#2a4a34'; g.beginPath(); g.ellipse(16, 25, 11, 5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#5ac8a0';
+        for (let i = 0; i < 14; i++) g.fillRect(7 + Math.floor(hash(i, 4, 1) * 18), 21 + Math.floor(hash(i, 4, 2) * 7), 2, 2);
+      }
+      return c;
+    }
+    case 'drying_rack': {
+      // くすりぐさの ほしだな
+      const [c, g] = canvas(64, 48);
+      g.fillStyle = 'rgba(10,20,8,0.3)'; g.fillRect(2, 43, 60, 4);
+      g.fillStyle = '#4a3420'; g.fillRect(4, 8, 4, 38); g.fillRect(56, 8, 4, 38); g.fillRect(2, 8, 60, 3); g.fillRect(2, 24, 60, 2);
+      for (let i = 0; i < 9; i++) {
+        g.fillStyle = i % 3 === 0 ? '#5a8a3a' : i % 3 === 1 ? '#8a9a4a' : '#a07a48';
+        g.fillRect(10 + i * 5, 11, 3, 10 + Math.floor(hash(i, 6, 1) * 4));
+        g.fillStyle = i % 2 ? '#6a9a44' : '#b09060';
+        g.fillRect(11 + i * 5, 26, 3, 9 + Math.floor(hash(i, 6, 2) * 4));
+      }
+      return c;
+    }
   }
   return null;
 }
@@ -291,7 +469,12 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
 /** 動く 火（たき火の ほのお と 火の粉）。立っている 物の あと・霧の 前に 描く */
 export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number): void {
   const flags = s.game.save.flags;
+  const dark = worldEnv().time === 'night' || worldEnv().time === 'evening';
   for (const o of s.map.def.objects ?? []) {
+    if (o.kind === 'decor' && dark && (o.sprite === 'aobi' || o.sprite === 'glow_moss') && present(o, flags)) {
+      glow(ctx, o.x * TILE + ox + 16, o.y * TILE + oy + 20, frame, o.x * 7 + o.y, o.sprite === 'aobi' ? 6 : 2);
+      continue;
+    }
     if (o.kind !== 'decor' || o.sprite !== 'campfire' || !present(o, flags)) continue;
     const cx = o.x * TILE + ox + 16;
     const by = o.y * TILE + oy + TILE - 12;
@@ -314,5 +497,23 @@ export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: num
       ctx.fillStyle = life < 40 ? '#ffd070' : '#c86030';
       ctx.fillRect(Math.round(px), Math.round(py), 1, 1);
     }
+  }
+}
+
+/** よるの あおび・ひかりごけ（あおく ふわふわ ただよう ひかり） */
+function glow(ctx: CanvasRenderingContext2D, cx: number, cy: number, frame: number, seed: number, n: number): void {
+  if (cx < -60 || cx > W + 60 || cy < -80 || cy > H + 40) return;
+  for (let k = 0; k < n; k++) {
+    const t = frame / 50 + k * 1.7 + seed;
+    const px = cx + Math.sin(t * 0.9 + k) * (6 + k * 3);
+    const py = cy - 4 - k * 5 + Math.sin(t * 1.3) * 4;
+    const a = 0.45 + Math.sin(t * 2.1) * 0.25;
+    const g = ctx.createRadialGradient(px, py, 0, px, py, 9);
+    g.addColorStop(0, `rgba(170,240,255,${a})`);
+    g.addColorStop(1, 'rgba(60,160,220,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(px - 9, py - 9, 18, 18);
+    ctx.fillStyle = `rgba(230,255,255,${Math.min(1, a + 0.3)})`;
+    ctx.fillRect(Math.round(px), Math.round(py), 2, 2);
   }
 }

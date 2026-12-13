@@ -26,6 +26,7 @@ import { areaWeatherOn, TIDE_AREAS } from '../world/weather';
 import type { FieldScene } from './field';
 import { present } from './map';
 import { newWeatherFx, type FieldWeather, type WeatherFx } from './fieldWeather';
+import { syncTide } from './fieldTide';
 
 /** フィールドの 時計と 天気の ようす（FieldScene.time） */
 export interface FieldTime {
@@ -88,6 +89,8 @@ export function syncFieldTime(s: FieldScene): void {
     // くもがわり: 手持ちは フィールドの 天気の 姿に（潮の 姿は 戦闘の はじめだけ）
     refreshForms(save.party, fieldFormEnv(s, false));
   }
+  // 潮と 水位（潮の 層の ある マップ。マップを 読んで いる あいだは loadMap が よぶ）
+  if (!s.loading) syncTide(s);
 }
 
 /**

@@ -7,6 +7,7 @@
  */
 import type { GoalDef, QuestDef } from '../../game/quests';
 import type { MapDef, TrainerDef } from '../types';
+import { ASHINAMI_AREA } from './ashinami';
 import { HATENASHI_AREA } from './hatenashi';
 import { MOTOI_AREA } from './motoi';
 import { PROLOGUE_AREA } from './prologue';
@@ -26,6 +27,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   PROLOGUE_AREA,
   MOTOI_AREA,
   HATENASHI_AREA,
+  ASHINAMI_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);

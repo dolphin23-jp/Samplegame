@@ -18,6 +18,7 @@ import { CAMPAIGN_INFO } from '../src/world/campaign';
 import { allEncounters } from '../src/world/encounters';
 import { ALL_MAPS } from '../src/world/maps';
 import { MIHATE_AREAS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate';
+import { AF } from '../src/world/mihate/ashinami/flags';
 import { HF } from '../src/world/mihate/hatenashi/flags';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
@@ -52,6 +53,8 @@ const setFlags = new Set<string>([
   ...[...source.matchAll(/\.set\('([a-z0-9_]+)'/g)].map((m) => m[1]),
   // 区域の フォルダの フラグ表（hatenashi/flags.ts の HF）: s.set(HF.xxx)
   ...[...source.matchAll(/\.set\(HF\.([a-zA-Z0-9]+)/g)].map((m) => HF[m[1] as keyof typeof HF]),
+  // アシナミの フラグ表（ashinami/flags.ts の AF）: s.set(AF.xxx)
+  ...[...source.matchAll(/\.set\(AF\.([a-zA-Z0-9]+)/g)].map((m) => AF[m[1] as keyof typeof AF]),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

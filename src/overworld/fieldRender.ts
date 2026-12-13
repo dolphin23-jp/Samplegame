@@ -9,6 +9,7 @@ import type { MapDef } from '../world/types';
 import { BUILDINGS } from '../world/assets';
 import { drawWindow, UI } from '../ui/window';
 import type { BitmapFont } from '../engine/font';
+import { drawTides } from './fieldTide';
 import { buildingImage, charSheet, playerSheet, propImage, specialTree, themeArt, type FieldArt, type Img } from './art';
 import type { FieldScene } from './field';
 import { actorPos, DIRS } from './fieldActor';
@@ -51,7 +52,8 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   // 立っている物を 足もとの y 順に
   const ox = cam.offX - cam.cx;
   const oy = cam.offY - cam.cy;
-  // かぜみちの 風の すじ（地面の すぐ 上。fieldWind.ts）
+  // 潮の 水・どろ・うきあし（fieldTide.ts）と かぜみちの 風の すじ（fieldWind.ts）。地面の すぐ 上
+  drawTides(s, ctx, ox, oy, frame);
   drawWinds(s, ctx, ox, oy, frame);
   const ta = themeArt(art, theme);
   const list: Drawable[] = [];

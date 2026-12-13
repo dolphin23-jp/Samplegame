@@ -8,7 +8,8 @@
 import { restScript, reliefScript, pcScript } from '../../maps/common';
 import type { MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
-import { approach, item, lines, person, prop, sign } from './common';
+import { toolDelivery as sharedDelivery } from '../delivery';
+import { item, lines, person, prop, sign } from './common';
 import { HF, LM, Q } from './flags';
 import { Grid, noise, smooth } from './grid';
 
@@ -156,81 +157,36 @@ const gateScript: Script = async (s) => {
   }
 };
 
-/** 試練の あとの 道具の 届け（証の 数で かわる。§11.25） */
+/** 試練の あとの 道具の 届け（証の 数で かわる。§11.25。ワダチでは くらやの じいさんが のりくらを わたす） */
 export async function toolDelivery(s: ScriptCtx): Promise<void> {
-  s.set(HF.wadachiDelivered);
-  const n = s.badges();
-  if (n <= 1) {
-    await approach(s, 'hakobe_wd', 5, ['down', 'right', 'left']);
-    await talk(s, 'hakobe', 'にかっ', '{player}ー！ あかし、\nおめでとうー！');
-    await talk(s, 'hakobe', 'きらきら', 'そくずいんから ゆるしの てがみを\nとどけに きたの！');
-    await s.say('そくずいんの ゆるしぶみ。\n『のりくらの しよう を ゆるす』');
-    const p = s.pos();
-    s.show('kuraya_wd', p.x - 1, p.y + 1);
-    s.face('kuraya_wd', 'up');
-    await s.say('ふぉっふぉっ。\nでは わしの でばん じゃな。', KURAYA);
-    const q08 = s.quest(Q.q08);
-    if (q08 === 'claimed' || q08 === 'done') await s.say('いんちょうどのの ちゅうもんどおり、\nとびきりの くらを こしらえた。', KURAYA);
-    else await s.say('アブミの ぶんまで おれいを こめて\nとびきりの くらを こしらえた。', KURAYA);
-    await s.give('norikura');
-    await s.say('のりくらを つければ {sp:lead}の\nせなかに のって はしれる。', KURAYA);
-    await s.say('ちいさい こなら そりを ひかせる\nかたちに なる。 しんぱい いらん。', KURAYA);
-    await s.say('やわらかい すなも へっちゃら。\nむれと ならんで はしる ことも できる。', KURAYA);
-    await talk(s, 'koma', null, 'むれの さきがしらに ついて いくと\nひみつの ばしょに つれて いって くれるよ！');
-    await s.say('C キー か「のる」ボタンで\nのったり おりたり できる！');
-    await talk(s, 'hakobe', 'きらきら', 'いいなあ、 のりくら！\nわたしも こんど のせてね！');
-    await talk(s, 'hakobe', 'にかっ', 'わたしは せんせいに\nほうこくに もどるね。');
-    await talk(s, 'hakobe', 'しんぱい', '…… そうだ。 きりの なかの こ、\nせんせいも しらない こ だったの。');
-    await talk(s, 'hakobe', 'きりっ', 'ヨハクだんの こと と いっしょに\nちゃんと しらべて みる！');
-    await s.fadeOut(12);
-    s.hide('hakobe_wd');
-    s.hide('kuraya_wd');
-    await s.fadeIn(12);
-    s.set(HF.norikura);
-    if (!s.flag(HF.keiCameo)) await keiCameo(s);
-    return;
-  }
-  if (n === 2) {
-    await approach(s, 'hakobe_wd', 5, ['down', 'right', 'left']);
-    await talk(s, 'hakobe', 'にかっ', '{player}ー！ ふたつめ、\nおめでとうー！');
-    await talk(s, 'hakobe', 'きらきら', 'はい これ！ そくずいんから\nあたらしい しらべどうぐ！');
-    await s.give('ukigu');
-    await talk(s, 'hakobe', 'にかっ', 'これが あれば みずの うえを\nわたれるんだって！');
-    await talk(s, 'hakobe', 'にかっ', '{sp:lead}が およいで ひいたり、\nうきぐに のって こいだり するの。');
-    await talk(s, 'koma', null, 'ハテナシの おがわの うえの ほうにも\nいけるよ！ いずみが あるんだ！');
-    await talk(s, 'hakobe', 'てれわらい', '…… アブミさん、 わたしにまで\nごちそう くれたの。 おなか いっぱい！');
-    await s.fadeOut(12);
-    s.hide('hakobe_wd');
-    await s.fadeIn(12);
-    s.set(HF.ukigu);
-    return;
-  }
-  await approach(s, 'hakobe_wd', 5, ['down', 'right', 'left']);
-  await talk(s, 'hakobe', 'にかっ', '{player}ー！\nみっつめ、 おめでとう！');
-  await talk(s, 'hakobe', 'しんぱい', '…… あのね、 いんちょうが\nよんでるの。 モトイに すぐ もどれって。');
-  await talk(s, 'hakobe', 'ふつう', 'みなみの 3くいきの ちずが\nそろったら、 ほうこくかい なんだって。');
-  await talk(s, 'hakobe', 'にかっ', 'わたしも せんせいと いくから、\nむこうで あおうね！');
-  await s.fadeOut(12);
-  s.hide('hakobe_wd');
-  await s.fadeIn(12);
-  s.set(HF.act1Called);
-}
-
-/** ケイの でばん（証 1 の とき。どの 町でも 1 回） */
-async function keiCameo(s: ScriptCtx): Promise<void> {
-  await approach(s, 'kei_wd', 6, ['down', 'left', 'right']);
-  await talk(s, 'kei', 'すまし', '…… {player}か。');
-  await talk(s, 'kei', 'すまし', 'ひとつめ か。\nぼくも さっき ひとつめを とった。');
-  await talk(s, 'kei', 'むっ', 'これで ならんだ だけだ。\nいい きに なるなよ。');
-  await talk(s, 'kei', 'きりっ', '…… ひとつ きく。');
-  await talk(s, 'kei', 'きりっ', 'ヨハクだんの しろい まる。\nおまえ、 ちかくで みたか？');
-  await talk(s, 'kei', 'かなしい', '…… あの もよう、 どこかで\nみた きが するんだ。');
-  await talk(s, 'kei', 'むっ', '…… いや、\nなんでも ない。');
-  await talk(s, 'kei', 'すまし', 'わすれろ。\nぼくは つぎの くいきへ いく。');
-  await s.fadeOut(12);
-  s.hide('kei_wd');
-  await s.fadeIn(12);
-  s.set(HF.keiCameo);
+  await sharedDelivery(s, {
+    flag: HF.wadachiDelivered, hakobe: 'hakobe_wd', kei: 'kei_wd', alsoHide: ['kuraya_wd'],
+    norikura: async (c) => {
+      await talk(c, 'hakobe', 'きらきら', 'そくずいんから ゆるしの てがみを\nとどけに きたの！');
+      await c.say('そくずいんの ゆるしぶみ。\n『のりくらの しよう を ゆるす』');
+      const p = c.pos();
+      c.show('kuraya_wd', p.x - 1, p.y + 1);
+      c.face('kuraya_wd', 'up');
+      await c.say('ふぉっふぉっ。\nでは わしの でばん じゃな。', KURAYA);
+      const q08 = c.quest(Q.q08);
+      if (q08 === 'claimed' || q08 === 'done') await c.say('いんちょうどのの ちゅうもんどおり、\nとびきりの くらを こしらえた。', KURAYA);
+      else await c.say('アブミの ぶんまで おれいを こめて\nとびきりの くらを こしらえた。', KURAYA);
+      await c.give('norikura');
+      await c.say('のりくらを つければ {sp:lead}の\nせなかに のって はしれる。', KURAYA);
+      await c.say('ちいさい こなら そりを ひかせる\nかたちに なる。 しんぱい いらん。', KURAYA);
+      await c.say('やわらかい すなも へっちゃら。\nむれと ならんで はしる ことも できる。', KURAYA);
+    },
+    local: {
+      1: async (c) => {
+        await talk(c, 'koma', null, 'むれの さきがしらに ついて いくと\nひみつの ばしょに つれて いって くれるよ！');
+        await c.say('C キー か「のる」ボタンで\nのったり おりたり できる！');
+      },
+      2: async (c) => {
+        await talk(c, 'koma', null, 'ハテナシの おがわの うえの ほうにも\nいけるよ！ いずみが あるんだ！');
+        await talk(c, 'hakobe', 'てれわらい', '…… アブミさん、 わたしにまで\nごちそう くれたの。 おなか いっぱい！');
+      },
+    },
+  });
 }
 
 // ------------------------------------------------------------ 村の 人

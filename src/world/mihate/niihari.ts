@@ -541,8 +541,8 @@ export const NIIHARI_MAPS: MapDef[] = [
       'TTT.............==...........==...............TT',
       'TTT.............==...........==...............TT',
       'sss#ssYssssssssssssYsssssssssssssssYssssssb~~~~~',
-      '===#sssssssssssssssssssssssssssssssssssss~b~~~~~',
-      '===#sssssssssssssssssssssssssssssssssssss~b~wwww',
+      '====sssssssssssssssssssssssssssssssssssss~b~~~~~',
+      '====sssssssssssssssssssssssssssssssssssss~b~wwww',
       'sss#ssssssssYssssssssssssssYssssssssssYss~b~wwww',
       'sss#sssssssssssssssssssssssssssssssssssss~b~wwww',
       '~~~gggggggggggggggggggggggggggggggggggggg~b~wwww',
@@ -580,7 +580,10 @@ export const NIIHARI_MAPS: MapDef[] = [
       // たてふだ・しらべるもの
       { kind: 'sign', x: 21, y: 3, style: 'post', text: 'ニイハリむら\nしおと ともに いきる ひらきの むら' },
       { kind: 'sign', x: 21, y: 21, style: 'post', text: 'この さき ひがた\nしおの じかんに きを つけよう' },
-      { kind: 'sign', x: 4, y: 20, style: 'post', text: 'この さき ひがたみち\nしおが たかくて あぶない。 しばらく とおれません' },
+      { kind: 'sign', x: 4, y: 20, style: 'post', text: 'にし ひがたみち\nアシナミしつげんへ。 しおの じかんに きを つけよう' },
+      // ひがたみちの さく（そくずいんに 入る まで しまって いる）
+      { kind: 'decor', x: 3, y: 18, sprite: 'gate_fence', solid: true, hideIf: F.initiated, text: 'さくが しめて ある。\nそくずいんの わんしょうが ないと とおれない。' },
+      { kind: 'decor', x: 3, y: 19, sprite: 'gate_fence', solid: true, hideIf: F.initiated, text: 'さくが しめて ある。\nそくずいんの わんしょうが ないと とおれない。' },
       { kind: 'decor', x: 27, y: 5, sprite: 'boulder', solid: true, script: ishibumi },
       { kind: 'decor', x: 8, y: 8, sprite: 'mailbox', solid: true, text: '{player}の いえの ゆうびんうけ。' },
       { kind: 'decor', x: 10, y: 8, sprite: 'flowerbed', solid: true },
@@ -650,9 +653,13 @@ export const NIIHARI_MAPS: MapDef[] = [
       { kind: 'trigger', x: 24, y: 31, hideIf: F.stakeMissing, script: missingStake },
     ],
     edges: { n: { to: 'sokusen1', offset: -8 } },
+    warps: [
+      { x: 0, y: 18, to: 'sokusen3', tx: 46, ty: 18, entry: 'from_niihari' },
+      { x: 0, y: 19, to: 'sokusen3', tx: 46, ty: 19, entry: 'from_niihari' },
+    ],
     entries: {
       from_sokusen1: { x: 22, y: 1, facing: 'down' },
-      from_sokusen3: { x: 4, y: 19, facing: 'right' },
+      from_sokusen3: { x: 1, y: 18, facing: 'right' },
     },
     encounters: {
       // 序盤の ふつうの 種族（docs/v2/MONSTERS.md §2.2・§10 の「海辺の開拓村」）。ヤドモチは すこし めずらしい
