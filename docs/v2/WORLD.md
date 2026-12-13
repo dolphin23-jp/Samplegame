@@ -501,7 +501,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 - できごと：①着いた日の市の大にぎわい ②ケイと勝負 3（証 5） ③証 6 で院長が分所に来て北の峠を許す。
 - めじるし（5）：よつかどの ひろば／ふるい もん／みはりだい／いちばの おおやね／あずかりやの まきば。
 - **実装のきまり**（`src/world/mihate/chuuban/yotsutsuji*.ts`）：
-  - いまの 版は ヨツツジまで。西・東・北の もんで もんばんが とめ、いちど だけ「いまは ヨツツジまで」の ことばを 出す（`mh_yo_content_end`）。北は 証 6 の 話を する。
+  - 西の もんは イサゴへ ひらいた（§4.9）。東・北の もんで もんばんが とめ、いちど だけ「いまは ヨツツジまで」の ことばを 出す（`mh_yo_content_end`）。北は 証 6 の 話を する。
   - いちば（`yotsutsuji_market`）の 3 つの 店は 日ごとに 品が かわる（`dailyPick`、ゲームの 日で きまる）。てあわせじょは 週ごとに 5 人（`yotsuDojoLineup`）。
   - あずかりやは「もうすぐ ひらく」だけ（`mh_yo_daycare`）。みはりだい（`yotsutsuji_tower`）と 西・東の テントは まだ 閉じている。
   - 上の 段（市の区）は 段差で 区切り、かいだんか 見張り台の 横の かざうけの ほ（滑空）で 下りる。ふるい もんの 裏は ひびの いわ（つち）の 先に いしぶみ。
@@ -516,8 +516,8 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 | `sokusen8`「かれのみち」 | route 48×40 | desert / `mh_route_b` | 東 `from_yotsutsuji`、西 `from_sokusen8`→イサゴ |
 | `isago`「イサゴの うみ」 | field 96×96 | desert / `mh_desert`（夜 `_night`） | 東 `from_sokusen8`、西 `from_fuigo`、南 `from_sokusen9`、観測所 |
 | `fuigo`「フイゴ」 | town 40×40 | desert / `mh_fuigo` | fly |
-| `isago_observatory`「うもれた かんそくじょ」 | dungeon 1F 32×32・B1 32×32 | ruins / `mh_mystery` | 旧測図隊の観測所。刻み杭の倉 |
-| `trial_fuigo`「はりの とけいだい」 | dungeon 24×24 ×2 | indoor / `mh_trial` | ヤスリ |
+| `isago_obs_1f`／`isago_obs_b1`「うもれた かんそくじょ」 | dungeon 1F 32×32・B1 32×32 | ruins / `mh_mystery` | 旧測図隊の観測所。刻み杭の倉 |
+| `trial_fuigo_1f`／`_2f`「はりの とけいだい」 | dungeon 24×24 ×2 | indoor / `mh_trial` | ヤスリ |
 | `sokusen9`「すなぞこみち」 | route 40×48 | desert / `mh_route_b` | 北 `from_isago`、東 `from_sokusen9`→ソコゾラ いりぐちどう（西口） |
 
 - **仕掛け：昼と夜で地形が変わる**。昼：しんきろう（ない岩・ない泉が見え、本物の道の入口が砂丘に見える）。夜：流砂の上に **すなてつの すじ** が光り、安全な道が見える。砂あらし（昼、ときどき）：見通しが狭くなり、戦闘は砂の天気。あらしのあとは砂丘の形が少し変わり、埋もれた入口が出る。
@@ -525,6 +525,15 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
   - やわらかい砂は のりくら で渡る（証 1 で持っている）。
 - できごと：ニジミが観測所で「刻み杭」を掘り出している（第2幕の できごと）／町の大羅針（おおばり）が狂う／蜃気楼の中の本物の泉（依頼）。
 - めじるし（6）：とけいだいの かげ／すなてつの みち／しんきろうの いずみ／うもれた かんそくじょ／ほねの いわ／すなの みずうみ（雨の日だけ）。
+- **実装のきまり**（`src/world/mihate/isago/`。マップ id は 観測所 `isago_obs_1f`／`isago_obs_b1`、試練 `trial_fuigo_1f`／`trial_fuigo_2f`、あらしの あとの 倉 `isago_buried`）：
+  - ヨツツジの 西門（`yotsutsuji` (0,29)）→ `sokusen8`。すなぞこみちの 東の はし → `sokozora_gate`（entry `from_sokusen9`）。
+  - **ながれずな** は `FogDef` の `look: 'sand'`（霧の もやは 出さず、道を はずれた マスに 砂の うず）。2 本（中ほどの 南北の 帯・北の 帯）。道は いつでも 見える：あさ〜ゆうがたは とけいだいの 影、ゆうがた〜よるは すなてつの すじ（`game/desert.ts`）。まよったら 道の 前半なら 入口、後半なら 出口がわ（`back2`）へ もどされる。
+  - **しんきろう** は `when: { time: ['morning','day'] }` の かたい 置き物。しらべると 消え（`mh_is_mirage1〜6`）、マップに 入りなおすと もどる。東の 尾根の すきまは 昼は しんきろうの 砂丘が ふさぐ（西の すきまは いつでも とおれる）。本物の いずみ（Q39）も 昼は おなじ 見た目、夜は かれる。
+  - **すなあらし**（天気 `sand`）は 視界が せまく なる（`weather.ts` の `NARROW_VIEW`）。あらしの 中を 歩くと `mh_is_storm_seen`、晴れた あと 南東の 丘に 埋もれた とびら（Q41。`isago_buried`）。雨の 日だけ 西の くぼみが みずうみ。
+  - フイゴの おおばり（Q40）：かんそくじょで ニジミを おいはらい（`mh_inc_isago`・`mh_yohaku_inc` +1。数が 4 なら ハコベと タッグ `mh_tag2_done`）、おくの きたさしいしを とって、しるべいし 3 つの ことばの 向きに 3 つの わを まわす（`isago/puzzles.ts`）。なおると とけいだいへ 入れる。
+  - はりの とけいだい：1F は もじばんの まわりの ろうかを はりの さきが ふさぐ（入口の 広間の レバー 2 本・もどしの ばん）。2F は ひなたの 帯 3 本を はしらの 影で わたる（帯の あいだの レバーで おひさまの 向き。帯ごとに こたえは 1 つ、もう 1 つの 影は つみにが ふさぐ）。ヤスリ → 証 `mb_hari`・`tm_steel`、試練の まえの かいだんを 下りると 道具の 届け（`mh_is_delivered`）。
+  - 依頼：Q38 さてつ（よるだけ 5 つ）／Q39 ほんものの いずみ／Q40 まよいばり（物語）／Q41 すなあらしの あと。目あては `mh_act2` の 群れ。
+  - 戦闘背景 `desert`（`public/sprites/battle/desert.png`）。開発用：`__devMihate({ area: 'isago', badges: 3〜5 })`、通しプレイ `tools/dev/pt/mh5.mjs`。
 
 ### 4.10 第2幕 東：ネユキの もり（こおり・ザラメ）
 

@@ -481,6 +481,25 @@
 | B6 | ケイ 3（姉のことを話す） | `yotsutsuji` | 証 5 で ヨツツジに入る | `mh_kei3_done` |
 | B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ） | `yotsutsuji_branch` | 証 6 | `mh_act2_report` `mh_tool_dive_glide` |
 
+イサゴ（第2幕 西）の くわしい フラグ（`src/world/mihate/isago/flags.ts`。頭は `mh_is_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| かれのみちの すなわたり（ながれずなの はなし） | `sokusen8` | — | `mh_is_route_talk` |
+| すなの うみに 着く／ながれずなで はじめて のまれる | `isago` 東の 入口／ながれずな | — | `mh_is_arrive`／`mh_is_sank` |
+| しんきろうに さわる（入りなおすと もどる） | `isago`（あさ・ひる） | — | `mh_is_mirage1`〜`6` |
+| フイゴに 着く・ヤスリの たのみ（依頼 Q40） | `fuigo` | — | `mh_is_fuigo_arrive` `mh_is_asked` |
+| ニジミ（できごとの 数 4 なら ハコベと タッグ） | `isago_obs_b1` ほりば | — | `mh_is_nijimi_beaten` `mh_inc_isago`、`mh_yohaku_inc` +1（`mh_tag2_done`） |
+| きたさしいし／ふるい にっし（伝承 #14） | `isago_obs_b1` おくの へや | `mh_is_nijimi_beaten` | `mh_is_lodestone`／`mh_is_journal` |
+| しるべいし 3 つ | `isago` 東・南西・北 | — | `mh_st_isago_1`〜`3` → `mh_is_survey` |
+| おおばりの わ を そろえる | `fuigo` ひろば | `mh_is_lodestone` | `mh_is_ring{1-3}_{n,e,s,w}`（わの 向き）→ `mh_is_compass_fixed` |
+| とけいだいの はり・おひさま | `trial_fuigo_1f`／`_2f` | `mh_is_compass_fixed` ＋ `mh_is_survey` | `mh_is_trial_guide`、`mh_is_hour_*` `mh_is_min_*` `mh_is_sun_*`（しかけの 向き） |
+| 試練 | `trial_fuigo_2f` ヤスリ | — | 証 `mb_hari`、`tm_steel`、`mh_trial_isago_done` |
+| 道具の届け | `fuigo` 試練の 前の かいだん | `mh_trial_isago_done` | `mh_is_delivered`（証の数で つち・つな／ケイ 3 の よびだし／もぐりめん） |
+| さてつ（依頼 Q38。よるだけ） | `isago` ながれずなの そば | — | `mh_is_satetsu1`〜`5` |
+| ほんものの いずみ（依頼 Q39） | `isago` 南東 | ひる | `mh_is_spring_found` |
+| すなあらしの 中を あるく → うもれた くら（依頼 Q41） | `isago` → `isago_buried` | 天気 砂 → 晴れ | `mh_is_storm_seen` → `mh_is_buried_visited` |
+
 ### 5.5 第3幕
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|

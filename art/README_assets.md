@@ -254,6 +254,7 @@ Gemini `gemini-nano-banana-2.1` 16:9 (1376×768) → centre crop 16:9 → 1280×
 | tower | tower_gnb21.webp | the top of a tall white-and-gold sky tower, open bright sky with clouds far below, a low… |
 | night | night_gnb21.webp | a grassy meadow at night, a starry sky with a large bright moon, dark blue hills in the… |
 | facility | facility_hnb21.webp | (Higgsfield `nano_banana_2_1`, 1.5 credits) inside a grand open-air battle hall on a floating island, white pillars with teal and gold trim, weathervane ornaments, blank sky-blue banners… |
+| desert | desert_hnb21.webp | (Higgsfield `nano_banana_2_1`, 1.5 credits) a vast golden sand desert, rippled dunes, a far-off slender clock tower and oasis palms, a half-buried stone pillar… |
 
 ## Battle effects → `public/sprites/fx/<family>.png` + `public/sprites/fx/manifest.json`
 
