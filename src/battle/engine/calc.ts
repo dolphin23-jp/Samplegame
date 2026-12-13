@@ -6,7 +6,7 @@ import { ITEMS } from '../../data/items';
 import type { MajorStatus, MoveData, StatKey, Terrain } from '../../data/schema';
 import { effectiveness, type TypeId } from '../../data/types';
 import type { Battle } from './battle';
-import { abilityPowerMod, accMultV2, canEvolveHere, condBasePower, condPriority, floating, ignoresEvasion, lockedOn, moveTypeV2, speedModV2, statMultV2 } from './mihate';
+import { abilityPowerMod, accMultV2, canEvolveHere, condBasePower, condPriority, critStageV2, defenseModV2, floating, ignoresEvasion, lockedOn, moveTypeV2, speedModV2, statMultV2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
@@ -50,7 +50,7 @@ export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
   }
   if (mv.special === 'weather_ball') {
     const w = b.field.weather;
-    return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : 'normal';
+    return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : w === 'fog' ? 'fairy' : 'normal';
   }
   if (mv.type === 'normal' && mv.special !== 'struggle') {
     if (c.ability === 'pixilate') return 'fairy';
@@ -116,7 +116,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
       break;
     }
   }
-  return condBasePower(b, c, mv, p);
+  return condBasePower(b, c, mv, p, t);
 }
 
 /** spread: まとめて あたる 技が 2 体以上に あたる（ダブル。0.75 倍） */
@@ -212,6 +212,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (!ignoresAbility(c, t)) {
     if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
+    other *= defenseModV2(b, t, eff);
   }
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
@@ -226,6 +227,7 @@ export function rollCrit(b: Battle, c: Combatant, t: Combatant, mv: MoveData): b
   if (c.v.focusEnergy) stage += 2;
   if (c.ability === 'super_luck') stage += 1;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'scope_lens') stage += 1;
+  stage += critStageV2(b, c);
   const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
   return b.rng() < p;
 }
@@ -286,7 +288,7 @@ function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): numbe
   if (c.ability === 'compound_eyes') acc *= 1.3;
   if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
-  acc *= accMultV2(b, c);
+  acc *= accMultV2(b, c, moveType(b, c, mv));
   return acc;
 }
 

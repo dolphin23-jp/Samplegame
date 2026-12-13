@@ -130,7 +130,7 @@ export interface MoodInput {
   hp: number;
   maxHp: number;
   status: MajorStatus | null;
-  weather: 'rain' | 'snow' | 'sand' | 'sun' | null;
+  weather: 'rain' | 'snow' | 'sand' | 'sun' | 'fog' | null;
   theme: Theme;
   indoor: boolean;
   dark: boolean;
@@ -187,6 +187,7 @@ function placeLine(i: MoodInput): Line | null {
   }
   if (i.weather === 'sand') return ['{name}は すなぼこりに めを ほそめている。', 'dots'];
   if (i.weather === 'sun') return ['{name}は ひざしを あびて ぽかぽか きもちよさそう。', 'note'];
+  if (i.weather === 'fog') return ['{name}は きりの なかで はぐれないように よりそっている。', 'dots'];
   if (i.dark) return ['{name}は くらやみの なかで ぴったり よりそっている。', 'dots'];
   if (i.indoor) return ['{name}は へやの なかを きょろきょろ みまわしている。', 'exclaim'];
   switch (i.theme) {
@@ -228,4 +229,6 @@ export const HOVER: ReadonlySet<string> = new Set([
   'itoboshi', 'chikaboshi', 'bonbori_mihate', 'yomiakari_mihate',
   // 第 1 幕と なかほど（speciesMihateAct1.ts）
   'kazebukuro_mihate', 'taniwatari', 'minawa', 'kenkadako', 'daikyou', 'sunagumo',
+  // 第 3 幕と クリア後（speciesMihateAct3.ts）
+  'kiriga', 'fuwaishi', 'hakuunseki', 'hakeko', 'nuritsubushi', 'utsushimi', 'hitoyojima',
 ]);

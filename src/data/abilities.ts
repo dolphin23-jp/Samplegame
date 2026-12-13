@@ -136,6 +136,14 @@ export const ABILITY_LIST: AbilityData[] = [
   A('kyokkou', 'きょっこう', 'ゆきの とき でんきと こおりの わざが つよくなる。'),
   A('hoshiakari', 'ほしあかり', 'どうくつや よるの たたかいでは とくこうが あがる。'),
   A('madoi_no_houshi', 'まどいのほうし', 'ふれた あいてを ときどき こんらんさせる。'),
+  // ───── 第 3 幕と クリア後（霧の群島・天のふち高地・消された島・遺跡・伝説。処理は battle/engine/mihateAct3.ts）─────
+  A('hakushi', 'はくし', 'こうげきを あてた あいての のうりょくの へんかを もとに もどす。'),
+  A('kageutsushi', 'かげうつし', 'ばに でると あいてと おなじ タイプに なる。'),
+  A('atokata_nashi', 'あとかたなし', 'ばに でると きりを よぶ。きりの あいだ こうかばつぐんの ダメージを へらす。'),
+  A('ishizue', 'いしずえ', 'ばに でると きりを はらう。いれかえさせられず のうりょくを さげられない。'),
+  A('tensoku', 'てんそく', 'めいちゅうが さがらない。よるは わざが 1.2ばいに なる。'),
+  A('kanmon', 'かんもん', 'あいてが こうたいで でてくると その あいての すばやさを さげる。'),
+  A('gyouja', 'ぎょうじゃ', 'こんらんせず ひるまない。'),
 ];
 
 export const ABILITIES: Record<string, AbilityData> = Object.fromEntries(ABILITY_LIST.map((a) => [a.id, a]));

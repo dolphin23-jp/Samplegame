@@ -94,6 +94,9 @@ export interface SideState {
   survey?: number;
   guidepost?: number;
   tidepool?: number;
+  /** 第 3 幕の 場の 状態（まもりのしめなわ・こころのちず。engine/mihateAct3.ts） */
+  shimenawa?: number;
+  mindMap?: number;
 }
 
 /** いまの フィールド（画面は Battle.terrain をそのまま 表示する） */
