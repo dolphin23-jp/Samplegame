@@ -899,7 +899,9 @@ export class FieldScene extends Scene {
       if (!present(o, flags)) continue;
       const sx = o.x * TILE + ox;
       const sy = o.y * TILE + oy;
-      if (sx < -320 || sx > W + 64 || sy < -64 || sy > H + 320) continue;
+      // 背の高い 建物や 置き物は 上の はしが 画面の 外でも 足もとが 見えて いれば 描く
+      const oh = o.kind === 'building' ? BUILDINGS[o.sprite].h * TILE : o.kind === 'decor' ? (o.h ?? 1) * TILE : TILE;
+      if (sx < -320 || sx > W + 64 || sy + oh < -64 || sy > H + 320) continue;
       if (o.kind === 'building') {
         const b = BUILDINGS[o.sprite];
         const img = buildingImage(o.sprite, b.w, b.h);
