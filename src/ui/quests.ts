@@ -354,8 +354,9 @@ export class QuestLogScene extends QuestListScene {
     // きょうの 大量発生（ミハテの 旅だけ。docs/v2/FEATURES.md §8）
     const ob = this.game.save.campaign === 'mihate' ? outbreakNames(this.game.save) : [];
     if (ob.length) {
-      const text = `うわさ: ${ob.map((o) => `${o.place}に ${o.name}`).join(' ・ ')}`;
-      f.draw(ctx, fit(f, text, ACT_BTN.x - 32), 24, H - 62, '#e8a038');
+      // 2 か所なら 3 びょうごとに かわりばんこ
+      const o = ob[Math.floor(this.game.frame / 180) % ob.length];
+      f.draw(ctx, fit(f, `うわさ: ${o.place}に ${o.name}が たくさん`, BACK_BTN.x - 32), 24, H - 62, '#e8a038');
     }
     drawButton(ctx, f, 'もどる', BACK_BTN);
   }
