@@ -382,7 +382,8 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | Walk-sheet test (`mh_kei`, with the pilot walk sheet as an extra format reference — rejected: the capelet became a long coat) | 1:1, 1k, medium, transparent | 1 | 1 credit |
 | Walk sheets, 10 characters (each with its portrait sheet as reference; townsfolk `mh_yohaku_m/f` without) | 1:1, 1k, medium, transparent | 10 | 10 credits |
 | Battle trainer sprites, 3 sheets × 3 (walk + portrait jobs of the three as references) | 3:2, 1k, medium, transparent | 3 | 3 credits |
-| **Total** | | **23** | **25.25 credits** |
+| Mihate protagonist: walk sheet `mh_player` (ref = portrait sheet) + battle back `mh_player_back` (refs = walk + portrait) | 1:1 / 2:3, 1k, medium, transparent | 2 | 2 credits |
+| **Total** | | **25** | **27.25 credits** |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 
@@ -406,7 +407,7 @@ The Japanese expression names used in scripts (`talk(s, 'kei', 'きりっ', …)
 
 ### Walk sheets → `public/sprites/field/chars/mh_*.png` and trainers → `public/sprites/trainers/mh_*.png`
 
-Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga.
+Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga. `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
 
 ```
 tools/pixelize/build_faces.sh                       # portraits (54 PNGs)
@@ -417,7 +418,7 @@ tools/pixelize/build_mihate_cast.sh [chars|trainers|all]
 
 ### Notes / gaps
 
-- The player keeps the pilot's field and battle sprites (red cap); the portrait shows the Mihate apprentice look (canvas field hat). A matching player walk/back sheet is still to do.
+- The protagonist's look depends on the save's campaign (`src/game/playerLook.ts`): the pilot (ソラツギ) keeps `player` / `player_back` (red cap), Mihate uses `mh_player` / `mh_player_back`. Field walking, riding, gliding, battle and tag-battle intros and the trainer card all go through it; check with `node tools/dev/playershot.mjs`.
 - `mh_nijimi` (trainer): the juggling balls float apart from the body and are dropped by `cutfit` (a larger gap merges the three figures).
 - `mh_abumi` (field): the red bandana is only a few pixels at 32×48.
 - `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` still use pilot stand-ins and have no portraits.

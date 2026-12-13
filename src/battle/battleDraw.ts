@@ -10,6 +10,7 @@ import type { MajorStatus } from '../data/schema';
 import { effectiveness, TYPE_COLORS, type TypeId } from '../data/types';
 import { H, W } from '../engine/screen';
 import { isFainted, speciesOf, type Monster } from '../game/monster';
+import { playerLook } from '../game/playerLook';
 import { trainerSprite } from '../game/trainerSprites';
 import { MSG_BOX } from '../ui/message';
 import { drawWindow, UI } from '../ui/window';
@@ -121,13 +122,13 @@ function drawTrainers(s: BattleScene, ctx: CanvasRenderingContext2D): void {
       ctx.drawImage(img, Math.round(D_ALLY[1].x + 6 - img.width / 2 + s.trainerOff.partner), Math.round(ALLY_PLAT.y + 12 - img.height));
     }
     if (s.showTrainer.player) {
-      const img = trainerSprite('player_back');
+      const img = trainerSprite(playerLook(s.game.save.campaign).back);
       ctx.drawImage(img, Math.round(D_ALLY[0].x + 24 - img.width / 2 + s.trainerOff.player), Math.round(ALLY_PLAT.y + 22 - img.height));
     }
     return;
   }
   if (s.showTrainer.player) {
-    const img = trainerSprite('player_back');
+    const img = trainerSprite(playerLook(s.game.save.campaign).back);
     ctx.drawImage(img, Math.round(ALLY.x - img.width / 2 + s.trainerOff.player - 20), Math.round(ALLY_PLAT.y + 22 - img.height));
   }
 }

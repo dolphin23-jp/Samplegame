@@ -4,6 +4,12 @@
   "mh_kei": "ff193f32-3fe1-4253-b40c-980b136774f0 (with the pilot walk sheet as a second, format reference: the capelet turned into a long coat)"
  },
  "characters": {
+  "mh_player": {
+   "prompt": "Pixel art RPG walking sprite sheet. A 12-year-old apprentice surveyor child with a gender-neutral look: short dark hair under a wide-brim beige canvas field hat with a small brass compass pin, a navy field jacket with many pockets over a cream shirt, rolled-up brown shorts, sturdy brown boots, a brown leather satchel on a strap across the chest with rolled maps sticking out, a light armband on the left sleeve, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, hat, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "012f6b9f-86e4-4d59-9f20-4ed3e87af1ea",
+   "job": "e10d506e-2a68-4a2e-820c-19039480034a",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 44 --colors 28 --dark-bias 1.0 --gain 1.2 --sat 1.15 (the hat brim shades the face; brighter than the others)"
+  },
   "mh_kei": {
    "prompt": "Pixel art RPG walking sprite sheet. A 13-year-old boy with neat dark-blue hair parted to one side, a high-collared white shirt under a short navy capelet with gold trim, dark navy trousers, polished brown boots, a brass ruler-stylus at his belt, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
    "reference": "7e0664af-8e0f-4479-abe7-b355a85bbbb2",

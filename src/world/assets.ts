@@ -20,7 +20,7 @@ export const NPC_SPRITES = [
   // バトル施設の あるじ
   'mikaze',
   // ミハテ（本編）の 主な 人物（world/mihate/cast.ts の CAST が 使う）
-  'mh_kei', 'mh_nagame', 'mh_hakobe', 'mh_ito', 'mh_abumi', 'mh_kuga', 'mh_fusen', 'mh_nijimi', 'mh_yohaku_m', 'mh_yohaku_f',
+  'mh_player', 'mh_kei', 'mh_nagame', 'mh_hakobe', 'mh_ito', 'mh_abumi', 'mh_kuga', 'mh_fusen', 'mh_nijimi', 'mh_yohaku_m', 'mh_yohaku_f',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -33,7 +33,7 @@ export const TRAINER_SPRITES = [
   // バトル施設の あるじ
   'mikaze',
   // ミハテ（本編）の 主な 人物
-  'mh_kei', 'mh_abumi', 'mh_nijimi', 'mh_hakobe', 'mh_nagame', 'mh_ito', 'mh_yohaku_m', 'mh_yohaku_f', 'mh_kuga',
+  'mh_player_back', 'mh_kei', 'mh_abumi', 'mh_nijimi', 'mh_hakobe', 'mh_nagame', 'mh_ito', 'mh_yohaku_m', 'mh_yohaku_f', 'mh_kuga',
 ] as const;
 
 /** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */

@@ -9,7 +9,7 @@ import type { MapDef } from '../world/types';
 import { BUILDINGS } from '../world/assets';
 import { drawWindow, UI } from '../ui/window';
 import type { BitmapFont } from '../engine/font';
-import { buildingImage, charSheet, propImage, specialTree, themeArt, type FieldArt, type Img } from './art';
+import { buildingImage, charSheet, playerSheet, propImage, specialTree, themeArt, type FieldArt, type Img } from './art';
 import type { FieldScene } from './field';
 import { actorPos, DIRS } from './fieldActor';
 import { drawFollowerFx, followerDrawables } from './fieldFollower';
@@ -198,7 +198,7 @@ function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Draw
     const sy = ay + oy;
     if (sx < -64 || sx > W + 32 || sy < -64 || sy > H + 64) continue;
     const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 ? (a.step ? 1 : 2) : 0;
-    const sheet = a === s.player ? art.player : charSheet(art, a.sprite);
+    const sheet = a === s.player ? playerSheet(art, s.game.save.campaign) : charSheet(art, a.sprite);
     const footY = a.y * TILE - DIRS[a.facing][1] * a.progress + TILE - 2;
     const surf = a === s.player && s.surfing;
     list.push({ y: footY, draw: () => {

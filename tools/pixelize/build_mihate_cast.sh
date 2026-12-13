@@ -23,6 +23,9 @@ if want chars; then
     python3 tools/pixelize/regrid.py "$raw" "$TMP/$n.png" 3x4 ${dil:-4}
     python3 tools/pixelize/sheet.py "$TMP/$n.png" "$F/chars/$n" --grid 3x4 --frame 32x48 --fit-h "$h" --colors 24 --dark-bias 1.15 --strip
   done
+  # ミハテの 主人公（体験版の player.png とは 別。帽子の つばの 影で 顔が つぶれるので 明るく・色を 多めに）
+  python3 tools/pixelize/regrid.py art/chars/raw/mh_player.webp "$TMP/mh_player.png" 3x4 4
+  python3 tools/pixelize/sheet.py "$TMP/mh_player.png" "$F/chars/mh_player" --grid 3x4 --frame 32x48 --fit-h 44 --colors 28 --dark-bias 1.0 --gain 1.2 --sat 1.15 --strip
 fi
 
 # トレーナー（戦闘の 全身。いちばん 背の 高い 人が 156 ドット。1 枚に 3 人、パレットは 1 人ずつ 28 色）
@@ -32,4 +35,6 @@ if want trainers; then
     s=${e%%:*}; names=${e#*:}
     python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_${s}.webp public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
   done
+  # ミハテの 主人公の 背中（膝から 上。体験版の player_back と 同じ 高さ）
+  python3 tools/pixelize/cutfit.py art/trainers/raw/mh_player_back.webp public/sprites/trainers/ --names mh_player_back --fit-h 156 --colors 28 --gap 3
 fi

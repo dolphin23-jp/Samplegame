@@ -62,5 +62,16 @@
   "mh_yohaku_m": "a young man who is a grunt of a secretive group, short dark hair, a white cloth cap, a long light-grey painter's smock splattered with white and pale blue paint with a big hollow white ring emblem outlined in dark grey on the chest, grey work trousers, black boots, a small glowing pale lantern on his belt, swinging a wide paint brush",
   "mh_yohaku_f": "a young woman who is a grunt of a secretive group, a short brown ponytail, a white cloth cap, a light-grey painter's smock dress splattered with white and pale blue paint with a big hollow white ring emblem outlined in dark grey on the chest, grey leggings, black boots, a small glowing pale lantern on her belt, holding up a paint bucket",
   "mh_kuga": "a tall dignified man in his mid-60s with short white hair, a short white beard and deep-set stern eyes, a dark green long coat with brass buttons, a brass sextant on a strap and a chain measure on his belt, dark trousers, black boots, planting a tall wooden measuring staff with painted red and white marks"
+ },
+ "mh_player_back": {
+  "prompt": "Pixel art of the hero for the battle screen of a 2D monster-collecting RPG, seen from behind: a 12-year-old apprentice surveyor child with short dark hair under a wide-brim beige canvas field hat with a brown band, a navy field jacket with many pockets, a brown leather satchel on a strap across the back with rolled maps sticking out, a light armband on the left sleeve, rolled-up brown shorts. Viewed from the back and slightly from the side, the right arm stretched forward as if giving a command. Show only the upper body down to the knees (the image is cropped at the knees). The reference images are this character's tiny walking sprite sheet and dialogue portraits: keep exactly the same design and colors, but draw the character larger and more detailed with stylish anime proportions about five heads tall. Only one character, centered. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no shadows.",
+  "settings": "image model, 2:3, 1k, quality medium, background transparent (1 credit)",
+  "references": [
+   "e10d506e-2a68-4a2e-820c-19039480034a (walk sheet)",
+   "012f6b9f-86e4-4d59-9f20-4ed3e87af1ea (portrait sheet)"
+  ],
+  "job": "c8af9c96-5fd2-476d-9c99-130dab9f9a3c",
+  "raw": "art/trainers/raw/mh_player_back.webp",
+  "pixelize": "cutfit --names mh_player_back --fit-h 156 --colors 28 --gap 3"
  }
 }

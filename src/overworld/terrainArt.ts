@@ -9,7 +9,7 @@
 import { H, W } from '../engine/screen';
 import type { Facing } from '../save/save';
 import { gateAt, gateFlag } from '../game/tools';
-import { type FieldArt, type Img, pixels, propImage, texture } from './art';
+import { type FieldArt, type Img, pixels, playerSheet, propImage, texture } from './art';
 import type { FieldScene } from './field';
 import { actorPos } from './fieldActor';
 import type { Drawable } from './fieldSprites';
@@ -517,7 +517,7 @@ function drawGateSide(ctx: CanvasRenderingContext2D, x: number, y: number, open:
  */
 export function terrainDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawable[], art: FieldArt,
   cx: number, cy: number, ox: number, oy: number, frame: number): void {
-  if (s.terrain.glide) list.push({ y: 1e9, draw: () => drawGlider(s, ctx, art.player, ox, oy, frame) });
+  if (s.terrain.glide) list.push({ y: 1e9, draw: () => drawGlider(s, ctx, playerSheet(art, s.game.save.campaign), ox, oy, frame) });
   if (!s.terrain.any) return;
   const m = s.map;
   const def = m.def;

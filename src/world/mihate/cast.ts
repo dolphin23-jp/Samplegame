@@ -24,7 +24,7 @@ export interface CastMember {
 }
 
 export const CAST = {
-  player: { name: '{player}', char: 'player', trainer: 'player_back', face: 'mh_player',
+  player: { name: '{player}', char: 'mh_player', trainer: 'mh_player_back', face: 'mh_player', // 絵は game/playerLook.ts が えらぶ
     expr: { ふつう: 'normal', にっこり: 'smile', びっくり: 'surprised', きりっ: 'determined', しんぱい: 'worried', わらう: 'laugh' } },
   nagame: { name: 'ナガメ', char: 'mh_nagame', trainer: 'mh_nagame', face: 'mh_nagame',
     expr: { にっこり: 'smile', わくわく: 'excited', かんがえる: 'thinking', しんぱい: 'worried', まじめ: 'serious', てれわらい: 'sheepish' } },
