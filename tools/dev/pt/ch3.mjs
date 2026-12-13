@@ -169,7 +169,8 @@ export default async function (pt) {
   await pt.stage('sky_altar', async () => {
     await resume('sky_altar');
     await pt.go('sky_altar');
-    await pt.boost(84);
+    // したっぱ 2 人の あと 回復なしで ユウナギ（アベコベの つきよのいやし＋まんたんしずく 2 つ）。84 では たまに ねばりまけする
+    await pt.boost(88);
     // walk(9,10) だと イベントで 2 歩 すすんだあと 歩きなおして もどってしまうので、となりから 1 歩で のる
     const stopA = watchShots([['altar_wake_mid', (t) => (t.text ?? '').includes('まばゆい ひかり')]]);
     await pt.walk(9, 11);
