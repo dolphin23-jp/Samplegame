@@ -310,7 +310,7 @@ function crispEllipse(g: CanvasRenderingContext2D, cx: number, cy: number, rx: n
 /** テーマのふつうの地面（木や岩の下、草むらの下など） */
 export function themeGround(theme: Theme): string {
   switch (theme) {
-    case 'beach': case 'sea': return 'sand';
+    case 'beach': case 'sea': case 'desert': return 'sand';
     case 'snow': return 'snow';
     case 'cave': return 'cave';
     case 'volcano': return 'ash';
@@ -617,6 +617,7 @@ function wallColor(v: number, x: number, y: number, ti: number, rock: Uint8Clamp
   const indoor = theme === 'indoor';
   const tint: [number, number, number] = theme === 'cave' ? [0.9, 0.82, 0.78] : theme === 'volcano' ? [0.85, 0.66, 0.6]
     : theme === 'canyon' ? [1.04, 0.94, 0.88]
+    : theme === 'desert' ? [1.1, 0.98, 0.8]
     : theme === 'snow' ? [0.92, 0.96, 1.05] : theme === 'ruins' ? [0.92, 0.98, 0.9] : [1, 0.94, 0.86];
   if (indoor) {
     const wp = tex.iwall ?? rock;
@@ -900,9 +901,9 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
       if (t === T.LEDGE) {
         const left = tileAt(m, tx - 1, ty) === T.LEDGE;
         const right = tileAt(m, tx + 1, ty) === T.LEDGE;
-        g.fillStyle = theme === 'canyon' ? 'rgba(70,28,12,0.55)' : 'rgba(30,50,20,0.55)';
+        g.fillStyle = theme === 'canyon' ? 'rgba(70,28,12,0.55)' : theme === 'desert' ? 'rgba(96,66,30,0.5)' : 'rgba(30,50,20,0.55)';
         g.fillRect(x + (left ? 0 : 3), y + 20, TILE - (left ? 0 : 3) - (right ? 0 : 3), 10);
-        g.fillStyle = theme === 'snow' ? '#dce8f4' : theme === 'canyon' ? '#d8946a' : '#9ac070';
+        g.fillStyle = theme === 'snow' ? '#dce8f4' : theme === 'canyon' ? '#d8946a' : theme === 'desert' ? '#e8c890' : '#9ac070';
         g.fillRect(x + (left ? 0 : 3), y + 18, TILE - (left ? 0 : 3) - (right ? 0 : 3), 3);
         g.fillStyle = 'rgba(0,0,0,0.25)';
         g.fillRect(x + (left ? 0 : 3), y + 29, TILE - (left ? 0 : 3) - (right ? 0 : 3), 2);

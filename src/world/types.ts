@@ -13,7 +13,7 @@ import type { QuestStatus } from '../game/quests';
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
   | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow' | 'canyon'
-  | 'ruins' | 'sky' | 'shrine' | 'indoor';
+  | 'ruins' | 'sky' | 'shrine' | 'indoor' | 'desert';
 
 /** 出現表の 1 行。time・weather を 書くと その 時間帯・天気の ときだけ 出る（ほかの 行だけで 抽選。のこらなければ 出ない） */
 export interface EncSlot {
@@ -356,12 +356,19 @@ export interface FogDef {
   slack?: number;
   clear?: { x: number; y: number; w: number; h: number };
   back: { x: number; y: number; facing?: Facing };
+  /** 道の 後ろ半分で まよった ときの もどり先（省略は back。両はしから 入れる 道の 出口がわ） */
+  back2?: { x: number; y: number; facing?: Facing };
   needle?: string;
   /** もどされた ときの ことば（first は はじめて の ときだけ つづけて 出す。flag で 1 回） */
   lost: string[];
   first?: { flag: string; text: string[] };
   hideIf?: string;
   showIf?: string;
+  /**
+   * 見た目（省略は 白い 霧）。'sand' は ながれずな: 霧の もやは 出さず、道を はずれた マスに うずまく すなを 描く。
+   * 道は 時間帯で 見える（あさ〜ゆうがたは 道の 上に 長い かげ、ゆうがた〜よるは 道の すなてつが ひかる。game/desert.ts）
+   */
+  look?: 'sand';
 }
 
 /** 押して 運ぶ 子の 囲い */

@@ -83,15 +83,25 @@ export const DECOR = [
   // 本編（ミハテ）の あかい 谷（ベニガラ）
   'cairn', 'cairn_fallen', 'shirube_base', 'rock_arch', 'red_falls', 'nest', 'raft', 'glow_ore', 'flood', 'rubble',
   'pigment_jar', 'dye_cloth', 'wall_paint',
+  // 本編（ミハテ）の 砂の うみ（イサゴ・フイゴ・はりの とけいだい）
+  'dune', 'mirage_rock', 'mirage_spring', 'spring_dry', 'sand_lake', 'bone_rock', 'kizamigui', 'iron_sand', 'great_compass',
+  'great_compass_ok', 'ring_n', 'ring_e', 'ring_s', 'ring_w', 'buried_door', 'anvil', 'forge', 'awning', 'clock_face', 'clock_hand', 'clock_lever',
+  'clock_hour_n', 'clock_hour_e', 'clock_hour_s', 'clock_hour_w', 'clock_min_n', 'clock_min_e', 'clock_min_s', 'clock_min_w', 'sunbeam', 'shadow_strip',
+  'pillar_sun', 'sand_drift', 'old_journal', 'lodestone_altar', 'caravan_tent', 'camel_pack',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',
 ] as const;
 
+/** 地面に はりつく 置き物（足もとの y で ならべず、人の 下に 描く） */
+export const FLAT_DECOR: ReadonlySet<string> = new Set(['sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand']);
+
 /** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */
 export const BATTLE_BGS = [
   'field', 'forest', 'cave', 'mountain', 'city', 'beach', 'sea', 'volcano', 'snow', 'ruins', 'sky', 'shrine', 'indoor',
   'trial', 'tower', 'night',
+  // 本編（ミハテ）の 砂の うみ
+  'desert',
   // バトル施設（かざしるべの やかた）
   'facility',
 ] as const;

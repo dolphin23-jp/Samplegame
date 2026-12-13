@@ -149,6 +149,10 @@ const BASE: ItemData[] = [
   I({ id: 'beni_kakera', name: 'あかいいしのかけら', pocket: 'key', price: 0, desc: 'だんの いきどまりで ひろった あかい いしの かけら。 えのぐやが あつめている。' }),
   I({ id: 'hani_enogu', name: 'ハニのえのぐ', pocket: 'key', price: 0, desc: 'ハニが ねった あかい えのぐ。 にもつに ぬると すこし あかく みえる……かも しれない。' }),
   I({ id: 'tm_ground', name: 'まきもの どしんどしん', pocket: 'tm', price: 0, tmMove: 'doshin_doshin', desc: 'どしんどしんを おぼえさせる まきもの。 じめんを ふみならす ちからの わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第2幕 西（イサゴの うみ・フイゴ）
+  I({ id: 'satetsu', name: 'さてつ', pocket: 'key', price: 0, desc: 'よるの すなてつの すじで ひろった くろい すな。 じしゃくに くっつく。 かじやの でしが あつめている。' }),
+  I({ id: 'kita_jishaku', name: 'きたさしいし', pocket: 'key', price: 0, desc: 'うもれた かんそくじょの おくに あった じしゃくの いし。 ほんとうの きたを さす という。' }),
+  I({ id: 'tm_steel', name: 'まきもの かなづちうち', pocket: 'tm', price: 0, tmMove: 'kanazuchi_uchi', desc: 'かなづちうちを おぼえさせる まきもの。 はがねの なかまが おぼえられる。 なんどでも つかえる。' }),
   // ---- 本編（ミハテ）の 物語の だいじなもの（docs/v2/STORY.md §11.31）
   I({ id: 'sokuzucho', name: 'そくずちょう', pocket: 'key', price: 0, desc: 'あるいた ところが ちずに なる ふしぎな ちょうめん。めじるしを しらべると かきこまれる。' }),
   I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),

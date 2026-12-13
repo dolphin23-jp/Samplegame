@@ -22,12 +22,14 @@ import { AF } from '../src/world/mihate/ashinami/flags';
 import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { MD, YO } from '../src/world/mihate/chuuban/flags';
 import { HF } from '../src/world/mihate/hatenashi/flags';
+import { IS, MIRAGE, SATETSU } from '../src/world/mihate/isago/flags';
+import { PUZZLE_FLAGS } from '../src/world/mihate/isago/puzzles';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
 
 /** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す） */
-const LATER_MAPS = new Set<string>([]);
+const LATER_MAPS = new Set<string>(['sokozora_gate']);
 
 const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
 const npcSprites = new Set<string>(NPC_SPRITES);
@@ -63,6 +65,12 @@ const setFlags = new Set<string>([
   // 中盤・ヨツツジの フラグ表（chuuban/flags.ts の MD・YO）: s.set(MD.xxx)・s.set(YO.xxx)
   ...[...source.matchAll(/\.set\(MD\.([a-zA-Z0-9]+)/g)].map((m) => MD[m[1] as keyof typeof MD]),
   ...[...source.matchAll(/\.set\(YO\.([a-zA-Z0-9]+)/g)].map((m) => YO[m[1] as keyof typeof YO]),
+  // イサゴの フラグ表（isago/flags.ts の IS）: s.set(IS.xxx)。しんきろう・さてつは s.set(MIRAGE[i])・s.set(SATETSU[i])、
+  // おおばりの わ・とけいの はり・ひの むきは isago/puzzles.ts が 変数から 立てなおす（PUZZLE_FLAGS）
+  ...[...source.matchAll(/\.set\(IS\.([a-zA-Z0-9]+)/g)].map((m) => IS[m[1] as keyof typeof IS]),
+  ...(source.includes('.set(MIRAGE[') ? MIRAGE : []),
+  ...(source.includes('.set(SATETSU[') ? SATETSU : []),
+  ...PUZZLE_FLAGS,
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

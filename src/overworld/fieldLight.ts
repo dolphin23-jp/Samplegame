@@ -18,6 +18,7 @@ import { buildingImage, pixels, propImage, type FieldArt, type Img } from './art
 import type { FieldScene } from './field';
 import type { Drawable } from './fieldSprites';
 import { drawWeather, drawWeatherAfter } from './fieldWeather';
+import { drawSandVeil } from './fieldDesert';
 import { present } from './map';
 import { TILE } from './tiles';
 
@@ -100,6 +101,8 @@ export function drawSky(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number
   const frame = s.game.frame;
   const w = s.weather;
   drawWeather(ctx, w, s.particles, frame);
+  // すなあらしの せまい 視界（エリアの 表 NARROW_VIEW。fieldDesert.ts）
+  drawSandVeil(s, ctx, ox, oy, frame);
   const def = s.map.def;
   let night = 0;
   if (tintedMap(def)) {

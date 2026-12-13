@@ -3,7 +3,7 @@
  * まんなかの「よつかどの ひろば」で きた・みなみ の おおどおりと にし・ひがし の おおどおりが まじわる。
  * 4 つの だん（区）: 北西 = 院の ぶんしょ・やどや、北東 = いちば と みはりだい（うえの だん）、
  * 南西 = てあわせじょ・ふるい もん、南東 = あずかりや と まきば。いこいのいえ・よろずやは みなみもんの そば。
- * もん: みなみ → だんだんざか（sokusen7）。にし（かれのみち）・ひがし（しらかばみち）は みちを しらべちゅう、
+ * もん: みなみ → だんだんざか（sokusen7）・にし → かれのみち（sokusen8。イサゴ）。ひがし（しらかばみち）は みちを しらべちゅう、
  * きた は 証 6 から。いまの 版の おわり（いちど だけ ことわりを 出す。mh_yo_content_end）。
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
@@ -71,7 +71,7 @@ const arrive: Script = async (s) => {
 };
 
 // ------------------------------------------------------------ もんの ばん（いまの 版の おわり）
-/** いまの 版は ここまで（にし・ひがし・きたの もんで いちど だけ） */
+/** いまの 版は ここまで（ひがし・きたの もんで いちど だけ） */
 async function contentEnd(s: ScriptCtx): Promise<void> {
   if (s.flag(YO.contentEnd)) return;
   s.set(YO.contentEnd);
@@ -82,9 +82,8 @@ async function contentEnd(s: ScriptCtx): Promise<void> {
 
 const westGuard: Script = async (s) => {
   const n = 'もんばん';
-  await s.say('にしの かれのみちは すなあらしで\nみちが きえた ところ。', n);
-  await s.say('いま いんの ひとたちが\nみちを しらべて いるんだ。', n);
-  await contentEnd(s);
+  await s.say('にしの かれのみちの さきは\nイサゴの すなの うみ だ。', n);
+  await s.say('ながれずなに すなあらし……\nみずと きずぐすりを わすれずにな。', n);
 };
 const eastGuard: Script = async (s) => {
   const n = 'もんばん';
@@ -213,7 +212,6 @@ export const YOTSUTSUJI: MapDef = {
     { kind: 'npc', x: 2, y: 28, sprite: 'guard', facing: 'down', move: 'still', script: westGuard },
     { kind: 'npc', x: 57, y: 28, sprite: 'guard', facing: 'down', move: 'still', script: eastGuard },
     { kind: 'npc', x: 31, y: 2, sprite: 'guard', facing: 'left', move: 'still', script: northGuard },
-    { kind: 'trigger', x: 1, y: 29, w: 1, h: 2, script: stop(westGuard, 'r', 'left') },
     { kind: 'trigger', x: 58, y: 29, w: 1, h: 2, script: stop(eastGuard, 'l', 'right') },
     { kind: 'trigger', x: 29, y: 1, w: 2, h: 1, script: stop(northGuard, 'd', 'up') },
     // できごと
@@ -255,9 +253,12 @@ export const YOTSUTSUJI: MapDef = {
   warps: [
     { x: 29, y: 59, to: 'sokusen7', tx: 19, ty: 1, entry: 'from_yotsutsuji' },
     { x: 30, y: 59, to: 'sokusen7', tx: 20, ty: 1, entry: 'from_yotsutsuji' },
+    { x: 0, y: 29, to: 'sokusen8', tx: 46, ty: 20, entry: 'from_yotsutsuji' },
+    { x: 0, y: 30, to: 'sokusen8', tx: 46, ty: 21, entry: 'from_yotsutsuji' },
   ],
   entries: {
     from_sokusen7: { x: 29, y: 58, facing: 'up' },
+    from_sokusen8: { x: 1, y: 29, facing: 'right' },
   },
   glides: [{ x: 47, y: 8, facing: 'left', tx: 40, ty: 8 }],
 };

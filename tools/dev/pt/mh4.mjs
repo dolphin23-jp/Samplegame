@@ -3,7 +3,7 @@
  * モトイの おおはしで ケイ 2 → そくずいん 2かいで ほうこくかい（しるべの すず）→ きたの もん → かわぞいみち（ハコベの みおくり）
  * → ヒトスジの わたし（ゆうがた・むこうぎしが きりに きえる）→ ふなつきで ケイと ダブル（ボカシ・ニジミ）
  * → うきぐで かわへ・はりばこの はりで 霧を ぬける → ムカエの ふなつきの しるべいしを たてなおす
- * → だんだんざか（でんれい・ほらあな）→ ヨツツジ（いちば・てあわせじょ・あずかりや）→ にしの もんばん（いまは ここまで）
+ * → だんだんざか（でんれい・ほらあな）→ ヨツツジ（いちば・てあわせじょ・あずかりや）→ きたの もんばん（いまは ここまで）
  * → しるべの すずで わたしへ → わたしぶねで むこうぎしへ。
  * start は 書かない（window.__devMihate で 証 3 つ（院長の よびだし まで）の セーブを つくり、モトイの おおはしの にしから）。
  */
@@ -166,13 +166,14 @@ export default async function (pt) {
 
   await pt.stage('もんばん（いまは ここまで）', async () => {
     // もんの マスへ 1 歩（もんばんが とめて 1 マス もどす）
-    await pt.walk(2, 29);
-    await pt.step('left');
+    // （にしもんは イサゴへ ひらいた ので、 きたもんで たしかめる）
+    await pt.walk(29, 2);
+    await pt.step('up');
     await settle();
     await pt.expectFlag('mh_yo_content_end');
     const p = await pos();
-    if (p.x !== 2) throw new Error(`もんばんに もどされていない（${JSON.stringify(p)}）`);
-    await shot('yotsutsuji_west_gate');
+    if (p.y !== 2) throw new Error(`もんばんに もどされていない（${JSON.stringify(p)}）`);
+    await shot('yotsutsuji_north_gate');
   });
 
   await pt.stage('しるべわたり と わたしぶね', async () => {

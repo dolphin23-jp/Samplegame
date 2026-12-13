@@ -5,7 +5,7 @@
  *   主人公の まわりだけ 見える。はりの 道具を 持っていれば 画面の 右下に はりばこ（はりが 道の 先を さす）。
  */
 import { H, W } from '../engine/screen';
-import { fogActive, fogAt, fogLost, needleAngle } from '../game/fog';
+import { fogActive, fogAt, fogBack, fogLost, needleAngle } from '../game/fog';
 import { hasItem } from '../game/state';
 import type { FogDef } from '../world/types';
 import type { FieldScene } from './field';
@@ -18,10 +18,11 @@ export function playerFogStep(s: FieldScene): boolean {
   const flags = s.game.save.flags;
   const f = fogAt(s.map.def, p.x, p.y, flags);
   if (!f || !fogLost(f, p.x, p.y)) return false;
+  const back = fogBack(f, p.x, p.y);
   void s.runner.run(async (sc) => {
     sc.dismount();
     await sc.fadeOut(30);
-    await sc.warp(s.map.id, f.back.x, f.back.y, f.back.facing ?? 'down');
+    await sc.warp(s.map.id, back.x, back.y, back.facing ?? 'down');
     for (const l of f.lost) await sc.say(l);
     if (f.first && !sc.flag(f.first.flag)) {
       sc.set(f.first.flag);
@@ -81,7 +82,8 @@ export function drawFogs(s: FieldScene, ctx: CanvasRenderingContext2D, ox: numbe
   const flags = s.game.save.flags;
   const p = s.player;
   for (const f of def.fogs) {
-    if (!fogActive(f, flags)) continue;
+    // ながれずな（look 'sand'）は もやを 出さない（fieldDesert.ts が 描く）
+    if (!fogActive(f, flags) || f.look === 'sand') continue;
     const x0 = Math.max(f.x, Math.floor(-ox / TILE) - 1);
     const y0 = Math.max(f.y, Math.floor(-oy / TILE) - 1);
     const x1 = Math.min(f.x + f.w - 1, Math.floor((W - ox) / TILE) + 1);

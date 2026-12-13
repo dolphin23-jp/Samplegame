@@ -6,7 +6,7 @@
  */
 import { H, W } from '../engine/screen';
 import type { MapDef } from '../world/types';
-import { BUILDINGS } from '../world/assets';
+import { BUILDINGS, FLAT_DECOR } from '../world/assets';
 import { drawWindow, UI } from '../ui/window';
 import type { BitmapFont } from '../engine/font';
 import { drawTides } from './fieldTide';
@@ -28,6 +28,7 @@ import { drawRider } from './fieldRide';
 import { drawPlayerSpecial, drawTerrainScreen, terrainDrawables } from './terrainArt';
 import { drawWinds } from './fieldWind';
 import { drawFogs, drawNeedle } from './fieldFog';
+import { drawQuicksand, drawSandGlow } from './fieldDesert';
 import { drawMonActor, monSprite } from './fieldPush';
 import { drawPropFx } from './mihateArt';
 
@@ -55,6 +56,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   // 潮の 水・どろ・うきあし（fieldTide.ts）と かぜみちの 風の すじ（fieldWind.ts）。地面の すぐ 上
   drawTides(s, ctx, ox, oy, frame);
   drawWinds(s, ctx, ox, oy, frame);
+  drawQuicksand(s, ctx, ox, oy, frame);
   const ta = themeArt(art, theme);
   const list: Drawable[] = [];
   tileDrawables(s, ctx, list, art, ta, cam, frame);
@@ -72,6 +74,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
 
   // 画面 全体に かける もの（天気・時間帯の 色と 灯り。タッチの 道・UI は その 上）
   drawSky(s, ctx, ox, oy);
+  drawSandGlow(s, ctx, ox, oy, frame);
   s.touch.render(ctx);
   drawDarkness(ctx, m.def, px + ox, py + oy);
   drawFieldGuides(s, ctx, ox, oy, frame);
@@ -144,7 +147,7 @@ function tileDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawa
         const dx = sx + 16 - (img.width >> 1) + jx + wobble(s.shaking, ty * m.w + tx);
         list.push({ y: ty * TILE + 18, draw: () => ctx.drawImage(img, dx, sy + TILE + 2 + jy - img.height) });
       } else if (id === T.ROCK) {
-        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' || theme === 'canyon' ? propImage(art, 'boulder') : art.props.rock;
+        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' || theme === 'canyon' || theme === 'desert' ? propImage(art, 'boulder') : art.props.rock;
         list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height) });
       } else if (id === T.SIGN) {
         const img = art.props.sign;
@@ -184,7 +187,7 @@ function objectDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Dra
       list.push({ y: foot, draw: () => ctx.drawImage(img, sx + b.door[0] * TILE + (TILE >> 1) - (img.width >> 1), sy + b.h * TILE + 3 - img.height) });
     } else if (o.kind === 'decor') {
       const img = propImage(art, o.sprite);
-      const flat = o.sprite === 'rug' || o.sprite === 'window';
+      const flat = o.sprite === 'rug' || o.sprite === 'window' || FLAT_DECOR.has(o.sprite);
       const fw = o.w ?? 1;
       const fh = o.h ?? 1;
       const y = flat ? o.y * TILE : (o.y + fh) * TILE - 1;

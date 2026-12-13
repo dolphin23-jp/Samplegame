@@ -21,7 +21,7 @@ export const AREA_WEATHER: Record<string, WeatherRoll[]> = {
   /** ハブ2（高原の 交易都市） */
   hub2: [{ w: 'clear', weight: 6 }, { w: 'cloudy', weight: 2 }, { w: 'rain', weight: 1 }, { w: 'snow', weight: 1 }],
   /** 砂の 海 */
-  desert: [{ w: 'sun', weight: 5 }, { w: 'sand', weight: 4 }, { w: 'clear', weight: 2 }],
+  desert: [{ w: 'sun', weight: 5 }, { w: 'sand', weight: 4 }, { w: 'clear', weight: 2 }, { w: 'rain', weight: 1 }],
   /** 雪の 森（よるは オーロラ） */
   snowforest: [{ w: 'snow', weight: 5 }, { w: 'blizzard', weight: 2 }, { w: 'cloudy', weight: 2 }, { w: 'clear', weight: 1 }, { w: 'aurora', weight: 2 }],
   /** 霧の 群島 */
@@ -41,3 +41,16 @@ export function areaWeatherOn(area: string | undefined, day: number): WeatherKin
  * （game/clock.ts の tideAt、game/forms.ts）。ほかの ところでは 前の 姿の まま。
  */
 export const TIDE_AREAS: readonly string[] = ['furusato', 'hub1', 'marsh'];
+
+/**
+ * 視界の せまく なる 天気（エリア → 天気）。この エリアで この 天気の ときは 主人公の まわり しか 見えない
+ * （overworld/fieldLight.ts の drawSky）。砂の うみの すなあらし。
+ */
+export const NARROW_VIEW: Record<string, readonly WeatherKind[]> = {
+  desert: ['sand'],
+};
+
+/** いまの エリアと 天気で 視界が せまいか */
+export function narrowView(area: string | undefined, w: WeatherKind | null | undefined): boolean {
+  return !!area && !!w && (NARROW_VIEW[area]?.includes(w) ?? false);
+}

@@ -82,3 +82,10 @@ export function needleAngle(f: FogDef, x: number, y: number): number {
   }
   return Math.atan2(ty - y, tx - x);
 }
+
+/** まよった ときの もどり先（道の 後ろ半分の 近くなら back2。なければ back） */
+export function fogBack(f: FogDef, x: number, y: number): { x: number; y: number; facing?: FogDef['back']['facing'] } {
+  if (!f.back2) return f.back;
+  const { i } = nearestOnRoute(f, x, y);
+  return i * 2 >= fogRoute(f).length ? f.back2 : f.back;
+}
