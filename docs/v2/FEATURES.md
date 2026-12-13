@@ -221,6 +221,7 @@ interface QuestSave { state: 'active' | 'done' | 'claimed'; step: number; day?: 
 
 - メニューの「ちず」：地方の地図に、入ったマップを明るく、まだのマップを暗く描く。**踏破率**（入ったマップ＋見つけた名所 / 全部）。
 - **つぎの目あて**：物語のフラグの表 `GOALS = [{ until: Cond, text, target: mapId }]` の先頭（まだ終わっていないもの）をメニューと地図に出す。幕の中で好きな順に回る所では、行ける試練を全部並べる。
+  - 第1幕は区域ごとに目あての列を `group: 'mh_act1'` で つなぐ（区域の中は `when` で 1 つ前の目あてが すんでから）。同じ group の まだの目あてが並ぶので、ハテナシ・ベニガラなど どの区域を先に進めても、区域ごとに 1 つずつ出る。
 - **目的地の矢印**（設定で入・切）：マップのつながり（warps・edges・entries）を幅優先でたどり、今のマップから目あてのマップへの次の出口を求め、画面の端に小さな矢印を出す。
 
 ## 11. 証の数で変わる相手
@@ -228,6 +229,7 @@ interface QuestSave { state: 'active' | 'done' | 'claimed'; step: number; day?: 
 - `TrainerDef.tiers?: Record<number, TrainerMon[]>`：挑んだときの証の数 n について、`n` 以下でいちばん大きい段の手持ちを使う。`party` は段が無いときの予備。
 - 言葉も段で変えられる：`introByTier?: Record<number, string>`（なければ `intro`）。
 - `buildTrainerParty`（battle/party.ts）で段を選ぶ。むずかしさの補正はその後にかける（今と同じ）。
+- 試練のあとの **道具の届け** も証の数で決める（`src/world/mihate/toolDelivery.ts`：証 1 → のりくら、2 → うきぐ、3 → 第1幕の報告の呼び出し）。町ごとの違い（届けに来る人・一言）は つなぎの関数で足す。
 - ベンチ `tools/dev/bench.mts` に `TIER=n`（その段の相手と、その時点でありそうなチーム）と「全順番」モード（第 1 幕の 3 つを 6 通りの順で）を足す。
 
 ## 12. 大きなマップ
