@@ -4,6 +4,7 @@
  * バトル施設の あるじに かつと、主人公の絵の 右上に やかたの しるし（銀・金）が つく。シングルは 上、ダブルは その下（矢が 2 本の しるし）。
  */
 import { loadImage } from '../engine/assets';
+import { playerLook } from '../game/playerLook';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { facilitySymbol, type FacilityFormat, type MasterKind } from '../game/facility';
@@ -62,7 +63,7 @@ export class TrainerCardScene extends Scene {
   }
 
   enter(): void {
-    void loadImage('sprites/field/player.png').then((img) => { this.portrait = img; }).catch(() => undefined);
+    void loadImage(playerLook(this.game.save.campaign).fieldPath).then((img) => { this.portrait = img; }).catch(() => undefined);
   }
 
   update(): void {

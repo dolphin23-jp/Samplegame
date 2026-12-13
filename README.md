@@ -12,7 +12,8 @@
 
 1. Safari で上の URL を開く。
 2. 共有ボタン →「ホーム画面に追加」。
-3. ホーム画面のアイコンから起動すると、全画面・オフラインで遊べる。
+3. ホーム画面のアイコンから起動すると、全画面で遊べる。
+4. オフラインでも遊ぶなら、ホーム画面のアプリで いちど「せってい」→「この ちほうを たんまつに ほぞん」を選ぶ（曲と絵 約 35MB。はじめは 土台の 約 7MB だけを読み込み、ほかは 使うときに 取りにいく）。
 
 操作は画面の十字キーと A／B／START／SELECT。B を押しながら歩くと走る。メニューの項目は直接タップしても選べる。Bluetooth のゲームパッドやキーボード（矢印・Z／X・Enter・Shift）も使える。
 
@@ -49,9 +50,10 @@ node tools/dev/playthrough.mjs ch0   # 本物のキー入力で 序章を通し�
 | `tools/dev/battleshot.mjs` | 野生戦・トレーナー戦を自動で動かして、場面ごとに画面を撮る |
 | `tools/dev/followshot.mjs` | つれあるきを 村・家の出入り・段差・なみのり・草むらで 歩かせて 画面を撮り、場所を 確かめる（iPad よこむき） |
 | `tools/dev/sizeshot.mjs` | 小さい種族と大きい種族を戦わせた画面を撮る（サイズクラスの確認用。`--ui` で図鑑・てもちなども） |
+| `tools/dev/titleshot.mjs` | タイトルの スロットの 画面（つづきから・はじめから〔地方を えらぶ〕・データ）を iPad よこむきで 撮り、タッチと キーで 動くか 確かめる。出力は `tmp/title/` |
 | `tools/dev/playthrough.mjs` | 本物のキー入力で通しプレイ（道は当たり判定どおりに探し、会話・選択肢・戦闘は自動）。章ごとの道すじは `tools/dev/pt/ch*.mjs`。出力は `tmp/playthrough/<章>/` |
 | `tools/dev/level_curve.mts` | 物語の順に戦ったときの レベルの伸びを ためす（`npx tsx tools/dev/level_curve.mts`、バランス調整用） |
-| `tools/dev/bench.mts` | ボスの 勝率を はかる（その時点で ありそうな チームと AI どうしで 何度も 戦わせる。`npx tsx tools/dev/bench.mts`、`ONLY=` `DIFF=` `SHIFT=`） |
+| `tools/dev/bench.mts` | ボスの 勝率を はかる（その時点で ありそうな チームと AI どうしで 何度も 戦わせる。`npx tsx tools/dev/bench.mts`、`ONLY=` `DIFF=` `SHIFT=`、証の 数で かわる 相手は `TIER=n`） |
 | `tools/dev/tsrun.mjs` | ゲームのデータ（TypeScript）を JSON に書き出す（ツールから種族データなどを使うため） |
 
 ## ライセンス

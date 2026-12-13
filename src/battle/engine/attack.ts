@@ -1,0 +1,301 @@
+/**
+ * バトルエンジンの 攻撃技（ダメージ・連続攻撃・吸収や 無効の 特性・追加効果・接触・反動・技を 出した 自分への 効果）。
+ */
+import { ABILITIES } from '../../data/abilities';
+import { ITEMS } from '../../data/items';
+import type { BoostKey, MoveData } from '../../data/schema';
+import type { TypeId } from '../../data/types';
+import { isFainted } from '../../game/monster';
+import { chooseEnemyReplacement } from './ai';
+import { chooseReplacementDouble } from './aiDouble';
+import type { Battle } from './battle';
+import { calcDamage, ignoresAbility, moveEffectiveness, moveType, rollCrit } from './calc';
+import { boost, confuse, damage, faintUser, heal, pos, recoil, rememberItem, setStatus, tryStatus } from './effects';
+import { checkFaints } from './faint';
+import { beforeAttack, hitRange, keepsItem, onHit } from './mihate';
+import type { Combatant } from './state';
+import { switchTo } from './switching';
+
+const CONTACT_PUNISH = new Set(['rough_skin', 'iron_barbs']);
+
+export function attack(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
+  beforeAttack(b, c, t, mv);
+  const type = moveType(b, c, mv);
+  const r = strike(b, c, t, mv, type, false);
+  if (r === 'absorbed') return;
+  if (r === 'immune') {
+    if (mv.special === 'explosion') faintUser(b, c);
+    return;
+  }
+  if (mv.special === 'struggle') recoil(b, c, Math.max(1, Math.round(c.stats.hp / 4)), true);
+  else afterHit(b, c, t, mv, r.dealt, r.crit);
+}
+
+/** ダブル: 何体かに まとめて あてる（ダメージを ぜんぶ 先に、追加効果と 自分への 効果は あとで） */
+export function attackMulti(b: Battle, c: Combatant, targets: Combatant[], mv: MoveData, spread: boolean): void {
+  for (const t of targets) beforeAttack(b, c, t, mv);
+  const type = moveType(b, c, mv);
+  const done: [Combatant, number][] = [];
+  for (const t of targets) {
+    const r = strike(b, c, t, mv, type, spread);
+    if (typeof r === 'object') done.push([t, r.dealt]);
+  }
+  if (mv.special === 'struggle') {
+    if (done.length) recoil(b, c, Math.max(1, Math.round(c.stats.hp / 4)), true);
+    checkFaints(b, c, ...targets);
+    return;
+  }
+  let total = 0;
+  for (const [t, dealt] of done) {
+    afterHit(b, c, t, mv, dealt, false, true);
+    total += dealt;
+  }
+  afterUser(b, c, mv, total, done.length > 0);
+  checkFaints(b, c, ...targets);
+}
+
+/**
+ * 1 体への ダメージ（連続攻撃も ふくむ）。吸収されたら 'absorbed'、きかなければ 'immune'。
+ * 追加効果は まだ（afterHit）。spread は まとめて あたる 技が 2 体以上に あたる とき。
+ */
+function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeId, spread: boolean): { dealt: number; crit: boolean } | 'absorbed' | 'immune' {
+  // 吸収・無効の特性
+  if (absorbs(b, c, t, mv, type)) return 'absorbed';
+  let eff = moveEffectiveness(b, c, t, mv, type);
+  if (mv.special === 'fixed_level' || mv.special === 'half_hp' || mv.special === 'super_fang' || mv.special === 'counter'
+    || mv.special === 'mirror_coat' || mv.special === 'struggle') {
+    if (eff === 0 && mv.special !== 'struggle') {
+      b.msg(`${b.nameOf(t)}には きかない みたいだ……`);
+      if (type === 'ground' && !t.types.includes('flying')) b.reveal(t);
+      return 'immune';
+    }
+    let dmg = 0;
+    if (mv.special === 'fixed_level') dmg = c.mon.level;
+    else if (mv.special === 'half_hp' || mv.special === 'super_fang') dmg = Math.max(1, Math.floor(t.mon.hp / 2));
+    else if (mv.special === 'counter' || mv.special === 'mirror_coat') dmg = (c.v.damageTaken?.amount ?? 0) * 2;
+    else dmg = calcDamage(b, c, t, mv, type, false, 1, spread).damage;
+    b.ev.push({ t: 'hit', ...pos(t), eff: 1, crit: false });
+    return { dealt: damage(b, t, dmg, mv), crit: false };
+  }
+  if (eff === 0) {
+    b.msg(`${b.nameOf(t)}には きかない みたいだ……`);
+    // ひこうタイプでないのに じめんの技が きかない → 浮いている 特性だと わかる
+    if (type === 'ground' && !t.types.includes('flying')) b.reveal(t);
+    return 'immune';
+  }
+  // 連続攻撃
+  let hitsN = 1;
+  const range = hitRange(b, c, mv);
+  if (range) {
+    const [lo, hi] = range;
+    if (c.ability === 'skill_link') hitsN = hi;
+    else if (lo === 2 && hi === 5) { const r = b.rng(); hitsN = r < 0.35 ? 2 : r < 0.7 ? 3 : r < 0.85 ? 4 : 5; }
+    else hitsN = lo + Math.floor(b.rng() * (hi - lo + 1));
+  }
+  let total = 0;
+  let anyCrit = false;
+  let count = 0;
+  for (let i = 0; i < hitsN; i++) {
+    if (isFainted(t.mon) || isFainted(c.mon)) break;
+    const crit = rollCrit(b, c, t, mv);
+    const roll = 85 + Math.floor(b.rng() * 16);
+    const r = calcDamage(b, c, t, mv, type, crit, roll / 100, spread);
+    eff = r.eff;
+    b.ev.push({ t: 'hit', ...pos(t), eff, crit });
+    const dealt = damage(b, t, r.damage, mv);
+    total += dealt;
+    anyCrit ||= crit;
+    count++;
+    if (crit) b.msg('きゅうしょを とらえた！');
+  }
+  if (hitsN > 1) b.msg(`${count}かい あたった！`);
+  if (eff > 1) b.msg(b.isDouble ? `${b.nameOf(t)}に ばつぐんに きいた！` : 'ばつぐんに きいた！');
+  else if (eff < 1) b.msg(b.isDouble ? `${b.nameOf(t)}には あまり きいていない ようだ……` : 'あまり きいていない ようだ……');
+  return { dealt: total, crit: anyCrit };
+}
+
+/** 吸収・無効の特性。吸収したら true */
+function absorbs(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeId): boolean {
+  if (ignoresAbility(c, t)) return false;
+  const ab = t.ability;
+  const healIt = () => {
+    b.reveal(t);
+    if (!heal(b, t, Math.floor(t.stats.hp / 4))) b.msg(`${b.nameOf(t)}には きかない みたいだ……`);
+    else b.msg(`${b.nameOf(t)}は ${ABILITIES[ab].name}で かいふくした！`);
+    return true;
+  };
+  if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin')) return healIt();
+  if (type === 'electric' && ab === 'volt_absorb') return healIt();
+  if (type === 'ice' && ab === 'hatsunetsu') return healIt();
+  if (type === 'fire' && ab === 'flash_fire') {
+    b.reveal(t);
+    t.v.flashFire = true;
+    b.msg(`${b.nameOf(t)}の ほのおの いきおいが ました！`);
+    return true;
+  }
+  const catchIt = (bs: Partial<Record<BoostKey, number>>) => {
+    b.reveal(t);
+    b.msg(`${b.nameOf(t)}は ${ABILITIES[ab].name}で わざを うけとめた！`);
+    boost(b, t, bs, true);
+    return true;
+  };
+  if (type === 'grass' && ab === 'sap_sipper') return catchIt({ atk: 1 });
+  if (type === 'electric' && ab === 'lightning_rod') return catchIt({ spa: 1 });
+  if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
+  if (mv.flags?.includes('sound') && ab === 'soundproof') { b.reveal(t); b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return true; }
+  return false;
+}
+
+/**
+ * ダメージのあとの処理（反動・吸収・追加効果・接触の特性・持ち物）。
+ * multi（ダブルで まとめて あてた とき）は 相手ごとの 効果だけ。自分への 効果は afterUser で 1 回。
+ */
+function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: number, _crit: boolean, multi = false): void {
+  if (dealt > 0) {
+    t.v.damageTaken = { amount: dealt, cat: mv.cat };
+    // こおりは ほのおの技で とける
+    if (t.mon.status === 'frz' && moveType(b, c, mv) === 'fire' && !isFainted(t.mon)) {
+      setStatus(b, t, null);
+      b.msg(`${b.nameOf(t)}の こおりが とけた！`);
+    }
+  }
+  // 吸収
+  if (mv.drain && dealt > 0 && !isFainted(c.mon)) {
+    const amt = Math.max(1, Math.floor(dealt * mv.drain));
+    if (heal(b, c, amt)) b.msg(`${b.nameOf(t)}から たいりょくを すいとった！`);
+  }
+  if (!multi) recoilAndOrb(b, c, mv, dealt);
+  // 接触の特性・持ち物
+  if (dealt > 0 && mv.flags?.includes('contact') && !isFainted(c.mon)) contactEffects(b, c, t);
+  onHit(b, c, t, mv, dealt);
+  // 受けたときの特性
+  if (dealt > 0 && !isFainted(t.mon)) {
+    if (t.ability === 'weak_armor' && mv.cat === 'phys') { b.reveal(t); boost(b, t, { def: -1, spe: 2 }, true); }
+    if (t.ability === 'justified' && moveType(b, c, mv) === 'dark') { b.reveal(t); boost(b, t, { atk: 1 }, true); }
+  }
+  // 追加効果
+  if (dealt > 0 && !isFainted(t.mon)) secondary(b, c, t, mv);
+  else if (dealt > 0 && mv.boosts && mv.boostSelf && !isFainted(c.mon)) secondary(b, c, t, mv);
+  // 技ごとの特別な効果
+  switch (mv.special) {
+    case 'knock_off':
+      if (t.mon.item && !isFainted(t.mon) && dealt > 0 && !keepsItem(b, t)) {
+        b.msg(`${b.nameOf(t)}の ${ITEMS[t.mon.item]?.name ?? 'もちもの'}を はたきおとした！`);
+        if (t.side === 0) rememberItem(b, t.mon);
+        t.mon.item = null;
+      }
+      break;
+    case 'thief':
+      if (!c.mon.item && t.mon.item && dealt > 0 && !keepsItem(b, t)) {
+        b.msg(`${b.nameOf(c)}は ${ITEMS[t.mon.item]?.name ?? 'もちもの'}を うばいとった！`);
+        if (t.side === 0) rememberItem(b, t.mon);
+        else if (b.opts.kind === 'trainer') rememberItem(b, c.mon);
+        c.mon.item = t.mon.item;
+        t.mon.item = null;
+      }
+      break;
+    case 'rapid_spin':
+    case 'recharge':
+    case 'explosion':
+    case 'pivot':
+      if (!multi) userSpecial(b, c, mv);
+      break;
+    case 'fake_out':
+      if (!isFainted(t.mon) && t.ability !== 'inner_focus') t.v.flinch = true;
+      break;
+  }
+  if (!multi) checkFaints(b, c, t);
+}
+
+/** 技を 出した 自分に はたらく 効果（はらう・反動で うごけない・ばくはつ・交代） */
+function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
+  switch (mv.special) {
+    case 'rapid_spin':
+      if (!isFainted(c.mon)) {
+        const h = b.sides[c.side].hazards;
+        if (h.rocks || h.spikes || h.tspikes || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
+        h.rocks = false; h.spikes = 0; h.tspikes = 0; c.v.leechSeed = false;
+        boost(b, c, { spe: 1 }, true);
+      }
+      break;
+    case 'recharge':
+      if (!isFainted(c.mon)) c.v.recharge = true;
+      break;
+    case 'explosion':
+      faintUser(b, c);
+      break;
+    case 'pivot':
+      if (b.isDouble) {
+        if (isFainted(c.mon) || !b.benchOf(c.side, c.slot).length) break;
+        if (c.side === 0 && !b.isPartnerMon(c)) { b.pendingPivot = 0; b.pivotSlot = c.slot; } else {
+          // 相手と タッグの 味方トレーナーは AI が 交代先を えらぶ
+          const next = chooseReplacementDouble(b, c.side, c.slot, true, c.side === 0 ? b.partnerLevel : undefined);
+          if (next >= 0) switchTo(b, c.side, next, true, false, c.slot);
+        }
+        break;
+      }
+      if (!isFainted(c.mon) && b.sides[c.side].party.some((m, i) => !isFainted(m) && i !== c.index)) {
+        if (c.side === 0) b.pendingPivot = 0;
+        else {
+          const next = chooseEnemyReplacement(b, true);
+          if (next >= 0) switchTo(b, 1, next);
+        }
+      }
+      break;
+  }
+}
+
+/** 反動と ちからのほうじゅ */
+function recoilAndOrb(b: Battle, c: Combatant, mv: MoveData, dealt: number): void {
+  // 反動
+  if (mv.recoil && dealt > 0 && c.ability !== 'rock_head' && c.ability !== 'magic_guard') {
+    recoil(b, c, Math.max(1, Math.floor(dealt * mv.recoil)), false);
+  }
+  // ちからのほうじゅ
+  if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'life_orb' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
+    damage(b, c, Math.max(1, Math.floor(c.stats.hp / 10)));
+    b.msg(`${b.nameOf(c)}は いのちを すこし けずった！`);
+  }
+}
+
+/** ダブル: まとめて あてた あとの 自分への 効果（反動・ほうじゅ・はらう・反動で うごけない・ばくはつ・交代）。any は 1 体でも あたった */
+function afterUser(b: Battle, c: Combatant, mv: MoveData, total: number, any: boolean): void {
+  recoilAndOrb(b, c, mv, total);
+  if (any || mv.special === 'explosion') userSpecial(b, c, mv);
+}
+
+function contactEffects(b: Battle, c: Combatant, t: Combatant): void {
+  const ab = t.ability;
+  if (CONTACT_PUNISH.has(ab) && c.ability !== 'magic_guard') {
+    b.reveal(t);
+    damage(b, c, Math.max(1, Math.floor(c.stats.hp / 8)));
+    b.msg(`${b.nameOf(c)}は ${ABILITIES[ab].name}で きずついた！`);
+  }
+  if (t.mon.item && ITEMS[t.mon.item]?.held === 'rocky_helmet' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
+    damage(b, c, Math.max(1, Math.floor(c.stats.hp / 6)));
+    b.msg(`${b.nameOf(c)}は とげとげかぶとで きずついた！`);
+  }
+  if (b.rng() < 0.3 && !isFainted(c.mon)) {
+    let ok = false;
+    if (ab === 'static') ok = tryStatus(b, t, c, 'par', true);
+    else if (ab === 'flame_body') ok = tryStatus(b, t, c, 'brn', true);
+    else if (ab === 'poison_point') ok = tryStatus(b, t, c, 'psn', true);
+    else if (ab === 'akahara') ok = tryStatus(b, t, c, 'tox', true);
+    if (ok) b.reveal(t);
+  }
+  if (ab === 'stamina' && !isFainted(t.mon)) { b.reveal(t); boost(b, t, { def: 1 }, true); }
+}
+
+function secondary(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
+  if (c.ability === 'sheer_force' && (mv.statusChance || mv.flinch || mv.confuse || (mv.boosts && !mv.boostSelf && mv.boostChance))) return;
+  const shield = t.ability === 'shield_dust' && !ignoresAbility(c, t);
+  const mult = c.ability === 'serene_grace' ? 2 : 1;
+  const roll = (p: number) => b.rng() * 100 < p * mult;
+  if (mv.status && mv.statusChance && !shield && !isFainted(t.mon) && roll(mv.statusChance)) tryStatus(b, c, t, mv.status, false);
+  if (mv.flinch && !shield && !isFainted(t.mon) && !t.v.moved && t.ability !== 'inner_focus' && roll(mv.flinch)) t.v.flinch = true;
+  if (mv.confuse && !shield && !isFainted(t.mon) && roll(mv.confuse)) confuse(b, t);
+  if (mv.boosts) {
+    if (mv.boostSelf) { if (!isFainted(c.mon) && roll(mv.boostChance ?? 100)) boost(b, c, mv.boosts, true); }
+    else if (!shield && !isFainted(t.mon) && roll(mv.boostChance ?? 100)) boost(b, t, mv.boosts, false, c);
+  }
+}

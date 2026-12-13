@@ -2,12 +2,14 @@
  * 手持ちやボックスにいる 1 匹のモンスター（セーブされる形）。
  * 能力値は「個体値なし（すべて 31 扱い）＋努力値＋性格」で毎回計算する（設計書 §6.2）。
  */
+import { withForm } from '../data/forms';
 import { expForLevel, MAX_LEVEL } from '../data/growth';
 import { movesAtLevel, movesLearnedAt } from '../data/learnsets';
 import { MOVES } from '../data/moves';
 import { NATURES, NATURE_BY_ID, natureMod } from '../data/natures';
 import type { MajorStatus, SpeciesData, StatKey, StatKeyHp, Stats } from '../data/schema';
 import { SPECIES } from '../data/species';
+import { envMatches, worldEnv, type WorldEnv } from './weather';
 
 export interface MoveSlot { id: string; pp: number; ppUp: number }
 
@@ -32,6 +34,8 @@ export interface Monster {
   ball: string;
   metMap?: string;
   metLevel: number;
+  /** 姿（SpeciesData.forms の key。省略は ふだんの 姿。きめかたは game/forms.ts） */
+  formKey?: string;
   /** 進化しない（進化をキャンセルした・とどまりのいし）ときの記録は持たない。毎回たずねる */
 }
 
@@ -49,7 +53,7 @@ export function newUid(): string {
 export function speciesOf(m: Monster): SpeciesData {
   const s = SPECIES[m.species];
   if (!s) throw new Error(`unknown species ${m.species}`);
-  return s;
+  return m.formKey ? withForm(s, m.formKey) : s;
 }
 
 export function displayName(m: Monster): string {
@@ -210,12 +214,16 @@ export function addEvs(m: Monster, gain: Partial<Stats>): number {
   return added;
 }
 
-/** レベルや持ち物、なつき度から、いま進化できる先 */
-export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: string }): string | null {
+/**
+ * レベルや持ち物、なつき度から、いま進化できる先。時間帯・天気の 条件（EvoMethod の time・weather）は env で みる
+ * （省略時は フィールドの いまの ようす game/weather.ts の worldEnv）
+ */
+export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: string }, env: WorldEnv = worldEnv()): string | null {
   const s = speciesOf(m);
   if (m.item === 'stay_stone' && !trigger.item) return null;
   for (const e of s.evo ?? []) {
     if (!SPECIES[e.to]) continue;
+    if (!envMatches(e, env)) continue;
     if (trigger.item) { if ('item' in e && e.item === trigger.item) return e.to; continue; }
     if (!trigger.level) continue;
     if ('level' in e && m.level >= e.level) return e.to;
@@ -230,6 +238,7 @@ export function evolve(m: Monster, to: string): string[] {
   const oldMax = maxHp(m);
   const oldSpecies = speciesOf(m);
   m.species = to;
+  delete m.formKey; // 姿は 進化先で きめなおす（game/forms.ts）
   const s = speciesOf(m);
   // 特性は同じ枠のものを引き継ぐ
   const slot = oldSpecies.abilities.indexOf(m.ability);

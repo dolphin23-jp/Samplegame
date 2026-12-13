@@ -14,6 +14,11 @@
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
  * 章の ファイルは pt.handle('なにかScene', async (top) => {...}) で、settle が 知らない 画面の 進めかたを 足せる。
+ * タイトル（セーブ v3）: はじめは pt.titleNewGame()（はじめから → からっぽの スロット → ソラツギの たび。
+ * pt.titleNewGame({ campaign: 'mihate' }) で ミハテの たび。かいはつ用の サーバーなので じゅんびちゅう でも えらべる）、
+ * とちゅうで タイトルに もどったら（施設の「やすむ」など）settle が いまの スロットの つづきから えらぶ。
+ * ミハテの 区域だけを ためす ときは pt.devMihate()（src/dev/mihateStart.ts。プロローグ あとの セーブで あぜみちから）。
+ * pt.time(h)・pt.weather(w) で 時計と 天気を かえる。道さがしは 霧で まよう マスを ふまず、かぜみちも なるべく よける。
  */
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -88,6 +93,22 @@ function installHelpers(base) {
       return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
     },
     flags() { return g.save.flags; },
+    /** タイトル・スロット・地方の 画面の ようす（スロットの 中身は save/save.ts の slotUsed で みる） */
+    async titleState() {
+      const t = g.scenes.top;
+      const name = t?.constructor.name ?? 'none';
+      const r = { name, cursor: t?.cursor, slot: g.slot };
+      if (name === 'TitleScene') { r.phase = t.phase; r.loaded = !!t.slots; r.items = t.slots ? t.items : []; }
+      if (name === 'SlotScene') {
+        const { slotUsed } = await mod('save/save.ts');
+        r.mode = t.mode;
+        r.slots = (t.host.slots ?? []).map((x) => ({ slot: x.slot, used: slotUsed(x.save), error: !!x.error }));
+      }
+      if (name === 'CampaignScene') r.campaigns = [...t.campaigns];
+      if (name === 'ChoiceScene') { r.options = t.options; r.ready = !!t.ready; r.question = t.text; }
+      r.underTitle = g.scenes.stack.some((x) => x.constructor.name === 'TitleScene');
+      return r;
+    },
     summary() {
       const s = g.save;
       return { party: s.party.map((m) => `${m.species} Lv${m.level} ${m.hp}hp`), badges: s.badges, money: s.money, caught: s.caught.length };
@@ -176,8 +197,27 @@ function installHelpers(base) {
         if ((o.hideIf && flags[o.hideIf]) || (o.showIf && !flags[o.showIf])) continue;
         for (let y = o.y; y < o.y + (o.h ?? 1); y++) for (let x = o.x; x < o.x + (o.w ?? 1); x++) if (!goal.has(key(x, y)) && !(x === p.x && y === p.y)) trig.add(key(x, y));
       }
+      // 霧（MapDef.fogs）の 中で 道から はずれる マスは ふまない（入口へ もどされる。霧の 道は 章の ファイルで 1 マスずつ 歩く）
+      const lost = new Set();
+      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf]));
+      const inR = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+      for (const fg of m.def.fogs ?? []) {
+        if (!fogOn(fg)) continue;
+        const path = [[fg.start.x, fg.start.y]];
+        for (const c of fg.route) { const [px, py] = path[path.length - 1]; const st = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[c]; if (st) path.push([px + st[0], py + st[1]]); }
+        for (let y = fg.y; y < fg.y + fg.h; y++) for (let x = fg.x; x < fg.x + fg.w; x++) {
+          if (fg.clear && inR(fg.clear, x, y)) continue;
+          const d = Math.min(...path.map(([px, py]) => Math.abs(px - x) + Math.abs(py - y)));
+          if (d > (fg.slack ?? 1) && !goal.has(key(x, y))) lost.add(key(x, y));
+        }
+      }
+      // かぜみち（いま 吹いている 所）は なるべく ふまない（のると 運ばれる。ほかに 道が なければ ふむ）
+      const wind = new Set();
+      if (typeof f.windDir === 'function') {
+        for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.windDir(x, y) && !goal.has(key(x, y)) && !(x === p.x && y === p.y)) wind.add(key(x, y));
+      }
       const LEDGE = 25;
-      const bfs = (avoid) => {
+      const bfs = (avoid, avoidWind = true) => {
       const prev = new Map([[key(p.x, p.y), null]]);
       const q = [[p.x, p.y]];
       while (q.length) {
@@ -200,7 +240,7 @@ function installHelpers(base) {
             if (ny >= m.h || f.blocked(nx, ny, p)) continue;
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
           const nk = key(nx, ny);
-          if (prev.has(nk) || warp.has(nk) || (avoid && trig.has(nk))) continue;
+          if (prev.has(nk) || warp.has(nk) || lost.has(nk) || (avoid && trig.has(nk)) || (avoidWind && wind.has(nk))) continue;
           // 水から 陸へは 上がれる（なみのりが おわる）が、陸から 水へは もどれない
           if (surfing && SURF_T.has(t) && !SURF_T.has(m.tiles[y * m.w + x])) continue;
           prev.set(nk, [k, d]);
@@ -209,7 +249,7 @@ function installHelpers(base) {
       }
       return null;
       };
-      return (trig.size ? bfs(true) : null) ?? bfs(false);
+      return (trig.size ? bfs(true) : null) ?? bfs(false) ?? (wind.size ? (trig.size ? bfs(true, false) : null) ?? bfs(false, false) : null);
     },
     /** となりのマップ target へ行く入口（出入口のマス、または端のマス） */
     exitsTo(target) {
@@ -305,6 +345,8 @@ function pickChoice(q, options) {
     const k = options.findIndex((o) => o === 'いいえ' || o === 'そのまま');
     if (k >= 0) return k;
   }
+  // いこいのいえで やすむ（あさまで／よるまで／このまま）は このまま（時計は かえない）
+  if (options.includes('このまま')) return options.indexOf('このまま');
   if (/セーブ|レポート/.test(text)) return options.indexOf('いいえ');
   if (/わすれ|あきらめ/.test(text)) return options.indexOf('はい');
   if (options.includes('はい')) return options.indexOf('はい');
@@ -389,11 +431,72 @@ async function settle(limit = 3000) {
         break;
       }
       case 'StartMenu': case 'BagScene': case 'SummaryScene': case 'DexScene': await press('x', 150); break;
+      // とちゅうで タイトルに もどった（施設の「やすむ」など）: いまの スロットの つづきから
+      case 'TitleScene': case 'SlotScene': case 'CampaignScene': await throughTitle({ fresh: false }); break;
       case 'CreditsScene': await press('z', 400); break;
       default: await press('z', 100);
     }
   }
   throw new Error(`settle: 終わらない（${JSON.stringify(await top())}）`);
+}
+
+/**
+ * タイトルを とおって フィールドへ。fresh: はじめから（からっぽの スロット → ソラツギの たび）／
+ * そうでなければ つづきから（いまの スロット）。shots なら メニュー・スロット・地方の 画面を 1 まいずつ 撮る。
+ */
+async function throughTitle({ fresh = false, shots = false, campaign = 'soratsugi' } = {}) {
+  const want = fresh ? 'new' : 'continue';
+  const shotOnce = new Set();
+  const snap = async (name) => { if (shots && !shotOnce.has(name)) { shotOnce.add(name); await sleep(300); await shot(name); } };
+  const toward = async (cur, k) => press(cur < k ? 'ArrowDown' : 'ArrowUp', 80);
+  for (let i = 0; i < 400; i++) {
+    const t = await page.evaluate(() => window.__pt.titleState());
+    if (!t.underTitle && !['TitleScene', 'SlotScene', 'CampaignScene'].includes(t.name)) return t.name;
+    switch (t.name) {
+      case 'TitleScene': {
+        if (!t.loaded || t.phase === 'leaving') { await sleep(50); break; }
+        if (t.phase === 'tap') { await press('z', 400); break; }
+        const k = t.items.indexOf(want);
+        if (k < 0) throw new Error(`タイトルに ${want} が ない（${t.items.join(',')}）`);
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        await snap('title_menu');
+        log(`  [title] ${want}`);
+        await press('z', 300);
+        break;
+      }
+      case 'SlotScene': {
+        // はじめから: からっぽの スロット（なければ 1）／つづきから: いまの スロット（なければ レポートの ある さいしょ）
+        let k = fresh ? t.slots.findIndex((x) => !x.used && !x.error) : t.slots.findIndex((x) => x.slot === t.slot && x.used);
+        if (k < 0) k = fresh ? 0 : t.slots.findIndex((x) => x.used);
+        if (k < 0) throw new Error(`スロットが えらべない（${JSON.stringify(t.slots)}）`);
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        await snap(`title_slots_${t.mode}`);
+        log(`  [slot] ${t.slots[k].slot}（${t.mode}）`);
+        await press('z', 300);
+        break;
+      }
+      case 'ChoiceScene': {
+        // うわがきの たしかめ（2 回）は「はい」
+        if (!t.ready) { await sleep(50); break; }
+        const k = t.options.indexOf('はい');
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        log(`  ? ${t.question?.replace(/\n/g, ' ')} → はい`);
+        await press('z', 300);
+        break;
+      }
+      case 'CampaignScene': {
+        const k = t.campaigns.indexOf(campaign);
+        if (k < 0) throw new Error(`地方 ${campaign} が えらべない（${t.campaigns.join(',')}）`);
+        if (t.cursor !== k) { await toward(t.cursor, k); break; }
+        await snap('title_campaign');
+        log(`  [campaign] ${campaign}`);
+        await press('z', 300);
+        break;
+      }
+      default: await sleep(50);
+    }
+  }
+  throw new Error(`タイトルから すすめない（${JSON.stringify(await top())}）`);
 }
 
 /** 1 マス歩く（向きが違えば 向きを変えてから） */
@@ -507,7 +610,28 @@ const pt = {
   /** 手持ちを lv 以上にして 全回復（バランスではなく 流れを見るため） */
   async boost(lv) { await page.evaluate((l) => window.__pt.boost(l), lv); log(`  [boost] Lv${lv}`); },
   async heal() { await page.evaluate(() => window.__pt.heal()); },
+  /** ゲームの とけい（h 時）・天気（null で もとに もどす） */
+  async time(h, m = 0) { await page.evaluate(([a, b]) => window.__game.debug.setTime(a, b), [h, m]); await sleep(300); log(`  [time] ${h}:${String(m).padStart(2, '0')}`); },
+  async weather(w) { await page.evaluate((x) => window.__game.debug.setWeather(x), w); await sleep(300); log(`  [weather] ${w}`); },
+  /** 開発用: ミハテの 旅を プロローグの あと（あぜみち）から（src/dev/mihateStart.ts） */
+  async devMihate(o = {}) {
+    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
+    await page.evaluate((x) => window.__devMihate(x), o);
+    await sleep(800);
+    await settle();
+    log(`  [mihate] ${JSON.stringify(await pos())}`);
+  },
   async setState(st) { await page.evaluate((s) => window.__pt.setState(s), st); await sleep(800); await settle(); log(`  [state] ${st.map} (${st.x},${st.y})`); },
+  /** タイトルから はじめから（からっぽの スロット → ソラツギの たび。opts.campaign で 地方を えらぶ）。フィールドに 出るまで まつ */
+  async titleNewGame(opts = {}) {
+    await throughTitle({ fresh: true, ...opts });
+    for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+  },
+  /** タイトルから いまの スロットの つづきから */
+  async titleContinue(opts = {}) {
+    await throughTitle({ fresh: false, ...opts });
+    for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+  },
   /** 段階。--from で 途中から はじめるときは、それより前を とばす */
   async stage(name, fn) {
     if (skipping && name === fromStage) skipping = false;
@@ -530,8 +654,7 @@ try {
     if (first && modu.start) {
       // タイトルを とばして はじめる
       await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
-      await press('z', 500); await press('z', 300);
-      for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
+      await pt.titleNewGame();
       await settle();
       await pt.setState(modu.start);
     }

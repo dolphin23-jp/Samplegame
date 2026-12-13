@@ -1,0 +1,13 @@
+{
+  "loopStart": 14.048073,
+  "loopEnd": 65.248073,
+  "sampleRate": 44100,
+  "loopStartSample": 619520,
+  "loopEndSample": 2877440,
+  "matchScore": 0.996,
+  "waveCorr": 0.8327,
+  "source": "mh_trainer_battle.mp3",
+  "tailMs": 500.0,
+  "model": "lyria-3.5",
+  "loudnessTarget": -15.0
+}

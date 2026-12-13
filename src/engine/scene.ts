@@ -6,7 +6,7 @@ import type { AudioManager } from '../audio/audio';
 import type { BitmapFont } from './font';
 import type { Hits } from './hits';
 import type { Input } from './input';
-import type { SaveData } from '../save/save';
+import type { SaveData, SlotId } from '../save/save';
 
 export interface Game {
   input: Input;
@@ -16,6 +16,8 @@ export interface Game {
   audio: AudioManager;
   scenes: SceneStack;
   save: SaveData;
+  /** いま あそんでいる セーブの スロット（レポートを かく 場所。タイトルで えらぶ） */
+  slot: SlotId;
   frame: number;
   /** 設定が変わったとき（タッチ操作の表示など）に呼ぶ */
   onSettingsChanged(): void;
@@ -42,6 +44,11 @@ export class SceneStack {
 
   get top(): Scene | undefined {
     return this.stack[this.stack.length - 1];
+  }
+
+  /** いちばん 下（タイトルか フィールドか） */
+  get bottom(): Scene | undefined {
+    return this.stack[0];
   }
 
   push(s: Scene): void {

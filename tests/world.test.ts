@@ -14,6 +14,7 @@ import { BUILDINGS, DECOR, NPC_SPRITES, TRAINER_SPRITES } from '../src/world/ass
 import { ALL_MAPS, getMapDef, hasMap } from '../src/world/maps';
 import { ALL_TRAINERS, TRAINERS } from '../src/world/trainers';
 import { BATTLE_BGS } from '../src/world/assets';
+import { allEncounters } from '../src/world/encounters';
 
 const npcSprites = new Set<string>(NPC_SPRITES);
 const decor = new Set<string>(DECOR);
@@ -101,11 +102,18 @@ describe('マップ', () => {
       });
 
       it('出現表のモンスターがいる', () => {
-        for (const list of Object.values(def.encounters ?? {})) {
-          for (const e of list ?? []) {
-            expect(SPECIES[e.species], `${def.id}: ${e.species}`).toBeTruthy();
-            expect(e.min <= e.max && e.min >= 1 && e.max <= 100, `${def.id}: ${e.species} Lv`).toBe(true);
+        // マップの 表と 出現の 範囲（zones）の 表
+        for (const enc of allEncounters(def)) {
+          for (const list of Object.values(enc)) {
+            for (const e of list ?? []) {
+              expect(SPECIES[e.species], `${def.id}: ${e.species}`).toBeTruthy();
+              expect(e.min <= e.max && e.min >= 1 && e.max <= 100, `${def.id}: ${e.species} Lv`).toBe(true);
+            }
           }
+        }
+        const m = parseMap(def);
+        for (const z of def.zones ?? []) {
+          expect(z.w > 0 && z.h > 0 && z.x >= 0 && z.y >= 0 && z.x + z.w <= m.w && z.y + z.h <= m.h, `${def.id}: 出現の 範囲 (${z.x},${z.y}) が マップの 外`).toBe(true);
         }
         if (def.battleBg) expect(bgs.has(def.battleBg), `${def.id}: 戦闘背景 ${def.battleBg}`).toBe(true);
       });
@@ -133,12 +141,18 @@ describe('トレーナー', () => {
   for (const t of ALL_TRAINERS) {
     it(t.id, () => {
       expect(trainerSprites.has(t.sprite) || npcSprites.has(t.sprite), `${t.id}: 絵 ${t.sprite}`).toBe(true);
-      expect(t.party.length).toBeGreaterThan(0);
-      expect(t.party.length).toBeLessThanOrEqual(6);
-      for (const m of t.party) {
-        expect(SPECIES[m.species], `${t.id}: ${m.species}`).toBeTruthy();
-        for (const mv of m.moves ?? []) expect(MOVES[mv], `${t.id}: 技 ${mv}`).toBeTruthy();
-        if (m.item) expect(ITEMS[m.item], `${t.id}: 道具 ${m.item}`).toBeTruthy();
+      // 証の 数で かわる 段（tiers）も おなじ きまり。段の 数は 0〜8（証の 数）
+      for (const k of [...Object.keys(t.tiers ?? {}), ...Object.keys(t.introByTier ?? {})]) {
+        expect(Number.isInteger(Number(k)) && Number(k) >= 0 && Number(k) <= 8, `${t.id}: 段 ${k}`).toBe(true);
+      }
+      for (const party of [t.party, ...Object.values(t.tiers ?? {})]) {
+        expect(party.length).toBeGreaterThan(0);
+        expect(party.length).toBeLessThanOrEqual(6);
+        for (const m of party) {
+          expect(SPECIES[m.species], `${t.id}: ${m.species}`).toBeTruthy();
+          for (const mv of m.moves ?? []) expect(MOVES[mv], `${t.id}: 技 ${mv}`).toBeTruthy();
+          if (m.item) expect(ITEMS[m.item], `${t.id}: 道具 ${m.item}`).toBeTruthy();
+        }
       }
       for (const it of t.items ?? []) expect(ITEMS[it], `${t.id}: 道具 ${it}`).toBeTruthy();
     });

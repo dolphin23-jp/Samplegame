@@ -47,7 +47,7 @@ async function saveAtLobby(game: Game): Promise<boolean> {
   const keep = { ...s.player };
   s.player = { map: FAC_MAPS.lobby, ...LOBBY_SPOT };
   try {
-    await writeSave(s);
+    await writeSave(s, game.slot);
     return true;
   } catch (e) {
     console.error('バトル施設: セーブできなかった', e);
@@ -263,7 +263,7 @@ async function rest(s: ScriptCtx, game: Game): Promise<boolean> {
     g.save.player = { map: FAC_MAPS.lobby, ...LOBBY_SPOT };
     g.audio.stopBgm(0.5);
     const { TitleScene } = await import('../scenes/title');
-    g.scenes.reset(new TitleScene(g, true));
+    g.scenes.reset(new TitleScene(g));
   });
   return true;
 }

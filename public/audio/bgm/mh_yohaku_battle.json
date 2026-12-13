@@ -1,0 +1,13 @@
+{
+  "loopStart": 2.205896,
+  "loopEnd": 53.405896,
+  "sampleRate": 44100,
+  "loopStartSample": 97280,
+  "loopEndSample": 2355200,
+  "matchScore": 0.9996,
+  "waveCorr": 0.8726,
+  "source": "mh_yohaku_battle.mp3",
+  "tailMs": 500.0,
+  "model": "lyria-3.5",
+  "loudnessTarget": -15.0
+}

@@ -5,7 +5,9 @@
  * まだ絵が無いもの（新しい地形のテクスチャ・建物・置き物・人）は、コードで描いた仮の絵を使う（fallback.ts）。
  * 絵ができたら public/ に置くだけで差し替わる。
  */
-import { loadImage } from '../engine/assets';
+import { isOfflineError, loadImage, retryWhenOnline } from '../engine/assets';
+import { playerLook } from '../game/playerLook';
+import type { Campaign } from '../world/campaign';
 import type { Theme } from '../world/types';
 import { fallbackBuilding, fallbackProp, fallbackTexture, recolorSheet, snowify, tint } from './fallback';
 
@@ -153,16 +155,28 @@ const propLoading = new Set<string>();
 const bldCache = new Map<string, Img>();
 const bldLoading = new Set<string>();
 
-/** 歩くキャラの絵。読み込み中・絵が無いときは、手持ちの絵の色違いを返す */
-export function charSheet(art: FieldArt, name: string): Img {
+/**
+ * 歩くキャラの絵。読み込み中は fallback（ふつうは 手持ちの 人の 絵）、絵が無いときは 手持ちの絵の色違いを返す。
+ * 'player' は 体験版の 主人公（地方ごとの 主人公は playerSheet）
+ */
+export function charSheet(art: FieldArt, name: string, fallback: Img = art.npc): Img {
   if (name === 'player') return art.player;
   const hit = charCache.get(name);
   if (hit) return hit;
   if (!charLoading.has(name)) {
     charLoading.add(name);
-    loadImage(`${F}chars/${name}.png`).then((i) => charCache.set(name, i)).catch(() => charCache.set(name, recolorSheet(art.npc, name)));
+    loadImage(`${F}chars/${name}.png`).then((i) => charCache.set(name, i)).catch((e: unknown) => {
+      charCache.set(name, fallback === art.npc ? recolorSheet(art.npc, name) : fallback);
+      // オフラインで まだ 取っていない 絵は、つながりなおしたら 読みなおす
+      if (isOfflineError(e)) retryWhenOnline(() => { charLoading.delete(name); charCache.delete(name); });
+    });
   }
-  return art.npc;
+  return fallback;
+}
+
+/** 主人公の 歩く 絵（地方ごと。game/playerLook.ts）。読み込み中・絵が無いときは 体験版の 主人公 */
+export function playerSheet(art: FieldArt, campaign: Campaign | undefined): Img {
+  return charSheet(art, playerLook(campaign).char, art.player);
 }
 
 /** 置き物の絵 */
@@ -186,7 +200,8 @@ export function buildingImage(name: string, w: number, h: number): Img {
   if (!bldLoading.has(name)) {
     bldLoading.add(name);
     bldCache.set(name, fallbackBuilding(name, w, h));
-    loadImage(`${F}${name.startsWith('house_') ? '' : 'buildings/'}${name}.png`).then((i) => bldCache.set(name, i)).catch(async () => {
+    loadImage(`${F}${name.startsWith('house_') ? '' : 'buildings/'}${name}.png`).then((i) => bldCache.set(name, i)).catch(async (e: unknown) => {
+      if (isOfflineError(e)) retryWhenOnline(() => { bldLoading.delete(name); bldCache.delete(name); });
       // 色違いの家は、赤い家の色を変えて作る
       if (name === 'house_green' || name === 'house_yellow') {
         const red = await loadImage(F + 'house_red.png');

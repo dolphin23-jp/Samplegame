@@ -5,6 +5,7 @@
  * art は画像生成用の英語の指示。同じ進化系統は配色とモチーフをそろえる。
  */
 import type { SpeciesData } from './schema';
+import { MIHATE_SPECIES_LIST } from './speciesMihate';
 
 export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 最初の 3 匹（さとやまの村の研究所）─────────
@@ -39,14 +40,14 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'hiitachi', num: 5, name: 'ヒイタチ', types: ['fire'], base: [58, 80, 55, 68, 58, 86],
     abilities: ['blaze'], hidden: 'flash_fire', catchRate: 45, expYield: 142, growth: 'medium_slow', evYield: { spe: 2 },
-    evo: [{ to: 'hibanagiri', level: 36 }], prevo: 'hokuchi', style: 'physical', coverage: ['steel', 'fighting'], habitat: ['village'], rarity: 'special',
+    evo: [{ to: 'hibanagiri', level: 36 }], prevo: 'hokuchi', style: 'physical', coverage: ['steel', 'fighting'], habitat: ['village'], rarity: 'special', ride: true,
     dex: { category: 'ほのおイタチモンスター', height: 0.9, weight: 18.5, text: 'ほのおの しっぽを むちのように ふるう。 はしった あとには ひのこの すじが のこる。' },
     art: 'A lean, fast stoat running on all fours with sleek orange-red fur, a white chest and a long flame-wrapped tail curling like a whip. Same orange and white palette, sharper eyes, sporty anime look.',
   },
   {
     id: 'hibanagiri', num: 6, name: 'ヒバナギリ', types: ['fire', 'steel'], base: [78, 112, 80, 88, 70, 97],
     abilities: ['blaze'], hidden: 'flash_fire', catchRate: 45, expYield: 265, growth: 'medium_slow', evYield: { atk: 2, spe: 1 },
-    prevo: 'hiitachi', style: 'physical', coverage: ['fighting', 'dark'], habitat: ['village'], rarity: 'special',
+    prevo: 'hiitachi', style: 'physical', coverage: ['fighting', 'dark'], habitat: ['village'], rarity: 'special', ride: true,
     dex: { category: 'やいばイタチモンスター', height: 1.4, weight: 52.0, text: 'しっぽの はがねの やいばを ほのおで あかく やきつけ いっしゅんで くさむらを なぎはらう。' },
     art: 'A sleek stoat warrior with crimson and white fur, steel blade-shaped tail fins glowing red-hot at the edges, and ember sparks trailing behind. Sharp anime-cool silhouette in fiery orange, white and gunmetal.',
   },
@@ -89,7 +90,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kazamidori', num: 12, name: 'カザミドリ', types: ['normal', 'flying'], base: [80, 95, 75, 65, 70, 110],
     abilities: ['keen_eye', 'super_luck'], hidden: 'gale_wings', catchRate: 45, expYield: 230, growth: 'medium_slow', evYield: { spe: 3 },
-    prevo: 'tsumujidori', style: 'physical', coverage: ['dark', 'steel'], habitat: ['mountain', 'sky'], rarity: 'rare',
+    prevo: 'tsumujidori', style: 'physical', coverage: ['dark', 'steel'], habitat: ['mountain', 'sky'], rarity: 'rare', ride: true,
     dex: { category: 'かざみモンスター', height: 1.5, weight: 38.0, text: 'たかい とうの うえで かぜの むきを よみ あらしが くる まえに なきごえで しらせる。' },
     art: 'A proud rooster-like great bird with a tall arrow-shaped crest like a weathervane, flowing tan, cream and copper tail feathers and keen golden eyes. Elegant, anime-cool silhouette perched on a rooftop.',
   },
@@ -138,7 +139,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'hanasakainu', num: 19, name: 'ハナサカイヌ', types: ['ground', 'fairy'], base: [80, 95, 75, 60, 80, 95],
     abilities: ['pickup', 'run_away'], hidden: 'sand_rush', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2 },
-    prevo: 'horewan', style: 'physical', coverage: ['normal', 'grass'], habitat: ['village', 'field'], rarity: 'rare',
+    prevo: 'horewan', style: 'physical', coverage: ['normal', 'grass'], habitat: ['village', 'field'], rarity: 'rare', ride: true,
     dex: { category: 'はなさかモンスター', height: 1.0, weight: 30.0, text: 'かれきの ねもとを ほると はいが まいあがり まわりの きぎに いっせいに はなが さく。' },
     art: 'A noble shiba-style dog with tan and white fur, a flowing scarf of pink blossom petals, cherry flowers blooming along its curled tail and earth-brown paws. Same palette as its puppy form; cheerful anime-cool.',
   },
@@ -259,7 +260,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kirizou', num: 36, name: 'キリゾウ', types: ['bug', 'steel'], base: [70, 110, 100, 45, 75, 80],
     abilities: ['shield_dust', 'swarm'], hidden: 'sturdy', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2, def: 1 },
-    prevo: 'korokara', style: 'physical', coverage: ['ground', 'rock'], habitat: ['forest'], rarity: 'rare',
+    prevo: 'korokara', style: 'physical', coverage: ['ground', 'rock'], habitat: ['forest'], rarity: 'rare', ride: true,
     dex: { category: 'きりはなモンスター', height: 0.9, weight: 45.0, text: 'きりのように とがった はがねの はなで かたい きのみにも いわにも あなを あけて しまう。' },
     art: 'A sturdy weevil beetle with a glossy bronze-and-steel shell, an extra-long drill-like snout, elbowed antennae and round determined eyes. Bronze, brown and steel palette; anime-cool.',
   },
@@ -343,7 +344,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'nishikimori', num: 48, name: 'ニシキモリ', types: ['grass', 'normal'], base: [85, 100, 75, 70, 75, 80],
     abilities: ['sap_sipper', 'chlorophyll'], hidden: 'grassy_surge', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2 },
-    prevo: 'kanoko', style: 'physical', coverage: ['fairy', 'ground'], habitat: ['forest', 'mountain'], rarity: 'rare',
+    prevo: 'kanoko', style: 'physical', coverage: ['fairy', 'ground'], habitat: ['forest', 'mountain'], rarity: 'rare', ride: true,
     dex: { category: 'もみじモンスター', height: 1.6, weight: 88.0, text: 'あきに なると つのの はっぱが あかく そまる。 その すがたを みた ひとびとは ふゆじたくを はじめる。' },
     art: 'A majestic stag with chestnut fur, broad antlers covered in red and gold maple leaves, a mane of leaves and calm amber eyes. Autumn red, gold and brown; noble anime-cool.',
   },
@@ -357,7 +358,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'moushishi', num: 50, name: 'モウシシ', types: ['normal', 'ground'], base: [100, 115, 90, 40, 60, 85],
     abilities: ['reckless', 'thick_fat'], hidden: 'rock_head', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2 },
-    prevo: 'urinbo', style: 'physical', coverage: ['rock', 'fighting'], habitat: ['mountain', 'forest'], rarity: 'uncommon',
+    prevo: 'urinbo', style: 'physical', coverage: ['rock', 'fighting'], habitat: ['mountain', 'forest'], rarity: 'uncommon', ride: true,
     dex: { category: 'もうしんモンスター', height: 1.5, weight: 160.0, text: 'いちど はしりだすと いわも きも なぎたおして すすむ。 からだの ふるきずは きたえあげた あかし。' },
     art: 'A massive charging boar with dark brown bristly fur, faded cream stripes, huge curved ivory tusks, a scarred snout and fiery eyes. Brown, cream and ember red; powerful anime-cool.',
   },
@@ -421,14 +422,14 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'maruuroko', num: 59, name: 'マルウロコ', types: ['ground', 'rock'], base: [85, 100, 125, 45, 70, 55],
     abilities: ['sturdy', 'sand_rush'], hidden: 'solid_rock', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { def: 2 },
-    prevo: 'urokoro', style: 'defensive', coverage: ['steel', 'normal'], habitat: ['cave', 'mountain'], rarity: 'uncommon',
+    prevo: 'urokoro', style: 'defensive', coverage: ['steel', 'normal'], habitat: ['cave', 'mountain'], rarity: 'uncommon', ride: true,
     dex: { category: 'まるがためモンスター', height: 1.2, weight: 110.0, text: 'いわのように かたい うろこで みを まもる。 まるまって さかを ころがると らくせきも はじきかえす。' },
     art: 'A heavy armored pangolin with thick slate and sand-colored rock-plated scales, a spiked tail, powerful digging claws and serious eyes. Sand, slate and amber; anime-cool.',
   },
   {
     id: 'torokkon', num: 60, name: 'トロッコン', types: ['steel', 'rock'], base: [70, 105, 115, 40, 60, 85],
     abilities: ['rock_head', 'sturdy'], hidden: 'reckless', catchRate: 75, expYield: 180, growth: 'medium_slow', evYield: { def: 2 },
-    style: 'physical', coverage: ['ground', 'fighting'], habitat: ['cave'], rarity: 'uncommon',
+    style: 'physical', coverage: ['ground', 'fighting'], habitat: ['cave'], rarity: 'uncommon', ride: true,
     dex: { category: 'トロッコモンスター', height: 1.0, weight: 210.0, text: 'こうどうの レールの うえを ごうごうと はしりまわる。 にもつを はこぶのを てつだって くれる。' },
     art: 'A sturdy mine-cart creature with a riveted iron body, a load of glittering ore on top like a hairdo, wheel feet, a lantern headlamp and a cheerful determined face. Rusty iron, slate and lantern orange; anime-cool.',
   },
@@ -450,7 +451,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'hanzaki', num: 63, name: 'ハンザキ', types: ['water', 'ground'], base: [110, 90, 90, 60, 75, 60],
     abilities: ['water_absorb', 'hydration'], hidden: 'regenerator', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { hp: 2 },
-    prevo: 'sansho', style: 'defensive', coverage: ['rock', 'ice'], habitat: ['river'], rarity: 'rare',
+    prevo: 'sansho', style: 'defensive', coverage: ['rock', 'ice'], habitat: ['river'], rarity: 'rare', ride: true,
     dex: { category: 'かわのぬしモンスター', height: 1.6, weight: 120.0, text: 'かわの ぬしと よばれる。 なんびゃくねんも いきて どんな きずも すぐに なおして しまうと いう。' },
     art: 'A huge, ancient river salamander with a broad flat head, mottled brown and moss-green skin, tiny wise eyes, river pebbles on its back and a calm heavy presence. Brown, olive and moss; anime-cool.',
   },
@@ -543,7 +544,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'tamategame', num: 76, name: 'タマテガメ', types: ['water', 'psychic'], base: [95, 70, 110, 85, 90, 45],
     abilities: ['own_tempo', 'water_absorb'], hidden: 'magic_guard', catchRate: 45, expYield: 180, growth: 'slow', evYield: { def: 2 },
-    style: 'defensive', coverage: ['ghost', 'ice'], habitat: ['beach', 'sea'], rarity: 'rare',
+    style: 'defensive', coverage: ['ghost', 'ice'], habitat: ['beach', 'sea'], rarity: 'rare', ride: true,
     dex: { category: 'たまてばこモンスター', height: 1.2, weight: 95.0, text: 'こうらの はこを あけると しろい けむりが でて あたりの じかんが ゆっくりに なると いう。' },
     art: 'An old sea turtle with a lacquered treasure-box shell tied with a red cord, gentle sleepy eyes, a white beard of sea foam and wisps of mysterious smoke. Black lacquer, red, gold and sea green; mystical and cute.',
   },
@@ -600,7 +601,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'hikeri', num: 84, name: 'ヒケリ', types: ['fire', 'fighting'], base: [80, 120, 70, 65, 65, 90],
     abilities: ['flash_fire', 'reckless'], hidden: 'speed_boost', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2 },
-    prevo: 'kokeri', style: 'physical', coverage: ['ground', 'rock'], habitat: ['volcano'], rarity: 'uncommon',
+    prevo: 'kokeri', style: 'physical', coverage: ['ground', 'rock'], habitat: ['volcano'], rarity: 'uncommon', ride: true,
     dex: { category: 'ひげりモンスター', height: 1.8, weight: 70.0, text: 'ほのおを まとった あしで けりつける。 ひとけりで ようがんの かたまりも まっぷたつに する。' },
     art: 'A tall, powerful cassowary-like flightless bird with shaggy charcoal-black hair-like plumage, a tall red-hot glowing casque on its head like molten metal, cobalt-blue bare neck skin with ember-red wattles, long armored grey legs with glowing ember-red claws, and a fierce stare. Charcoal black, cobalt blue and ember red; anime-cool.',
   },
@@ -614,7 +615,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'yuagari', num: 86, name: 'ユアガリ', types: ['fire', 'normal'], base: [110, 80, 90, 85, 90, 40],
     abilities: ['own_tempo', 'thick_fat'], hidden: 'flame_body', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { hp: 2 },
-    prevo: 'pokapii', style: 'defensive', coverage: ['water', 'ground'], habitat: ['volcano'], rarity: 'rare',
+    prevo: 'pokapii', style: 'defensive', coverage: ['water', 'ground'], habitat: ['volcano'], rarity: 'rare', ride: true,
     dex: { category: 'ゆあがりモンスター', height: 1.3, weight: 90.0, text: 'おんせんの ぬし。 いつも おだやかで ほかの モンスターも その ぬくもりに よりそって ねむる。' },
     art: 'A big, serene capybara with russet fur shimmering like embers, a towel draped on its head, a gentle smile and small creatures resting on its back amid steam. Russet, cream and ember orange; cozy anime style.',
   },
@@ -792,21 +793,21 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'hibanryu', num: 111, name: 'ヒバンリュウ', types: ['rock', 'fire'], base: [85, 110, 100, 90, 65, 45],
     abilities: ['flame_body', 'sturdy'], hidden: 'solar_power', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2 },
-    prevo: 'sebira', style: 'mixed', coverage: ['ground', 'dragon'], habitat: ['ruins'], rarity: 'special',
+    prevo: 'sebira', style: 'mixed', coverage: ['ground', 'dragon'], habitat: ['ruins'], rarity: 'special', ride: true,
     dex: { category: 'ひばんモンスター', height: 2.6, weight: 280.0, text: 'せなかの おおきな ほが まっかに もえあがると まわりの いわが とけはじめる。 こだいの だいちの おう。' },
     art: 'A large prehistoric sail-backed reptile with a towering sail fin glowing like molten lava, rocky sandstone armor, a heavy tail and smoldering eyes. Sandstone, lava red and black; anime-cool.',
   },
   {
     id: 'nagakubi', num: 112, name: 'ナガクビ', types: ['rock', 'dragon'], base: [60, 60, 70, 50, 55, 25],
     abilities: ['sturdy', 'thick_fat'], hidden: 'stamina', catchRate: 45, expYield: 65, growth: 'slow', evYield: { hp: 1 },
-    evo: [{ to: 'kodairyu', level: 40 }], style: 'defensive', coverage: ['ground', 'grass'], habitat: ['ruins'], rarity: 'special',
+    evo: [{ to: 'kodairyu', level: 40 }], style: 'defensive', coverage: ['ground', 'grass'], habitat: ['ruins'], rarity: 'special', ride: true,
     dex: { category: 'ながくびモンスター', height: 1.2, weight: 80.0, text: 'ながい くびを のばして たかい ところの はっぱを たべる。 おおむかしの たまごの かせきから よみがえった。' },
     art: 'A small long-necked prehistoric dinosaur with pebble-grey and moss-green scales, a tiny head with big gentle eyes, stubby legs and a little tail. Cute and gentle.',
   },
   {
     id: 'kodairyu', num: 113, name: 'コダイリュウ', types: ['rock', 'dragon'], base: [120, 95, 110, 65, 80, 25],
     abilities: ['sturdy', 'thick_fat'], hidden: 'stamina', catchRate: 45, expYield: 225, growth: 'slow', evYield: { hp: 2 },
-    prevo: 'nagakubi', style: 'defensive', coverage: ['ground', 'grass'], habitat: ['ruins'], rarity: 'special',
+    prevo: 'nagakubi', style: 'defensive', coverage: ['ground', 'grass'], habitat: ['ruins'], rarity: 'special', ride: true,
     dex: { category: 'こだいりゅうモンスター', height: 7.5, weight: 900.0, text: 'くびを もちあげると いせきの とうより たかい。 ひとあしで じめんが ゆれ むれの なかまを まもる。' },
     art: 'A colossal long-necked dinosaur dragon with stone-armored plates along its spine, moss and tiny ruins growing on its back, a draconic head with small horns and calm golden eyes. Stone grey, moss green and gold; majestic anime-cool.',
   },
@@ -1027,14 +1028,14 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'enzan', num: 144, name: 'エンザン', types: ['fire', 'ground'], base: [100, 120, 105, 90, 80, 85],
     abilities: ['drought'], hidden: 'pressure', catchRate: 3, expYield: 300, growth: 'slow', evYield: { atk: 3 },
-    style: 'physical', coverage: ['rock', 'fighting'], habitat: ['special'], rarity: 'special',
+    style: 'physical', coverage: ['rock', 'fighting'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'かざんモンスター', height: 3.2, weight: 950.0, text: 'せなかの かこうから ようがんを ふきあげる。 ホムラ島の かざんは この モンスターが しずめていると いう。' },
     art: 'A massive crimson rhinoceros-like beast with an obsidian horn, armor plates veined with glowing lava and a smoking crater on its back that spouts flame. Crimson, obsidian black and molten orange; powerful anime-cool.',
   },
   {
     id: 'ginsetsu', num: 145, name: 'ギンセツ', types: ['ice', 'psychic'], base: [90, 75, 90, 120, 115, 90],
     abilities: ['snow_warning'], hidden: 'ice_body', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 2, spd: 1 },
-    style: 'special', coverage: ['fairy', 'water'], habitat: ['special'], rarity: 'special',
+    style: 'special', coverage: ['fairy', 'water'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'ぎんせつモンスター', height: 2.0, weight: 180.0, text: 'オーロラの つのを もつ ぎんいろの しか。 その あしあとには こおりの はなが さき ユキミ島に ゆきを よぶ。' },
     art: 'A majestic silver-white stag with crystalline antlers that shimmer with aurora colors, a frost-feather mane, hooves leaving snowflake prints and calm violet eyes. Silver, ice blue and aurora green-violet; ethereal anime-cool.',
   },
@@ -1076,4 +1077,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
 ];
 
-export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(SPECIES_LIST.map((s) => [s.id, s]));
+/** 体験版（SPECIES_LIST）と 本編の 新しい 種族・地方の姿（speciesMihate.ts）を あわせた 全部 */
+export const ALL_SPECIES_LIST: SpeciesData[] = [...SPECIES_LIST, ...MIHATE_SPECIES_LIST];
+
+export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(ALL_SPECIES_LIST.map((s) => [s.id, s]));

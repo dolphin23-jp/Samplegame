@@ -16,9 +16,11 @@ export class ChoiceScene extends Scene {
   private cursor = 0;
   private ready = false;
 
-  constructor(game: Game, private text: string, private options: string[], private onPick: (i: number) => void, private cancel = true) {
+  /** start: はじめの カーソルの 位置（省略は 0） */
+  constructor(game: Game, private text: string, private options: string[], private onPick: (i: number) => void, private cancel = true, start = 0) {
     super(game);
     this.overlay = true;
+    this.cursor = Math.max(0, Math.min(options.length - 1, start));
     this.msg = new MessageBox(game);
     if (text) this.msg.show(text, true);
     else this.ready = true;

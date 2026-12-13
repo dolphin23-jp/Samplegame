@@ -6,14 +6,24 @@
 import type { Facing } from '../save/save';
 import type { Game } from '../engine/scene';
 import type { FieldScene } from '../overworld/field';
+import type { TimeOfDay } from '../game/clock';
+import type { EnvCond, WeatherKind } from '../game/weather';
+import type { QuestStatus } from '../game/quests';
 
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
   | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow'
   | 'ruins' | 'sky' | 'shrine' | 'indoor';
 
-/** 出現表の 1 行 */
-export interface EncSlot { species: string; min: number; max: number; weight: number }
+/** 出現表の 1 行。time・weather を 書くと その 時間帯・天気の ときだけ 出る（ほかの 行だけで 抽選。のこらなければ 出ない） */
+export interface EncSlot {
+  species: string;
+  min: number;
+  max: number;
+  weight: number;
+  time?: TimeOfDay[];
+  weather?: WeatherKind[];
+}
 
 export interface Encounters {
   /** 草むら（"）を歩いたとき */
@@ -22,6 +32,23 @@ export interface Encounters {
   water?: EncSlot[];
   /** 洞窟の床（c）を歩いたとき */
   cave?: EncSlot[];
+}
+
+/**
+ * 出現の 範囲（広い マップで 場所ごとに 出現表を かえる。x・y・w・h は マス）。
+ * 範囲の 中では マップの encounters・rate の かわりに これを 使う（重なったら 後に 書いた もの。world/encounters.ts）
+ */
+export interface EncounterZone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  encounters: Encounters;
+  /** 1 歩ごとの出会う確率（省略時は マップの rate。それも 無ければ 草むら 1/10、洞窟 1/14、水 1/12） */
+  rate?: number;
+  /** この フラグが 立っていたら 使わない／立っていなければ 使わない（霧の 間だけの 範囲 など） */
+  hideIf?: string;
+  showIf?: string;
 }
 
 /** 出入口（踏むと別のマップへ）。建物の扉・洞窟の入口・階段・屋内の出口マット */
@@ -35,6 +62,10 @@ export interface Warp {
   facing?: Facing;
   /** 行き先のマップの entries の名前（指定すると tx・ty・facing より優先。章をまたぐつなぎ目に使う） */
   entry?: string;
+  /** この 時間帯・天気の ときだけ ひらく（しまっている ときは 通れず、ぶつかると closedText） */
+  when?: EnvCond;
+  /** しまっている ときの ことば（省略時「しまっている。」） */
+  closedText?: string;
 }
 
 /** マップの端からとなりのマップへ歩いて移る。offset は となりのマップでの座標のずれ */
@@ -49,7 +80,12 @@ interface ObjBase {
   hideIf?: string;
   /** このフラグが立っていなければ出てこない */
   showIf?: string;
+  /** この 時間帯・天気の ときだけ 出てくる（かわったら マップを 読みなおさずに 出し入れ。overworld/fieldTime.ts） */
+  when?: EnvCond;
 }
+
+/** 夜の 灯り（r は 光の 半径（ドット）、color は 色 '#ffc070' など）。置き物・建物に 書くと 表の 灯りより 先 */
+export interface LightDef { r: number; color: string }
 
 /** 人（話しかけるとイベント。text だけなら一言しゃべる） */
 export interface NpcObj extends ObjBase {
@@ -61,8 +97,22 @@ export interface NpcObj extends ObjBase {
   facing?: Facing;
   /** still: 動かない / look: ときどき向きを変える / wander: まわりを少し歩く */
   move?: 'still' | 'look' | 'wander';
+  /** うろうろ する 広さ（home から この マスまで。省略 2） */
+  roam?: number;
   text?: string;
   script?: Script;
+  /**
+   * 群れの 1 匹（sprite は 'mon:<種族>'）。ぶつかる・話しかけると この 種族と 野生の 勝負（たおす・にげると 群れから はなれる）。
+   * level は [最小, 最大]
+   */
+  herd?: {
+    species: string;
+    level: [number, number];
+    /** 群れの 先がしら: のりくらで 乗って ぶつかると 勝負せずに 群れと 走って (x, y) へ 運ばれる（ふだん 行けない 草の 奥） */
+    lead?: { x: number; y: number; facing?: Facing; text?: string };
+  };
+  /** うしろから 歩くと 1 マス 前へ 押せる（試練の むれおい。MapDef.pens に 入ると フラグ） */
+  push?: boolean;
 }
 
 /** トレーナー（目が合うと勝負。勝ったらフラグ trainer_<id> が立つ） */
@@ -92,8 +142,12 @@ export interface ItemObj extends ObjBase {
 export interface SignObj extends ObjBase {
   kind: 'sign';
   text: string;
+  /** めじるし（調べると そくずちょうに 書きこむ。踏破率。docs/v2/WORLD.md §8） */
+  landmark?: string;
   /** 'post': 立て札 / 'board': 掲示板 / 'none': 絵なし（壁の貼り紙など） */
   style?: 'post' | 'board' | 'none';
+  /** 依頼板の id（調べると 依頼の 一覧。QuestDef.giver.board。game/quests.ts） */
+  questBoard?: string;
 }
 
 /** 建物（BUILDINGS の大きさで通れない。door の位置は通れる出入口） */
@@ -107,6 +161,8 @@ export interface BuildingObj extends ObjBase {
   ty?: number;
   /** 入れないときの言葉 */
   locked?: string;
+  /** 夜の 灯り（省略時は 窓の 表 overworld/fieldLight.ts。r: 0 で 消す） */
+  light?: LightDef;
 }
 
 /** 置き物（たる・ベッド・本棚など）。solid なら通れない。text/script で調べられる */
@@ -120,6 +176,10 @@ export interface DecorObj extends ObjBase {
   h?: number;
   text?: string;
   script?: Script;
+  /** めじるし（調べると そくずちょうに 書きこむ。script の ときは s.landmark で 書く） */
+  landmark?: string;
+  /** 夜の 灯り（省略時は 絵の 名前の 表 overworld/fieldLight.ts。r: 0 で 消す） */
+  light?: LightDef;
 }
 
 /** シンボル個体（つよい野生。話しかけると勝負。倒すか捕まえるとフラグ） */
@@ -134,6 +194,8 @@ export interface SymbolObj extends ObjBase {
   moves?: string[];
   /** ぬしの 型（オーラ・持ち物など）。省略時は world/nushi.ts の 表（flag ごと） */
   build?: SymbolBuild;
+  /** 危ないの 知らせ: 証が badges より 少ない ときは text を 出して 「それでも いどみますか？」と きく */
+  warn?: { badges: number; text?: string };
 }
 
 /** ぬし・伝説の 型。aura は 戦闘の はじめの 能力ランク（「つよい オーラを まとっている！」） */
@@ -156,12 +218,29 @@ export interface TriggerObj extends ObjBase {
 
 export type MapObj = NpcObj | TrainerObj | ItemObj | SignObj | BuildingObj | DecorObj | SymbolObj | TriggerObj;
 
+/**
+ * 環境音の 1 行（public/audio/amb/<id>.m4a。docs/v2/MUSIC.md §6）。time・weather を 書くと その 時間帯・天気の ときだけ。
+ * volume は 0〜1（省略 1。せっていの「かんきょうおん」と かけあわせる）
+ */
+export interface AmbienceDef extends EnvCond {
+  id: string;
+  volume?: number;
+}
+
 export interface MapDef {
   id: string;
   /** 入ったときに左上に出る地名 */
   name: string;
   theme: Theme;
   bgm: string;
+  /** 夜の 曲（入った ときが 夜なら こちら。省略は bgm） */
+  bgmNight?: string;
+  /**
+   * 環境音（BGM の 下で 小さく くり返す。風・波・虫・たき火・雨）。1 つ（'wind_plains'）か、
+   * 条件つきの 行の 並び（上から 見て はじめに あう 行。あう 行が なければ 鳴らさない。world/ambience.ts）。
+   * 例: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night'] }, { id: 'wind_plains', volume: 0.7 }]
+   */
+  ambience?: string | AmbienceDef | readonly AmbienceDef[];
   /** 地形（1 文字 1 マス。文字の意味は tiles.ts の CHARS） */
   rows: string[];
   objects?: MapObj[];
@@ -170,6 +249,8 @@ export interface MapDef {
   encounters?: Encounters;
   /** 1 歩ごとの出会う確率（省略時 草むら 1/10、洞窟 1/14、水 1/12） */
   rate?: number;
+  /** 場所ごとの 出現表（広い マップ用。範囲の 中では encounters・rate の かわりに 使う。重なったら 後のもの） */
+  zones?: EncounterZone[];
   /** 戦闘背景（省略時は theme から） */
   battleBg?: string;
   /** かぜのはねで飛べる町（着く場所） */
@@ -178,16 +259,117 @@ export interface MapDef {
   indoor?: boolean;
   /** つれあるきを 出さない マップ（対戦施設の たいせんしつ など） */
   noFollower?: boolean;
-  /** 天気（見た目と戦闘の天気） */
-  weather?: 'rain' | 'snow' | 'sand' | 'sun';
+  /** 天気（見た目と戦闘の天気。いつも おなじ。area の 天気より 先） */
+  weather?: Exclude<WeatherKind, 'clear'>;
+  /** エリアの id（world/weather.ts の AREA_WEATHER。日ごとに 天気が かわる） */
+  area?: string;
   /** 暗い（洞窟の奥など。視界がせまくなる） */
   dark?: boolean;
+  /** 天井の ある 所（基地・神殿の 中など。indoor では ないが 時間帯の 色を かけない。overworld/fieldLight.ts） */
+  roofed?: boolean;
   /** マップに入るたびに動くイベント（フラグで分岐して人を出し入れするなど） */
   onEnter?: Script;
   /** 町の地図の上での位置（0〜1）。省略時は地図に出ない */
   townMap?: { x: number; y: number };
   /** 名前つきの着く場所（ほかのマップの warps.entry から使う） */
   entries?: Record<string, { x: number; y: number; facing?: Facing }>;
+  /** のりくらで 乗れない（せまい 所。屋内・洞窟（theme cave）・水の底は 書かなくても 乗れない） */
+  noRide?: boolean;
+  /** 水の底の マップ（青く 暗く して あわを 出す。乗れない） */
+  underwater?: boolean;
+  /** もぐれる ふち（マップの W）と、水の底の うきあがる 所（up）。docs/v2/FEATURES.md §5 */
+  dives?: DiveDef[];
+  /** とびだし台（G）から 滑空する 先。台の上で facing を 向いて A。着地点は 台から facing の まっすぐ 先 */
+  glides?: GlideDef[];
+  /** 内側の 門（M）。inside の 側（門から 見た 向き）に 立って 門を 向いて A で ひらく */
+  gates?: GateDef[];
+  /** かぜみち（乗ると 向きに 運ばれる。時間帯で 向きが かわる。game/wind.ts） */
+  winds?: WindDef[];
+  /** かぜみちの はじめての ことば（運ばれた あと・花の 輪で とまった あと。flag で 1 回だけ） */
+  windText?: { flag: string; ride: string[]; stopFlag?: string; stop?: string[] };
+  /** まよい霧（正しい 道から はずれると もどされる。はりの 道具が 道を さす。game/fog.ts） */
+  fogs?: FogDef[];
+  /** 押して 運ぶ 子（NpcObj.push）を 入れる 囲い。入ると flag が 立ち、script が 動く */
+  pens?: PenDef[];
+}
+
+/**
+ * かぜみち: 四角の 範囲の マスに 乗ると dir の 向きに 1 マスずつ 運ばれる（主人公も 押して 運ぶ 子も）。
+ * dir に 書いて いない 時間帯は 風が ない（ふつうに 歩ける）。stops（花の 輪）の マスで 風が ゆるんで とまる。
+ * 運ばれる 先が ふさがって いたら そこで とまる。
+ */
+export interface WindDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  dir: Partial<Record<TimeOfDay, Facing>>;
+  stops?: { x: number; y: number; w?: number; h?: number }[];
+  hideIf?: string;
+  showIf?: string;
+}
+
+/**
+ * まよい霧: 範囲（x, y, w, h）の 中では 見通しが わるく、正しい 道（start から route の 向きの 並び。まわり slack マスまで）
+ * から はずれると back へ もどされる。clear の 中（霧の まんなかの 晴れた 所）は もどされない。
+ * needle の だいじなものを 持っていると 画面の すみに はりが 出て 道の 先を さす。
+ */
+export interface FogDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  start: { x: number; y: number };
+  route: string;
+  slack?: number;
+  clear?: { x: number; y: number; w: number; h: number };
+  back: { x: number; y: number; facing?: Facing };
+  needle?: string;
+  /** もどされた ときの ことば（first は はじめて の ときだけ つづけて 出す。flag で 1 回） */
+  lost: string[];
+  first?: { flag: string; text: string[] };
+  hideIf?: string;
+  showIf?: string;
+}
+
+/** 押して 運ぶ 子の 囲い */
+export interface PenDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  flag: string;
+  script?: Script;
+}
+
+/** もぐれる ふち: (x, y) で もぐる（up なら うきあがる）と to の entry（か tx, ty）へ */
+export interface DiveDef {
+  x: number;
+  y: number;
+  to: string;
+  entry?: string;
+  tx?: number;
+  ty?: number;
+  /** 水の底から 水面へ うきあがる 所（光の さす 所） */
+  up?: boolean;
+}
+
+/** とびだし台からの 滑空 */
+export interface GlideDef {
+  x: number;
+  y: number;
+  facing: Facing;
+  /** 着地点（台から facing の まっすぐ 先） */
+  tx: number;
+  ty: number;
+}
+
+/** 内側の 門 */
+export interface GateDef {
+  x: number;
+  y: number;
+  /** 内側（かんぬきの ある 側）。門から 見て どちらか */
+  inside: Facing;
 }
 
 /** トレーナーの手持ち 1 匹 */
@@ -208,13 +390,26 @@ export interface TrainerDef {
   name: string;
   /** 戦闘の絵（assets.ts の TRAINER_SPRITES） */
   sprite: string;
+  /**
+   * 顔絵の id（public/sprites/faces/<id>.png。例 'mh_kei_determined'）。ある ときは 勝負の 前に 名前の 帯と 顔絵の
+   * カットイン（ui/cutIn.ts）を 出し、目が 合った ときの 言葉にも 顔絵を つける。ライバル・試練の主・幹部 など
+   */
+  face?: string;
+  /** 手持ち（tiers が あるときは どの 段にも あてはまらない ときの 予備） */
   party: TrainerMon[];
+  /**
+   * 証の 数で かわる 手持ち（証の 数 → 手持ち）。挑んだ ときの 証の 数 n について、n 以下で いちばん 大きい 段を つかう
+   * （無ければ party）。むずかしさの 補正は 段を えらんだ あとに かける（battle/party.ts の buildTrainerParty）
+   */
+  tiers?: Record<number, TrainerMon[]>;
   /** 0〜3（ai.ts） */
   ai?: 0 | 1 | 2 | 3;
   /** 賞金の基準（最後の 1 匹のレベル × これ） */
   prize?: number;
   /** 目が合ったとき／話しかけたときの言葉 */
   intro: string;
+  /** 証の 数で かわる 言葉（tiers と おなじ えらびかた。無ければ intro） */
+  introByTier?: Record<number, string>;
   /** 負けたときに戦闘画面で言う言葉 */
   lose: string;
   /** 勝負のあとフィールドで話しかけたときの言葉 */
@@ -236,14 +431,45 @@ export interface TrainerDef {
   decline?: string;
 }
 
+/**
+ * タッグバトルの 味方トレーナー（こちらの 2 枠めで いっしょに たたかう。src/world/trainers/partners.ts）。
+ * 手持ちは 戦いの たびに 作りなおす（セーブには 入らない。経験値も もらわない。むずかしさの 補正も かけない）。
+ */
+export interface PartnerDef {
+  id: string;
+  /** 肩書き（「みならい」など。いまは 画面に 出さない） */
+  cls: string;
+  /** 名前（「ハコベ」。戦闘の ことば「ハコベの ○○の ××！」に つかう） */
+  name: string;
+  /** 戦闘の絵（正面。back が なければ こちらの 側にも これを 出す） */
+  sprite: string;
+  /** こちらの 側に 出す 背中の 絵（省略なら sprite） */
+  back?: string;
+  /** 手持ち（tiers が あるときは どの 段にも あてはまらない ときの 予備） */
+  party: TrainerMon[];
+  /** 証の 数で かわる 手持ち（TrainerDef.tiers と おなじ えらびかた） */
+  tiers?: Record<number, TrainerMon[]>;
+  /** 0〜3（engine/aiDouble.ts） */
+  ai: 0 | 1 | 2 | 3;
+}
+
+/** 会話の 出しかた（s.say の 3 つめ） */
+export interface SayOpts {
+  /**
+   * 顔絵の id（public/sprites/faces/<id>.png。例 'mh_nagame_smile'）。窓の 左に 96×96 で 出す。
+   * 絵が 無ければ 顔絵なしで 出す（エラーに しない）。人物の 会話は ふつう world/mihate/cast.ts の talk() が わたす
+   */
+  face?: string;
+}
+
 /** イベントの命令（src/script/runner.ts が実装する） */
 export interface ScriptCtx {
-  /** 会話を出す（name を付けると「名前『…』」の形）。{player} {rival} は名前に置き換わる */
-  say(text: string, name?: string): Promise<void>;
+  /** 会話を出す（name を付けると「名前『…』」の形）。{player} {rival} は名前に置き換わる。opts.face で 顔絵 */
+  say(text: string, name?: string, opts?: SayOpts): Promise<void>;
   /** はい／いいえ */
   yesno(text: string): Promise<boolean>;
-  /** 選択肢（えらんだ番号。B でやめたら -1） */
-  choose(text: string, options: string[], cancel?: boolean): Promise<number>;
+  /** 選択肢（えらんだ番号。B でやめたら -1）。start は はじめの カーソルの 位置 */
+  choose(text: string, options: string[], cancel?: boolean, start?: number): Promise<number>;
   /** フラグ */
   flag(f: string): boolean;
   set(f: string, v?: boolean): void;
@@ -264,8 +490,12 @@ export interface ScriptCtx {
   /** 試練の証をもらう（ジングルつき） */
   badge(id: string): Promise<void>;
   badges(): number;
-  /** トレーナー戦。勝てば true（負けたら全滅の処理をして false） */
-  battle(trainerId: string, opts?: { canLose?: boolean }): Promise<boolean>;
+  /**
+   * トレーナー戦。勝てば true（負けたら全滅の処理をして false）。
+   * partner: タッグバトル（PartnerDef の id。相手は ダブルの TrainerDef。味方トレーナーと 2 対 2）。
+   * heal: 勝ったあと 手持ちを 全回復（タッグの あとの ねぎらい など）。
+   */
+  battle(trainerId: string, opts?: { canLose?: boolean; partner?: string; heal?: boolean }): Promise<boolean>;
   /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
   wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
@@ -317,10 +547,32 @@ export interface ScriptCtx {
   credits(): Promise<void>;
   /** 技の思い出し */
   relearn(): Promise<void>;
-  /** 天気を変える（見た目） */
-  weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
+  /** のりくらから おりる（歩かせる イベントの 前に。乗っていなければ なにも しない）。move('player') も 自動で おりる */
+  dismount(): void;
+  /** めじるしを そくずちょうに 書きこむ（はじめてなら 知らせて true） */
+  landmark(id: string): Promise<boolean>;
+  /** 押して 運ぶ 子（NpcObj.push）を はじめの 場所へ もどす（試練の やりなおしの かね） */
+  resetPushables(): void;
+  /** 天気を変える（見た目と 戦闘。null は はれ。マップを 出ると もどる） */
+  weather(w: Exclude<WeatherKind, 'clear'> | null): void;
+  /** いまの 時間帯 */
+  time(): TimeOfDay;
+  /** いまの 時刻（day は 0 から、minute は 0〜1439）。real: ほんものの とけいを つかっている（setClock は きかない） */
+  clock(): { day: number; minute: number; real: boolean };
+  /** 時刻を かえる（ゲームの とけいの とき。ねむる イベントなど） */
+  setClock(day: number, minute: number): void;
+  /** 天気（area 省略: いまの マップの 天気。area: その エリアの きょうの 天気（掲示板の 天気予報など）） */
+  areaWeather(area?: string): WeatherKind;
   /** むずかしさを きめる（game/difficulty.ts） */
   setDifficulty(d: 'normal' | 'hard' | 'extreme'): void;
+  /** 依頼の ようす（受けられない locked・受けられる available・受けている active・おわった done・ほうこくした claimed） */
+  quest(id: string): QuestStatus;
+  /** 依頼を 受ける（あずかる 道具は ジングルつきで わたす）。受けられない ときは false */
+  questStart(id: string): Promise<boolean>;
+  /** 依頼の ごほうびを わたす（おわっている ときだけ。ジングルつき）。わたせたら true */
+  questClaim(id: string): Promise<boolean>;
+  /** 受けている 依頼の いまの 段（0 から。受けていない ときは -1、おわったら 段の 数） */
+  questStep(id: string): number;
   /**
    * ここに無い 大きな しかけ（バトル施設の 画面・連戦 など）を 動かす 出口。ゲームと フィールドを そのまま わたす。
    * ふつうの イベントでは つかわない（命令を ふやす ほうが 読みやすい）。

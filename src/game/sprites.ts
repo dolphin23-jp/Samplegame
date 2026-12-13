@@ -3,8 +3,9 @@
  * 絵の大きさは種族のサイズクラスで変わる（src/data/sizes.ts。どれも 1 ドット = 2 px）。
  * フィールドに姿の見える強い個体と伝説には、一段大きい正面の絵 <id>_front_big.png もある（その戦闘で使う）。
  * まだ絵が無い種族は、タイプの色で描いた仮の姿を出す。色違いは色相をずらして作る。
+ * オフラインで まだ 取っていない 絵も 仮の姿（つながりなおしたら 読みなおす）。
  */
-import { loadImage } from '../engine/assets';
+import { isOfflineError, loadImage, retryWhenOnline } from '../engine/assets';
 import { MONSTER_SIZES, spriteFrame } from '../data/sizes';
 import { SPECIES } from '../data/species';
 import { TYPE_COLORS } from '../data/types';
@@ -31,7 +32,8 @@ export function loadMonster(id: string, view: View, shiny = false): Promise<Img>
       } else {
         try {
           img = await loadImage(`sprites/monsters/${id}_${view}.png`);
-        } catch {
+        } catch (e) {
+          if (isOfflineError(e)) retryWhenOnline(() => { loading.delete(k); cache.delete(k); });
           img = view === 'front_big' ? await loadMonster(id, 'front') : placeholder(id, view);
         }
       }

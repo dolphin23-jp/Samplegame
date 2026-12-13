@@ -3,7 +3,8 @@
  * 戦闘画面を本物の描画で動かして、場面ごとに撮る（開発用の目視確認）。
  * 野生戦（たたかう・バッグ・モンスター・技を選んで攻撃・勝って経験値）と、トレーナー戦（くりだし・勝って賞金）。
  *
- * 使い方: node tools/dev/battleshot.mjs [--out DIR]
+ * 使い方: node tools/dev/battleshot.mjs [--out DIR] [--party id:lv,id:lv] [--wild id:lv] [--trainer id:lv,id:lv]
+ *   （--party は 手持ち、--wild は 野生戦の 相手、--trainer は トレーナー戦の 相手。省くと いつもの 組み合わせ）
  */
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
@@ -14,6 +15,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : 'tmp/battleshots';
+const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+/** 'id:lv,id:lv' → [{ species, level }] */
+const mons = (t) => t.split(',').map((x) => { const [species, lv] = x.split(':'); return { species, level: Number(lv) || 10 }; });
+const PARTY = mons(opt('--party', 'hokuchi:15,chunpi:12'));
+const WILD = mons(opt('--wild', 'watabo:7'))[0];
+const TRAINER = mons(opt('--trainer', 'pachahashi:6,kororin:5'));
 fs.mkdirSync(out, { recursive: true });
 
 const server = await createServer({ logLevel: 'error', server: { port: 5400, strictPort: false } });
@@ -56,7 +63,7 @@ async function untilField(limit = 80) {
 try {
   await page.goto(url);
   await page.waitForFunction(() => !!window.__game, null, { timeout: 60000 });
-  await page.evaluate(async () => {
+  await page.evaluate(async (PARTY) => {
     const base = new URL(document.baseURI).pathname;
     const { FieldScene } = await import(`${base}src/overworld/field.ts`);
     const { createMonster } = await import(`${base}src/game/monster.ts`);
@@ -64,23 +71,23 @@ try {
     const g = window.__game;
     Object.assign(g.save.flags, { intro_done: true, got_starter: true, got_dex: true });
     g.save.name = 'ハル';
-    g.save.party = [createMonster('hokuchi', 15, { shinyChance: 0 }), createMonster('chunpi', 12, { shinyChance: 0 })];
+    g.save.party = PARTY.map((p) => createMonster(p.species, p.level, { shinyChance: 0 }));
     addItem(g.save, 'capsule', 5); addItem(g.save, 'drop_s', 3); addItem(g.save, 'dex', 1);
     Object.assign(g.save.player, { map: 'satoyama', x: 15, y: 10, facing: 'down' });
     const f = new FieldScene(g);
     g.scenes.reset(f);
     for (let i = 0; i < 400 && (f.loading || f.fade > 0); i++) await new Promise((r) => setTimeout(r, 16));
     window.__f = f;
-  });
+  }, PARTY);
   await sleep(500);
   await shot('field');
   // ---------------- 野生戦
-  await page.evaluate(async () => {
+  await page.evaluate(async (WILD) => {
     const base = new URL(document.baseURI).pathname;
     const { startWildBattle } = await import(`${base}src/battle/launch.ts`);
     window.__res = null;
-    startWildBattle(window.__game, window.__f, 'watabo', 7).then((r) => { window.__res = r; });
-  });
+    startWildBattle(window.__game, window.__f, WILD.species, WILD.level).then((r) => { window.__res = r; });
+  }, WILD);
   await sleep(900); await shot('wild_intro_a');
   await sleep(900); await shot('wild_intro_b');
   await untilCommand(); await sleep(300); await shot('wild_command');
@@ -105,17 +112,17 @@ try {
   await untilField(); await sleep(600); await shot('after_wild');
   console.log('野生戦の結果:', await page.evaluate(() => window.__res));
   // ---------------- トレーナー戦
-  await page.evaluate(async () => {
+  await page.evaluate(async (TRAINER) => {
     const base = new URL(document.baseURI).pathname;
     const { startTrainerBattle } = await import(`${base}src/battle/launch.ts`);
     const tr = {
       id: 'test_kai', cls: 'おさななじみ', name: 'カイ', sprite: 'kai', ai: 2, prize: 32,
-      party: [{ species: 'pachahashi', level: 6 }, { species: 'kororin', level: 5 }],
+      party: TRAINER,
       intro: 'しょうぶだ！', lose: 'くっそー！ つぎは まけないからな！', after: 'またな！',
     };
     window.__res = null;
     startTrainerBattle(window.__game, window.__f, tr).then((r) => { window.__res = r; });
-  });
+  }, TRAINER);
   await sleep(1000); await shot('trainer_intro_a');
   await sleep(1200); await shot('trainer_intro_b');
   await untilCommand(); await sleep(300); await shot('trainer_command');

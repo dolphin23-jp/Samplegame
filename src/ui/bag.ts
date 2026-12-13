@@ -17,8 +17,12 @@ import { maxPp } from '../game/monster';
 import { flag, itemCount, pocketItems, removeItem, setFlag } from '../game/state';
 import { canUseInBattle, isBattleItem, needsMoveChoice, NO_EFFECT, targetsMonster } from '../game/useItem';
 import { getMapDef, hasMap } from '../world/maps';
+import { RIDE_REFUSAL_TEXT, rideRefusal } from '../game/ride';
+import { TOOL_USE_TEXT } from '../game/tools';
+import { toggleRide } from '../overworld/fieldRide';
 import { ChoiceScene } from './choice';
 import { FlyScene } from './fly';
+import { MapScene } from './regionMap';
 import { MessageScene, MSG_BOX } from './message';
 import { MovePickScene, PartyScene } from './party';
 import {
@@ -367,11 +371,29 @@ export class BagScene extends Scene {
         return;
       }
       case 'tide_board':
+      case 'ukigu':
         await this.say('みずべで つかおう。');
         return;
+      case 'norikura': {
+        // 乗る・おりる（フィールドの 「のる」ボタン・c キーと おなじ）
+        if (!field?.map) { await this.say('ここでは つかえない。'); return; }
+        const why = field.riding ? null : rideRefusal({ def: field.map.def, surfing: field.surfing });
+        if (why) { await this.say(RIDE_REFUSAL_TEXT[why]); return; }
+        this.closeToField(field);
+        toggleRide(field);
+        return;
+      }
+      case 'yabukiri':
+      case 'iwawari':
+      case 'yojinobori':
+      case 'mogurimen':
+      case 'kazauke':
+        await this.say(TOOL_USE_TEXT[id]);
+        return;
       case 'town_map': {
-        const def = field?.map?.def;
-        await this.say(def ? `${it.name}を ひろげた。\nいまいる ばしょは ${def.name}。` : `${it.name}を ひろげた。`);
+        // フィールドからは 地方の ちず（メニューの「ちず」と おなじ）
+        if (field?.map) { await this.push<void>((done) => new MapScene(g, () => done())); return; }
+        await this.say(`${it.name}を ひろげた。`);
         return;
       }
       default:

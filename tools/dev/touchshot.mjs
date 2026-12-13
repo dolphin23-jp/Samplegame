@@ -165,7 +165,23 @@ try {
   await tap(320, 200);
   await sleep(300);
   await shot('title_menu');
-  await tapRegion('title:0');
+  await tapRegion('title:0'); // はじめから
+  // スロット（からっぽの 1 を えらんでいるので 1 回の タップで けってい）→ 地方
+  await waitTop('SlotScene');
+  await sleep(300);
+  await shot('title_slots');
+  await tapRegion('slot:0');
+  await waitTop('CampaignScene');
+  await sleep(300);
+  await shot('title_campaign');
+  // ミハテは じゅんびちゅう（えらんでも はじまらない）
+  await tapRegion('campaign:0');
+  await tapRegion('campaign:0');
+  await sleep(200);
+  check('じゅんびちゅうの 地方は えらべない', (await top()).name === 'CampaignScene');
+  await shot('title_campaign_notready');
+  await tapRegion('campaign:1');
+  await tapRegion('campaign:1');
   let reached = false;
   for (let i = 0; i < 100 && !reached; i++) {
     reached = await page.evaluate(() => window.__game.scenes.stack?.some?.((s) => s.constructor.name === 'FieldScene') ?? window.__game.scenes.top.constructor.name !== 'TitleScene');
@@ -435,8 +451,12 @@ try {
   check('メニューの「せってい」を ひらく', await openEntry('settings', 'SettingsScene'));
   await sleep(300);
   await shot('settings', true);
+  const speed0 = await page.evaluate(() => window.__game.save.settings.textSpeed);
+  await tapRegion(`set:textSpeed:${speed0 === 2 ? 1 : 2}`);
+  check('せっていの 札を タップで かえる', (await page.evaluate(() => window.__game.save.settings.textSpeed)) !== speed0);
   await tapRegion('set:back');
   await sleep(200);
+  check('せっていを「もどる」で とじる', (await top()).name !== 'SettingsScene');
 } catch (e) {
   errors.push(String(e.stack || e));
   await shot('error').catch(() => {});

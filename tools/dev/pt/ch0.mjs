@@ -7,10 +7,8 @@ export default async function (pt) {
   await pt.stage('title', async () => {
     await pt.sleep(1200);
     await pt.shot('title');
-    await pt.press('z', 600); // タップで メニュー
-    await pt.shot('title_menu');
-    await pt.press('z', 300); // はじめから
-    for (let i = 0; i < 200 && (await pt.top()).name !== 'FieldScene'; i++) await pt.sleep(50);
+    // タップ → はじめから → からっぽの スロット → ソラツギの たび（メニュー・スロット・地方の 画面を 撮る）
+    await pt.titleNewGame({ shots: true });
     await pt.page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
     await pt.settle();
     await pt.shot('after_intro');

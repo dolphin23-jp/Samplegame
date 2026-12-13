@@ -8,9 +8,19 @@ import { Input } from './engine/input';
 import { SceneStack, type Game } from './engine/scene';
 import { computeLayout, H, readSafeArea, Screen, W } from './engine/screen';
 import { TouchControls } from './engine/touch';
-import { loadSave, newSave, requestPersistence } from './save/save';
+import { AMB_VOLUME_DEFAULT, defaultSettings, loadMeta, newSave, requestPersistence, type SaveMeta } from './save/save';
 import { TitleScene } from './scenes/title';
 import { drawToast, showToast } from './ui/toast';
+import { startOfflineSupport } from './ui/regionSave';
+import { APP_BUILD, check, hardReload, onUpdateReady, startUpdates } from './engine/update';
+import { questHooks } from './game/quests';
+import { worldEnv } from './game/weather';
+import { currentClock } from './game/clock';
+
+// 依頼の 時間帯・天気・日替わりの 条件は フィールドの とけいと 天気で（game/quests.ts の questHooks）
+questHooks.time = () => worldEnv().time;
+questHooks.weather = () => worldEnv().weather;
+questHooks.day = (save) => currentClock(save).day;
 
 async function boot(): Promise<void> {
   const canvas = document.getElementById('screen') as HTMLCanvasElement;
@@ -18,13 +28,16 @@ async function boot(): Promise<void> {
   const input = new Input();
   const audio = new AudioManager();
   const touch = new TouchControls(input);
-  const [font, saved] = await Promise.all([BitmapFont.load(), loadSave()]);
-  const save = saved ?? newSave();
+  // せっていは スロットに 共通（meta）。どの スロットで あそぶかは タイトルで えらぶ
+  const fallback: { meta: SaveMeta; fresh: boolean } = { meta: { lastSlot: 1, settings: defaultSettings() }, fresh: true };
+  const [font, stored] = await Promise.all([BitmapFont.load(), loadMeta().catch(() => fallback)]);
+  const save = newSave();
+  save.settings = stored.meta.settings;
   void requestPersistence();
 
   const isTouchDevice = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   // はじめて遊ぶ iPad では、画面の ボタンを出さず タッチだけで あそぶ（せっていで いつでも かえられる）
-  if (!saved && isTouchDevice) save.settings.touchControls = 'touch';
+  if (stored.fresh && isTouchDevice) save.settings.touchControls = 'touch';
 
   const relayout = () => {
     const s = save.settings.touchControls;
@@ -37,13 +50,13 @@ async function boot(): Promise<void> {
 
   const timers: { at: number; fn: () => void }[] = [];
   const game: Game = {
-    input, font, audio, save, frame: 0,
+    input, font, audio, save, slot: stored.meta.lastSlot, frame: 0,
     hits: new Hits(),
     toast: (text: string) => showToast(text),
     scenes: new SceneStack(),
     wait: (frames: number) => new Promise<void>((resolve) => { timers.push({ at: game.frame + Math.max(1, frames), fn: resolve }); }),
     onSettingsChanged: () => {
-      audio.setVolumes(save.settings.bgmVolume, save.settings.sfxVolume);
+      audio.setVolumes(save.settings.bgmVolume, save.settings.sfxVolume, save.settings.ambVolume ?? AMB_VOLUME_DEFAULT);
       relayout();
     },
   };
@@ -75,7 +88,13 @@ async function boot(): Promise<void> {
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
   audio.preload(['wild_battle', 'route1']);
-  game.scenes.push(new TitleScene(game, !!saved?.savedAt));
+  game.scenes.push(new TitleScene(game));
+  void startOfflineSupport(game);
+  // あたらしい バージョン（engine/update.ts）。タイトルでは タイトルが すぐ 読みなおす。あそんでいる ときは お知らせだけ
+  startUpdates();
+  onUpdateReady(() => {
+    if (!(game.scenes.bottom instanceof TitleScene)) showToast('あたらしい バージョンが とどいた！\nレポートを かくと こうしん できます', 360);
+  });
   document.getElementById('loading')?.remove();
   relayout();
 
@@ -108,6 +127,16 @@ async function boot(): Promise<void> {
   };
   requestAnimationFrame(loop);
   (window as unknown as { __game: Game }).__game = game;
+  // 更新の しらべ（tools/dev/updatecheck.mjs・こまった ときの コンソール用）
+  (window as unknown as { __update: object }).__update = { build: APP_BUILD, check, hardReload };
+  // 開発サーバーの ときだけ: 大きな 試しの マップに 入る（src/dev/bigMap.ts。本番の ビルドには 入らない）
+  if (import.meta.env.DEV) {
+    (window as unknown as { __devBigMap: (x?: number, y?: number) => Promise<unknown> }).__devBigMap = (x, y) =>
+      import('./dev/bigMap').then((d) => d.enterBigMap(game, x, y));
+    // ミハテの 旅を あぜみち（プロローグの あと）から（src/dev/mihateStart.ts）
+    (window as unknown as { __devMihate: (o?: object) => Promise<unknown> }).__devMihate = (o) =>
+      import('./dev/mihateStart').then((d) => d.enterMihate(game, o));
+  }
 }
 
 boot().catch((e) => {

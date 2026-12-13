@@ -55,8 +55,10 @@ const ACE = /^(r4_ace|sr6_ace|yukimi_ace|sea7_ace|ruins_ace)$/;
 describe('ボスの 型', () => {
   for (const t of ALL_TRAINERS.filter((t) => isBossTrainer(t) || ACE.test(t.id))) {
     it(t.id, () => {
-      t.party.forEach((p, i) => {
-        const where = `${t.id} の ${i + 1} 匹め ${p.species}`;
+      // 証の 数で かわる 段（tiers）の 手持ちも 型を もつ
+      const parties: [string, typeof t.party][] = [['', t.party], ...Object.entries(t.tiers ?? {}).map(([k, v]) => [`（段 ${k}）`, v] as [string, typeof t.party])];
+      for (const [tier, party] of parties) party.forEach((p, i) => {
+        const where = `${t.id}${tier} の ${i + 1} 匹め ${p.species}`;
         expect(p.nature && p.evs && p.item && p.moves?.length === 4, `${where}: 型が ない（性格・努力値・持ち物・技 4 つ）`).toBe(true);
         check(where, p.species, p.level, p);
       });

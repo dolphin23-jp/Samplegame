@@ -12,7 +12,7 @@ import { MessageScene } from './message';
 import { drawWindow, hit, UI } from './window';
 
 /** 地図をかく範囲と、ぬるときの解像度（2 倍に のばす） */
-const MAP = { x: 8, y: 8, w: 624, h: 288 };
+export const MAP = { x: 8, y: 8, w: 624, h: 288 };
 const SCALE = 2;
 const LW = MAP.w / SCALE;
 const LH = MAP.h / SCALE;
@@ -76,8 +76,8 @@ function ellipse(g: CanvasRenderingContext2D, [x, y, rx, ry]: [number, number, n
   g.fill();
 }
 
-/** 地図の絵（変わらないので 1 度だけ作る） */
-function buildMap(defs: MapDef[]): HTMLCanvasElement {
+/** 地図の絵（変わらないので 1 度だけ作る）。roads を false に すると みちの 点線を かかない（ちずの 画面が 自分で かく） */
+export function buildMap(defs: MapDef[], roads = true): HTMLCanvasElement {
   const placed = defs.filter((d) => d.townMap && !d.indoor);
   const at = (d: MapDef): Pt => [d.townMap!.x * LW, d.townMap!.y * LH];
   const land = mask((g) => {
@@ -155,6 +155,7 @@ function buildMap(defs: MapDef[]): HTMLCanvasElement {
   const og = out.getContext('2d')!;
   og.imageSmoothingEnabled = false;
   og.drawImage(low, 0, 0, MAP.w, MAP.h);
+  if (!roads) return out;
   // みち（となりあう マップどうしを 点線で むすぶ）
   const byId = new Map(placed.map((d) => [d.id, d]));
   const done = new Set<string>();

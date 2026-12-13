@@ -1,0 +1,10 @@
+{
+  "loopStart": 0.5,
+  "loopEnd": 13.5,
+  "sampleRate": 44100,
+  "loudnessTarget": -28.0,
+  "source": "waves_shore.mp3",
+  "model": "mirelo_text_to_audio",
+  "clipStart": 0.3,
+  "xfade": 3.0
+}

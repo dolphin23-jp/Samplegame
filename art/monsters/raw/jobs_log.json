@@ -443,5 +443,100 @@
  "mon_zenmaiko_karakurimaru": {
   "index": 62,
   "job_id": "bc1ad344-c2d2-4be8-b206-dc7cac084b75"
+ },
+ "mon_yagori_mihate_tonboryu_mihate": {
+  "index": 2,
+  "job_id": "4865fc3d-eab7-4d79-aa1c-739e3717d491"
+ },
+ "mon_hikoro_susurou_noroshigami": {
+  "index": 4,
+  "job_id": "3f1fd16b-03ed-41f7-9997-35293f51ef6e"
+ },
+ "mon_kayane_hozumi": {
+  "index": 7,
+  "job_id": "66ec2b29-c6fe-4885-b7b0-fa11523560ee"
+ },
+ "mon_mizugomori_yuukage": {
+  "index": 8,
+  "job_id": "2b36b194-928a-497c-99d1-b4c77cb4193b",
+  "previous": [
+   "5570c595-a09a-4eb2-8d73-9e71b54cedaa"
+  ],
+  "regenerated": true
+ },
+ "mon_hashiriko_sakigake": {
+  "index": 9,
+  "job_id": "dcab27bb-018d-4830-942c-cabc7bae90fe",
+  "edit": "さきがけの 足もとの 土けむりを 背景色で 消した"
+ },
+ "mon_itomaki_mihate_ayatori_mihate": {
+  "index": 0,
+  "job_id": "ac464f17-c7a2-4a56-96e8-b5f2220bfb2a"
+ },
+ "mon_sansho_mihate_hanzaki_mihate": {
+  "index": 1,
+  "job_id": "a50cac30-6877-42a0-bc4a-e6c76a4ac3e0",
+  "previous": [
+   "7cbc3747-1cbd-493c-98e4-49c61b160b03",
+   "c321e190-6adc-4a64-9b15-6a86ff30e86e"
+  ],
+  "regenerated": true
+ },
+ "mon_hariko_namibari_kitaboshi": {
+  "index": 5,
+  "job_id": "d5535331-43e9-4974-bc17-22f9bf160b90"
+ },
+ "mon_mebaku_shidabaku_kokeyama": {
+  "index": 3,
+  "job_id": "96e16a26-4cd4-4e90-b8ab-2aa1c12b7fb3"
+ },
+ "mon_piichiku_agehibari_sorautai": {
+  "index": 6,
+  "job_id": "4c956d73-7800-48cd-9b7f-9d89ff3c5126"
+ },
+ "mon_hanekoma_ashinami": {
+  "index": 10,
+  "job_id": "7d9f2d9c-a2bf-4c22-b6ed-85fa57979228"
+ },
+ "mon_yadomochi": {
+  "index": 11,
+  "job_id": "c95697ed-bb57-4a0d-b159-275aadce333a"
+ },
+ "mon_hitsujigumo_hitsujigumo_hizakari_hitsujigumo_kosame": {
+  "index": 12,
+  "job_id": "dbe36611-9d6f-424f-9d05-deb65760edfb"
+ },
+ "mon_hitsujigumo_sunabokori_hitsujigumo_yukimoyoi_hitsujigumo_asagiri": {
+  "index": 13,
+  "job_id": "dfed492b-93b8-4c93-ba2b-89a7594f7206"
+ },
+ "mon_shiomachi_shiomachi_hikishio": {
+  "index": 14,
+  "job_id": "e5580bbf-6a53-492a-b76b-fdd94cbc92a3"
+ },
+ "mon_komai_bugakuhime": {
+  "index": 15,
+  "job_id": "26dfe0c0-0893-4651-ac5e-f561e444d26f"
+ },
+ "mon_zazenbo_gokousou": {
+  "index": 16,
+  "job_id": "ea13db93-86ef-44de-a112-dfcdcfe6f4bf"
+ },
+ "mon_kazaguru_fuusha": {
+  "index": 17,
+  "job_id": "d6e9bd38-e37e-4544-b90d-dbe2521f6213",
+  "previous": [
+   "b65c18cd-2631-482b-a25f-cb376d39d764"
+  ],
+  "regenerated": true,
+  "edit": "4 列（2 組）で 出たため 左の 1 組を 切り出して 配置しなおし"
+ },
+ "mon_tobiko_namitobi": {
+  "index": 18,
+  "job_id": "3167080e-ba1f-4062-804b-214e5b0511bd",
+  "previous": [
+   "8621370a-e226-412a-91d4-bbd772980d98"
+  ],
+  "regenerated": true
  }
 }

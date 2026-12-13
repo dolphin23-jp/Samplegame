@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# ミハテ（本編）の 人物の 絵を、AI が描いた 元画像（art/chars/raw/mh_*.webp・art/trainers/raw/sheet_mh*.webp）から 作り直す。
+# 使い方: tools/pixelize/build_mihate_cast.sh [chars|trainers|all]   （省略時は all）。顔絵は build_faces.sh
+# 体験版の 絵（build_more_assets.sh）と 同じ 手順・同じ 数値（regrid → sheet.py、cutfit）。
+# 元画像・プロンプト・費用は art/README_assets.md の「Mihate cast」、プロンプトの 全文は art/chars/prompts_walk_mihate.json と
+# art/trainers/prompts_trainers_mihate.json。
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+WHAT=${1:-all}
+want() { [ "$WHAT" = all ] || [ "$WHAT" = "$1" ]; }
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+F=public/sprites/field
+
+# 歩くキャラ（32×48 × 12 コマ）。名前:背の高さ（ドット。子どもは 低め、大人は 高め。クガは 杖の ぶん 高く）[:regrid の ふくらまし]
+# mh_yohaku_m は 刷毛と ランタンが となりの コマに とどくので ふくらましを 2 に
+CHARS="mh_kei:44 mh_nagame:46 mh_hakobe:41 mh_ito:41 mh_abumi:47 mh_kuga:48 mh_fusen:45 mh_nijimi:47 mh_yohaku_m:45:2 mh_yohaku_f:45"
+if want chars; then
+  for e in $CHARS; do
+    IFS=: read -r n h dil <<< "$e"
+    raw=art/chars/raw/${n}.webp
+    [ -f "$raw" ] || { echo "skip $n (元画像なし)"; continue; }
+    python3 tools/pixelize/regrid.py "$raw" "$TMP/$n.png" 3x4 ${dil:-4}
+    python3 tools/pixelize/sheet.py "$TMP/$n.png" "$F/chars/$n" --grid 3x4 --frame 32x48 --fit-h "$h" --colors 24 --dark-bias 1.15 --strip
+  done
+  # ミハテの 主人公（体験版の player.png とは 別。帽子の つばの 影で 顔が つぶれるので 明るく・色を 多めに）
+  python3 tools/pixelize/regrid.py art/chars/raw/mh_player.webp "$TMP/mh_player.png" 3x4 4
+  python3 tools/pixelize/sheet.py "$TMP/mh_player.png" "$F/chars/mh_player" --grid 3x4 --frame 32x48 --fit-h 44 --colors 28 --dark-bias 1.0 --gain 1.2 --sat 1.15 --strip
+fi
+
+# トレーナー（戦闘の 全身。いちばん 背の 高い 人が 156 ドット。1 枚に 3 人、パレットは 1 人ずつ 28 色）
+TRAINERS="mh1:mh_kei,mh_abumi,mh_nijimi mh2:mh_hakobe,mh_nagame,mh_ito mh3:mh_yohaku_m,mh_yohaku_f,mh_kuga"
+if want trainers; then
+  for e in $TRAINERS; do
+    s=${e%%:*}; names=${e#*:}
+    python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_${s}.webp public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
+  done
+  # ミハテの 主人公の 背中（膝から 上。体験版の player_back と 同じ 高さ）
+  python3 tools/pixelize/cutfit.py art/trainers/raw/mh_player_back.webp public/sprites/trainers/ --names mh_player_back --fit-h 156 --colors 28 --gap 3
+fi

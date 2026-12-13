@@ -159,6 +159,8 @@ export default async function (pt) {
     await pt.boost(26);
     await go(pt, 'route2');
     await go(pt, 'sasayaki_forest');
+    // もりの したっぱ 2 人と つづけて たたかった あと（ボットは 1 匹だけ。ひとは もどって やすめる）
+    await pt.heal();
     await pt.talk('grunt_boss');
     await pt.expectFlag('forest_grunts_gone');
     await pt.expectFlag('got_learn_ring');

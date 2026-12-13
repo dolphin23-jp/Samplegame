@@ -15,6 +15,12 @@
  *   EXTRA=trial1_2 ONLY=trial1_ SHOW=3 npx tsx tools/dev/bench.mts    （ほかの トレーナーも はかる・チームを 3 つ 見せる）
  *   AIA=3 AIB=2 npx tsx tools/dev/bench.mts     （AI の レベルを かえて くらべる。A: プレイヤー、B: 相手）
  *   DOUBLES=1 ONLY=_pair npx tsx tools/dev/bench.mts  （ダブルの 2 人組も はかる。format: 'double' の トレーナーは 2 対 2 で 戦う）
+ *   TIER=3 ONLY=leader_ npx tsx tools/dev/bench.mts    （証の 数で かわる 相手を 段 3 で はかる。下を 見よ）
+ *
+ * TIER=n（証の 数 n。docs/v2/FEATURES.md §11）: 相手は 証が n こ の ときの 段（TrainerDef.tiers の n 以下で いちばん 大きい 段。
+ *   段が 無ければ party）。プレイヤーの チームも「証を n こ もって つぎの ボスに いどむ ころ」の もの
+ *   （PLAN で 試練の主を n 人 たおした あとの 最初の ボスの まえの レベルと 出現表。8 こ いじょうは クリアの あと）。
+ *   どの 段を つかったかは 行の さいごに 出す（段なし = party）。SHIFT も 段の 手持ちに かかる。
  *
  * めやす（むずかしい）: 序盤 45〜65%、終盤 30〜55%。
  */
@@ -24,7 +30,7 @@ import { SPECIES } from '../../src/data/species';
 import { movesAtLevel } from '../../src/data/learnsets';
 import { createMonster, type Monster } from '../../src/game/monster';
 import { simulateBattle } from '../../src/battle/engine/sim';
-import { buildTrainerParty } from '../../src/battle/party';
+import { buildTrainerParty, pickTier } from '../../src/battle/party';
 import { trainerBattleOpts, type Difficulty } from '../../src/game/difficulty';
 import { STARTERS } from '../../src/world/story';
 import type { SpeciesData, TypeId } from '../../src/data/schema';
@@ -45,6 +51,15 @@ const SHIFT: [string, number][] = (process.env.SHIFT ?? '').split(',').filter(Bo
   return [k, Number(v)];
 });
 const shiftOf = (id: string) => SHIFT.filter(([k]) => id.startsWith(k)).reduce((a, [, v]) => a + v, 0);
+/** 証の 数（TIER=n。省略なら 段を つかわず、ボスごとの 時点で はかる） */
+const TIER = process.env.TIER === undefined || process.env.TIER === '' ? null : Number(process.env.TIER);
+if (TIER !== null && !(Number.isInteger(TIER) && TIER >= 0)) throw new Error(`TIER は 0 いじょうの 整数: ${process.env.TIER}`);
+
+/** 手持ち（party と すべての 段）の レベルを ずらす */
+function shiftTrainer(tr: TrainerDef, sh: number): TrainerDef {
+  const up = (list: TrainerDef['party']) => list.map((x) => ({ ...x, level: x.level + sh }));
+  return { ...tr, party: up(tr.party), ...(tr.tiers ? { tiers: Object.fromEntries(Object.entries(tr.tiers).map(([k, v]) => [k, up(v)])) } : {}) };
+}
 
 function mulberry(seed: number): () => number {
   let a = seed >>> 0;
@@ -170,25 +185,44 @@ const BOSSES = [
 /** クリアの あと（控えは さいごの 先頭の レベルまで きたえた として） */
 const POST = ['rival5_a', 'rival5_b', 'rival5_c', 'elite_hyoka_2', 'elite_gouki_2', 'elite_yami_2', 'elite_hime_2', 'champion_sorane_2'];
 
+/**
+ * 証を n こ もって つぎの ボスに いどむ ころ: PLAN で 試練の主（leader_）を n 人 たおした あとの、さいしょの ボスの id
+ * （そこまで いかない n は null = クリアの あと）
+ */
+function pointForBadges(n: number): string | null {
+  let leaders = 0;
+  for (const step of PLAN) {
+    if (!step.startsWith('!')) continue;
+    const id = step.slice(1);
+    if (leaders >= n) return id;
+    if (id.startsWith('leader_')) leaders++;
+  }
+  return null;
+}
+
 const curve = runCurve();
 const pools = poolsByStep();
 const order = PLAN.map((s) => s.replace(/^[!]/, ''));
 const rows: string[] = [];
-const head = `${'ボス'.padEnd(18)} エース 控え 先頭 数  勝率   のこり`;
+const tierPoint = TIER === null ? undefined : pointForBadges(TIER);
+if (TIER !== null) console.log(`段 TIER=${TIER}: チームは ${tierPoint ? `${tierPoint} の まえ` : 'クリアの あと'} の ころ`);
+const head = `${'ボス'.padEnd(18)} エース 控え 先頭 数  勝率   のこり${TIER !== null ? '  段' : ''}`;
 console.log(head);
 for (const id of [...BOSSES.sort((a, b) => order.indexOf(a.replace(/_[bc]$/, '_a')) - order.indexOf(b.replace(/_[bc]$/, '_a'))), ...POST]) {
   if (ONLY && !id.startsWith(ONLY) && !id.includes(ONLY)) continue;
   const tr = TRAINERS[id];
   if (!tr) continue;
-  const key = id.replace(/^(rival\d)_[bc]$/, '$1_a');
-  const post = POST.includes(id);
+  // TIER=n: どの 相手も 証 n この ころの チームで はかる
+  const key = tierPoint !== undefined ? tierPoint ?? 'champion_sorane' : id.replace(/^(rival\d)_[bc]$/, '$1_a');
+  const post = tierPoint !== undefined ? tierPoint === null : POST.includes(id);
   const c = post ? { lead: curve.lead, bench: curve.lead - 2 } : curve.before[key];
   const p = post ? pools['champion_sorane'] : pools[key];
   if (!c || !p) { console.log(`?? ${id}`); continue; }
   const size = Math.min(6, 1 + 2 * p.areas);
   const rng = mulberry(SEED * 7919 + id.length * 131 + id.charCodeAt(0));
   const sh = shiftOf(id);
-  const enemy = buildTrainerParty(sh ? { ...tr, party: tr.party.map((x) => ({ ...x, level: x.level + sh })) } : tr, DIFF);
+  const enemy = buildTrainerParty(sh ? shiftTrainer(tr, sh) : tr, DIFF, TIER ?? 0);
+  const tierLabel = TIER === null ? '' : `  ${pickTier(tr.tiers, TIER) ?? '段なし'}`;
   const opts = trainerBattleOpts(tr, DIFF, { battleStyle: 'set' });
   let win = 0, left = 0, team: Monster[] = [];
   for (let i = 0; i < N; i++) {
@@ -202,7 +236,7 @@ for (const id of [...BOSSES.sort((a, b) => order.indexOf(a.replace(/_[bc]$/, '_a
     if (r.winner === 0) { win++; left += r.left[0]; }
   }
   const ace = Math.max(...enemy.map((m) => m.level));
-  const line = `${id.padEnd(18)} ${String(ace).padStart(4)} ${String(c.bench).padStart(4)} ${String(c.lead).padStart(4)} ${size}  ${((win / N) * 100).toFixed(0).padStart(4)}%  ${win ? (left / win).toFixed(1) : '-'}`;
+  const line = `${id.padEnd(18)} ${String(ace).padStart(4)} ${String(c.bench).padStart(4)} ${String(c.lead).padStart(4)} ${size}  ${((win / N) * 100).toFixed(0).padStart(4)}%  ${win ? (left / win).toFixed(1) : '-'}${tierLabel}`;
   rows.push(line);
   console.log(line);
 }

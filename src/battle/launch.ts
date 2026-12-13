@@ -6,14 +6,18 @@ import { createMonster, isFainted, maxHp } from '../game/monster';
 import { healParty, markSeen } from '../game/state';
 import type { FieldScene } from '../overworld/field';
 import { MessageScene } from '../ui/message';
-import type { MapDef, SymbolBuild, TrainerDef } from '../world/types';
+import type { MapDef, PartnerDef, SymbolBuild, TrainerDef } from '../world/types';
 import { difficultyOf, trainerBattleOpts, wildBattleOpts } from '../game/difficulty';
-import { buildTrainerParty } from './party';
-// バトル施設（facilityLaunch.ts）なども ここから よぶ
-export { buildTrainerParty } from './party';
+import { buildPartnerParty, buildTrainerParty } from './party';
+// バトル施設（facilityLaunch.ts）・フィールド（証の 数で かわる 言葉）なども ここから よぶ
+export { buildPartnerParty, buildTrainerParty, trainerIntro } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
-import type { Weather } from '../data/schema';
+import { battleWeatherOf } from '../game/weather';
+import { whiteoutLoss } from '../game/relief';
+import { applyForm, refreshForms } from '../game/forms';
+import { fieldFormEnv } from '../overworld/fieldTime';
+import { trainerCutIn } from '../ui/cutIn';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -40,14 +44,14 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
   }
 }
 
-function mapWeather(w: Weather | null | undefined): Weather | null {
-  return w ?? null;
-}
-
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
   opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild } = {}): Promise<BattleResult> {
   const b = opts.build;
   const mon = createMonster(species, level, { hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? null });
+  // 姿（天気・潮）は 出会った ときに きまる。手持ちも 戦闘の はじめに きめなおす（game/forms.ts）
+  const env = fieldFormEnv(field);
+  applyForm(mon, env);
+  refreshForms(game.save.party, env);
   // シンボル個体は努力値つき（少し強い）。ぬしの 型（world/nushi.ts）が あれば その 努力値と 特性
   if (opts.symbol && !opts.legend) for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const) mon.evs[k] = 40;
   if (b?.evs) Object.assign(mon.evs, b.evs);
@@ -63,18 +67,31 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     legend: opts.legend,
     symbol: opts.symbol,
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
-    weather: mapWeather(field.weather),
+    weather: battleWeatherOf(field.weather),
     opts: { ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}) },
   });
   if (r === 'lose') await whiteout(game, field);
   return r;
 }
 
-export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef, opts: { canLose?: boolean } = {}): Promise<BattleResult> {
+/**
+ * トレーナー戦。partner を わたすと タッグバトル（相手と 2 対 2。こちらの 2 枠めは 味方トレーナー。docs/DESIGN.md §6.4.4）:
+ * 相手の format に かかわらず ダブルに なり、こちらは たたかえる モンスターが 1 体でも はじめられる。
+ * 味方の 手持ちは この 戦いの ための もの（終わったら すてる ＝ つぎも 全回復）。
+ * 勝ったのに プレイヤーの 手持ちが ぜんぶ たおれていたら（味方が 勝ちきった）、手持ちを 全回復する。
+ * tr.face（顔絵）が あれば 戦闘の 前に カットイン。
+ */
+export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef,
+  opts: { canLose?: boolean; partner?: PartnerDef } = {}): Promise<BattleResult> {
   const d = difficultyOf(game.save.settings);
-  const enemy = buildTrainerParty(tr, d);
+  // 証の 数で 手持ちの 段を えらんでから むずかしさの 補正（docs/v2/FEATURES.md §11）
+  const enemy = buildTrainerParty(tr, d, game.save.badges.length);
+  refreshForms([...enemy, ...game.save.party], fieldFormEnv(field));
   for (const m of enemy) markSeen(game.save, m.species);
-  return startBattle(game, {
+  // 顔絵の ある トレーナー（ライバル・試練の主・幹部）は 名前の 帯と 顔絵の カットイン（ui/cutIn.ts）
+  await trainerCutIn(game, tr);
+  const p = opts.partner;
+  const r = await startBattle(game, {
     kind: 'trainer',
     enemy,
     trainer: tr,
@@ -82,10 +99,13 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     bgm: tr.bgm ?? 'trainer_battle',
     canLose: opts.canLose,
     place: 'other',
-    weather: mapWeather(field.weather),
-    format: tr.format,
+    weather: battleWeatherOf(field.weather),
+    format: p ? 'double' : tr.format,
     opts: trainerBattleOpts(tr, d, game.save.settings),
+    ...(p ? { partner: { def: p, party: buildPartnerParty(p, game.save.badges.length) } } : {}),
   });
+  if (p && r === 'win' && !partyAlive(game)) healParty(game.save);
+  return r;
 }
 
 /** ダブルの しょうぶが できるか（たたかえる モンスターが 2 体 いる） */
@@ -100,8 +120,8 @@ export const DOUBLE_DECLINE = 'モンスターが 2ひき いないと しょう
 export async function whiteout(game: Game, field: FieldScene): Promise<void> {
   const s = game.save;
   const top = Math.max(1, ...s.party.map((m) => m.level));
-  const mult = [8, 16, 24, 36, 48, 64, 80, 100, 120][Math.min(8, s.badges.length)];
-  const lost = Math.min(s.money, top * mult);
+  // 半分より 多くは おとさない・さいごの 500 リンは のこる（src/game/relief.ts）
+  const lost = whiteoutLoss(s.money, top, s.badges.length);
   s.money -= lost;
   await new Promise<void>((r) => game.scenes.push(new MessageScene(game,
     `${s.name}は めのまえが まっくらに なった！${lost > 0 ? `\n${lost}リン おとして しまった……` : ''}`, () => r())));

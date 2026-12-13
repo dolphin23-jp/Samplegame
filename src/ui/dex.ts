@@ -7,7 +7,7 @@ import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { playCry } from '../audio/cry';
-import { SPECIES } from '../data/species';
+import { SPECIES_LIST } from '../data/species';
 import type { Habitat, SpeciesData } from '../data/schema';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { drawSpriteAt, fitScale, monsterSprite, type Img } from '../game/sprites';
@@ -105,7 +105,8 @@ export class DexScene extends Scene {
 
   constructor(game: Game, private onClose?: () => void) {
     super(game);
-    const list: SpeciesData[] = Object.values(SPECIES);
+    // ソラツギ図鑑（体験版の 150 種）。本編の 新種・地方の姿は ミハテ図鑑（CAMPAIGNS.mihate.dexOrder）で 出す
+    const list: SpeciesData[] = SPECIES_LIST;
     const byNum = new Map(list.map((s) => [s.num, s]));
     const max = Math.max(150, ...list.map((s) => s.num));
     this.entries = Array.from({ length: max }, (_, i) => byNum.get(i + 1));

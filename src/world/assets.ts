@@ -19,6 +19,8 @@ export const NPC_SPRITES = [
   'worker', 'sailor', 'bugkid', 'lass', 'ace_m', 'ace_f', 'shrine', 'nurse', 'clerk', 'guard', 'mystic', 'skier',
   // バトル施設の あるじ
   'mikaze',
+  // ミハテ（本編）の 主な 人物（world/mihate/cast.ts の CAST が 使う）
+  'mh_player', 'mh_kei', 'mh_nagame', 'mh_hakobe', 'mh_ito', 'mh_abumi', 'mh_kuga', 'mh_fusen', 'mh_nijimi', 'mh_yohaku_m', 'mh_yohaku_f',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -30,6 +32,8 @@ export const TRAINER_SPRITES = [
   'ace_m', 'ace_f', 'shrine', 'mystic', 'skier', 'oldman',
   // バトル施設の あるじ
   'mikaze',
+  // ミハテ（本編）の 主な 人物
+  'mh_player_back', 'mh_kei', 'mh_abumi', 'mh_nijimi', 'mh_hakobe', 'mh_nagame', 'mh_ito', 'mh_yohaku_m', 'mh_yohaku_f', 'mh_kuga',
 ] as const;
 
 /** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */
@@ -64,6 +68,9 @@ export const DECOR = [
   'barrel', 'firewood', 'stump', 'bush', 'ruin_broken', 'ruin_wall', 'ruin_block', 'crate', 'lamp', 'bench', 'mailbox',
   'flowerbed', 'well', 'boat', 'buoy', 'anchor', 'statue', 'torii', 'lantern', 'snowman', 'cart', 'pickaxe_rack',
   'rune_stone', 'boulder', 'cactus', 'shell', 'fountain', 'sign_board', 'pc_terminal',
+  // 本編（ミハテ）の そうげん
+  'big_rock', 'standing_stone', 'shirube_stone', 'stone_tablet', 'campfire', 'wagon', 'gate_fence', 'bell_post',
+  'lone_tree', 'waterwheel', 'scarecrow', 'haystack',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

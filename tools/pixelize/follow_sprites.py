@@ -51,6 +51,9 @@ FRAMES = 6
 FRONT_FACES_RIGHT = {
     "pachahashi", "namihashi", "chunpi", "kanoko", "tsuruhashigi", "tsurugiuo", "tekage", "sebira", "nagakubi",
     "kodairyu", "ankoro", "yamianko", "shinkaiou", "kumotatsu",
+    # ミハテ地方（v2）
+    "hikoro", "susurou", "hariko", "namibari", "hanekoma", "hitsujigumo", "hitsujigumo_hizakari",
+    "hitsujigumo_kosame", "tobiko", "yagori_mihate",
 }
 
 

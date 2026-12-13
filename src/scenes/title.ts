@@ -1,43 +1,71 @@
 /**
  * タイトル画面。最初のタップで音声を有効にし（iPad の Safari の制約）、メニューを出す。
- *  つづきから … レポートの つづきから（レポートが あるときだけ）
- *  はじめから … あたらしく はじめる（レポートが あれば けしてよいか たずねる。せっていは のこす）
- *  せってい   … 音の大きさ・文字の速さなど
+ *  つづきから … 3 つの スロットから えらんで つづきから（レポートが ある スロットが あるときだけ）
+ *  はじめから … スロットを えらび（レポートが あれば 2 回 たずねて うわがき）、地方を えらんで はじめる（せっていは のこす）
+ *  データ     … スロットごとに かきだす・よみこむ・けす（scenes/slots.ts）
+ *  せってい   … 音の大きさ・文字の速さなど（スロットに 共通）
  * はじめの会話（名前を決める）は マップのイベントが受け持つ。
+ * 右上の バージョン（ビルドの 日時）を タップすると さいしんかを しらべる。あたらしい バージョンが とどいたら、
+ * タイトルに いる あいだに すぐ 読みなおす（engine/update.ts）。
  */
 import { loadImage } from '../engine/assets';
-import { Scene, type Game } from '../engine/scene';
+import { Scene } from '../engine/scene';
 import { H, W } from '../engine/screen';
-import { hasItem, playTime } from '../game/state';
 import { FieldScene } from '../overworld/field';
 import { loadFieldArt } from '../overworld/art';
-import { newSave, writeSave } from '../save/save';
-import { ChoiceScene } from '../ui/choice';
+import { newSave, readSlots, slotUsed, writeMeta, writeSave, type SaveData, type SlotId, type SlotInfo } from '../save/save';
+import type { Campaign } from '../world/campaign';
+import { NEW_GAME_CLOCK } from '../game/clock';
 import { SettingsScene } from '../ui/startMenu';
 import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from '../ui/window';
+import { showDialog, type DialogButton } from '../ui/dom';
+import { hideToast, showToast } from '../ui/toast';
+import { APP_BUILD, applyUpdate, autoApplyUpdate, check, hardReload, updateReady } from '../engine/update';
+import { SlotScene, type SlotHost } from './slots';
 
-type Item = 'continue' | 'new' | 'settings';
-const LABEL: Record<Item, string> = { continue: 'つづきから', new: 'はじめから', settings: 'せってい' };
+type Item = 'continue' | 'new' | 'data' | 'settings';
+const LABEL: Record<Item, string> = { continue: 'つづきから', new: 'はじめから', data: 'データ', settings: 'せってい' };
+
+/** 右上の バージョンの 文字 */
+function versionText(): string {
+  return updateReady() ? 'こうしん します……' : `ver ${APP_BUILD.label}`;
+}
 
 /** メニューの まど（行は y + 8 から MENU_ROW ごと。タップで えらび もう一度で けってい） */
 const MENU = { x: W / 2 - 84, y: 112, w: 168 };
-/** つづきからの ときに出す レポートの なかみ */
-const INFO = { x: 20, y: 112, w: 196 };
 
-export class TitleScene extends Scene {
+/** 入れ物は そのままに、セーブの 中身を そっくり 入れかえる（main.ts や 画面が おなじ save を にぎっている） */
+function replaceSave(target: SaveData, data: SaveData): void {
+  const t = target as unknown as Record<string, unknown>;
+  for (const k of Object.keys(t)) delete t[k];
+  Object.assign(target, data);
+}
+
+export class TitleScene extends Scene implements SlotHost {
   private imgs: (HTMLImageElement | undefined)[] = [];
   private phase: 'tap' | 'menu' | 'leaving' = 'tap';
   private cursor = 0;
   private fade = 0;
-  private items: Item[];
-  private canContinue: boolean;
+  /** 3 つの スロット（読みおわるまで null。メニューは 読みおわってから） */
+  slots: SlotInfo[] | null = null;
+  /** バージョンを しらべている あいだ */
+  private checking = false;
+  /** 「あとで」と いわれたら、タイトルでも じどうで 読みなおさない */
+  private updateDeclined = false;
+  /** 読みなおして いる ところ（なにも うけつけない） */
+  private reloading = false;
 
-  constructor(game: Game, hasSave: boolean) {
-    super(game);
-    const s = game.save;
-    // started を まだ持っていない セーブでも、すすめた あとが あれば つづきから を出す
-    this.canContinue = hasSave && (s.started || s.party.length > 0 || Object.keys(s.flags).length > 0);
-    this.items = this.canContinue ? ['continue', 'new', 'settings'] : ['new', 'settings'];
+  /** メニューの 項目（つづきから は レポートの ある スロットが あるときだけ） */
+  private get items(): Item[] {
+    const any = (this.slots ?? []).some((s) => slotUsed(s.save));
+    return any ? ['continue', 'new', 'data', 'settings'] : ['new', 'data', 'settings'];
+  }
+
+  /** スロットを 読みなおす（データの 画面で よみこむ・けす の あとも。メニューの カーソルは おなじ 項目に） */
+  async refresh(): Promise<void> {
+    const keep = this.phase === 'menu' ? this.items[this.cursor] : null;
+    this.slots = await readSlots();
+    this.cursor = Math.max(0, keep ? this.items.indexOf(keep) : 0);
   }
 
   enter(): void {
@@ -49,6 +77,8 @@ export class TitleScene extends Scene {
     void loadFieldArt();
     // 音声が まだ使えないときは、さいしょの タップで 鳴りはじめる
     void this.game.audio.playBgm('title', { fadeIn: 1 });
+    this.game.audio.setAmbience(null);
+    void this.refresh();
   }
 
   /** i 行目の 文字の y */
@@ -68,6 +98,14 @@ export class TitleScene extends Scene {
       if (this.fade >= 1) g.scenes.reset(new FieldScene(g));
       return;
     }
+    // あたらしい バージョンが とどいたら、タイトルに いる あいだに 読みなおす（すすみぐあいは 消えない）
+    if (this.reloading) return;
+    if (updateReady() && !this.updateDeclined && autoApplyUpdate()) {
+      this.reloading = true;
+      return;
+    }
+    // スロットを 読みおわるまでは まつ（ふつうは すぐ）
+    if (!this.slots) return;
     if (this.phase === 'tap') {
       if (inp.pressed('a') || inp.pressed('start') || inp.tap) {
         g.audio.sfx('confirm');
@@ -75,46 +113,92 @@ export class TitleScene extends Scene {
       }
       return;
     }
-    const n = this.items.length;
+    const items = this.items;
+    const n = items.length;
     const prev = this.cursor;
     if (inp.repeat('down')) this.cursor = (this.cursor + 1) % n;
     if (inp.repeat('up')) this.cursor = (this.cursor + n - 1) % n;
     if (prev !== this.cursor) g.audio.sfx('cursor');
     let chosen = inp.pressed('a') || inp.pressed('start') ? this.cursor : -1;
-    this.items.forEach((_, i) => {
+    items.forEach((_, i) => {
       g.hits.add(`title:${i}`, this.rowRect(i), {
         tap: () => selectOrConfirm(g, i, this.cursor, (k) => { this.cursor = k; }, (k) => { chosen = k; }),
       });
     });
+    const vw = g.font.measure(versionText());
+    g.hits.add('title:version', { x: W - vw - 20, y: 0, w: vw + 20, h: 30 }, { tap: () => { void this.versionCheck(); } });
     g.hits.dispatch(inp);
     if (chosen < 0) return;
     this.cursor = chosen;
     g.audio.sfx('confirm');
-    const item = this.items[chosen];
-    if (item === 'settings') {
-      g.scenes.push(new SettingsScene(g, null));
-    } else if (item === 'continue') {
-      this.start(false);
-    } else if (this.canContinue) {
-      g.scenes.push(new ChoiceScene(g, 'いままでの レポートは きえてしまいます。\nよろしいですか？', ['はい', 'いいえ'], (i) => {
-        if (i === 0) this.start(true);
-      }));
+    const item = items[chosen];
+    if (item === 'settings') g.scenes.push(new SettingsScene(g, null));
+    else g.scenes.push(new SlotScene(g, this, item));
+  }
+
+  /** つづきから（スロットの 画面から よぶ）。せっていは スロットに 共通なので いまの ものを のこす */
+  continueSlot(slot: SlotId): void {
+    const g = this.game;
+    const info = this.slots?.find((s) => s.slot === slot);
+    if (!info || !slotUsed(info.save)) return;
+    replaceSave(g.save, { ...structuredClone(info.save), settings: g.save.settings, started: true });
+    g.slot = slot;
+    void writeMeta({ lastSlot: slot, settings: g.save.settings }).catch(() => { /* おぼえられなくても あそべる */ });
+    this.leave();
+  }
+
+  /** あたらしく はじめる（overwrite なら いままでの レポートを すぐ けす。せっていだけ のこす） */
+  newGame(slot: SlotId, campaign: Campaign, overwrite: boolean): void {
+    const g = this.game;
+    // あたらしい セーブは 1 日目の 8:00（あさ）から（game/clock.ts）
+    replaceSave(g.save, { ...newSave(campaign), clock: { ...NEW_GAME_CLOCK }, settings: g.save.settings, started: true });
+    g.slot = slot;
+    if (overwrite) void writeSave(g.save, slot).catch(() => { /* つぎの レポートで かく */ });
+    else void writeMeta({ lastSlot: slot, settings: g.save.settings }).catch(() => { /* おぼえられなくても あそべる */ });
+    this.leave();
+  }
+
+  /** バージョンを しらべる（右上を タップ）。結果を ダイアログで 出す */
+  private async versionCheck(): Promise<void> {
+    if (this.checking) return;
+    this.checking = true;
+    this.game.audio.sfx('confirm');
+    showToast('さいしんの バージョンを しらべています……', 60 * 30);
+    const r = await check({ force: true, waitMs: 20000 });
+    hideToast();
+    this.checking = false;
+    const now = `いまの バージョン: ${APP_BUILD.label}`;
+    const close: DialogButton = { label: 'とじる', primary: true };
+    const later: DialogButton = { label: 'あとで', onClick: () => { this.updateDeclined = true; } };
+    if (r.kind === 'unsupported') {
+      await showDialog('バージョン', `${now}\n（この かんきょうでは じどうの こうしんを つかいません）`, [close]);
+    } else if (r.kind === 'offline') {
+      await showDialog('バージョン', `${now}\n\nインターネットに つながって いないので しらべられませんでした。`, [close]);
+    } else if (r.kind === 'latest') {
+      await showDialog('バージョン', `${now}\nさいしん です。\n\nあたらしく ならない ときは「キャッシュを けして よみなおす」を ためして ください（レポートは きえません）。`, [
+        { label: 'キャッシュを けして よみなおす', onClick: () => { void hardReload(); } },
+        close,
+      ]);
     } else {
-      this.start(true);
+      const to = r.remote ? `（${r.remote.label}）` : '';
+      if (r.ready) {
+        await showDialog('バージョン', `${now}\nあたらしい バージョン${to}を よみこみました。`, [
+          { label: 'いま こうしん する', primary: true, onClick: applyUpdate },
+          later,
+        ]);
+      } else {
+        await showDialog('バージョン', `${now}\nあたらしい バージョン${to}が あります。\nダウンロードして よみなおします（レポートは きえません）。`, [
+          { label: 'こうしん する', primary: true, onClick: () => { void hardReload(); } },
+          later,
+        ]);
+      }
     }
   }
 
-  /** フェードして フィールドへ。fresh なら あたらしい データで（せっていだけ のこす） */
-  private start(fresh: boolean): void {
+  /** スロットの 画面などを とじて、フェードして フィールドへ */
+  private leave(): void {
     const g = this.game;
-    if (fresh) {
-      // main.ts は はじめの save を にぎっているので、入れ物は そのままに 中身を入れかえる
-      const settings = g.save.settings;
-      Object.assign(g.save, newSave(), { settings, started: true });
-      if (this.canContinue) void writeSave(g.save);
-    } else {
-      g.save.started = true;
-    }
+    while (g.scenes.top && g.scenes.top !== this) g.scenes.pop();
     g.audio.stopBgm(0.8);
     this.phase = 'leaving';
   }
@@ -182,33 +266,17 @@ export class TitleScene extends Scene {
         f.drawCenter(ctx, s, W / 2, 159, UI.text, UI.shadow);
       }
     } else {
-      drawWindow(ctx, MENU.x, MENU.y, MENU.w, this.items.length * MENU_ROW + 16);
-      this.items.forEach((it, i) => {
+      const items = this.items;
+      drawWindow(ctx, MENU.x, MENU.y, MENU.w, items.length * MENU_ROW + 16);
+      items.forEach((it, i) => {
         f.draw(ctx, LABEL[it], MENU.x + 40, this.rowY(i), UI.text, UI.shadow);
         if (i === this.cursor) drawCursor(ctx, MENU.x + 22, this.rowY(i));
       });
-      if (this.items[this.cursor] === 'continue') this.drawInfo(ctx);
     }
-    const v = 'v0.9';
-    f.drawRight(ctx, v, W - 8, 6, '#f0f6ff', '#203040');
+    f.drawRight(ctx, versionText(), W - 8, 6, '#f0f6ff', '#203040');
     if (this.fade > 0) {
       ctx.fillStyle = `rgba(16,16,24,${this.fade})`;
       ctx.fillRect(0, 0, W, H);
     }
-  }
-
-  /** レポートの なかみ（なまえ・バッジ・ずかん・プレイじかん） */
-  private drawInfo(ctx: CanvasRenderingContext2D): void {
-    const s = this.game.save;
-    const f = this.game.font;
-    const rows: [string, string][] = [['なまえ', s.name], ['バッジ', `${s.badges.length}こ`]];
-    if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
-    rows.push(['プレイじかん', playTime(s)]);
-    drawWindow(ctx, INFO.x, INFO.y, INFO.w, rows.length * 22 + 18);
-    rows.forEach(([k, v], i) => {
-      const y = INFO.y + 10 + i * 22;
-      f.draw(ctx, k, INFO.x + 14, y, UI.text, UI.shadow);
-      f.drawRight(ctx, v, INFO.x + INFO.w - 14, y, UI.text, UI.shadow);
-    });
   }
 }
