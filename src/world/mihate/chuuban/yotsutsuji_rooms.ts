@@ -12,6 +12,7 @@ import { mhHeal, mhHouse, mhShop } from './common';
 import { YO } from './flags';
 import { yotsuDojoLineup } from './trainers';
 import { daycareKeeper } from './daycare';
+import { BRANCH_ACT2_OBJECTS, branchChief, branchEnter } from './act2end';
 
 const M = 'yotsutsuji';
 
@@ -156,12 +157,9 @@ const BRANCH: MapDef = {
     '||||||||||||||||',
   ],
   objects: [
-    { kind: 'npc', id: 'branch_chief', x: 7, y: 3, sprite: 'scientist', facing: 'down', move: 'still', script: async (s) => {
-      const n = 'ぶんしょちょう';
-      await s.say('ようこそ、 みならいさん。\nヨツツジ ぶんしょへ。', n);
-      await s.say('この まわりの 3くいきは\nにし・ひがし・みなみ。 すきな じゅんで いい。', n);
-      await s.say('…… と いいたい ところだが、\nみちは まだ しらべちゅう なんだ。', n);
-    } },
+    { kind: 'npc', id: 'branch_chief', x: 7, y: 3, sprite: 'scientist', facing: 'down', move: 'still', script: branchChief },
+    // 院長の 北の ゆるし（証 6 の あと。act2end.ts）
+    ...BRANCH_ACT2_OBJECTS,
     { kind: 'decor', x: 6, y: 4, sprite: 'desk', solid: true },
     { kind: 'decor', x: 7, y: 4, sprite: 'desk', solid: true },
     { kind: 'decor', x: 8, y: 4, sprite: 'desk', solid: true },
@@ -178,6 +176,7 @@ const BRANCH: MapDef = {
     } }),
   ],
   warps: [{ x: 7, y: 9, to: M, tx: 10, ty: 14, facing: 'down' }],
+  onEnter: branchEnter,
 };
 
 // ------------------------------------------------------------ やどや・あずかりや・いえ

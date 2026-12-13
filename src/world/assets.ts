@@ -105,13 +105,15 @@ export const DECOR = [
   // 本編（ミハテ）の 雲の 上の 高原（あまのふち・イタダキむら）
   'windsock', 'glider_rack', 'rock_post', 'drift_rock', 'race_flag', 'race_flag_blue', 'fog_horn', 'fog_horn_broken',
   'windmill_small', 'windmill', 'tensoku_far',
+  // 本編（ミハテ）の 霧の うみの のろし台の 町（ノロシ）
+  'light_road', 'net_rack', 'bollard', 'fog_bell',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',
 ] as const;
 
 /** 地面に はりつく 置き物（足もとの y で ならべず、人の 下に 描く） */
-export const FLAT_DECOR: ReadonlySet<string> = new Set(['sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand']);
+export const FLAT_DECOR: ReadonlySet<string> = new Set(['sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road']);
 
 /** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */
 export const BATTLE_BGS = [

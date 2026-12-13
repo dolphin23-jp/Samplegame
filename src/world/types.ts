@@ -449,6 +449,8 @@ export interface FogDef {
   first?: { flag: string; text: string[] };
   hideIf?: string;
   showIf?: string;
+  /** この 時間帯・天気の ときだけ ある 霧（ノロシの したの だんは 霧の 日だけ まよう。省略は いつでも） */
+  when?: EnvCond;
   /**
    * 見た目（省略は 白い 霧）。'sand' は ながれずな: 霧の もやは 出さず、道を はずれた マスに うずまく すなを 描く。
    * 道は 時間帯で 見える（あさ〜ゆうがたは 道の 上に 長い かげ、ゆうがた〜よるは 道の すなてつが ひかる。game/desert.ts）

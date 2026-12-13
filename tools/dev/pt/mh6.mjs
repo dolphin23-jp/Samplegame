@@ -5,7 +5,7 @@
  * → しるべいし → 先代の こや（よるまで まつ・オーロラ）→ みずうみの しま（ひかる ゆきだまり）
  * → もり（よる: こおった かわを すべって わたる）→ しるべいし 2・3 → ザラメが しれんを ひらく
  * → こおりあなの しれん（つりあなに おちて やりなおし → すべって おくへ）→ 証 → 道具の 届け
- * → きたのねみち（つたの がけ → とうげの みはり。いまは ここまで）。
+ * → きたのねみち（つたの がけ → とうげの みはり。院長の ゆるしまで とめる）。
  * start は 書かない（window.__devMihate({ area: 'neyuki', badges: 4 }) で 第2幕の 区域を 1 つ おえた セーブを つくる）。
  */
 export default async function (pt) {
@@ -188,7 +188,7 @@ export default async function (pt) {
     await shot('shirakaba_delivery');
   });
 
-  await pt.stage('きたのねみち（いまは ここまで）', async () => {
+  await pt.stage('きたのねみち（院長の ゆるしまで みはりが とめる）', async () => {
     await pt.go('neyuki');
     await pt.go('sokusen11');
     await pt.walk(19, 32);

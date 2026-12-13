@@ -16,7 +16,9 @@
  *   mh6（第2幕 東 ネユキの もり。しらかばみち → うすい こおりの かわ（ひる・よる）→ シラカバむら → こおった おがわ → みずうみの カスレ
  *   → オーロラ → こおりあなの しれん → 届け → きたのねみち の みはり）・
  *   mh7（第2幕 南 ソコゾラ。だんだんざかの ほらあな → いりぐちどう（暗やみ・結晶の灯）→ 町（ひる・よる）→ ほしぞこの ほら
- *   （光の すじ・ボカシ・くずれ）→ 大結晶 → ちていこ → ほしよみの まど → 届け → 湖の そこの 壁画）。
+ *   （光の すじ・ボカシ・くずれ）→ 大結晶 → ちていこ → ほしよみの まど → 届け → 湖の そこの 壁画）・
+ *   mh8（第2幕の おわり → ハブ3 ノロシ。ヨツツジの ケイ 3 → 院長の 北の ゆるし → きりの とうげ（まよい霧）→ ノロシ → よるの のろし台
+ *   （ひかりの みち・ぬりて）→ みなと（はれ・霧の 日）→ さんばし・ひがしの はし・きたの みさき → きたのねみち）。
  * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
@@ -206,7 +208,10 @@ function installHelpers(base) {
       }
       // 霧（MapDef.fogs）の 中で 道から はずれる マスは ふまない（入口へ もどされる。霧の 道は 章の ファイルで 1 マスずつ 歩く）
       const lost = new Set();
-      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf]));
+      // when（時間帯・天気。ノロシの したの だんは 霧の 日だけ）も みる
+      const env = window.__game.debug?.info?.() ?? null;
+      const envOk = (c) => !c || !env || ((!c.time?.length || c.time.includes(env.time)) && (!c.weather?.length || c.weather.includes(env.weather)));
+      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf])) && envOk(fg.when);
       const inR = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
       for (const fg of m.def.fogs ?? []) {
         if (!fogOn(fg)) continue;

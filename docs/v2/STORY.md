@@ -468,7 +468,6 @@
 | もんの いしぶみ 4 つ（依頼 Q33） | 北・西・東の もん、ふるい もんの 裏（つち） | — | `mh_yo_tablet1`〜`4` |
 | いちばの ちょうめん（伝承 #13） | `yotsutsuji_market` | — | `mh_yo_ledger` |
 | あずかりやを はじめて たずねる（かわらずのおまもり。あずける・タマゴ。FEATURES.md §7） | `yotsutsuji_daycare` | — | `mh_yo_daycare` |
-| もんばんの ことば「いまは ヨツツジまで」（1 回） | 西・北の もん（東は ネユキへ ひらいた） | — | `mh_yo_content_end` |
 
 ### 5.4 第2幕
 | # | できごと | 場所 | 条件 | 立つフラグ |
@@ -478,8 +477,8 @@
 | B3 | 第2幕のタッグ戦 | B2 のうち 2 つめ | `mh_yohaku_inc == 4` | `mh_tag2_done`（ハコベの相棒が進化） |
 | B4 | （区域ごと）試練・証 | 試練の場 | B2 ＋ あらまし図 | `mb_hari` `mb_kooriana` `mb_hoshizoko` |
 | B5 | 道具の届け（証 4：つち・つな） | 証をもらった町 | 証 4 | `mh_tool_tsuchi` |
-| B6 | ケイ 3（姉のことを話す） | `yotsutsuji` | 証 5 で ヨツツジに入る | `mh_kei3_done` |
-| B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ） | `yotsutsuji_branch` | 証 6 | `mh_act2_report` `mh_tool_dive_glide` |
+| B6 | ケイ 3（姉のことを話す） | `yotsutsuji` ひろば | 証 5 の 届け（`mh_kei3_called`）のあと ひろばに入る | `mh_kei3_done`（`chuuban/act2end.ts`） |
+| B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ。届けで もらって いれば わたさない） | `yotsutsuji_branch` | 証 6 の 届け（`mh_act2_called`）のあと ぶんしょに入る | `mh_act2_report` `mh_tool_dive_glide`（北の もん・きたのねみちの みはりが とおす） |
 
 イサゴ（第2幕 西）の くわしい フラグ（`src/world/mihate/isago/flags.ts`。頭は `mh_is_`）：
 
@@ -517,7 +516,7 @@
 | 道具の 届け | `shirakaba` 試練の 前の みち | 試練の あと | `mh_ne_delivered` |
 | オーロラの よるに みずうみの しま（依頼 Q44） | `neyuki_lake` | — | `mh_ne_aurora_island` |
 | りょうしの こや（依頼 Q45） | `neyuki_hut` | よじのぼり | `mh_ne_hut_seen` |
-| きたのねみちの みはり（いまは ここまで） | `sokusen11` 北の はし | — | `mh_ne_north_guard` |
+| きたのねみちの みはり（院長の ゆるしの あとは とおす） | `sokusen11` 北の はし | — | `mh_ne_north_guard` |
 
 ソコゾラ（第2幕 南）の くわしい フラグ（`src/world/mihate/sokozora/flags.ts`。頭は `mh_so_`）：
 
@@ -556,6 +555,20 @@
 | C8 | 霧の主の暴走、ノロシが霧に | `noroshi` | C7 のあとノロシへ | `mh_noroshi_fog` |
 | C9 | きりの ね：タッグ（カスレ・ニジミ）、霧の主 | `kiri_no_ne` | C8 | `mh_tag3_done` `mh_kiri_calmed`（つかまえたら `mh_kiri_caught`） |
 | C10 | トオミじまが現れる | `noroshi` 北の岬 | C9 | `mh_toomi_revealed` |
+
+ノロシ・きりの とうげ の くわしい フラグ（`src/world/mihate/noroshi/flags.ts`。頭は `mh_no_`。C5・C6・C10 は まだ フックと TODO だけで、`mh_tsuzuri_defect` `mh_kei4_done` `mh_toomi_revealed` は どこでも 立たない）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| きりの とうげの まよい霧で はじめて もどされる | `sokusen12` うえの くさはら | — | `mh_no_pass_fog` |
+| とうげの みはらしで 霧の うみを みる | `sokusen12` いただき | — | `mh_no_pass_view` |
+| ノロシに 着く（のろしもり: 10 年 霧が こく なった・トオミじまが きえた） | `noroshi` | B7 | `mh_hub3_arrived` |
+| ぜんせんじょで ナガメ・ハコベ（第3幕の 2 区域） | `noroshi_outpost` | C1 | `mh_no_outpost_talk` |
+| のろしだいの 土台の いしぶみ（伝承 #20） | `noroshi` のろし台の まえ | — | `mh_no_beacon_stone` |
+| のろしの 火を はじめて みる | `noroshi_beacon_3f` | ゆうがた〜よる | `mh_no_beacon_lit` |
+| みなとの まよい霧で はじめて もどされる | `noroshi` したの だん | 天気 霧 | `mh_no_harbor_fog` |
+| きたの みさきの 霧に もどされる | `noroshi` きたの みさき | `mh_toomi_revealed` の まえ | `mh_no_cape_fog` |
+| のろしの ばん（依頼 Q50）: ぬりて 2 人 | `noroshi_beacon_2f`・`_3f` | ゆうがた〜よる | `trainer_mh_grunt_no_a` `trainer_mh_grunt_no_b` |
 
 あまのふち（第3幕 東）の くわしい フラグ（`src/world/mihate/amanofuchi/flags.ts`。頭は `mh_am_`）：
 

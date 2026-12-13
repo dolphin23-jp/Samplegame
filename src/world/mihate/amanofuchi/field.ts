@@ -317,8 +317,8 @@ export const AMANOFUCHI: MapDef = {
   ukiiwa: LANES,
   onEnter: fogUntilKasure,
   warps: [
-    { x: WEST.x, y: WEST.y, to: 'noroshi', tx: 1, ty: 1, entry: 'from_amanofuchi' },
-    { x: WEST.x, y: WEST.y + 1, to: 'noroshi', tx: 1, ty: 1, entry: 'from_amanofuchi' },
+    { x: WEST.x, y: WEST.y, to: 'noroshi', tx: 45, ty: 24, entry: 'from_amanofuchi' },
+    { x: WEST.x, y: WEST.y + 1, to: 'noroshi', tx: 45, ty: 24, entry: 'from_amanofuchi' },
     { x: VILLAGE.x, y: VILLAGE.y, to: 'itadaki', tx: 1, ty: 20, entry: 'from_amanofuchi' },
     { x: VILLAGE.x, y: VILLAGE.y + 1, to: 'itadaki', tx: 1, ty: 21, entry: 'from_amanofuchi' },
     { x: PEAK.x, y: PEAK.y, to: 'amanofuchi_peak', tx: 15, ty: 46, entry: 'from_amanofuchi' },

@@ -5,6 +5,7 @@
  * はりの 道具（needle。おばあちゃんの はりばこ）を 持っていると、はりが 道の すこし 先を さす。
  */
 import type { FogDef, MapDef } from '../world/types';
+import { envMatches, worldEnv, type WorldEnv } from './weather';
 
 type Flags = Record<string, boolean>;
 
@@ -34,16 +35,17 @@ function within(r: { x: number; y: number; w: number; h: number }, x: number, y:
   return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
 }
 
-/** いま ある 霧か */
-export function fogActive(f: FogDef, flags: Flags): boolean {
+/** いま ある 霧か（フラグと、when の 時間帯・天気。env の 省略は いまの ようす） */
+export function fogActive(f: FogDef, flags: Flags, env: WorldEnv = worldEnv()): boolean {
   if (f.hideIf && flags[f.hideIf]) return false;
   if (f.showIf && !flags[f.showIf]) return false;
+  if (f.when && !envMatches(f.when, env)) return false;
   return true;
 }
 
 /** (x, y) を おおう 霧（いまある もの） */
-export function fogAt(def: MapDef, x: number, y: number, flags: Flags = {}): FogDef | null {
-  for (const f of def.fogs ?? []) if (fogActive(f, flags) && within(f, x, y)) return f;
+export function fogAt(def: MapDef, x: number, y: number, flags: Flags = {}, env: WorldEnv = worldEnv()): FogDef | null {
+  for (const f of def.fogs ?? []) if (fogActive(f, flags, env) && within(f, x, y)) return f;
   return null;
 }
 
