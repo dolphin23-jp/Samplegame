@@ -424,7 +424,7 @@
 | A-西1 | （アシナミ）霧の 中州の 子を つれもどす | `ashinami` 霧の 中州 | — （はりばこ） | `mh_as_child` |
 | A-西2 | （アシナミ）水門を 内側から あける（ちかみち） | `ashinami` すいもん | — | `mh_as_suimon` |
 | A-西3 | （アシナミ）試練の あと・道具の届け | `trial_takayuka` → `takayuka` 北の さく | 証 `mb_hishi` | `mh_trial_takayuka_done` → `mh_ty_delivered` |
-| A-西4 | （アシナミ）ひがたみちを ぬけて ニイハリへ（目あての おわり） | `sokusen3` 東の はし | — | `mh_as_south` |
+| A-西4 | （アシナミ）ひがたみちを ぬけて ニイハリへ（よりみち。目あては とどけで おわり） | `sokusen3` 東の はし | — | `mh_as_south` |
 
 ベニガラ（第1幕 南）の くわしい フラグ（`src/world/mihate/benigara/flags.ts`）：
 
