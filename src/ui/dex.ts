@@ -7,7 +7,19 @@ import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { playCry } from '../audio/cry';
-import { SPECIES_LIST } from '../data/species';
+import { ITEMS } from '../data/items';
+import { MIHATE_DEX } from '../data/dexMihate';
+import { SPECIES, SPECIES_LIST } from '../data/species';
+import { TIME_NAME } from '../game/clock';
+import {
+  pointsToNext, RESEARCH_MAX, RESEARCH_REVEAL, researchLevel, researchOf, type ResearchKey,
+} from '../game/research';
+import { WEATHER_NAME } from '../game/weather';
+import { wildItemOf } from '../game/wildItems';
+import { CAMPAIGNS } from '../world';
+import { habitatOf, habitatSummary } from '../world/habitat';
+import { getMapDef, hasMap } from '../world/maps';
+import { MapScene } from './regionMap';
 import type { Habitat, SpeciesData } from '../data/schema';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { drawSpriteAt, fitScale, monsterSprite, type Img } from '../game/sprites';
@@ -28,8 +40,16 @@ const DETAIL_BTNS = [
   { id: 'cry', label: 'なきごえ', x: 264, w: 112 },
   { id: 'prev', label: '▲まえ', x: 384, w: 76 },
   { id: 'next', label: '▼つぎ', x: 468, w: 76 },
+  { id: 'study', label: 'しらべ', x: 552, w: 76 },
 ] as const;
+/** しらべの ページの 数の 名前（docs/v2/FEATURES.md §9） */
+const STUDY_ROWS: [ResearchKey, string][] = [
+  ['seen', 'みた'], ['caught', 'つかまえた'], ['defeated', 'たおした'], ['evolved', 'しんか'],
+  ['seenNight', 'よるに みた'], ['seenWeather', 'てんきの ひ'], ['hatched', 'うまれた'],
+];
 const DETAIL_BTN_Y = 222;
+/** しらべの ページの「ちずで みる」 */
+const MAP_BTN = { x: 264, y: DETAIL_BTN_Y, w: 112, h: 36 };
 
 /** 前に見ていた位置（次に開いたとき、そこから） */
 let lastIndex = 0;
@@ -102,14 +122,23 @@ export class DexScene extends Scene {
   private cursor: number;
   private scroller = new Scroller(LIST.rowH);
   private detail = false;
+  /** くわしい ページで「しらべ」（調査の 段階）を 出している */
+  private study = false;
 
   constructor(game: Game, private onClose?: () => void) {
     super(game);
-    // ソラツギ図鑑（体験版の 150 種）。本編の 新種・地方の姿は ミハテ図鑑（CAMPAIGNS.mihate.dexOrder）で 出す
-    const list: SpeciesData[] = SPECIES_LIST;
-    const byNum = new Map(list.map((s) => [s.num, s]));
-    const max = Math.max(150, ...list.map((s) => s.num));
-    this.entries = Array.from({ length: max }, (_, i) => byNum.get(i + 1));
+    let max: number;
+    if (game.save.campaign === 'mihate') {
+      // ミハテ図鑑（data/dexMihate.ts の ならび。まだ データの ない 番号は ――――）
+      this.entries = MIHATE_DEX.map((id) => SPECIES[id]);
+      max = this.entries.length;
+    } else {
+      // ソラツギ図鑑（体験版の 150 種）
+      const list: SpeciesData[] = SPECIES_LIST;
+      const byNum = new Map(list.map((s) => [s.num, s]));
+      max = Math.max(150, ...list.map((s) => s.num));
+      this.entries = Array.from({ length: max }, (_, i) => byNum.get(i + 1));
+    }
     this.seen = new Set(game.save.seen);
     this.caught = new Set(game.save.caught);
     this.cursor = Math.min(lastIndex, max - 1);
@@ -258,14 +287,33 @@ export class DexScene extends Scene {
     const hits = g.hits;
     hits.add('dex:back', BACK, { tap: () => { g.audio.sfx('cancel'); this.detail = false; } });
     for (const b of DETAIL_BTNS) {
+      if (this.study && b.id === 'cry') continue;
       hits.add(`dex:${b.id}`, { x: b.x, y: DETAIL_BTN_Y, w: b.w, h: 36 }, {
         tap: () => {
           if (b.id === 'cry') void playCry(g, this.entries[this.cursor]!.id);
+          else if (b.id === 'study') { this.study = !this.study; g.audio.sfx('cursor'); }
           else this.step(b.id === 'prev' ? -1 : 1);
         },
       });
     }
+    if (this.study) hits.add('dex:map', MAP_BTN, { tap: () => this.openHabitatMap() });
     hits.dispatch(inp);
+  }
+
+  /** この 種族の 出る マップ（その 旅の 出現表から） */
+  private habitat(sp: SpeciesData) {
+    return habitatOf(sp.id, CAMPAIGNS[this.game.save.campaign].maps);
+  }
+
+  /** しらべの 段階が 1 から: 地図に すみかの 点を 出す */
+  private openHabitatMap(): void {
+    const g = this.game;
+    const sp = this.entries[this.cursor]!;
+    const lv = researchLevel(researchOf(g.save, sp.id));
+    const entries = this.habitat(sp);
+    if (lv < RESEARCH_REVEAL.habitat || !entries.length) { g.audio.sfx('bump'); return; }
+    g.audio.sfx('confirm');
+    g.scenes.push(new MapScene(g, undefined, { name: sp.name, entries }));
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -385,10 +433,18 @@ export class DexScene extends Scene {
     f.drawRight(ctx, `${sp.dex.height.toFixed(1)}m`, x + 196, 80, UI.text, UI.shadow);
     f.draw(ctx, 'おもさ', x, 104, UI.dim);
     f.drawRight(ctx, `${sp.dex.weight.toFixed(1)}kg`, x + 196, 104, UI.text, UI.shadow);
-    f.draw(ctx, 'すみか', x, 136, UI.dim);
-    const places = sp.habitat.map((h) => HABITAT_NAMES[h] ?? h).join('・') || 'ふめい';
-    f.wrap(places, W - 252 - 40).slice(0, 2).forEach((line, i) => f.draw(ctx, line, x, 160 + i * 22, UI.text, UI.shadow));
-    for (const b of DETAIL_BTNS) button(ctx, g, b.label, b.x, DETAIL_BTN_Y, b.w, 36);
+    if (this.study) {
+      drawWindow(ctx, 248, 4, W - 252, 268);
+      this.renderStudy(ctx, sp);
+    } else {
+      f.draw(ctx, 'すみか', x, 136, UI.dim);
+      const places = sp.habitat.map((h) => HABITAT_NAMES[h] ?? h).join('・') || 'ふめい';
+      f.wrap(places, W - 252 - 40).slice(0, 2).forEach((line, i) => f.draw(ctx, line, x, 160 + i * 22, UI.text, UI.shadow));
+    }
+    for (const b of DETAIL_BTNS) {
+      if (this.study && b.id === 'cry') continue;
+      button(ctx, g, b.id === 'study' && this.study ? 'ずかん' : b.label, b.x, DETAIL_BTN_Y, b.w, 36);
+    }
 
     // 下: 説明（つかまえた種族だけ）
     drawWindow(ctx, 4, 276, BACK.x - 8, 80);
@@ -399,4 +455,60 @@ export class DexScene extends Scene {
     }
     button(ctx, g, 'もどる', BACK.x, BACK.y, BACK.w, BACK.h);
   }
+
+  /**
+   * しらべの ページ（docs/v2/FEATURES.md §9）: 段階（★）と 数。段階が すすむと
+   * 1: 出る ばしょ（と 地図の 点）・2: 時間帯・3: 天気・4: もっている 道具 が わかる。
+   */
+  private renderStudy(ctx: CanvasRenderingContext2D, sp: SpeciesData): void {
+    const g = this.game;
+    const f = g.font;
+    const r = researchOf(g.save, sp.id);
+    const lv = researchLevel(r);
+    const x = 268;
+    f.draw(ctx, 'しらべ', x, 16, UI.dim);
+    for (let i = 0; i < RESEARCH_MAX; i++) star(ctx, x + 60 + i * 20, 17, i < lv);
+    const next = pointsToNext(r);
+    f.drawRight(ctx, lv >= RESEARCH_MAX ? 'かんぺき！' : `つぎまで ${next}`, W - 24, 16, lv >= RESEARCH_MAX ? UI.accent : UI.dim);
+    // 数（3 列）
+    STUDY_ROWS.forEach(([k, label], i) => {
+      const cx = x + (i % 3) * 122;
+      const cy = 42 + Math.floor(i / 3) * 20;
+      f.draw(ctx, label, cx, cy, UI.dim);
+      f.drawRight(ctx, String(Math.min(999, r[k] ?? 0)), cx + 114, cy, UI.text, UI.shadow);
+    });
+    // 段階で わかる こと
+    const entries = this.habitat(sp);
+    const sum = habitatSummary(entries);
+    const hidden = '？？？';
+    let y = 110;
+    const line = (label: string, text: string, open: boolean) => {
+      f.draw(ctx, label, x, y, UI.dim);
+      const t = open ? text : hidden;
+      const ws = f.wrap(t, W - 252 - 40 - 88);
+      ws.slice(0, 2).forEach((l, i) => f.draw(ctx, l, x + 88, y + i * 20, open ? UI.text : UI.dim, open ? UI.shadow : undefined));
+      y += Math.min(2, Math.max(1, ws.length)) * 20 + 4;
+    };
+    const mapNames = [...new Set(entries.map((e) => (hasMap(e.map) ? getMapDef(e.map).name : e.map)))];
+    const placeText = mapNames.length ? mapNames.slice(0, 3).join('・') + (mapNames.length > 3 ? ` ほか${mapNames.length - 3}` : '') : 'のやまでは みかけない';
+    line('ばしょ', placeText, lv >= RESEARCH_REVEAL.habitat);
+    const timeText = !entries.length ? 'ー' : sum.times === null || sum.times.length === 4 ? 'いつでも' : sum.times.map((t) => TIME_NAME[t]).join('・');
+    line('じかん', timeText, lv >= RESEARCH_REVEAL.time);
+    const weatherText = !entries.length ? 'ー' : sum.weathers.length ? `${sum.weathers.map((w) => WEATHER_NAME[w]).join('・')}に よく でる` : 'てんきに かかわらず';
+    line('てんき', weatherText, lv >= RESEARCH_REVEAL.weather);
+    const item = ITEMS[wildItemOf(sp)]?.name ?? 'ー';
+    line('もちもの', `${item}を もつ ことが ある`, lv >= RESEARCH_REVEAL.items);
+    // ちずで みる（段階 1 から）
+    const can = lv >= RESEARCH_REVEAL.habitat && entries.length > 0;
+    button(ctx, g, 'ちずで みる', MAP_BTN.x, MAP_BTN.y, MAP_BTN.w, MAP_BTN.h, can);
+  }
+}
+
+/** しらべの ★（10×10） */
+function star(ctx: CanvasRenderingContext2D, x: number, y: number, on: boolean): void {
+  const rows = ['....##....', '....##....', '...####...', '##########', '.########.', '..######..', '..######..', '.###..###.', '.##....##.', '##......##'];
+  ctx.fillStyle = on ? '#f8c830' : '#a8b0b8';
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) if (row[i] === '#') ctx.fillRect(x + i, y + j, 1, 1);
+  });
 }

@@ -110,6 +110,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'watabo', num: 15, name: 'ワタボウシ', types: ['grass'], base: [55, 40, 50, 60, 60, 25],
+    eggMoves: ['hohoemi_kaze', 'yurikago_uta', 'hane_tatamu'],
     abilities: ['chlorophyll', 'overcoat'], hidden: 'misty_surge', catchRate: 235, expYield: 56, growth: 'medium_fast', evYield: { spd: 1 },
     evo: [{ to: 'watagumo', level: 18 }], style: 'special', coverage: ['fairy'], habitat: ['field', 'village'], rarity: 'common',
     dex: { category: 'わたげモンスター', height: 0.3, weight: 0.8, text: 'あたまの はっぱで ひなたぼっこを すると からだの わたげが ふわふわに ふくらむ。' },
@@ -145,6 +146,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'pettan', num: 20, name: 'ペッタン', types: ['normal'], base: [60, 60, 50, 35, 45, 50],
+    eggMoves: ['bikkuri_pachin', 'nobizakari_punch', 'pokapoka_punch'],
     abilities: ['guts', 'iron_fist'], hidden: 'scrappy', catchRate: 200, expYield: 58, growth: 'fast', evYield: { atk: 1 },
     evo: [{ to: 'kineusa', item: 'moon_stone' }], style: 'physical', coverage: ['fighting', 'fairy'], habitat: ['field', 'village'], rarity: 'common',
     dex: { category: 'もちつきモンスター', height: 0.4, weight: 3.5, text: 'みみで きねを にぎり おもちを ぺったん ぺったん つく。 つきの よるは ひときわ はりきる。' },
@@ -350,6 +352,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'urinbo', num: 49, name: 'ウリンボ', types: ['normal'], base: [55, 65, 50, 30, 40, 60],
+    eggMoves: ['doronko_tackle', 'ishikoro_nage', 'oiharai_koe'],
     abilities: ['reckless', 'thick_fat'], hidden: 'rock_head', catchRate: 190, expYield: 58, growth: 'medium_fast', evYield: { atk: 1 },
     evo: [{ to: 'moushishi', level: 28 }], style: 'physical', coverage: ['ground', 'rock'], habitat: ['forest', 'mountain'], rarity: 'common',
     dex: { category: 'うりぼうモンスター', height: 0.4, weight: 8.0, text: 'せなかに うりの ような しまもようが ある。 まっすぐ はしりだすと なかなか とまれない。' },
@@ -1024,6 +1027,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 準伝説（島と遺跡と空の守り手）─────────
   {
     id: 'shimakujira', num: 143, name: 'シマクジラ', types: ['water', 'grass'], base: [110, 85, 100, 100, 100, 85],
+    eggGroups: ['none'],
     abilities: ['tide_heart'], hidden: 'regenerator', catchRate: 3, expYield: 300, growth: 'slow', evYield: { hp: 3 },
     style: 'special', coverage: ['ice', 'ground'], habitat: ['special'], rarity: 'special',
     dex: { category: 'しまくじらモンスター', height: 12.0, weight: 2400.0, text: 'せなかに サンゴしょうと やしの きを のせて うみを ただよう。 シオサイ島は この せなかから はじまったと いう。' },
@@ -1031,6 +1035,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'enzan', num: 144, name: 'エンザン', types: ['fire', 'ground'], base: [100, 120, 105, 90, 80, 85],
+    eggGroups: ['none'],
     abilities: ['drought'], hidden: 'pressure', catchRate: 3, expYield: 300, growth: 'slow', evYield: { atk: 3 },
     style: 'physical', coverage: ['rock', 'fighting'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'かざんモンスター', height: 3.2, weight: 950.0, text: 'せなかの かこうから ようがんを ふきあげる。 ホムラ島の かざんは この モンスターが しずめていると いう。' },
@@ -1038,6 +1043,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'ginsetsu', num: 145, name: 'ギンセツ', types: ['ice', 'psychic'], base: [90, 75, 90, 120, 115, 90],
+    eggGroups: ['none'],
     abilities: ['snow_warning'], hidden: 'ice_body', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 2, spd: 1 },
     style: 'special', coverage: ['fairy', 'water'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'ぎんせつモンスター', height: 2.0, weight: 180.0, text: 'オーロラの つのを もつ ぎんいろの しか。 その あしあとには こおりの はなが さき ユキミ島に ゆきを よぶ。' },
@@ -1045,6 +1051,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kagamimori', num: 146, name: 'カガミモリ', types: ['steel', 'fairy'], base: [95, 110, 120, 70, 100, 80],
+    eggGroups: ['none'],
     abilities: ['clear_body'], hidden: 'justified', catchRate: 3, expYield: 300, growth: 'slow', evYield: { def: 3 },
     style: 'physical', coverage: ['psychic', 'rock'], habitat: ['special'], rarity: 'special',
     dex: { category: 'かがみもりモンスター', height: 2.8, weight: 520.0, text: 'だいいせきの おくを まもる ばんにん。 むねの かがみに うつった わるい こころを はねかえすと いう。' },
@@ -1052,6 +1059,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kumoei', num: 147, name: 'クモエイ', types: ['flying', 'psychic'], base: [100, 80, 90, 110, 110, 90],
+    eggGroups: ['none'],
     abilities: ['pressure'], hidden: 'magic_guard', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 1, spd: 2 },
     style: 'special', coverage: ['electric', 'water'], habitat: ['special'], rarity: 'special',
     dex: { category: 'うんかいモンスター', height: 6.0, weight: 300.0, text: 'うんかいを ゆったりと およぐ そらの まもりて。 つばさを ひろげると アマツシマに やさしい かぜが ふく。' },
@@ -1060,6 +1068,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 伝説・幻 ─────────
   {
     id: 'amakakeru', num: 148, name: 'アマカケル', types: ['dragon', 'flying'], base: [105, 140, 100, 130, 100, 105],
+    eggGroups: ['none'],
     abilities: ['sky_sovereign'], hidden: 'multiscale', catchRate: 3, expYield: 340, growth: 'slow', evYield: { atk: 3 },
     style: 'mixed', coverage: ['fire', 'electric'], habitat: ['special'], rarity: 'special',
     dex: { category: 'そらのおうモンスター', height: 7.0, weight: 400.0, text: 'そらを おさめる りゅうの おう。 はばたくと くもが さけて にじが かかる。 アマツシマを うかべていると いう。' },
@@ -1067,6 +1076,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'tsuchinomiya', num: 149, name: 'ツチノミヤ', types: ['ground', 'rock'], base: [120, 140, 130, 90, 100, 100],
+    eggGroups: ['none'],
     abilities: ['sand_stream'], hidden: 'solid_rock', catchRate: 3, expYield: 340, growth: 'slow', evYield: { atk: 1, def: 2 },
     style: 'physical', coverage: ['fighting', 'steel'], habitat: ['special'], rarity: 'special',
     dex: { category: 'だいちのおうモンスター', height: 6.5, weight: 2200.0, text: 'だいちを おさめる おう。 ながい ねむりの あいだに からだの うえに やまや もりが できると いう。' },
@@ -1074,6 +1084,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kakehashi', num: 150, name: 'カケハシ', types: ['psychic', 'steel'], base: [100, 100, 100, 100, 100, 100],
+    eggGroups: ['none'],
     abilities: ['rune_ward'], hidden: 'serene_grace', catchRate: 3, expYield: 300, growth: 'slow', evYield: { hp: 1, def: 1, spd: 1 },
     style: 'mixed', coverage: ['fairy', 'electric'], habitat: ['special'], rarity: 'special',
     dex: { category: 'はしもりモンスター', height: 1.2, weight: 60.0, text: 'てんの はしを まもる ふしぎな モンスター。 ルーンの ひかりで そらと だいちを つなぎなおす ちからを もつ。' },

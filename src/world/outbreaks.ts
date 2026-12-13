@@ -128,8 +128,13 @@ export function rollOutbreak(o: Outbreak | null, place: OutbreakPlace, table: re
 
 /** けいじばん・いらいの きろくに 出す 文（「ハテナシの はらで ハネコマが たくさん でている らしい」） */
 export function outbreakLines(save: SaveData, now?: Date): string[] {
-  return todaysOutbreaks(save, now).map((o) => {
-    const place = hasMap(o.map) ? getMapDef(o.map).name : o.map;
-    return `${place}で ${SPECIES[o.species]?.name ?? o.species}が\nたくさん でている らしい`;
-  });
+  return outbreakNames(save, now).map((o) => `${o.place}で ${o.name}が\nたくさん でている らしい`);
+}
+
+/** きょうの 大量発生の 場所の 名前と 種族の 名前 */
+export function outbreakNames(save: SaveData, now?: Date): { place: string; name: string }[] {
+  return todaysOutbreaks(save, now).map((o) => ({
+    place: hasMap(o.map) ? getMapDef(o.map).name : o.map,
+    name: SPECIES[o.species]?.name ?? o.species,
+  }));
 }

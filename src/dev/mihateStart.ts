@@ -5,6 +5,7 @@
  * area: 'neyuki' なら 第1幕と 中盤を おえて ヨツツジに 着いた セーブで、ヨツツジの ひがしの もんから（証 3 こ・しるべの すず。
  *   badges を 4〜5 に すると 第2幕の ほかの 区域を おえた ことに する。tools/dev/pt/mh6.mjs）。
  * area: 'sokozora' なら おなじ セーブで だんだんざか（sokusen7）の ソコゾラへの ほらあなの まえから（tools/dev/pt/mh7.mjs）。
+ * area: 'yotsutsuji' なら おなじ セーブで ヨツツジの あずかりやの まえから（タマゴの 通しプレイ。tools/dev/pt/mhegg.mjs）。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
  * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
@@ -35,7 +36,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami' | 'neyuki' | 'sokozora';
+  area?: 'hatenashi' | 'ashinami' | 'neyuki' | 'sokozora' | 'yotsutsuji';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -56,6 +57,8 @@ const AREA_START = {
   ashinami: { map: 'sokusen2', x: 38, y: 40, facing: 'left', badge: 'mb_hishi' },
   neyuki: { map: 'yotsutsuji', x: 56, y: 29, facing: 'right', badge: 'mb_kooriana' },
   sokozora: { map: 'sokusen7', x: 33, y: 32, facing: 'down', badge: 'mb_hoshizoko' },
+  // あずかりやの もんの まえ（区域の 証は ない）
+  yotsutsuji: { map: 'yotsutsuji', x: 42, y: 39, facing: 'up', badge: '' },
 } as const;
 
 /** 第1幕の おわりと 中盤（ほうこくかい・しるべの すず・ヒトスジの わたし・ヨツツジ）の フラグ */
@@ -122,7 +125,7 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   Object.assign(s.bag, { sokuzucho: 1, wansho: 1, harikobako: 1, yabukiri: 1, capsule: 10, drop_s: 5 });
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
-  const act2 = opts.area === 'neyuki' || opts.area === 'sokozora';
+  const act2 = opts.area === 'neyuki' || opts.area === 'sokozora' || opts.area === 'yotsutsuji';
   const n = act2 ? 3 : Math.max(0, Math.min(3, opts.badges ?? 0));
   const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
   for (const step of steps) {

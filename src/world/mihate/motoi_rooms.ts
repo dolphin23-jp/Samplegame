@@ -3,7 +3,15 @@
  * そくずいん 1かい（うけつけ・いきもの はん）と 2かい（いんちょうしつ・にゅういんしき）、みならい りょう、
  * いこいのいえ・よろずや・スミナワ ちずてん・みなとの じむしょ・いちば・てあわせじょ・いえ 1。
  */
+import { MIHATE_DEX } from '../../data/dexMihate';
+import { ITEMS } from '../../data/items';
+import { SPECIES } from '../../data/species';
 import { restUntil } from '../../game/clock';
+import { LEGENDS } from '../../game/daycare';
+import {
+  nextResearchReward, pendingResearchRewards, RESEARCH_REWARD_VAR, RESEARCH_REWARDS, totalResearchLevel,
+} from '../../game/research';
+import { SHINY_CHARM } from '../../game/chain';
 import { HEAL_ENTRY, healHouse, pcScript, reliefScript, restScript, SHOP_ENTRY, shopHouse, smallHouse } from '../maps/common';
 import type { MapDef, MapObj, Script, ScriptCtx, TrainerDef, TrainerMon } from '../types';
 import { CAST, talk } from './cast';
@@ -53,10 +61,45 @@ const nagame1f: Script = async (s) => {
     await talk(s, 'nagame', 'にっこり', 'ハコベから きいたよ。 きりの\nなかでしか みない こが いたって。');
     await talk(s, 'nagame', 'かんがえる', '…… きりは ちずの てき。\nそう おそわって きたけど……。');
     await talk(s, 'nagame', 'まじめ', 'いきもの には、 そうとも\nかぎらない のかもね。');
+    await researchDesk(s, true);
     return;
   }
   await talk(s, 'nagame', 'にっこり', 'ずかん、 どんどん うめてね。\nよるも ゆうがたも、 ちがう こが でるよ！');
+  await researchDesk(s);
 };
+
+/** ミハテ図鑑の 種族（データの ある もの） */
+const dexSpecies = (): string[] => MIHATE_DEX.filter((id) => SPECIES[id]);
+
+/**
+ * いきもの はんの しらべの ごほうび（docs/v2/FEATURES.md §9）。
+ * 図鑑の 種族の しらべの 段階（0〜5）を たした 数で、RESEARCH_REWARDS の 段を じゅんに わたす。
+ */
+async function researchDesk(s: ScriptCtx, quiet = false): Promise<void> {
+  const total = await s.ext(({ game }) => totalResearchLevel(game.save, dexSpecies()));
+  const claimed = s.getVar(RESEARCH_REWARD_VAR);
+  const pending = pendingResearchRewards(total, claimed);
+  if (!pending.length) {
+    if (quiet) return;
+    const left = nextResearchReward(total, claimed);
+    if (claimed === 0 && total === 0) {
+      await talk(s, 'nagame', 'わくわく', 'おなじ こに なんども あったり\nつかまえたり すると しらべが すすむの。');
+      await talk(s, 'nagame', 'にっこり', 'ずかんの「しらべ」で ★が ふえるよ。\nたくさん たまったら おれいを するね！');
+    } else if (left !== null) {
+      await talk(s, 'nagame', 'にっこり', `いまの しらべは ぜんぶで ★${total}こ。\nあと ★${left}こで つぎの おれいだよ。`);
+    } else {
+      await talk(s, 'nagame', 'てれわらい', `しらべ ★${total}こ！\nもう わたしより くわしいかも。`);
+    }
+    return;
+  }
+  await talk(s, 'nagame', 'わくわく', `わあ、 しらべが ★${total}こ！\nいきもの はんからの おれいだよ。`);
+  for (const i of pending) {
+    for (const [item, n] of RESEARCH_REWARDS[i]!.items) if (ITEMS[item]) await s.give(item, n);
+    s.setVar(RESEARCH_REWARD_VAR, i + 1);
+  }
+  const left = nextResearchReward(total, s.getVar(RESEARCH_REWARD_VAR));
+  if (left !== null) await talk(s, 'nagame', 'にっこり', `あと ★${left}こ あつまったら\nまた きてね！`);
+}
 
 const exhibit: Script = async (s) => {
   await s.say('『そらの おおあれ』の きろく。');
@@ -219,7 +262,25 @@ const initiation: Script = async (s) => {
   await s.fadeIn(12);
 };
 
+/** ひかりの おまもりを わたした しるし */
+const SHINY_CHARM_FLAG = 'mh_shiny_charm';
+
 const kugaAfter: Script = async (s) => {
+  // ミハテ図鑑（伝説を のぞく）を ぜんぶ つかまえたら ひかりの おまもり（docs/v2/FEATURES.md §8）
+  if (!s.flag(SHINY_CHARM_FLAG)) {
+    const done = await s.ext(({ game }) => {
+      const caught = new Set(game.save.caught);
+      return dexSpecies().filter((id) => !LEGENDS.has(id)).every((id) => caught.has(id));
+    });
+    if (done) {
+      await talk(s, 'kuga', 'きびしい', '…… ずかんを みせてみろ。');
+      await talk(s, 'kuga', 'きびしい', '…… ミハテの いきものを\nひとつ のこらず かきとめたか。');
+      await talk(s, 'kuga', 'みとめる', 'これを もっていけ。\nめずらしい いろの こに であいやすく なる。');
+      await s.give(SHINY_CHARM);
+      s.set(SHINY_CHARM_FLAG);
+      return;
+    }
+  }
   await talk(s, 'kuga', 'きびしい', '…… まだ いたのか。\nちずは へやの なかでは かけんぞ。');
 };
 

@@ -621,7 +621,7 @@ export class PartyScene extends Scene {
       fillRound(ctx, r.x + 4, r.y + 4, r.w - 8, r.h - 8, 'rgba(255,255,255,0.12)', 1);
       return;
     }
-    const fainted = isFainted(m);
+    const fainted = isFainted(m) && !m.egg;
     const sel = i === this.cursor;
     const active = this.opts.mode === 'battle' && i === this.opts.active;
     drawWindow(ctx, r.x, r.y, r.w, r.h);
