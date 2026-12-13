@@ -8,6 +8,7 @@
 import { H, W } from '../engine/screen';
 import type { FieldScene } from './field';
 import { present } from './map';
+import { canyonProp, drawCanyonFx } from './mihateArtCanyon';
 import { hash, TILE } from './tiles';
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -285,11 +286,12 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return null;
+  return canyonProp(name);
 }
 
-/** 動く 火（たき火の ほのお と 火の粉）。立っている 物の あと・霧の 前に 描く */
+/** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
 export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number): void {
+  drawCanyonFx(s, ctx, ox, oy, frame);
   const flags = s.game.save.flags;
   for (const o of s.map.def.objects ?? []) {
     if (o.kind !== 'decor' || o.sprite !== 'campfire' || !present(o, flags)) continue;

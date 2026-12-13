@@ -26,6 +26,7 @@ export function treeAt(m: MapData, trees: Record<string, Img>, tx: number, ty: n
   if (!border && hash(tx, ty, 4) < 0.5 && (theme === 'village' || theme === 'shrine' || theme === 'sky')) kind = 'sakura';
   if (theme === 'forest' && h < 0.5) kind = 'pine';
   if (theme === 'mountain' || theme === 'snow') kind = h < 0.7 ? 'pine' : 'oak';
+  if (theme === 'canyon') kind = h < 0.6 ? 'pine' : 'round';
   const inner = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => tileAt(m, tx + dx, ty + dy) === T.TREE);
   const jx = inner ? Math.floor(hash(tx, ty, 13) * 9) - 4 : 0;
   const jy = inner ? Math.floor(hash(tx, ty, 14) * 5) - 2 : 0;

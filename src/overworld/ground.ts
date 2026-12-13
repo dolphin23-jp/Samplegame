@@ -314,6 +314,7 @@ export function themeGround(theme: Theme): string {
     case 'snow': return 'snow';
     case 'cave': return 'cave';
     case 'volcano': return 'ash';
+    case 'canyon': return 'dirt';
     case 'mountain': return 'grass';
     case 'ruins': return 'ruinfloor';
     case 'indoor': return 'floor';
@@ -327,6 +328,7 @@ function cliffTop(theme: Theme): string {
     case 'snow': return 'snow';
     case 'village': case 'field': case 'forest': case 'mountain': case 'sky': case 'shrine': case 'city': return 'grass';
     case 'beach': case 'sea': return 'grass';
+    case 'canyon': return 'dirt';
     default: return 'rock';
   }
 }
@@ -614,6 +616,7 @@ function* wallMaskIn(p: GroundPlan, rect: Rect): Generator<void, Uint8Array | nu
 function wallColor(v: number, x: number, y: number, ti: number, rock: Uint8ClampedArray, tex: Record<string, Uint8ClampedArray>, theme: Theme, topKind: string): [number, number, number] | null {
   const indoor = theme === 'indoor';
   const tint: [number, number, number] = theme === 'cave' ? [0.9, 0.82, 0.78] : theme === 'volcano' ? [0.85, 0.66, 0.6]
+    : theme === 'canyon' ? [1.04, 0.94, 0.88]
     : theme === 'snow' ? [0.92, 0.96, 1.05] : theme === 'ruins' ? [0.92, 0.98, 0.9] : [1, 0.94, 0.86];
   if (indoor) {
     const wp = tex.iwall ?? rock;
@@ -842,7 +845,7 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
   const art = gr.art;
   const pf = (x: number, y: number) => pathF!.d[(y - pathF!.y0) * pathF!.w + x - pathF!.x0];
   const open = (x: number, y: number) => !pathF || pf(x, y) < 0.4;
-  const shadow = theme === 'snow' ? 'rgba(40,60,100,0.22)' : theme === 'cave' || theme === 'volcano' ? 'rgba(0,0,0,0.35)' : 'rgba(8,28,12,0.26)';
+  const shadow = theme === 'snow' ? 'rgba(40,60,100,0.22)' : theme === 'canyon' ? 'rgba(60,20,8,0.3)' : theme === 'cave' || theme === 'volcano' ? 'rgba(0,0,0,0.35)' : 'rgba(8,28,12,0.26)';
   const tx0 = Math.max(0, rect.x / TILE - 1);
   const ty0 = Math.max(0, rect.y / TILE - 1);
   const tx1 = Math.min(m.w, (rect.x + rect.w) / TILE + 1);
@@ -896,9 +899,9 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
       if (t === T.LEDGE) {
         const left = tileAt(m, tx - 1, ty) === T.LEDGE;
         const right = tileAt(m, tx + 1, ty) === T.LEDGE;
-        g.fillStyle = 'rgba(30,50,20,0.55)';
+        g.fillStyle = theme === 'canyon' ? 'rgba(70,28,12,0.55)' : 'rgba(30,50,20,0.55)';
         g.fillRect(x + (left ? 0 : 3), y + 20, TILE - (left ? 0 : 3) - (right ? 0 : 3), 10);
-        g.fillStyle = theme === 'snow' ? '#dce8f4' : '#9ac070';
+        g.fillStyle = theme === 'snow' ? '#dce8f4' : theme === 'canyon' ? '#d8946a' : '#9ac070';
         g.fillRect(x + (left ? 0 : 3), y + 18, TILE - (left ? 0 : 3) - (right ? 0 : 3), 3);
         g.fillStyle = 'rgba(0,0,0,0.25)';
         g.fillRect(x + (left ? 0 : 3), y + 29, TILE - (left ? 0 : 3) - (right ? 0 : 3), 2);
@@ -956,10 +959,18 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
   }
 }
 
+/** テーマで 色の ちがう 地面の 絵（あかい たにの 土・砂・岩など）。無ければ ふつうの 絵 */
+const THEME_TEX: Partial<Record<Theme, Record<string, string>>> = {
+  canyon: { dirt: 'reddirt', sand: 'redsand', rock: 'redrock' },
+};
+export function themeTexture(theme: Theme, kind: string): string {
+  return THEME_TEX[theme]?.[kind] ?? kind;
+}
+
 // ------------------------------------------------------------ マップを 読みこんだ とき・毎フレーム
 export async function buildGround(m: MapData, art: FieldArt): Promise<Ground> {
   const names = groundTextures(m);
-  const data = await Promise.all(names.map((k) => texture(k)));
+  const data = await Promise.all(names.map((k) => texture(themeTexture(m.def.theme, k))));
   const tex: Record<string, Uint8ClampedArray> = {};
   names.forEach((k, i) => { tex[k] = data[i].data; });
   const plan = makePlan(m, tex);
