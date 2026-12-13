@@ -38,6 +38,11 @@ export interface BattleSetup {
   canLose?: boolean;
   place: 'grass' | 'cave' | 'water' | 'other';
   weather: Weather | null;
+  /**
+   * バトル施設の しょうぶ（src/game/facility.ts）。経験値・賞金なし、バッグは つかえない（にげる・つかまえるは トレーナー戦なので もとから できない）。
+   * 手持ちは 呼ぶ側が レベルを そろえた 写しに さしかえておく。
+   */
+  facility?: boolean;
 }
 
 /**
@@ -168,6 +173,8 @@ export class BattleScene extends Scene {
       symbol: setup.symbol,
       enemyItems: tr?.items,
       shift: s.settings.battleStyle === 'shift',
+      noExp: setup.facility,
+      noPrize: setup.facility,
     });
     this.showTrainer.enemy = setup.kind === 'trainer';
     if (setup.kind === 'wild') {
@@ -308,6 +315,8 @@ export class BattleScene extends Scene {
         this.queueMoney(e.amount);
         break;
       case 'end':
+        // 賞金の ない しょうぶ（バトル施設）でも 負けた トレーナーの ひとことは 出す
+        if (this.setup.facility && e.result === 'win') this.queueTrainerLose();
         break;
     }
   }
@@ -463,6 +472,12 @@ export class BattleScene extends Scene {
   }
 
   private queueMoney(amount: number): void {
+    this.queueTrainerLose();
+    this.queue(this.call(() => addMoney(this.game.save, amount)));
+  }
+
+  /** 負けた トレーナーが もどってきて ひとこと */
+  private queueTrainerLose(): void {
     const tr = this.setup.trainer;
     if (tr) {
       const s = this.game.save;
@@ -473,7 +488,6 @@ export class BattleScene extends Scene {
         this.say(lose, 90),
       );
     }
-    this.queue(this.call(() => addMoney(this.game.save, amount)));
   }
 
   // ---- カプセルを投げる
@@ -848,6 +862,11 @@ export class BattleScene extends Scene {
         if (this.moveCursor >= b.player.mon.moves.length) this.moveCursor = 0;
         return;
       case 1:
+        if (this.setup.facility) {
+          this.mode = 'steps';
+          this.queue(this.say('この しょうぶでは どうぐは つかえない！'), this.call(() => this.openCommand()));
+          return;
+        }
         this.mode = 'wait';
         this.game.scenes.push(new BagScene(this.game, {
           mode: 'battle',

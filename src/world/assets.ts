@@ -17,6 +17,8 @@ export const NPC_SPRITES = [
   // 町の人・トレーナー
   'boy', 'girl', 'man', 'woman', 'oldman', 'oldwoman', 'hiker', 'swimmer_m', 'swimmer_f', 'fisher', 'scientist',
   'worker', 'sailor', 'bugkid', 'lass', 'ace_m', 'ace_f', 'shrine', 'nurse', 'clerk', 'guard', 'mystic', 'skier',
+  // バトル施設の あるじ
+  'mikaze',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -26,6 +28,8 @@ export const TRAINER_SPRITES = [
   'e_hyoka', 'e_gouki', 'e_yami', 'e_hime', 'champion', 'yunagi', 'shigure', 'tsumuji', 'grunt_m', 'grunt_f',
   'boy', 'girl', 'hiker', 'swimmer_m', 'swimmer_f', 'fisher', 'scientist', 'worker', 'sailor', 'bugkid', 'lass',
   'ace_m', 'ace_f', 'shrine', 'mystic', 'skier', 'oldman',
+  // バトル施設の あるじ
+  'mikaze',
 ] as const;
 
 /** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */
@@ -67,4 +71,6 @@ export const DECOR = [
 export const BATTLE_BGS = [
   'field', 'forest', 'cave', 'mountain', 'city', 'beach', 'sea', 'volcano', 'snow', 'ruins', 'sky', 'shrine', 'indoor',
   'trial', 'tower', 'night',
+  // バトル施設（かざしるべの やかた）
+  'facility',
 ] as const;

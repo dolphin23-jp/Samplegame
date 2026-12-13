@@ -109,5 +109,12 @@
   ],
   "note": "First p9 (hiker, swimmer_m, swimmer_f with swimsuits, 3 walk-sheet refs) was blocked by the provider safety filter (refunded). Retry: swimmers in rash guards + knee-length swim shorts, only the hiker reference. sheet_p9_gpt.webp is the retry."
  },
- "pixelize": "build_more_assets.sh trainers: cutfit --fit-h 156 --colors 28 --gap 3 (one scale per sheet, per-character palette)"
+ "pixelize": "build_more_assets.sh trainers: cutfit --fit-h 156 --colors 28 --gap 3 (one scale per sheet, per-character palette)",
+ "mikaze": {
+  "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: one single character, shown full body from head to shoes, facing the viewer in a calm, confident anime pose, centered with empty space around him. A tall composed man in his thirties with tousled silver-grey hair and a single teal streak, amber eyes, a long deep teal coat with gold trim and a pale sky-blue short cape over one shoulder, a white sash at the waist, dark trousers and black boots; one hand raised at chest height as if signaling the start of a match, faint swirl of wind around his hand. The reference image is his tiny walking sprite sheet: keep the same hairstyle, outfit and colors, but draw him taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Flat solid pure magenta #FF00FF background. No text, no labels, no ground, no shadows.",
+  "model": "gpt_image_2_6 (Higgsfield), 2:3, 1k, medium, 1 credit",
+  "references": "image_references = the mikaze walk-sheet job (5c122f2d-fd77-4804-bf60-21100a52b146)",
+  "raw": "art/trainers/raw/mikaze_gpt.webp",
+  "pixelize": "cutfit --names mikaze --fit-h 156 --colors 28 --gap 3"
+ }
 }

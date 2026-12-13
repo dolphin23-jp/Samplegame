@@ -176,6 +176,7 @@ export class ScriptRunner {
       credits: () => this.push<void>((done) => new CreditsScene(g, () => done())),
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
       weather: (w) => f.setWeather(w),
+      ext: async (fn) => fn({ game: g, field: f }),
     };
     return ctx;
   }
