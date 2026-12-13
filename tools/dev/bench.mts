@@ -13,6 +13,7 @@
  *   DIFF=normal npx tsx tools/dev/bench.mts     （むずかしさ ふつう／しんげき extreme）
  *   SHIFT=leader_hayate:-2,rival3_:-1 npx tsx tools/dev/bench.mts  （ためしに 相手の レベルを ずらす。id の 先頭で えらぶ）
  *   EXTRA=trial1_2 ONLY=trial1_ SHOW=3 npx tsx tools/dev/bench.mts    （ほかの トレーナーも はかる・チームを 3 つ 見せる）
+ *   AIA=3 AIB=2 npx tsx tools/dev/bench.mts     （AI の レベルを かえて くらべる。A: プレイヤー、B: 相手）
  *
  * めやす（むずかしい）: 序盤 45〜65%、終盤 30〜55%。
  */
