@@ -193,7 +193,7 @@ export class MapScene extends Scene {
         const va = this.visited.has(a.id);
         const vb = this.visited.has(b.id);
         if (!va && !vb) continue;
-        const sea = a.theme === 'sea' || b.theme === 'sea';
+        const sea = a.theme === 'sea' || b.theme === 'sea' || a.theme === 'fog_sea' || b.theme === 'fog_sea';
         const x0 = a.x * MAP.w;
         const y0 = a.y * MAP.h;
         const x1 = b.x * MAP.w;
@@ -412,6 +412,7 @@ function themeColor(t: Place['theme']): string {
     case 'desert': return '#e8c878';
     case 'forest': return '#68c068';
     case 'sea': case 'beach': return '#88c8f8';
+    case 'fog_sea': return '#a8c0c8';
     case 'snow': return '#e8f0ff';
     case 'ruins': case 'shrine': return '#c8a8e8';
     case 'sky': return '#f8f8c8';

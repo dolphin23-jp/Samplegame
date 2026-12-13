@@ -547,7 +547,8 @@
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|
 | C1 | ノロシに着く | `noroshi` | B7 | `mh_hub3_arrived` |
-| C2 | （区域ごと）困りごと・しるべいし・幹部 | ミシラズ（ニジミ）／あまのふち（カスレ） | C1 | `mh_inc_mishirazu` `mh_inc_amanofuchi` |
+| C2 | （区域ごと）困りごと・しるべいし・幹部 | ミシラズ（ニジミ）／あまのふち（カスレ） | C1 | `mh_inc_mishirazu` `mh_inc_amanofuchi`、`mh_yohaku_inc` +1 |
+| C2a | 第3幕のタッグ戦 | C2 のうち 1 つめ | `mh_yohaku_inc == 6` | `mh_tag_act3_done`（味方 `hakobe_tag3`） |
 | C3 | ミツケじまの描きかたを選ぶ | `mitsuke` | オトギの話 | 変数 `mh_mitsuke_choice`（0 ぜんぶ／1 てんせん／2 よはく） |
 | C4 | （区域ごと）試練・証 | 試練の場 | — | `mb_otogi` `mb_itadaki` |
 | C5 | ツヅリの寝返り（ボカシ 2） | `noroshi_beacon`（夜） | 証 7 で ノロシに入る（夜でなければ のろし台の人が「よるに また」） | `mh_tsuzuri_defect`（裏日誌の写し） |
@@ -556,6 +557,33 @@
 | C8 | 霧の主の暴走、ノロシが霧に | `noroshi` | C7 のあとノロシへ | `mh_noroshi_fog` |
 | C9 | きりの ね：タッグ（カスレ・ニジミ）、霧の主 | `kiri_no_ne` | C8 | `mh_tag3_done` `mh_kiri_calmed`（つかまえたら `mh_kiri_caught`） |
 | C10 | トオミじまが現れる | `noroshi` 北の岬 | C9 | `mh_toomi_revealed` |
+
+第3幕の できごとの 数（`mh_yohaku_inc`）の きまり（第2幕の `== 4` を のばす）：第1幕の 3 つ（0〜2 → 3）、第2幕の 3 つ（3〜5 → 6）の あと、
+第3幕の 区域の できごと（C2）は 2 つ。**さきに すませた ほう（`inc == 6`）で ハコベと タッグ**（`mh_tag_act3_done`、味方 `hakobe_tag3`。
+ハコベは ノロシの のろしで 島が ひかって みえて かけつける）、**あとの ほう（`inc == 7`）は 幹部 ひとり**。どちらも すんだら 8。
+C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`（べつの フラグ。いまは まだ ない）。
+証 7 の 道具の 届け（`toolDelivery`）は もう 道具が ないので、ハコベが「のろしだいの ひとが よるに きて」と つたえる（`mh_act3_beacon_called`。C5 の まえぶれ）。
+
+ミシラズ（第3幕 西）の くわしい フラグ（`src/world/mihate/mishirazu/flags.ts`。頭は `mh_mi_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| ふなつきに 着く（せんどうが ふたつの みちを はなす） | `mishirazu` ひがし | — | `mh_mi_arrive` |
+| ブイの みちで はじめて まよう | `mishirazu` きりの おび | — | `mh_mi_fog_lost` |
+| みちあかりの みちを はじめて とおる | `mishirazu` まんなか | ゆうがた・よる | `mh_mi_lane` |
+| まいごの こ（ふえで かえりみちを わすれた こ） | `mishirazu` きりの こじま | — | `mh_mi_kid_found` → `mitsuke` で `mh_mi_kid_home` |
+| ミツケじまの 「みつけないで」・オトギ（依頼 Q55） | `mitsuke` ひがしの 入口 | — | `mh_mi_found` `mh_mi_asked` |
+| ながろうの うた（伝承 #22） | `mitsuke` | — | `mh_mi_song` |
+| うたの いし（あさの しま・よるの しま・かがみじま） | ときの しま | 時間の 窓 | `mh_mi_song_asa` `mh_mi_song_yoru` `mh_mi_song_kagami` → `mh_mi_songs_done` |
+| ふるい てちょう（伝承 #21） | `mishirazu_yoru` | ゆうがた・よる | `mh_mi_journal` |
+| まぼろしの かがみ 2 つ → ニジミ（C2。inc 6 なら ハコベと タッグ） | `kagami_isle` | ひる・ゆうがた・あめ | `mh_mi_fake1` `mh_mi_fake2` → `mh_mi_nijimi_beaten` `mh_inc_mishirazu`、`mh_yohaku_inc` +1（`mh_tag_act3_done`） |
+| しるべいし 3 つ（ブイの こじま・ミツケ・みなみの くろいわ） | | — | `mh_st_mishirazu_1`〜`3` → `mh_mi_survey` |
+| よりあい：ミツケじまを どう かくか（C3） | `mitsuke_yoriai` | `mh_mi_songs_done` | 変数 `mh_mitsuke_choice`、`mh_mi_meeting` `mh_mi_trial_open` |
+| おとぎの にわ（3 つの にわ） | `trial_mitsuke` | `mh_mi_trial_open` ＋ `mh_mi_survey` | `mh_mi_trial_guide` `mh_mi_garden1`〜`3` |
+| オトギ（C4） | `trial_mitsuke` | — | 証 `mb_otogi`、`tm_fairy`、`mh_trial_mitsuke_done` |
+| 道具の 届け | `mitsuke` 試練の まえ（下へ） | C4 | `mh_mi_delivered`（証 7 なら `mh_act3_beacon_called`） |
+| しずんだ ふね（もぐりめん） | `mishirazu_umizoko` | — | `mh_mi_wreck` |
+| きたの きりの かべ | `mishirazu` きたの はて | C8 まで とおれない | `mh_mi_kiri_seen` |
 
 ### 5.6 終章
 | # | できごと | 場所 | 条件 | 立つフラグ |

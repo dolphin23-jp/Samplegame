@@ -27,12 +27,14 @@ import { PUZZLE_FLAGS } from '../src/world/mihate/isago/puzzles';
 import { DREAM, LAMP, MIRROR, SO } from '../src/world/mihate/sokozora/flags';
 import { STAR_ROOMS } from '../src/world/mihate/sokozora/trial';
 import { NF } from '../src/world/mihate/neyuki/flags';
+import { MI } from '../src/world/mihate/mishirazu/flags';
+import { GARDENS } from '../src/world/mihate/mishirazu/trial';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
 
 /** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す） */
-const LATER_MAPS = new Set<string>(['sokozora_gate']);
+const LATER_MAPS = new Set<string>(['sokozora_gate', 'noroshi']);
 
 const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
 const npcSprites = new Set<string>(NPC_SPRITES);
@@ -83,6 +85,10 @@ const setFlags = new Set<string>([
   ...(source.includes('s.set(room.flags[k], v)') ? STAR_ROOMS.flatMap((r) => r.flags) : []),
   ...(source.includes('s.set(room.done)') ? STAR_ROOMS.map((r) => r.done) : []),
   ...[...source.matchAll(/\.set\(NF\.([a-zA-Z0-9]+)/g)].map((m) => NF[m[1] as keyof typeof NF]),
+  // ミシラズの フラグ表（mishirazu/flags.ts の MI）: s.set(MI.xxx)。まぼろしの かがみは s.set(flag)、にわは s.set(GARDENS[i].flag)
+  ...[...source.matchAll(/\.set\(MI\.([a-zA-Z0-9]+)/g)].map((m) => MI[m[1] as keyof typeof MI]),
+  ...(source.includes('s.set(GARDENS[i].flag)') ? GARDENS.map((g) => g.flag) : []),
+  ...(source.includes('script: fakeScript(f.flag)') ? [MI.fake1, MI.fake2] : []),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

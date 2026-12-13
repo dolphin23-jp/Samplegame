@@ -21,6 +21,8 @@ export const TOOL_FLAGS = {
   kei3Called: 'mh_kei3_called',
   /** 証 6: もぐりめん・かざうけの ほ と、院長が ヨツツジの ぶんしょへ くる */
   act2Called: 'mh_act2_called',
+  /** 証 7: ノロシの のろしだいへ よるに いく（C5 ツヅリの 寝返りの まえぶれ。道具は もう ない） */
+  act3Beacon: 'mh_act3_beacon_called',
 } as const;
 
 export interface DeliveryTown {
@@ -106,6 +108,7 @@ export async function toolDelivery(s: ScriptCtx, town: DeliveryTown): Promise<vo
  *  - 4: いわわりづち と よじのぼりづな
  *  - 5: ケイが ヨツツジで まっている（ケイ 3 は ヨツツジの できごと）
  *  - 6: もぐりめん と かざうけの ほ。院長が ヨツツジの ぶんしょへ くる（北の とうげ）
+ *  - 7（第3幕）: 道具は もう ない。ノロシの のろしだいの 人が よるに まっている（STORY.md §5.5 C5）
  */
 async function act2Delivery(s: ScriptCtx, n: number, leave: () => Promise<void>): Promise<void> {
   if (n === 4 && !s.flag(TOOL_FLAGS.act2Tools)) {
@@ -140,6 +143,15 @@ async function act2Delivery(s: ScriptCtx, n: number, leave: () => Promise<void>)
     await leave();
     s.set(TOOL_FLAGS.act2Called);
     s.set('mh_tool_mogurimen');
+    return;
+  }
+  if (n === 7 && !s.flag(TOOL_FLAGS.act3Beacon)) {
+    await talk(s, 'hakobe', 'にかっ', '{player}ー！ ななつめ……！\nあと ひとつ だね！');
+    await talk(s, 'hakobe', 'ふつう', 'もう とどける どうぐは ないけど、\nことづけが ひとつ あるの。');
+    await talk(s, 'hakobe', 'しんぱい', 'ノロシの のろしだいの ひとが\n「よるに きて」 だって。');
+    await talk(s, 'hakobe', 'しんぱい', 'よるの のろしだいに だれかが\nくるって…… きを つけてね。');
+    await leave();
+    s.set(TOOL_FLAGS.act3Beacon);
     return;
   }
   await talk(s, 'hakobe', 'にかっ', '{player}ー！ また あかし、\nおめでとう！');

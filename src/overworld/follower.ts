@@ -193,6 +193,7 @@ function placeLine(i: MoodInput): Line | null {
   switch (i.theme) {
     case 'cave': return ['{name}は どうくつの おくを じっと みつめている。', 'exclaim'];
     case 'beach': case 'sea': return ['{name}は しおかぜの においを くんくん かいでいる。', 'note'];
+    case 'fog_sea': return ['{name}は きりの むこうを じっと みつめている。', 'dots'];
     case 'forest': return ['{name}は こかげで きもちよさそうに している。', 'note'];
     case 'volcano':
       return has('fire') ? ['{name}は あつさで げんき いっぱいだ！', 'exclaim'] : ['{name}は あつさで すこし ぐったりしている。', 'sweat'];

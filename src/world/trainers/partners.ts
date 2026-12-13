@@ -53,6 +53,15 @@ export const PARTNER_LIST: PartnerDef[] = [
       5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
     },
   },
+  // 第3幕の タッグ（さいしょの 幹部の できごと。mh_yohaku_inc == 6。ミシラズでは ニジミと ぬりて：証 6 / 7 で エース 57 / 62）
+  {
+    id: 'hakobe_tag3', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'mh_hakobe', ai: 2,
+    party: [{ species: 'yadomochi', level: 55 }, { species: 'kazamidori', level: 54 }],
+    tiers: {
+      6: [{ species: 'yadomochi', level: 55 }, { species: 'kazamidori', level: 54 }],
+      7: [{ species: 'yadomochi', level: 60 }, { species: 'kazamidori', level: 59 }],
+    },
+  },
   // 中盤（ヒトスジの わたし）で 組む ケイ。ケイの 1 匹めの 2 だんめ（Lv 33）と ソラウタイ。
   // _a: 主人公 くさ → ケイ ほのお、_b: ほのお → みず、_c: みず → くさ（mihate/story.ts の keiTrainerId）
   ...(['susurou', 'namibari', 'shidabaku'] as const).map((m, i): PartnerDef => ({
