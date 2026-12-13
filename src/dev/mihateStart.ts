@@ -40,7 +40,7 @@ export interface MihateStartOpts {
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
    * 3 こ なら 院長の よびだし（mh_act1_called）まで すんだ ことに して、全滅の もどり先は モトイの いこいのいえの まえ。
-   * 第2幕の 区域（area: 'isago'・'neyuki'）は 3〜5: 第1幕と 中盤（ヨツツジ まで）を おえ、4・5 は ほかの 第2幕の 証も
+   * 第2幕の 区域（area: 'isago'・'neyuki'・'sokozora'）は 3〜5: 第1幕と 中盤（ヨツツジ まで）を おえ、4・5 は ほかの 第2幕の 証も
    * （4 で いわわりづち・よじのぼりづな。もどり先は ヨツツジ）
    */
   badges?: number;
@@ -71,8 +71,8 @@ const MIDPOINT_FLAGS = [
 /** 第2幕の ほかの 区域（証 4・5 こめ。はじめる 区域の 証は とばす） */
 const ACT2_BADGES: { badge: string; flags: string[] }[] = [
   { badge: 'mb_hari', flags: ['mh_inc_isago'] },
-  { badge: 'mb_kooriana', flags: ['mh_inc_neyuki'] },
   { badge: 'mb_hoshizoko', flags: ['mh_inc_sokozora'] },
+  { badge: 'mb_kooriana', flags: ['mh_inc_neyuki'] },
 ];
 
 /** 証ごとに 立てる フラグ（その 区域を おえた ことに する） */

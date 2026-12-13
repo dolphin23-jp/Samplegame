@@ -127,7 +127,8 @@ export default async function (pt) {
 
   await pt.stage('ボカシの 霧晶ほり → くずれ', async () => {
     await pt.heal();
-    await pt.boost(39);
+    // ぬりて 2 人 と ボカシの 3 れんせん（いのちの かいふく なし）。39 だと 運しだいで まける
+    await pt.boost(41);
     await pt.walk(31, 34);
     await settle();
     await pt.expectFlag('mh_so_bokashi_beaten');
