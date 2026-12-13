@@ -1,0 +1,14 @@
+{
+  "loopStart": 39.148844,
+  "loopEnd": 78.421633,
+  "sampleRate": 44100,
+  "loopStartSample": 1726464,
+  "loopEndSample": 3458394,
+  "matchScore": 0.994,
+  "waveCorr": 0.8156,
+  "source": "mh_wadachi_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_wadachi"
+}

@@ -501,7 +501,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 - できごと：①着いた日の市の大にぎわい ②ケイと勝負 3（証 5） ③証 6 で院長が分所に来て北の峠を許す。
 - めじるし（5）：よつかどの ひろば／ふるい もん／みはりだい／いちばの おおやね／あずかりやの まきば。
 - **実装のきまり**（`src/world/mihate/chuuban/yotsutsuji*.ts`）：
-  - 西の もんは イサゴへ ひらいた（§4.9）。東・北の もんで もんばんが とめ、いちど だけ「いまは ヨツツジまで」の ことばを 出す（`mh_yo_content_end`）。北は 証 6 の 話を する。
+  - 西の もんは イサゴへ（§4.9）、東の もんは しらかばみち（§4.10）へ ひらいた。北の もんで もんばんが とめ、いちど だけ「いまは ヨツツジまで」の ことばを 出す（`mh_yo_content_end`）。北は 証 6 の 話を する。
   - いちば（`yotsutsuji_market`）の 3 つの 店は 日ごとに 品が かわる（`dailyPick`、ゲームの 日で きまる）。てあわせじょは 週ごとに 5 人（`yotsuDojoLineup`）。
   - あずかりやは「もうすぐ ひらく」だけ（`mh_yo_daycare`）。みはりだい（`yotsutsuji_tower`）と 西・東の テントは まだ 閉じている。
   - 上の 段（市の区）は 段差で 区切り、かいだんか 見張り台の 横の かざうけの ほ（滑空）で 下りる。ふるい もんの 裏は ひびの いわ（つち）の 先に いしぶみ。
@@ -539,17 +539,25 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 
 | マップ | 種類・大きさ | theme / bgm | つながり |
 |---|---|---|---|
-| `sokusen10`「しらかばみち」 | route 40×56 | taiga / `mh_route_b` | 西 `from_yotsutsuji`、東 `from_sokusen10`→ネユキ |
-| `neyuki`「ネユキの もり」 | field 88×88 | taiga / `mh_taiga`（夜 `_night`） | 西 `from_sokusen10`、北東 `from_shirakaba`、北 `from_sokusen11`（証 6）、湖 |
-| `shirakaba`「シラカバむら」 | town 40×40 | taiga / `mh_shirakaba` | fly |
+| `sokusen10`「しらかばみち」 | route 40×56 | snow / `mh_route_b` | 西 `from_yotsutsuji`、東 `from_sokusen10`→ネユキ |
+| `neyuki`「ネユキの もり」 | field 88×88 | snow / `mh_taiga`（夜 `_night`） | 西 `from_sokusen10`、北東 `from_shirakaba`、北 `from_sokusen11`（証 6）、湖 |
+| `shirakaba`「シラカバむら」 | town 40×40 | snow / `mh_shirakaba` | 西 `from_neyuki`、南 `from_lake`、北に 試練。fly |
 | `neyuki_lake`「こおりの みずうみ」 | field 40×40 | snow / `mh_taiga` | カスレの できごと |
 | `trial_shirakaba`「こおりあなの しれん」 | dungeon 28×28 | snow / `mh_trial` | ザラメ |
-| `sokusen11`「きたのねみち」 | route 40×64 | taiga / `mh_route_c` | 南 `from_neyuki`、北 `from_sokusen11`→ノロシ（証 6・つな） |
+| `sokusen11`「きたのねみち」 | route 40×64 | snow / `mh_route_c` | 南 `from_neyuki`、北 `from_sokusen11`→ノロシ（証 6・つな） |
 
 - **仕掛け：氷の床**。凍った小川と池で滑る（体験版の `i`）。**うすい こおり**：昼は融けて水（うきぐで渡る）、夜は凍って滑る床。どちらの時間でも向こう岸へ行けるように並べる。ふかい ゆき は のりくら。
   - 晴れた夜は **オーロラ** が出て、氷の上に止まる場所（光る雪だまり）が見える（ヒント）。吹雪の日は見通しが狭い。
 - できごと：カスレが湖で「きりぶえ」を試し、オーロラが消える／氷が不自然に薄い／先代のしるべ守（ザラメの祖父）の小屋。
 - 試練「こおりあなの しれん」：凍った湖の上の滑る床。穴（つり穴）に落ちると入口へ戻る。氷の上の雪だまりが止まる所。
+- **実装のきまり**（`src/world/mihate/neyuki/`、フラグは `mh_ne_`）：
+  - theme は どれも いまの `snow`（`taiga` は つくって いない）、天気の エリアは `snowforest`（雪・ふぶき・くもり・はれ・オーロラ）。曲は `mh_taiga`／`mh_taiga_night`（もり・みずうみ）、`mh_shirakaba`（むら）。`sokusen11` は `mh_route_c` が できるまで `mh_route_b`。
+  - ネユキの もりは 南北に ながれる **うすい こおりの かわ**（潮の 層 `u`）で 東西に わかれる。ひるは うきぐ、よるは すべって わたる（どちらの 岸からも。テストで たしかめる）。東に こおった おがわ（めもり 3 つ）、南東に しまの ある おおいけ、北西に つたの がけの 上の りょうしの こや。
+  - ふかい ゆき（のりくら）に ゆきのしたのきのみ（依頼 Q43）。ひびの いわ（証 4 の いわわりづち）の おくと、しらかばみちの とびだし台（証 6 の かざうけの ほ）の 下に 道具。
+  - オーロラの よるは みずうみ・おおいけで とまる 所に ひかる ゆきだまり（置き物の `when`）。カスレを おいはらう までは オーロラの 日でも 霧に かわる（`auroraGone`）。
+  - カスレ（`mh_admin_kasure_ne`、エースは 段で 36/43/50）は おがわを しらべた あと みずうみの 北の きしで。`mh_yohaku_inc` が 4 なら ハコベと タッグ（`mh_admin_kasure_tag_ne`）。
+  - きたのねみち は 南の ぶんだけ。まんなかの がけは つた（証 4）、北の はしは とうげの もんと みはり（いまは ここまで。`mh_ne_north_guard`）。
+  - 開発用：`__devMihate({ area: 'neyuki', badges: 4 })`（ヨツツジの 東の もんから）。通しプレイ `tools/dev/pt/mh6.mjs`。
 
 ### 4.11 第2幕 南：ソコゾラ（エスパー・ユメジ）
 

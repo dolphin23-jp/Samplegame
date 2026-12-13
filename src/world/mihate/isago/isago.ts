@@ -233,8 +233,8 @@ function objects(): MapObj[] {
 const DAYT = ['morning', 'day'] as const;
 export const ISAGO: MapDef = {
   id: M, name: 'イサゴの うみ', theme: 'desert', area: 'desert', battleBg: 'desert',
-  bgm: 'mh_route_b', // TODO(bgm): mh_desert
-  bgmNight: 'mh_route_b', // TODO(bgm): mh_desert_night
+  bgm: 'mh_desert',
+  bgmNight: 'mh_desert_night',
   ambience: [
     { id: 'rain_light', weather: ['rain', 'storm'] },
     { id: 'night_insects', time: ['night'], volume: 0.5 },

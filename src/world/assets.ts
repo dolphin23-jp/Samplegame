@@ -88,6 +88,8 @@ export const DECOR = [
   'great_compass_ok', 'ring_n', 'ring_e', 'ring_s', 'ring_w', 'buried_door', 'anvil', 'forge', 'awning', 'clock_face', 'clock_hand', 'clock_lever',
   'clock_hour_n', 'clock_hour_e', 'clock_hour_s', 'clock_hour_w', 'clock_min_n', 'clock_min_e', 'clock_min_s', 'clock_min_w', 'sunbeam', 'shadow_strip',
   'pillar_sun', 'sand_drift', 'old_journal', 'lodestone_altar', 'caravan_tent', 'camel_pack',
+  // 本編（ミハテ）の 雪の 森（ネユキ・シラカバ）
+  'birch', 'ice_gauge', 'ice_hole', 'glow_drift', 'sled', 'snow_lantern', 'ice_hut',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

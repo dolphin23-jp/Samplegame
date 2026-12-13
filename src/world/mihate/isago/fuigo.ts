@@ -222,7 +222,7 @@ function objects(): MapObj[] {
 
 export const FUIGO: MapDef = {
   id: M, name: 'フイゴ', theme: 'desert', area: 'desert', battleBg: 'desert',
-  bgm: 'mh_yotsutsuji', // TODO(bgm): mh_fuigo
+  bgm: 'mh_fuigo',
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night'], volume: 0.4 }, { id: 'wind_plains', volume: 0.4 }],
   rows: terrain(),
   objects: objects(),

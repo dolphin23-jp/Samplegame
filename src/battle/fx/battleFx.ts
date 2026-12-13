@@ -69,7 +69,7 @@ interface Cur {
   hits: Map<number, number>;
 }
 
-const WEATHER_TYPE: Record<Weather, TypeId> = { sun: 'fire', rain: 'water', sand: 'rock', snow: 'ice' };
+const WEATHER_TYPE: Record<Weather, TypeId> = { sun: 'fire', rain: 'water', sand: 'rock', snow: 'ice', fog: 'fairy' };
 const TERRAIN_TYPE: Record<Terrain, TypeId> = { electric: 'electric', grassy: 'grass', psychic: 'psychic', misty: 'fairy' };
 
 /** ためる技の 1 ターン目（つぎの メッセージで わかる） */

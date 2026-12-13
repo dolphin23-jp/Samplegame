@@ -13,6 +13,7 @@ import { MIDPOINT_AREA, YOTSUTSUJI_AREA } from './chuuban';
 import { HATENASHI_AREA } from './hatenashi';
 import { ISAGO_AREA } from './isago';
 import { MOTOI_AREA } from './motoi';
+import { NEYUKI_AREA } from './neyuki';
 import { PROLOGUE_AREA } from './prologue';
 
 export interface MihateArea {
@@ -35,6 +36,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   MIDPOINT_AREA,
   YOTSUTSUJI_AREA,
   ISAGO_AREA,
+  NEYUKI_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);

@@ -12,7 +12,9 @@
  *
  * ミハテ: mh0（プロローグ）・mh1（ハテナシ）・mh3（ベニガラだに。すすきみち 南から → しれん → しおかぜみち）・
  *   mh4（第1幕の おわり と 中盤。ケイ 2 → ほうこくかい → ヒトスジの わたし → 霧の かわ → ヨツツジ）・
- *   mh5（第2幕 西 イサゴの うみ。かれのみち → ひる・よるの すなの うみ → フイゴ → かんそくじょ → はりの とけいだい → すなぞこみち）。
+ *   mh5（第2幕 西 イサゴの うみ。かれのみち → ひる・よるの すなの うみ → フイゴ → かんそくじょ → はりの とけいだい → すなぞこみち）・
+ *   mh6（第2幕 東 ネユキの もり。しらかばみち → うすい こおりの かわ（ひる・よる）→ シラカバむら → こおった おがわ → みずうみの カスレ
+ *   → オーロラ → こおりあなの しれん → 届け → きたのねみち の みはり）。
  * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
@@ -93,7 +95,7 @@ function installHelpers(base) {
       const f = field();
       if (!f || !f.map) return null;
       const p = f.player;
-      return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
+      return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0 || !!f.iceRide, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
     },
     flags() { return g.save.flags; },
     /** タイトル・スロット・地方の 画面の ようす（スロットの 中身は save/save.ts の slotUsed で みる） */
@@ -221,6 +223,25 @@ function installHelpers(base) {
       }
       const LEDGE = 25;
       const CLIMB = 40;
+      // いまの タイル（うすい こおりなど 潮の 層の 上書きを 見る）
+      const tileOf = (x, y) => m.over?.get(key(x, y)) ?? m.tiles[key(x, y)];
+      // こおりの 床（src/game/ice.ts）: こおりの 上は とまる マスまで すべる。出入口・踏むと 動く マス・段差で とまる
+      const ICE = 32;
+      const STOPS = new Set();
+      for (const o of m.def.objects ?? []) {
+        if (o.kind !== 'trigger' || (o.hideIf && flags[o.hideIf]) || (o.showIf && !flags[o.showIf])) continue;
+        for (let y = o.y; y < o.y + (o.h ?? 1); y++) for (let x = o.x; x < o.x + (o.w ?? 1); x++) STOPS.add(key(x, y));
+      }
+      const slide = (x, y, dx, dy) => {
+        for (let i = 0; i < 400; i++) {
+          if (tileOf(x, y) !== ICE || STOPS.has(key(x, y)) || f.warpAt(x, y)) break;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || f.blocked(nx, ny, p) || tileOf(nx, ny) === LEDGE) break;
+          x = nx; y = ny;
+        }
+        return [x, y];
+      };
       const bfs = (avoid, avoidWind = true) => {
       const prev = new Map([[key(p.x, p.y), null]]);
       const q = [[p.x, p.y]];
@@ -234,10 +255,10 @@ function installHelpers(base) {
           return { dirs, last: goal.get(k), end: [x, y] };
         }
         for (const [d, [dx, dy]] of Object.entries(DIRS)) {
-          const nx = x + dx;
+          let nx = x + dx;
           let ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
-          const t = m.tiles[ny * m.w + nx];
+          const t = tileOf(nx, ny);
           if (t === LEDGE) {
             if (d !== 'down') continue;
             ny += 1;
@@ -248,10 +269,11 @@ function installHelpers(base) {
             ny += dy;
             if (ny < 0 || ny >= m.h || f.blocked(nx, ny, p)) continue;
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
+          else if (t === ICE && !surfing) [nx, ny] = slide(nx, ny, dx, dy);
           const nk = key(nx, ny);
           if (prev.has(nk) || warp.has(nk) || lost.has(nk) || (avoid && trig.has(nk)) || (avoidWind && wind.has(nk))) continue;
           // 水から 陸へは 上がれる（なみのりが おわる）が、陸から 水へは もどれない
-          if (surfing && SURF_T.has(t) && !SURF_T.has(m.tiles[y * m.w + x])) continue;
+          if (surfing && SURF_T.has(t) && !SURF_T.has(tileOf(x, y))) continue;
           prev.set(nk, [k, d]);
           q.push([nx, ny]);
         }

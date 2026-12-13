@@ -117,6 +117,9 @@ const BASE: ItemData[] = [
   I({ id: 'old_shell', name: 'うずまきのかせき', pocket: 'key', price: 0, desc: 'うずまきの かたちを した かせき。' }),
   I({ id: 'old_wing', name: 'ひれのかせき', pocket: 'key', price: 0, desc: 'おおきな せびれの あとが のこる かせき。' }),
   I({ id: 'old_bone', name: 'くびながのかせき', pocket: 'key', price: 0, desc: 'とても ながい くびの ほねの かせき。' }),
+  // 本編（ミハテ）の うつろいの遺跡の かせき（speciesMihateAct3.ts の MIHATE_FOSSILS。よみがえらせる 場所は まだ ない）
+  I({ id: 'fang_fossil', name: 'きばのかせき', pocket: 'key', price: 0, desc: 'ながく するどい きばの かせき。うつろいの いせきで みつかる。' }),
+  I({ id: 'antler_fossil', name: 'おおつののかせき', pocket: 'key', price: 0, desc: 'てのひらの ような おおきな つのの かせき。うつろいの いせきで みつかる。' }),
   I({ id: 'parcel', name: 'おとどけもの', pocket: 'key', price: 0, desc: 'いらいで あずかった にもつ。 とどけさきの ひとに わたそう。' }),
   I({ id: 'sky_key', name: 'てんのかぎ', pocket: 'key', price: 0, desc: 'てんの はしを ひらく かぎ。ルーンが あおく ひかっている。' }),
 
@@ -153,6 +156,9 @@ const BASE: ItemData[] = [
   I({ id: 'satetsu', name: 'さてつ', pocket: 'key', price: 0, desc: 'よるの すなてつの すじで ひろった くろい すな。 じしゃくに くっつく。 かじやの でしが あつめている。' }),
   I({ id: 'kita_jishaku', name: 'きたさしいし', pocket: 'key', price: 0, desc: 'うもれた かんそくじょの おくに あった じしゃくの いし。 ほんとうの きたを さす という。' }),
   I({ id: 'tm_steel', name: 'まきもの かなづちうち', pocket: 'tm', price: 0, tmMove: 'kanazuchi_uchi', desc: 'かなづちうちを おぼえさせる まきもの。 はがねの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 第2幕 東（ネユキの もり・シラカバむら）
+  I({ id: 'yuki_kinomi', name: 'ゆきのしたのきのみ', pocket: 'key', price: 0, desc: 'ふかい ゆきの したで あまく なった あかい きのみ。 シラカバの きこりが あつめている。' }),
+  I({ id: 'tm_ice', name: 'まきもの れいきビーム', pocket: 'tm', price: 0, tmMove: 'reiki_beam', desc: 'れいきビームを おぼえさせる まきもの。 つめたい ひかりを うつ こおりの わざ。 なんどでも つかえる。' }),
   // ---- 本編（ミハテ）の 物語の だいじなもの（docs/v2/STORY.md §11.31）
   I({ id: 'sokuzucho', name: 'そくずちょう', pocket: 'key', price: 0, desc: 'あるいた ところが ちずに なる ふしぎな ちょうめん。めじるしを しらべると かきこまれる。' }),
   I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),

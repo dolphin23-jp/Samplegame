@@ -3,6 +3,8 @@
  * MapDef.tides の 層の マス（f ひがた・c みおすじ・r うきあし）を、いまの 水位で 別の タイルに 見せる。
  *  - 海の 潮は 時計（clock.ts の tideAt）。雨・あらしの 日は 一日中 みちしお。
  *  - 四角（basins）ごとに 水位を きめられる（水門で ひあがった みおすじ・試練の 池の ハンドル）。
+ *  - うすい こおり（u）は 潮で なく 時間帯で きまる（よる・あさは こおって もとの 地面＝こおりの まま、ひる・ゆうは とけて 水）。
+ *    rows には こおり（i）を 書く。ネユキの もり（docs/v2/WORLD.md §4.10）。
  * 地面の 絵（ground.ts）は もとの rows の まま 焼く。水・どろの 見た目は フィールドの 上に 重ねて 描く（overworld/fieldTide.ts）。
  */
 import type { WeatherKind } from './weather';
@@ -12,8 +14,8 @@ import { T } from '../overworld/tiles';
 
 type Flags = Record<string, boolean>;
 
-/** 潮の 層の マスの 種類 */
-export type TideKind = 'f' | 'c' | 'r';
+/** 潮の 層の マスの 種類（u は うすい こおり） */
+export type TideKind = 'f' | 'c' | 'r' | 'u';
 
 /** 海の 潮（雨・あらしの 日は 一日中 みちしお） */
 export function seaTide(minute: number, weather: WeatherKind | null | undefined): Tide {
@@ -51,7 +53,7 @@ export function levelAt(def: TideDef, x: number, y: number, sea: Tide, flags: Fl
 /** 層の 文字（潮に かかわらない マスは null） */
 export function tideKind(def: TideDef, x: number, y: number): TideKind | null {
   const c = def.layer[y]?.[x];
-  return c === 'f' || c === 'c' || c === 'r' ? c : null;
+  return c === 'f' || c === 'c' || c === 'r' || c === 'u' ? c : null;
 }
 
 /**
@@ -61,31 +63,33 @@ export function tideKind(def: TideDef, x: number, y: number): TideKind | null {
  *  - うきあしの 橋: T.PATH
  *  - ひあがった みおすじ: T.DIRT
  */
-export function tideTile(kind: TideKind, level: WaterLevel): number | null {
+export function tideTile(kind: TideKind, level: WaterLevel, frozen = false): number | null {
+  // うすい こおり: こおって いれば もとの こおり、とけて いれば 水（潮に かかわらない）
+  if (kind === 'u') return frozen ? null : T.WATER;
   if (level === 'high') return kind === 'r' ? T.PATH : T.WATER;
   if (level === 'low') return kind === 'f' ? null : T.VOID;
   return kind === 'f' ? null : T.DIRT;
 }
 
-/** 層の 上の すべての マスの 上書き（マスの 番号 y*w+x → タイル） */
-export function tideOverrides(def: TideDef, w: number, h: number, sea: Tide, flags: Flags): Map<number, number> {
+/** 層の 上の すべての マスの 上書き（マスの 番号 y*w+x → タイル。frozen は うすい こおりが こおって いるか） */
+export function tideOverrides(def: TideDef, w: number, h: number, sea: Tide, flags: Flags, frozen = false): Map<number, number> {
   const out = new Map<number, number>();
   for (let y = 0; y < h; y++) {
     const row = def.layer[y];
     if (!row) continue;
     for (let x = 0; x < w; x++) {
       const k = row[x];
-      if (k !== 'f' && k !== 'c' && k !== 'r') continue;
-      const t = tideTile(k, levelAt(def, x, y, sea, flags));
+      if (k !== 'f' && k !== 'c' && k !== 'r' && k !== 'u') continue;
+      const t = tideTile(k, levelAt(def, x, y, sea, flags), frozen);
       if (t !== null) out.set(y * w + x, t);
     }
   }
   return out;
 }
 
-/** 上書きが かわったかを みる ための 鍵（海の 潮と、四角の フラグ） */
-export function tideKey(def: TideDef, sea: Tide, flags: Flags): string {
-  return sea + (def.basins ?? []).map((b) => (b.flag && flags[b.flag] ? '1' : '0')).join('');
+/** 上書きが かわったかを みる ための 鍵（海の 潮と、四角の フラグと、うすい こおり） */
+export function tideKey(def: TideDef, sea: Tide, flags: Flags, frozen = false): string {
+  return sea + (frozen ? '*' : '') + (def.basins ?? []).map((b) => (b.flag && flags[b.flag] ? '1' : '0')).join('');
 }
 
 /** マップに 潮の 層が あるか */

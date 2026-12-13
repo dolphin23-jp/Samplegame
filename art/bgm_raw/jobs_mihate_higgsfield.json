@@ -78,5 +78,59 @@
   "adopted": true,
   "note": "採用（Lyria の 2 回が通し作曲でループが取りにくかったので、ElevenLabs で作り直した）。art/bgm_raw/mh_marsh.mp3",
   "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: a wide reed-marsh delta where the tide flows in and out through winding channels, herons stand in the shallows and floating reeds become bridges at high tide. 104 BPM, 4/4, E minor (Dorian), calm, curious and gently mysterious, inviting. The full band plays from the very first bar at a level volume: a steady eighth-note marimba ostinato like lapping water that never stops, a pulsing upright bass, a soft hand drum and shaker groove; an original, breathy melody on pan pipes and a bamboo reed flute, answered by a soft clarinet; rippling harp arpeggios, kalimba droplets and warm string pads like mist over the water. Form: an 8-bar section A, an 8-bar section B in G major, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no quiet intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, clean, airy mix, never harsh."
+ },
+ {
+  "name": "mh_desert",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用（3 回目の作業）。art/bgm_raw/mh_desert.mp3",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: crossing a vast sea of golden sand dunes by day, heat shimmer on the horizon, mirages of springs that are not there, and distant oasis smithies whose hammers ring faintly across the sand. 100 BPM, 4/4, E minor (Phrygian color), hot, wide, mysterious and adventurous, steady and hypnotic. The full band plays from the very first bar at a level volume: a plucked oud-like lute ostinato in steady eighth notes that never stops, a deep frame drum and goblet-drum groove, a soft round bass; a clear, memorable original melody on a breathy low reed flute that repeats, answered by a bowed fiddle; shimmering hammered-dulcimer tremolo and glassy wavering pads like heat haze; light metallic accents (finger cymbals and a faint ringing anvil tap on the offbeats). Form: an 8-bar section A, an 8-bar section B in G major, then A and B repeated exactly with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no quiet intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, dry, spacious mix, never harsh."
+ },
+ {
+  "name": "mh_fuigo",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_fuigo.mp3",
+  "prompt": "Instrumental town music for a modern Japanese handheld monster-RPG: a warm oasis town of metalsmiths beside a spring in the desert, glowing forges, bellows breathing, palm shade and a great compass clock in the square. 112 BPM, 4/4, A Mixolydian, warm, busy, friendly and proud. The full band plays from the very first bar at full, level volume: a rhythmic hammering motif on tuned anvils and bright metal bars (ding, ding-ding, ding on every bar) that repeats all the way through, a steel tongue drum and hand bells, a hand-drum and frame-drum groove with shakers, a plucked oud-like lute and acoustic guitar strumming steady eighth notes, a warm upright bass. A clear, singable original melody on a bright reed flute and a muted trumpet in unison, the same tune each time, with a short answer from the lute. Form: an 8-bar section A, an 8-bar section B in D major, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, clean mix, metal sounds bright but never harsh."
+ },
+ {
+  "name": "mh_taiga",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "1 回目（採用）。art/bgm_raw/mh_taiga.mp3。ループは 41.7 秒（一致度 0.967）",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: a quiet snow forest of tall pines and birches, cold clear air, soft snow falling, frozen streams, and the faint shimmer of an aurora above the treetops. 92 BPM, 4/4, B minor moving to D major, sparse, cold, calm and quietly adventurous, with a sense of wonder. The ensemble plays from the very first bar at a level, moderate volume: a celesta and glockenspiel ostinato in steady eighth notes like falling snow that never stops, a soft bowed double-bass drone, gentle plucked harp; a clear, memorable original melody on a solo fiddle that repeats, answered by a low wooden flute; airy, shimmering high string harmonics and a glassy pad like an aurora; a soft, muffled frame drum on the downbeats. Lots of space and air between the notes. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar continues as if the music goes on, so it can loop seamlessly. Clean, cold, spacious mix with a gentle reverb, never harsh. No sleigh bells."
+ },
+ {
+  "name": "mh_taiga",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": false,
+  "note": "2 回目（不採用。mp3 はリポジトリに入れていない）。拍ははっきりしたが、最初の 20 秒が 6〜8 dB 小さく、64 秒からフェードし、8 小節（20.9 秒）のループしか取れなかった",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: a quiet snow forest of tall pines and white birches, cold clear air, soft snow falling, frozen streams, and the faint shimmer of an aurora above the treetops. 92 BPM, 4/4, B minor with a D major section B, cold, calm and quietly adventurous, with a sense of wonder. The full ensemble plays from the very first bar at a level, moderate volume, and the accompaniment never changes: a celesta and soft pizzicato-string ostinato in steady eighth notes like falling snow, a plucked harp doubling it, a soft bowed double-bass drone, and a light brushed frame drum on every beat. A clear, memorable original melody on a solo fiddle, answered by a low wooden flute, the same tune every time; airy high string harmonics and a glassy shimmering pad like an aurora. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no breakdown, no ritardando and no fade-out; the last bar keeps the pulse going as if the music continues, so it can loop seamlessly. Clean, cold, spacious mix with a gentle reverb, never harsh. No sleigh bells."
+ },
+ {
+  "name": "mh_shirakaba",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_shirakaba.mp3",
+  "prompt": "Instrumental town music for a modern Japanese handheld monster-RPG: a cozy snowy village of log cabins among white birch trees, smoke curling from chimneys, warm windows glowing, villagers sharing hot soup by the hearth. 104 BPM, 4/4, G major, cozy, warm, gentle and homey, a little playful. The full band plays from the very first bar at a level volume: a steady fingerpicked acoustic guitar and soft accordion chords in eighth notes that never stop, a warm upright bass, brushed snare and a soft woodblock; a clear, singable original melody on a solo fiddle that repeats, answered by a sparkling celesta; a warm cello countermelody. Form: an 8-bar section A, an 8-bar section B in C major, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, intimate, clean mix, never harsh. No sleigh bells."
+ },
+ {
+  "name": "mh_sokozora",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_sokozora.mp3",
+  "prompt": "Instrumental town music for a modern Japanese handheld monster-RPG: a hidden city in a vast underground cavern, lit by a ceiling of glowing crystals that forms a second sky, glittering lanterns, still lakes reflecting the light, and a calm leader who reads dreams. 88 BPM, 4/4, E-flat major with a Lydian color, dreamy, serene, mysterious and gently wondrous. The ensemble plays from the very first bar at a level volume: a steady eighth-note pattern of harp and soft marimba that never stops, a warm round bass, a soft pulsing low drum and a light shaker; a clear, memorable original melody on a glass harmonica (rubbed wine glasses) that repeats, answered by a soft vibraphone; crystal bell tones, warm string pads and a wordless, airy synth pad like a distant choir. Form: an 8-bar section A, an 8-bar section B in C minor, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar continues as if the music goes on, so it can loop seamlessly. Clean, spacious, shimmering mix with a cavernous reverb, never harsh."
  }
 ]
