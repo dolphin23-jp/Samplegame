@@ -50,6 +50,10 @@ export const CAST = {
     // STORY.md §4.4 の 表情（にやにや／ウインク／ふくれる／びっくり／まじめ）も
     expr: { にやり: 'grin', わらう: 'laugh', つまらない: 'bored', おどろく: 'surprised',
       にやにや: 'grin', ウインク: 'wink', ふくれる: 'bored', びっくり: 'surprised', まじめ: 'serious' } },
+  // ボカシ（＝ツヅリ。STORY.md §4.5）。面（ふつう／たたかう）と 素顔（さみしく ほほえむ／きめた かお／なみだ／ほっとする）
+  bokashi: { name: 'ボカシ', char: 'mh_bokashi', trainer: 'mh_bokashi', face: 'mh_bokashi',
+    expr: { 'めん': 'mask', 'めん たたかう': 'mask_battle', 'さみしく ほほえむ': 'sad_smile', 'きめた かお': 'determined',
+      'なみだ': 'tears', 'ほっとする': 'relief' } },
 } satisfies Record<string, CastMember>;
 
 export type CastId = keyof typeof CAST;

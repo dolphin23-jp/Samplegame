@@ -14,7 +14,7 @@ F=public/sprites/field
 
 # 歩くキャラ（32×48 × 12 コマ）。名前:背の高さ（ドット。子どもは 低め、大人は 高め。クガは 杖の ぶん 高く）[:regrid の ふくらまし]
 # mh_yohaku_m は 刷毛と ランタンが となりの コマに とどくので ふくらましを 2 に
-CHARS="mh_kei:44 mh_nagame:46 mh_hakobe:41 mh_ito:41 mh_abumi:47 mh_kuga:48 mh_fusen:45 mh_nijimi:47 mh_yohaku_m:45:2 mh_yohaku_f:45"
+CHARS="mh_kei:44 mh_nagame:46 mh_hakobe:41 mh_ito:41 mh_abumi:47 mh_kuga:48 mh_fusen:45 mh_nijimi:47 mh_bokashi:46 mh_yohaku_m:45:2 mh_yohaku_f:45"
 if want chars; then
   for e in $CHARS; do
     IFS=: read -r n h dil <<< "$e"
@@ -35,6 +35,8 @@ if want trainers; then
     s=${e%%:*}; names=${e#*:}
     python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_${s}.webp public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
   done
+  # ボカシ（1 人の 絵）
+  python3 tools/pixelize/cutfit.py art/trainers/raw/mh_bokashi.webp public/sprites/trainers/ --names mh_bokashi --fit-h 156 --colors 28 --gap 3
   # ミハテの 主人公の 背中（膝から 上。体験版の player_back と 同じ 高さ）
   python3 tools/pixelize/cutfit.py art/trainers/raw/mh_player_back.webp public/sprites/trainers/ --names mh_player_back --fit-h 156 --colors 28 --gap 3
 fi

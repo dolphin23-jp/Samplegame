@@ -21,6 +21,12 @@ export const PARTNER_LIST: PartnerDef[] = [
       2: [{ species: 'yadomochi', level: 26 }, { species: 'tsumujidori', level: 25 }],
     },
   },
+  // 中盤（ヒトスジの わたし）で 組む ケイ。ケイの 1 匹めの 2 だんめ（Lv 33）と ソラウタイ。
+  // _a: 主人公 くさ → ケイ ほのお、_b: ほのお → みず、_c: みず → くさ（mihate/story.ts の keiTrainerId）
+  ...(['susurou', 'namibari', 'shidabaku'] as const).map((m, i): PartnerDef => ({
+    id: `kei_tag_mid_${'abc'[i]}`, cls: 'みならい', name: 'ケイ', sprite: 'mh_kei', ai: 2,
+    party: [{ species: m, level: 33 }, { species: 'sorautai', level: 32 }],
+  })),
 ];
 
 export const PARTNERS: Record<string, PartnerDef> = {};

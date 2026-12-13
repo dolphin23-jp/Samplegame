@@ -355,17 +355,20 @@ export class BagScene extends Scene {
         await this.say(`${it.name}の スイッチを ${on ? 'オン' : 'オフ'}に した。`);
         return;
       }
-      case 'wind_feather': {
+      case 'wind_feather':
+      case 'shirube_bell': {
+        // しるべの すず（ミハテ）: かぜのはねと おなじ しくみで 町の しるべへ わたる（しるべわたり）
+        const bell = id === 'shirube_bell';
         const def = field?.map?.def;
         if (!field || !def || def.indoor || def.theme === 'cave' || def.theme === 'indoor') {
           await this.say('ここでは つかえない。');
           return;
         }
-        const to = await this.push<string | null>((done) => new FlyScene(g, done));
+        const to = await this.push<string | null>((done) => new FlyScene(g, done, bell ? 'どの まちへ わたりますか？' : undefined));
         if (!to || !hasMap(to)) return;
         const dest = getMapDef(to).fly;
         if (!dest) { await this.say('そこへは とんで いけない。'); return; }
-        g.audio.sfx('jump');
+        g.audio.sfx(bell ? 'chime' : 'jump');
         this.closeToField(field);
         void field.loadMap(to, dest.x, dest.y, 'down');
         return;

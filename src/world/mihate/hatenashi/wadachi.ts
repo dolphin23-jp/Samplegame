@@ -11,6 +11,7 @@ import { CAST, talk } from '../cast';
 import { approach, item, lines, person, prop, sign } from './common';
 import { HF, LM, Q } from './flags';
 import { Grid, noise, smooth } from './grid';
+import { MH_FLAGS as F } from '../story';
 
 const W = 44;
 const H = 40;
@@ -206,6 +207,16 @@ export async function toolDelivery(s: ScriptCtx): Promise<void> {
     return;
   }
   await approach(s, 'hakobe_wd', 5, ['down', 'right', 'left']);
+  if (s.flag(F.act1Report)) {
+    // ほうこくかいの あと（しるべの すずは もう もっている。chuuban/act1end.ts）
+    await talk(s, 'hakobe', 'にかっ', '{player}ー！ また あかし、\nおめでとう！');
+    await talk(s, 'hakobe', 'きらきら', 'しるべの すずで ヨツツジにも\nすぐ もどれるね！');
+    await s.fadeOut(12);
+    s.hide('hakobe_wd');
+    await s.fadeIn(12);
+    s.set(HF.act1Called);
+    return;
+  }
   await talk(s, 'hakobe', 'にかっ', '{player}ー！\nみっつめ、 おめでとう！');
   await talk(s, 'hakobe', 'しんぱい', '…… あのね、 いんちょうが\nよんでるの。 モトイに すぐ もどれって。');
   await talk(s, 'hakobe', 'ふつう', 'みなみの 3くいきの ちずが\nそろったら、 ほうこくかい なんだって。');

@@ -16,7 +16,8 @@ mh_ito:smile,laugh,serious,nostalgic,worried,surprised
 mh_abumi:normal,laugh,serious,determined,angry,worried
 mh_kuga:stern,smile,pained,angry,regret,proud
 mh_fusen:normal,smile,surprised,worried,serious,laugh
-mh_nijimi:grin,laugh,bored,surprised,wink,serious"
+mh_nijimi:grin,laugh,bored,surprised,wink,serious
+mh_bokashi:mask,mask_battle,sad_smile,determined,tears,relief"
 mkdir -p "$O"
 while IFS=: read -r id names opts; do
   # shellcheck disable=SC2086

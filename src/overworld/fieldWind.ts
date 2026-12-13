@@ -3,6 +3,7 @@
  * 主人公（fieldEvents.ts の onPlayerStep から）と 押して 運ぶ 子（fieldPush.ts）に つかう。
  * 運ばれている あいだは 草むら・トレーナーの 視線・踏むと 動く イベントを 見ない（さいごの マスで 見る）。
  * 絵: かぜみちの マスに 風の すじ（向きへ 流れる 白い 線）と 草の なびき、花の 輪には 輪の しるし。
+ * 水の 上の はやせ（WindDef.water）は 水いろの すじと 小さな 白い あわ。
  */
 import { H, W } from '../engine/screen';
 import { windDefAt, windDirAt, windStopAt } from '../game/wind';
@@ -34,7 +35,7 @@ export function windCarry(s: FieldScene, a: Actor): boolean {
 export function playerWindStep(s: FieldScene): boolean {
   const p = s.player;
   if (windCarry(s, p)) {
-    if (!s.windRide) s.game.audio.sfx('jump');
+    if (!s.windRide) s.game.audio.sfx(windDefAt(s.map.def, p.x, p.y, s.game.save.flags)?.water ? 'splash' : 'jump');
     s.windRide = true;
     return true;
   }
@@ -57,6 +58,8 @@ export function playerWindStep(s: FieldScene): boolean {
 // ------------------------------------------------------------ 絵
 const STREAK = 'rgba(255,255,250,0.55)';
 const STREAK_SOFT = 'rgba(255,255,240,0.22)';
+const WATER_STREAK = 'rgba(225,248,255,0.6)';
+const WATER_SOFT = 'rgba(200,236,255,0.3)';
 
 /** かぜみちの 絵（地面の すぐ 上。人や 木より 下） */
 export function drawWinds(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number): void {
@@ -76,6 +79,13 @@ export function drawWinds(s: FieldScene, ctx: CanvasRenderingContext2D, ox: numb
       const sy = ty * TILE + oy;
       if (windStopAt(def, tx, ty, flags)) { drawRing(ctx, sx, sy, tx, ty, frame); continue; }
       const d = w.dir[time];
+      if (w.water) {
+        // はやせ: すこし 明るい 水の 帯と、流れる すじ・あわ
+        ctx.fillStyle = 'rgba(200,240,255,0.10)';
+        ctx.fillRect(sx, sy, TILE, TILE);
+        if (d) drawStreaks(ctx, sx, sy, tx, ty, d, frame, true);
+        continue;
+      }
       // 風の ない 時間は 草が ねている だけ（うすい 帯）
       ctx.fillStyle = d ? 'rgba(236,250,200,0.10)' : 'rgba(200,220,170,0.08)';
       ctx.fillRect(sx, sy, TILE, TILE);
@@ -87,7 +97,7 @@ export function drawWinds(s: FieldScene, ctx: CanvasRenderingContext2D, ox: numb
 
 /** 風の すじ（マスごとに 2 本。向きへ 流れる。となりの マスと つながって 長い 流れに 見える） */
 function drawStreaks(ctx: CanvasRenderingContext2D, sx: number, sy: number, tx: number, ty: number,
-  d: 'up' | 'down' | 'left' | 'right', frame: number): void {
+  d: 'up' | 'down' | 'left' | 'right', frame: number, water = false): void {
   const vertical = d === 'up' || d === 'down';
   const sign = d === 'down' || d === 'right' ? 1 : -1;
   // 流れの 位置は マップ全体の 座標で きめる（列・行ごとに 同じ 位相。マスの 境目を またいで つながる）
@@ -102,7 +112,7 @@ function drawStreaks(ctx: CanvasRenderingContext2D, sx: number, sy: number, tx: 
     const head0 = (((frame * speed * sign + off) % period) + period) % period;
     const j0 = Math.floor((cellA - head0 - len) / period);
     const j1 = Math.ceil((cellA + TILE - head0 + len) / period);
-    ctx.fillStyle = k === 0 ? STREAK : STREAK_SOFT;
+    ctx.fillStyle = water ? (k === 0 ? WATER_STREAK : WATER_SOFT) : k === 0 ? STREAK : STREAK_SOFT;
     for (let j = j0; j <= j1; j++) {
       const h = head0 + j * period;
       const segA = sign > 0 ? h - len : h;
@@ -113,6 +123,16 @@ function drawStreaks(ctx: CanvasRenderingContext2D, sx: number, sy: number, tx: 
       if (vertical) ctx.fillRect(sx + lane, sy + a, k === 0 ? 2 : 1, b - a);
       else ctx.fillRect(sx + a, sy + lane, b - a, k === 0 ? 2 : 1);
     }
+  }
+  if (water) {
+    // 白い あわ（流れの 向きへ ゆっくり うごく）
+    const [dx, dy] = d === 'up' ? [0, -1] : d === 'down' ? [0, 1] : d === 'left' ? [-1, 0] : [1, 0];
+    const t = (frame / 3 + hash(tx, ty, 81) * TILE) % TILE;
+    const fx = sx + 6 + Math.floor(hash(tx, ty, 83) * 20) + Math.round(dx * t);
+    const fy = sy + 6 + Math.floor(hash(tx, ty, 85) * 20) + Math.round(dy * t);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.fillRect(Math.min(fx, sx + TILE - 2), Math.min(fy, sy + TILE - 2), 2, 1);
+    return;
   }
   // 草の なびき（風下へ かたむいた 小さな 草の 先）
   const n = 2;

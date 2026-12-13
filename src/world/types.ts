@@ -305,6 +305,8 @@ export interface WindDef {
   h: number;
   dir: Partial<Record<TimeOfDay, Facing>>;
   stops?: { x: number; y: number; w?: number; h?: number }[];
+  /** 水の 上の はやせ（川の 流れ）。絵が 風の すじ でなく 水の すじに なる（草の なびきも かかない） */
+  water?: boolean;
   hideIf?: string;
   showIf?: string;
 }

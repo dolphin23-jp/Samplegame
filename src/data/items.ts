@@ -128,6 +128,7 @@ const BASE: ItemData[] = [
   I({ id: 'yojinobori', name: 'よじのぼりづな', pocket: 'key', price: 0, desc: 'つたの はった がけを のぼる つな。がけに むかって うえへ あるくと のぼれる。' }),
   I({ id: 'mogurimen', name: 'もぐりめん', pocket: 'key', price: 0, desc: 'ふかい ふちに もぐれる めん。ふちの うえで しらべると みずの そこへ いける。' }),
   I({ id: 'kazauke', name: 'かざうけのほ', pocket: 'key', price: 0, desc: 'かぜを うける ちいさな ほ。とびだしだいの うえで しらべると ひくい ところへ すべるように とべる。' }),
+  I({ id: 'shirube_bell', name: 'しるべのすず', pocket: 'key', price: 0, desc: 'そくずいんの すず。ならすと いちど いった まちの しるべへ わたって いける。' }),
   I({ id: 'harikobako', name: 'おばあちゃんのはりばこ', pocket: 'key', price: 0, desc: 'おばあちゃんから もらった ふるい はりばこ。きりの なかで まよったら この はりを みなさい と いわれた。' }),
   // ---- 本編 第1幕 東（ハテナシ・ワダチ。docs/v2/STORY.md §11.31）
   I({ id: 'caravan_lantern', name: 'きゃらばんランタン', pocket: 'key', price: 0, desc: 'ワダチの きゃらばんの ランタン。 よるの のえいちに いる なかまに とどけよう。' }),
@@ -140,6 +141,9 @@ const BASE: ItemData[] = [
   I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),
   I({ id: 'hakarizao', name: 'はかりざお', pocket: 'key', price: 0, desc: 'めもりの ついた ながい さお。みなとの じむしょへ とどける。' }),
   I({ id: 'in_letter', name: 'いんちょうのてがみ', pocket: 'key', price: 0, desc: 'クガいんちょうの てがみ。ワダチむらの くらやさんへ とどける。なかみは ないしょ。' }),
+  I({ id: 'fune_ita', name: 'わたしぶねのいた', pocket: 'key', price: 0, desc: 'きりに のまれた わたしぶねの いた。 せんどうが あつめている。' }),
+  I({ id: 'fune_kaji', name: 'ふるいかじ', pocket: 'key', price: 0, desc: 'わたしの ふるい くらに あった かじ。 むかしの わたしぶねの もの らしい。' }),
+  I({ id: 'ichiba_tsutsumi', name: 'いちばのつつみ', pocket: 'key', price: 0, desc: 'ヨツツジの いちばの おばさんに たのまれた ひがわりの しな。 まちの ひとへ とどける。' }),
   I({ id: 'nao_ruler', name: 'かすれたものさし', pocket: 'key', price: 0, desc: 'めもりの かすれた ものさし。みならいの ナオの もの。' }),
 ];
 

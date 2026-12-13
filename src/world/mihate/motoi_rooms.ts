@@ -7,6 +7,7 @@ import { restUntil } from '../../game/clock';
 import { HEAL_ENTRY, healHouse, pcScript, reliefScript, restScript, SHOP_ENTRY, shopHouse, smallHouse } from '../maps/common';
 import type { MapDef, MapObj, Script, ScriptCtx, TrainerDef, TrainerMon } from '../types';
 import { CAST, talk } from './cast';
+import { act1Report, hishoAct1 } from './chuuban/act1end';
 import { MH_FLAGS as F, MH_VARS } from './story';
 
 export { HEAL_ENTRY, SHOP_ENTRY };
@@ -247,6 +248,7 @@ const INST_2F: MapDef = {
     { kind: 'npc', id: 'kei', x: 12, y: 5, sprite: CAST.kei.char, facing: 'up', move: 'still', hideIf: F.initiated },
     { kind: 'npc', id: 'hakobe', x: 20, y: 2, sprite: CAST.hakobe.char, facing: 'down', move: 'still', showIf: 'mh_never' },
     { kind: 'npc', id: 'hisho', x: 16, y: 4, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
+      if (await hishoAct1(s)) return;
       await s.say('いんちょうは きびしい けど\nみならいの ことを いつも きに かけて いるのよ。', 'ひしょ');
     } },
     { kind: 'decor', x: 15, y: 3, sprite: 'desk', solid: true },
@@ -264,7 +266,8 @@ const INST_2F: MapDef = {
     { kind: 'sign', x: 10, y: 1, style: 'none', text: 'がくに いれた ちず。\n『ミハテ そくず だい1ばん スミナワ ハジメ』' },
   ],
   warps: [{ x: 21, y: 2, to: 'motoi_institute_1f', tx: 20, ty: 2, facing: 'left' }],
-  onEnter: initiation,
+  // 入院式（§11.14）と、証 3 の ほうこくかい（chuuban/act1end.ts）
+  onEnter: async (s) => { await initiation(s); await act1Report(s); },
 };
 
 // ------------------------------------------------------------ みならい りょう（§11.16）

@@ -50,6 +50,23 @@ export const MH_FLAGS = {
   incHatenashi: 'mh_inc_hatenashi',
   /** ワダチの しるべ守が もどった（ほかの 区域の ファイルが 立てる） */
   abumiBack: 'mh_abumi_back',
+  // ---- 第1幕の おわり（§5.2 A11・A12。モトイ）
+  /** おおはしで ケイと 勝負 2（勝っても 負けても） */
+  kei2Done: 'mh_kei2_done',
+  /** ほうこくかい（院長から しるべの すず） */
+  act1Report: 'mh_act1_report',
+  /** しるべの すずを もらった */
+  toolBell: 'mh_tool_bell',
+  // ---- 中盤（§5.3。ヒトスジの わたし）
+  /** むこうぎしが きりに きえた */
+  watashiVanish: 'mh_watashi_vanish',
+  /** ケイと 組んで ボカシ・ニジミに 勝った */
+  vsBokashi1: 'mh_vs_bokashi1',
+  /** むこうぎしの しるべいしを なおした（わたしが もどった） */
+  midpointDone: 'mh_midpoint_done',
+  // ---- 第2幕（§5.4）
+  /** ヨツツジに 着いた */
+  hub2Arrived: 'mh_hub2_arrived',
 } as const;
 
 /** 変数（§5.8） */

@@ -9,6 +9,7 @@ import type { GoalDef, QuestDef } from '../../game/quests';
 import { HOUSE_ENTRY } from '../maps/common';
 import type { MapDef, Script } from '../types';
 import type { MihateArea } from './index';
+import { motoiEnter, MOTOI_ACT1_OBJECTS, MOTOI_NORTH_WARPS, northGuard } from './chuuban/act1end';
 import { DOJO_TRAINERS, HEAL_ENTRY, MOTOI_ROOMS, SHOP_ENTRY } from './motoi_rooms';
 import { landmark, MH_FLAGS as F } from './story';
 
@@ -23,12 +24,7 @@ const southArrive: Script = async (s) => {
   s.set(F.arrivedMotoi);
 };
 
-const northGuard: Script = async (s) => {
-  const n = 'もんばん';
-  await s.say('きたの そくせんは ヒトスジの わたしへ\nつづく。 けど いまは とおせない。', n);
-  await s.say('みならいは みなみの 3くいきが\nおわってから。 いんの きまり なんだ。', n);
-};
-const northStop: Script = async (s) => { s.face('player', 'right'); await northGuard(s); await s.move('player', 'd'); };
+// きたの もん（ほうこくかいの あと ひらく）は chuuban/act1end.ts
 
 const westGuard: Script = async (s) => {
   const n = 'もんばん';
@@ -266,19 +262,23 @@ export const MOTOI: MapDef = {
     { kind: 'item', x: 22, y: 41, item: 'pp_drop', flag: 'item_motoi_4' },
     // できごと・もん
     { kind: 'trigger', x: 16, y: 45, w: 4, h: 1, hideIf: F.arrivedMotoi, script: southArrive },
-    { kind: 'trigger', x: 29, y: 3, w: 2, h: 1, script: northStop },
+    // 第1幕の おわり（おおはしの ケイ 2・きたの もん）
+    ...MOTOI_ACT1_OBJECTS,
     { kind: 'trigger', x: 1, y: 20, w: 1, h: 2, script: westStop },
     { kind: 'trigger', x: 54, y: 20, w: 1, h: 2, hideIf: F.initiated, script: eastStop },
   ],
   warps: [
     { x: 55, y: 20, to: 'sokusen4', tx: 1, ty: 20, entry: 'from_motoi' },
     { x: 55, y: 21, to: 'sokusen4', tx: 1, ty: 21, entry: 'from_motoi' },
+    ...MOTOI_NORTH_WARPS,
   ],
   edges: { s: { to: 'sokusen1', offset: -3 } },
   entries: {
     from_sokusen1: { x: 17, y: 46, facing: 'up' },
     from_sokusen4: { x: 53, y: 20, facing: 'left' },
+    from_sokusen6: { x: 29, y: 1, facing: 'down' },
   },
+  onEnter: motoiEnter,
 };
 
 // ------------------------------------------------------------ 依頼（§11.28）
