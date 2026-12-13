@@ -13,6 +13,7 @@ import { FieldScene } from '../overworld/field';
 import { loadFieldArt } from '../overworld/art';
 import { newSave, readSlots, slotUsed, writeMeta, writeSave, type SaveData, type SlotId, type SlotInfo } from '../save/save';
 import type { Campaign } from '../world/campaign';
+import { NEW_GAME_CLOCK } from '../game/clock';
 import { SettingsScene } from '../ui/startMenu';
 import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from '../ui/window';
 import { SlotScene, type SlotHost } from './slots';
@@ -124,7 +125,8 @@ export class TitleScene extends Scene implements SlotHost {
   /** あたらしく はじめる（overwrite なら いままでの レポートを すぐ けす。せっていだけ のこす） */
   newGame(slot: SlotId, campaign: Campaign, overwrite: boolean): void {
     const g = this.game;
-    replaceSave(g.save, { ...newSave(campaign), settings: g.save.settings, started: true });
+    // あたらしい セーブは 1 日目の 8:00（あさ）から（game/clock.ts）
+    replaceSave(g.save, { ...newSave(campaign), clock: { ...NEW_GAME_CLOCK }, settings: g.save.settings, started: true });
     g.slot = slot;
     if (overwrite) void writeSave(g.save, slot).catch(() => { /* つぎの レポートで かく */ });
     else void writeMeta({ lastSlot: slot, settings: g.save.settings }).catch(() => { /* おぼえられなくても あそべる */ });

@@ -3,7 +3,8 @@
  * 出口のマット（m）は「下へ歩いて踏む」と外へ出る。入ってきたときはマットの上に上向きで立つ。
  */
 import type { Facing } from '../../save/save';
-import type { MapDef, MapObj, NpcObj, Script } from '../types';
+import { restUntil } from '../../game/clock';
+import type { MapDef, MapObj, NpcObj, Script, ScriptCtx } from '../types';
 
 export interface Exit { to: string; x: number; y: number }
 
@@ -19,9 +20,27 @@ export const healScript: Script = async (s) => {
     await s.say('では おあずかり しますね。', 'かかりの ひと');
     await s.heal();
     await s.say('おまたせしました！\nみんな すっかり げんきに なりましたよ。', 'かかりの ひと');
+    await restScript(s);
   }
   await s.say('また いつでも どうぞ！', 'かかりの ひと');
 };
+
+/**
+ * いこいのいえで やすむ（ゲームの とけいの とき だけ。docs/v2/FEATURES.md §2）: あさ（6:00）まで／よる（20:00）まで／このまま。
+ * はじめの カーソルと B は「このまま」（いままでと おなじ ながれ）
+ */
+export async function restScript(s: ScriptCtx): Promise<void> {
+  const c = s.clock();
+  if (c.real) return;
+  const i = await s.choose('すこし やすんで いきますか？', ['あさまで やすむ', 'よるまで やすむ', 'このまま'], true, 2);
+  if (i !== 0 && i !== 1) return;
+  await s.fadeOut(24);
+  const to = restUntil(c, i === 0 ? 'morning' : 'night');
+  s.setClock(to.day, to.minute);
+  await s.wait(40);
+  await s.fadeIn(24);
+  await s.say(i === 0 ? 'ぐっすり やすんだ。\nあさに なった！' : 'ゆっくり やすんだ。\nよるに なった！');
+}
 
 /** パソコン（ボックス） */
 export const pcScript: Script = async (s) => {

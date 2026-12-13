@@ -1,7 +1,7 @@
 /**
  * フィールドの 描画の 流れ（FieldScene.render の 中身）。
  * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人・つれあるき）を足元の y 順に
- *           → つれあるきの しるし → タッチの 道 → 天気 → 暗さ → 地名の表示 → タッチの 部品 → 暗転。
+ *           → つれあるきの しるし → 天気と 時間帯の 色・灯り（fieldLight.ts）→ タッチの 道 → 暗さ → 地名の表示 → タッチの 部品 → 暗転。
  * 画面に 入る マスだけ 描く（カメラの まわり 数マス）。
  */
 import { H, W } from '../engine/screen';
@@ -16,7 +16,9 @@ import { drawFollowerFx, followerDrawables } from './fieldFollower';
 import {
   clumpAt, type Drawable, drawBoard, drawCapsule, drawChar, drawExclaim, drawSymbol, fenceImage, GRASS_FRONT, treeAt, wobble,
 } from './fieldSprites';
-import { drawWeather } from './fieldWeather';
+import { drawSky, windowDrawables } from './fieldLight';
+import { drawTimeIcon } from '../ui/timeIcon';
+import { timeOfDay, type TimeOfDay } from '../game/clock';
 import { drawLiquids, type Ground } from './ground';
 import { present, tileAt } from './map';
 import { hash, T, TILE } from './tiles';
@@ -46,16 +48,17 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   const list: Drawable[] = [];
   tileDrawables(s, ctx, list, art, ta, cam, frame);
   objectDrawables(s, ctx, list, art, ox, oy, frame);
+  windowDrawables(s, ctx, list, ox, oy);
   followerDrawables(s, ctx, list, ox, oy, frame, ta.tall);
   actorDrawables(s, ctx, list, art, ta.tall, ox, oy, frame);
   list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
   drawFollowerFx(s, ctx, ox, oy);
-  s.touch.render(ctx);
 
-  // 画面 全体に かける もの
-  drawWeather(ctx, s.weather, s.particles);
+  // 画面 全体に かける もの（天気・時間帯の 色と 灯り。タッチの 道・UI は その 上）
+  drawSky(s, ctx, ox, oy);
+  s.touch.render(ctx);
   drawDarkness(ctx, m.def, px + ox, py + oy);
-  if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t);
+  if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t, timeOfDay(s.time.minute));
   s.touch.renderUi(ctx);
   if (s.fade > 0) {
     ctx.fillStyle = `rgba(8,8,12,${s.fade})`;
@@ -217,10 +220,11 @@ function drawDarkness(ctx: CanvasRenderingContext2D, def: MapDef, px: number, py
   }
 }
 
-/** 地名の 表示（上から すべりこみ、しばらくして もどる） */
-function drawBanner(ctx: CanvasRenderingContext2D, f: BitmapFont, text: string, t: number): void {
-  const w = f.measure(text) + 40;
+/** 地名の 表示（上から すべりこみ、しばらくして もどる）。右に 時間帯の 小さな 絵 */
+function drawBanner(ctx: CanvasRenderingContext2D, f: BitmapFont, text: string, t: number, time?: TimeOfDay): void {
+  const w = f.measure(text) + 40 + (time ? 19 : 0);
   const slide = t < 16 ? (16 - t) * 4 : t > 150 ? (t - 150) * 4 : 0;
   drawWindow(ctx, 6, 6 - slide, w, 36);
   f.draw(ctx, text, 26, 15 - slide, UI.text, UI.shadow);
+  if (time) drawTimeIcon(ctx, 6 + w - 33, 18 - slide, time);
 }

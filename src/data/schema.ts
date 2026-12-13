@@ -3,6 +3,8 @@
  * 効果の「仕組み」は現行世代を継承し、名前と説明文はオリジナル（設計書 §2）。
  */
 import type { TypeId } from './types';
+import type { TimeOfDay } from '../game/clock';
+import type { WeatherKind } from '../game/weather';
 
 export type StatKey = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
 export type StatKeyHp = 'hp' | StatKey;
@@ -196,12 +198,23 @@ export interface ItemData {
 
 export type Growth = 'fast' | 'medium_fast' | 'medium_slow' | 'slow' | 'erratic' | 'fluctuating';
 
-export type EvoMethod =
+/**
+ * 進化の しかた。time・weather を 書くと その 時間帯・天気（フィールドの いまの ようす）の ときだけ 進化する
+ * （レベル・道具・なつき・技と くみあわせる。docs/v2/FEATURES.md §2・§3。判定は game/monster.ts の evolutionTarget）
+ */
+export type EvoMethod = (
   | { to: string; level: number }
   | { to: string; item: string }
   | { to: string; friendship: number } // なつき度（0〜255）がこの値以上でレベルアップ
   | { to: string; levelMove: string } // この技を覚えた状態でレベルアップ
-  | { to: string; trade: true }; // 使わない（交換進化はレベルや道具に置き換える）
+  | { to: string; trade: true } // 使わない（交換進化はレベルや道具に置き換える）
+) & EvoCond;
+
+/** 進化の 条件（省略は いつでも） */
+export interface EvoCond {
+  time?: TimeOfDay[];
+  weather?: WeatherKind[];
+}
 
 /** 生息地。出現表と図鑑の分布表示に使う */
 export type Habitat =

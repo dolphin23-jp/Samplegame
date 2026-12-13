@@ -13,6 +13,7 @@ import { arrive, dirTo, type Emote, followerMood, HOVER, moving, placeFollower, 
 import type { Img } from './art';
 import { inside, staticBlocked, tileAt } from './map';
 import { SURF, T, TILE } from './tiles';
+import { battleWeatherOf } from '../game/weather';
 
 /** つれあるきの 頭の上の しるし（ドット絵） */
 const EMOTE_ICON: Record<Emote, { color: string; rows: string[] }> = {
@@ -153,7 +154,7 @@ export function talkToFollower(s: FieldScene): void {
   const def = s.map.def;
   const mood = followerMood({
     name: displayName(lead), player: g.save.name, types: sp.types, friendship: lead.friendship,
-    hp: lead.hp, maxHp: maxHp(lead), status: lead.status, weather: s.weather, theme: def.theme,
+    hp: lead.hp, maxHp: maxHp(lead), status: lead.status, weather: battleWeatherOf(s.weather), theme: def.theme,
     indoor: !!def.indoor, dark: !!def.dark, roll: Math.random(),
   });
   const emote = { kind: mood.emote, t: 0, hold: true };

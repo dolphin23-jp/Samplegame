@@ -8,6 +8,7 @@ import { MOVES } from '../data/moves';
 import { NATURES, NATURE_BY_ID, natureMod } from '../data/natures';
 import type { MajorStatus, SpeciesData, StatKey, StatKeyHp, Stats } from '../data/schema';
 import { SPECIES } from '../data/species';
+import { envMatches, worldEnv, type WorldEnv } from './weather';
 
 export interface MoveSlot { id: string; pp: number; ppUp: number }
 
@@ -210,12 +211,16 @@ export function addEvs(m: Monster, gain: Partial<Stats>): number {
   return added;
 }
 
-/** レベルや持ち物、なつき度から、いま進化できる先 */
-export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: string }): string | null {
+/**
+ * レベルや持ち物、なつき度から、いま進化できる先。時間帯・天気の 条件（EvoMethod の time・weather）は env で みる
+ * （省略時は フィールドの いまの ようす game/weather.ts の worldEnv）
+ */
+export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: string }, env: WorldEnv = worldEnv()): string | null {
   const s = speciesOf(m);
   if (m.item === 'stay_stone' && !trigger.item) return null;
   for (const e of s.evo ?? []) {
     if (!SPECIES[e.to]) continue;
+    if (!envMatches(e, env)) continue;
     if (trigger.item) { if ('item' in e && e.item === trigger.item) return e.to; continue; }
     if (!trigger.level) continue;
     if ('level' in e && m.level >= e.level) return e.to;

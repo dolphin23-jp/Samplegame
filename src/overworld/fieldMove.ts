@@ -6,7 +6,8 @@
 import type { Facing } from '../save/save';
 import { StartMenu } from '../ui/startMenu';
 import { getMapDef } from '../world/maps';
-import type { NpcObj, TrainerObj } from '../world/types';
+import type { NpcObj, TrainerObj, Warp } from '../world/types';
+import { envMatches, worldEnv } from '../game/weather';
 import type { FieldScene } from './field';
 import { type Actor, DIRS } from './fieldActor';
 import { interact, onPlayerStep } from './fieldEvents';
@@ -16,6 +17,8 @@ import { SURF, T, TILE } from './tiles';
 export function blocked(s: FieldScene, x: number, y: number, who: Actor): boolean {
   if (!inside(s.map, x, y)) return true;
   if (s.actorAt(x, y, who)) return true;
+  // 時間で しまる 出入口（Warp.when）は 主人公だけ 通れない
+  if (who === s.player && closedWarpAt(s, x, y)) return true;
   const t = tileAt(s.map, x, y);
   // なみのり中は水の上を進めるが、水の上の岩・シンボル・道具などは通れない
   const overWater = who === s.player && s.surfing && SURF.has(t);
@@ -139,6 +142,7 @@ export function tryMove(s: FieldScene, d: Facing): void {
     // 出口のマットの上で外へ向かう
     const w = warpAt(s, p.x, p.y);
     if (w) { void doWarp(s, w.to, w.tx, w.ty, w.facing ?? d, w.entry); return; }
+    if (closedDoor(s, p.x, p.y)) return;
     bump(s);
     return;
   }
@@ -166,10 +170,32 @@ export function tryMove(s: FieldScene, d: Facing): void {
     // 扉の上で外へ出る（屋内のマット）
     const w = warpAt(s, p.x, p.y);
     if (w && d === 'down') { void doWarp(s, w.to, w.tx, w.ty, w.facing ?? d, w.entry); return; }
+    if (closedDoor(s, nx, ny) || (d === 'down' && closedDoor(s, p.x, p.y))) return;
     bump(s);
     return;
   }
   stepActor(s, p, d);
+}
+
+/** しまっている 出入口（Warp.when に いまの 時間帯・天気が あわない） */
+export function closedWarpAt(s: FieldScene, x: number, y: number): Warp | null {
+  const env = worldEnv();
+  for (const w of s.map.def.warps ?? []) if (w.x === x && w.y === y && w.when && !envMatches(w.when, env)) return w;
+  return null;
+}
+
+/** しまっている 出入口に ぶつかった: closedText を 出す（おしつづけても すぐには くりかえさない）。出したら true */
+function closedDoor(s: FieldScene, x: number, y: number): boolean {
+  const w = closedWarpAt(s, x, y);
+  if (!w) return false;
+  if (s.bumpCooldown > 0) return true;
+  s.game.audio.sfx('bump');
+  s.bumpCooldown = 16;
+  void s.runner.run(async (sc) => {
+    await sc.say(w.closedText ?? 'しまっている。');
+    s.bumpCooldown = 45;
+  });
+  return true;
 }
 
 function bump(s: FieldScene): void {
@@ -190,7 +216,9 @@ async function crossEdge(s: FieldScene, d: Facing, to: string, offset: number): 
 
 /** そのマスの出入口（建物の扉・warps） */
 export function warpAt(s: FieldScene, x: number, y: number): { to: string; tx: number; ty: number; facing?: Facing; entry?: string } | null {
-  for (const w of s.map.def.warps ?? []) if (w.x === x && w.y === y) return w;
+  const env = worldEnv();
+  // しまっている 出入口（when）の マスは 建物の 扉でも 入れない
+  for (const w of s.map.def.warps ?? []) if (w.x === x && w.y === y) return !w.when || envMatches(w.when, env) ? w : null;
   for (const o of s.map.def.objects ?? []) {
     if (o.kind !== 'building' || !o.to || !present(o, s.game.save.flags)) continue;
     const [dx, dy] = doorOf(o);

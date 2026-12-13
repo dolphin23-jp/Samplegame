@@ -323,6 +323,8 @@ function pickChoice(q, options) {
     const k = options.findIndex((o) => o === 'いいえ' || o === 'そのまま');
     if (k >= 0) return k;
   }
+  // いこいのいえで やすむ（あさまで／よるまで／このまま）は このまま（時計は かえない）
+  if (options.includes('このまま')) return options.indexOf('このまま');
   if (/セーブ|レポート/.test(text)) return options.indexOf('いいえ');
   if (/わすれ|あきらめ/.test(text)) return options.indexOf('はい');
   if (options.includes('はい')) return options.indexOf('はい');

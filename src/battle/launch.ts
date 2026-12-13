@@ -13,7 +13,7 @@ import { buildTrainerParty } from './party';
 export { buildTrainerParty, trainerIntro } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
-import type { Weather } from '../data/schema';
+import { battleWeatherOf } from '../game/weather';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -40,10 +40,6 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
   }
 }
 
-function mapWeather(w: Weather | null | undefined): Weather | null {
-  return w ?? null;
-}
-
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
   opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild } = {}): Promise<BattleResult> {
   const b = opts.build;
@@ -63,7 +59,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     legend: opts.legend,
     symbol: opts.symbol,
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
-    weather: mapWeather(field.weather),
+    weather: battleWeatherOf(field.weather),
     opts: { ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}) },
   });
   if (r === 'lose') await whiteout(game, field);
@@ -83,7 +79,7 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     bgm: tr.bgm ?? 'trainer_battle',
     canLose: opts.canLose,
     place: 'other',
-    weather: mapWeather(field.weather),
+    weather: battleWeatherOf(field.weather),
     format: tr.format,
     opts: trainerBattleOpts(tr, d, game.save.settings),
   });

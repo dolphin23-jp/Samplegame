@@ -235,7 +235,7 @@ export const RUINS_MAPS: MapDef[] = [
     encounters: ENC.ruins,
   },
   {
-    id: 'ruins_1f', name: 'ルーンの しんでん 1かい', theme: 'ruins', bgm: 'hq', battleBg: 'ruins',
+    id: 'ruins_1f', name: 'ルーンの しんでん 1かい', theme: 'ruins', bgm: 'hq', battleBg: 'ruins', roofed: true,
     rows: [
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXX',
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXX',
@@ -291,7 +291,7 @@ export const RUINS_MAPS: MapDef[] = [
     encounters: ENC.ruinsIn, rate: 0.05,
   },
   {
-    id: 'ruins_2f', name: 'ルーンの しんでん 2かい', theme: 'ruins', bgm: 'hq', battleBg: 'ruins',
+    id: 'ruins_2f', name: 'ルーンの しんでん 2かい', theme: 'ruins', bgm: 'hq', battleBg: 'ruins', roofed: true,
     rows: [
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXX',
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXX',
@@ -341,7 +341,7 @@ export const RUINS_MAPS: MapDef[] = [
     encounters: ENC.ruinsIn, rate: 0.05,
   },
   {
-    id: 'ruins_3f', name: 'ルーンの さいだん', theme: 'ruins', bgm: 'hq', battleBg: 'ruins',
+    id: 'ruins_3f', name: 'ルーンの さいだん', theme: 'ruins', bgm: 'hq', battleBg: 'ruins', roofed: true,
     rows: [
       'XXXXXXXXXXXXXXXXXXXXXXXX',
       'XXXXXXXXXXXXXXXXXXXXXXXX',

@@ -340,7 +340,7 @@ export const MAPS: MapDef[] = [
   ], 'b'),
 
   {
-    id: 'volcano_base_1f', name: 'ホムラやま ひみつきち', theme: 'volcano', bgm: 'hq', rate: 0.05,
+    id: 'volcano_base_1f', name: 'ホムラやま ひみつきち', theme: 'volcano', bgm: 'hq', rate: 0.05, roofed: true,
     rows: [
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
@@ -394,7 +394,7 @@ export const MAPS: MapDef[] = [
     encounters: ENC.volcano_base,
   },
   {
-    id: 'volcano_base_2f', name: 'ホムラやま ひみつきち', theme: 'volcano', bgm: 'hq', rate: 0.05,
+    id: 'volcano_base_2f', name: 'ホムラやま ひみつきち', theme: 'volcano', bgm: 'hq', rate: 0.05, roofed: true,
     rows: [
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
       'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',

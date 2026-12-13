@@ -5,6 +5,7 @@
 import { BUILDINGS } from '../world/assets';
 import type { BuildingObj, MapDef, MapObj } from '../world/types';
 import { CHARS, SOLID, T } from './tiles';
+import { envMatches, worldEnv, type WorldEnv } from '../game/weather';
 
 export interface MapData {
   def: MapDef;
@@ -73,8 +74,12 @@ export function doorOf(o: BuildingObj): [number, number] {
   return [o.x + b.door[0], o.y + b.door[1]];
 }
 
-/** フラグを見て、そのオブジェクトが今いるか */
-export function present(o: MapObj, flags: Record<string, boolean>): boolean {
+/**
+ * フラグを見て、そのオブジェクトが今いるか。when（時間帯・天気）は env で みる
+ * （省略時は フィールドの いまの ようす。game/weather.ts の worldEnv）
+ */
+export function present(o: MapObj, flags: Record<string, boolean>, env: WorldEnv = worldEnv()): boolean {
+  if (o.when && !envMatches(o.when, env)) return false;
   if (o.hideIf && flags[o.hideIf]) return false;
   if (o.showIf && !flags[o.showIf]) return false;
   if (o.kind === 'item' && flags[o.flag]) return false;
