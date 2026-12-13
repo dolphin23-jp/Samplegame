@@ -62,7 +62,7 @@ const route2: MapDef = {
       script: giftScript('gift_route2_berry', [
         'わしの はたけの じまんの きのみじゃ。\nひとつ もってけ、 ほれ。',
       ], 'bite_berry', 2, 'はたけの かかし？ わしは たてた\nおぼえは ないんじゃがのう……。', 'のうか の じいさん') },
-    { kind: 'symbol', x: 5, y: 25, species: 'henoheno', level: 10, flag: 'sym_henoheno', text: 'かかしが じっと こちらを みている……\nいま うごいた ような？' },
+    { kind: 'symbol', x: 5, y: 25, species: 'henoheno', level: 16, flag: 'sym_henoheno', text: 'かかしが じっと こちらを みている……\nいま うごいた ような？' },
     { kind: 'npc', x: 21, y: 4, sprite: 'girl', facing: 'down', move: 'wander',
       text: 'かぜの つよい ひは たこみたいな\nモンスターが くさむらから とびだすの！' },
     item('route2', 1, 40, 19, 'tm02'),
@@ -203,7 +203,7 @@ const forest: MapDef = {
     { kind: 'trainer', x: 19, y: 14, trainer: 'forest_3', sprite: 'lass', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 5, y: 33, trainer: 'forest_4', sprite: 'bugkid', facing: 'up', sight: 3 },
     { kind: 'trainer', x: 24, y: 22, trainer: 'forest_5', sprite: 'ace_m', facing: 'left', sight: 3 },
-    { kind: 'symbol', x: 40, y: 19, species: 'runemask', level: 16, flag: 'sym_runemask', text: 'ふしぎな もようの おめんが\nこちらを じっと みつめている……' },
+    { kind: 'symbol', x: 40, y: 19, species: 'runemask', level: 21, flag: 'sym_runemask', text: 'ふしぎな もようの おめんが\nこちらを じっと みつめている……' },
     { kind: 'sign', x: 19, y: 36, text: 'ささやきの もり\nきに みちを きいては いけません' },
     item('sasayaki_forest', 1, 5, 36, 'drop_s'),
     item('sasayaki_forest', 2, 21, 23, 'net_capsule'),

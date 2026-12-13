@@ -3,6 +3,7 @@
  * 肩書きと賞金は docs/WORLD.md §5。オリジナルの肩書き: しれんの でし（試練の館で ぬしの まえに たつ でし）。
  */
 import type { TrainerDef, TrainerMon } from '../types';
+import { b } from './build';
 
 const m = (species: string, level: number, moves?: string[], item?: string): TrainerMon =>
   ({ species, level, ...(moves ? { moves } : {}), ...(item ? { item } : {}) });
@@ -64,14 +65,14 @@ export const TRAINER_LIST: TrainerDef[] = [
   },
   {
     id: 'trial1_2', ...DESHI, name: 'ショウ', sprite: 'ace_m',
-    party: [m('birisuzume', 10), m('yakkodako', 10)],
+    party: [m('birisuzume', 8), m('yakkodako', 8)],
     intro: 'ハヤテさまの もとへは いかせない！\nおれの つばさが かぜを よむ！',
     lose: 'かぜを よみまちがえた……！',
     after: 'みぎしたの かぜは はずれだ。 きを つけな。',
   },
   {
     id: 'trial1_3', ...DESHI, name: 'カオル', sprite: 'ace_f',
-    party: [m('karasuke', 11), m('momoppa', 12)],
+    party: [m('karasuke', 10), m('momoppa', 11)],
     intro: 'ここが さいごの かべよ。\nハヤテさまの かぜは もっと はげしいわ！',
     lose: 'あなたなら きっと とどくわ。',
     after: 'ハヤテさまは すぐ うえよ。 がんばって！',
@@ -79,9 +80,8 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'leader_hayate', ...LEADER, name: 'ハヤテ', sprite: 'hayate',
     party: [
-      m('yakkodako', 11, ['chonchon_geri', 'nobizakari_punch', 'soyokaze_march', 'wata_atari']),
-      m('birisuzume', 12, ['pachipachi_inazuma', 'tsumujikaze', 'soyokaze_march', 'furifuri_shippo']),
-      m('kazebukuro', 13, ['tsumujikaze', 'hoshikuzu_shower', 'hane_tatamu', 'kawaii_nakimane'], 'bite_berry'),
+      b('chunpi', 12, 'ようき', 'a85 s85', ['subashiko_attack', 'wata_atari', 'kawaii_nakimane', 'hane_tatamu'], 'wide_lens', 'keen_eye'),
+      b('karasuke', 13, 'いじっぱり', 'a85 s85', ['yarikaeshi', 'sora_circus', 'soyokaze_march', 'furifuri_shippo'], 'wide_lens', 'super_luck'),
     ],
     items: ['drop_m'],
     intro: 'かぜは めに みえない。 でも たしかに ある。\nその ちから、 みせて あげる！',
@@ -174,9 +174,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'leader_hotaru', ...LEADER, name: 'ホタル', sprite: 'hotaru',
     party: [
-      m('itomaki', 22, ['hari_ame', 'kajikaji', 'habataki_mai', 'hirahira_gaeri']),
-      m('chikari', 23, ['pachipachi_inazuma', 'tamekomi_beam', 'fushigina_denpa', 'inazuma_gaeri']),
-      m('korokara', 24, ['kajikaji', 'kumoito_maki', 'hirahira_gaeri', 'hari_ame'], 'bite_berry'),
+      b('itomaki', 24, 'いじっぱり', 'a85 s85', ['hirahira_gaeri', 'yarikaeshi', 'kumoito_maki', 'kurukuru_harai'], 'bite_berry', 'swarm'),
+      b('chikari', 23, 'ひかえめ', 'c85 s85', ['inazuma_gaeri', 'nekko_suiage', 'tamekomi_beam', 'fushigina_denpa'], 'bite_berry', 'static'),
+      b('kamakko', 25, 'いじっぱり', 'a85 s85', ['hirahira_gaeri', 'yasegaman', 'chonchon_geri', 'kumoito_maki'], 'bite_berry', 'technician'),
+      b('korokara', 26, 'ずぶとい', 'h85 b85', ['habataki_mai', 'hoshikuzu_shower', 'hirahira_gaeri', 'kumoito_maki'], 'future_shard', 'sturdy'),
     ],
     items: ['drop_m', 'drop_m'],
     intro: 'くらやみに ともる ちいさな ひかり。\nむしたちの ちから、 あまく みないでね！',
@@ -298,9 +299,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     id: 'leader_tetsuji', ...LEADER, name: 'テツジ', sprite: 'tetsuji',
     party: [
-      m('kiraseki', 30, ['ishikoro_nage', 'sunakaze_inori', 'iwa_ori', 'doronko_tackle']),
-      m('torokkon', 31, ['hagane_dekopin', 'iwa_ori', 'doshin_doshin', 'kiikii_oto']),
-      m('tsuruhashigi', 32, ['ukiishi_wana', 'hirari_giri', 'doronko_tackle', 'ishikoro_nage'], 'endure_sash'),
+      b('kiraseki', 32, 'いじっぱり', 'h85 a85', ['ukiishi_wana', 'sunakaze_inori', 'iwadama_rensha', 'biribiri_punch'], 'sunadokei_rock', 'sturdy'),
+      b('torokkon', 33, 'いじっぱり', 'a85 s85', ['tetsukabuto_zutsuki', 'gake_kuzushi', 'doshin_doshin', 'hagane_dekopin'], 'charm_steel', 'rock_head'),
+      b('tsuruhashigi', 34, 'ようき', 'a85 s85', ['tsurutsuru_migaki', 'kirimomi_kuchibashi', 'ishikoro_nage', 'doronko_tackle'], 'endure_sash', 'keen_eye'),
     ],
     items: ['drop_m', 'drop_m'],
     intro: 'いわは かたい。 だが こころは もっと かたい！\nさあ、 ぶつかって こい！',

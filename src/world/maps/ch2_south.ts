@@ -131,7 +131,7 @@ export const MAPS: MapDef[] = [
       { kind: 'trainer', x: 30, y: 14, trainer: 'sr5_swim2', sprite: 'swimmer_f', facing: 'left', sight: 4 },
       { kind: 'trainer', x: 27, y: 19, trainer: 'sr5_fisher', sprite: 'fisher', facing: 'right', sight: 4 },
       { kind: 'trainer', x: 12, y: 24, trainer: 'sr5_swim3', sprite: 'swimmer_m', facing: 'right', sight: 3 },
-      { kind: 'symbol', x: 34, y: 35, species: 'shimakujira', level: 45, flag: 'sym_shimakujira',
+      { kind: 'symbol', x: 34, y: 35, species: 'shimakujira', level: 43, flag: 'sym_shimakujira',
         text: 'うみに うかぶ ちいさな しまが…… いきを している！？' },
       item(23, 17, 'tm06', 'item_sea_route5_1'),
       item(12, 6, 'drop_l', 'item_sea_route5_2', { hidden: true }),

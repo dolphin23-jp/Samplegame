@@ -3,6 +3,7 @@
  * 肩書きと賞金は docs/WORLD.md §5。オリジナルの肩書き: でんきやさん・はつめいか・もぐりて・かじや・ひまつりの おどりこ。
  */
 import type { TrainerDef, TrainerMon } from '../types';
+import { b } from './build';
 
 const m = (species: string, level: number, moves?: string[], item?: string): TrainerMon =>
   ({ species, level, ...(moves ? { moves } : {}), ...(item ? { item } : {}) });
@@ -58,7 +59,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   },
   {
     id: 'r4_ace', cls: 'うでききトレーナー', name: 'アヤメ', sprite: 'ace_f', prize: 60, ai: 2,
-    party: [m('watagumo', 35), m('sumougaeru', 35), m('hikarimai', 36, undefined, 'bite_berry')],
+    party: [
+      b('watagumo', 35, 'ひかえめ', 'c85 s85', ['yumeiro_hikari', 'nekko_suiage', 'niwa_kodama', 'tsukiyo_iyashi'], 'bite_berry', 'misty_surge'),
+      b('sumougaeru', 35, 'いじっぱり', 'a85 s85', ['kitae_naoshi', 'sakamaku_taki', 'chonchon_geri', 'shibuki_dash'], 'power_band', 'guts'),
+      b('hikarimai', 36, 'おくびょう', 'c85 s85', ['habataki_mai', 'inazuma_gaeri', 'yurayura_kousen', 'kogarashi_yaiba'], 'full_berry', 'tinted_lens'),
+    ],
     items: ['drop_m'],
     intro: 'ミナトしに いくなら わたしを こえて いきなさい。\nしれんの ぬしは わたしより つよいわよ。',
     lose: '……あなた、 ほんものね。',
@@ -66,15 +71,30 @@ export const TRAINER_LIST: TrainerDef[] = [
   },
   {
     ...RIVAL2, id: 'rival2_a',
-    party: [m('kazamidori', 35), m('sumougaeru', 36), m('hiitachi', 37, ['kaen_kobushi', 'kurogane_tsume', 'kurukuru_harai', 'yurameku_hidama'], 'bite_berry')],
+    party: [
+      b('kazamidori', 34, 'ようき', 'a85 s85', ['isami_mai', 'hayate_gotoku', 'hirari_giri', 'tetsukabuto_zutsuki'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 34, 'いじっぱり', 'a85 s85', ['igaiga_baramaki', 'guruguru_drill', 'tetsukabuto_zutsuki', 'hayate_gotoku'], 'power_band', 'tough_claws'),
+      b('sumougaeru', 35, 'いじっぱり', 'a85 s85', ['kitae_naoshi', 'sakamaku_taki', 'chonchon_geri', 'shibuki_dash'], 'bite_berry', 'guts'),
+      b('hibanagiri', 36, 'いじっぱり', 'a85 s85', ['isami_mai', 'kaen_kobushi', 'tetsukabuto_zutsuki', 'ikitsugi_punch'], 'full_berry', 'blaze'),
+    ],
   },
   {
     ...RIVAL2, id: 'rival2_b',
-    party: [m('tsumujidori', 35), m('kiraseki', 36), m('namihashi', 37, ['uzumaki_hadou', 'tamekomi_beam', 'shiofuki', 'amagumo_inori'], 'bite_berry')],
+    party: [
+      b('kazamidori', 35, 'ようき', 'a85 s85', ['isami_mai', 'hayate_gotoku', 'hirari_giri', 'tetsukabuto_zutsuki'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 35, 'いじっぱり', 'a85 s85', ['igaiga_baramaki', 'guruguru_drill', 'tetsukabuto_zutsuki', 'hayate_gotoku'], 'power_band', 'tough_claws'),
+      b('kiraseki', 36, 'いじっぱり', 'h85 a85', ['ukiishi_wana', 'iwa_ori', 'biribiri_punch', 'yasegaman'], 'bite_berry', 'sturdy'),
+      b('narukamo', 37, 'ひかえめ', 'c85 s85', ['amagumo_inori', 'shiokara_nami', 'inazuma_gaeri', 'uzumaki_hadou'], 'full_berry', 'swift_swim'),
+    ],
   },
   {
     ...RIVAL2, id: 'rival2_c',
-    party: [m('tsumujidori', 35), m('hikarimai', 36), m('bakedanu', 37, ['nekko_suiage', 'garigari_kajiri', 'tsuyu_susuri', 'suitori_tane'], 'bite_berry')],
+    party: [
+      b('kazamidori', 37, 'ようき', 'a85 s85', ['isami_mai', 'hayate_gotoku', 'hirari_giri', 'tetsukabuto_zutsuki'], 'crit_lens', 'super_luck'),
+      b('kuwamogu', 37, 'いじっぱり', 'a85 s85', ['igaiga_baramaki', 'guruguru_drill', 'tetsukabuto_zutsuki', 'hayate_gotoku'], 'power_band', 'tough_claws'),
+      b('hikarimai', 38, 'おくびょう', 'c85 s85', ['habataki_mai', 'inazuma_gaeri', 'yurayura_kousen', 'kogarashi_yaiba'], 'bite_berry', 'tinted_lens'),
+      b('oobake', 39, 'いじっぱり', 'a85 s85', ['suitori_tane', 'donguri_hou', 'dashinuki_attack', 'isami_mai'], 'full_berry', 'prankster'),
+    ],
   },
 
   // ───────── ミナト市・そうこ ─────────
@@ -103,8 +123,9 @@ export const TRAINER_LIST: TrainerDef[] = [
     id: 'tsumuji1', cls: 'ヨイヤミだん かんぶ', name: 'ツムジ', sprite: 'tsumuji', prize: 80, ai: 2,
     bgm: 'villain_battle', eyeBgm: 'hq', items: ['drop_m'],
     party: [
-      m('kazamidori', 38), m('hauchiwa', 38),
-      m('yakkodako', 39, ['hirari_giri', 'gabutto_hitokami', 'kitae_naoshi', 'nobizakari_punch'], 'bite_berry'),
+      b('kazamidori', 40, 'ようき', 'a170 s170', ['soyokaze_march', 'hayate_gotoku', 'hirari_giri', 'tetsukabuto_zutsuki'], 'crit_lens', 'super_luck'),
+      b('hauchiwa', 40, 'いじっぱり', 'a170 s170', ['sakatedori', 'kirimomi_kuchibashi', 'dosshiri_press', 'isami_mai'], 'bite_berry', 'moxie'),
+      b('yakkodako', 41, 'ようき', 'a170 s170', ['zenryoku_randa', 'sora_circus', 'shunkan_jab', 'kitae_naoshi'], 'full_berry', 'inner_focus'),
     ],
     intro: 'つむじかぜで ふきとばして やるよ！',
     lose: 'ひゅ〜…… こりゃ まいった。',
@@ -136,9 +157,10 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     ...LEADER, id: 'leader_raika', name: 'ライカ', sprite: 'raika', items: ['drop_m', 'drop_m'],
     party: [
-      m('birisuzume', 39, ['inazuma_gaeri', 'hirari_giri', 'yasegaman', 'soyokaze_march']),
-      m('hikarimai', 40, ['inazuma_gaeri', 'kogarashi_yaiba', 'yurayura_kousen', 'habataki_mai']),
-      m('toudaimori', 41, ['inazuma_gaeri', 'giniro_beam', 'yuragi_nenpa', 'fushigina_denpa'], 'full_berry'),
+      b('birisuzume', 41, 'おくびょう', 'c170 s170', ['inazuma_niwa', 'ikazuchi_ya', 'kogarashi_yaiba', 'soyokaze_march'], 'niwa_stake', 'static'),
+      b('naridaiko', 42, 'いじっぱり', 'a170 s170', ['raikou_tosshin', 'dosshiri_press', 'shunkan_jab', 'kitae_naoshi'], 'power_band', 'electric_surge'),
+      b('hikarimai', 42, 'おくびょう', 'c170 s170', ['habataki_mai', 'ikazuchi_ya', 'yurayura_kousen', 'kogarashi_yaiba'], 'charm_electric', 'tinted_lens'),
+      b('toudaimori', 43, 'ひかえめ', 'h170 c170', ['inazuma_niwa', 'ikazuchi_ya', 'giniro_beam', 'fushigina_katamari'], 'full_berry', 'analytic'),
     ],
     intro: 'ビリビリ しびれる しょうぶに しよう！',
     lose: 'まいった！ きみの ひらめき、 すごいね！',
@@ -223,9 +245,9 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     ...LEADER, id: 'leader_nagisa', name: 'ナギサ', sprite: 'nagisa', items: ['drop_l', 'drop_l'],
     party: [
-      m('sangohime', 44, ['yumeiro_hikari', 'uzumaki_hadou', 'shimokaze', 'yurikago_uta']),
-      m('ikariika', 45, ['sakamaku_taki', 'giragira_tsubasa', 'yamiyo_tsume', 'kachikochi_body']),
-      m('shiokaze', 46, ['shiokara_nami', 'ryuu_tameiki', 'shimikomu_reiki', 'isami_mai'], 'full_berry'),
+      b('ikariika', 45, 'いじっぱり', 'h252 a252 d4', ['amagumo_inori', 'mizukiri_yaiba', 'kururin_turn', 'giragira_tsubasa'], 'amaoto_rock', 'clear_body'),
+      b('sangohime', 44, 'ひかえめ', 'h252 c252 d4', ['oonami_zabun', 'yumeiro_hikari', 'reiki_beam', 'yurikago_uta'], 'moss', 'hydration'),
+      b('shiokaze', 46, 'ひかえめ', 'h4 c252 s252', ['oonami_zabun', 'ryuu_todoroki', 'reiki_beam', 'amagumo_inori'], 'full_berry', 'swift_swim'),
     ],
     intro: 'しずかな うみほど ふかく つよいの。\nさあ、 おしよせる なみを うけとめて。',
     lose: '……みごとね。 しおが みちたわ。',
@@ -270,7 +292,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   },
   {
     id: 'sr6_ace', cls: 'うでききトレーナー', name: 'ソウマ', sprite: 'ace_m', prize: 60, ai: 2, items: ['drop_l'],
-    party: [m('hagoromo', 47), m('naridaiko', 47), m('maruuroko', 48, undefined, 'bite_berry')],
+    party: [
+      b('naridaiko', 47, 'いじっぱり', 'h252 a252 d4', ['raikou_tosshin', 'dosshiri_press', 'kitae_naoshi', 'shunkan_jab'], 'power_band', 'electric_surge'),
+      b('hagoromo', 47, 'おくびょう', 'h4 c252 s252', ['komorebi_dama', 'kogarashi_yaiba', 'yurayura_kousen', 'nenne_kona'], 'wide_lens', 'chlorophyll'),
+      b('maruuroko', 48, 'わんぱく', 'h252 b252 a4', ['igaiga_baramaki', 'ooyure', 'iwadama_rensha', 'tetsukabuto_zutsuki'], 'moss', 'sturdy'),
+    ],
     intro: 'しまを わたり あるく トレーナーか。\nその うでまえ、 ためさせて もらう！',
     lose: '……いい なみに のってるな。',
     after: 'ホムラの しれんは ほのお。\nみずと じめんの わざを そろえて いけ。',
@@ -333,9 +359,10 @@ export const TRAINER_LIST: TrainerDef[] = [
     id: 'shigure1', cls: 'ヨイヤミだん かんぶ', name: 'シグレ', sprite: 'shigure', prize: 80, ai: 2,
     bgm: 'villain_battle', eyeBgm: 'hq', items: ['drop_l'],
     party: [
-      m('koumorigasa', 52, ['obake_dama', 'kogarashi_yaiba', 'yuragi_nenpa', 'madowashi_akari']),
-      m('dengasa', 52, ['jiwajiwa_dokueki', 'inazuma_gaeri', 'fushigina_katamari', 'shibire_nami']),
-      m('yamianko', 53, ['sakamaku_taki', 'itadaki_attack', 'tsumetai_genkotsu', 'amagumo_inori'], 'full_berry'),
+      b('koumorigasa', 55, 'おくびょう', 'h252 s252 d4', ['kagami_tobari', 'nijiiro_tobari', 'obake_dama', 'madowashi_akari'], 'long_clay', 'unaware'),
+      b('gangaze', 54, 'いじっぱり', 'h252 a252 d4', ['amagumo_inori', 'sakamaku_taki', 'murasaki_hari', 'guruguru_drill'], 'spike_helmet', 'rough_skin'),
+      b('dengasa', 55, 'ひかえめ', 'h252 c252 d4', ['inazuma_gaeri', 'ikazuchi_ya', 'jiwajiwa_dokueki', 'oonami_zabun'], 'battle_vest', 'volt_absorb'),
+      b('yamianko', 56, 'いじっぱり', 'h4 a252 s252', ['amagumo_inori', 'mizukiri_yaiba', 'sakatedori', 'tsumetai_genkotsu'], 'full_berry', 'swift_swim'),
     ],
     intro: 'かさを ひらく じかんね。',
     lose: '……あめが やんだわ。',
@@ -367,10 +394,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   {
     ...LEADER, id: 'leader_kagari', name: 'カガリ', sprite: 'kagari', items: ['drop_l', 'drop_l'],
     party: [
-      m('okibi', 53, ['houseki_beam', 'homura_ibuki', 'doronko_tackle', 'ukiishi_wana']),
-      m('tamahanabi', 53, ['hinotama_shot', 'yumeiro_hikari', 'inazuma_gaeri', 'tsukiyo_iyashi']),
-      m('hikeri', 54, ['hidaruma_tackle', 'ikitsugi_punch', 'ishikoro_nage', 'isami_mai']),
-      m('yuagari', 55, ['homura_ibuki', 'hayate_gotoku', 'kururin_turn', 'ohisama_inori'], 'full_berry'),
+      b('tamahanabi', 55, 'おくびょう', 'h4 c252 s252', ['ohisama_inori', 'homura_ibuki', 'yumeiro_hikari', 'ikazuchi_ya'], 'kagerou_rock', 'solar_power'),
+      b('okibi', 55, 'ひかえめ', 'h252 c252 d4', ['ukiishi_wana', 'homura_ibuki', 'houseki_beam', 'daichi_unari'], 'moss', 'sturdy'),
+      b('yunohana', 56, 'ひかえめ', 'h252 c252 d4', ['homura_ibuki', 'obake_dama', 'moudoku_shizuku', 'daichi_unari'], 'wide_lens', 'flash_fire'),
+      b('hikeri', 56, 'ようき', 'h4 a252 s252', ['hidaruma_tackle', 'dosshiri_press', 'togari_iwa', 'shunkan_jab'], 'charm_fire', 'speed_boost'),
+      b('yuagari', 57, 'おだやか', 'h252 d252 c4', ['homura_ibuki', 'oonami_zabun', 'hitoyasumi', 'ohisama_inori'], 'full_berry', 'thick_fat'),
     ],
     intro: 'てつは あつい うちに うて！\nおまえの こころも きたえて やる！',
     lose: 'みごとな きたえっぷりだ！',
@@ -401,7 +429,11 @@ export const TRAINER_LIST: TrainerDef[] = [
   },
   {
     id: 'yukimi_ace', cls: 'うでききトレーナー', name: 'シラネ', sprite: 'ace_f', prize: 60, ai: 2, items: ['drop_l'],
-    party: [m('kamakuran', 54), m('ginyoku', 55), m('fubukimashira', 56, undefined, 'clear_berry')],
+    party: [
+      b('ginyoku', 55, 'おくびょう', 'h4 c252 s252', ['yukigumo_inori', 'reiki_beam', 'kogarashi_yaiba', 'obake_dama'], 'yukimuro_rock', 'ice_body'),
+      b('kamakuran', 54, 'ひかえめ', 'h252 c252 d4', ['yuki_ooarashi', 'homura_ibuki', 'daichi_unari', 'hitoyasumi'], 'charm_ice', 'thick_fat'),
+      b('fubukimashira', 56, 'いじっぱり', 'h4 a252 s252', ['hyouga_otoshi', 'zenryoku_randa', 'subayai_tsurara', 'kitae_naoshi'], 'clear_berry', 'slush_rush'),
+    ],
     intro: 'ふぶきの なかで きたえた わたしの なかま。\nあなたに こえられる？',
     lose: '……こおりが とけるほど あつい たたかいね。',
     after: 'こおりは ほのおに よわい。 でも\nこおりの こころは なかなか とけないわよ。',

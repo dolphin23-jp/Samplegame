@@ -34,8 +34,8 @@ export const ENC: Record<string, Encounters> = {
   sea_route5: {
     water: sea5,
     grass: [
-      e('horafuki', 36, 40, 30), e('birikura', 29, 29, 20), e('umimou', 31, 31, 10), e('sangohime', 36, 40, 10), e('pachibi', 31, 31, 7), e('tamahanabi', 36, 40, 8),
-      e('gangaze', 37, 40, 10), e('toudaimori', 38, 40, 5),
+      e('horafuki', 37, 41, 30), e('birikura', 29, 29, 8), e('umimou', 31, 31, 5), e('sangohime', 37, 41, 10), e('pachibi', 31, 31, 4), e('tamahanabi', 37, 41, 8),
+      e('gangaze', 38, 41, 10), e('toudaimori', 39, 41, 5),
     ],
   },
   shiosai: {
@@ -61,12 +61,12 @@ export const ENC: Record<string, Encounters> = {
   },
   yukimi: {
     grass: [
-      e('shimozaru', 33, 33, 11), e('fubukimashira', 48, 52, 11), e('fukumochi', 31, 31, 22), e('mizoreko', 48, 52, 18), e('ginyoku', 49, 53, 10),
-      e('tsuraragi', 50, 53, 10), e('kamakuran', 50, 53, 10), e('fubukimashira', 51, 55, 5), e('furappe', 52, 55, 3),
+      e('shimozaru', 33, 33, 4), e('fubukimashira', 51, 55, 11), e('fukumochi', 31, 31, 6), e('mizoreko', 51, 55, 18), e('ginyoku', 52, 56, 10),
+      e('tsuraragi', 53, 56, 10), e('kamakuran', 53, 56, 10), e('fubukimashira', 54, 58, 5), e('furappe', 55, 58, 3),
     ],
     water: [
-      e('dengasa', 48, 53, 20), e('ikariika', 48, 53, 20), e('gangaze', 48, 53, 18), e('tsurugiuo', 49, 53, 14),
-      e('sangohime', 49, 53, 12), e('shiokaze', 50, 53, 8), e('tamategame', 49, 53, 4), e('ankoro', 29, 29, 2), e('yamianko', 50, 53, 2),
+      e('dengasa', 51, 56, 20), e('ikariika', 51, 56, 20), e('gangaze', 51, 56, 18), e('tsurugiuo', 52, 56, 14),
+      e('sangohime', 52, 56, 12), e('shiokaze', 53, 56, 8), e('tamategame', 52, 56, 4), e('ankoro', 29, 29, 2), e('yamianko', 53, 56, 2),
     ],
   },
   yukimi_cave: {

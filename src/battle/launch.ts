@@ -2,12 +2,13 @@
  * フィールドから戦闘を始める入口（野生・トレーナー）と、全滅したときの処理。
  */
 import type { Game } from '../engine/scene';
-import { createMonster, isFainted, maxHp, type Monster } from '../game/monster';
+import { createMonster, isFainted, maxHp } from '../game/monster';
 import { healParty, markSeen } from '../game/state';
 import type { FieldScene } from '../overworld/field';
 import { MessageScene } from '../ui/message';
 import type { MapDef, SymbolBuild, TrainerDef } from '../world/types';
-import { adjustTrainerMon, DEFAULT_DIFFICULTY, difficultyOf, trainerBattleOpts, wildBattleOpts, type Difficulty } from '../game/difficulty';
+import { difficultyOf, trainerBattleOpts, wildBattleOpts } from '../game/difficulty';
+import { buildTrainerParty } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
 import type { Weather } from '../data/schema';
@@ -65,16 +66,6 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
   });
   if (r === 'lose') await whiteout(game, field);
   return r;
-}
-
-/** トレーナーの 手持ちを つくる（むずかしさで レベル・努力値が かわる） */
-export function buildTrainerParty(tr: TrainerDef, d: Difficulty = DEFAULT_DIFFICULTY): Monster[] {
-  return tr.party.map((p0) => {
-    const p = adjustTrainerMon(p0, tr, d);
-    const m = createMonster(p.species, p.level, { moves: p.moves, item: p.item ?? null, nature: p.nature, evs: p.evs, shinyChance: 0 });
-    if (p.ability) m.ability = p.ability;
-    return m;
-  });
 }
 
 export async function startTrainerBattle(game: Game, field: FieldScene, tr: TrainerDef, opts: { canLose?: boolean } = {}): Promise<BattleResult> {

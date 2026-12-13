@@ -434,7 +434,7 @@ export const MAPS: MapDef[] = [
       { kind: 'npc', id: 'shigure', x: 15, y: 11, sprite: 'shigure', facing: 'up', move: 'still', hideIf: FLAGS.volcanoBaseCleared, text: '……' },
       { kind: 'trigger', x: 12, y: 9, w: 7, h: 1, hideIf: FLAGS.volcanoBaseCleared, script: shigureEvent },
       { kind: 'trainer', x: 6, y: 10, trainer: 'base_grunt4', sprite: 'grunt_f', facing: 'left', sight: 3, hideIf: FLAGS.volcanoBaseCleared },
-      { kind: 'symbol', x: 24, y: 3, species: 'enzan', level: 45, flag: 'sym_enzan', text: enzanText },
+      { kind: 'symbol', x: 24, y: 3, species: 'enzan', level: 52, flag: 'sym_enzan', text: enzanText },
       item(22, 6, 'charm_fire', 'item_volcano_base_4'),
       item(3, 18, 'drop_l', 'item_volcano_base_5', { hidden: true }),
       item(18, 3, 'cure_all', 'item_volcano_base_6'),

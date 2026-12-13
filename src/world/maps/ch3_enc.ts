@@ -30,7 +30,7 @@ export const ENC = {
     ],
   } as Encounters,
   sea7Symbol: {
-    species: 'shiokaze', level: 45,
+    species: 'shiokaze', level: 58,
     text: 'こじまの すなはまで おおきな\nモンスターが ひなたぼっこを している！',
   } as SymbolSpec,
   /** ツキミヤの いしぶみの にわ（ゴーストと エスパー） */
@@ -46,7 +46,7 @@ export const ENC = {
     ],
   } as Encounters,
   kagamimori: {
-    species: 'kagamimori', level: 50,
+    species: 'kagamimori', level: 60,
     text: 'ふるい かがみの なかから\nはがねの もりびとが あらわれた！',
   } as SymbolSpec,
   /** 大遺跡の そと（草むら） */
@@ -69,34 +69,34 @@ export const ENC = {
   /** ルーンの しんでんの なか（石の床） */
   ruinsIn: {
     cave: [
-      { species: 'koumorigasa', min: 58, max: 62, weight: 20 },
-      { species: 'runrun', min: 58, max: 61, weight: 14 },
-      { species: 'kageegitsune', min: 59, max: 62, weight: 10 },
-      { species: 'zenmaiko', min: 35, max: 35, weight: 5 }, { species: 'karakurimaru', min: 52, max: 53, weight: 5 },
-      { species: 'bonbori', min: 58, max: 61, weight: 10 },
-      { species: 'runemask', min: 60, max: 63, weight: 9 },
-      { species: 'karakurimaru', min: 60, max: 63, weight: 6 },
-      { species: 'tsukigane', min: 60, max: 63, weight: 6 },
-      { species: 'kintsugi', min: 60, max: 63, weight: 6 },
+      { species: 'koumorigasa', min: 59, max: 63, weight: 20 },
+      { species: 'runrun', min: 59, max: 62, weight: 14 },
+      { species: 'kageegitsune', min: 60, max: 63, weight: 10 },
+      { species: 'zenmaiko', min: 35, max: 35, weight: 2 }, { species: 'karakurimaru', min: 52, max: 53, weight: 5 },
+      { species: 'bonbori', min: 59, max: 62, weight: 10 },
+      { species: 'runemask', min: 61, max: 64, weight: 9 },
+      { species: 'karakurimaru', min: 61, max: 64, weight: 6 },
+      { species: 'tsukigane', min: 61, max: 64, weight: 6 },
+      { species: 'kintsugi', min: 61, max: 64, weight: 6 },
       { species: 'karamusha', min: 54, max: 54, weight: 5 },
       { species: 'yoroiko', min: 29, max: 29, weight: 2 }, { species: 'karamusha', min: 46, max: 47, weight: 2 },
     ],
   } as Encounters,
   ruinsSymbol: {
-    species: 'tsukigane', level: 47,
+    species: 'tsukigane', level: 62,
     text: 'こけむした おおきな かねが\nひとりでに なりだした！',
   } as SymbolSpec,
   /** 天の橋（雲の上の草むら） */
   sky: {
     grass: [
-      { species: 'raiun', min: 62, max: 66, weight: 18 },
-      { species: 'kazebukuro', min: 62, max: 66, weight: 15 },
-      { species: 'konpei', min: 61, max: 64, weight: 15 },
-      { species: 'oriko', min: 61, max: 64, weight: 12 },
-      { species: 'mokumoku', min: 35, max: 35, weight: 10 },
-      { species: 'kazamidori', min: 63, max: 66, weight: 8 },
-      { species: 'hagoromo', min: 62, max: 65, weight: 8 },
-      { species: 'runrun', min: 62, max: 65, weight: 6 },
+      { species: 'raiun', min: 65, max: 69, weight: 18 },
+      { species: 'kazebukuro', min: 65, max: 69, weight: 15 },
+      { species: 'konpei', min: 64, max: 67, weight: 15 },
+      { species: 'oriko', min: 64, max: 67, weight: 12 },
+      { species: 'mokumoku', min: 35, max: 35, weight: 4 },
+      { species: 'kazamidori', min: 66, max: 69, weight: 8 },
+      { species: 'hagoromo', min: 65, max: 68, weight: 8 },
+      { species: 'runrun', min: 65, max: 68, weight: 6 },
       { species: 'sorakko', min: 29, max: 29, weight: 2 }, { species: 'kumotatsu', min: 47, max: 48, weight: 2 },
       { species: 'kumotatsu', min: 54, max: 54, weight: 4 },
     ],
@@ -122,15 +122,15 @@ export const ENC = {
     ],
   } as Encounters,
   kumoei: {
-    species: 'kumoei', level: 55,
+    species: 'kumoei', level: 70,
     text: 'くもの うみを およぐ ように\nおおきな かげが まいおりてきた！',
   } as SymbolSpec,
   amakakeru: {
-    species: 'amakakeru', level: 55,
+    species: 'amakakeru', level: 73,
     text: 'アマカケルが めざめた！\nそらが ふるえる ほどの さけびごえ！',
   } as SymbolSpec,
   kakehashi: {
-    species: 'kakehashi', level: 70,
+    species: 'kakehashi', level: 85,
     text: 'せきぞうに ルーンの ひかりが はしり……\nはしの まもりがみが めを ひらいた！',
   } as SymbolSpec,
 };

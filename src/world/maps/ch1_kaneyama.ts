@@ -240,7 +240,7 @@ const mineB1: MapDef = {
     { kind: 'trainer', x: 3, y: 15, trainer: 'mine_3', sprite: 'hiker', facing: 'right', sight: 4 },
     { kind: 'npc', x: 33, y: 22, sprite: 'worker', facing: 'up', move: 'look', showIf: F1.mineClear,
       text: 'あの れんちゅう、 いなく なったのか！\nたすかったよ。 これで しごとが できる。' },
-    { kind: 'symbol', x: 22, y: 2, species: 'tsuruhashigi', level: 22, flag: 'sym_tsuruhashigi', text: 'くちばしで かべを つついている\nおおきな とりが いる……！' },
+    { kind: 'symbol', x: 22, y: 2, species: 'tsuruhashigi', level: 29, flag: 'sym_tsuruhashigi', text: 'くちばしで かべを つついている\nおおきな とりが いる……！' },
     item('kaneyama_mine_b1', 1, 24, 3, 'old_amber'),
     item('kaneyama_mine_b1', 2, 17, 8, 'moon_stone'),
     item('kaneyama_mine_b1', 3, 2, 22, 'tm30'),
@@ -289,7 +289,7 @@ const mineB2: MapDef = {
     'XXXXXXXXXXXXXXXXXXXXXX',
   ],
   objects: [
-    { kind: 'symbol', x: 10, y: 3, species: 'tsuchinomiya', level: 70, legend: true, flag: 'sym_tsuchinomiya', showIf: FLAGS.gameClear,
+    { kind: 'symbol', x: 10, y: 3, species: 'tsuchinomiya', level: 85, legend: true, flag: 'sym_tsuchinomiya', showIf: FLAGS.gameClear,
       text: 'だいちが ふるえている……！\nねむれる だいちの おうが めを さました！' },
     ...decor('rune_stone', [[7, 3], [14, 3]], { text: 'ルーンの いしが ほのかに ひかっている。' }),
     { kind: 'sign', x: 11, y: 7, style: 'none', text: 'かべに ふるい もじ……\n「だいちの おう ここに ねむる」' },
