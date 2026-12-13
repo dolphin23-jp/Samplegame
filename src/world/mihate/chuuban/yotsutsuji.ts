@@ -4,7 +4,8 @@
  * 4 つの だん（区）: 北西 = 院の ぶんしょ・やどや、北東 = いちば と みはりだい（うえの だん）、
  * 南西 = てあわせじょ・ふるい もん、南東 = あずかりや と まきば（まきばの もんの まえに タマゴを しらせる おばさん。chuuban/daycare.ts）。いこいのいえ・よろずやは みなみもんの そば。
  * もん: みなみ → だんだんざか（sokusen7）・にし → かれのみち（sokusen8。イサゴ）・ひがし → しらかばみち（sokusen10。ネユキ）。
- * きた は 証 6 から。いまの 版の おわり（いちど だけ ことわりを 出す。mh_yo_content_end）。
+ * きた は 院長の ゆるし（mh_act2_report。証 6 の あと ぶんしょで。act2end.ts）から → きりの とうげ（sokusen12。ノロシ）。
+ * ひろばでは 証 5 の あと ケイ 3（act2end.ts）。
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
 import { talk } from '../cast';
@@ -15,6 +16,7 @@ import { HEAL_ENTRY, HOUSE_ENTRY, SHOP_ENTRY } from './common';
 import { LMC, YO } from './flags';
 import { ranchHand } from './daycare';
 import { newsBoard } from '../news';
+import { YOTSU_ACT2_OBJECTS, yoNorthGuard } from './act2end';
 
 const M = 'yotsutsuji';
 
@@ -72,16 +74,7 @@ const arrive: Script = async (s) => {
   s.set(YO.welcome);
 };
 
-// ------------------------------------------------------------ もんの ばん（いまの 版の おわり）
-/** いまの 版は ここまで（きたの もんで いちど だけ） */
-async function contentEnd(s: ScriptCtx): Promise<void> {
-  if (s.flag(YO.contentEnd)) return;
-  s.set(YO.contentEnd);
-  await s.say('―― ミハテの たびは\nいまは ヨツツジまで です。');
-  await s.say('いちばや てあわせじょ、 いらいばんや\nしるべの すずで このまま あそべます。');
-  await s.say('つづきの くいきは\nこれから とどきます。 おたのしみに！');
-}
-
+// ------------------------------------------------------------ もんの ばん
 const westGuard: Script = async (s) => {
   const n = 'もんばん';
   await s.say('にしの かれのみちの さきは\nイサゴの すなの うみ だ。', n);
@@ -91,15 +84,6 @@ const eastGuard: Script = async (s) => {
   const n = 'もんばん';
   await s.say('ひがしの しらかばみちの ゆきかき、\nやっと おわったよ。', n);
   await s.say('この さきは ネユキの もり。\nさむいから きを つけてな。', n);
-};
-const northGuard: Script = async (s) => {
-  const n = 'もんばん';
-  if (s.badges() < 6) {
-    await s.say('きたの もんの さきは てんの ふち。\nあかし 6つの みならいしか とおせない。', n);
-  } else {
-    await s.say('あかし 6つ！ …… でも きたの みちは\nいま しらべなおして いる ところ。', n);
-  }
-  await contentEnd(s);
 };
 const stop = (guard: Script, back: 'l' | 'r' | 'd', face: 'left' | 'right' | 'up'): Script => async (s) => {
   s.face('player', face);
@@ -186,7 +170,7 @@ export const YOTSUTSUJI: MapDef = {
     sign(44, 40, 'あずかりや\nモンスター 2ひきまで おあずかり します'),
     sign(4, 31, 'にし かれのみち\nイサゴの うみ ゆき'),
     sign(55, 31, 'ひがし しらかばみち\nネユキの もり ゆき'),
-    sign(32, 4, 'きた てんの ふち\nあかし 6つから'),
+    sign(32, 4, 'きた きりの とうげ\nノロシ ゆき'),
     // めじるし
     prop('fountain', 26, 26, { script: hiroba }),
     prop('sign_board', 10, 52, { script: furuimon }),
@@ -216,8 +200,10 @@ export const YOTSUTSUJI: MapDef = {
     // もんばん
     { kind: 'npc', x: 2, y: 28, sprite: 'guard', facing: 'down', move: 'still', script: westGuard },
     { kind: 'npc', x: 57, y: 28, sprite: 'guard', facing: 'down', move: 'still', script: eastGuard },
-    { kind: 'npc', x: 31, y: 2, sprite: 'guard', facing: 'left', move: 'still', script: northGuard },
-    { kind: 'trigger', x: 29, y: 1, w: 2, h: 1, script: stop(northGuard, 'd', 'up') },
+    { kind: 'npc', x: 31, y: 2, sprite: 'guard', facing: 'left', move: 'still', script: yoNorthGuard },
+    { kind: 'trigger', x: 29, y: 1, w: 2, h: 1, hideIf: F.act2Report, script: stop(yoNorthGuard, 'd', 'up') },
+    // ひろばの ケイ（ケイ 3。act2end.ts）
+    ...YOTSU_ACT2_OBJECTS,
     // できごと
     { kind: 'npc', id: 'hakobe_yo', x: 30, y: 54, sprite: 'mh_hakobe', facing: 'down', move: 'still', showIf: 'mh_yo_never' },
     { kind: 'trigger', x: 29, y: 57, w: 2, h: 1, hideIf: F.hub2Arrived, script: arrive },
@@ -262,11 +248,15 @@ export const YOTSUTSUJI: MapDef = {
     // ひがしの もん（しらかばみち。第2幕 東）
     { x: 59, y: 29, to: 'sokusen10', tx: 1, ty: 27, entry: 'from_yotsutsuji' },
     { x: 59, y: 30, to: 'sokusen10', tx: 1, ty: 28, entry: 'from_yotsutsuji' },
+    // きたの もん（きりの とうげ。院長の ゆるし mh_act2_report の あと。act2end.ts）
+    { x: 29, y: 0, to: 'sokusen12', tx: 19, ty: 70, entry: 'from_yotsutsuji' },
+    { x: 30, y: 0, to: 'sokusen12', tx: 20, ty: 70, entry: 'from_yotsutsuji' },
   ],
   entries: {
     from_sokusen7: { x: 29, y: 58, facing: 'up' },
     from_sokusen8: { x: 1, y: 29, facing: 'right' },
     from_sokusen10: { x: 58, y: 29, facing: 'left' },
+    from_sokusen12: { x: 29, y: 1, facing: 'down' },
   },
   glides: [{ x: 47, y: 8, facing: 'left', tx: 40, ty: 8 }],
 };

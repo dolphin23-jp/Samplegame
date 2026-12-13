@@ -261,7 +261,7 @@ function objects(): MapObj[] {
     { kind: 'npc', id: 'mt_mother', x: 15, y: 34, sprite: 'woman', facing: 'down', move: 'look', script: motherScript },
     { kind: 'npc', id: 'mt_mio', x: 16, y: 34, sprite: 'girl', facing: 'left', move: 'look', showIf: MI.kidFound, script: mioScript },
     { kind: 'npc', id: 'mt_fisher', x: 22, y: 36, sprite: 'fisher', facing: 'down', move: 'look', script: fisherScript },
-    prop('boat', 19, 38), prop('net_rack', 25, 35, { w: 2 }), prop('net_rack', 9, 33, { w: 2 }),
+    prop('boat', 19, 38), prop('net_rack', 25, 35), prop('net_rack', 9, 33),
     // きりの ひだけ そとに いる 人
     person(26, 18, 'woman', { when: { weather: ['fog'] }, text: 'きりの ひは ほっと するの。\nそとから だれも みつけに こない から。' }),
     person(11, 21, 'boy', { when: { weather: ['fog'] }, text: 'きりの ひだけ そとで あそべるんだ！\nはれの ひは いえの なか。' }),

@@ -24,6 +24,8 @@ export const AREA_WEATHER: Record<string, WeatherRoll[]> = {
   desert: [{ w: 'sun', weight: 5 }, { w: 'sand', weight: 4 }, { w: 'clear', weight: 2 }, { w: 'rain', weight: 1 }],
   /** 雪の 森（よるは オーロラ） */
   snowforest: [{ w: 'snow', weight: 5 }, { w: 'blizzard', weight: 2 }, { w: 'cloudy', weight: 2 }, { w: 'clear', weight: 1 }, { w: 'aurora', weight: 2 }],
+  /** ハブ3（霧の うみに めんした がけの 町。霧の 日は したの だんが まよい霧） */
+  hub3: [{ w: 'clear', weight: 3 }, { w: 'cloudy', weight: 2 }, { w: 'fog', weight: 4 }, { w: 'rain', weight: 2 }],
   /** 霧の 群島 */
   isles: [{ w: 'fog', weight: 5 }, { w: 'cloudy', weight: 2 }, { w: 'rain', weight: 2 }, { w: 'clear', weight: 2 }, { w: 'storm', weight: 1 }],
   /** 天のふち 高地 */

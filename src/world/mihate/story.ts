@@ -67,6 +67,16 @@ export const MH_FLAGS = {
   // ---- 第2幕（§5.4）
   /** ヨツツジに 着いた */
   hub2Arrived: 'mh_hub2_arrived',
+  // ---- 第2幕の おわり（§5.4 B6・B7。chuuban/act2end.ts）
+  /** ヨツツジの ひろばで ケイ 3（姉の はなし） */
+  kei3Done: 'mh_kei3_done',
+  /** 院長が ヨツツジの ぶんしょで 北の とうげを ゆるした（きたの もん・きたのねみちの みはりが ひらく） */
+  act2Report: 'mh_act2_report',
+  /** もぐりめん・かざうけの ほ を うけとった ことを 院長の まえで たしかめた（道具は 6 つめの 届けで とどく） */
+  toolDiveGlide: 'mh_tool_dive_glide',
+  // ---- 第3幕（§5.5。noroshi/）
+  /** ノロシに 着いた（C1） */
+  hub3Arrived: 'mh_hub3_arrived',
 } as const;
 
 /** 変数（§5.8） */

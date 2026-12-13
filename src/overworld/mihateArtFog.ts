@@ -4,7 +4,7 @@
  * まぼろしの しまの ゆらぎ・かがみの きらめき・うみの うえを ながれる もや）。mihateArt.ts の mihateProp・drawPropFx から よばれる。
  *  toki_mon ときの もん / kiri_wall きりの まく（とじた もん・きりの かべ）/ phantom_isle まぼろしの しま /
  *  isle_mist しまを かくす きり / song_stone うたの いし / mirror_wall かがみの かべ / ink_drip ヨハクだんの すみ /
- *  lamp_buoy あかりの ブイ / net_rack あみの ほしば / wreck しずんだ ふね / tale_board おはなしの いた
+ *  lamp_buoy あかりの ブイ / wreck しずんだ ふね / tale_board おはなしの いた
  */
 import { H, W } from '../engine/screen';
 import { worldEnv } from '../game/weather';
@@ -200,22 +200,6 @@ export function fogSeaProp(name: string): HTMLCanvasElement | null {
       g.fillStyle = '#2a2220'; g.fillRect(10, 6, 12, 11);
       g.fillStyle = '#f8e0a0'; g.fillRect(12, 8, 8, 7);
       g.fillStyle = '#4a4240'; g.fillRect(9, 4, 14, 3);
-      return c;
-    }
-    case 'net_rack': {
-      // あみの ほしば（ミツケじまの りょうしの あみ）
-      const [c, g] = canvas(64, 48);
-      shadow(g, 32, 45, 30, 3, 0.25);
-      g.fillStyle = '#4a3828'; g.fillRect(4, 8, 3, 38); g.fillRect(57, 8, 3, 38); g.fillRect(2, 8, 60, 3);
-      g.strokeStyle = 'rgba(120,150,150,0.9)'; g.lineWidth = 1;
-      for (let x = 8; x <= 56; x += 5) {
-        g.beginPath(); g.moveTo(x, 11); g.quadraticCurveTo(x + 2, 26, x - 1 + Math.sin(x) * 2, 38); g.stroke();
-      }
-      for (let y = 15; y <= 36; y += 5) {
-        g.beginPath(); g.moveTo(8, y); g.quadraticCurveTo(32, y + 4, 56, y); g.stroke();
-      }
-      g.fillStyle = '#e8c060';
-      for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(12 + i * 10, 38 + (i % 2) * 2, 2, 0, Math.PI * 2); g.fill(); }
       return c;
     }
     case 'wreck': {

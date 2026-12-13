@@ -318,7 +318,7 @@ function objects(): MapObj[] {
     sign(102, 49, 'ミシラズの うみ\nにし ミツケじま ・ ひがし ノロシ', { style: 'board' }),
     { kind: 'trigger', x: 105, y: 43, w: 1, h: 9, hideIf: MI.arrive, script: arriveScript },
     { kind: 'npc', id: 'mi_ferry', x: 101, y: 45, sprite: 'sailor', facing: 'down', move: 'look', script: ferryScript },
-    prop('boat', 98, 45), prop('anchor', 102, 51), prop('barrel', 103, 45), prop('net_rack', 106, 50, { w: 2 }),
+    prop('boat', 98, 45), prop('anchor', 102, 51), prop('barrel', 103, 45), prop('net_rack', 106, 50),
     prop('lamp_buoy', 91, 45), prop('lamp_buoy', 91, 49),
     item(M, 1, 101, 50, 'drop_l', { hidden: true }),
     // ひがしの うみ
@@ -348,7 +348,7 @@ function objects(): MapObj[] {
     // ミツケじま（村は 森の おく）
     sign(30, 46, 'ミツケじま\nもりの おくに むら', { style: 'board' }),
     prop('lantern', 26, 46), prop('lantern', 26, 48),
-    prop('boat', 39, 45), prop('net_rack', 31, 51, { w: 2 }),
+    prop('boat', 39, 45), prop('net_rack', 31, 51),
     { kind: 'npc', x: 33, y: 49, sprite: 'oldwoman', facing: 'left', move: 'look', when: { weather: ['fog'] }, script: async (s) => {
       await s.say('…… しっ。 こえを おおきく しないで。\nしまの ことは そとの ひとに ないしょ。', 'しまびと');
       await s.say('きりの ひだけ はまに でるの。\nきりが あれば みつからない から。', 'しまびと');

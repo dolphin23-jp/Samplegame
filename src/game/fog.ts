@@ -35,7 +35,7 @@ function within(r: { x: number; y: number; w: number; h: number }, x: number, y:
   return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
 }
 
-/** いま ある 霧か（when は いまの 時間帯・天気で しらべる。env を わたせば それで） */
+/** いま ある 霧か（フラグと、when の 時間帯・天気。env の 省略は いまの ようす） */
 export function fogActive(f: FogDef, flags: Flags, env: WorldEnv = worldEnv()): boolean {
   if (f.hideIf && flags[f.hideIf]) return false;
   if (f.showIf && !flags[f.showIf]) return false;

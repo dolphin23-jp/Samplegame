@@ -6,6 +6,8 @@
  *   badges を 4〜5 に すると 第2幕の ほかの 区域を おえた ことに する。tools/dev/pt/mh6.mjs）。
  * area: 'sokozora' なら おなじ セーブで だんだんざか（sokusen7）の ソコゾラへの ほらあなの まえから（tools/dev/pt/mh7.mjs）。
  * area: 'yotsutsuji' なら おなじ セーブで ヨツツジの あずかりやの まえから（タマゴの 通しプレイ。tools/dev/pt/mhegg.mjs）。
+ * area: 'noroshi' なら 第2幕の 3 区域（証 6 こ）を おえた セーブで、ヨツツジの ぶんしょの まえから（ケイ 3・院長の 北の ゆるし の まえ。
+ *   もぐりめん・かざうけの ほ も もっている。tools/dev/pt/mh8.mjs）。
  * area: 'mishirazu' なら 第2幕を おえて ノロシに 着いた セーブで（証 6 こ・道具 ぜんぶ・ヨハク団の できごと 6）、
  *   ミシラズの うみの ノロシの ふなつき（from_noroshi）から（tools/dev/pt/mh9.mjs）。badges: 7 なら あまのふちの 証も。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
@@ -38,7 +40,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'mishirazu';
+  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'mishirazu';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -64,6 +66,8 @@ const AREA_START = {
   sokozora: { map: 'sokusen7', x: 33, y: 32, facing: 'down', badge: 'mb_hoshizoko' },
   // あずかりやの もんの まえ（区域の 証は ない）
   yotsutsuji: { map: 'yotsutsuji', x: 42, y: 39, facing: 'up', badge: '' },
+  // ぶんしょの まえ（第2幕を おえた ところ。証 6 こ）
+  noroshi: { map: 'yotsutsuji', x: 10, y: 15, facing: 'up', badge: '' },
   // 第3幕 西: ミシラズの うみの ノロシの ふなつき（ノロシの 区域が まだ なくても はじめられる）
   mishirazu: { map: 'mishirazu', x: 109, y: 47, facing: 'left', badge: 'mb_otogi' },
 } as const;
@@ -124,7 +128,7 @@ function act3Save(s: ReturnType<typeof newSave>, badges: number): void {
   }
   Object.assign(s.bag, { iwawari: 1, yojinobori: 1, mogurimen: 1, kazauke: 1 });
   for (const f of ['mh_tool_iwawari', 'mh_tool_yojinobori', 'mh_kei3_called', 'mh_kei3_done', 'mh_tool_mogurimen', 'mh_act2_called',
-    'mh_hub3_arrived', 'visited_noroshi']) s.flags[f] = true;
+    'mh_act2_report', 'mh_tool_dive_glide', 'mh_hub3_arrived', 'visited_noroshi']) s.flags[f] = true;
   s.vars.mh_yohaku_inc = 6;
   if (badges >= 7) {
     s.badges.push('mb_itadaki');
@@ -155,7 +159,8 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   Object.assign(s.bag, { sokuzucho: 1, wansho: 1, harikobako: 1, yabukiri: 1, capsule: 10, drop_s: 5 });
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
-  const act2 = opts.area === 'isago' || opts.area === 'neyuki' || opts.area === 'sokozora' || opts.area === 'yotsutsuji' || opts.area === 'mishirazu';
+  const act3 = opts.area === 'noroshi';
+  const act2 = act3 || opts.area === 'isago' || opts.area === 'neyuki' || opts.area === 'sokozora' || opts.area === 'yotsutsuji' || opts.area === 'mishirazu';
   const n = act2 ? 3 : Math.max(0, Math.min(3, opts.badges ?? 0));
   const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
   for (const step of steps) {
@@ -173,7 +178,7 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
     for (const f of MIDPOINT_FLAGS) s.flags[f] = true;
     s.bag.shirube_bell = 1;
     s.money = 20000;
-    const more = Math.max(0, Math.min(2, (opts.badges ?? 3) - 3));
+    const more = act3 ? 3 : Math.max(0, Math.min(2, (opts.badges ?? 3) - 3));
     for (const b of ACT2_BADGES.filter((x) => x.badge !== at.badge).slice(0, more)) {
       s.badges.push(b.badge);
       for (const f of b.flags) s.flags[f] = true;
@@ -182,6 +187,8 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
     // 証 4 の 届け（いわわりづち・よじのぼりづな）は 第2幕の さいしょの 証で とどく
     if (more >= 1) { s.bag.iwawari = 1; s.bag.yojinobori = 1; s.flags.mh_tool_iwawari = true; s.flags.mh_tool_yojinobori = true; }
     if (more >= 2) s.flags.mh_kei3_called = true;
+    // 証 6 の 届け（もぐりめん・かざうけの ほ と 院長の よびだし。toolDelivery.ts）
+    if (more >= 3) { s.bag.mogurimen = 1; s.bag.kazauke = 1; s.flags.mh_tool_mogurimen = true; s.flags.mh_act2_called = true; }
   }
   if (opts.area === 'mishirazu') act3Save(s, opts.badges ?? 6);
   for (const f of opts.flags ?? []) s.flags[f] = true;

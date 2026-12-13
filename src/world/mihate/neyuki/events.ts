@@ -280,19 +280,20 @@ export const hutScript: Script = async (s) => {
   await s.landmark(LM.ryoushiKoya);
 };
 
-// ------------------------------------------------------------ きたのねみち の みはり（いまの 版の おわり）
+// ------------------------------------------------------------ きたのねみち の みはり（院長の ゆるし mh_act2_report で とおす）
 export const northGuardScript: Script = async (s) => {
   const n = 'みはり';
+  if (s.flag('mh_act2_report')) {
+    await s.say('いんちょうさんの ゆるしが でたな。\nとおれ。 この さきが ノロシだ。', n);
+    await s.say('のろしだいの ひが みえたら\nまちは すぐ そこ だ。', n);
+    return;
+  }
+  s.set(NF.northGuard);
   if (s.badges() < 6) {
     await s.say('この さきは のろしの まちへ つづく\nきたの とうげ だ。', n);
     await s.say('あかし 6つの みならい しか\nとおす わけには いかん。', n);
   } else {
-    await s.say('あかし 6つ…… たいした ものだ。\nだが とうげは いま きりで とざされて いる。', n);
-    await s.say('いんちょうさんの ゆるしが でるまで\nまって いて くれ。', n);
-  }
-  if (!s.flag(NF.northGuard)) {
-    s.set(NF.northGuard);
-    await s.say('―― きたの とうげの さきは\nいまは まだ ここまで です。');
-    await s.say('つづきの くいきは\nこれから とどきます。 おたのしみに！');
+    await s.say('あかし 6つ…… たいした ものだ。\nだが とうげは いま とざされて いる。', n);
+    await s.say('いんちょうさんの ゆるしを もらって\nこい。 ヨツツジの ぶんしょだ。', n);
   }
 };

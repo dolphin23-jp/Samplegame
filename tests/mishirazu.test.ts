@@ -1,6 +1,6 @@
 /**
  * ミハテ 第3幕 西 ミシラズの うみ（src/world/mihate/mishirazu/）の 点検。
- * - 時間の 窓ごとの 道（あさ・ひる・ゆうがた・よる × はれ・あめ・きり）:
+ * - 時間の 窓ごとの 道（あさ・ひる・ゆうがた・よる × はれ・あめ・きり・あらし）:
  *   ふなつき → ミツケじま と しるべいし 3 つ は どの 窓でも 行ける（ブイの みち）。まんなかの みちあかりは ゆうがた・よる だけ
  * - どの マス（ときの しま・ときの もんの いりえ・うみの そこ を ふくむ）からも どの 窓でも ふなつきへ もどれる（とじこめられない）
  * - ときの しま・ときの もんは 窓の ときだけ ひらく。どの しまも 2 つ 以上の 窓が ある
@@ -34,7 +34,7 @@ type Flags = Record<string, boolean>;
 const key = (x: number, y: number) => `${x},${y}`;
 const mapOf = (id: string): MapDef => MISHIRAZU_AREA.maps.find((m) => m.id === id)!;
 const TIMES = ['morning', 'day', 'evening', 'night'] as const;
-const WEATHERS = ['clear', 'rain', 'fog'] as const;
+const WEATHERS = ['clear', 'rain', 'fog', 'storm'] as const;
 const WINDOWS: WorldEnv[] = TIMES.flatMap((time) => WEATHERS.map((weather) => ({ time, weather })));
 const label = (e: WorldEnv) => `${e.time}/${e.weather}`;
 
@@ -227,23 +227,27 @@ describe('ミシラズの うみ: 時間の 窓と 道', () => {
     }
   });
 
-  it('とじこめられない: どの 窓でも、行ける マスからは かならず ふなつきへ もどれる', () => {
-    for (const env of WINDOWS) {
-      for (const flags of [{}, STORY]) {
-        const { edges, node } = areaGraph(env, flags);
-        const pier = node(MISHIRAZU.id, PIER.x, PIER.y);
-        const back = graphReach(reverse(edges), [pier]);
-        // まえの 窓で はいって いた かもしれない ところ（ぜんぶの 窓で 行ける マス）から
-        for (const env0 of WINDOWS) {
-          const g0 = areaGraph(env0, flags);
-          const went = graphReach(g0.edges, [pier]);
-          for (const n of went) {
-            if (!edges.has(n)) continue; // いまの 窓では 立てない マス（霧に のまれて もどされる・しまが きえて しまの そとへ でる）
-            expect(back.has(n), `${n} ${label(env0)} → ${label(env)}`).toBe(true);
-          }
+  it('とじこめられない: 窓を どう のりついでも、行ける マスからは どの 窓でも ふなつきへ もどれる', () => {
+    for (const flags of [{}, STORY]) {
+      const graphs = WINDOWS.map((env) => ({ env, ...areaGraph(env, flags) }));
+      const pier = graphs[0].node(MISHIRAZU.id, PIER.x, PIER.y);
+      // 窓を のりついで 行ける マス（どの 窓の 道でも ひろげて、ふえなく なるまで）
+      let went = new Set([pier]);
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const g of graphs) {
+          const next = graphReach(g.edges, [...went]);
+          if (next.size > went.size) { went = next; grew = true; }
         }
-        setWorldEnv(null);
       }
+      for (const g of graphs) {
+        const back = graphReach(reverse(g.edges), [pier]);
+        for (const n of went) {
+          if (!g.edges.has(n)) continue; // いまの 窓では 立てない マス（霧に のまれて もどされる）
+          expect(back.has(n), `${n} → ${label(g.env)}`).toBe(true);
+        }
+      }
+      setWorldEnv(null);
     }
   }, 60_000);
 

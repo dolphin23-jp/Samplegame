@@ -1,6 +1,7 @@
 /**
  * 第1幕の おわり・中盤・ヨツツジの トレーナー（レベルは docs/v2/WORLD.md §5）。
  * - ケイ 2（モトイの おおはし。証 2。28〜30）: 主人公の 最初の 1 匹で 3 とおり（_a/_b/_c）
+ * - ケイ 3（ヨツツジの ひろば。証 5 で 50〜52・証 6 で 53〜55）: おなじく 3 とおり
  * - ヨハク団の 幹部 ボカシ・ニジミ（わたし。ケイと 組む ダブル。エース 34）
  * - 道の トレーナー（かわぞいみち・ヒトスジがわ・だんだんざか。24〜30）と たびの がくだん（ダブル）
  * - ヨツツジの てあわせじょ（まいしゅう ちがう 5 にん。証の 数で 段）
@@ -26,11 +27,32 @@ const KEI2 = {
 
 const keiParty = (i: number): TrainerMon[] => [mon('agehibari', 28), mon('mihariko', 29), mon(KEI_MID[i], 30)];
 
+/** ケイの 1 匹めの 3 だんめ（ケイ 3 から。_a: ほのお、_b: みず、_c: くさ） */
+const KEI_ACE = ['noroshigami', 'kitaboshi', 'kokeyama'] as const;
+
+const KEI3 = {
+  cls: 'みならい', name: 'ケイ', sprite: CAST.kei.trainer, face: 'mh_kei_determined', prize: 60, ai: 3 as const, bgm: 'mh_rival_battle',
+  items: ['drop_l'],
+  intro: 'あかし いつつ。 ここで\nはっきり させる。',
+  lose: '…… まだ たりない。\nなにが たりないんだ。',
+  after: '…… つぎは ノロシだ。',
+};
+
+/** ケイ 3（ヨツツジの ひろば。証 5 で 50〜52、証 6 で きた ときは すこし つよく） */
+const kei3Party = (i: number, lv: number): TrainerMon[] => [
+  mon('sorautai', lv), mon('kagehakari', lv), mon('kanatokage', lv + 1), mon(KEI_ACE[i], lv + 2),
+];
+const kei3 = (i: number): TrainerDef => ({
+  id: keiTrainerId('mh_kei3', i), ...KEI3, party: kei3Party(i, 50), tiers: { 5: kei3Party(i, 50), 6: kei3Party(i, 53) },
+});
+
 export const CHUUBAN_TRAINERS: TrainerDef[] = [
   // ---- ケイ 2（モトイの おおはし）
   { id: keiTrainerId('mh_kei2', 0), ...KEI2, party: keiParty(0) },
   { id: keiTrainerId('mh_kei2', 1), ...KEI2, party: keiParty(1) },
   { id: keiTrainerId('mh_kei2', 2), ...KEI2, party: keiParty(2) },
+  // ---- ケイ 3（ヨツツジの ひろば。chuuban/act2end.ts）
+  kei3(0), kei3(1), kei3(2),
 
   // ---- ヨハク団 幹部（わたしの ふなつき。ケイと 組む）
   { id: 'mh_admin_bokashi_nijimi', cls: 'ヨハクだん かんぶ', name: 'ボカシと ニジミ', sprite: CAST.bokashi.trainer, sprite2: CAST.nijimi.trainer,

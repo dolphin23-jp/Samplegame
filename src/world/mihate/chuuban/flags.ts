@@ -30,8 +30,6 @@ export const MD = {
 export const YO = {
   /** いちばの おおやねの したで あいさつ（着いた ときの できごと） */
   welcome: 'mh_yo_welcome',
-  /** たびの おわりの ことば（いまの 版は ここまで。いちど だけ） */
-  contentEnd: 'mh_yo_content_end',
   /** あずかりやの はなしを きいた */
   daycare: 'mh_yo_daycare',
   /** もんの いしぶみ（Q33）4 つ */
