@@ -24,9 +24,9 @@ export function noroshiProp(name: string): HTMLCanvasElement | null {
     case 'light_road': {
       // ひかりの みち（のろしの 火が 霧の うみに ひく 金色の すじ。となりの マスと つながる）
       const [c, g] = canvas(32, 32);
-      g.fillStyle = 'rgba(255,214,120,0.18)'; g.fillRect(0, 6, 32, 20);
-      g.fillStyle = 'rgba(255,226,150,0.32)'; g.fillRect(0, 10, 32, 12);
-      g.fillStyle = 'rgba(255,240,190,0.55)'; g.fillRect(0, 14, 32, 4);
+      g.fillStyle = 'rgba(255,214,120,0.26)'; g.fillRect(0, 6, 32, 20);
+      g.fillStyle = 'rgba(255,226,150,0.45)'; g.fillRect(0, 10, 32, 12);
+      g.fillStyle = 'rgba(255,240,190,0.72)'; g.fillRect(0, 14, 32, 4);
       // なみの きらめき
       g.fillStyle = 'rgba(255,250,220,0.85)';
       for (let i = 0; i < 5; i++) g.fillRect(Math.floor(hash(i, 3, 1) * 28), 9 + Math.floor(hash(i, 3, 2) * 14), 3, 1);

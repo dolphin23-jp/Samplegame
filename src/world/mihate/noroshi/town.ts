@@ -27,8 +27,11 @@ const M = 'noroshi';
 export const HARBOR_FOG = { x: 6, y: 20, w: 11, h: 27 };
 export const HARBOR_FOG_START = { x: 16, y: 30 };
 export const HARBOR_FOG_ROUTE = 'lll' + 'dddd' + 'llll' + 'uuuuuuu' + 'lll' + 'ddd';
-/** きたの みさきの 霧（トオミじまが あらわれる まで、どこへ ふみだしても もどされる） */
-export const CAPE_FOG = { x: 29, y: 0, w: 2, h: 4 };
+/**
+ * きたの みさきの 霧（トオミじまが あらわれる まで、どこへ ふみだしても もどされる）。
+ * 絵の 霧は ふちから 3 マスかけて こくなるので、まわりの うみと 地図の そとまで ひろげて 北ほど こく 見せる
+ */
+export const CAPE_FOG = { x: 26, y: -3, w: 8, h: 8 };
 
 /** ミシラズの うみ・あまのふち・トオミじま が この ブランチに あるか（ない ときは 手前で とめる） */
 async function mapReady(id: string): Promise<boolean> {
@@ -44,8 +47,9 @@ function terrain(): string[] {
   g.paint('*', (x, y) => x >= 19 && y >= 6 && noise(x, y, 1302) > 0.97, '.,');
   // ふちの 木（ひがし・みなみ）
   g.paint('T', (x, y) => x >= 19 && y >= 6 && (x >= W - 2 || y >= H - 2 || (x >= W - 3 && noise(x, y, 1303) > 0.5)), '.,*');
-  // がけ（うえの だん と みなと の あいだ）
-  g.rect(17, 6, 2, H - 6, 'X');
+  // がけ（うえの だん と みなと の あいだ）。上から 見ると たての がけは 見えないので、
+  // がけの したを いわ、がけの うえを さくに して さかいめを 見せる
+  g.rect(17, 6, 1, H - 6, 'o').rect(18, 6, 1, H - 6, '#');
   // みなと（したの だん）
   g.rect(6, 20, 11, 27, 's');
   g.rect(0, 47, 17, 5, 'o');
@@ -174,7 +178,7 @@ const fisherWife: Script = async (s) => {
 
 const CAPE_FOGS: FogDef[] = [{
   // TODO(C10): トオミじま（toomi の from_noroshi）。mh_toomi_revealed で 霧が はれて 北の はしの ワープへ 行ける
-  ...CAPE_FOG, start: { x: 29, y: 3 }, route: '', slack: 0, back: { x: 29, y: 5, facing: 'down' },
+  ...CAPE_FOG, start: { x: 29, y: 4 }, route: '', slack: 0, back: { x: 29, y: 5, facing: 'down' },
   hideIf: LATER.toomiRevealed,
   lost: ['…… きりの かべに ふみこむと、\nぐるりと まわって もどされた。'],
   first: { flag: NO.capeFog, text: ['はりばこの はりも くるくる まわる だけ。\nこの きりは とおれ そうに ない。'] },
@@ -215,7 +219,7 @@ function objects(): MapObj[] {
     // けいじばん（きょうの 大量発生）
     prop('sign_board', 30, 26, { script: newsBoard('ノロシ') }),
     // ひかりの みち（ゆうがた〜よる。のろしの 火が 霧の うみに ひく）
-    ...Array.from({ length: 17 }, (_, i) => prop('light_road', i, 10, { solid: false, when: night })),
+    ...Array.from({ length: 17 }, (_, i) => prop('light_road', i, 10, { solid: false, when: night, light: { r: 30, color: '#ffd27a' } })),
     // まちの あかり・にぎわい
     prop('lamp', 27, 18), prop('lamp', 30, 22), prop('lamp', 27, 32), prop('lamp', 30, 44),
     prop('bench', 22, 18), prop('bench', 24, 18),

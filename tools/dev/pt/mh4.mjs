@@ -3,7 +3,7 @@
  * モトイの おおはしで ケイ 2 → そくずいん 2かいで ほうこくかい（しるべの すず）→ きたの もん → かわぞいみち（ハコベの みおくり）
  * → ヒトスジの わたし（ゆうがた・むこうぎしが きりに きえる）→ ふなつきで ケイと ダブル（ボカシ・ニジミ）
  * → うきぐで かわへ・はりばこの はりで 霧を ぬける → ムカエの ふなつきの しるべいしを たてなおす
- * → だんだんざか（でんれい・ほらあな）→ ヨツツジ（いちば・てあわせじょ・あずかりや）→ きたの もんばん（いまは ここまで）
+ * → だんだんざか（でんれい・ほらあな）→ ヨツツジ（いちば・てあわせじょ・あずかりや）→ きたの もんばん（院長の ゆるしまで とめる）
  * → しるべの すずで わたしへ → わたしぶねで むこうぎしへ。
  * start は 書かない（window.__devMihate で 証 3 つ（院長の よびだし まで）の セーブを つくり、モトイの おおはしの にしから）。
  */
@@ -164,13 +164,13 @@ export default async function (pt) {
     await pt.go('yotsutsuji');
   });
 
-  await pt.stage('もんばん（いまは ここまで）', async () => {
-    // もんの マスへ 1 歩（もんばんが とめて 1 マス もどす）
+  await pt.stage('もんばん（きたは 院長の ゆるしまで とおれない）', async () => {
+    // もんの マスへ 1 歩（もんばんが とめて 1 マス もどす。院長の ゆるし mh_act2_report の あとは きりの とうげへ。mh8）
     // （にしもんは イサゴへ ひらいた ので、 きたもんで たしかめる）
     await pt.walk(29, 2);
     await pt.step('up');
     await settle();
-    await pt.expectFlag('mh_yo_content_end');
+    await pt.expectFlag('mh_act2_report', false);
     const p = await pos();
     if (p.y !== 2) throw new Error(`もんばんに もどされていない（${JSON.stringify(p)}）`);
     await shot('yotsutsuji_north_gate');
