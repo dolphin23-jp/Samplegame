@@ -451,14 +451,14 @@ try {
     log(`######## ${ch}`);
     if (first && modu.start) {
       // タイトルを とばして はじめる
-      await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+      await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
       await press('z', 500); await press('z', 300);
       for (let i = 0; i < 200 && (await top()).name !== 'FieldScene'; i++) await sleep(50);
       await settle();
       await pt.setState(modu.start);
     }
     first = false;
-    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; });
+    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
     await modu.default(pt);
     await pt.summary();
   }
