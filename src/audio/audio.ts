@@ -5,10 +5,22 @@
  *  - ジングル: 鳴っている間 BGM を止め、終わったら戻す。新しい BGM を鳴らすときや画面を離れるときは止める
  *  - 効果音・鳴き声: コードで合成したものを再生
  *  - iPad の Safari では最初のタップで unlock() を呼ぶ必要がある
+ *  - 地方の 曲は はじめて 鳴らすときに 取りにいく（docs/v2/FEATURES.md §13）。とどくまでは 無音で ゲームを すすめ、
+ *    とどいたら 鳴らす。オフラインで 取れなければ 無音のまま（つぎに その曲を 鳴らすときか、つながりなおしたときに 1 回 ためす）
  */
-import { loadArrayBuffer, loadJson } from '../engine/assets';
+import { isOfflineError, loadArrayBuffer, loadJson } from '../engine/assets';
+import { bgmFallback } from './bgmFallback';
 import { renderSfxBank, type SfxName } from './sfx';
 import { renderJingle, type JingleName } from './jingles';
+
+export { bgmFallback } from './bgmFallback';
+
+/**
+ * ビルドの ときに public/audio/bgm に ある 曲の id（tools/regions/plugin.ts が define で 入れる）。
+ * 無い 曲は 取りにいかずに 代わりの 曲を 鳴らす（オフラインでは「無い」と「取れない」が 見分けられないので）
+ */
+declare const __BGM_TRACKS__: readonly string[] | undefined;
+const KNOWN_TRACKS: ReadonlySet<string> | null = typeof __BGM_TRACKS__ !== 'undefined' ? new Set(__BGM_TRACKS__) : null;
 
 interface BgmTrack {
   buffer: AudioBuffer;
@@ -38,6 +50,12 @@ export class AudioManager {
   unlocked = false;
   private wantedBgm: string | null = null;
   private jinglePlaying: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  /** playBgm・stopBgm の たびに 1 ふえる（読み込み中に 別の曲に かわったら、古い ほうは 鳴らさない） */
+  private bgmRequest = 0;
+  /** とどくのを 待っている 曲（ジングルが 鳴りおわったら これを 鳴らす） */
+  private pendingBgm: string | null = null;
+  /** 通信できずに 鳴らせなかった 曲（つながりなおしたら 1 回 ためす） */
+  private missedBgm: string | null = null;
 
   constructor() {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -54,6 +72,11 @@ export class AudioManager {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) void this.ctx.suspend();
       else if (this.unlocked) void this.ctx.resume();
+    });
+    // オフラインで 取れなかった 曲は、つながりなおしたら 1 回 ためす
+    window.addEventListener('online', () => {
+      const id = this.missedBgm;
+      if (id && id === this.wantedBgm && !this.playing && !this.jinglePlaying) void this.playBgm(id);
     });
   }
 
@@ -86,11 +109,16 @@ export class AudioManager {
     this.sfxBus.gain.value = sfx;
   }
 
+  /**
+   * 曲を読む（同じ曲は 同じ Promise）。曲の ファイルが 無いときは 似た曲で 代わりに 鳴らす。
+   * 通信できずに 読めなかったときは 覚えておかず（あとで 読みなおせる）、代わりの 曲も 使わない（無音）
+   */
   private loadTrack(id: string): Promise<BgmTrack> {
     let p = this.tracks.get(id);
     if (!p) {
-      p = (async () => {
+      const load = (async () => {
         try {
+          if (KNOWN_TRACKS && !KNOWN_TRACKS.has(id)) throw new Error(`曲が ありません: ${id}`);
           const [data, meta] = await Promise.all([
             loadArrayBuffer(`audio/bgm/${id}.m4a`),
             loadJson<{ loopStart: number; loopEnd: number }>(`audio/bgm/${id}.json`),
@@ -98,19 +126,23 @@ export class AudioManager {
           const buffer = await this.ctx.decodeAudioData(data);
           return { buffer, loopStart: meta.loopStart, loopEnd: Math.min(meta.loopEnd, buffer.duration) };
         } catch (e) {
+          if (isOfflineError(e)) throw e;
           // まだ作っていない曲は、似た曲で代わりに鳴らす
           const alt = bgmFallback(id);
           if (alt && alt !== id) return this.loadTrack(alt);
           throw e;
         }
       })();
-      this.tracks.set(id, p);
+      load.catch((e: unknown) => { if (isOfflineError(e) && this.tracks.get(id) === load) this.tracks.delete(id); });
+      this.tracks.set(id, load);
+      p = load;
     }
     return p;
   }
 
+  /** 先に 読んでおく（オフラインで 読めなくても なにもしない） */
   preload(ids: string[]): void {
-    for (const id of ids) void this.loadTrack(id);
+    for (const id of ids) this.loadTrack(id).catch(() => undefined);
   }
 
   /** 現在の曲内の再生位置（秒） */
@@ -125,14 +157,34 @@ export class AudioManager {
     return this.playing?.id ?? this.wantedBgm;
   }
 
+  /**
+   * 曲を鳴らす。まだ 読みこんでいない 曲は、とどくまで 無音（待たせない。呼ぶ側は ふつう await しない）。
+   * 読めなかったときは 無音のまま（エラーに しない）
+   */
   async playBgm(id: string, opts: { offset?: number; fadeIn?: number } = {}): Promise<void> {
     this.wantedBgm = id;
     if (!this.unlocked) return;
     if (this.playing?.id === id && opts.offset === undefined) return;
+    const req = ++this.bgmRequest;
     this.stopJingle(0.25);
-    this.stopBgm(0.25);
-    const track = await this.loadTrack(id);
-    if (this.wantedBgm !== id) return;
+    this.fadeOutBgm(0.25);
+    this.pendingBgm = id;
+    this.missedBgm = null;
+    let track: BgmTrack;
+    try {
+      track = await this.loadTrack(id);
+    } catch (e) {
+      if (req === this.bgmRequest) {
+        this.pendingBgm = null;
+        if (isOfflineError(e)) this.missedBgm = id;
+      }
+      return;
+    }
+    // 読みこむ あいだに 別の曲に かわった・止められた
+    if (req !== this.bgmRequest || this.wantedBgm !== id) return;
+    this.pendingBgm = null;
+    // ジングルの とちゅうに とどいた（ジングルの あとで 鳴らす）
+    if (this.jinglePlaying) return;
     const src = this.ctx.createBufferSource();
     src.buffer = track.buffer;
     src.loop = true;
@@ -149,7 +201,15 @@ export class AudioManager {
     this.playing = { id, src, gain, t0: now, offset };
   }
 
+  /** 曲を止める（読みこみ中の 曲も、とどいても 鳴らさない） */
   stopBgm(fadeOut = 0.3): void {
+    this.bgmRequest++;
+    this.pendingBgm = null;
+    this.missedBgm = null;
+    this.fadeOutBgm(fadeOut);
+  }
+
+  private fadeOutBgm(fadeOut: number): void {
     const p = this.playing;
     if (!p) return;
     this.playing = null;
@@ -187,7 +247,10 @@ export class AudioManager {
     if (cur) {
       const track = await this.loadTrack(cur.id);
       saved = { id: cur.id, pos: this.position(cur, track) };
-      this.stopBgm(0.08);
+      this.fadeOutBgm(0.08);
+    } else if (this.pendingBgm) {
+      // まだ とどいていない 曲は、ジングルの あとに はじめから
+      saved = { id: this.pendingBgm, pos: 0 };
     }
     this.stopJingle(0.05);
     const src = this.ctx.createBufferSource();
@@ -200,8 +263,11 @@ export class AudioManager {
     await new Promise<void>((r) => { src.onended = () => r(); });
     const finished = this.jinglePlaying === me;
     if (finished) this.jinglePlaying = null;
-    // 途中で止められた（画面を離れた・別の曲が始まった）ときは BGM を戻さない
-    if (resume && finished && saved && !this.playing) await this.playBgm(saved.id, { offset: saved.pos, fadeIn: 0.4 });
+    // 途中で止められた（画面を離れた・別の曲が始まった）ときは BGM を戻さない。
+    // 曲が まだ とどいていなくても 待たない（イベントを 止めない）
+    if (resume && finished && saved && !this.playing && this.wantedBgm === saved.id) {
+      void this.playBgm(saved.id, { offset: saved.pos, fadeIn: 0.4 });
+    }
   }
 
   /** 鳴っているジングルをフェードアウトして止める */
@@ -232,20 +298,4 @@ export class AudioManager {
     src.connect(g).connect(this.sfxBus);
     src.start();
   }
-}
-
-/** 曲が無いときの代わり（戦闘曲は野生戦、それ以外は道路の曲） */
-export function bgmFallback(id: string): string | null {
-  const table: Record<string, string> = {
-    trainer_battle: 'wild_battle', leader_battle: 'trainer_battle', rival_battle: 'trainer_battle', villain_battle: 'trainer_battle',
-    legend_battle: 'leader_battle', champion_battle: 'leader_battle', final_battle: 'champion_battle',
-    town: 'route1', home: 'town', city: 'town', port: 'city', lab: 'home', heal: 'town', trial: 'city', forest: 'route1', route: 'route1',
-    route2: 'route', cave: 'route', sea: 'route2', island: 'sea', volcano: 'cave', snow: 'route2', ruins: 'cave', shrine: 'ruins',
-    sky: 'route2', tower: 'ruins', villain: 'hq', rival: 'route', ending: 'title', title: 'town', hq: 'cave', gate: 'route',
-    shop: 'heal', village: 'town', evolution: 'heal', bridge: 'sky', legend: 'ruins', facility: 'trial',
-    // villain は専用曲を作らず、アジトの曲 hq を鳴らす（ヨイヤミ団の したっぱが こちらに気づいたときの曲も hq）
-  };
-  if (table[id]) return table[id];
-  if (id.endsWith('_battle')) return 'wild_battle';
-  return id === 'route1' ? null : 'route1';
 }

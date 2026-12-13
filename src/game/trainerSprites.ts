@@ -1,8 +1,8 @@
 /**
  * 戦闘で見せるトレーナーの絵（public/sprites/trainers/<name>.png）。
- * 絵が無いときは、名前から色を決めた人の形（影絵）を描いて代わりにする。
+ * 絵が無いとき（オフラインで まだ 取っていないときも）は、名前から色を決めた人の形（影絵）を描いて代わりにする。
  */
-import { loadImage } from '../engine/assets';
+import { isOfflineError, loadImage, retryWhenOnline } from '../engine/assets';
 import type { Img } from './sprites';
 
 const cache = new Map<string, Img>();
@@ -21,7 +21,9 @@ export function trainerSprite(name: string): Img {
   cache.set(name, ph);
   if (!loading.has(name)) {
     loading.add(name);
-    loadImage(`sprites/trainers/${name}.png`).then((i) => cache.set(name, i)).catch(() => undefined);
+    loadImage(`sprites/trainers/${name}.png`).then((i) => cache.set(name, i)).catch((e: unknown) => {
+      if (isOfflineError(e)) retryWhenOnline(() => { loading.delete(name); cache.delete(name); });
+    });
   }
   return ph;
 }

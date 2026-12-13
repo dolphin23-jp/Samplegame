@@ -2,7 +2,7 @@
  * 戦闘の背景と足場。public/sprites/battle/<name>.png があればそれを使い、無ければコードで描く。
  * 足場（だ円の地面）は絵に関係なくコードで描く（位置をそろえるため）。
  */
-import { loadImage } from '../engine/assets';
+import { isOfflineError, loadImage, retryWhenOnline } from '../engine/assets';
 import { H, W } from '../engine/screen';
 import type { Img } from '../game/sprites';
 
@@ -45,7 +45,9 @@ export function battleBackground(name: string): Img {
   cache.set(name, drawn);
   if (!loading.has(name)) {
     loading.add(name);
-    loadImage(`sprites/battle/${name}.png`).then((i) => cache.set(name, i)).catch(() => undefined);
+    loadImage(`sprites/battle/${name}.png`).then((i) => cache.set(name, i)).catch((e: unknown) => {
+      if (isOfflineError(e)) retryWhenOnline(() => { loading.delete(name); cache.delete(name); });
+    });
   }
   return drawn;
 }

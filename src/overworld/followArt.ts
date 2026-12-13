@@ -4,7 +4,7 @@
  * コマの 幅 = 画像の幅 / 6（偶数）、高さ = 画像の高さ。足元は コマの いちばん下、左右は 真ん中。
  * 1 ドット = 画面 1 px で そのまま描く（拡大・縮小しない）。
  */
-import { loadImage } from '../engine/assets';
+import { isOfflineError, loadImage, retryWhenOnline } from '../engine/assets';
 
 export const FOLLOW_FRAMES = 6;
 
@@ -19,11 +19,14 @@ export const followSprite = {
     void this.load(id);
     return null;
   },
-  /** 読み込む（絵が無くても 失敗にしない） */
+  /** 読み込む（絵が無くても 失敗にしない。オフラインで 読めなければ つながりなおしたときに もう 1 回） */
   load(id: string): Promise<void> {
     let p = pending.get(id);
     if (!p) {
-      p = loadImage(`sprites/follow/${id}.png`).then((img) => { cache.set(id, img); }, () => { cache.set(id, null); });
+      p = loadImage(`sprites/follow/${id}.png`).then((img) => { cache.set(id, img); }, (e: unknown) => {
+        cache.set(id, null);
+        if (isOfflineError(e)) retryWhenOnline(() => { cache.delete(id); pending.delete(id); });
+      });
       pending.set(id, p);
     }
     return p;

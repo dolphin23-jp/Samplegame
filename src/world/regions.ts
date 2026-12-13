@@ -1,0 +1,163 @@
+/**
+ * 地方ごとの 素材（docs/v2/FEATURES.md §13）。地方の データ（マップ・トレーナー・種族）から、その地方で 使う
+ * 曲と 絵の パスを 拾う。ビルド（tools/regions/plugin.ts）が これを 読んで regions/<id>.json を 作る。
+ * ゲームの 実行中は 使わない（ゲームは できあがった JSON を 読む）。
+ *
+ * ミハテを 足すときは:
+ *  1. regionManifest.ts の REGION_IDS に 'mihate' を 足す
+ *  2. 下の REGIONS に ミハテの マップ・トレーナー・イベントで 使う 曲と 種族を 書く（catchAll は 使わない）
+ *  3. ミハテだけの 絵や 曲は、ソラツギの データに 出てこなければ ソラツギの 保険（catchAll）には 入らない
+ */
+import { bgmFallback } from '../audio/bgmFallback';
+import { FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_SETS } from '../data/facility';
+import { BIG_FRONT } from '../data/sizes';
+import { SPECIES } from '../data/species';
+import { ALL_MAPS } from './maps/index';
+import { buildRegionManifests, type AssetFile, type RegionBuildInput, type RegionBuildResult, type RegionId } from './regionManifest';
+import { STARTERS } from './story';
+import { ALL_TRAINERS } from './trainers/index';
+import type { MapDef, TrainerDef } from './types';
+
+export interface RegionDef {
+  id: RegionId;
+  /** 画面に 出す 名前 */
+  name: string;
+  maps: readonly MapDef[];
+  trainers: readonly TrainerDef[];
+  /** マップの bgm・トレーナーの 曲 いがいに 鳴らす 曲（イベントの s.bgm・タイトル・エンディング） */
+  extraBgm: readonly string[];
+  /** 出現・シンボル・トレーナー いがいで 出会う 種族（最初の 3 匹・もらう モンスター・イベントの 戦い・施設） */
+  extraSpecies: readonly string[];
+  /** 戦闘の 絵（トレーナー）・歩く 絵で、マップや トレーナーに 書いていない もの */
+  extraTrainerSprites?: readonly string[];
+  extraChars?: readonly string[];
+  /** 保険（体験版だけ）。regionManifest.ts の RegionBuildInput.catchAll */
+  catchAll?: readonly string[];
+}
+
+/** 戦闘背景（battle/launch.ts の battleBgFor と同じ 決まり。ボスは 'trial'、水の上は 'sea'） */
+function battleBgsOf(m: MapDef): string[] {
+  const out = [m.battleBg ?? (m.theme === 'village' || m.theme === 'field' ? 'field' : m.theme)];
+  if (m.encounters?.water?.length) out.push('sea');
+  return out;
+}
+
+/** 進化の 前後を ぜんぶ たどる（つかまえた モンスターは 進化するので） */
+function withFamilies(ids: Iterable<string>): Set<string> {
+  const out = new Set<string>();
+  const stack = [...ids];
+  while (stack.length) {
+    const id = stack.pop()!;
+    const s = SPECIES[id];
+    if (!s || out.has(id)) continue;
+    out.add(id);
+    for (const e of s.evo ?? []) stack.push(e.to);
+    if (s.prevo) stack.push(s.prevo);
+  }
+  return out;
+}
+
+/** 曲の id（ファイルが 無ければ 代わりに 鳴る 曲を たどる。exists が 無ければ ぜんぶ） */
+function bgmChain(id: string, exists?: (path: string) => boolean): string[] {
+  const out: string[] = [];
+  for (let cur: string | null = id; cur && !out.includes(cur); cur = bgmFallback(cur)) {
+    out.push(cur);
+    if (exists?.(`audio/bgm/${cur}.m4a`)) break;
+  }
+  return out;
+}
+
+/** 地方の データに 出てくる 名前（曲・種族・絵）。テストでも 見る */
+export interface RegionRefs {
+  bgm: Set<string>;
+  species: Set<string>;
+  trainerSprites: Set<string>;
+  chars: Set<string>;
+  buildings: Set<string>;
+  decor: Set<string>;
+  battleBgs: Set<string>;
+}
+
+export function regionRefs(def: RegionDef): RegionRefs {
+  const r: RegionRefs = {
+    bgm: new Set(['wild_battle', 'trainer_battle', ...def.extraBgm]),
+    species: new Set(def.extraSpecies),
+    trainerSprites: new Set(['player_back', ...(def.extraTrainerSprites ?? [])]),
+    chars: new Set(['player', ...(def.extraChars ?? [])]),
+    buildings: new Set(),
+    decor: new Set(),
+    battleBgs: new Set(['trial']),
+  };
+  const usedTrainers = new Set<string>();
+  for (const m of def.maps) {
+    r.bgm.add(m.bgm);
+    for (const bg of battleBgsOf(m)) r.battleBgs.add(bg);
+    for (const list of Object.values(m.encounters ?? {})) for (const e of list ?? []) r.species.add(e.species);
+    for (const o of m.objects ?? []) {
+      if (o.kind === 'npc') r.chars.add(o.sprite);
+      else if (o.kind === 'trainer') { r.chars.add(o.sprite); usedTrainers.add(o.trainer); }
+      else if (o.kind === 'building') r.buildings.add(o.sprite);
+      else if (o.kind === 'decor') r.decor.add(o.sprite);
+      else if (o.kind === 'symbol') r.species.add(o.species);
+    }
+  }
+  // マップに 置いていない トレーナー（イベントの s.battle）も、その地方の トレーナーなら 使う
+  for (const t of def.trainers) {
+    r.bgm.add(t.bgm ?? 'trainer_battle');
+    if (t.eyeBgm) r.bgm.add(t.eyeBgm);
+    r.trainerSprites.add(t.sprite);
+    if (t.sprite2) r.trainerSprites.add(t.sprite2);
+    for (const p of t.party) r.species.add(p.species);
+  }
+  r.species = withFamilies(r.species);
+  return r;
+}
+
+/**
+ * 名前から public/ の パス（無い ファイルも まざる）。曲は ファイルが 無ければ 代わりに 鳴る 曲まで
+ * （exists で ファイルの 有る無しを 見る。見ないときは 代わりの 曲を ぜんぶ）
+ */
+export function refPaths(r: RegionRefs, exists?: (path: string) => boolean): string[] {
+  const out: string[] = [];
+  for (const id of r.bgm) for (const b of bgmChain(id, exists)) out.push(`audio/bgm/${b}.m4a`, `audio/bgm/${b}.json`);
+  for (const id of r.species) {
+    out.push(`sprites/monsters/${id}_front.png`, `sprites/monsters/${id}_back.png`, `sprites/follow/${id}.png`);
+    if (BIG_FRONT.includes(id)) out.push(`sprites/monsters/${id}_front_big.png`);
+  }
+  for (const n of r.trainerSprites) out.push(`sprites/trainers/${n}.png`);
+  for (const n of r.chars) out.push(n === 'player' ? 'sprites/field/player.png' : `sprites/field/chars/${n}.png`);
+  for (const n of r.buildings) out.push(n.startsWith('house_') ? `sprites/field/${n}.png` : `sprites/field/buildings/${n}.png`);
+  for (const n of r.decor) out.push(`sprites/field/props/${n}.png`);
+  for (const n of r.battleBgs) out.push(`sprites/battle/${n}.png`);
+  return out;
+}
+
+/** バトル施設の 相手（マップに 書かない） */
+const FACILITY_SPECIES = [
+  ...FACILITY_SETS, ...FACILITY_DOUBLE_SETS, ...FACILITY_MASTER.silver, ...FACILITY_MASTER.gold,
+  ...FACILITY_MASTER.double.silver, ...FACILITY_MASTER.double.gold,
+].map((s) => s.species);
+
+export const REGIONS: readonly RegionDef[] = [
+  {
+    id: 'soratsugi',
+    name: 'ソラツギ',
+    maps: ALL_MAPS,
+    trainers: ALL_TRAINERS,
+    // イベントで 鳴らす 曲（s.bgm）・タイトル・エンディング・伝説・施設
+    extraBgm: ['title', 'ending', 'rival', 'hq', 'villain', 'legend_battle', 'champion_battle', 'facility'],
+    extraSpecies: [...STARTERS, 'amakakeru', ...FACILITY_SPECIES],
+    extraTrainerSprites: [FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],
+    extraChars: [FACILITY_MASTER.sprite],
+    // 体験版は 全部の 素材を つかうので、データから 拾いきれない ものも ぜんぶ 入れる
+    catchAll: ['audio', 'sprites'],
+  },
+];
+
+/** ビルド用: public/ の ファイルから すべての 地方の 一覧を 作る */
+export function buildAllRegionManifests(files: readonly AssetFile[]): RegionBuildResult[] {
+  const have = new Set(files.map((f) => f.path));
+  const exists = (p: string) => have.has(p);
+  const inputs: RegionBuildInput[] = REGIONS.map((d) => ({ id: d.id, name: d.name, refs: refPaths(regionRefs(d), exists), catchAll: d.catchAll }));
+  return buildRegionManifests(files, inputs);
+}
