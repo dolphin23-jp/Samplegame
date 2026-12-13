@@ -64,6 +64,9 @@ export const DECOR = [
   'barrel', 'firewood', 'stump', 'bush', 'ruin_broken', 'ruin_wall', 'ruin_block', 'crate', 'lamp', 'bench', 'mailbox',
   'flowerbed', 'well', 'boat', 'buoy', 'anchor', 'statue', 'torii', 'lantern', 'snowman', 'cart', 'pickaxe_rack',
   'rune_stone', 'boulder', 'cactus', 'shell', 'fountain', 'sign_board', 'pc_terminal',
+  // 本編（ミハテ）の そうげん
+  'big_rock', 'standing_stone', 'shirube_stone', 'stone_tablet', 'campfire', 'wagon', 'gate_fence', 'bell_post',
+  'lone_tree', 'waterwheel', 'scarecrow', 'haystack',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

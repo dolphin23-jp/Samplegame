@@ -225,10 +225,10 @@ describe('地方の 登録（world/index.ts）', () => {
     expect(campaignReady('soratsugi')).toBe(true);
   });
 
-  it('ミハテ: まだ からっぽ（遊べるように なるまで えらべない）', () => {
+  it('ミハテ: 作りかけ（遊べるように なるまで えらべない。マップの id は 体験版と かぶらない）', () => {
     const c = CAMPAIGNS.mihate;
-    expect(c.maps).toEqual([]);
-    expect(c.trainers).toEqual({});
     expect(campaignReady('mihate')).toBe(MIHATE_READY);
+    const pilotMaps = new Set(CAMPAIGNS.soratsugi.maps.map((m) => m.id));
+    for (const m of c.maps) expect(pilotMaps.has(m.id), m.id).toBe(false);
   });
 });

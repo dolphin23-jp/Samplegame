@@ -16,6 +16,9 @@
  * - fieldLight.ts     時間帯の 色と 夜の 灯り（時計の 絵は ui/timeIcon.ts）
  * - fieldRide.ts      のりくら（乗る・おりる・乗っている 絵）
  * - fieldTools.ts     調査道具の 地形（切る・こわす・のぼる・滑空・もぐる・門）。絵は terrainArt.ts
+ * - fieldWind.ts      かぜみち（風に 運ばれる・風の すじの 絵）
+ * - fieldFog.ts       まよい霧（はずれると もどされる・霧の 絵・はりばこ）
+ * - fieldPush.ts      モンスターの 人（群れ・押して 運ぶ 子・囲い）
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
@@ -42,6 +45,8 @@ import { fieldWeatherNow, installTimeDebug, newFieldTime, syncFieldTime, tickFie
 import { spriteOf } from '../data/forms';
 import { newTerrainField, resetTerrain, type TerrainField } from './fieldTools';
 import { installRideDebug, rideOnEnter } from './fieldRide';
+import { windDirAt } from '../game/wind';
+import { worldEnv } from '../game/weather';
 
 export { DIRS, OPPOSITE, type Actor } from './fieldActor';
 
@@ -104,6 +109,10 @@ export class FieldScene extends Scene {
   rideT0 = -999;
   /** 調査道具の 地形の その場の 状態（切った しげみ など。fieldTools.ts） */
   terrain: TerrainField = newTerrainField();
+  /** かぜみちで 運ばれている（fieldWind.ts） */
+  windRide = false;
+  /** 囲いに 入った 押して 運ぶ 子（人の id。fieldPush.ts。マップを 読みなおすと からっぽ） */
+  penned = new Set<string>();
 
   constructor(game: Game) {
     super(game);
@@ -155,6 +164,8 @@ export class FieldScene extends Scene {
       this.player.path = [];
       this.surfing = SURF.has(tileAt(m, x, y));
       resetTerrain(this);
+      this.windRide = false;
+      this.penned.clear();
       rideOnEnter(this, first);
       warmFieldGround(this);
       this.shaking.clear();
@@ -193,7 +204,9 @@ export class FieldScene extends Scene {
   }
 
   playFieldBgm(): void {
-    void this.game.audio.playBgm(this.map.def.bgm, { fadeIn: 0.5 });
+    const def = this.map.def;
+    const night = !!def.bgmNight && worldEnv().time === 'night';
+    void this.game.audio.playBgm(night ? def.bgmNight! : def.bgm, { fadeIn: 0.5 });
   }
 
   // ------------------------------------------------------------ 暗転
@@ -318,6 +331,11 @@ export class FieldScene extends Scene {
   // ------------------------------------------------------------ 調べる・話す（中身は fieldEvents.ts）
   interact(): void {
     interact(this);
+  }
+
+  /** いま (x, y) で 風が 運ぶ 向き（かぜみち。game/wind.ts。通しプレイの 道さがしも つかう） */
+  windDir(x: number, y: number): Facing | null {
+    return windDirAt(this.map.def, x, y, worldEnv().time, this.game.save.flags);
   }
 
   /** 主人公の前のマス */

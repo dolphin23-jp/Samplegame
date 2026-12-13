@@ -17,6 +17,7 @@ import { SURF, T, TILE } from './tiles';
 import { terrainOpenAt, toolStep } from './fieldTools';
 import { terrainPassable } from '../game/tools';
 import { playerSpeed, toggleRide } from './fieldRide';
+import { bumpActor, pushedStep } from './fieldPush';
 
 export function blocked(s: FieldScene, x: number, y: number, who: Actor): boolean {
   if (!inside(s.map, x, y)) return true;
@@ -70,6 +71,8 @@ export function updateActor(s: FieldScene, a: Actor): void {
   if (a.progress > 0) {
     a.progress = Math.max(0, a.progress - a.speed);
     if (a.progress === 0 && a === s.player) onPlayerStep(s);
+    // 押して 運ぶ 子（風で 運ぶ・囲いに 入れる。fieldPush.ts）
+    else if (a.progress === 0 && a.obj?.kind === 'npc' && a.obj.push) pushedStep(s, a);
     return;
   }
   if (a.path.length) {
@@ -98,7 +101,10 @@ export function updateActor(s: FieldScene, a: Actor): void {
   const d = dirs[Math.floor(Math.random() * 4)];
   if (mode === 'look') { a.facing = d; return; }
   const [dx, dy] = DIRS[d];
-  if (Math.abs(a.x + dx - a.home.x) > 2 || Math.abs(a.y + dy - a.home.y) > 2) { a.facing = d; return; }
+  const roam = (o as NpcObj).roam ?? 2;
+  if (Math.abs(a.x + dx - a.home.x) > roam || Math.abs(a.y + dy - a.home.y) > roam) { a.facing = d; return; }
+  // かぜみちの 上には 出ない（運ばれて しまう）
+  if (s.windDir(a.x + dx, a.y + dy)) { a.facing = d; return; }
   stepActor(s, a, d);
 }
 
@@ -188,6 +194,9 @@ export function tryMove(s: FieldScene, d: Facing): void {
     s.surfing = false;
   }
   if (blocked(s, nx, ny, p)) {
+    // 群れに ぶつかる・押して 運ぶ 子を 押す（fieldPush.ts）
+    const who = s.actorAt(nx, ny, p);
+    if (who && who !== p && bumpActor(s, d, who)) return;
     // 扉の上で外へ出る（屋内のマット）
     const w = warpAt(s, p.x, p.y);
     if (w && d === 'down') { void doWarp(s, w.to, w.tx, w.ty, w.facing ?? d, w.entry); return; }

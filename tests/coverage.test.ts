@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { SPECIES, SPECIES_LIST } from '../src/data/species';
 import { allEncounters } from '../src/world/encounters';
 import { CAMPAIGNS } from '../src/world';
+import { CAMPAIGN_INFO } from '../src/world/campaign';
 import { ALL_MAPS } from '../src/world/maps';
 import { STARTERS } from '../src/world/story';
 
@@ -61,7 +62,7 @@ for (const def of mihate.maps) {
 /** ミハテの 最初の 3 匹（docs/v2/MONSTERS.md §2） */
 const MIHATE_STARTERS = ['mebaku', 'hikoro', 'hariko'];
 
-describe.skipIf(!!import.meta.env.WORLD_PARTIAL || mihate.maps.length === 0)('ミハテ（本編。マップが できてから）', () => {
+describe.skipIf(!!import.meta.env.WORLD_PARTIAL || !CAMPAIGN_INFO.mihate.ready)('ミハテ（本編。マップが ぜんぶ できてから）', () => {
   it('ミハテ図鑑の たねの 種族は ミハテの マップで 手に入る', () => {
     const missing = mihate.dexOrder.map((id) => SPECIES[id])
       .filter((s) => s && !s.prevo && !mihateWild.has(s.id) && !mihateLiterals.has(s.id) && !MIHATE_STARTERS.includes(s.id))

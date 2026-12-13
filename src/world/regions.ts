@@ -96,10 +96,12 @@ export function regionRefs(def: RegionDef): RegionRefs {
   const usedTrainers = new Set<string>();
   for (const m of def.maps) {
     r.bgm.add(m.bgm);
+    if (m.bgmNight) r.bgm.add(m.bgmNight);
     for (const bg of battleBgsOf(m)) r.battleBgs.add(bg);
     for (const enc of allEncounters(m)) for (const list of Object.values(enc)) for (const e of list ?? []) r.species.add(e.species);
     for (const o of m.objects ?? []) {
-      if (o.kind === 'npc') r.chars.add(o.sprite);
+      // モンスターの 人（'mon:<種族>'。群れ・押して 運ぶ 子）は つれあるきの 絵
+      if (o.kind === 'npc') { if (o.sprite.startsWith('mon:')) r.species.add(o.sprite.slice(4)); else r.chars.add(o.sprite); if (o.herd) r.species.add(o.herd.species); }
       else if (o.kind === 'trainer') { r.chars.add(o.sprite); usedTrainers.add(o.trainer); }
       else if (o.kind === 'building') r.buildings.add(o.sprite);
       else if (o.kind === 'decor') r.decor.add(o.sprite);
@@ -112,7 +114,7 @@ export function regionRefs(def: RegionDef): RegionRefs {
     if (t.eyeBgm) r.bgm.add(t.eyeBgm);
     r.trainerSprites.add(t.sprite);
     if (t.sprite2) r.trainerSprites.add(t.sprite2);
-    for (const p of t.party) r.species.add(p.species);
+    for (const p of [...t.party, ...Object.values(t.tiers ?? {}).flat()]) r.species.add(p.species);
   }
   r.species = withFamilies(r.species);
   return r;

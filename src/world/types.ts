@@ -46,6 +46,9 @@ export interface EncounterZone {
   encounters: Encounters;
   /** 1 歩ごとの出会う確率（省略時は マップの rate。それも 無ければ 草むら 1/10、洞窟 1/14、水 1/12） */
   rate?: number;
+  /** この フラグが 立っていたら 使わない／立っていなければ 使わない（霧の 間だけの 範囲 など） */
+  hideIf?: string;
+  showIf?: string;
 }
 
 /** 出入口（踏むと別のマップへ）。建物の扉・洞窟の入口・階段・屋内の出口マット */
@@ -94,8 +97,22 @@ export interface NpcObj extends ObjBase {
   facing?: Facing;
   /** still: 動かない / look: ときどき向きを変える / wander: まわりを少し歩く */
   move?: 'still' | 'look' | 'wander';
+  /** うろうろ する 広さ（home から この マスまで。省略 2） */
+  roam?: number;
   text?: string;
   script?: Script;
+  /**
+   * 群れの 1 匹（sprite は 'mon:<種族>'）。ぶつかる・話しかけると この 種族と 野生の 勝負（たおす・にげると 群れから はなれる）。
+   * level は [最小, 最大]
+   */
+  herd?: {
+    species: string;
+    level: [number, number];
+    /** 群れの 先がしら: のりくらで 乗って ぶつかると 勝負せずに 群れと 走って (x, y) へ 運ばれる（ふだん 行けない 草の 奥） */
+    lead?: { x: number; y: number; facing?: Facing; text?: string };
+  };
+  /** うしろから 歩くと 1 マス 前へ 押せる（試練の むれおい。MapDef.pens に 入ると フラグ） */
+  push?: boolean;
 }
 
 /** トレーナー（目が合うと勝負。勝ったらフラグ trainer_<id> が立つ） */
@@ -125,6 +142,8 @@ export interface ItemObj extends ObjBase {
 export interface SignObj extends ObjBase {
   kind: 'sign';
   text: string;
+  /** めじるし（調べると そくずちょうに 書きこむ。踏破率。docs/v2/WORLD.md §8） */
+  landmark?: string;
   /** 'post': 立て札 / 'board': 掲示板 / 'none': 絵なし（壁の貼り紙など） */
   style?: 'post' | 'board' | 'none';
   /** 依頼板の id（調べると 依頼の 一覧。QuestDef.giver.board。game/quests.ts） */
@@ -157,6 +176,8 @@ export interface DecorObj extends ObjBase {
   h?: number;
   text?: string;
   script?: Script;
+  /** めじるし（調べると そくずちょうに 書きこむ。script の ときは s.landmark で 書く） */
+  landmark?: string;
   /** 夜の 灯り（省略時は 絵の 名前の 表 overworld/fieldLight.ts。r: 0 で 消す） */
   light?: LightDef;
 }
@@ -173,6 +194,8 @@ export interface SymbolObj extends ObjBase {
   moves?: string[];
   /** ぬしの 型（オーラ・持ち物など）。省略時は world/nushi.ts の 表（flag ごと） */
   build?: SymbolBuild;
+  /** 危ないの 知らせ: 証が badges より 少ない ときは text を 出して 「それでも いどみますか？」と きく */
+  warn?: { badges: number; text?: string };
 }
 
 /** ぬし・伝説の 型。aura は 戦闘の はじめの 能力ランク（「つよい オーラを まとっている！」） */
@@ -201,6 +224,8 @@ export interface MapDef {
   name: string;
   theme: Theme;
   bgm: string;
+  /** 夜の 曲（入った ときが 夜なら こちら。省略は bgm） */
+  bgmNight?: string;
   /** 地形（1 文字 1 マス。文字の意味は tiles.ts の CHARS） */
   rows: string[];
   objects?: MapObj[];
@@ -243,6 +268,63 @@ export interface MapDef {
   glides?: GlideDef[];
   /** 内側の 門（M）。inside の 側（門から 見た 向き）に 立って 門を 向いて A で ひらく */
   gates?: GateDef[];
+  /** かぜみち（乗ると 向きに 運ばれる。時間帯で 向きが かわる。game/wind.ts） */
+  winds?: WindDef[];
+  /** かぜみちの はじめての ことば（運ばれた あと・花の 輪で とまった あと。flag で 1 回だけ） */
+  windText?: { flag: string; ride: string[]; stopFlag?: string; stop?: string[] };
+  /** まよい霧（正しい 道から はずれると もどされる。はりの 道具が 道を さす。game/fog.ts） */
+  fogs?: FogDef[];
+  /** 押して 運ぶ 子（NpcObj.push）を 入れる 囲い。入ると flag が 立ち、script が 動く */
+  pens?: PenDef[];
+}
+
+/**
+ * かぜみち: 四角の 範囲の マスに 乗ると dir の 向きに 1 マスずつ 運ばれる（主人公も 押して 運ぶ 子も）。
+ * dir に 書いて いない 時間帯は 風が ない（ふつうに 歩ける）。stops（花の 輪）の マスで 風が ゆるんで とまる。
+ * 運ばれる 先が ふさがって いたら そこで とまる。
+ */
+export interface WindDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  dir: Partial<Record<TimeOfDay, Facing>>;
+  stops?: { x: number; y: number; w?: number; h?: number }[];
+  hideIf?: string;
+  showIf?: string;
+}
+
+/**
+ * まよい霧: 範囲（x, y, w, h）の 中では 見通しが わるく、正しい 道（start から route の 向きの 並び。まわり slack マスまで）
+ * から はずれると back へ もどされる。clear の 中（霧の まんなかの 晴れた 所）は もどされない。
+ * needle の だいじなものを 持っていると 画面の すみに はりが 出て 道の 先を さす。
+ */
+export interface FogDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  start: { x: number; y: number };
+  route: string;
+  slack?: number;
+  clear?: { x: number; y: number; w: number; h: number };
+  back: { x: number; y: number; facing?: Facing };
+  needle?: string;
+  /** もどされた ときの ことば（first は はじめて の ときだけ つづけて 出す。flag で 1 回） */
+  lost: string[];
+  first?: { flag: string; text: string[] };
+  hideIf?: string;
+  showIf?: string;
+}
+
+/** 押して 運ぶ 子の 囲い */
+export interface PenDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  flag: string;
+  script?: Script;
 }
 
 /** もぐれる ふち: (x, y) で もぐる（up なら うきあがる）と to の entry（か tx, ty）へ */
@@ -438,6 +520,10 @@ export interface ScriptCtx {
   relearn(): Promise<void>;
   /** のりくらから おりる（歩かせる イベントの 前に。乗っていなければ なにも しない）。move('player') も 自動で おりる */
   dismount(): void;
+  /** めじるしを そくずちょうに 書きこむ（はじめてなら 知らせて true） */
+  landmark(id: string): Promise<boolean>;
+  /** 押して 運ぶ 子（NpcObj.push）を はじめの 場所へ もどす（試練の やりなおしの かね） */
+  resetPushables(): void;
   /** 天気を変える（見た目と 戦闘。null は はれ。マップを 出ると もどる） */
   weather(w: Exclude<WeatherKind, 'clear'> | null): void;
   /** いまの 時間帯 */

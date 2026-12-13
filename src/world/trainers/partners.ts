@@ -10,15 +10,15 @@ import type { PartnerDef } from '../types';
 
 export const PARTNER_LIST: PartnerDef[] = [
   // 第1幕の タッグ（はじめての ヨハク団。相手は ぬりて 2 人：段階 0 / 1 / 2 で Lv 11〜13 / 18〜20 / 25〜27）。
-  // ハコベの 相棒（hakobe_partner）は まだ 種族データに ないので、しおだまりの 水の 子（ウミモウ）で 代わりに する。
+  // ハコベの 相棒（hakobe_partner）は ヤドモチ（docs/v2/STORY.md §9.1）。
   // 背中の 絵（hakobe_back）も まだ ないので、正面の 絵（girl）を こちらの 側にも 出す。
   {
     id: 'hakobe_tag1', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
-    party: [{ species: 'umimou', level: 12 }, { species: 'chunpi', level: 11 }],
+    party: [{ species: 'yadomochi', level: 12 }, { species: 'chunpi', level: 11 }],
     tiers: {
-      0: [{ species: 'umimou', level: 12 }, { species: 'chunpi', level: 11 }],
-      1: [{ species: 'umimou', level: 19 }, { species: 'tsumujidori', level: 18 }],
-      2: [{ species: 'umimou', level: 26 }, { species: 'tsumujidori', level: 25 }],
+      0: [{ species: 'yadomochi', level: 12 }, { species: 'chunpi', level: 11 }],
+      1: [{ species: 'yadomochi', level: 19 }, { species: 'tsumujidori', level: 18 }],
+      2: [{ species: 'yadomochi', level: 26 }, { species: 'tsumujidori', level: 25 }],
     },
   },
 ];

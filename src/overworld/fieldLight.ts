@@ -58,6 +58,7 @@ const DECOR_LIGHTS: Record<string, LampSpot[]> = {
   lantern: [{ y: 17, r: 56, color: '#ffb060', k: 0.8 }],
   altar: [{ dx: -19, y: 27, r: 34, color: '#ffa850', k: 0.7 }, { dx: 19, y: 27, r: 34, color: '#ffa850', k: 0.7 }],
   rune_stone: [{ y: 14, r: 40, color: '#70b8ff', k: 0.45 }],
+  campfire: [{ y: 14, r: 96, color: '#ff9a40', k: 1 }],
 };
 
 /**

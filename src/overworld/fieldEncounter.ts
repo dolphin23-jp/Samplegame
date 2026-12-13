@@ -16,7 +16,7 @@ import { T } from './tiles';
 export function checkEncounter(s: FieldScene): void {
   const p = s.player;
   // 出現の 範囲（MapDef.zones）の 中なら その 表と 確率
-  const here = encountersAt(s.map.def, p.x, p.y);
+  const here = encountersAt(s.map.def, p.x, p.y, s.game.save.flags);
   const enc = here.encounters;
   if (!enc || aliveCount(s.game.save) === 0) return;
   const t = tileAt(s.map, p.x, p.y);

@@ -25,6 +25,10 @@ import { objectsMaxH, objectsNear, present, tileAt } from './map';
 import { hash, T, TILE } from './tiles';
 import { drawRider } from './fieldRide';
 import { drawPlayerSpecial, drawTerrainScreen, terrainDrawables } from './terrainArt';
+import { drawWinds } from './fieldWind';
+import { drawFogs, drawNeedle } from './fieldFog';
+import { drawMonActor, monSprite } from './fieldPush';
+import { drawPropFx } from './mihateArt';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
 interface Camera { offX: number; offY: number; cx: number; cy: number }
@@ -47,6 +51,8 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   // 立っている物を 足もとの y 順に
   const ox = cam.offX - cam.cx;
   const oy = cam.offY - cam.cy;
+  // かぜみちの 風の すじ（地面の すぐ 上。fieldWind.ts）
+  drawWinds(s, ctx, ox, oy, frame);
   const ta = themeArt(art, theme);
   const list: Drawable[] = [];
   tileDrawables(s, ctx, list, art, ta, cam, frame);
@@ -58,12 +64,16 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
   drawFollowerFx(s, ctx, ox, oy);
   drawTerrainScreen(s, ctx, ox, oy, frame);
+  // たき火の 火の粉など（mihateArt.ts）と まよい霧（fieldFog.ts。時間帯の 色の 下）
+  drawPropFx(s, ctx, ox, oy, frame);
+  drawFogs(s, ctx, ox, oy, frame);
 
   // 画面 全体に かける もの（天気・時間帯の 色と 灯り。タッチの 道・UI は その 上）
   drawSky(s, ctx, ox, oy);
   s.touch.render(ctx);
   drawDarkness(ctx, m.def, px + ox, py + oy);
   drawFieldGuides(s, ctx, ox, oy, frame);
+  drawNeedle(s, ctx, frame);
   if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t, timeOfDay(s.time.minute));
   s.touch.renderUi(ctx);
   if (s.fade > 0) {
@@ -198,6 +208,12 @@ function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Draw
     const sy = ay + oy;
     if (sx < -64 || sx > W + 32 || sy < -64 || sy > H + 64) continue;
     const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 ? (a.step ? 1 : 2) : 0;
+    // モンスターの 人（群れ・押して 運ぶ 子。fieldPush.ts）
+    const mon = a === s.player ? null : monSprite(a.sprite);
+    if (mon) {
+      list.push({ y: a.y * TILE - DIRS[a.facing][1] * a.progress + TILE - 2, draw: () => { drawMonActor(ctx, a, mon, sx, sy, frame); if (a.exclaim > 0) drawExclaim(ctx, sx, sy); } });
+      continue;
+    }
     const sheet = a === s.player ? art.player : charSheet(art, a.sprite);
     const footY = a.y * TILE - DIRS[a.facing][1] * a.progress + TILE - 2;
     const surf = a === s.player && s.surfing;

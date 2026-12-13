@@ -133,6 +133,9 @@ async function boot(): Promise<void> {
   if (import.meta.env.DEV) {
     (window as unknown as { __devBigMap: (x?: number, y?: number) => Promise<unknown> }).__devBigMap = (x, y) =>
       import('./dev/bigMap').then((d) => d.enterBigMap(game, x, y));
+    // ミハテの 旅を あぜみち（プロローグの あと）から（src/dev/mihateStart.ts）
+    (window as unknown as { __devMihate: (o?: object) => Promise<unknown> }).__devMihate = (o) =>
+      import('./dev/mihateStart').then((d) => d.enterMihate(game, o));
   }
 }
 

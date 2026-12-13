@@ -129,6 +129,11 @@ export interface QuestDef {
   takes?: [string, number][];
   /** 頼む 人の ことば（無ければ summary から つくる） */
   lines?: { offer?: string[]; accept?: string; decline?: string; remind?: string; thanks?: string[] };
+  /**
+   * 物語の 依頼（受ける・ほうこくは 台本で s.questStart・s.questClaim）。頼んだ 人の ふだんの 会話を さまたげない
+   * （話しかけても 依頼の 話に ならず、頭の 上の しるしも 出さない）
+   */
+  story?: boolean;
 }
 
 /** 条件を しらべる ときに つかう もの */
@@ -341,7 +346,7 @@ export function completeTalk(def: QuestDef, env: QuestEnv): QuestEvent[] | null 
 /** その 人が 頼む 依頼で、いま 話すと 何か ある もの（受けられる・受けている・おわった）。表の 順 */
 export function giverQuest(defs: readonly QuestDef[], env: QuestEnv, map: string, npc: string): QuestDef | null {
   for (const d of defs) {
-    if (d.giver.board || d.giver.map !== map || d.giver.npc !== npc) continue;
+    if (d.story || d.giver.board || d.giver.map !== map || d.giver.npc !== npc) continue;
     const st = questStatus(d, env);
     if (st === 'available' || st === 'active' || st === 'done') return d;
   }
@@ -363,7 +368,7 @@ export function questMark(defs: readonly QuestDef[], env: QuestEnv, map: string,
   for (const d of defs) {
     const g = d.giver;
     const mine = who.board ? g.board === who.board : !g.board && g.map === map && g.npc === who.npc;
-    if (!mine) continue;
+    if (!mine || d.story) continue;
     const st = questStatus(d, env);
     if (st === 'done') return 'report';
     if (st === 'available') mark = 'new';

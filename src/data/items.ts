@@ -127,6 +127,12 @@ const BASE: ItemData[] = [
   I({ id: 'mogurimen', name: 'もぐりめん', pocket: 'key', price: 0, desc: 'ふかい ふちに もぐれる めん。ふちの うえで しらべると みずの そこへ いける。' }),
   I({ id: 'kazauke', name: 'かざうけのほ', pocket: 'key', price: 0, desc: 'かぜを うける ちいさな ほ。とびだしだいの うえで しらべると ひくい ところへ すべるように とべる。' }),
   I({ id: 'harikobako', name: 'おばあちゃんのはりばこ', pocket: 'key', price: 0, desc: 'おばあちゃんから もらった ふるい はりばこ。きりの なかで まよったら この はりを みなさい と いわれた。' }),
+  // ---- 本編 第1幕 東（ハテナシ・ワダチ。docs/v2/STORY.md §11.31）
+  I({ id: 'caravan_lantern', name: 'きゃらばんランタン', pocket: 'key', price: 0, desc: 'ワダチの きゃらばんの ランタン。 よるの のえいちに いる なかまに とどけよう。' }),
+  I({ id: 'painting_herd', name: 'むれの え', pocket: 'key', price: 0, desc: 'たびの えかきが かいた ハテナシの むれの え。 りょうの へやに かざろう。' }),
+  I({ id: 'herd_fluff', name: 'ふわふわのけ', pocket: 'key', price: 0, desc: 'むれの こが おとした やわらかい け。 くらやの じいさんが あつめている。' }),
+  I({ id: 'watabou_seed', name: 'わたぼうしのたね', pocket: 'held', price: 0, held: 'type_boost', heldType: 'flying', desc: 'かぜみちで ひろった わたげの たね。 もたせると ひこうタイプの わざが すこし つよくなる。' }),
+  I({ id: 'tm_normal', name: 'まきもの のかけ', pocket: 'tm', price: 0, tmMove: 'nokake', desc: 'のかけを おぼえさせる まきもの。 だれでも おぼえられる まいにちの わざ。 なんどでも つかえる。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

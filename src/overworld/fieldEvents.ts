@@ -21,6 +21,9 @@ import { present, staticBlocked, tileAt } from './map';
 import { SURF, T } from './tiles';
 import { toolInteract } from './fieldTools';
 import { dismount } from './fieldRide';
+import { playerWindStep } from './fieldWind';
+import { playerFogStep } from './fieldFog';
+import { herdTouch } from './fieldPush';
 
 /** 1 マス歩き終わった */
 export function onPlayerStep(s: FieldScene): void {
@@ -35,6 +38,10 @@ export function onPlayerStep(s: FieldScene): void {
     void s.doWarp(w.to, w.tx, w.ty, w.facing ?? p.facing, w.entry);
     return;
   }
+  // かぜみち（運ばれている あいだは ほかの できごとを 見ない。fieldWind.ts）
+  if (playerWindStep(s)) return;
+  // まよい霧（道から はずれたら 入口へ。fieldFog.ts）
+  if (playerFogStep(s)) return;
   // 踏むと動くイベント
   for (const o of s.map.def.objects ?? []) {
     if (o.kind !== 'trigger' || !present(o, g.save.flags)) continue;
@@ -122,6 +129,8 @@ export function interact(s: FieldScene): void {
   if (a && a.obj) {
     const o = a.obj;
     if (o.kind === 'npc') {
+      // 群れの 1 匹（fieldPush.ts）
+      if (o.herd) { herdTouch(s, a, o); return; }
       // 依頼の 話が あれば そちらを 先に（頼む・とどける・ほうこく）
       const qs = npcQuestScript(g, s.map.id, o.id);
       if ((o.move ?? 'look') !== 'still' || o.script || o.text || qs) a.facing = OPPOSITE[p.facing];
@@ -153,10 +162,16 @@ export function interact(s: FieldScene): void {
     const big = o.kind === 'decor' && (o.w || o.h);
     if (big ? !(tx >= o.x && ty >= o.y && tx < o.x + (o.w ?? 1) && ty < o.y + (o.h ?? 1)) : o.x !== tx || o.y !== ty) continue;
     switch (o.kind) {
-      case 'sign': void s.runner.run(o.questBoard ? boardScript(g, o.questBoard) : async (sc) => sc.say(o.text)); return;
+      case 'sign': void s.runner.run(o.questBoard ? boardScript(g, o.questBoard) : async (sc) => {
+        await sc.say(o.text);
+        if (o.landmark) await sc.landmark(o.landmark);
+      }); return;
       case 'decor':
         if (o.script) void s.runner.run(o.script);
-        else if (o.text) void s.runner.run(async (sc) => sc.say(o.text!));
+        else if (o.text) void s.runner.run(async (sc) => {
+          await sc.say(o.text!);
+          if (o.landmark) await sc.landmark(o.landmark);
+        });
         return;
       case 'item':
         void s.runner.run(async (sc) => {
@@ -189,6 +204,11 @@ export function interact(s: FieldScene): void {
 
 async function symbolEncounter(s: Parameters<Script>[0], o: SymbolObj): Promise<void> {
   await s.say(o.text);
+  // 危ないの 知らせ（証が たりない とき。docs/v2/WORLD.md §5）
+  if (o.warn && s.badges() < o.warn.badges) {
+    if (o.warn.text) await s.say(o.warn.text);
+    if (!(await s.yesno('それでも いどみますか？'))) return;
+  }
   await s.cry(o.species);
   const r = await s.wild(o.species, o.level, { legend: o.legend, moves: o.moves, noRun: o.legend, build: o.build ?? NUSHI[o.flag] });
   if (r === 'win' || r === 'caught') s.set(o.flag);

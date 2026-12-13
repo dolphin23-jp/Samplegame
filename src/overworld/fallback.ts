@@ -5,6 +5,7 @@
  * - 色違い: 既存の絵の色相を変える（人・家）、雪をかぶせる、乾いた色・灰色にする
  */
 import { TILE } from './tiles';
+import { mihateProp } from './mihateArt';
 
 type RGB = [number, number, number];
 
@@ -364,6 +365,8 @@ export function fallbackBuilding(name: string, w: number, h: number): HTMLCanvas
 
 // ------------------------------------------------------------ 置き物（仮の絵）
 export function fallbackProp(name: string): HTMLCanvasElement {
+  const mh = mihateProp(name);
+  if (mh) return mh;
   const big: Record<string, [number, number]> = {
     bed: [32, 52], bookshelf: [32, 52], fridge: [32, 52], heal_machine: [64, 44], sofa: [64, 36], table: [64, 36],
     desk: [64, 40], statue: [32, 56], torii: [96, 80], well: [32, 40], boat: [64, 40], fountain: [64, 52], palm: [56, 88],

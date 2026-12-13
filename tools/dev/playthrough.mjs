@@ -194,8 +194,27 @@ function installHelpers(base) {
         if ((o.hideIf && flags[o.hideIf]) || (o.showIf && !flags[o.showIf])) continue;
         for (let y = o.y; y < o.y + (o.h ?? 1); y++) for (let x = o.x; x < o.x + (o.w ?? 1); x++) if (!goal.has(key(x, y)) && !(x === p.x && y === p.y)) trig.add(key(x, y));
       }
+      // 霧（MapDef.fogs）の 中で 道から はずれる マスは ふまない（入口へ もどされる。霧の 道は 章の ファイルで 1 マスずつ 歩く）
+      const lost = new Set();
+      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf]));
+      const inR = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+      for (const fg of m.def.fogs ?? []) {
+        if (!fogOn(fg)) continue;
+        const path = [[fg.start.x, fg.start.y]];
+        for (const c of fg.route) { const [px, py] = path[path.length - 1]; const st = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[c]; if (st) path.push([px + st[0], py + st[1]]); }
+        for (let y = fg.y; y < fg.y + fg.h; y++) for (let x = fg.x; x < fg.x + fg.w; x++) {
+          if (fg.clear && inR(fg.clear, x, y)) continue;
+          const d = Math.min(...path.map(([px, py]) => Math.abs(px - x) + Math.abs(py - y)));
+          if (d > (fg.slack ?? 1) && !goal.has(key(x, y))) lost.add(key(x, y));
+        }
+      }
+      // かぜみち（いま 吹いている 所）は なるべく ふまない（のると 運ばれる。ほかに 道が なければ ふむ）
+      const wind = new Set();
+      if (typeof f.windDir === 'function') {
+        for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.windDir(x, y) && !goal.has(key(x, y)) && !(x === p.x && y === p.y)) wind.add(key(x, y));
+      }
       const LEDGE = 25;
-      const bfs = (avoid) => {
+      const bfs = (avoid, avoidWind = true) => {
       const prev = new Map([[key(p.x, p.y), null]]);
       const q = [[p.x, p.y]];
       while (q.length) {
@@ -218,7 +237,7 @@ function installHelpers(base) {
             if (ny >= m.h || f.blocked(nx, ny, p)) continue;
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
           const nk = key(nx, ny);
-          if (prev.has(nk) || warp.has(nk) || (avoid && trig.has(nk))) continue;
+          if (prev.has(nk) || warp.has(nk) || lost.has(nk) || (avoid && trig.has(nk)) || (avoidWind && wind.has(nk))) continue;
           // 水から 陸へは 上がれる（なみのりが おわる）が、陸から 水へは もどれない
           if (surfing && SURF_T.has(t) && !SURF_T.has(m.tiles[y * m.w + x])) continue;
           prev.set(nk, [k, d]);
@@ -227,7 +246,7 @@ function installHelpers(base) {
       }
       return null;
       };
-      return (trig.size ? bfs(true) : null) ?? bfs(false);
+      return (trig.size ? bfs(true) : null) ?? bfs(false) ?? (wind.size ? (trig.size ? bfs(true, false) : null) ?? bfs(false, false) : null);
     },
     /** となりのマップ target へ行く入口（出入口のマス、または端のマス） */
     exitsTo(target) {
@@ -587,6 +606,17 @@ const pt = {
   /** 手持ちを lv 以上にして 全回復（バランスではなく 流れを見るため） */
   async boost(lv) { await page.evaluate((l) => window.__pt.boost(l), lv); log(`  [boost] Lv${lv}`); },
   async heal() { await page.evaluate(() => window.__pt.heal()); },
+  /** ゲームの とけい（h 時）・天気（null で もとに もどす） */
+  async time(h, m = 0) { await page.evaluate(([a, b]) => window.__game.debug.setTime(a, b), [h, m]); await sleep(300); log(`  [time] ${h}:${String(m).padStart(2, '0')}`); },
+  async weather(w) { await page.evaluate((x) => window.__game.debug.setWeather(x), w); await sleep(300); log(`  [weather] ${w}`); },
+  /** 開発用: ミハテの 旅を プロローグの あと（あぜみち）から（src/dev/mihateStart.ts） */
+  async devMihate(o = {}) {
+    await page.evaluate(() => { window.__game.save.settings.textSpeed = 2; window.__game.save.settings.battleSpeed = 2; });
+    await page.evaluate((x) => window.__devMihate(x), o);
+    await sleep(800);
+    await settle();
+    log(`  [mihate] ${JSON.stringify(await pos())}`);
+  },
   async setState(st) { await page.evaluate((s) => window.__pt.setState(s), st); await sleep(800); await settle(); log(`  [state] ${st.map} (${st.x},${st.y})`); },
   /** タイトルから はじめから（からっぽの スロット → ソラツギの たび）。フィールドに 出るまで まつ */
   async titleNewGame(opts = {}) {

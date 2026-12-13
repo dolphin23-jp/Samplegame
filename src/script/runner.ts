@@ -13,6 +13,8 @@ import { BoxScene, NameInputScene, PartyScene, RelearnScene, ShopScene } from '.
 import { StarterScene } from '../scenes/starter';
 import { CreditsScene } from '../scenes/credits';
 import { dismount } from '../overworld/fieldRide';
+import { resetPushables } from '../overworld/fieldPush';
+import { addLandmark } from '../game/explore';
 import type { FieldScene } from '../overworld/field';
 import type { Script, ScriptCtx } from '../world/types';
 import { TRAINERS } from '../world/trainers';
@@ -254,16 +256,25 @@ export class ScriptRunner {
         const sv = save.quests?.[id];
         return sv?.state === 'active' ? sv.step : sv ? (questById(g, id)?.steps.length ?? 0) : -1;
       },
+      landmark: async (id) => {
+        if (!addLandmark(save, id)) return false;
+        g.audio.sfx('confirm');
+        await say('そくずちょうに めじるしを かきこんだ！');
+        checkQuests(g);
+        return true;
+      },
+      resetPushables: () => resetPushables(f),
       ext: async (fn) => fn({ game: g, field: f }),
     };
     return ctx;
   }
 }
 
-/** {player} {rival} {sp:種族id} {item:道具id} を名前に置きかえる */
+/** {player} {rival} {sp:種族id} {item:道具id} を名前に置きかえる（{sp:lead} は 手持ちの 先頭） */
 export function fillText(game: Game, text: string): string {
   const s = game.save;
-  return text.replace(/\{player\}/g, s.name).replace(/\{rival\}/g, s.rival)
+  const lead = s.party[0] ? (s.party[0].nickname ?? SPECIES[s.party[0].species]?.name ?? '') : '';
+  return text.replace(/\{player\}/g, s.name).replace(/\{rival\}/g, s.rival).replace(/\{sp:lead\}/g, lead)
     .replace(/\{sp:([a-z0-9_]+)\}/g, (_m, id: string) => SPECIES[id]?.name ?? id)
     .replace(/\{item:([a-z0-9_]+)\}/g, (_m, id: string) => ITEMS[id]?.name ?? id);
 }
