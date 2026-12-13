@@ -49,6 +49,74 @@
     "64cfba27-d9a8-4ae0-84c3-271c3ba3f22c"
    ],
    "job": "549070d4-3eb6-4bef-a0b3-fc54ac433460"
+  },
+  "m4": {
+   "names": [
+    "mh_hishi",
+    "mh_hani",
+    "mh_yasuri"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: a calm 31-year-old village apothecary woman with long glossy black hair in a single thick braid with a sprig of purple herb, sleepy half-lidded green eyes, a woven reed hat hanging on her back, a pale sage shirt with rolled sleeves under a long dark green work apron, a leather belt with glass vials of purple and green medicine, dark brown trousers, brown ankle boots, holding up a small glowing purple potion vial between two fingers with a dry smile. Center: a wiry 16-year-old climber girl with dark reddish-brown hair in a short high ponytail, red pigment dust smudged on her cheeks, a cropped rust-red canvas work jacket with rolled sleeves over a black tank top, chalk-white bare hands, a small chalk pouch at her hip, olive-brown work trousers with knee pads, grey climbing shoes, leaning forward in a springy stance with one chalky fist raised and a cocky grin. Right: a slim 24-year-old compass smith man with neat ash-grey hair and thin round spectacles, a desert-white high-collared shirt under a long soot-marked brown leather apron with fine needles in the chest pocket, a brass loupe on a chain, khaki trousers, brown leather boots, holding up a large brass compass with a steel needle in one hand and pushing up his spectacles with the other. The first three reference images are tiny walking sprite sheets showing each character's full-body design (first = left, second = center, third = right); the remaining reference images are close-up dialogue portraits of the left character, the center character, the right character in that order: keep the same hairstyle, face, outfit and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "d55d0f39-2003-46b6-ad57-61c398cd8d16",
+    "d3f2c91e-0b52-4cae-baa2-23a2fa3e81ea",
+    "7a1a29ac-7a77-4f0f-bc8f-0905d882c19a",
+    "3fa298c8-fbf1-46a1-b0f1-d8862f934425",
+    "c01e43af-11dd-493a-92ad-6ec8aaed1708",
+    "80b10f63-518b-4335-aa58-e34b62c1ffbc"
+   ],
+   "job": "dff02be2-fd83-44b5-aeac-de8a01c03132"
+  },
+  "m5": {
+   "names": [
+    "mh_zarame",
+    "mh_yumeji",
+    "mh_otogi"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: a small 12-year-old girl with short pale silver-blue hair, an expressionless face and pink cheeks, a fluffy white fur hat with ear flaps and a pompom, a thick pale-blue knitted coat with white fur trim, long white mittens, white fur boots, a woven fish basket at her side, holding a short ice-fishing rod forward with both mittens. Center: a lanky 35-year-old star-reader man with messy shaggy indigo hair, tinted brass goggles with amber lenses pushed up on his forehead, sleepy violet eyes, a long dark navy coat reaching his ankles embroidered with glowing pale-gold constellation patterns, small crystal pendants, dark trousers, black boots, one hand raised with a small glowing pale crystal floating just above the palm, a relaxed sly smile. Right: a tiny 76-year-old island storyteller grandmother with long fluffy white hair decorated with pink seashell ornaments, wrapped in a huge pink and lilac shawl with wave and flower patterns, a long cream skirt, straw sandals, leaning on a driftwood cane hung with small bells and ribbons, one finger raised with a mischievous grin. The first three reference images are tiny walking sprite sheets showing each character's full-body design (first = left, second = center, third = right); the remaining reference images are close-up dialogue portraits of the left character, the center character, the right character in that order: keep the same hairstyle, face, outfit and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "15de186f-fc89-48d4-b86b-0270affaf2ad",
+    "5c709e13-18a9-46a9-801f-3a8cdc1fd31a",
+    "bf97b36f-3763-42e0-a2e6-7fb8c4bfbe94",
+    "f01d344a-5ac4-48c4-8627-257b20042f0e",
+    "f924d373-1b1d-42bf-8141-d64c63637561",
+    "97fcb387-c28e-4759-a343-2d2b6f1212f9"
+   ],
+   "job": "e418923b-7afc-4380-aabd-56f9651c0f5e"
+  },
+  "m6": {
+   "names": [
+    "mh_touge",
+    "mh_tabi",
+    "mh_koma"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: an athletic 33-year-old mountain runner woman with short windswept dark brown hair, a red headband with two long tails fluttering, a sleeveless sky-blue and white running top, forearms wrapped in white cloth bands, dark grey shorts over knee-high white cloth leg wraps, light running sandals, a folded canvas glider wing strapped to her back, in a fighting stance with one wrapped fist thrust forward and a big confident grin. Center: an energetic 14-year-old boy apprentice rider with tousled sandy-blonde hair and teal eyes, round riding goggles around his neck, a teal neckerchief, a light tan riding vest over a white shirt, brown riding trousers, tall brown riding boots, a small white feather on a cord, waving one hand high with a big friendly grin. Right: a small 8-year-old boy with wild messy auburn hair, a red bandana tied around his forehead, freckles, a small brown leather vest with a tiny brass bell over a cream shirt, brown shorts, little brown boots, standing bravely with both small fists clenched. The first three reference images are tiny walking sprite sheets showing each character's full-body design (first = left, second = center, third = right); the remaining reference images are close-up dialogue portraits of the left character, the center character, the right character in that order: keep the same hairstyle, face, outfit and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "16528e40-1b18-4ff3-88a1-afea6b971cc2",
+    "e58ab2ab-0b3f-4cd4-a848-0f1f766ce945",
+    "268876e6-35fc-415d-ba2d-45ecc4a757a6",
+    "055ce165-1f17-4861-9b99-743da0434735",
+    "2cea1bcd-5a6b-4d0a-b58e-b774c1e64403",
+    "1ccbd00c-ca60-4c88-835c-f11c4b38d35b"
+   ],
+   "job": "77486cb5-1fe9-471c-8ecd-16a42567c09f"
+  },
+  "m7": {
+   "names": [
+    "mh_bokashi",
+    "mh_kasure",
+    "mh_usuzumi"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: a slender 19-year-old masked woman in a hooded ash-grey cloak reaching her knees with the hood up, a white paper half-mask with a blurred grey-to-pale-blue ink-wash gradient over the upper face, strands of dark-blue hair, a white hollow-circle clasp, a dark grey fitted outfit, dark grey boots, one arm sweeping the cloak aside, calm and guarded. Center: a gaunt tall 52-year-old former sailor man with unkempt dark grey hair tied back, a scar on his jaw, salt-and-pepper stubble, hollow eyes, a long dark charcoal coat whose frayed hem looks like dry brush strokes, a white hollow-circle pin, dark trousers, worn black sea boots, holding a large curled brass foghorn instrument in one hand, cold menacing stare. Right: a tall elegant 69-year-old woman with long silver-grey hair flowing loose, a pale grey outer robe with ink-wash grey hems reaching the ground over a dark charcoal high-collared inner robe, a solid grey shawl over her shoulders, a white hollow-circle clasp, standing tall and holding a tall brush-staff with a white-tipped head, calm sorrowful dignity. The first three reference images are tiny walking sprite sheets showing each character's full-body design (first = left, second = center, third = right); the remaining reference images are close-up dialogue portraits of the left character, the center character, the right character in that order: keep the same hairstyle, face, outfit and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "c4a45ee7-615a-4e40-9c46-3ea4cff34d2e",
+    "8bed1e03-e6cd-4d2c-bca3-46cb873ac35e",
+    "6caf30ec-e73c-48b3-894e-c6cfbb139490",
+    "aecd3062-97a4-44b8-95d5-6afde215fbed",
+    "b902e85a-c86f-44e7-b616-dde8f5b45eac",
+    "89978cd9-8d43-4526-8f03-8f79b158f409"
+   ],
+   "job": "6dbbb8b7-6240-4b79-937a-44cb7fa9f0f5"
   }
  },
  "settings": "image model, 3:2, 1k, quality medium, background transparent (1 credit per sheet of 3); references = the walk-sheet and portrait-sheet jobs of the three characters",
@@ -61,7 +129,19 @@
   "mh_ito": "a small grandmother around 70 with white hair in a neat bun, kind crinkled eyes, a faded indigo fisherman's apron over a light kimono-style top with crossed collar, dark baggy work trousers, straw sandals, holding a small wooden sewing box with both hands, gentle smile",
   "mh_yohaku_m": "a young man who is a grunt of a secretive group, short dark hair, a white cloth cap, a long light-grey painter's smock splattered with white and pale blue paint with a big hollow white ring emblem outlined in dark grey on the chest, grey work trousers, black boots, a small glowing pale lantern on his belt, swinging a wide paint brush",
   "mh_yohaku_f": "a young woman who is a grunt of a secretive group, a short brown ponytail, a white cloth cap, a light-grey painter's smock dress splattered with white and pale blue paint with a big hollow white ring emblem outlined in dark grey on the chest, grey leggings, black boots, a small glowing pale lantern on her belt, holding up a paint bucket",
-  "mh_kuga": "a tall dignified man in his mid-60s with short white hair, a short white beard and deep-set stern eyes, a dark green long coat with brass buttons, a brass sextant on a strap and a chain measure on his belt, dark trousers, black boots, planting a tall wooden measuring staff with painted red and white marks"
+  "mh_kuga": "a tall dignified man in his mid-60s with short white hair, a short white beard and deep-set stern eyes, a dark green long coat with brass buttons, a brass sextant on a strap and a chain measure on his belt, dark trousers, black boots, planting a tall wooden measuring staff with painted red and white marks",
+  "mh_hishi": "a calm 31-year-old village apothecary woman with long glossy black hair in a single thick braid with a sprig of purple herb, sleepy half-lidded green eyes, a woven reed hat hanging on her back, a pale sage shirt with rolled sleeves under a long dark green work apron, a leather belt with glass vials of purple and green medicine, dark brown trousers, brown ankle boots, holding up a small glowing purple potion vial between two fingers with a dry smile",
+  "mh_hani": "a wiry 16-year-old climber girl with dark reddish-brown hair in a short high ponytail, red pigment dust smudged on her cheeks, a cropped rust-red canvas work jacket with rolled sleeves over a black tank top, chalk-white bare hands, a small chalk pouch at her hip, olive-brown work trousers with knee pads, grey climbing shoes, leaning forward in a springy stance with one chalky fist raised and a cocky grin",
+  "mh_yasuri": "a slim 24-year-old compass smith man with neat ash-grey hair and thin round spectacles, a desert-white high-collared shirt under a long soot-marked brown leather apron with fine needles in the chest pocket, a brass loupe on a chain, khaki trousers, brown leather boots, holding up a large brass compass with a steel needle in one hand and pushing up his spectacles with the other",
+  "mh_zarame": "a small 12-year-old girl with short pale silver-blue hair, an expressionless face and pink cheeks, a fluffy white fur hat with ear flaps and a pompom, a thick pale-blue knitted coat with white fur trim, long white mittens, white fur boots, a woven fish basket at her side, holding a short ice-fishing rod forward with both mittens",
+  "mh_yumeji": "a lanky 35-year-old star-reader man with messy shaggy indigo hair, tinted brass goggles with amber lenses pushed up on his forehead, sleepy violet eyes, a long dark navy coat reaching his ankles embroidered with glowing pale-gold constellation patterns, small crystal pendants, dark trousers, black boots, one hand raised with a small glowing pale crystal floating just above the palm, a relaxed sly smile",
+  "mh_otogi": "a tiny 76-year-old island storyteller grandmother with long fluffy white hair decorated with pink seashell ornaments, wrapped in a huge pink and lilac shawl with wave and flower patterns, a long cream skirt, straw sandals, leaning on a driftwood cane hung with small bells and ribbons, one finger raised with a mischievous grin",
+  "mh_touge": "an athletic 33-year-old mountain runner woman with short windswept dark brown hair, a red headband with two long tails fluttering, a sleeveless sky-blue and white running top, forearms wrapped in white cloth bands, dark grey shorts over knee-high white cloth leg wraps, light running sandals, a folded canvas glider wing strapped to her back, in a fighting stance with one wrapped fist thrust forward and a big confident grin",
+  "mh_tabi": "an energetic 14-year-old boy apprentice rider with tousled sandy-blonde hair and teal eyes, round riding goggles around his neck, a teal neckerchief, a light tan riding vest over a white shirt, brown riding trousers, tall brown riding boots, a small white feather on a cord, waving one hand high with a big friendly grin",
+  "mh_koma": "a small 8-year-old boy with wild messy auburn hair, a red bandana tied around his forehead, freckles, a small brown leather vest with a tiny brass bell over a cream shirt, brown shorts, little brown boots, standing bravely with both small fists clenched",
+  "mh_bokashi": "a slender 19-year-old masked woman in a hooded ash-grey cloak reaching her knees with the hood up, a white paper half-mask with a blurred grey-to-pale-blue ink-wash gradient over the upper face, strands of dark-blue hair, a white hollow-circle clasp, a dark grey fitted outfit, dark grey boots, one arm sweeping the cloak aside, calm and guarded",
+  "mh_kasure": "a gaunt tall 52-year-old former sailor man with unkempt dark grey hair tied back, a scar on his jaw, salt-and-pepper stubble, hollow eyes, a long dark charcoal coat whose frayed hem looks like dry brush strokes, a white hollow-circle pin, dark trousers, worn black sea boots, holding a large curled brass foghorn instrument in one hand, cold menacing stare",
+  "mh_usuzumi": "a tall elegant 69-year-old woman with long silver-grey hair flowing loose, a pale grey outer robe with ink-wash grey hems reaching the ground over a dark charcoal high-collared inner robe, a solid grey shawl over her shoulders, a white hollow-circle clasp, standing tall and holding a tall brush-staff with a white-tipped head, calm sorrowful dignity"
  },
  "mh_player_back": {
   "prompt": "Pixel art of the hero for the battle screen of a 2D monster-collecting RPG, seen from behind: a 12-year-old apprentice surveyor child with short dark hair under a wide-brim beige canvas field hat with a brown band, a navy field jacket with many pockets, a brown leather satchel on a strap across the back with rolled maps sticking out, a light armband on the left sleeve, rolled-up brown shorts. Viewed from the back and slightly from the side, the right arm stretched forward as if giving a command. Show only the upper body down to the knees (the image is cropped at the knees). The reference images are this character's tiny walking sprite sheet and dialogue portraits: keep exactly the same design and colors, but draw the character larger and more detailed with stylish anime proportions about five heads tall. Only one character, centered. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no shadows.",

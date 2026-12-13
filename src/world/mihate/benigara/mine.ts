@@ -258,7 +258,7 @@ export const MINE_B1: MapDef = {
     prop('crate', 23, 21, { text: 'ヨハクだんの にもつ。\nしろい ペンキの かんが はいっている。' }),
     // がけくずれ と とじこめられた ほりて
     prop('rubble', 20, 25, { w: 2, h: 1, hideIf: BF.minersSaved, script: rubbleScript }),
-    { kind: 'npc', id: 'hani_mine', x: 20, y: 22, sprite: 'girl', facing: 'right', move: 'still', showIf: 'mh_be_never' },
+    { kind: 'npc', id: 'hani_mine', x: 20, y: 22, sprite: CAST.hani.char, facing: 'right', move: 'still', showIf: 'mh_be_never' },
     { kind: 'npc', id: 'be_miner1', x: 18, y: 30, sprite: 'worker', facing: 'up', move: 'still', hideIf: BF.minersSaved, text: 'だれか…… だれか いないか……。' },
     { kind: 'npc', id: 'be_miner2', x: 21, y: 31, sprite: 'worker', facing: 'up', move: 'still', hideIf: BF.minersSaved, text: '…… みずが のみたい……。' },
     { kind: 'npc', id: 'be_miner3', x: 23, y: 29, sprite: 'hiker', facing: 'left', move: 'still', hideIf: BF.minersSaved, text: 'しっかり しろ！\nきっと たすけが くる！' },
