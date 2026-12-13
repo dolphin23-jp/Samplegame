@@ -12,6 +12,7 @@ import { herdMon, item, person, prop, sign } from './common';
 import { fogEntryScript, guardScript, nushiNearScript, rockScript, stoneScript, tabiIntroScript, yohakuScript, youngNScript, youngSwScript, shirubeScript, stormTreeScript } from './events';
 import { HF, LM } from './flags';
 import { Grid, noise, smooth } from './grid';
+import { sp } from '../planned';
 
 export const HA_W = 96;
 export const HA_H = 80;
@@ -425,7 +426,7 @@ export const HATENASHI: MapDef = {
     ] } },
     // 霧の 中（霧の できごとの 間だけ。霧の 中にしか いない 子 ＝ 仮に モクモク）
     { x: FOG_RECT.x, y: FOG_RECT.y, w: FOG_RECT.w, h: FOG_RECT.h, rate: 1 / 8, hideIf: HF.inc, encounters: { grass: [
-      { species: 'mokumoku', min: 12, max: 14, weight: 60 },
+      { species: sp('hanegai', 'mokumoku'), min: 12, max: 14, weight: 60 },
       { species: 'hanekoma', min: 11, max: 13, weight: 40 },
     ] } },
   ],
