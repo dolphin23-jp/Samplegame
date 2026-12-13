@@ -1,7 +1,7 @@
 /**
  * 第1幕 東: ハテナシの はら と ワダチの 試練（docs/v2/STORY.md §11.18〜§11.31、WORLD.md §4.5）。
  * あぜみち → ハテナシの はら → ワダチむら（テント 5）→ まきばの しれん、と すすきみち（北の 半分）。
- * あぜみちの 西は モトイ（entry from_sokusen4）。すすきみちの 南は がけくずれで とじている［たいけんばん］。
+ * あぜみちの 西は モトイ（entry from_sokusen4）。すすきみちの 南は ベニガラだにの 上の ふち（entry from_sokusen5）。
  */
 import type { MihateArea } from '../index';
 import { LM } from './flags';

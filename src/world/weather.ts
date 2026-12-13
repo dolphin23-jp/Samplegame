@@ -17,7 +17,7 @@ export const AREA_WEATHER: Record<string, WeatherRoll[]> = {
   /** 大草原 */
   prairie: [{ w: 'clear', weight: 6 }, { w: 'sun', weight: 2 }, { w: 'cloudy', weight: 2 }, { w: 'rain', weight: 1 }, { w: 'storm', weight: 1 }],
   /** 赤い 峡谷 */
-  canyon: [{ w: 'clear', weight: 5 }, { w: 'sun', weight: 3 }, { w: 'cloudy', weight: 1 }, { w: 'sand', weight: 1 }],
+  canyon: [{ w: 'clear', weight: 5 }, { w: 'sun', weight: 3 }, { w: 'cloudy', weight: 1 }, { w: 'sand', weight: 1 }, { w: 'rain', weight: 1 }],
   /** ハブ2（高原の 交易都市） */
   hub2: [{ w: 'clear', weight: 6 }, { w: 'cloudy', weight: 2 }, { w: 'rain', weight: 1 }, { w: 'snow', weight: 1 }],
   /** 砂の 海 */

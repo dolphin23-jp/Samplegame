@@ -422,6 +422,24 @@
 | A11 | ケイ 2 | `motoi` おおはし | 証 2 で モトイに入る | `mh_kei2_done` |
 | A12 | 第1幕の報告会（しるべの すず、北の許し） | `motoi_institute_2f` | 証 3 | `mh_act1_report`、`mh_tool_bell` |
 
+ベニガラ（第1幕 南）の くわしい フラグ（`src/world/mihate/benigara/flags.ts`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| すすきみちの がけくずれが ひらく | `sokusen5` 南の はし（作業員） | — | `mh_be_slide_open` |
+| 崖を素手で登るハニ | `benigara_dani` 上のふち／西の入口 | はじめて | `mh_be_hani_seen` |
+| べにじいの頼み（依頼 Q25） | `benigara`（ほしば） | — | `mh_benigara_asked` |
+| 赤い つみいし 5 つ | 谷の 段 | — | `mh_be_cairn1`〜`5` → `mh_be_cairns_done`（めじるし） |
+| 坑道の声 | `benigara_mine_1f` | — | `mh_be_mine_heard` |
+| ぬりて（B1。ヨハク団 0 件目ならハコベとタッグ） | `benigara_mine_b1` | — | `mh_be_grunts_beaten` `mh_inc_benigara`（`mh_be_hakobe_mine` `mh_tag1_done`）、しるべいしを取り返す |
+| がけくずれ（ハニと鉱夫を助ける） | `benigara_mine_b1` | `mh_be_grunts_beaten` | `mh_be_miners_saved` `mh_hani_back` |
+| しるべいし 3 つ | 上のふち／谷底／いわだな | 1 は取り返した石 | `mh_st_benigara_1`〜`3` → `mh_be_survey` |
+| 試練が ひらく | `benigara`（べにじい） | つみいし ＋ `mh_hani_back` ＋ `mh_st_benigara_1` | `mh_be_trial_open` |
+| 試練 | `trial_benigara` | `mh_be_trial_open` ＋ `mh_be_survey` | `mh_be_trial_guide`、証 `mb_beni`、`mh_trial_benigara_done` |
+| 道具の届け | `benigara` 試練の前の かいだん | `mh_trial_benigara_done` | `mh_be_delivered`（証の数で `mh_tool_norikura`／`mh_tool_ukigu`／`mh_act1_called`） |
+| 雨の日の川床 | `benigara_dani`（入ったとき） | 雨・あらし | `mh_be_flood`（晴れて入りなおすと消える） |
+| よじのぼりの す（依頼 Q27） | `benigara_dani` | Q27 受けている | `mh_be_nest_seen` |
+
 ### 5.3 中盤
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|

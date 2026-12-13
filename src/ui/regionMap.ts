@@ -337,6 +337,7 @@ function chip(ctx: CanvasRenderingContext2D, f: Game['font'], text: string, x: n
 function themeColor(t: Place['theme']): string {
   switch (t) {
     case 'cave': case 'mountain': case 'volcano': return '#d89858';
+    case 'canyon': return '#e08868';
     case 'forest': return '#68c068';
     case 'sea': case 'beach': return '#88c8f8';
     case 'snow': return '#e8f0ff';

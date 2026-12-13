@@ -10,6 +10,7 @@
  *   export default async function (pt) { await pt.stage('なまえ', async () => { await pt.go('route1'); ... }); }
  * 先頭に指定した章は start の状態から（start が無ければ タイトルから）、続く章は 前の章の続きから あそぶ。
  *
+ * ミハテ: mh0（プロローグ）・mh1（ハテナシ）・mh3（ベニガラだに。すすきみち 南から → しれん → しおかぜみち）。
  * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
@@ -217,6 +218,7 @@ function installHelpers(base) {
         for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.windDir(x, y) && !goal.has(key(x, y)) && !(x === p.x && y === p.y)) wind.add(key(x, y));
       }
       const LEDGE = 25;
+      const CLIMB = 40;
       const bfs = (avoid, avoidWind = true) => {
       const prev = new Map([[key(p.x, p.y), null]]);
       const q = [[p.x, p.y]];
@@ -238,6 +240,11 @@ function installHelpers(base) {
             if (d !== 'down') continue;
             ny += 1;
             if (ny >= m.h || f.blocked(nx, ny, p)) continue;
+          } else if (t === CLIMB) {
+            // のぼり場: 上へ のぼる・下へ とびおりる（どちらも 2 マス。src/overworld/pathfind.ts と おなじ）
+            if (d !== 'down' && d !== 'up') continue;
+            ny += dy;
+            if (ny < 0 || ny >= m.h || f.blocked(nx, ny, p)) continue;
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
           const nk = key(nx, ny);
           if (prev.has(nk) || warp.has(nk) || lost.has(nk) || (avoid && trig.has(nk)) || (avoidWind && wind.has(nk))) continue;

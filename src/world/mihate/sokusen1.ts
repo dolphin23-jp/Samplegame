@@ -1,7 +1,7 @@
 /**
  * 1ばん そくせん しおかぜみち（docs/v2/WORLD.md §4.1、台本は docs/v2/STORY.md §11.11）。
  * ニイハリむら（みなみ）→ モトイ（きた）。にしは うみの がけ、ひがしは あかい いわやま。
- * だんさは みなみへ とびおりる ちかみち（かえりみち）。ひがしの ベニガラだにへの もんは がけくずれで しまっている。
+ * だんさは みなみへ とびおりる ちかみち（かえりみち）。ひがしの もんの むこうは ベニガラだにの 谷底（わんしょうが いる）。
  */
 import type { MapDef, Script, TrainerDef, TrainerMon } from '../types';
 import { CAST } from './cast';
@@ -97,7 +97,7 @@ const nao: Script = async (s) => {
 
 const gateGuard: Script = async (s) => {
   if (!s.flag(F.initiated)) await s.say('この さきは ベニガラだに。\nわんしょうの ない ひとは とおせないよ。', 'もんばん');
-  else await s.say('ごめんね、 いま がけくずれの\nしらべちゅう なんだ。 とおれないよ。', 'もんばん');
+  else await s.say('わんしょう、 たしかに！\nがけの だんさには きを つけてね。', 'もんばん');
 };
 
 const gateStop: Script = async (s) => {
@@ -143,8 +143,8 @@ export const SOKUSEN1: MapDef = {
       'www~X.....==...........TTTTTTTTT',
       'www~X.....============.....TTTTT',
       'www~XTTT..============.....TTTTT',
-      'www~XTTT............======oTTTTT',
-      'www~XTTT............======oTTTTT',
+      'www~XTTT............============',
+      'www~XTTT............============',
       'www~XTTT....TTTTT...==,....TTTTT',
       'www~X..o....TTTTT...==...*.TTTTT',
       'www~X...............==.....TTTTT',
@@ -213,10 +213,16 @@ export const SOKUSEN1: MapDef = {
     { kind: 'item', x: 6, y: 56, item: 'nao_ruler', flag: 'item_s1_ruler', hidden: true, showIf: F.initiated },
     // できごと
     { kind: 'trigger', x: 5, y: 5, w: 22, h: 1, hideIf: F.sawMotoi, script: hillView },
-    { kind: 'trigger', x: 24, y: 33, w: 1, h: 2, script: gateStop },
+    { kind: 'trigger', x: 24, y: 33, w: 1, h: 2, hideIf: F.initiated, script: gateStop },
   ],
   edges: { n: { to: 'motoi', offset: 3 }, s: { to: 'niihari', offset: 8 } },
+  // ひがしの もん → ベニガラだにの 谷底
+  warps: [
+    { x: 31, y: 33, to: 'benigara_dani', tx: 1, ty: 66, entry: 'from_sokusen1' },
+    { x: 31, y: 34, to: 'benigara_dani', tx: 1, ty: 67, entry: 'from_sokusen1' },
+  ],
   entries: {
+    from_benigara_dani: { x: 30, y: 33, facing: 'left' },
     from_niihari: { x: 14, y: 70, facing: 'up' },
     from_motoi: { x: 14, y: 1, facing: 'down' },
   },

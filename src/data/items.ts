@@ -136,6 +136,11 @@ const BASE: ItemData[] = [
   I({ id: 'herd_fluff', name: 'ふわふわのけ', pocket: 'key', price: 0, desc: 'むれの こが おとした やわらかい け。 くらやの じいさんが あつめている。' }),
   I({ id: 'watabou_seed', name: 'わたぼうしのたね', pocket: 'held', price: 0, held: 'type_boost', heldType: 'flying', desc: 'かぜみちで ひろった わたげの たね。 もたせると ひこうタイプの わざが すこし つよくなる。' }),
   I({ id: 'tm_normal', name: 'まきもの のかけ', pocket: 'tm', price: 0, tmMove: 'nokake', desc: 'のかけを おぼえさせる まきもの。 だれでも おぼえられる まいにちの わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第1幕 南（ベニガラだに・ベニガラまち）
+  I({ id: 'beni_shirube', name: 'ベニガラのしるべいし', pocket: 'key', price: 0, desc: 'ヨハクだんが うえの ふちから ぬいた しるべいし。 もとの あなに もどそう。' }),
+  I({ id: 'beni_kakera', name: 'あかいいしのかけら', pocket: 'key', price: 0, desc: 'だんの いきどまりで ひろった あかい いしの かけら。 えのぐやが あつめている。' }),
+  I({ id: 'hani_enogu', name: 'ハニのえのぐ', pocket: 'key', price: 0, desc: 'ハニが ねった あかい えのぐ。 にもつに ぬると すこし あかく みえる……かも しれない。' }),
+  I({ id: 'tm_ground', name: 'まきもの どしんどしん', pocket: 'tm', price: 0, tmMove: 'doshin_doshin', desc: 'どしんどしんを おぼえさせる まきもの。 じめんを ふみならす ちからの わざ。 なんどでも つかえる。' }),
   // ---- 本編（ミハテ）の 物語の だいじなもの（docs/v2/STORY.md §11.31）
   I({ id: 'sokuzucho', name: 'そくずちょう', pocket: 'key', price: 0, desc: 'あるいた ところが ちずに なる ふしぎな ちょうめん。めじるしを しらべると かきこまれる。' }),
   I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),
