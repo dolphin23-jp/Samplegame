@@ -95,5 +95,5 @@ export const CHUUBAN_GOALS: GoalDef[] = [
   { when: { flag: F.watashiVanish }, until: { flag: F.vsBokashi1 }, text: 'わたしの ふなつきに いる ヨハクだんを とめる', target: 'watashi' },
   { when: { flag: F.vsBokashi1 }, until: { flag: F.midpointDone }, text: 'うきぐと はりばこで きりの かわを わたり、 しるべいしを たてなおす', target: 'hitosuji' },
   { when: { flag: F.midpointDone }, until: { flag: F.hub2Arrived }, text: 'だんだんざかを のぼって ヨツツジへ', target: 'yotsutsuji' },
-  { when: { flag: F.hub2Arrived }, until: { any: [{ flag: YO.contentEnd }, { visited: 'sokusen8' }] }, text: 'ヨツツジの まちを みてまわろう（いちば・てあわせじょ・もん）', target: 'yotsutsuji' },
+  { when: { flag: F.hub2Arrived }, until: { any: [{ flag: YO.contentEnd }, { visited: 'sokusen8' }] }, text: 'ヨツツジの まちを みてまわろう（いちば・てあわせじょ・もん）', target: 'yotsutsuji', group: 'mh_act2' },
 ];

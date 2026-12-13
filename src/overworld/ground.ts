@@ -972,7 +972,7 @@ export function themeTexture(theme: Theme, kind: string): string {
 // ------------------------------------------------------------ マップを 読みこんだ とき・毎フレーム
 export async function buildGround(m: MapData, art: FieldArt): Promise<Ground> {
   const names = groundTextures(m);
-  const data = await Promise.all(names.map((k) => texture(themeTexture(m.def.theme, k))));
+  const data = await Promise.all(names.map((k) => texture(m.def.groundTex?.[k] ?? themeTexture(m.def.theme, k))));
   const tex: Record<string, Uint8ClampedArray> = {};
   names.forEach((k, i) => { tex[k] = data[i].data; });
   const plan = makePlan(m, tex);

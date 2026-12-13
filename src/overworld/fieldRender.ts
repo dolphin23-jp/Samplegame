@@ -5,7 +5,6 @@
  * 画面に 入る マスだけ 描く（カメラの まわり 数マス）。
  */
 import { H, W } from '../engine/screen';
-import type { MapDef } from '../world/types';
 import { BUILDINGS, FLAT_DECOR } from '../world/assets';
 import { drawWindow, UI } from '../ui/window';
 import type { BitmapFont } from '../engine/font';
@@ -31,6 +30,7 @@ import { drawFogs, drawNeedle } from './fieldFog';
 import { drawQuicksand, drawSandGlow } from './fieldDesert';
 import { drawMonActor, monSprite } from './fieldPush';
 import { drawPropFx } from './mihateArt';
+import { drawDarkness } from './fieldDark';
 import { SNOW_FLAT_PROPS } from './mihateArtSnow';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
@@ -77,7 +77,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   drawSky(s, ctx, ox, oy);
   drawSandGlow(s, ctx, ox, oy, frame);
   s.touch.render(ctx);
-  drawDarkness(ctx, m.def, px + ox, py + oy);
+  drawDarkness(s, ctx, m.def, ox, oy, px + ox, py + oy, frame);
   drawFieldGuides(s, ctx, ox, oy, frame);
   drawNeedle(s, ctx, frame);
   if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t, timeOfDay(s.time.minute));
@@ -241,20 +241,6 @@ function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Draw
         draw: () => ctx.drawImage(img, 0, top, img.width, GRASS_FRONT, dx, a.y * TILE + oy + TILE + 2 + jy - GRASS_FRONT, img.width, GRASS_FRONT),
       });
     }
-  }
-}
-
-/** 暗さ: 暗い マップは 主人公の まわりだけ 見える（px・py は 主人公の 画面の 位置）。洞窟は うすく 暗く */
-function drawDarkness(ctx: CanvasRenderingContext2D, def: MapDef, px: number, py: number): void {
-  if (def.dark) {
-    const g = ctx.createRadialGradient(px + 16, py + 16, 40, px + 16, py + 16, 150);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.88)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  } else if (def.theme === 'cave') {
-    ctx.fillStyle = 'rgba(10,6,20,0.18)';
-    ctx.fillRect(0, 0, W, H);
   }
 }
 

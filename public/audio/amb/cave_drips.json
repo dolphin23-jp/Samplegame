@@ -1,0 +1,8 @@
+{
+  "loopStart": 0.5,
+  "loopEnd": 20.5,
+  "sampleRate": 44100,
+  "loudnessTarget": -28.0,
+  "source": "tools/audio/ambience.py（合成）",
+  "seed": 5
+}

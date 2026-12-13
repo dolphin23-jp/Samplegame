@@ -6,7 +6,7 @@ import { envMatches, type WorldEnv } from '../game/weather';
 import type { AmbienceDef, MapDef } from './types';
 
 /** 環境音の id（public/audio/amb/<id>.m4a） */
-export const AMBIENCE_IDS = ['wind_plains', 'waves_shore', 'night_insects', 'campfire', 'rain_light'] as const;
+export const AMBIENCE_IDS = ['wind_plains', 'waves_shore', 'night_insects', 'campfire', 'rain_light', 'cave_drips'] as const;
 
 /** いまの 時間帯・天気で 鳴らす 環境音（無ければ null）。上から 見て はじめに あう 行 */
 export function ambienceFor(def: Pick<MapDef, 'ambience'>, env: WorldEnv): { id: string; volume: number } | null {

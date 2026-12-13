@@ -265,6 +265,10 @@ export interface MapDef {
   area?: string;
   /** 暗い（洞窟の奥など。視界がせまくなる） */
   dark?: boolean;
+  /** くわしい 暗さ（結晶の灯・時間で かわる 暗さ・光の すじ。game/darkness.ts）。dark より 先 */
+  darkness?: DarkDef;
+  /** 地面の 絵を かえる（地面の 種類 → public/sprites/field/tex_<名前>.png。例 { cave: 'crystalcave' }） */
+  groundTex?: Record<string, string>;
   /** 天井の ある 所（基地・神殿の 中など。indoor では ないが 時間帯の 色を かけない。overworld/fieldLight.ts） */
   roofed?: boolean;
   /** マップに入るたびに動くイベント（フラグで分岐して人を出し入れするなど） */
@@ -293,6 +297,56 @@ export interface MapDef {
   pens?: PenDef[];
   /** 潮と 水位で 道が 出たり 沈んだり する マス（ひがた・みおすじ・うきあし。game/tide.ts） */
   tides?: TideDef;
+}
+
+/**
+ * 暗さの 仕掛け（docs/v2/WORLD.md §4.11 ソコゾラ）。見える ところは 主人公の まわりと、ともった 灯りの まわりだけ。
+ *  - 灯り（lamps）: flag の ない 灯りは いつも ともる（入口の 外の 光など）。flag の ある 灯り（結晶の灯）は
+ *    その フラグが 立つと ともり、ずっと のこる。ともった 灯り 1 つ ごとに 主人公の 見える 半径も grow だけ ひろがる
+ *  - depth: 暗さの こさ（0〜1）。時間帯ごとに かえられる（地上の 時間を うつす 天井の 町）。dim の フラグで 足す
+ *  - stars: 岩の かべ（X）の 結晶が 星の ように またたく（暗い ほど よく 見える）
+ *  - beams: 光の すじ（向きを かえる 結晶で はねかえる。game/beam.ts）
+ */
+export interface DarkDef {
+  /** 主人公の まわりの 見える 半径（ドット。省略 64） */
+  radius?: number;
+  /** ともった 灯り 1 つ ごとに 広がる 半径（ドット。省略 10） */
+  grow?: number;
+  /** 半径の 上限（省略 150） */
+  max?: number;
+  lamps?: DarkLamp[];
+  depth?: number | Partial<Record<TimeOfDay, number>>;
+  /** この フラグが 立っている（showIf）／立っていない（hideIf）あいだ 暗さを add だけ 足す */
+  dim?: { add: number; showIf?: string; hideIf?: string }[];
+  stars?: boolean;
+  beams?: BeamDef[];
+}
+
+export interface DarkLamp {
+  x: number;
+  y: number;
+  /** この フラグが 立つと ともる（省略は いつも） */
+  flag?: string;
+  /** 灯りの まわりの 見える 半径（ドット。省略 72） */
+  r?: number;
+  /** 灯りの 色（省略 '#a8e0ff'） */
+  color?: string;
+  /** 主人公の 見える 半径を ひろげない（星の いしなど 小さな 灯り） */
+  small?: boolean;
+}
+
+/**
+ * 光の すじ: from から dir へ まっすぐ 進み、かがみの 結晶（mirrors）で 90 度 まがる。
+ * かがみは flag が 立っていれば '\\'、立っていなければ '/'（fixed なら いつも その 向き）。
+ * 通れない マス（かべ・置き物）で とまる。target に とどくと target.flag を 立てる（台本が game/beam.ts の traceBeam で しらべる）
+ */
+export interface BeamDef {
+  from: { x: number; y: number; dir: Facing };
+  mirrors: { x: number; y: number; flag?: string; fixed?: '/' | '\\' }[];
+  target: { x: number; y: number; flag: string };
+  color?: string;
+  showIf?: string;
+  hideIf?: string;
 }
 
 /**

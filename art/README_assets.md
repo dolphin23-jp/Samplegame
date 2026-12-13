@@ -152,6 +152,11 @@ p9 note: the first p9 request (swimsuits, three references) was blocked by the p
 | cave_mouth | 3×3 (1,2) | 96×78 | sheet_b7_gpt.webp | a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock… |
 | kazashirube | 8×6 (4,5) | 247×248 | sheet_b10_gpt.webp | another design of the same kind of hall (a grand hall for monster battles on a windy sky island): pale cream walls with teal pillars, deep blue roof with upturned eaves, round lookout tower with a golden wind-vane arrow and a pinwheel, blue feather banners… |
 | market | 8×4 (4,3) | 256×162 | sheet_b11_gpt.webp | a covered market hall of a highland stone town: a huge striped saffron-and-cream canvas roof on timber posts, a fieldstone base, produce stalls, paper lanterns (Mihate, Yotsutsuji; the hole behind the open entrance is filled by `fillholes.py`) |
+| cave_house_a | 5×5 (2,4) | 158×168 | sheet_b12.webp | a small cozy cave dwelling of dark blue-grey rock, round lit windows, teal crystals on top (Mihate, Sokozora) |
+| cave_house_b | 5×5 (2,4) | 158×164 | sheet_b12.webp | the same kind of dwelling in slate-violet stone blocks, lilac crystals, round door, clay pots (Mihate, Sokozora) |
+| star_hall | 7×6 (3,5) | 228×196 | sheet_b12.webp | a star-reading observatory hall carved into rock: big round star window, carved constellations, brass telescope (Mihate, Sokozora trial) |
+
+b12 came back with an opaque dark background → background removed with the remove-background tool (job 93798b8d-2a35-4e04-bc83-0dcf89326f30), alpha thresholded, then the sheet was upscaled ×2 before `cutfit.py` (at a scale under ~2 the block coverage test leaves a grid of holes).
 
 b10 (postgame battle facility) used `house_red.png`, `trial.png` and `heal.png` side by side on magenta as the style reference (media 948919fe-966d-4b29-8d13-991ac283198e) and asked for two designs; only the right one is used — the left design's winged round emblem and white stone looked too close to the trial hall (`kazashirube_a`, not exported). The tower overhang uses the full 56 px allowance, so standing right at the door the camera cuts the vane; the whole building shows from the island's upper half.
 
@@ -392,6 +397,7 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | **Second pass total** (balance 313.23 → 278.73) | | **31** | **34.5 credits** |
 | Midpoint branch (separate, before the second pass): a first `mh_bokashi` portrait / walk / battle set, superseded by the second-pass sheets above and not shipped | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
 | Midpoint branch: Yotsutsuji market hall `market` (sheet b11, 2 designs, left used; style ref = the b10 reference) | 3:2, 1k, medium, transparent | 1 | 1 credit |
+| Sokozora branch: cave houses `cave_house_a/b` + observatory `star_hall` (sheet b12; style ref = the b10 reference) + 1 background removal | 3:2, 1k, medium, transparent | 1 | about 1.5 credits |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 

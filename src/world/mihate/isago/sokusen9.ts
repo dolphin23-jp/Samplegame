@@ -61,8 +61,8 @@ export const SOKUSEN9: MapDef = {
   warps: [
     { x: S9_NORTH.x, y: 0, to: 'isago', tx: 29, ty: 94, entry: 'from_sokusen9' },
     { x: S9_NORTH.x + 1, y: 0, to: 'isago', tx: 30, ty: 94, entry: 'from_sokusen9' },
-    { x: S9_EAST.x, y: S9_EAST.y, to: 'sokozora_gate', tx: 1, ty: 20, entry: 'from_sokusen9' },
-    { x: S9_EAST.x, y: S9_EAST.y + 1, to: 'sokozora_gate', tx: 1, ty: 21, entry: 'from_sokusen9' },
+    { x: S9_EAST.x, y: S9_EAST.y, to: 'sokozora_gate', tx: 3, ty: 20, entry: 'from_sokusen9' },
+    { x: S9_EAST.x, y: S9_EAST.y + 1, to: 'sokozora_gate', tx: 3, ty: 20, entry: 'from_sokusen9' },
   ],
   entries: {
     from_isago: { x: S9_NORTH.x, y: 1, facing: 'down' },

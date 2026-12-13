@@ -66,6 +66,11 @@ export const BUILDINGS: Record<string, { w: number; h: number; door: [number, nu
   kazashirube: { w: 8, h: 6, door: [4, 5] },
   // ミハテ ヨツツジの いちば（しまの ぬのの おおやね）
   market: { w: 8, h: 4, door: [4, 3] },
+  // ミハテ ソコゾラの いえ（いわを くりぬいた 家。結晶の かざり）
+  cave_house_a: { w: 5, h: 5, door: [2, 4] },
+  cave_house_b: { w: 5, h: 5, door: [2, 4] },
+  // ミハテ ソコゾラの ほしよみの やかた（まるい 星の まど・とおめがね）
+  star_hall: { w: 7, h: 6, door: [3, 5] },
 };
 
 /** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */
@@ -90,6 +95,10 @@ export const DECOR = [
   'pillar_sun', 'sand_drift', 'old_journal', 'lodestone_altar', 'caravan_tent', 'camel_pack',
   // 本編（ミハテ）の 雪の 森（ネユキ・シラカバ）
   'birch', 'ice_gauge', 'ice_hole', 'glow_drift', 'sled', 'snow_lantern', 'ice_hut',
+  // 本編（ミハテ）の 地底の 結晶の 町（ソコゾラ）
+  'crystal_lamp_off', 'crystal_lamp_on', 'crystal_mirror_a', 'crystal_mirror_b', 'light_spring', 'crystal_door',
+  'big_crystal_dim', 'big_crystal', 'star_stone_off', 'star_stone_on', 'fog_crystal', 'crystal_cluster', 'reset_stone',
+  'mural', 'sand_pile',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

@@ -54,6 +54,11 @@ const caveGuard: Script = async (s) => {
   const n = 'しらべやく';
   s.set(MD.caveSeen);
   await s.say('この ほらあなは ちかの まち\nソコゾラへ つづく らしい。', n);
+  if (s.flag('mh_hub2_arrived')) {
+    await s.say('くずれは かたづいたよ。\nおくは まっくら だから きを つけて。', n);
+    await s.say('ちかの まちの ひとは「そこの そら」\nって よぶ てんじょうを みあげて くらす らしい。', n);
+    return;
+  }
   await s.say('いまは なかが くずれて いて\nしらべちゅう。 まだ はいれないよ。', n);
 };
 
@@ -82,7 +87,9 @@ export const SOKUSEN7: MapDef = {
   objects: [
     sign(21, 61, '7ばん そくせん だんだんざか\nみなみ ヒトスジがわ ・ きた ヨツツジ'),
     sign(21, 3, 'この さき ヨツツジ\nよっつの みちの まじわる まち'),
-    { kind: 'building', x: 32, y: 29, sprite: 'cave_mouth', locked: 'ほらあなの おくは くずれていて\nなわが はってある。 いまは はいれない。' },
+    // ソコゾラへの ほらあな（ヨツツジに 着くまでは しらべちゅう。着いたら ソコゾラ いりぐちどうへ。entry from_sokusen7）
+    { kind: 'building', x: 32, y: 29, sprite: 'cave_mouth', hideIf: 'mh_hub2_arrived', locked: 'ほらあなの おくは くずれていて\nなわが はってある。 いまは はいれない。' },
+    { kind: 'building', x: 32, y: 29, sprite: 'cave_mouth', showIf: 'mh_hub2_arrived', to: 'sokozora_gate', tx: 37, ty: 30 },
     person(31, 32, 'worker', { id: 'cave_worker', facing: 'right', move: 'still', script: caveGuard }),
     prop('bench', 6, 5, { script: miharashi }),
     prop('lone_tree', 8, 4),
@@ -116,6 +123,7 @@ export const SOKUSEN7: MapDef = {
   entries: {
     from_hitosuji: { x: 19, y: 62, facing: 'up' },
     from_yotsutsuji: { x: 19, y: 1, facing: 'down' },
+    from_sokozora: { x: 33, y: 32, facing: 'down' },
   },
   townMap: { x: 0.475, y: 0.52 },
   rate: 1 / 10,

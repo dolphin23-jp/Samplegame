@@ -4,7 +4,7 @@
  * → フイゴ（ヤスリ・おおばり・依頼）→ よるの すなの うみ（すなてつの すじ・さてつ 5・しるべいし 2）
  * → うもれた かんそくじょ（ハコベと タッグで ニジミ・きたさしいし・ふるい にっし）→ しるべいし 3
  * → すなあらし（せまい 視界）→ あらしの あとの うもれた とびら → 雨の みずうみ → いわわりづちの くぼみ
- * → おおばりの わ → はりの とけいだい（はり・おひさまと かげ・ヤスリ）→ 道具の 届け → すなぞこみち の 東の はし。
+ * → おおばりの わ → はりの とけいだい（はり・おひさまと かげ・ヤスリ）→ 道具の 届け → すなぞこみち の 東の はし（ソコゾラ いりぐちどうの にしぐちへ 出入り）。
  * start は 書かない（window.__devMihate で area: 'isago'・証 4 つ（第1幕 3 ＋ ほかの 第2幕 1）の セーブ。
  * できごとの 数が 4 なので かんそくじょは ハコベと タッグ）。
  */
@@ -186,6 +186,12 @@ export default async function (pt) {
     await shot('sokusen9_east_end');
     const p = await pos();
     if (!(p.map === 'sokusen9' && p.x === 37)) throw new Error(`すなぞこみちの 東の はしに いない（${JSON.stringify(p)}）`);
+    // ソコゾラ いりぐちどうの にしぐちへ 入って、また もどる
+    await pt.go('sokozora_gate');
+    await settle();
+    await shot('sokozora_gate_west');
+    await pt.go('sokusen9');
+    await pt.expectMap('sokusen9');
     await pt.summary();
   });
   await page.evaluate(() => 0);

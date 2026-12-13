@@ -25,6 +25,7 @@ import {
 } from '../src/world/mihate/isago/puzzles';
 import { SOKUSEN8 } from '../src/world/mihate/isago/sokusen8';
 import { SOKUSEN9 } from '../src/world/mihate/isago/sokusen9';
+import { SOKOZORA_GATE } from '../src/world/mihate/sokozora/gate';
 import { ISAGO_TRAINERS } from '../src/world/mihate/isago/trainers';
 import {
   BANDS, CUTS, RING, SUN_ANSWER, SUN_CRATES, T1_ENTRY, T1_STAIRS, T2_STAIRS, TRIAL_FUIGO_1F, TRIAL_FUIGO_2F, YASURI_AT,
@@ -280,6 +281,14 @@ describe('かれのみち・すなぞこみち', () => {
     expect(gate.length).toBe(2);
     for (const x of gate) expect(x.entry).toBe('from_sokusen9');
     expect(SOKUSEN9.entries!.from_sokozora_gate).toBeTruthy();
+    // ソコゾラの もんの にしぐちから もどれる（いつでも ひらいている）
+    const back = (SOKOZORA_GATE.warps ?? []).filter((x) => x.to === 'sokusen9');
+    expect(back.length).toBe(2);
+    for (const x of back) expect(SOKUSEN9.entries![x.entry!]).toBeTruthy();
+    const gm = parseMap(SOKOZORA_GATE);
+    const e = SOKOZORA_GATE.entries!.from_sokusen9;
+    const r = reach(gm, [[e.x, e.y]]);
+    for (const x of back) expect(r.has(key(x.x, x.y))).toBe(true);
   });
 });
 

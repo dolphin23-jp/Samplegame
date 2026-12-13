@@ -360,7 +360,8 @@ export class BagScene extends Scene {
         // しるべの すず（ミハテ）: かぜのはねと おなじ しくみで 町の しるべへ わたる（しるべわたり）
         const bell = id === 'shirube_bell';
         const def = field?.map?.def;
-        if (!field || !def || def.indoor || def.theme === 'cave' || def.theme === 'indoor') {
+        // ほらあなの 中は だめ（しるべの ある 地下の 町（fly の ある マップ）からは わたれる）
+        if (!field || !def || def.indoor || (def.theme === 'cave' && !def.fly) || def.theme === 'indoor') {
           await this.say('ここでは つかえない。');
           return;
         }
