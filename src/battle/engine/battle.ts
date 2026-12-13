@@ -860,7 +860,7 @@ export class Battle {
 
   /**
    * ダブル: 技の 対象を きめる。相手 1 体の技は ねらった 相手が いなければ もう 1 体へ。
-   * ひきつける技（draw_fire）と ひらいしん・よびみずの 特性は 相手 1 体の技を よせる。自分・場の技は 空。
+   * ひきつける技（draw_fire）と かみなりよせ・みずよせの 特性は 相手 1 体の技を よせる。自分・場の技は 空。
    */
   private resolveTargets(c: Combatant, mv: MoveData, aim: Pos | null): Combatant[] {
     const tg = targetOf(mv);
@@ -1866,7 +1866,7 @@ export class Battle {
       c.mon.status = null;
       c.mon.sleep = undefined;
       if (c.side === 0) c.mon.friendship = Math.max(0, c.mon.friendship - 1);
-      // じしんかじょう: シングルは 正面の 相手、ダブルは たおした 相手
+      // いきおいづく: シングルは 正面の 相手、ダブルは たおした 相手
       const foe = this.isDouble ? (this.acting && this.acting.side !== c.side ? this.acting : null) : this.sides[c.side === 0 ? 1 : 0].active;
       if (foe && !isFainted(foe.mon) && foe.ability === 'moxie') { this.reveal(foe); this.boost(foe, { atk: 1 }, true); }
       if (c.side === 1) this.awardExp(c);

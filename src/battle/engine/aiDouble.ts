@@ -35,7 +35,7 @@ interface Opt {
 
 const scaled = (d: DmgRange, k: number): DmgRange => ({ ...d, min: Math.floor(d.min * k), max: Math.floor(d.max * k), avg: d.avg * k });
 
-/** ひらいしん・よびみずで よせられる 先（見えている 特性と 味方の 特性で） */
+/** かみなりよせ・みずよせで よせられる 先（見えている 特性と 味方の 特性で） */
 function redirected(b: Battle, side: Side, c: Combatant, mv: MoveData, t: Combatant, ally: Combatant | null): Combatant {
   const type = b.moveType(c, mv);
   const rod = type === 'electric' ? 'lightning_rod' : type === 'water' ? 'storm_drain' : null;
