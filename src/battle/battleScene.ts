@@ -5,7 +5,7 @@
 import { playCry } from '../audio/cry';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
-import type { MajorStatus, MoveData, Terrain, Weather } from '../data/schema';
+import type { MajorStatus, Weather } from '../data/schema';
 import { effectiveness, TYPE_COLORS, type TypeId } from '../data/types';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
@@ -23,6 +23,7 @@ import type { TrainerDef } from '../world/types';
 import { battleBackground, drawPlatform } from './backdrop';
 import { BattleHud, drawChip, drawChipColumn, drawChipRow, drawChipsRight, drawColorButton, drawMonInfo, drawMoveButton, drawMoveDetail, effectChip } from './battleHud';
 import { Battle } from './engine/battle';
+import { BattleFx } from './fx/battleFx';
 import type { Action, BattleEvent, BattleResult, Side, Snap } from './engine/state';
 
 export interface BattleSetup {
@@ -62,14 +63,6 @@ const CMD = ['たたかう', 'バッグ', 'モンスター', 'にげる'];
 const CMD_COLORS = ['#e06048', '#e0a030', '#48a860', '#4878d8'];
 /** わざの長押しで くわしい窓が出ると 一度でも知ったか（知るまでは「ながおしで せつめい」を出す） */
 let peekLearned = false;
-
-/** フィールドの 色（drawTerrain 用） */
-const TERRAIN_RGB: Record<Terrain, string> = {
-  electric: '250,220,60',
-  grassy: '90,200,90',
-  psychic: '230,100,200',
-  misty: '250,190,230',
-};
 
 const STATUS_LABEL: Record<MajorStatus, [string, string]> = {
   psn: ['どく', '#a050b0'], tox: ['もうどく', '#802890'], brn: ['やけど', '#e06830'], par: ['まひ', '#c8a820'],
@@ -122,16 +115,15 @@ export class BattleScene extends Scene {
   private t = 0;
   private fade = 1;
   private bars = 1;
-  private shake = 0;
   private particles: Particle[] = [];
   private weather: Weather | null;
-  private terrain: Terrain | null = null;
   private trainerOff = { enemy: -420, player: 420 };
   private showTrainer = { enemy: false, player: true };
   private capsule: { x: number; y: number; rot: number; item: string; visible: boolean } = { x: 0, y: 0, rot: 0, item: 'capsule', visible: false };
   private levelWin: { name: string; before: number[]; after: number[]; showTotals: boolean } | null = null;
   private trainerName: string;
-  private tmp: HTMLCanvasElement;
+  /** 技の演出・手ごたえ・状態異常や天気の見た目・モンスターの動き（fx/battleFx.ts） */
+  private fx: BattleFx;
   private batch: BattleEvent[] = [];
   private expPlan = { to: 0, remaining: 0 };
   private done = false;
@@ -178,9 +170,10 @@ export class BattleScene extends Scene {
       d.visible = true;
       d.offX = -420;
     }
-    this.tmp = document.createElement('canvas');
-    this.tmp.width = 256;
-    this.tmp.height = 256;
+    this.fx = new BattleFx({
+      game, disp: this.disp, rect: (sd) => this.monRect(sd), queue: (...st) => this.queue(...st),
+      hidden: (sd) => !!this.b.sides[sd].active?.v.semi, bg: setup.bg, weather: setup.weather, parties: [s.party, setup.enemy],
+    });
   }
 
   enter(): void {
@@ -237,7 +230,7 @@ export class BattleScene extends Scene {
   // ------------------------------------------------------------ イベントの再生
   private play(evs: BattleEvent[]): void {
     this.mode = 'steps';
-    this.batch = reorder(evs);
+    this.batch = this.fx.arrange(reorder(evs));
     this.hud.scan(evs, this.b, this.setup.enemy);
     for (let i = 0; i < this.batch.length; i++) this.queueEvent(this.batch[i], i);
     this.queue(this.call(() => this.next()));
@@ -246,51 +239,46 @@ export class BattleScene extends Scene {
   private queueEvent(e: BattleEvent, i: number): void {
     switch (e.t) {
       case 'msg':
-        this.queue(this.say(e.text));
+        this.fx.msg(e.text, i, this.batch);
+        this.queue(this.say(e.text, this.fx.hold(i)));
         break;
       case 'send':
-        this.queue(this.call(() => this.hud.reset(e.side)));
+        this.queue(this.call(() => { this.hud.reset(e.side); this.fx.reset(e.side); }));
         this.queueSend(e.side, e.index, e.snap);
         break;
       case 'recall':
+        this.queue(this.call(() => this.fx.reset(e.side)));
         this.queueRecall(e.side);
         break;
+      // ---- 技・当たり・HP・状態異常は 演出（fx/battleFx.ts）が ステップを積む
       case 'use':
-        if (this.game.save.settings.battleAnim) this.queueMoveAnim(e.side, e.move);
+        this.fx.use(e, i, this.batch);
         break;
       case 'hit':
-        this.queue(this.call(() => {
-          const d = this.disp[e.side];
-          d.flash = 18;
-          this.game.audio.sfx(e.eff > 1 ? 'hitSuper' : e.eff < 1 ? 'hitWeak' : 'hit');
-          if (e.eff > 1 || e.crit) this.shake = 10;
-        }), this.wait(8));
+        this.fx.hit(e, i, this.batch);
         break;
       case 'hp':
-        this.queue(this.call(() => { this.disp[e.side].hp = Math.max(0, e.hp); }), () => this.hpDone(e.side));
+        this.fx.hp(e, i, this.batch);
         break;
       case 'faint':
         this.queueFaint(e.side, i);
         break;
       case 'status':
-        this.queue(this.call(() => {
-          this.disp[e.side].status = e.status;
-          if (e.status) { this.game.audio.sfx('status'); this.burst(e.side, STATUS_LABEL[e.status][1], 'ring', 10); }
-        }), this.wait(e.status ? 16 : 1));
+        this.fx.status(e);
         break;
       case 'boost':
         this.queue(this.call(() => {
           const up = e.delta > 0;
           this.hud.boost(e.side, e.stat, e.delta);
           this.game.audio.sfx(up ? 'statUp' : 'statDown');
-          this.arrows(e.side, up);
-        }), this.wait(this.game.save.settings.battleAnim ? 28 : 6));
+          this.fx.boost(e.side, up);
+        }), this.fx.wait(28, 6));
         break;
       case 'weather':
-        this.queue(this.call(() => { this.weather = e.weather; }));
+        this.queue(this.call(() => { this.weather = e.weather; this.fx.weather(e.weather); }));
         break;
       case 'terrain':
-        this.queue(this.call(() => { this.terrain = e.terrain; }));
+        this.fx.terrain(e, i, this.batch);
         break;
       case 'ball':
         this.queueBall(e.item, e.shakes, e.caught, e.crit);
@@ -383,14 +371,6 @@ export class BattleScene extends Scene {
     );
   }
 
-  private hpDone(side: Side): boolean {
-    const d = this.disp[side];
-    const step = Math.max(0.3, d.maxHp / 48);
-    if (d.shownHp > d.hp) d.shownHp = Math.max(d.hp, d.shownHp - step);
-    else if (d.shownHp < d.hp) d.shownHp = Math.min(d.hp, d.shownHp + step);
-    return Math.abs(d.shownHp - d.hp) < 0.01;
-  }
-
   private queueFaint(side: Side, i: number): void {
     const d = this.disp[side];
     const lastEnemy = side === 1 && this.b.result === 'win' && !this.batch.slice(i + 1).some((e) => e.t === 'faint' && e.side === 1);
@@ -398,7 +378,7 @@ export class BattleScene extends Scene {
       this.call(() => { if (d.snap) void playCry(this.game, d.snap.species, 0.72); }),
       this.wait(14),
       this.call(() => this.game.audio.sfx('faint')),
-      this.tween(16, (p) => { d.sink = p; }),
+      this.fx.faint(side),
       this.call(() => { d.visible = false; d.info = false; d.sink = 0; }),
       this.wait(10),
     );
@@ -537,38 +517,6 @@ export class BattleScene extends Scene {
     }
   }
 
-  // ---- 技の演出（タイプの色と分類で、ぶつかる・飛んでいく・光る）
-  private queueMoveAnim(side: Side, moveId: string): void {
-    const mv: MoveData | undefined = MOVES[moveId];
-    if (!mv) return;
-    const user = this.disp[side];
-    const foe: Side = side === 0 ? 1 : 0;
-    const color = TYPE_COLORS[mv.type] ?? '#ffffff';
-    const selfMove = mv.cat === 'status' && (mv.target === 'self' || mv.target === 'field' || (mv.boosts && mv.boostSelf) || !!mv.heal);
-    const from = this.center(side);
-    const to = this.center(foe);
-    if (mv.cat === 'phys' && mv.flags?.includes('contact')) {
-      const dir = side === 0 ? 1 : -1;
-      this.queue(
-        this.tween(8, (p) => { user.offX = dir * 26 * p; user.offY = -dir * 8 * p; }),
-        this.call(() => this.burst(foe, color, 'star', 12)),
-        this.tween(8, (p) => { user.offX = dir * 26 * (1 - p); user.offY = -dir * 8 * (1 - p); }),
-      );
-    } else if (mv.cat !== 'status') {
-      this.queue(this.tween(18, (p) => {
-        if (this.t % 2 === 0) {
-          const x = from.x + (to.x - from.x) * p;
-          const y = from.y + (to.y - from.y) * p - Math.sin(p * Math.PI) * 20;
-          this.particles.push({ x, y, vx: (Math.random() - 0.5) * 1.5, vy: (Math.random() - 0.5) * 1.5, life: 14, max: 14, color, size: 5, shape: 'dot' });
-        }
-      }), this.call(() => this.burst(foe, color, 'dot', 18)));
-    } else if (selfMove) {
-      this.queue(this.call(() => { this.game.audio.sfx('shine'); this.burst(side, color, 'ring', 12); }), this.wait(16));
-    } else {
-      this.queue(this.call(() => { this.game.audio.sfx('sparkle'); this.burst(foe, color, 'ring', 14); }), this.wait(18));
-    }
-  }
-
   /** その側のモンスターの絵（いま出ている種族。正面・背面・強い個体用の大きい正面） */
   private monImg(side: Side): Img | null {
     const snap = this.disp[side].snap;
@@ -613,17 +561,6 @@ export class BattleScene extends Scene {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
       const v = 1.5 + Math.random() * 2.5;
       this.particles.push({ x: c.x, y: c.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 22, max: 22, color, size: shape === 'ring' ? 3 : 4, shape });
-    }
-  }
-
-  private arrows(side: Side, up: boolean): void {
-    if (!this.game.save.settings.battleAnim) return;
-    const c = this.center(side);
-    for (let i = 0; i < 10; i++) {
-      this.particles.push({
-        x: c.x - 50 + Math.random() * 100, y: c.y + (up ? 40 : -50) + Math.random() * 20, vx: 0, vy: up ? -2.2 : 2.2,
-        life: 26, max: 26, color: up ? '#f87048' : '#4878e8', size: 6, shape: 'arrow',
-      });
     }
   }
 
@@ -765,7 +702,7 @@ export class BattleScene extends Scene {
   update(): void {
     this.t++;
     for (const d of this.disp) if (d.flash > 0) d.flash--;
-    if (this.shake > 0) this.shake--;
+    this.fx.update(this.mode === 'command' || this.mode === 'moves');
     this.particles = this.particles.filter((p) => {
       p.x += p.vx; p.y += p.vy; p.life--;
       if (p.shape !== 'arrow') { p.vx *= 0.94; p.vy *= 0.94; }
@@ -954,7 +891,7 @@ export class BattleScene extends Scene {
   // ------------------------------------------------------------ 描画
   render(ctx: CanvasRenderingContext2D): void {
     ctx.save();
-    if (this.shake > 0) ctx.translate(Math.round(Math.sin(this.shake * 1.7) * 3), 0);
+    this.fx.camera(ctx);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(battleBackground(this.setup.symbol || this.setup.legend ? this.setup.bg : this.setup.bg), 0, 0, W, H);
     if (this.setup.symbol || this.setup.legend) {
@@ -963,14 +900,15 @@ export class BattleScene extends Scene {
     }
     drawPlatform(ctx, this.setup.bg, ENEMY_PLAT.x, ENEMY_PLAT.y, ENEMY_PLAT.rx);
     drawPlatform(ctx, this.setup.bg, ALLY_PLAT.x, ALLY_PLAT.y, ALLY_PLAT.rx);
+    this.fx.drawGround(ctx);
     this.drawTrainers(ctx);
     this.drawMon(ctx, 1);
     this.drawCapsule(ctx);
     this.drawMon(ctx, 0);
     this.drawParticles(ctx);
-    this.drawTerrain(ctx);
-    this.drawWeather(ctx);
+    this.fx.drawFront(ctx);
     ctx.restore();
+    this.fx.drawOverlay(ctx);
 
     if (this.disp[1].info) this.drawEnemyInfo(ctx);
     if (this.disp[0].info) this.drawAllyInfo(ctx);
@@ -1008,46 +946,8 @@ export class BattleScene extends Scene {
   private drawMon(ctx: CanvasRenderingContext2D, side: Side): void {
     const d = this.disp[side];
     if (!d.visible || !d.snap) return;
-    if (d.flash > 0 && Math.floor(d.flash / 3) % 2 === 0) return;
     const img = this.monImg(side)!;
-    const base = this.monBase(side, img);
-    const idle = this.mode === 'command' || this.mode === 'moves';
-    const bob = idle ? Math.round(Math.sin(this.t / (side === 0 ? 16 : 22)) * (side === 0 ? 2 : 1)) : 0;
-    // 休んでいるときは 1 ドット = 2px のまま（拡大縮小は出し入れの演出のときだけ）
-    const w = d.scale === 1 ? img.width : Math.round(img.width * d.scale);
-    const h = d.scale === 1 ? img.height : Math.round(img.height * d.scale);
-    const x = Math.round(base.x - w / 2 + d.offX);
-    const y = Math.round(base.y - h + d.offY + bob);
-    let src: Img = img;
-    if (d.white > 0) src = this.whiten(img, d.white);
-    if (d.sink > 0) {
-      const vis = Math.max(1, Math.round(img.height * (1 - d.sink)));
-      ctx.drawImage(src, 0, 0, img.width, vis, x, y + (img.height - vis), img.width, vis);
-      return;
-    }
-    // 足元の影（見える部分の幅に合わせる。敵だけ。味方の足元はメッセージ欄の下）
-    if (side === 1 && d.scale > 0.5) {
-      const b = spriteBounds(img);
-      const rx = Math.max(14, b.w * 0.36) * d.scale;
-      ctx.fillStyle = 'rgba(0,0,0,0.16)';
-      ctx.beginPath(); ctx.ellipse(base.x + d.offX, base.y - 4, rx, Math.min(10, Math.max(5, rx * 0.16)), 0, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.drawImage(src, 0, 0, img.width, img.height, x, y, w, h);
-  }
-
-  /** 白く光らせた絵（作業用のキャンバスに描く） */
-  private whiten(img: Img, amount: number): HTMLCanvasElement {
-    const c = this.tmp;
-    if (c.width < img.width || c.height < img.height) { c.width = img.width; c.height = img.height; }
-    const g = c.getContext('2d')!;
-    g.clearRect(0, 0, c.width, c.height);
-    g.globalCompositeOperation = 'source-over';
-    g.drawImage(img, 0, 0);
-    g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = `rgba(255,255,255,${amount})`;
-    g.fillRect(0, 0, img.width, img.height);
-    g.globalCompositeOperation = 'source-over';
-    return c;
+    this.fx.drawMon(ctx, side, img, this.monBase(side, img), d);
   }
 
   private drawCapsule(ctx: CanvasRenderingContext2D): void {
@@ -1081,50 +981,6 @@ export class BattleScene extends Scene {
       }
     }
     ctx.globalAlpha = 1;
-  }
-
-  /** フィールド：あしもとに うすく 色を のせる */
-  private drawTerrain(ctx: CanvasRenderingContext2D): void {
-    const tr = this.terrain;
-    if (!tr) return;
-    const rgb = TERRAIN_RGB[tr];
-    const a = 0.16 + Math.sin(this.t / 24) * 0.04;
-    const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
-    g.addColorStop(0, `rgba(${rgb},0)`);
-    g.addColorStop(1, `rgba(${rgb},${a.toFixed(3)})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, Math.round(H * 0.45), W, H - Math.round(H * 0.45));
-  }
-
-  private drawWeather(ctx: CanvasRenderingContext2D): void {
-    const w = this.weather;
-    if (!w) return;
-    const t = this.t;
-    if (w === 'rain') {
-      ctx.fillStyle = 'rgba(40,60,120,0.15)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(200,220,255,0.6)';
-      for (let i = 0; i < 70; i++) {
-        const x = (i * 97 + t * 3) % W;
-        const y = (i * 53 + t * 9) % H;
-        ctx.fillRect(x, y, 1, 8);
-      }
-    } else if (w === 'snow') {
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 0; i < 60; i++) {
-        const x = (i * 97 + Math.sin((t + i * 20) / 30) * 12 + t * 0.6) % W;
-        const y = (i * 53 + t * 1.4) % H;
-        ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
-      }
-    } else if (w === 'sand') {
-      ctx.fillStyle = 'rgba(200,160,90,0.22)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(230,200,140,0.7)';
-      for (let i = 0; i < 80; i++) ctx.fillRect((i * 97 + t * 6) % W, (i * 41 + t) % H, 3, 1);
-    } else if (w === 'sun') {
-      ctx.fillStyle = `rgba(255,220,140,${0.1 + Math.sin(t / 30) * 0.03})`;
-      ctx.fillRect(0, 0, W, H);
-    }
   }
 
   private drawBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, ratio: number): void {
