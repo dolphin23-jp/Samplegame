@@ -68,7 +68,7 @@ function terrain(): string[] {
   const g = new Grid(HA_W, HA_H, '.');
   // 草の いろの むら・背の 高い 草の 群れ・花
   g.paint(',', (x, y) => smooth(x, y, 6, 3) > 0.55);
-  g.paint('"', (x, y) => smooth(x, y, 7, 11) > 0.6 || (smooth(x, y, 3, 12) > 0.8 && noise(x, y, 4) > 0.3));
+  g.paint('"', (x, y) => smooth(x, y, 7, 11) > 0.64 || (smooth(x, y, 3, 12) > 0.8 && noise(x, y, 4) > 0.3));
   g.paint('*', (x, y) => noise(x, y, 5) > 0.975, '.,');
   // まわりの 森（ふちの 厚さが ゆれる）
   g.paint('T', (x, y) => {

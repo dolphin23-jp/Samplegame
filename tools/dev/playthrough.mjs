@@ -17,6 +17,8 @@
  * タイトル（セーブ v3）: はじめは pt.titleNewGame()（はじめから → からっぽの スロット → ソラツギの たび。
  * pt.titleNewGame({ campaign: 'mihate' }) で ミハテの たび。かいはつ用の サーバーなので じゅんびちゅう でも えらべる）、
  * とちゅうで タイトルに もどったら（施設の「やすむ」など）settle が いまの スロットの つづきから えらぶ。
+ * ミハテの 区域だけを ためす ときは pt.devMihate()（src/dev/mihateStart.ts。プロローグ あとの セーブで あぜみちから）。
+ * pt.time(h)・pt.weather(w) で 時計と 天気を かえる。道さがしは 霧で まよう マスを ふまず、かぜみちも なるべく よける。
  */
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
