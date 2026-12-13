@@ -5,6 +5,7 @@
  */
 import { canDouble, DOUBLE_DECLINE, trainerIntro } from '../battle/launch';
 import { hasItem } from '../game/state';
+import { boardScript, npcQuestScript } from '../script/quests';
 import type { Facing } from '../save/save';
 import { MessageScene } from '../ui/message';
 import { BUILDINGS } from '../world/assets';
@@ -118,8 +119,11 @@ export function interact(s: FieldScene): void {
   if (a && a.obj) {
     const o = a.obj;
     if (o.kind === 'npc') {
-      if ((o.move ?? 'look') !== 'still' || o.script || o.text) a.facing = OPPOSITE[p.facing];
-      if (o.script) void s.runner.run(o.script);
+      // 依頼の 話が あれば そちらを 先に（頼む・とどける・ほうこく）
+      const qs = npcQuestScript(g, s.map.id, o.id);
+      if ((o.move ?? 'look') !== 'still' || o.script || o.text || qs) a.facing = OPPOSITE[p.facing];
+      if (qs) void s.runner.run(qs);
+      else if (o.script) void s.runner.run(o.script);
       else if (o.text) void s.runner.run(async (sc) => sc.say(o.text!));
       return;
     }
@@ -146,7 +150,7 @@ export function interact(s: FieldScene): void {
     const big = o.kind === 'decor' && (o.w || o.h);
     if (big ? !(tx >= o.x && ty >= o.y && tx < o.x + (o.w ?? 1) && ty < o.y + (o.h ?? 1)) : o.x !== tx || o.y !== ty) continue;
     switch (o.kind) {
-      case 'sign': void s.runner.run(async (sc) => sc.say(o.text)); return;
+      case 'sign': void s.runner.run(o.questBoard ? boardScript(g, o.questBoard) : async (sc) => sc.say(o.text)); return;
       case 'decor':
         if (o.script) void s.runner.run(o.script);
         else if (o.text) void s.runner.run(async (sc) => sc.say(o.text!));

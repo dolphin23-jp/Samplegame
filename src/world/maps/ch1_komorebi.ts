@@ -299,7 +299,7 @@ const komorebi: MapDef = {
       text: 'ホタルさんの しれんは まっくらな にわ！\nあかりの ある かどを まがるんだって。' },
     { kind: 'npc', x: 14, y: 16, sprite: 'oldwoman', facing: 'right', move: 'still',
       text: 'ごしんぼくの こかげで ひるねを すると\nいい ゆめが みられるんだよ。' },
-    { kind: 'npc', x: 35, y: 20, sprite: 'woman', facing: 'left', move: 'look',
+    { kind: 'npc', id: 'komorebi_guide', x: 35, y: 20, sprite: 'woman', facing: 'left', move: 'look',
       text: 'きたの やまを こえると カネヤマちょう。\nいしを ほる まちよ。' },
     { kind: 'npc', x: 25, y: 31, sprite: 'fisher', facing: 'up', move: 'still',
       text: 'この かわにも モンスターが おるぞ。\nみずの うえを すすめたら いいんだがなあ。' },
@@ -403,7 +403,7 @@ const interiors: MapDef[] = [
       await s.give('tm08');
       s.set('gift_komorebi_tm08');
     } },
-    { kind: 'npc', x: 2, y: 5, sprite: 'boy', facing: 'right', move: 'wander',
+    { kind: 'npc', id: 'kite_boy', x: 2, y: 5, sprite: 'boy', facing: 'right', move: 'wander',
       text: 'たいようの いしって しってる？\nひかりが だいすきな モンスターが しんかするの。' },
   ]),
   smallHouse('komorebi_house2', 'おもいだし やの いえ', { to: 'komorebi', x: 30, y: 27 }, [

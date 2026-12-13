@@ -23,6 +23,7 @@ import { SURF } from './tiles';
 import { loadFieldArt, type FieldArt } from './art';
 import { buildGround, type Ground } from './ground';
 import { fillText, ScriptRunner } from '../script/runner';
+import { checkQuests, flushQuestScripts, questMapEnter } from '../script/quests';
 import type { Monster } from '../game/monster';
 import { FieldTouch } from './fieldTouch';
 import type { Emote, FollowState } from './follower';
@@ -109,6 +110,9 @@ export class FieldScene extends Scene {
     this.touch.cancel();
     // てもちが かわったかもしれない（ならべかえ・つかまえた・ボックス）。つれあるきの絵を 先に 読んでおく
     for (const m of this.game.save.party) void followSprite.load(m.species);
+    // つかまえた・買った・あずけた などで 依頼が すすんだかも
+    checkQuests(this.game);
+    flushQuestScripts(this);
   }
 
   // ------------------------------------------------------------ マップの読み込み
@@ -138,6 +142,7 @@ export class FieldScene extends Scene {
       const lead = this.followerLead();
       if (lead) await followSprite.load(lead.species);
       if (def.fly) this.game.save.flags[`visited_${id}`] = true;
+      questMapEnter(this.game, id);
       this.playFieldBgm();
       this.loading = false;
       if (def.onEnter) await this.runner.run(def.onEnter);
@@ -259,7 +264,7 @@ export class FieldScene extends Scene {
     updateActor(this, this.player);
     this.touch.frame();
     const idle = !(this.player.progress > 0 || this.player.path.length || this.player.onDone);
-    if (idle && !this.busy && !this.runner.running) playerInput(this);
+    if (idle && !this.busy && !this.runner.running) { flushQuestScripts(this); playerInput(this); }
     updateFollower(this);
   }
 

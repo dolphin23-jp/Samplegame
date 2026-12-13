@@ -41,6 +41,10 @@ export interface Settings {
   typeHints: boolean;
   /** いこいのいえで やすんだら 自動で レポートを かく */
   autosave: boolean;
+  /** 依頼を 受けられる 人の 頭の 上に しるしを 出す（省略は 出す） */
+  questMarks?: boolean;
+  /** みちしるべ: つぎの 目あてへの 出口を 矢印で 出す（省略は 出さない） */
+  navArrow?: boolean;
   /** つれあるき（手持ちの先頭が うしろを ついて歩く）。古いセーブには無いので、読み込むと 既定の true になる */
   follower: boolean;
 }

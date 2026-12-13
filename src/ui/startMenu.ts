@@ -18,8 +18,13 @@ import { DexScene } from './dex';
 import { TrainerCardScene } from './trainerCard';
 import { BoxScene, boxAccessAt } from './box';
 import { RegionRowStatus, RegionSaveScene } from './regionSave';
+import { QuestLogScene } from './quests';
+import { MapScene } from './regionMap';
+import { campaignQuests, goalsNow, goalText } from '../script/quests';
+import { CAMPAIGNS } from '../world';
+import { wrapText } from './summary';
 
-type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'card' | 'report' | 'settings' | 'data' | 'close';
+type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'map' | 'quests' | 'card' | 'report' | 'settings' | 'data' | 'close';
 interface Entry { id: EntryId; label: string }
 
 /** 前に選んだ項目（次に開いたとき、そこにカーソルを置く） */
@@ -45,8 +50,12 @@ export class StartMenu extends Scene {
     if (s.party.length) list.push({ id: 'party', label: 'モンスター' });
     // ボックスは どこでも見られる（あずける・ひきだすは いこいのいえ・パソコンの そばだけ）
     if (s.party.length) list.push({ id: 'box', label: 'ボックス' });
+    list.push({ id: 'bag', label: 'バッグ' });
+    // ちず（地方の だいじなもの を もっている とき）・いらい（1 つでも 受けた ことが ある とき）
+    const camp = CAMPAIGNS[s.campaign];
+    if (camp?.maps.length && (!camp.mapItem || hasItem(s, camp.mapItem))) list.push({ id: 'map', label: 'ちず' });
+    if (campaignQuests(this.game).some((q) => s.quests?.[q.id])) list.push({ id: 'quests', label: 'いらい' });
     list.push(
-      { id: 'bag', label: 'バッグ' },
       { id: 'card', label: s.name },
       { id: 'report', label: 'レポート' },
       { id: 'settings', label: 'せってい' },
@@ -112,6 +121,8 @@ export class StartMenu extends Scene {
       case 'party': g.scenes.push(new PartyScene(g, { mode: 'menu', field: this.field })); break;
       case 'box': g.scenes.push(new BoxScene(g, undefined, boxAccessAt(this.field.map?.def))); break;
       case 'bag': g.scenes.push(new BagScene(g, { mode: 'field', field: this.field })); break;
+      case 'map': g.scenes.push(new MapScene(g)); break;
+      case 'quests': g.scenes.push(new QuestLogScene(g, campaignQuests(g))); break;
       case 'card': g.scenes.push(new TrainerCardScene(g)); break;
       case 'report': this.report(); break;
       case 'settings': g.scenes.push(new SettingsScene(g, this.field)); break;
@@ -173,6 +184,21 @@ export class StartMenu extends Scene {
       if (i === this.cursor) drawCursor(ctx, b.x + 14, y);
     });
     if (this.reportInfo) this.drawReportInfo(ctx);
+    else this.drawGoal(ctx, b.x - 16);
+  }
+
+  /** 左上: つぎの 目あて（地図の 画面と おなじ 文） */
+  private drawGoal(ctx: CanvasRenderingContext2D, maxW: number): void {
+    const g = this.game;
+    const f = g.font;
+    const goals = goalsNow(g);
+    if (!goals.length) return;
+    const w = Math.min(300, maxW);
+    const lines = goals.slice(0, 2).flatMap((x) => wrapText(f, goalText(g, x), w - 36).slice(0, 2));
+    const h = 40 + lines.length * 20;
+    drawWindow(ctx, 8, 8, w, h);
+    f.draw(ctx, 'つぎの もくてき', 24, 18, UI.accent, UI.shadow);
+    lines.forEach((l, i) => f.draw(ctx, l, 24, 40 + i * 20, UI.text, UI.shadow));
   }
 
   /** レポートの内容（名前・場所・バッジ・ずかん・プレイ時間） */
@@ -280,6 +306,10 @@ export class SettingsScene extends Scene {
         get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
       { kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
         get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
+      // いらいの しるし（！）と もくてきへの やじるし を 1 ぎょうで（行を ふやしすぎない）
+      { kind: 'option', label: 'みちしるべ', help: 'いらいの 「！」と、 もくてきへの みちを さす やじるし', options: ['しるし', 'りょうほう', 'やじるし', 'なし'],
+        get: () => (s.questMarks === false ? (s.navArrow ? 2 : 3) : s.navArrow ? 1 : 0),
+        set: (i) => { s.questMarks = i < 2; s.navArrow = i === 1 || i === 2; } },
       { kind: 'action', label: 'この ちほうを たんまつに ほぞん', help: 'でんぱが なくても あそべるように おんがくと えを ほぞん',
         status: () => this.region.text, run: () => game.scenes.push(new RegionSaveScene(game)) },
       { kind: 'back', label: 'もどる', help: 'せっていを おわる' },

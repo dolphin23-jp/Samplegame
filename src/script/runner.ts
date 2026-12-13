@@ -19,6 +19,8 @@ import { canDouble, DOUBLE_DECLINE, startTrainerBattle, startWildBattle, whiteou
 import { playCry } from '../audio/cry';
 import type { Facing } from '../save/save';
 import { autosave, remindExport } from '../ui/exportReminder';
+import { claimQuest, questEnv, questStatus, startQuest } from '../game/quests';
+import { checkQuests, flushQuestScripts, notifyQuests, questById } from './quests';
 
 const POCKET_NAME: Record<string, string> = {
   medicine: 'くすり', balls: 'カプセル', battle: 'せんとう', held: 'もちもの', evolution: 'しんか', key: 'だいじなもの',
@@ -53,6 +55,8 @@ export class ScriptRunner {
     this.after = { save: false, remind: false };
     if (save) void autosave(this.game);
     if (remind) remindExport(this.game);
+    // 依頼の 段が おわった ときの イベント（あれば）
+    flushQuestScripts(this.field);
   }
 
   /** 画面を積んで、閉じるまで待つ */
@@ -70,23 +74,32 @@ export class ScriptRunner {
     const save = g.save;
     const say = (text: string, name?: string) =>
       this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined));
+    /** 道具を 手に いれた ことを 知らせる（ジングルと「○○を てにいれた！」。add なら バッグにも 入れる） */
+    const gotItem = async (item: string, count: number, add: boolean, verb = 'てにいれた') => {
+      const it = ITEMS[item];
+      if (!it) { console.warn('知らない道具', item); return; }
+      if (add) addItem(save, item, count);
+      void g.audio.jingle('item');
+      const n = count > 1 ? `${it.name}を ${count}こ` : `${it.name}を`;
+      await say(`${save.name}は ${n} ${verb}！\n${it.name}を ${POCKET_NAME[it.pocket] ?? ''}ポケットに しまった。`);
+    };
     const ctx: ScriptCtx = {
       say,
       yesno: async (text) => (await this.push<number>((done) => new ChoiceScene(g, this.fill(text), ['はい', 'いいえ'], done))) === 0,
       choose: (text, options, cancel = true) => this.push<number>((done) => new ChoiceScene(g, this.fill(text), options, done, cancel)),
       flag: (k) => !!save.flags[k],
-      set: (k, v = true) => { if (v) save.flags[k] = true; else delete save.flags[k]; },
+      set: (k, v = true) => {
+        if (v) save.flags[k] = true; else delete save.flags[k];
+        if (v) checkQuests(g);
+      },
       getVar: (k) => save.vars[k] ?? 0,
       setVar: (k, v) => { save.vars[k] = v; },
       give: async (item, count = 1) => {
-        const it = ITEMS[item];
-        if (!it) { console.warn('知らない道具', item); return; }
-        addItem(save, item, count);
+        if (!ITEMS[item]) { console.warn('知らない道具', item); return; }
         // がくしゅうのわは もらった時点で オン（バッグで切りかえられる）
         if (item === 'learn_ring') save.flags.learn_ring_on = true;
-        void g.audio.jingle('item');
-        const n = count > 1 ? `${it.name}を ${count}こ` : `${it.name}を`;
-        await say(`${save.name}は ${n} てにいれた！\n${it.name}を ${POCKET_NAME[it.pocket] ?? ''}ポケットに しまった。`);
+        await gotItem(item, count, true);
+        checkQuests(g);
       },
       has: (item) => hasItem(save, item),
       take: (item, count = 1) => removeItem(save, item, count),
@@ -97,6 +110,7 @@ export class ScriptRunner {
         const name = SPECIES[species]?.name ?? species;
         await say(`${save.name}は ${name}を てにいれた！`);
         if (where?.where === 'box') await say(`てもちが いっぱいなので ${name}は ボックス ${where.box! + 1}に おくられた。`);
+        checkQuests(g);
       },
       heal: async () => {
         await f.fadeOutAsync(16);
@@ -120,7 +134,7 @@ export class ScriptRunner {
         // ダブル: たたかえる モンスターが 2 体 いなければ ことわる（しょうぶは しない。かったことにも ならない）
         if (tr.format === 'double' && !canDouble(g)) { await say(tr.decline ?? DOUBLE_DECLINE, `${tr.cls} ${tr.name}`); return false; }
         const r = await startTrainerBattle(g, f, tr, { canLose: opts.canLose });
-        if (r === 'win') { save.flags[`trainer_${trainerId}`] = true; return true; }
+        if (r === 'win') { save.flags[`trainer_${trainerId}`] = true; checkQuests(g); return true; }
         if (!opts.canLose) await whiteout(g, f);
         else healParty(save);
         return false;
@@ -128,6 +142,7 @@ export class ScriptRunner {
       wild: async (species, level, opts = {}) => {
         markSeen(save, species);
         const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build });
+        checkQuests(g);
         return r === 'flee' ? 'run' : r;
       },
       move: (id, path, opts = {}) => f.moveActor(id, path, opts.speed === 1 ? 1 : opts.speed === 2 ? 4 : 2),
@@ -179,6 +194,49 @@ export class ScriptRunner {
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
       weather: (w) => f.setWeather(w),
       setDifficulty: (d) => { save.settings.difficulty = d; },
+      quest: (id) => {
+        const def = questById(g, id);
+        return def ? questStatus(def, questEnv(save)) : 'locked';
+      },
+      questStart: async (id) => {
+        const def = questById(g, id);
+        if (!def) { console.warn('知らない依頼', id); return false; }
+        const ev = startQuest(def, questEnv(save));
+        if (!ev.length) return false;
+        g.audio.sfx('confirm');
+        await say(`いらい「${def.title}」を ひきうけた！`);
+        for (const [item, n] of def.gives ?? []) await gotItem(item, n, false, 'あずかった');
+        // 受けた とたんに すすんだ 段（もう なりたっていた）を 知らせる
+        notifyQuests(ev.filter((e) => e.kind !== 'start'));
+        return true;
+      },
+      questClaim: async (id) => {
+        const def = questById(g, id);
+        if (!def) return false;
+        const r = claimQuest(def, questEnv(save));
+        if (!r.ok) {
+          if (r.reason === 'missing') {
+            const names = (r.missing ?? []).map(([it, n]) => `${ITEMS[it]?.name ?? it} ${n}こ`).join('、 ');
+            await say(`${names}が たりないみたい……。`);
+          }
+          return false;
+        }
+        for (const [item, n] of r.took) {
+          g.audio.sfx('confirm');
+          await say(`${save.name}は ${ITEMS[item]?.name ?? item}を ${n > 1 ? `${n}こ ` : ''}わたした。`);
+        }
+        for (const [item, n] of r.reward.items ?? []) await gotItem(item, n, false);
+        if (r.reward.money) {
+          g.audio.sfx('buy');
+          await say(`${save.name}は おれいに ${r.reward.money}えん もらった！`);
+        }
+        checkQuests(g);
+        return true;
+      },
+      questStep: (id) => {
+        const sv = save.quests?.[id];
+        return sv?.state === 'active' ? sv.step : sv ? (questById(g, id)?.steps.length ?? 0) : -1;
+      },
       ext: async (fn) => fn({ game: g, field: f }),
     };
     return ctx;

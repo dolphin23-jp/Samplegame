@@ -19,6 +19,7 @@ import { canUseInBattle, isBattleItem, needsMoveChoice, NO_EFFECT, targetsMonste
 import { getMapDef, hasMap } from '../world/maps';
 import { ChoiceScene } from './choice';
 import { FlyScene } from './fly';
+import { MapScene } from './regionMap';
 import { MessageScene, MSG_BOX } from './message';
 import { MovePickScene, PartyScene } from './party';
 import {
@@ -370,8 +371,9 @@ export class BagScene extends Scene {
         await this.say('みずべで つかおう。');
         return;
       case 'town_map': {
-        const def = field?.map?.def;
-        await this.say(def ? `${it.name}を ひろげた。\nいまいる ばしょは ${def.name}。` : `${it.name}を ひろげた。`);
+        // フィールドからは 地方の ちず（メニューの「ちず」と おなじ）
+        if (field?.map) { await this.push<void>((done) => new MapScene(g, () => done())); return; }
+        await this.say(`${it.name}を ひろげた。`);
         return;
       }
       default:

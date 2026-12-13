@@ -6,6 +6,7 @@
 import type { Facing } from '../save/save';
 import type { Game } from '../engine/scene';
 import type { FieldScene } from '../overworld/field';
+import type { QuestStatus } from '../game/quests';
 
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
@@ -94,6 +95,8 @@ export interface SignObj extends ObjBase {
   text: string;
   /** 'post': 立て札 / 'board': 掲示板 / 'none': 絵なし（壁の貼り紙など） */
   style?: 'post' | 'board' | 'none';
+  /** 依頼板の id（調べると 依頼の 一覧。QuestDef.giver.board。game/quests.ts） */
+  questBoard?: string;
 }
 
 /** 建物（BUILDINGS の大きさで通れない。door の位置は通れる出入口） */
@@ -329,6 +332,14 @@ export interface ScriptCtx {
   weather(w: 'rain' | 'snow' | 'sand' | 'sun' | null): void;
   /** むずかしさを きめる（game/difficulty.ts） */
   setDifficulty(d: 'normal' | 'hard' | 'extreme'): void;
+  /** 依頼の ようす（受けられない locked・受けられる available・受けている active・おわった done・ほうこくした claimed） */
+  quest(id: string): QuestStatus;
+  /** 依頼を 受ける（あずかる 道具は ジングルつきで わたす）。受けられない ときは false */
+  questStart(id: string): Promise<boolean>;
+  /** 依頼の ごほうびを わたす（おわっている ときだけ。ジングルつき）。わたせたら true */
+  questClaim(id: string): Promise<boolean>;
+  /** 受けている 依頼の いまの 段（0 から。受けていない ときは -1、おわったら 段の 数） */
+  questStep(id: string): number;
   /**
    * ここに無い 大きな しかけ（バトル施設の 画面・連戦 など）を 動かす 出口。ゲームと フィールドを そのまま わたす。
    * ふつうの イベントでは つかわない（命令を ふやす ほうが 読みやすい）。

@@ -243,7 +243,7 @@ export const MAPS: MapDef[] = [
       { kind: 'decor', x: 11, y: 7, sprite: 'plant', solid: true },
       { kind: 'npc', id: 'prof', x: 7, y: 3, sprite: 'tsukumo', facing: 'down', move: 'still', script: profScript },
       { kind: 'npc', id: 'kai', x: 5, y: 4, sprite: 'kai', facing: 'right', move: 'still', hideIf: 'kai_left_lab', text: 'おそいぞ {player}！ はかせが まってるぞ！' },
-      { kind: 'npc', x: 3, y: 6, sprite: 'scientist', move: 'wander', text: 'はかせは そらに うかぶ しまの なぞを とこうとしているんだ。\nいせきの いしに かかれた ルーンに ヒントが あるらしい。' },
+      { kind: 'npc', id: 'lab_aide', x: 3, y: 6, sprite: 'scientist', move: 'wander', text: 'はかせは そらに うかぶ しまの なぞを とこうとしているんだ。\nいせきの いしに かかれた ルーンに ヒントが あるらしい。' },
     ],
     warps: [{ x: 7, y: 8, to: 'satoyama', tx: 15, ty: 17, facing: 'down' }],
   },

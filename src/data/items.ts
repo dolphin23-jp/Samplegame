@@ -115,6 +115,7 @@ const BASE: ItemData[] = [
   I({ id: 'old_shell', name: 'うずまきのかせき', pocket: 'key', price: 0, desc: 'うずまきの かたちを した かせき。' }),
   I({ id: 'old_wing', name: 'ひれのかせき', pocket: 'key', price: 0, desc: 'おおきな せびれの あとが のこる かせき。' }),
   I({ id: 'old_bone', name: 'くびながのかせき', pocket: 'key', price: 0, desc: 'とても ながい くびの ほねの かせき。' }),
+  I({ id: 'parcel', name: 'おとどけもの', pocket: 'key', price: 0, desc: 'いらいで あずかった にもつ。 とどけさきの ひとに わたそう。' }),
   I({ id: 'sky_key', name: 'てんのかぎ', pocket: 'key', price: 0, desc: 'てんの はしを ひらく かぎ。ルーンが あおく ひかっている。' }),
 ];
 

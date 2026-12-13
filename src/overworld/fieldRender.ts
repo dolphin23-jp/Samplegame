@@ -13,6 +13,7 @@ import { buildingImage, charSheet, propImage, specialTree, themeArt, type FieldA
 import type { FieldScene } from './field';
 import { actorPos, DIRS } from './fieldActor';
 import { drawFollowerFx, followerDrawables } from './fieldFollower';
+import { drawFieldGuides } from './fieldNav';
 import {
   clumpAt, type Drawable, drawBoard, drawCapsule, drawChar, drawExclaim, drawSymbol, fenceImage, GRASS_FRONT, treeAt, wobble,
 } from './fieldSprites';
@@ -55,6 +56,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   // 画面 全体に かける もの
   drawWeather(ctx, s.weather, s.particles);
   drawDarkness(ctx, m.def, px + ox, py + oy);
+  drawFieldGuides(s, ctx, ox, oy, frame);
   if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t);
   s.touch.renderUi(ctx);
   if (s.fade > 0) {
