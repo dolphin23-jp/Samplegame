@@ -205,11 +205,10 @@ function objects(): MapObj[] {
 }
 
 const DAY = ['morning', 'day'] as const;
-// TODO(bgm): mh_taiga（いまは しらかばみちと おなじ 曲）・よるは mh_taiga_night（いまは はらの 夜の 曲）
 const OBJS = objects();
 export const NEYUKI: MapDef = {
   id: M, name: 'ネユキの もり', theme: 'snow', area: 'snowforest', battleBg: 'snow',
-  bgm: 'mh_route_b', bgmNight: 'mh_plains_night',
+  bgm: 'mh_taiga', bgmNight: 'mh_taiga_night',
   ambience: [
     { id: 'wind_plains', weather: ['blizzard'] },
     { id: 'wind_plains', volume: 0.5 },

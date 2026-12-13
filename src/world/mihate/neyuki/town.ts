@@ -212,9 +212,8 @@ function objects(): MapObj[] {
 
 const OBJS = objects();
 export const SHIRAKABA: MapDef = {
-  // TODO(bgm): mh_shirakaba（いまは タカユカの 曲）
   id: M, name: 'シラカバむら', theme: 'snow', area: 'snowforest',
-  bgm: 'mh_takayuka',
+  bgm: 'mh_shirakaba',
   ambience: [{ id: 'wind_plains', weather: ['blizzard'] }, { id: 'campfire', time: ['evening', 'night'], volume: 0.5 }, { id: 'wind_plains', volume: 0.3 }],
   rows: clearUnder(terrain(), OBJS),
   objects: OBJS,

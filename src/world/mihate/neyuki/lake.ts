@@ -121,11 +121,10 @@ function objects(): MapObj[] {
   ];
 }
 
-// TODO(bgm): mh_taiga（いまは しらかばみちと おなじ 曲）・よるは mh_taiga_night
 const OBJS = objects();
 export const NEYUKI_LAKE: MapDef = {
   id: M, name: 'こおりの みずうみ', theme: 'snow', area: 'snowforest', battleBg: 'snow',
-  bgm: 'mh_route_b', bgmNight: 'mh_plains_night',
+  bgm: 'mh_taiga', bgmNight: 'mh_taiga_night',
   ambience: [{ id: 'wind_plains', weather: ['blizzard'] }, { id: 'wind_plains', volume: 0.6 }],
   rows: clearUnder(TER.rows, OBJS),
   tides: { layer: TER.layer },
