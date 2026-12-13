@@ -503,7 +503,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 - **実装のきまり**（`src/world/mihate/chuuban/yotsutsuji*.ts`）：
   - 東の もんは ひらいて いて しらかばみち（§4.10）へ。西・北の もんで もんばんが とめ、いちど だけ「いまは ヨツツジまで」の ことばを 出す（`mh_yo_content_end`）。北は 証 6 の 話を する。
   - いちば（`yotsutsuji_market`）の 3 つの 店は 日ごとに 品が かわる（`dailyPick`、ゲームの 日で きまる）。てあわせじょは 週ごとに 5 人（`yotsuDojoLineup`）。
-  - あずかりやは「もうすぐ ひらく」だけ（`mh_yo_daycare`）。みはりだい（`yotsutsuji_tower`）と 西・東の テントは まだ 閉じている。
+  - あずかりやは ひらいて いる（あずける・ひきとる・タマゴ。じいさんは `yotsutsuji_daycare`、タマゴを しらせる まきばの おばさんは まきばの もんの まえ。FEATURES.md §7）。ひろばの けいじばんで きょうの 大量発生（§8）。みはりだい（`yotsutsuji_tower`）と 西・東の テントは まだ 閉じている。
   - 上の 段（市の区）は 段差で 区切り、かいだんか 見張り台の 横の かざうけの ほ（滑空）で 下りる。ふるい もんの 裏は ひびの いわ（つち）の 先に いしぶみ。
   - 開発用：`__devMihate({ badges: 3, map: 'motoi' })` から 通しプレイ `tools/dev/pt/mh4.mjs`。
 
