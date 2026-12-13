@@ -237,6 +237,8 @@ const rubbleScript: Script = async (s) => {
   await s.say('あかい つみいしと しるべいしが\nもどったら まちに おいで！', HANI);
   await s.fadeOut(16);
   s.hide('hani_mine');
+  // ほりてたちは ハニと いっしょに そとへ（おれいを いう 1 人は のこる。出なおすと いない）
+  for (const id of ['be_miner1', 'be_miner2']) s.hide(id);
   s.set(BF.haniBack);
   await s.fadeIn(16);
   await s.say('おれいだ。 こうどうで\nほりだした ものだよ。', MINER);
@@ -257,9 +259,9 @@ export const MINE_B1: MapDef = {
     // がけくずれ と とじこめられた ほりて
     prop('rubble', 20, 25, { w: 2, h: 1, hideIf: BF.minersSaved, script: rubbleScript }),
     { kind: 'npc', id: 'hani_mine', x: 20, y: 22, sprite: 'girl', facing: 'right', move: 'still', showIf: 'mh_be_never' },
-    { kind: 'npc', x: 18, y: 30, sprite: 'worker', facing: 'up', move: 'still', hideIf: BF.minersSaved, text: 'だれか…… だれか いないか……。' },
-    { kind: 'npc', x: 21, y: 31, sprite: 'worker', facing: 'up', move: 'still', hideIf: BF.minersSaved, text: '…… みずが のみたい……。' },
-    { kind: 'npc', x: 23, y: 29, sprite: 'hiker', facing: 'left', move: 'still', hideIf: BF.minersSaved, text: 'しっかり しろ！\nきっと たすけが くる！' },
+    { kind: 'npc', id: 'be_miner1', x: 18, y: 30, sprite: 'worker', facing: 'up', move: 'still', hideIf: BF.minersSaved, text: 'だれか…… だれか いないか……。' },
+    { kind: 'npc', id: 'be_miner2', x: 21, y: 31, sprite: 'worker', facing: 'up', move: 'still', hideIf: BF.minersSaved, text: '…… みずが のみたい……。' },
+    { kind: 'npc', id: 'be_miner3', x: 23, y: 29, sprite: 'hiker', facing: 'left', move: 'still', hideIf: BF.minersSaved, text: 'しっかり しろ！\nきっと たすけが くる！' },
     prop('lantern', 17, 29), prop('cart', 23, 32),
     // 西の 奥（いわわりづち）: ふるい らくがき
     prop('wall_paint', 6, 36, { text: 'いわに あかい インクの らくがき……。\n「べにの インクで そらを かく」' , script: async (s) => {

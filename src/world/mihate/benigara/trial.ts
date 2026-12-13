@@ -123,9 +123,10 @@ export const TRIAL_BENIGARA: MapDef = {
     } },
     { kind: 'trigger', x: TRIAL_ENTRY.x, y: TRIAL_ENTRY.y - 1, w: 1, h: 1, hideIf: BF.trialGuide, script: guideScript },
     // しるべの でし（それぞれの 段の とちゅう）
-    { kind: 'trainer', x: 9, y: 26, trainer: 'mh_tr_benigara_1', sprite: 'ace_m', facing: 'left', sight: 3 },
-    { kind: 'trainer', x: 12, y: 18, trainer: 'mh_tr_benigara_2', sprite: 'hiker', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 6, y: 9, trainer: 'mh_tr_benigara_3', sprite: 'ace_f', facing: 'right', sight: 3 },
+    // のぼり場から つぎの のぼり場への ちかい 道を 見はる（よけるには 段の はしを まわる）
+    { kind: 'trainer', x: 8, y: 26, trainer: 'mh_tr_benigara_1', sprite: 'ace_m', facing: 'left', sight: 5 },
+    { kind: 'trainer', x: 9, y: 18, trainer: 'mh_tr_benigara_2', sprite: 'hiker', facing: 'left', sight: 6 },
+    { kind: 'trainer', x: 7, y: 12, trainer: 'mh_tr_benigara_3', sprite: 'ace_f', facing: 'up', sight: 6 },
   ],
   warps: [{ x: TRIAL_ENTRY.x, y: TH - 1, to: 'benigara', tx: 20, ty: 9, entry: 'from_trial' }],
   entries: { from_benigara: { x: TRIAL_ENTRY.x, y: TRIAL_ENTRY.y, facing: 'up' } },
