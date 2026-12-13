@@ -26,6 +26,7 @@ export const BOOST_LONG: Record<BoostKey, string> = {
 };
 const WEATHER_NAMES: Record<string, [string, string]> = {
   sun: ['はれ', '#e88838'], rain: ['あめ', '#4878d8'], sand: ['すなあらし', '#b89858'], snow: ['ゆき', '#78b8d8'],
+  fog: ['きり', '#98a8b8'],
 };
 /** フィールド（場の地面の ちから）。エンジンに無ければ出さない */
 const TERRAIN_NAMES: Record<string, [string, string]> = {
@@ -76,7 +77,7 @@ export function revealsAbility(text: string, foeName: string, abilityId: string)
   return abilityId === 'pressure' && text.includes('おもくるしい');
 }
 
-const WEATHER_ABILITIES = new Set(['drought', 'drizzle', 'sand_stream', 'snow_warning']);
+const WEATHER_ABILITIES = new Set(['drought', 'drizzle', 'sand_stream', 'snow_warning', 'atokata_nashi']);
 
 export class BattleHud {
   /** 表示している 能力ランク（表示の 番号ごと。シングルは [みかた, あいて]） */

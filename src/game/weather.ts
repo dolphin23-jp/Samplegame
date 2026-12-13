@@ -23,13 +23,14 @@ export const WEATHER_NAME: Record<WeatherKind, string> = {
 /** エリアの 天気表の 1 行（weight の 重みで えらぶ） */
 export interface WeatherRoll { w: WeatherKind; weight: number }
 
-/** 戦闘の 天気（あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし。ほかは なし） */
+/** 戦闘の 天気（あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし、きり。ほかは なし。体験版の マップに きりは ない） */
 export function battleWeatherOf(w: WeatherKind | null | undefined): Weather | null {
   switch (w) {
     case 'rain': case 'storm': return 'rain';
     case 'snow': case 'blizzard': return 'snow';
     case 'sand': return 'sand';
     case 'sun': return 'sun';
+    case 'fog': return 'fog';
     default: return null;
   }
 }

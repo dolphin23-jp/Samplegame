@@ -117,6 +117,9 @@ const BASE: ItemData[] = [
   I({ id: 'old_shell', name: 'うずまきのかせき', pocket: 'key', price: 0, desc: 'うずまきの かたちを した かせき。' }),
   I({ id: 'old_wing', name: 'ひれのかせき', pocket: 'key', price: 0, desc: 'おおきな せびれの あとが のこる かせき。' }),
   I({ id: 'old_bone', name: 'くびながのかせき', pocket: 'key', price: 0, desc: 'とても ながい くびの ほねの かせき。' }),
+  // 本編（ミハテ）の うつろいの遺跡の かせき（speciesMihateAct3.ts の MIHATE_FOSSILS。よみがえらせる 場所は まだ ない）
+  I({ id: 'fang_fossil', name: 'きばのかせき', pocket: 'key', price: 0, desc: 'ながく するどい きばの かせき。うつろいの いせきで みつかる。' }),
+  I({ id: 'antler_fossil', name: 'おおつののかせき', pocket: 'key', price: 0, desc: 'てのひらの ような おおきな つのの かせき。うつろいの いせきで みつかる。' }),
   I({ id: 'parcel', name: 'おとどけもの', pocket: 'key', price: 0, desc: 'いらいで あずかった にもつ。 とどけさきの ひとに わたそう。' }),
   I({ id: 'sky_key', name: 'てんのかぎ', pocket: 'key', price: 0, desc: 'てんの はしを ひらく かぎ。ルーンが あおく ひかっている。' }),
 

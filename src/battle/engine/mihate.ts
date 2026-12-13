@@ -13,10 +13,11 @@
  *   しるべいし・しおだまり）。特性: がけのぼり・のぼりかぜ・ちそうのよろい・すなつむじ・ふきつ・きりおよぎ・どくみ
  *   （どくみの 吸収は attack.ts の absorbs()）
  * - 第 2 幕（砂の海・雪の森・地底の洞窟都市）の 技・特性は engine/mihateAct2.ts（下の フックから よぶ）
+ * - 第 3 幕と クリア後の 技・特性と 戦闘の 天気 霧（fog）は engine/mihateAct3.ts（下の フックから よぶ）
  */
 import { ITEMS } from '../../data/items';
 import { SPECIES } from '../../data/species';
-import type { BoostKey, MoveData, StatKey, Weather } from '../../data/schema';
+import type { BoostKey, MoveData, StatKey } from '../../data/schema';
 import { effectiveness, type TypeId } from '../../data/types';
 import type { TimeOfDay } from '../../game/clock';
 import { isFainted } from '../../game/monster';
@@ -25,6 +26,10 @@ import type { Battle } from './battle';
 import { grounded, moveEffectiveness } from './calc';
 import { boost, damage, heal, tryStatus } from './effects';
 import { endTurnAct2, moveTypeAct2, onHitAct2, powerModAct2, statMultAct2 } from './mihateAct2';
+import {
+  aiStatusAct3, beforeAttackAct3, critStageAct3, defenseModAct3, endSideAct3, entryAct3, fogAccMult, onHitAct3, powerModAct3,
+  statusMoveAct3,
+} from './mihateAct3';
 import type { Combatant, Side, SideState } from './state';
 
 // ------------------------------------------------------------ 技の 条件
@@ -33,8 +38,11 @@ export function battleTime(b: Battle): TimeOfDay {
   return b.opts.time ?? worldEnv().time;
 }
 
-/** 技の 条件（cond）を みたすか。cond の ない 技は false */
-export function condMet(b: Battle, c: Combatant, mv: MoveData): boolean {
+/**
+ * 技の 条件（cond）を みたすか。cond の ない 技は false。
+ * t は 技の 相手（targetType・foeSwitchedIn。相手が わからない ときは その 条件は みたさない）
+ */
+export function condMet(b: Battle, c: Combatant, mv: MoveData, t?: Combatant): boolean {
   const k = mv.cond;
   if (!k) return false;
   const w = b.field.weather;
@@ -42,14 +50,17 @@ export function condMet(b: Battle, c: Combatant, mv: MoveData): boolean {
   if (k.time && !k.time.includes(battleTime(b))) return false;
   if (k.terrain && b.field.terrain?.id !== k.terrain) return false;
   if (k.sideBreeze && !(b.sides[c.side].tailwind > 0)) return false;
+  // 第 3 幕: 相手の タイプ（たかねおとし）・この ターンに 交代で 出てきた 相手（かんもんらいめい）
+  if (k.targetType && !t?.types.includes(k.targetType)) return false;
+  if (k.foeSwitchedIn && !(t && t.v.turnsOut === 0 && b.field.turn > 0)) return false;
   return true;
 }
 
 /** 条件で かわる 威力（calc.ts の basePower の さいご） */
-export function condBasePower(b: Battle, c: Combatant, mv: MoveData, p: number): number {
+export function condBasePower(b: Battle, c: Combatant, mv: MoveData, p: number, t?: Combatant): number {
   // ふきつなおみくじ: ひいた 威力（AI の 見積もりでは 平均の 90）
   if (mv.special === 'random_power') p = c.v.rollPower ?? 90;
-  return mv.condPower && condMet(b, c, mv) ? Math.floor(p * mv.condPower) : p;
+  return mv.condPower && condMet(b, c, mv, t) ? Math.floor(p * mv.condPower) : p;
 }
 
 /** ふきつなおみくじの 威力と 出やすさ（%） */
@@ -69,6 +80,11 @@ export function condPriority(b: Battle | undefined, c: Combatant, mv: MoveData):
 /** 当たる 回数の はば（condHits を みたせば それ。attack.ts の strike） */
 export function hitRange(b: Battle, c: Combatant, mv: MoveData): [number, number] | undefined {
   return mv.condHits && condMet(b, c, mv) ? mv.condHits : mv.hits;
+}
+
+/** 追加効果の 確率（%。condChance を みたせば それ。attack.ts の secondary） */
+export function chanceOf(b: Battle, c: Combatant, mv: MoveData, p: number): number {
+  return mv.condChance !== undefined && condMet(b, c, mv) ? mv.condChance : p;
 }
 
 /** 能力変化（condBoosts を みたせば それ。statusMove.ts） */
@@ -105,6 +121,7 @@ export function abilityPowerMod(c: Combatant, t: Combatant, mv: MoveData, b?: Ba
   if (c.ability === 'noborikaze' && ty === 'flying' && b?.field.weather === 'sun') m *= 1.5;
   if (c.ability === 'sunatsumuji' && mv.flags?.includes('wind')) m *= 1.3;
   if (b && type) m *= powerModAct2(b, c, type);
+  if (b) m *= powerModAct3(b, c);
   return m;
 }
 
@@ -119,15 +136,24 @@ export function ignoresEvasion(mv: MoveData): boolean {
   return mv.special === 'ignore_evasion';
 }
 
-/** 命中の 倍率（ちずをひろげる: 味方の 場の 技 1.3 倍） */
-export function accMultV2(b: Battle, c: Combatant): number {
-  return (b.sides[c.side].survey ?? 0) > 0 ? 1.3 : 1;
+/** 命中の 倍率（ちずをひろげる: 味方の 場の 技 1.3 倍。霧: 0.9 倍。type は 技の タイプ） */
+export function accMultV2(b: Battle, c: Combatant, type: TypeId): number {
+  return ((b.sides[c.side].survey ?? 0) > 0 ? 1.3 : 1) * fogAccMult(b, type);
 }
 
-/** すばやさの 倍率（きりおよぎ: 霧の とき 2 倍。霧を 戦闘の 天気に 入れるまでは はたらかない） */
+/** すばやさの 倍率（きりおよぎ: 霧の とき 2 倍） */
 export function speedModV2(b: Battle, c: Combatant): number {
-  const w = b.field.weather as Weather | 'fog' | null;
-  return c.ability === 'kiri_oyogi' && w === 'fog' ? 2 : 1;
+  return c.ability === 'kiri_oyogi' && b.field.weather === 'fog' ? 2 : 1;
+}
+
+/** うける ダメージの 倍率（calc.ts の calcDamage の その他の 補正。相手の 特性を 無視する ときは よばない） */
+export function defenseModV2(b: Battle, t: Combatant, eff: number): number {
+  return defenseModAct3(b, t, eff);
+}
+
+/** 急所ランクの 上乗せ（calc.ts の rollCrit） */
+export function critStageV2(b: Battle, c: Combatant): number {
+  return critStageAct3(b, c);
 }
 
 /** 特性の 能力の 倍率（calc.ts の 攻撃と 防御。第 2 幕: ひどけい・ひなたかべ・ゆきどうろう・ほしあかり） */
@@ -148,6 +174,7 @@ export function beforeAttack(b: Battle, c: Combatant, t: Combatant, mv: MoveData
     c.v.rollPower = drawOmikuji(b);
     b.msg(c.v.rollPower >= 130 ? 'おみくじは だいきょう！' : c.v.rollPower <= 40 ? 'おみくじは すえきち……' : 'おみくじは きょう！');
   }
+  beforeAttackAct3(b, c, t, mv);
   if (mv.special !== 'screen_break') return;
   const s = b.sides[t.side];
   if (s.reflect > 0 || s.lightScreen > 0) {
@@ -161,6 +188,7 @@ export function beforeAttack(b: Battle, c: Combatant, t: Combatant, mv: MoveData
 export function onHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: number): void {
   if (dealt <= 0) return;
   onHitAct2(b, c, t, mv);
+  onHitAct3(b, c, t, mv);
   // どくのはなびら: 攻撃わざを うけると（接触で なくても）30% で 相手を どくに
   if (t.ability === 'doku_no_hanabira' && !isFainted(c.mon) && b.rng() < 0.3 && tryStatus(b, t, c, 'psn', true)) b.reveal(t);
   // まわりだす: かぜの わざを うけると とくこう +1
@@ -202,7 +230,7 @@ export function aiStatusV2(me: Combatant, mv: MoveData, mySide: SideState, foeSi
     case 'survey': return (mySide.survey ?? 0) > 0 ? -1 : 10;
     case 'lock_on': return lockedOn(me) ? -1 : 12;
   }
-  return null;
+  return aiStatusAct3(me, mv, mySide);
 }
 
 /** 場の 状態（5 ターン）と その 名前 */
@@ -254,7 +282,7 @@ export function statusMoveV2(b: Battle, c: Combatant, mv: MoveData, t?: Combatan
       return true;
     }
   }
-  return false;
+  return statusMoveAct3(b, c, mv);
 }
 
 // ------------------------------------------------------------ 場に 出たとき・ひんし・ターンの おわり
@@ -295,6 +323,7 @@ export function hazardsV2(b: Battle, c: Combatant): boolean {
 
 /** 場に 出たときの 本編の 特性（switching.ts の entryEffectsOf のあと） */
 export function entryV2(b: Battle, c: Combatant): void {
+  entryAct3(b, c);
   switch (c.ability) {
     case 'fukitsu': {
       // ふきつ: 相手の 上がっている 能力を もとに もどす
@@ -347,6 +376,7 @@ export function endSideV2(b: Battle, s: Side): void {
     sd[k] = n - 1;
     if (n === 1) b.msg(`${b.sideName(s)}の ${SIDE_STATES[k]}の こうかが きれた。`);
   }
+  endSideAct3(b, s);
 }
 
 /** すなあらしの ダメージを うけない 本編の 特性 */

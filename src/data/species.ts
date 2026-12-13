@@ -730,6 +730,9 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kokeshin', num: 102, name: 'コケシン', types: ['ghost', 'fairy'], base: [65, 60, 85, 95, 95, 70],
     abilities: ['own_tempo', 'natural_cure'], hidden: 'magic_guard', catchRate: 60, expYield: 175, growth: 'fast', evYield: { spd: 2 },
+    // 本編（ミハテ）: なつき度 220 以上で 霧の群島で レベルアップ → イチマツ（ミハテの 冒険の なかだけ。体験版では 進化しない。
+    // docs/v2/MONSTERS.md §2.5）
+    evo: [{ to: 'ichimatsu', friendship: 220, area: ['isles'], campaign: 'mihate' }],
     style: 'support', coverage: ['psychic', 'grass'], habitat: ['ruins', 'village'], rarity: 'uncommon',
     dex: { category: 'こけしモンスター', height: 0.5, weight: 2.0, text: 'たいせつに された こけしに こころが やどった。 よなかに ことこと あるいて いえの ひとを みまもる。' },
     art: 'A wooden kokeshi doll spirit with a round head, painted black bob hair, rosy cheeks, a cylindrical body painted with red and yellow flowers and a faint ghostly glow. Cute and slightly spooky.',

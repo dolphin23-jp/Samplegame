@@ -10,6 +10,7 @@
 import type { SpeciesData } from './schema';
 import { MIHATE_SPECIES_ACT1 } from './speciesMihateAct1';
 import { MIHATE_ACT2_SPECIES } from './speciesMihateAct2';
+import { MIHATE_ACT3_SPECIES } from './speciesMihateAct3';
 
 /** 地方の姿の 名前 */
 const MIHATE_FORM = 'ミハテのすがた';
@@ -306,4 +307,6 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   ...MIHATE_SPECIES_ACT1,
   // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
   ...MIHATE_ACT2_SPECIES,
+  // 第 3 幕と クリア後（霧の群島・天のふち高地・消された島・うつろいの遺跡・伝説と幻）
+  ...MIHATE_ACT3_SPECIES,
 ];
