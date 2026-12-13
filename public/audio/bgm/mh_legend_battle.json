@@ -1,0 +1,13 @@
+{
+  "loopStart": 1.486077,
+  "loopEnd": 56.876236,
+  "sampleRate": 44100,
+  "loopStartSample": 65536,
+  "loopEndSample": 2508242,
+  "matchScore": 0.9908,
+  "waveCorr": 0.4612,
+  "source": "mh_legend_battle.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -15.0
+}

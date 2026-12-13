@@ -132,5 +132,105 @@
   "adopted": true,
   "note": "採用。art/bgm_raw/mh_sokozora.mp3",
   "prompt": "Instrumental town music for a modern Japanese handheld monster-RPG: a hidden city in a vast underground cavern, lit by a ceiling of glowing crystals that forms a second sky, glittering lanterns, still lakes reflecting the light, and a calm leader who reads dreams. 88 BPM, 4/4, E-flat major with a Lydian color, dreamy, serene, mysterious and gently wondrous. The ensemble plays from the very first bar at a level volume: a steady eighth-note pattern of harp and soft marimba that never stops, a warm round bass, a soft pulsing low drum and a light shaker; a clear, memorable original melody on a glass harmonica (rubbed wine glasses) that repeats, answered by a soft vibraphone; crystal bell tones, warm string pads and a wordless, airy synth pad like a distant choir. Form: an 8-bar section A, an 8-bar section B in C minor, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar continues as if the music goes on, so it can loop seamlessly. Clean, spacious, shimmering mix with a cavernous reverb, never harsh."
+ },
+ {
+  "name": "mh_noroshi",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "d9100890-c9bf-4116-ae69-45b602086082",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_noroshi.mp3",
+  "prompt": "Instrumental town music for a modern Japanese handheld monster-RPG: a brave little harbor town on a cliff above an endless sea of fog, stone stairs down to the docks, a great beacon tower whose fire lays a path of light across the fog at dusk, and a night ferry waiting at the pier. 108 BPM, 4/4, G major, warm, steadfast and hopeful, with a faint seaside loneliness. The full band plays from the very first bar at a level volume: a steady eighth-note pattern of a plucked bouzouki-like mandola and fingerpicked nylon guitar that never stops, a round upright bass, a soft frame drum and brushed snare; a clear, singable original melody on a mellow flugelhorn that repeats, answered by a breathy low whistle; warm accordion chords, a soft cello countermelody and a distant harbor bell on the first beat of every fourth bar. Form: an 8-bar section A, an 8-bar section B in E minor, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, clean, open mix, never harsh."
+ },
+ {
+  "name": "mh_fogsea",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "ec926db8-71fa-4e9c-a650-dc901f4d82cd",
+  "adopted": false,
+  "note": "4 回目の作業の 1 回目（不採用。mp3 はリポジトリに入れていない）。72 秒では 最初の 18 秒が 3 dB 小さく 68 秒から フェードし、12 小節（30.0 秒）の ループしか 取れなかった",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: sailing a small boat across a sea veiled in white fog, where hidden islands appear and vanish with the hour, a line of ringing buoys marks the way and a beacon's light glows far behind. 96 BPM, 4/4, F-sharp minor with a section B in A major, mysterious, gently adventurous and a little lonely, full of quiet wonder. The full ensemble plays from the very first bar at a level, moderate volume: a rolling harp arpeggio in steady eighth notes like waves that never stops, a warm upright bass, a soft low drum on every downbeat and a gentle ocean-drum shaker; a clear, memorable original melody on an alto flute that repeats, answered by a soft wordless choir-like pad; shimmering high string harmonics like drifting fog and a faint buoy bell. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Clean, spacious, misty mix with a soft reverb, never harsh."
+ },
+ {
+  "name": "mh_fogsea",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 80,
+  "force_instrumental": true,
+  "job_id": "b29acdbe-7df5-4239-a214-48f52b376ee7",
+  "adopted": true,
+  "note": "4 回目の作業の 2 回目（採用。同じ指示を 80 秒で）。art/bgm_raw/mh_fogsea.mp3",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: sailing a small boat across a sea veiled in white fog, where hidden islands appear and vanish with the hour, a line of ringing buoys marks the way and a beacon's light glows far behind. 96 BPM, 4/4, F-sharp minor with a section B in A major, mysterious, gently adventurous and a little lonely, full of quiet wonder. The full ensemble plays from the very first bar at a level, moderate volume: a rolling harp arpeggio in steady eighth notes like waves that never stops, a warm upright bass, a soft low drum on every downbeat and a gentle ocean-drum shaker; a clear, memorable original melody on an alto flute that repeats, answered by a soft wordless choir-like pad; shimmering high string harmonics like drifting fog and a faint buoy bell. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Clean, spacious, misty mix with a soft reverb, never harsh."
+ },
+ {
+  "name": "mh_highland",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "20afa72a-9ad3-4c38-8332-c610df7da517",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_highland.mp3",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: a windswept highland on the edge of the sky, cliffs high above a sea of clouds and fog, great floating rocks drifting on the wind, riders gliding on warm updrafts, and the faint shadow of a distant tower beyond the haze. 118 BPM, 4/4, E minor with a soaring section B in G major, bold, airy, exhilarating and free. The full band plays from the very first bar at a level volume: a strummed twelve-string acoustic guitar in steady eighth notes that never stops, driving low toms and a taiko-like drum on the downbeats, a solid bass; a clear, memorable original melody on a breathy bamboo flute that repeats, answered by a soaring solo violin; wide string pads and airy, swirling wind-like synth swells; a bright dulcimer counter-line. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Bright, wide, clean mix, never harsh."
+ },
+ {
+  "name": "mh_tower",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "ac7c3696-2dfa-468a-b8a0-5ddd70674705",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_tower.mp3",
+  "prompt": "Instrumental dungeon music for a modern Japanese handheld monster-RPG: climbing an ancient sky-measuring observatory tower at the end of the journey, rooms of morning light, noon sun, sunset stained glass and star charts, great brass astrolabes turning, the final examination of a young surveyor. 100 BPM, 4/4, D minor with a section B in F major, solemn, majestic and determined, with a sense of awe. The full ensemble plays from the very first bar at a level volume: a ticking clockwork ostinato of harpsichord-like plucks and pizzicato strings in steady eighth notes that never stops, a low string and bass pulse, soft timpani on the downbeats; a solo French horn plays the region's recurring 'survey motif': a short, curious, rising five-note phrase (scale degrees 1, 2, 5, 6, then up to the high 1), like a question asked at the edge of the map, then carries a noble original melody, answered by the violins; a pipe-organ-like pad, celesta and crystal bell tones like starlight. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Clean, grand, resonant mix, never harsh."
+ },
+ {
+  "name": "mh_kayoiji",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "bc88172f-c7b9-45f7-8aea-d4fcfb85b3b6",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_kayoiji.mp3",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG, for after the story is complete: walking a pale road made of clouds that links two skies, sunlight above and below, wind and birds, the sky-gate guardian waiting at the far end. 112 BPM, 4/4, A major with a Lydian color and a section B in F-sharp minor, joyful, weightless, wondrous and a little nostalgic. The full band plays from the very first bar at a level volume: a sparkling eighth-note pattern of harp and celesta that never stops, a light fingerpicked guitar, a warm bass and a soft taiko-like drum on the downbeats with a light shaker; a clear, singable original melody on an ocarina-like wooden flute that repeats, answered by a soaring solo violin; glockenspiel sparkle, warm string pads and soft wind chimes. Form: an 8-bar section A, an 8-bar section B, then A and B repeated exactly, note for note, with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Bright, airy, clean mix, never harsh."
+ },
+ {
+  "name": "mh_usuzumi_battle",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "d78e5547-7981-46d2-822e-e8df3a1c159b",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_usuzumi_battle.mp3",
+  "prompt": "Instrumental boss battle music for a modern Japanese handheld monster-RPG: the final battle against the elderly leader of a fog-spreading gang that erases places from the map; elegant, sorrowful, imposing, a duel inside the gang's island stronghold with fog pouring through broken windows. 164 BPM, 4/4, C minor with a section B in A-flat major, dark, tragic and grand, with cold dignity. An original, sweeping, mournful melody on a solo cello and violins in octaves, answered by low brass; pounding taiko-like drums with a heavy rock kit, a distorted electric guitar riff and a gritty synth bass, a pipe-organ-like pad, whole-tone vibraphone smears and dissonant string glissandi like rising fog, and a harpsichord-like ostinato. Orchestral-rock hybrid with taiko-like ensemble drums; punchy, clean mix, never harsh. Starts instantly at full energy on the main riff, no intro. Strict steady tempo and full intensity the whole way through: an 8-bar section A, an 8-bar section B, then A and B played again exactly with the same instruments; no breakdown, no ritardando and no fade-out: the last bar stays at full energy as if the music continues, so it can loop seamlessly."
+ },
+ {
+  "name": "mh_legend_battle",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "3d94a969-7b84-494a-9450-673f6b43813e",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_legend_battle.mp3",
+  "prompt": "Instrumental battle music for a modern Japanese handheld monster-RPG: a battle against an ancient legendary guardian of the land and sky, a vast creature that has slept for a hundred years and wakes in anger. 156 BPM, 4/4, E minor with a section B in C major, primal, awe-inspiring and epic. A huge taiko-like drum ensemble with a rock kit, a full orchestra with racing strings, heroic brass and an epic pipe-organ-like pad, a wordless choir-like pad chanting long notes, a fierce original melody on horns and a piercing bamboo flute, overdriven electric guitar and rolling timpani. Orchestral-rock hybrid, powerful and clean, never harsh. Starts instantly at full energy on the main riff, no intro. Strict steady tempo and full intensity the whole way through: an 8-bar section A, an 8-bar section B, then A and B played again exactly with the same instruments; no breakdown, no ritardando and no fade-out: the last bar stays at full energy as if the music continues, so it can loop seamlessly."
+ },
+ {
+  "name": "mh_kuga_battle",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 72,
+  "force_instrumental": true,
+  "job_id": "68ca2516-fc69-47a2-a275-5cca3f22fdf4",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_kuga_battle.mp3",
+  "prompt": "Instrumental final boss battle music for a modern Japanese handheld monster-RPG: the head of the surveyors' institute tests the hero in the final examination at the top of an ancient observatory tower; dignified, overwhelming, heroic and decisive. 162 BPM, 4/4, G minor with a triumphant section B in B-flat major. Trumpets and horns blast the region's recurring 'survey motif': a short, curious, rising five-note phrase (scale degrees 1, 2, 5, 6, then up to the high 1), like a question asked at the edge of the map, as a heroic call, then a grand original melody on strings and brass; a galloping taiko-like drum ensemble with a heavy rock kit, driving electric guitar riffs, a fast harpsichord-like ostinato, racing strings, low brass and a pumping bass, timpani rolls and orchestral hits. Orchestral-rock hybrid; punchy, clean mix, never harsh. Starts instantly at full energy on the main riff, no intro. Strict steady tempo and full intensity the whole way through: an 8-bar section A, an 8-bar section B, then A and B played again exactly with the same instruments; no breakdown, no ritardando and no fade-out: the last bar stays at full energy as if the music continues, so it can loop seamlessly."
+ },
+ {
+  "name": "mh_ending",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 90,
+  "force_instrumental": true,
+  "job_id": "c781e910-4623-458c-8ace-9cfc1e74ae6e",
+  "adopted": true,
+  "note": "採用（4 回目の作業。第3幕・終章・クリア後）。art/bgm_raw/mh_ending.mp3",
+  "prompt": "Instrumental ending credits theme for a modern Japanese handheld monster-RPG about a young apprentice surveyor who mapped a whole land under two skies and found that a good map leaves room for what is still unseen. 84 BPM, 4/4, D major, warm, grateful, bittersweet and hopeful. It opens softly with a solo ocarina-like wooden flute playing the region's recurring 'survey motif': a short, curious, rising five-note phrase (scale degrees 1, 2, 5, 6, then up to the high 1), like a question asked at the edge of the map, slowly, over gentle fingerpicked nylon guitar; then cello, harp and soft strings join with a tender original melody; it grows steadily into the full orchestra with French horns and strings restating the survey motif as a broad, soaring main theme over strummed guitar, glockenspiel sparkle, rolling timpani and deep taiko-like drums; finally it settles back to the solo flute playing the survey motif once more and ends on a warm, sustained D major chord that rings out. Instrumental only. Clean, warm, emotional mix, never harsh."
  }
 ]

@@ -1,0 +1,14 @@
+{
+  "loopStart": 26.192109,
+  "loopEnd": 61.751247,
+  "sampleRate": 44100,
+  "loopStartSample": 1155072,
+  "loopEndSample": 2723230,
+  "matchScore": 0.988,
+  "waveCorr": 0.6357,
+  "source": "mh_noroshi_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_noroshi"
+}

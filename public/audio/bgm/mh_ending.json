@@ -1,0 +1,14 @@
+{
+  "loopStart": 0.0,
+  "loopEnd": 91.0,
+  "sampleRate": 44100,
+  "loopStartSample": 0,
+  "loopEndSample": 4013100,
+  "matchScore": null,
+  "waveCorr": null,
+  "source": "mh_ending.mp3",
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0,
+  "loopMode": "whole",
+  "note": "Credits piece: the whole song loops (the final chord decays to silence, 1 s of silence, then the solo flute restarts)."
+}
