@@ -1,0 +1,13 @@
+{
+  "loopStart": 28.583764,
+  "loopEnd": 64.148798,
+  "sampleRate": 44100,
+  "loopStartSample": 1260544,
+  "loopEndSample": 2828962,
+  "matchScore": 0.992,
+  "waveCorr": 0.4343,
+  "source": "mh_noroshi.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

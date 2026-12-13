@@ -1,0 +1,13 @@
+{
+  "loopStart": 24.984671,
+  "loopEnd": 57.520045,
+  "sampleRate": 44100,
+  "loopStartSample": 1101824,
+  "loopEndSample": 2536634,
+  "matchScore": 0.9867,
+  "waveCorr": 0.3201,
+  "source": "mh_highland.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

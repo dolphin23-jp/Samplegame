@@ -1,0 +1,13 @@
+{
+  "loopStart": 3.204354,
+  "loopEnd": 50.609705,
+  "sampleRate": 44100,
+  "loopStartSample": 141312,
+  "loopEndSample": 2231888,
+  "matchScore": 0.9915,
+  "waveCorr": 0.3458,
+  "source": "mh_kuga_battle.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -15.0
+}
