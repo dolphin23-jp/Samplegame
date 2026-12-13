@@ -672,7 +672,8 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'mizoreko', num: 94, name: 'ミゾレコ', types: ['ice'], base: [50, 40, 45, 65, 55, 45],
     abilities: ['ice_body', 'own_tempo'], hidden: 'refrigerate', catchRate: 190, expYield: 58, growth: 'fast', evYield: { spa: 1 },
-    evo: [{ to: 'furappe', item: 'ice_stone' }], style: 'special', coverage: ['fairy', 'water'], habitat: ['snow'], rarity: 'common',
+    // 本編（ミハテ）: 雪の森で 夜に レベルアップ → キョッコウ（体験版には 雪の森が ないので 進化しない。docs/v2/MONSTERS.md §2.5）
+    evo: [{ to: 'kyokkou', levelUp: true, time: ['night'], area: ['snowforest'] }, { to: 'furappe', item: 'ice_stone' }], style: 'special', coverage: ['fairy', 'water'], habitat: ['snow'], rarity: 'common',
     dex: { category: 'かきごおりモンスター', height: 0.3, weight: 1.0, text: 'ふわふわの こおりの からだに あまい シロップを かけて もらうと うれしそうに ゆれる。' },
     art: 'A small mound of fluffy shaved ice in a little glass cup, with melon-green syrup drizzled on top, a tiny face and spoon-like arms. Cute dessert vibe.',
   },

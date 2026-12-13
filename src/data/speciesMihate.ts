@@ -8,6 +8,7 @@
  * 図鑑の 文は ひらがなと 空白（体験版と おなじ）。art は 絵を 作るときの 英語の 指示（ほかの 作品の 名前は 書かない）。
  */
 import type { SpeciesData } from './schema';
+import { MIHATE_ACT2_SPECIES } from './speciesMihateAct2';
 
 /** 地方の姿の 名前 */
 const MIHATE_FORM = 'ミハテのすがた';
@@ -300,4 +301,6 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     dex: { category: 'あやとりモンスター', height: 1.0, weight: 14.0, text: 'いとで あんだ おおきな ほを ひろげて かぜの みちを なんにちも とびつづける。' },
     art: 'A long-legged spider riding a large sail woven from silk threads in string-figure patterns, legs spread like rigging. Straw gold, white and brown; cool.',
   },
+  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）
+  ...MIHATE_ACT2_SPECIES,
 ];
