@@ -275,4 +275,9 @@ export interface SpeciesData {
   forms?: SpeciesForm[];
   /** 鳴き声の調整（省略で id から自動） */
   cry?: Record<string, number | number[]>;
+  /**
+   * のりくらで 背に 乗れる（陸を 走る 大きな 四つ足・とべない 大きな 鳥 など。docs/v2/FEATURES.md §4）。
+   * 手持ちの 先頭が これを もたないときは かしだしの モンスター（game/ride.ts の LOANER_MOUNT）に 乗る
+   */
+  ride?: boolean;
 }

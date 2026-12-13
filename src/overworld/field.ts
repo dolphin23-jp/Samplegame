@@ -14,6 +14,8 @@
  * - fieldWeather.ts   天気の 粒と 色
  * - fieldTime.ts      時計を すすめる・エリアの 天気・時間帯と 天気で 出し入れ（when）・開発用の __game.debug
  * - fieldLight.ts     時間帯の 色と 夜の 灯り（時計の 絵は ui/timeIcon.ts）
+ * - fieldRide.ts      のりくら（乗る・おりる・乗っている 絵）
+ * - fieldTools.ts     調査道具の 地形（切る・こわす・のぼる・滑空・もぐる・門）。絵は terrainArt.ts
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
@@ -36,6 +38,8 @@ import { followerAt, followerLead, followerTapped, resetFollower, talkToFollower
 import { renderField } from './fieldRender';
 import { type FieldWeather, updateWeather, type WeatherParticle } from './fieldWeather';
 import { fieldWeatherNow, installTimeDebug, newFieldTime, syncFieldTime, tickFieldTime } from './fieldTime';
+import { newTerrainField, resetTerrain, type TerrainField } from './fieldTools';
+import { installRideDebug, rideOnEnter } from './fieldRide';
 
 export { DIRS, OPPOSITE, type Actor } from './fieldActor';
 
@@ -92,6 +96,12 @@ export class FieldScene extends Scene {
   followUid = '';
   /** 時計と 天気（fieldTime.ts） */
   time = newFieldTime();
+  /** のりくらで 乗っている（fieldRide.ts） */
+  riding = false;
+  /** 乗った フレーム（乗った ときの ぴょん） */
+  rideT0 = -999;
+  /** 調査道具の 地形の その場の 状態（切った しげみ など。fieldTools.ts） */
+  terrain: TerrainField = newTerrainField();
 
   constructor(game: Game) {
     super(game);
@@ -104,6 +114,7 @@ export class FieldScene extends Scene {
     this.touch = new FieldTouch(game, this);
     this.follow = { x: p.x, y: p.y, facing: p.facing, hidden: true, fromX: p.x, fromY: p.y, jump: false };
     installTimeDebug(game);
+    installRideDebug(game, this);
   }
 
   enter(): void {
@@ -136,6 +147,8 @@ export class FieldScene extends Scene {
       this.player.progress = 0;
       this.player.path = [];
       this.surfing = SURF.has(tileAt(m, x, y));
+      resetTerrain(this);
+      rideOnEnter(this, first);
       this.shaking.clear();
       this.weatherOverride = undefined;
       this.particles = [];

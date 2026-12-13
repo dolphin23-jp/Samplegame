@@ -1,7 +1,7 @@
 /**
  * フィールドの道さがし（タップした所まで歩く）。tools/dev/playthrough.mjs の route() と同じきまりの BFS:
  *  - 通れるかどうかは FieldScene.blocked と同じ判定（PathGrid.blocked）
- *  - 段差は 下向きにだけ 飛びおりられる（段差の 1 つ下に着地）
+ *  - 段差は 下向きにだけ 飛びおりられる（段差の 1 つ下に着地）。のぼり場（本編）は 上へも のぼれる
  *  - ほかの出入口は 踏まない（ゴールのときだけ 踏む）
  *  - 踏むと動くイベントのマスは、ほかに道が あれば よける
  *  - なみのり中は 水の上を進み、陸に上がったら そのあとは陸だけ（陸から水へは もどれない）
@@ -86,6 +86,11 @@ export function findPath(g: PathGrid, start: { x: number; y: number }, goals: Go
           if (d !== 'down') continue;
           ny += 1;
           if (ny >= g.h || g.blocked(nx, ny)) continue;
+        } else if (t === T.CLIMB) {
+          // のぼり場: 上へ 1 段 のぼる・下へ とびおりる（どちらも 2 マス）
+          if (d !== 'down' && d !== 'up') continue;
+          ny += dy;
+          if (ny < 0 || ny >= g.h || g.blocked(nx, ny)) continue;
         } else if (g.blocked(nx, ny) && !through.has(key(nx, ny))) continue;
         const nk = key(nx, ny);
         if (prev.has(nk) || warp.has(nk) || (avoid && trig.has(nk))) continue;

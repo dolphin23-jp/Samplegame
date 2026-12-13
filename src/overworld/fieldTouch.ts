@@ -5,6 +5,7 @@
  *  - 人・看板・道具・扉などを タップすると、となりまで歩いて そちらを向き、話しかける（調べる・入る）。
  *  - 何もない所を 押しつづける（または すべらせる）と、押した所を まんなかにした スティックになり、指の向きへ歩きつづける。
  *  - 主人公を タップするか、右上の「メニュー」（タッチだけの せってい）で メニューを開く。
+ *  - のりくらを もっていれば その下の「のる」で 乗る・おりる（ボタンの 置き場所は fieldButtons.ts）。
  *  - うしろを ついてくる 手持ち（つれあるき）を タップすると 話しかける。
  * キーボード・ゲームパッドで動かすと、タッチの道は やめる。
  */
@@ -18,6 +19,9 @@ import type { FieldScene } from './field';
 import { doorOf, inside, present, tileAt } from './map';
 import { adjacentGoals, findPath, type Goal, type PathGrid } from './pathfind';
 import { SURF, T, TILE } from './tiles';
+import { FIELD_BUTTONS } from './fieldButtons';
+import { playerSpeed, rideButtonShown, toggleRide } from './fieldRide';
+import { touchInteracts } from './fieldTools';
 
 const DIR: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 /** この歩数より遠ければ走る */
@@ -26,7 +30,8 @@ const RUN_STEPS = 6;
 const STICK_DEAD = 9;
 const STICK_RUN = 56;
 const STICK_R = 30;
-const MENU_BTN = { x: W - 84, y: 6, w: 78, h: 32 };
+const MENU_BTN = FIELD_BUTTONS.menu;
+const RIDE_BTN = FIELD_BUTTONS.ride;
 
 interface Route {
   dirs: Facing[];
@@ -66,6 +71,13 @@ export class FieldTouch {
     return this.game.save.settings.touchControls === 'touch';
   }
 
+  /** 「のる」ボタン: のりくらを もっていて、タッチで あそんでいる（画面の ボタンを 出す せってい・さいごに さわったのが タッチ） */
+  private get showRideButton(): boolean {
+    const c = this.game.save.settings.touchControls;
+    const touchy = c === 'touch' || c === 'always' || (c === 'auto' && this.game.input.lastSource === 'touch');
+    return touchy && rideButtonShown(this.f);
+  }
+
   // ------------------------------------------------------------ 毎フレーム（歩いている途中も）
   /** タッチを読む。イベント中は 何もしない（道も やめる） */
   frame(): void {
@@ -89,6 +101,7 @@ export class FieldTouch {
     });
     // メニューの ボタンは 地面より 上（あとから 登録した ほうが 先に 当たる）
     if (this.showMenuButton) hits.add('field:menu', MENU_BTN, { tap: () => this.openMenu() });
+    if (this.showRideButton) hits.add('field:ride', RIDE_BTN, { tap: () => toggleRide(f) });
     hits.dispatch(inp);
   }
 
@@ -124,7 +137,7 @@ export class FieldTouch {
     const st = this.stickDir();
     if (st) {
       p.facing = st.d;
-      p.speed = st.run && !f.surfing ? 4 : 2;
+      p.speed = playerSpeed(f, st.run);
       f.tryMove(st.d);
       return true;
     }
@@ -143,7 +156,7 @@ export class FieldTouch {
     const ny = p.y + dy;
     // 人が道に 入ってきたら さがしなおす（段差・マップの外・扉は tryMove に まかせる）
     if (inside(f.map, nx, ny) && tileAt(f.map, nx, ny) !== T.LEDGE && f.actorAt(nx, ny, p)) { this.replan(); return true; }
-    p.speed = r.run && !f.surfing ? 4 : 2;
+    p.speed = playerSpeed(f, r.run);
     const before = `${p.x},${p.y},${f.map.id}`;
     f.tryMove(d);
     if (p.progress > 0 || f.busy || `${p.x},${p.y},${f.map.id}` !== before) r.dirs.shift();
@@ -275,9 +288,9 @@ export class FieldTouch {
       return { goals: [{ x: tx, y: ty, last: mat ? 'down' : null, door: true }], mark: { x: tx, y: ty }, interact: false, push: mat };
     }
     if (grid.blocked(tx, ty)) {
-      // 木や岩など: そのとなりまで行って そちらを向く
+      // 木や岩など: そのとなりまで行って そちらを向く（道具の 地形・もぐれる ふち・とびだし台の 先なら 調べる。fieldTools.ts）
       const goals = adjacentGoals(grid, tx, ty).filter((gl) => Math.abs(gl.x - tx) + Math.abs(gl.y - ty) === 1);
-      return goals.length ? { goals, mark: { x: tx, y: ty }, interact: false, push: false } : null;
+      return goals.length ? { goals, mark: { x: tx, y: ty }, interact: touchInteracts(f, tx, ty), push: false } : null;
     }
     // マップの端の マスで、となりのマップに つながっていれば こえる
     const edge = this.edgeDir(tx, ty);
@@ -362,6 +375,9 @@ export class FieldTouch {
     const f = this.f;
     if (this.showMenuButton && f.map && !f.busy && !f.runner.running && f.fade < 0.5) {
       drawButton(ctx, this.game.font, 'メニュー', MENU_BTN);
+    }
+    if (this.showRideButton && !f.busy && !f.runner.running && f.fade < 0.5) {
+      drawButton(ctx, this.game.font, f.riding ? 'おりる' : 'のる', RIDE_BTN, f.riding);
     }
   }
 }

@@ -14,6 +14,7 @@ import type { Img } from './art';
 import { inside, staticBlocked, tileAt } from './map';
 import { SURF, T, TILE } from './tiles';
 import { battleWeatherOf } from '../game/weather';
+import { followerHidden } from './fieldTools';
 
 /** つれあるきの 頭の上の しるし（ドット絵） */
 const EMOTE_ICON: Record<Emote, { color: string; rows: string[] }> = {
@@ -49,7 +50,7 @@ function followWorld(s: FieldScene): TrailWorld {
 /** マップに入った: 主人公の うしろに 置く（立てなければ 足もとに かくれる） */
 export function resetFollower(s: FieldScene): void {
   const p = s.player;
-  s.follow = placeFollower(p.x, p.y, p.facing, followWorld(s), s.surfing);
+  s.follow = placeFollower(p.x, p.y, p.facing, followWorld(s), followerHidden(s));
   s.followLast = { x: p.x, y: p.y };
   s.followTotal = 0;
   s.followT = 1;
@@ -70,12 +71,12 @@ export function updateFollower(s: FieldScene): void {
     const straight = p.x === last.x || p.y === last.y;
     if (p.progress > 0 && (n === 1 || (n === 2 && straight))) {
       // ふつうの 1 歩・段差の とびおり
-      f = trailStep(f, last, p, followWorld(s), s.surfing);
+      f = trailStep(f, last, p, followWorld(s), followerHidden(s));
       s.followTotal = p.progress;
       if (moving(f) && tileAt(s.map, f.x, f.y) === T.TALL) s.shaking.set(f.y * s.map.w + f.x, 18);
     } else {
       // イベントで 主人公が 移された: うしろに 置きなおす
-      f = placeFollower(p.x, p.y, p.facing, followWorld(s), s.surfing);
+      f = placeFollower(p.x, p.y, p.facing, followWorld(s), followerHidden(s));
       s.followTotal = 0;
     }
     s.followLast = { x: p.x, y: p.y };

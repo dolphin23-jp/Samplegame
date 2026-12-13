@@ -12,6 +12,7 @@ import { ChoiceScene } from '../ui/choice';
 import { BoxScene, NameInputScene, PartyScene, RelearnScene, ShopScene } from '../ui/menus';
 import { StarterScene } from '../scenes/starter';
 import { CreditsScene } from '../scenes/credits';
+import { dismount } from '../overworld/fieldRide';
 import type { FieldScene } from '../overworld/field';
 import type { Script, ScriptCtx } from '../world/types';
 import { TRAINERS } from '../world/trainers';
@@ -133,7 +134,12 @@ export class ScriptRunner {
         const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build });
         return r === 'flee' ? 'run' : r;
       },
-      move: (id, path, opts = {}) => f.moveActor(id, path, opts.speed === 1 ? 1 : opts.speed === 2 ? 4 : 2),
+      // 主人公を 歩かせる イベントでは のりくらから おりる（イベントの 歩く 速さと 絵を そろえる。fieldRide.ts）
+      move: (id, path, opts = {}) => {
+        if (id === 'player') dismount(f);
+        return f.moveActor(id, path, opts.speed === 1 ? 1 : opts.speed === 2 ? 4 : 2);
+      },
+      dismount: () => dismount(f),
       face: (id, dir) => { const a = f.actor(id); if (a) a.facing = dir; },
       show: (id, x, y) => {
         const a = f.actor(id);

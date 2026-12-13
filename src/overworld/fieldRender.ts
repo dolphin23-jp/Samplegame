@@ -1,7 +1,7 @@
 /**
  * フィールドの 描画の 流れ（FieldScene.render の 中身）。
- * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人・つれあるき）を足元の y 順に
- *           → つれあるきの しるし → 天気と 時間帯の 色・灯り（fieldLight.ts）→ タッチの 道 → 暗さ → 地名の表示 → タッチの 部品 → 暗転。
+ * 描画の順: 地面（焼き込み済みの 1 枚絵）→ 水・溶岩 → 橋 → 立っている物（木・草むら・建物・人・つれあるき・道具の 地形）を足元の y 順に
+ *           → つれあるきの しるし → はじけとぶ 葉や いわ・水の底（terrainArt.ts）→ 天気と 時間帯の 色・灯り（fieldLight.ts）→ タッチの 道 → 暗さ → 地名の表示 → タッチの 部品 → 暗転。
  * 画面に 入る マスだけ 描く（カメラの まわり 数マス）。
  */
 import { H, W } from '../engine/screen';
@@ -22,6 +22,8 @@ import { timeOfDay, type TimeOfDay } from '../game/clock';
 import { drawLiquids, type Ground } from './ground';
 import { present, tileAt } from './map';
 import { hash, T, TILE } from './tiles';
+import { drawRider } from './fieldRide';
+import { drawPlayerSpecial, drawTerrainScreen, terrainDrawables } from './terrainArt';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
 interface Camera { offX: number; offY: number; cx: number; cy: number }
@@ -51,8 +53,10 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   windowDrawables(s, ctx, list, ox, oy);
   followerDrawables(s, ctx, list, ox, oy, frame, ta.tall);
   actorDrawables(s, ctx, list, art, ta.tall, ox, oy, frame);
+  terrainDrawables(s, ctx, list, art, cam.cx, cam.cy, ox, oy, frame);
   list.sort((a, b) => a.y - b.y).forEach((d) => d.draw());
   drawFollowerFx(s, ctx, ox, oy);
+  drawTerrainScreen(s, ctx, ox, oy, frame);
 
   // 画面 全体に かける もの（天気・時間帯の 色と 灯り。タッチの 道・UI は その 上）
   drawSky(s, ctx, ox, oy);
@@ -189,6 +193,8 @@ function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Draw
     const footY = a.y * TILE - DIRS[a.facing][1] * a.progress + TILE - 2;
     const surf = a === s.player && s.surfing;
     list.push({ y: footY, draw: () => {
+      // 乗っている・滑空・もぐる・つたを のぼる ときの 主人公（fieldRide.ts・terrainArt.ts）
+      if (a === s.player && ((s.riding && drawRider(s, ctx, sheet, sx, sy, frame)) || drawPlayerSpecial(s, ctx, sheet, sx, sy, oy, frame))) return;
       if (surf) drawBoard(ctx, sx, sy, frame);
       drawChar(ctx, sheet, sx, sy - (surf ? 6 + Math.round(Math.sin(frame / 12)) : 0), a.facing, stepFrame, !surf && a.jump === 0);
       if (a.exclaim > 0) drawExclaim(ctx, sx, sy);

@@ -116,6 +116,16 @@ const BASE: ItemData[] = [
   I({ id: 'old_wing', name: 'ひれのかせき', pocket: 'key', price: 0, desc: 'おおきな せびれの あとが のこる かせき。' }),
   I({ id: 'old_bone', name: 'くびながのかせき', pocket: 'key', price: 0, desc: 'とても ながい くびの ほねの かせき。' }),
   I({ id: 'sky_key', name: 'てんのかぎ', pocket: 'key', price: 0, desc: 'てんの はしを ひらく かぎ。ルーンが あおく ひかっている。' }),
+
+  // ---- 本編（ミハテ）の 調査道具（docs/v2/WORLD.md §2。もっていれば つかえる。地形は overworld/tiles.ts）
+  I({ id: 'yabukiri', name: 'やぶきりナタ', pocket: 'key', price: 0, desc: 'とげの しげみを きりひらく なた。しげみに むかって しらべると つかえる。' }),
+  I({ id: 'norikura', name: 'のりくら', pocket: 'key', price: 0, desc: 'モンスターの せなかに のせる くら。のると はやく はしれて やわらかい すなや ふかい ゆきも わたれる。' }),
+  I({ id: 'ukigu', name: 'うきぐ', pocket: 'key', price: 0, desc: 'かわわたりの うきぐ。みずに むかって しらべると みずの うえを すすめる。' }),
+  I({ id: 'iwawari', name: 'いわわりづち', pocket: 'key', price: 0, desc: 'ひびの はいった いわを くだく つち。いわに むかって しらべると つかえる。' }),
+  I({ id: 'yojinobori', name: 'よじのぼりづな', pocket: 'key', price: 0, desc: 'つたの はった がけを のぼる つな。がけに むかって うえへ あるくと のぼれる。' }),
+  I({ id: 'mogurimen', name: 'もぐりめん', pocket: 'key', price: 0, desc: 'ふかい ふちに もぐれる めん。ふちの うえで しらべると みずの そこへ いける。' }),
+  I({ id: 'kazauke', name: 'かざうけのほ', pocket: 'key', price: 0, desc: 'かぜを うける ちいさな ほ。とびだしだいの うえで しらべると ひくい ところへ すべるように とべる。' }),
+  I({ id: 'harikobako', name: 'おばあちゃんのはりばこ', pocket: 'key', price: 0, desc: 'おばあちゃんから もらった ふるい はりばこ。きりの なかで まよったら この はりを みなさい と いわれた。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

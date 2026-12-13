@@ -214,6 +214,46 @@ export interface MapDef {
   townMap?: { x: number; y: number };
   /** 名前つきの着く場所（ほかのマップの warps.entry から使う） */
   entries?: Record<string, { x: number; y: number; facing?: Facing }>;
+  /** のりくらで 乗れない（せまい 所。屋内・洞窟（theme cave）・水の底は 書かなくても 乗れない） */
+  noRide?: boolean;
+  /** 水の底の マップ（青く 暗く して あわを 出す。乗れない） */
+  underwater?: boolean;
+  /** もぐれる ふち（マップの W）と、水の底の うきあがる 所（up）。docs/v2/FEATURES.md §5 */
+  dives?: DiveDef[];
+  /** とびだし台（G）から 滑空する 先。台の上で facing を 向いて A。着地点は 台から facing の まっすぐ 先 */
+  glides?: GlideDef[];
+  /** 内側の 門（M）。inside の 側（門から 見た 向き）に 立って 門を 向いて A で ひらく */
+  gates?: GateDef[];
+}
+
+/** もぐれる ふち: (x, y) で もぐる（up なら うきあがる）と to の entry（か tx, ty）へ */
+export interface DiveDef {
+  x: number;
+  y: number;
+  to: string;
+  entry?: string;
+  tx?: number;
+  ty?: number;
+  /** 水の底から 水面へ うきあがる 所（光の さす 所） */
+  up?: boolean;
+}
+
+/** とびだし台からの 滑空 */
+export interface GlideDef {
+  x: number;
+  y: number;
+  facing: Facing;
+  /** 着地点（台から facing の まっすぐ 先） */
+  tx: number;
+  ty: number;
+}
+
+/** 内側の 門 */
+export interface GateDef {
+  x: number;
+  y: number;
+  /** 内側（かんぬきの ある 側）。門から 見て どちらか */
+  inside: Facing;
 }
 
 /** トレーナーの手持ち 1 匹 */
@@ -351,6 +391,8 @@ export interface ScriptCtx {
   credits(): Promise<void>;
   /** 技の思い出し */
   relearn(): Promise<void>;
+  /** のりくらから おりる（歩かせる イベントの 前に。乗っていなければ なにも しない）。move('player') も 自動で おりる */
+  dismount(): void;
   /** 天気を変える（見た目と 戦闘。null は はれ。マップを 出ると もどる） */
   weather(w: Exclude<WeatherKind, 'clear'> | null): void;
   /** いまの 時間帯 */

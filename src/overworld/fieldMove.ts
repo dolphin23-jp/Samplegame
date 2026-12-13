@@ -1,5 +1,6 @@
 /**
  * フィールドの うごき: 人を 1 マスずつ 歩かせる・当たり判定・段差・水の上（なみのり）・マップの端と 出入口。
+ * 調査道具の 地形（fieldTools.ts）と のりくら（fieldRide.ts）も ここから よぶ。
  * 主人公の キー・パッドの 入力も ここ（タッチの 道あるきは fieldTouch.ts）。
  * 状態は FieldScene（field.ts）が もち、ここの 関数は それを うけとって 動かす。
  */
@@ -13,16 +14,21 @@ import { type Actor, DIRS } from './fieldActor';
 import { interact, onPlayerStep } from './fieldEvents';
 import { doorOf, inside, parseMap, present, staticBlocked, tileAt } from './map';
 import { SURF, T, TILE } from './tiles';
+import { terrainOpenAt, toolStep } from './fieldTools';
+import { terrainPassable } from '../game/tools';
+import { playerSpeed, toggleRide } from './fieldRide';
 
 export function blocked(s: FieldScene, x: number, y: number, who: Actor): boolean {
   if (!inside(s.map, x, y)) return true;
   if (s.actorAt(x, y, who)) return true;
   // 時間で しまる 出入口（Warp.when）は 主人公だけ 通れない
   if (who === s.player && closedWarpAt(s, x, y)) return true;
+  // 地形（game/tools.ts の terrainPassable）: なみのり中の 主人公は 水の上、乗っている 主人公は やわらかい すな・ふかい ゆき、
+  // 切った しげみ・こわした いわ・ひらいた 門は だれでも 通れる。そのあと 物（水の上の 岩・シンボル・道具など）を 見る
   const t = tileAt(s.map, x, y);
-  // なみのり中は水の上を進めるが、水の上の岩・シンボル・道具などは通れない
-  const overWater = who === s.player && s.surfing && SURF.has(t);
-  return staticBlocked(s.map, x, y, s.game.save.flags, overWater);
+  const me = who === s.player;
+  if (!terrainPassable(t, { open: terrainOpenAt(s, x, y, t), riding: me && s.riding, surfing: me && s.surfing })) return true;
+  return staticBlocked(s.map, x, y, s.game.save.flags, true);
 }
 
 /** 人を 1 マス動かす（届いたら onDone）。動けなければ false */
@@ -112,6 +118,11 @@ export function playerInput(s: FieldScene): void {
     interact(s);
     return;
   }
+  // のりくらに 乗る・おりる（キーの c。fieldRide.ts）
+  if (inp.pressed('ride')) {
+    toggleRide(s);
+    return;
+  }
   const d = inp.dir() as Facing | null;
   // キーボード・パッドで動かしたら タッチの道は やめる。動かしていなければ タッチの道・スティック
   if (d) s.touch.cancel();
@@ -123,7 +134,7 @@ export function playerInput(s: FieldScene): void {
     return;
   }
   if (s.turnTimer > 0) { s.turnTimer--; return; }
-  p.speed = inp.down('b') && !s.surfing ? 4 : 2;
+  p.speed = playerSpeed(s, inp.down('b'));
   tryMove(s, d);
 }
 
@@ -146,6 +157,8 @@ export function tryMove(s: FieldScene, d: Facing): void {
     bump(s);
     return;
   }
+  // 調査道具の 地形（つたを のぼる・のぼり場・道具が ないときの ヒント。fieldTools.ts）
+  if (toolStep(s, d, nx, ny)) return;
   // 段差（下向きだけ飛び降りられる）
   const t = tileAt(s.map, nx, ny);
   if (t === T.LEDGE) {
@@ -155,6 +168,8 @@ export function tryMove(s: FieldScene, d: Facing): void {
       p.x = nx;
       p.y = ny + 1;
       p.progress = TILE * 2;
+      // 乗っていても とぶ 弧は おなじ 長さ（16 フレーム）
+      if (s.riding) p.speed = 4;
       p.jump = 16;
       p.step = p.step ? 0 : 1;
       return;
