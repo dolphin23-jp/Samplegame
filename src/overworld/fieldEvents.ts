@@ -4,8 +4,9 @@
  * イベントの中身は ScriptRunner（src/script/runner.ts）で 動かす。
  */
 import { canDouble, DOUBLE_DECLINE, trainerIntro } from '../battle/launch';
-import { hasItem } from '../game/state';
 import { boardScript, npcQuestScript } from '../script/quests';
+import { ITEMS } from '../data/items';
+import { surfItem } from '../game/tools';
 import type { Facing } from '../save/save';
 import { MessageScene } from '../ui/message';
 import { BUILDINGS } from '../world/assets';
@@ -18,6 +19,8 @@ import { checkEncounter } from './fieldEncounter';
 import { followerAt, talkToFollower } from './fieldFollower';
 import { present, staticBlocked, tileAt } from './map';
 import { SURF, T } from './tiles';
+import { toolInteract } from './fieldTools';
+import { dismount } from './fieldRide';
 
 /** 1 マス歩き終わった */
 export function onPlayerStep(s: FieldScene): void {
@@ -169,11 +172,15 @@ export function interact(s: FieldScene): void {
   }
   // うしろを ついてくる 手持ち
   if (followerAt(s, p.x + dx, p.y + dy)) { talkToFollower(s); return; }
-  // 水に向かって A → うしおボード
+  // 調査道具の 地形（切る・こわす・のぼる・門・滑空・もぐる・ヒント。fieldTools.ts）
+  if (toolInteract(s, tx, ty)) return;
+  // 水に向かって A → うしおボード（本編の うきぐも おなじ）。乗っていたら おりる
   if (SURF.has(tileAt(s.map, tx, ty)) && !s.surfing) {
     void s.runner.run(async (sc) => {
-      if (!hasItem(g.save, 'tide_board')) { await sc.say('みずが ひろがっている。'); return; }
-      if (!(await sc.yesno('うしおボードに のって みずの うえを すすみますか？'))) return;
+      const board = surfItem(g.save);
+      if (!board) { await sc.say('みずが ひろがっている。'); return; }
+      if (!(await sc.yesno(`${ITEMS[board].name}に のって みずの うえを すすみますか？`))) return;
+      dismount(s);
       s.surfing = true;
       await s.moveActor('player', { up: 'u', down: 'd', left: 'l', right: 'r' }[p.facing]);
     });

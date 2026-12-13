@@ -5,8 +5,9 @@
  */
 import { GestureTracker, type GestureEvent, type PointerState } from './gesture';
 
-export type Btn = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'start' | 'select';
-export const BUTTONS: Btn[] = ['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select'];
+/** ride: のりくらに 乗る・おりる（キーの c。フィールドだけで 使う） */
+export type Btn = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'start' | 'select' | 'ride';
+export const BUTTONS: Btn[] = ['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select', 'ride'];
 export type Source = 'touch' | 'keyboard' | 'gamepad';
 
 const KEYMAP: Record<string, Btn> = {
@@ -14,6 +15,7 @@ const KEYMAP: Record<string, Btn> = {
   KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
   KeyZ: 'a', Space: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b',
   Enter: 'start', ShiftLeft: 'select', ShiftRight: 'select',
+  KeyC: 'ride',
 };
 
 const REPEAT_DELAY = 18; // フレーム
@@ -27,7 +29,7 @@ export class Input {
   private latched = new Set<Btn>();
   private cur = new Set<Btn>();
   private prev = new Set<Btn>();
-  private held: Record<Btn, number> = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0, start: 0, select: 0 };
+  private held: Record<Btn, number> = { up: 0, down: 0, left: 0, right: 0, a: 0, b: 0, start: 0, select: 0, ride: 0 };
   lastSource: Source = 'touch';
   onSourceChange?: (s: Source) => void;
   /** 画面のタップ（はなしたとき。ドラッグ・長押しは のぞく）。ゲーム座標。1 フレームだけ有効。 */
@@ -111,6 +113,7 @@ export class Input {
       if (p(15) || ax > 0.5) this.pad.add('right');
       if (p(0)) this.pad.add('a');
       if (p(1)) this.pad.add('b');
+      if (p(2)) this.pad.add('ride');
       if (p(9)) this.pad.add('start');
       if (p(8)) this.pad.add('select');
     }
