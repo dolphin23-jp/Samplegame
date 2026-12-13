@@ -76,7 +76,7 @@ export function isBattleItem(itemId: string): boolean {
  */
 export function canUseInBattle(mon: Monster, itemId: string, isActive: boolean): boolean {
   const it = ITEMS[itemId];
-  if (!it) return false;
+  if (!it || mon.egg) return false;
   const fainted = isFainted(mon);
   if (it.battleBoost) return isActive && !fainted;
   if (it.revive) return fainted;
@@ -108,6 +108,8 @@ function evProblem(m: Monster, ev: Partial<Record<StatKeyHp, number>>): string |
 
 /** 使えない理由（使えるなら null）。moveSlot・nature は省略すると「どれかに効くか」で判定する */
 function problem(m: Monster, it: ItemData, moveSlot?: number, nature?: string): string | null {
+  // タマゴには なにも つかえない（docs/v2/FEATURES.md §7）
+  if (m.egg) return NO_EFFECT;
   const name = displayName(m);
   if (it.tmMove) {
     const mv = MOVES[it.tmMove];

@@ -25,6 +25,8 @@ import { playerWindStep } from './fieldWind';
 import { playerFogStep } from './fieldFog';
 import { playerIceStep } from './fieldIce';
 import { herdTouch } from './fieldPush';
+import { daycareStep, eggStep } from '../game/daycare';
+import { hatchFlow } from '../scenes/hatch';
 
 /** 1 マス歩き終わった */
 export function onPlayerStep(s: FieldScene): void {
@@ -58,7 +60,14 @@ export function onPlayerStep(s: FieldScene): void {
   if (checkTrainers(s)) return;
   // いっしょに歩くと なかよくなる（64 歩ごとに +1）
   s.walkSteps = (s.walkSteps + 1) % 64;
-  if (s.walkSteps === 0) for (const m of g.save.party) if (m.hp > 0) m.friendship = Math.min(255, m.friendship + 1);
+  if (s.walkSteps === 0) for (const m of g.save.party) if (m.hp > 0 && !m.egg) m.friendship = Math.min(255, m.friendship + 1);
+  // あずかりや（経験値と タマゴの 判定）と 手持ちの タマゴ（docs/v2/FEATURES.md §7。game/daycare.ts）
+  daycareStep(g.save);
+  const hatch = eggStep(g.save.party);
+  if (hatch.length) {
+    void s.runner.run(async () => { for (const m of hatch) await hatchFlow(g, m, s.map.id); });
+    return;
+  }
   // むしよけ
   if (g.save.repel > 0) {
     g.save.repel--;

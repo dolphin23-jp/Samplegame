@@ -57,8 +57,8 @@ export function canDismountOn(tile: number): boolean {
 }
 
 /** 乗る モンスター（手持ちの 先頭が 乗れる 種族なら それ、ちがえば かしだし） */
-export function mountFor(party: readonly { species: string; hp: number }[]): { species: string; loaner: boolean } {
-  const lead = party.find((m) => m.hp > 0);
+export function mountFor(party: readonly { species: string; hp: number; egg?: unknown }[]): { species: string; loaner: boolean } {
+  const lead = party.find((m) => m.hp > 0 && !m.egg);
   if (lead && SPECIES[lead.species]?.ride) return { species: lead.species, loaner: false };
   return { species: LOANER_MOUNT, loaner: true };
 }

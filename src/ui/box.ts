@@ -11,6 +11,7 @@
  * あずける・ひきだすのは、いこいのいえ・パソコンの ある 場所だけ（full）。旅の とちゅうで
  * てもちを 入れかえられないように して、どこまで 進むかの 手ごたえを のこす。
  */
+import { eggStageShort } from '../game/daycare';
 import { Scene, type Game } from '../engine/scene';
 import { inRect, type DragInfo } from '../engine/hits';
 import { H, W } from '../engine/screen';
@@ -245,6 +246,7 @@ export class BoxScene extends Scene {
     const m = this.monAt(loc);
     if (!m) return;
     const name = displayName(m);
+    if (m.egg) { this.say('タマゴは にがせない！'); return; }
     if (loc.kind === 'party') {
       const err = this.leaveError(loc.index);
       if (err) { this.say(err); return; }
@@ -520,7 +522,7 @@ export class BoxScene extends Scene {
       if (m) {
         const here: Loc = { kind: 'party', index: i };
         const isHeld = (!!this.held && sameLoc(this.held, here)) || (!!this.dragging && sameLoc(this.dragging.from, here));
-        drawMonIcon(ctx, m, x + 19, y + 20, 32, isHeld ? 0.3 : isFainted(m) ? 0.55 : 1);
+        drawMonIcon(ctx, m, x + 19, y + 20, 32, isHeld ? 0.3 : isFainted(m) && !m.egg ? 0.55 : 1);
         f.draw(ctx, displayName(m), x + 38, y + 3, UI.text, UI.shadow);
         f.draw(ctx, `Lv${m.level}`, x + 38, y + 21, UI.text);
         drawHpBar(ctx, m, x + 80, y + 27, 70);
@@ -545,6 +547,8 @@ export class BoxScene extends Scene {
     const img = monsterSprite(spriteOf(m), 'front', m.shiny);
     drawSpriteAt(ctx, img, cx, 12 + 118, fitScale(img, INFO_WIN.w - 20, 114));
     f.drawCenter(ctx, displayName(m), cx, 138, UI.text, UI.shadow);
+    // タマゴは なまえ だけ（なにが うまれるかは ひみつ）
+    if (m.egg) { f.drawCenter(ctx, eggStageShort(m), cx, 158, UI.dim); return; }
     f.drawCenter(ctx, isFainted(m) ? `Lv${m.level}　ひんし` : `Lv${m.level}`, cx, 158, isFainted(m) ? UI.accent : UI.text, UI.shadow);
     speciesOf(m).types.forEach((t, i) => drawTypeTag(ctx, g, t, INFO_WIN.x + 14, 182 + i * 24));
     if (m.item && ITEMS[m.item]) {

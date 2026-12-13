@@ -35,8 +35,12 @@ export function spriteIdOf(species: string, key?: string): string {
   return (s && formOf(s, key)?.sprite) || species;
 }
 
-/** その モンスターの 絵の id（手持ち・ボックス・つれあるき・戦闘の 絵） */
-export function spriteOf(m: { species: string; formKey?: string }): string {
+/** タマゴの 絵の id（game/sprites.ts が コードで 描く。docs/v2/FEATURES.md §7） */
+export const EGG_SPRITE = 'egg';
+
+/** その モンスターの 絵の id（手持ち・ボックス・つれあるき・戦闘の 絵。タマゴは EGG_SPRITE） */
+export function spriteOf(m: { species: string; formKey?: string; egg?: unknown }): string {
+  if (m.egg) return EGG_SPRITE;
   return m.formKey ? spriteIdOf(m.species, m.formKey) : m.species;
 }
 

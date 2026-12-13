@@ -369,4 +369,11 @@ export interface SpeciesData {
    * 手持ちの 先頭が これを もたないときは かしだしの モンスター（game/ride.ts の LOANER_MOUNT）に 乗る
    */
   ride?: boolean;
+  /**
+   * タマゴグループ（docs/v2/FEATURES.md §7）。2 匹が 1 つでも 同じなら タマゴが できる。'none' は できない（伝説・幻）。
+   * 省略は タイプから きめる（game/daycare.ts の eggGroupsOf）
+   */
+  eggGroups?: string[];
+  /** タマゴ技（親の どちらかが 覚えていれば 子が 生まれつき 覚える。省略は なし） */
+  eggMoves?: string[];
 }

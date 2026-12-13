@@ -12,6 +12,7 @@ import type { MihateArea } from './index';
 import { KEI2_GOAL, motoiEnter, MOTOI_ACT1_OBJECTS, MOTOI_NORTH_WARPS, northGuard } from './chuuban/act1end';
 import { DOJO_TRAINERS, HEAL_ENTRY, MOTOI_ROOMS, SHOP_ENTRY } from './motoi_rooms';
 import { landmark, MH_FLAGS as F } from './story';
+import { newsBoard } from './news';
 
 // ------------------------------------------------------------ もんばん
 const southArrive: Script = async (s) => {
@@ -174,6 +175,8 @@ export const MOTOI: MapDef = {
     { kind: 'sign', x: 52, y: 22, style: 'post', text: 'ひがし あぜみち\nハテナシの はら ・ ワダチむら ゆき' },
     { kind: 'sign', x: 31, y: 4, style: 'post', text: 'きた かわぞいみち\nヒトスジの わたし ゆき' },
     { kind: 'decor', x: 29, y: 27, sprite: 'sign_board', solid: true, script: suminawaSign },
+    // けいじばん（きょうの 大量発生。news.ts）
+    { kind: 'decor', x: 18, y: 15, sprite: 'sign_board', solid: true, script: newsBoard('モトイ') },
     { kind: 'decor', x: 21, y: 15, sprite: 'sign_board', solid: true, script: compass },
     // げんてんせきの ひろば
     { kind: 'decor', x: 14, y: 25, sprite: 'rune_stone', solid: true, script: genten },

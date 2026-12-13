@@ -467,7 +467,7 @@
 | ヨツツジに 着く（ハコベ） | `yotsutsuji` 南門 | — | `mh_hub2_arrived` `mh_yo_welcome` |
 | もんの いしぶみ 4 つ（依頼 Q33） | 北・西・東の もん、ふるい もんの 裏（つち） | — | `mh_yo_tablet1`〜`4` |
 | いちばの ちょうめん（伝承 #13） | `yotsutsuji_market` | — | `mh_yo_ledger` |
-| あずかりやの 話（まだ ひらかない） | `yotsutsuji_daycare` | — | `mh_yo_daycare` |
+| あずかりやを はじめて たずねる（かわらずのおまもり。あずける・タマゴ。FEATURES.md §7） | `yotsutsuji_daycare` | — | `mh_yo_daycare` |
 | もんばんの ことば「いまは ヨツツジまで」（1 回） | 西・北の もん（東は ネユキへ ひらいた） | — | `mh_yo_content_end` |
 
 ### 5.4 第2幕

@@ -82,6 +82,8 @@ const BASE: ItemData[] = [
   I({ id: 'learn_egg', name: 'ひらめきのたまご', pocket: 'held', price: 0, held: 'lucky_egg', desc: 'もたせると もらえる けいけんちが 1.5ばいに なる。' }),
   I({ id: 'luck_coin', name: 'きんうんのこばん', pocket: 'held', price: 0, held: 'amulet_coin', desc: 'もたせると たたかいで もらえる おかねが 2ばいに なる。' }),
   I({ id: 'stay_stone', name: 'とどまりのいし', pocket: 'held', price: 3000, held: 'everstone', desc: 'もたせると しんかしなくなる。' }),
+  // あずかりや（docs/v2/FEATURES.md §7）: もたせた ほうの 性格が タマゴに うけつがれる（戦闘では 効かない）
+  I({ id: 'kawarazu_omamori', name: 'かわらずのおまもり', pocket: 'held', price: 0, held: 'inherit_nature', desc: 'もたせて あずかりやに あずけると おなじ せいかくの タマゴが うまれる。' }),
   I({ id: 'long_clay', name: 'ながもちのねんど', pocket: 'held', price: 0, held: 'light_clay', desc: 'ひかりの かべなどが 8ターン つづくように なる。' }),
   I({ id: 'ember_orb', name: 'ひだねのたま', pocket: 'held', price: 0, held: 'flame_orb', desc: 'ターンの おわりに もちぬしを やけどに する。' }),
   I({ id: 'poison_orb', name: 'どくのたま', pocket: 'held', price: 0, held: 'toxic_orb', desc: 'ターンの おわりに もちぬしを もうどくに する。' }),
@@ -108,6 +110,7 @@ const BASE: ItemData[] = [
 
   // ---- 大事なもの
   I({ id: 'dex', name: 'モンスターずかん', pocket: 'key', price: 0, desc: 'であった モンスターを きろくする ずかん。' }),
+  I({ id: 'hikari_omamori', name: 'ひかりのおまもり', pocket: 'key', price: 0, desc: 'ずかんを うめた あかし。 もっていると いろちがいの モンスターに であいやすく なる。' }),
   I({ id: 'learn_ring', name: 'がくしゅうのわ', pocket: 'key', price: 0, desc: 'たたかって いない なかまも けいけんちを もらえる。つかうと オンと オフが きりかわる。' }),
   I({ id: 'tide_board', name: 'うしおボード', pocket: 'key', price: 0, desc: 'みずの うえを わたれる ボード。みずべで つかう。' }),
   I({ id: 'wind_feather', name: 'かぜのはね', pocket: 'key', price: 0, desc: 'いちど いった まちへ かぜに のって とんで いける。' }),

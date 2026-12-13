@@ -13,6 +13,7 @@ import {
   boardQuests, condProgress, currentStep, type QuestDef, questEnv, type QuestKind, type QuestStatus, questStatus, questWhere,
 } from '../game/quests';
 import { getMapDef, hasMap } from '../world/maps';
+import { outbreakNames } from '../world/outbreaks';
 import { drawButton, fillRound, wrapText } from './summary';
 import { drawCursor, drawWindow, selectOrConfirm, UI } from './window';
 import type { BitmapFont } from '../engine/font';
@@ -350,6 +351,13 @@ export class QuestLogScene extends QuestListScene {
     });
     const counts = this.counts();
     f.draw(ctx, `うけている ${counts.open}けん ・ おわった ${counts.closed}けん`, 24, H - 40, UI.dim);
+    // きょうの 大量発生（ミハテの 旅だけ。docs/v2/FEATURES.md §8）
+    const ob = this.game.save.campaign === 'mihate' ? outbreakNames(this.game.save) : [];
+    if (ob.length) {
+      // 2 か所なら 3 びょうごとに かわりばんこ
+      const o = ob[Math.floor(this.game.frame / 180) % ob.length];
+      f.draw(ctx, fit(f, `うわさ: ${o.place}に ${o.name}が たくさん`, BACK_BTN.x - 32), 24, H - 62, '#e8a038');
+    }
     drawButton(ctx, f, 'もどる', BACK_BTN);
   }
 

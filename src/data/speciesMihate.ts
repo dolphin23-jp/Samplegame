@@ -19,6 +19,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   // ───────── 最初の 3 匹（ニイハリむらの 集会所）─────────
   {
     id: 'mebaku', num: 151, name: 'メバク', types: ['grass'], base: [50, 55, 58, 45, 52, 50],
+    eggMoves: ['hozue_uchi', 'nebarigoshi', 'hohoemi_kaze', 'doronko_tackle'],
     abilities: ['overgrow'], hidden: 'thick_fat', catchRate: 45, expYield: 62, growth: 'medium_slow', evYield: { def: 1 },
     evo: [{ to: 'shidabaku', level: 16 }], style: 'physical', coverage: ['ground', 'normal'], habitat: ['beach'], rarity: 'special',
     dex: { category: 'こばくモンスター', height: 0.5, weight: 18.0, text: 'ゆめを たべると いう ばくの こども。 はなさきの わかばで つちの においを かぎわけ みちあんないを する。' },
@@ -40,6 +41,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'hikoro', num: 154, name: 'ヒコロ', types: ['fire'], base: [44, 58, 42, 56, 45, 65],
+    eggMoves: ['kaen_kobushi', 'shinobiyori', 'ukete_kaeshi', 'hohoemi_kaze'],
     abilities: ['blaze'], hidden: 'atooi', catchRate: 45, expYield: 62, growth: 'medium_slow', evYield: { spe: 1 },
     evo: [{ to: 'susurou', level: 16 }], style: 'mixed', coverage: ['dark', 'normal'], habitat: ['beach'], rarity: 'special',
     dex: { category: 'けむりいぬモンスター', height: 0.4, weight: 9.0, text: 'しっぽの さきから ほそい けむりを あげる こおおかみ。 けむりの むきで かぜを よみ なかまに あいずする。' },
@@ -61,6 +63,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'hariko', num: 157, name: 'ハリコ', types: ['water'], base: [52, 50, 52, 56, 55, 45],
+    eggMoves: ['subayai_tsurara', 'ryuusenpuu', 'kururin_turn', 'anshin_kane'],
     abilities: ['torrent'], hidden: 'slush_rush', catchRate: 45, expYield: 62, growth: 'medium_slow', evYield: { spa: 1 },
     evo: [{ to: 'namibari', level: 16 }], style: 'special', coverage: ['ice', 'normal'], habitat: ['beach'], rarity: 'special',
     dex: { category: 'つのくじらモンスター', height: 0.5, weight: 12.0, text: 'まだ みじかい らせんの つのは ねむっている ときも かならず きたの ほうを むいている。' },
@@ -83,6 +86,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   // ───────── 序盤の ふつうの 種族 ─────────
   {
     id: 'piichiku', num: 160, name: 'ピーチク', types: ['flying'], base: [40, 45, 38, 40, 37, 55],
+    eggMoves: ['hane_tatamu', 'oiharai_koe', 'sora_souji'],
     abilities: ['early_bird', 'keen_eye'], hidden: 'hibarigoe', catchRate: 255, expYield: 50, growth: 'medium_slow', evYield: { spe: 1 },
     evo: [{ to: 'agehibari', level: 14 }], style: 'mixed', coverage: ['normal'], habitat: ['beach', 'field'], rarity: 'common',
     dex: { category: 'ひばりモンスター', height: 0.2, weight: 0.6, text: 'あさ いちばんに さえずりはじめる。 かいたくむらでは めざましの かわりに かわれている。' },
@@ -104,6 +108,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kayane', num: 163, name: 'カヤネ', types: ['normal'], base: [40, 50, 40, 35, 40, 75],
+    eggMoves: ['bikkuri_pachin', 'gabutto_hitokami', 'oiharai_koe'],
     abilities: ['run_away', 'technician'], hidden: 'sap_sipper', catchRate: 255, expYield: 52, growth: 'medium_fast', evYield: { spe: 1 },
     evo: [{ to: 'hozumi', level: 22 }], style: 'physical', coverage: ['grass'], habitat: ['field'], rarity: 'common',
     dex: { category: 'かやねずみモンスター', height: 0.2, weight: 0.4, text: 'かやの はを あんだ まるい すを せおって はしる。 すの なかには ひろった たねが ぎっしり。' },
@@ -133,6 +138,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'hashiriko', num: 167, name: 'ハシリコ', types: ['bug'], base: [40, 60, 40, 30, 40, 80],
+    eggMoves: ['hari_ame', 'batten_giri', 'yurayura_kousen'],
     abilities: ['run_away', 'hustle'], hidden: 'tough_claws', catchRate: 230, expYield: 56, growth: 'medium_fast', evYield: { spe: 1 },
     evo: [{ to: 'sakigake', level: 24 }], style: 'physical', coverage: ['ground'], habitat: ['field'], rarity: 'common',
     dex: { category: 'みちあんないモンスター', height: 0.2, weight: 0.5, text: 'ひとの すこし さきを はしっては ふりかえる。 ついていくと なぜか ちかみちに でる。' },
@@ -147,6 +153,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'hanekoma', num: 169, name: 'ハネコマ', types: ['normal'], base: [50, 60, 45, 30, 40, 75],
+    eggMoves: ['tsuntsun_rush', 'kirakira_kick', 'anshin_kane'],
     abilities: ['run_away', 'mure_no_kizuna'], hidden: 'reckless', catchRate: 190, expYield: 58, growth: 'medium_fast', evYield: { spe: 1 },
     evo: [{ to: 'ashinami', level: 30 }], style: 'physical', coverage: ['ground'], habitat: ['field'], rarity: 'common',
     dex: { category: 'こうまモンスター', height: 0.9, weight: 45.0, text: 'うまれて はんにちで はしりだす。 むれの まんなかに いれば どんな あらしの よるも へいき。' },
@@ -234,6 +241,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kazaguru', num: 179, name: 'カザグル', types: ['electric'], base: [45, 35, 45, 60, 45, 60],
+    eggMoves: ['tsumujikaze', 'kiikii_oto', 'inazuma_niwa'],
     abilities: ['static', 'mawaridasu'], hidden: 'lightning_rod', catchRate: 190, expYield: 56, growth: 'medium_fast', evYield: { spa: 1 },
     evo: [{ to: 'fuusha', level: 30 }], style: 'special', coverage: ['flying', 'normal'], habitat: ['field'], rarity: 'common',
     dex: { category: 'かざぐるまモンスター', height: 0.5, weight: 2.0, text: 'かぜを うけて あたまの はねを まわすと からだに でんきが たまる。 むふうの ひは しょんぼり している。' },
@@ -248,6 +256,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'tobiko', num: 213, name: 'トビコ', types: ['water'], base: [40, 45, 40, 45, 40, 70],
+    eggMoves: ['subayai_tsurara', 'hane_tatamu', 'shiofuki'],
     abilities: ['swift_swim', 'keen_eye'], hidden: 'run_away', catchRate: 255, expYield: 52, growth: 'medium_fast', evYield: { spe: 1 },
     evo: [{ to: 'namitobi', level: 26 }], style: 'physical', coverage: ['flying'], habitat: ['sea'], rarity: 'common',
     dex: { category: 'とびうおモンスター', height: 0.3, weight: 0.6, text: 'なみの うえを はねて ふねを おいかける。 むれで とぶと かいめんに ぎんいろの はしが できる。' },

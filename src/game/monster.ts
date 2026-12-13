@@ -36,6 +36,11 @@ export interface Monster {
   metLevel: number;
   /** 姿（SpeciesData.forms の key。省略は ふだんの 姿。きめかたは game/forms.ts） */
   formKey?: string;
+  /**
+   * タマゴ（docs/v2/FEATURES.md §7。steps は かえるまでの 歩数）。タマゴの あいだは 戦えない・連れ歩かない・経験値を もらわない
+   * （isFainted が true を かえすので 戦闘・先頭・全滅の 判定から はずれる）。かえったら 消す
+   */
+  egg?: { steps: number };
   /** 進化しない（進化をキャンセルした・とどまりのいし）ときの記録は持たない。毎回たずねる */
 }
 
@@ -57,7 +62,13 @@ export function speciesOf(m: Monster): SpeciesData {
 }
 
 export function displayName(m: Monster): string {
+  if (m.egg) return 'タマゴ';
   return m.nickname || speciesOf(m).name;
+}
+
+/** タマゴか */
+export function isEgg(m: Pick<Monster, 'egg'>): boolean {
+  return !!m.egg;
 }
 
 export function calcStat(s: SpeciesData, key: StatKeyHp, level: number, ev: number, natureId: string): number {
@@ -132,8 +143,9 @@ export function createMonster(speciesId: string, level: number, opts: CreateOpts
   return m;
 }
 
+/** たたかえない（ひんし、または タマゴ）。戦闘・先頭・つれあるき・経験値・全滅の 判定は みな これを 見る */
 export function isFainted(m: Monster): boolean {
-  return m.hp <= 0;
+  return m.hp <= 0 || !!m.egg;
 }
 
 /** 全回復（いこいのいえ） */

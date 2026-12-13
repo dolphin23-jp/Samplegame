@@ -138,6 +138,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
   // ───────── 伝説・準伝説・幻（§2.8。野生の 出現表には 入れない）─────────
   {
     id: 'hitoyojima', num: 229, name: 'ヒトヨジマ', types: ['water', 'ghost'], base: [100, 100, 110, 150, 120, 100],
+    eggGroups: ['none'],
     abilities: ['atokata_nashi'], hidden: 'pressure', catchRate: 3, expYield: 340, growth: 'slow', evYield: { spa: 3 },
     style: 'special', coverage: ['psychic', 'ice', 'fairy'], habitat: ['special'], rarity: 'special',
     dex: { category: 'きりのぬしモンスター', height: 12.0, weight: 3200.0, text: 'はいた きりで しまを つつみ ひとよの うちに しまを うみへ かくす。 ちずに ない しまは これが つくった まぼろしだと いう。' },
@@ -145,6 +146,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
   },
   {
     id: 'ishibumi', num: 230, name: 'イシブミ', types: ['rock', 'steel'], base: [120, 150, 140, 80, 110, 80],
+    eggGroups: ['none'],
     abilities: ['ishizue'], hidden: 'sturdy', catchRate: 3, expYield: 340, growth: 'slow', evYield: { atk: 1, def: 2 },
     style: 'physical', coverage: ['ground', 'fighting', 'dragon'], habitat: ['special'], rarity: 'special',
     dex: { category: 'きざみのぬしモンスター', height: 9.0, weight: 4800.0, text: 'せなかの せきひに とちの かたちを きざみつけ しまを うみに つなぎとめる。 きざまれた ばしょは にどと きえない。' },
@@ -152,6 +154,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
   },
   {
     id: 'hoshiyomi', num: 231, name: 'ホシヨミ', types: ['dark', 'psychic'], base: [90, 80, 85, 120, 110, 95],
+    eggGroups: ['none'],
     abilities: ['tensoku'], hidden: 'keen_eye', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 2, spe: 1 },
     style: 'special', coverage: ['psychic', 'ice', 'fire'], habitat: ['special'], rarity: 'special',
     dex: { category: 'ほしよみモンスター', height: 2.0, weight: 52.0, text: 'よぞらの ほしの いちから しまじまの きょりを はかると いう とり。 むかしの そくずたいは この とりを おって かいずを つくった。' },
@@ -159,6 +162,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
   },
   {
     id: 'amanoseki', num: 232, name: 'アマノセキ', types: ['electric', 'dragon'], base: [100, 110, 100, 90, 100, 100],
+    eggGroups: ['none'],
     abilities: ['kanmon'], hidden: 'pressure', catchRate: 3, expYield: 300, growth: 'slow', evYield: { hp: 1, atk: 1, def: 1 },
     style: 'mixed', coverage: ['steel', 'fire', 'flying'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'そらのせきもりモンスター', height: 2.4, weight: 250.0, text: 'ソラツギへ つづく そらの みちの せきしょを まもる けもの。 とおる ものの こころを みて とおすか おいかえすかを きめる。' },

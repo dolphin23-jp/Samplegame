@@ -20,6 +20,7 @@
  * - fieldFog.ts       まよい霧（はずれると もどされる・霧の 絵・はりばこ）
  * - fieldPush.ts      モンスターの 人（群れ・押して 運ぶ 子・囲い）
  */
+import { breakChain } from '../game/chain';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { getMapDef } from '../world/maps';
@@ -155,6 +156,8 @@ export class FieldScene extends Scene {
     try {
       if (!first) await this.fadeOutAsync(8);
       const def = getMapDef(id);
+      // マップを 出ると 色ちがいの 連鎖が きれる（game/chain.ts）
+      if (this.map && this.map.id !== id) breakChain(this.game.save);
       const m = parseMap(def);
       this.art = await loadFieldArt();
       const oldGround = this.ground;
