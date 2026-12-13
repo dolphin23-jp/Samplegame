@@ -7,6 +7,7 @@
  */
 import type { GoalDef, QuestDef } from '../../game/quests';
 import type { MapDef, TrainerDef } from '../types';
+import { ASHINAMI_AREA } from './ashinami';
 import { BENIGARA_AREA } from './benigara';
 import { MIDPOINT_AREA, YOTSUTSUJI_AREA } from './chuuban';
 import { HATENASHI_AREA } from './hatenashi';
@@ -28,6 +29,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   PROLOGUE_AREA,
   MOTOI_AREA,
   HATENASHI_AREA,
+  ASHINAMI_AREA,
   BENIGARA_AREA,
   MIDPOINT_AREA,
   YOTSUTSUJI_AREA,

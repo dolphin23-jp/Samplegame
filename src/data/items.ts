@@ -136,6 +136,14 @@ const BASE: ItemData[] = [
   I({ id: 'herd_fluff', name: 'ふわふわのけ', pocket: 'key', price: 0, desc: 'むれの こが おとした やわらかい け。 くらやの じいさんが あつめている。' }),
   I({ id: 'watabou_seed', name: 'わたぼうしのたね', pocket: 'held', price: 0, held: 'type_boost', heldType: 'flying', desc: 'かぜみちで ひろった わたげの たね。 もたせると ひこうタイプの わざが すこし つよくなる。' }),
   I({ id: 'tm_normal', name: 'まきもの のかけ', pocket: 'tm', price: 0, tmMove: 'nokake', desc: 'のかけを おぼえさせる まきもの。 だれでも おぼえられる まいにちの わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第1幕 西（アシナミ・タカユカ）
+  I({ id: 'bitter_grass', name: 'にがくさ', pocket: 'key', price: 0, desc: 'ひきしおの どろに だけ はえる にがい くさ。 くすりやの こが あつめている。' }),
+  I({ id: 'herb_mud', name: 'どろの くすりぐさ', pocket: 'key', price: 0, desc: 'ひきしおの どろに はえる くすりぐさ。 ねつさましの もとに なる。' }),
+  I({ id: 'reed_flower', name: 'あしの はな', pocket: 'key', price: 0, desc: 'みちしおの ときだけ ひらく うきあしの はな。' }),
+  I({ id: 'glow_moss', name: 'ひかりごけ', pocket: 'key', price: 0, desc: 'よるに あおく ひかる こけ。 くすりの しあげに つかう。' }),
+  I({ id: 'fever_medicine', name: 'ねつさましの くすり', pocket: 'key', price: 0, desc: 'ヒシが つくった ねつさましの くすり。 とても にがい。' }),
+  I({ id: 'tower_journal', name: 'たいいんの にっし', pocket: 'key', price: 0, desc: 'しずみ みはりとうで みつけた ふるい にっし。 りょうしの おかみさんに とどけよう。' }),
+  I({ id: 'tm_poison', name: 'まきもの どくのぬめり', pocket: 'tm', price: 0, tmMove: 'doku_no_numeri', desc: 'どくのぬめりを おぼえさせる まきもの。 どくの なかまが おぼえられる。 なんどでも つかえる。' }),
   // ---- 本編 第1幕 南（ベニガラだに・ベニガラまち）
   I({ id: 'beni_shirube', name: 'ベニガラのしるべいし', pocket: 'key', price: 0, desc: 'ヨハクだんが うえの ふちから ぬいた しるべいし。 もとの あなに もどそう。' }),
   I({ id: 'beni_kakera', name: 'あかいいしのかけら', pocket: 'key', price: 0, desc: 'だんの いきどまりで ひろった あかい いしの かけら。 えのぐやが あつめている。' }),

@@ -2,8 +2,8 @@
  * モトイ（ちずの はじまる かわぐちの まち。docs/v2/WORLD.md §4.2、台本は docs/v2/STORY.md §11.12〜§11.17・§11.28）。
  * まんなかを ヒトスジがわが ながれ、おおはしで にしと ひがしが つながる。にしに そくずいん・りょう・げんてんせき、
  * ひがしに いちば・てあわせじょ・みなと・とうだい。
- * もん: みなみ → しおかぜみち（sokusen1）、ひがし → あぜみち（sokusen4。にゅういん まで しまっている）、
- * にし（つつみみち）・きた（かわぞいみち）は いまは とおれない。
+ * もん: みなみ → しおかぜみち（sokusen1）、ひがし → あぜみち（sokusen4）・にし → つつみみち（sokusen2。どちらも にゅういん まで しまっている）、
+ * きた → かわぞいみち（sokusen6。ほうこくかいの あと ひらく。chuuban/act1end.ts）。
  */
 import type { GoalDef, QuestDef } from '../../game/quests';
 import { HOUSE_ENTRY } from '../maps/common';
@@ -29,7 +29,7 @@ const southArrive: Script = async (s) => {
 const westGuard: Script = async (s) => {
   const n = 'もんばん';
   if (!s.flag(F.initiated)) await s.say('わんしょうが ないと そとの\nくいきには いけないよ。', n);
-  else await s.say('つつみが こわれて なおしてる\nところ。 しつげんへは まだ むりだよ。', n);
+  else await s.say('にしは つつみみち。 その さきは\nアシナミしつげん。 しおの みちひに きを つけて！', n);
 };
 const westStop: Script = async (s) => { s.face('player', 'left'); await westGuard(s); await s.move('player', 'r'); };
 
@@ -264,10 +264,12 @@ export const MOTOI: MapDef = {
     { kind: 'trigger', x: 16, y: 45, w: 4, h: 1, hideIf: F.arrivedMotoi, script: southArrive },
     // 第1幕の おわり（おおはしの ケイ 2・きたの もん）
     ...MOTOI_ACT1_OBJECTS,
-    { kind: 'trigger', x: 1, y: 20, w: 1, h: 2, script: westStop },
+    { kind: 'trigger', x: 1, y: 20, w: 1, h: 2, hideIf: F.initiated, script: westStop },
     { kind: 'trigger', x: 54, y: 20, w: 1, h: 2, hideIf: F.initiated, script: eastStop },
   ],
   warps: [
+    { x: 0, y: 20, to: 'sokusen2', tx: 38, ty: 40, entry: 'from_motoi' },
+    { x: 0, y: 21, to: 'sokusen2', tx: 38, ty: 41, entry: 'from_motoi' },
     { x: 55, y: 20, to: 'sokusen4', tx: 1, ty: 20, entry: 'from_motoi' },
     { x: 55, y: 21, to: 'sokusen4', tx: 1, ty: 21, entry: 'from_motoi' },
     ...MOTOI_NORTH_WARPS,
@@ -276,6 +278,7 @@ export const MOTOI: MapDef = {
   entries: {
     from_sokusen1: { x: 17, y: 46, facing: 'up' },
     from_sokusen4: { x: 53, y: 20, facing: 'left' },
+    from_sokusen2: { x: 1, y: 20, facing: 'right' },
     from_sokusen6: { x: 29, y: 1, facing: 'down' },
   },
   onEnter: motoiEnter,
