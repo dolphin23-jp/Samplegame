@@ -7,6 +7,7 @@
  *   つながっている 場所の まんなかに おく（道路は 町と 町の あいだ、行き止まりの 洞窟は 町の そばに ずらす）。
  * - discovery: 踏破率（入った 場所＋見つけた 名所 / 全部）。
  */
+import { envMatches, worldEnv } from '../game/weather';
 import { isVisited } from '../game/explore';
 import { doorOf, parseMap, staticBlocked, tileAt } from '../overworld/map';
 import { SOLID, SURF } from '../overworld/tiles';
@@ -40,7 +41,8 @@ export function mapLinks(def: MapDef, flags?: Flags): MapLink[] {
     const e = def.edges?.[d];
     if (e) add(e.to, 'edge');
   }
-  for (const w of def.warps ?? []) add(w.to, 'warp');
+  // いま しまっている 出入口（when）は つかわない
+  for (const w of def.warps ?? []) if (!w.when || envMatches(w.when, worldEnv())) add(w.to, 'warp');
   for (const o of def.objects ?? []) if (o.kind === 'building' && o.to && present(o, flags)) add(o.to, 'door');
   return out;
 }
@@ -110,7 +112,7 @@ export function mapExits(def: MapDef, next: string, flags?: Flags): MapExit[] {
       out.push({ x, y, kind: 'edge', dir });
     }
   }
-  for (const w of def.warps ?? []) if (w.to === next) out.push({ x: w.x, y: w.y, kind: 'warp' });
+  for (const w of def.warps ?? []) if (w.to === next && (!w.when || envMatches(w.when, worldEnv()))) out.push({ x: w.x, y: w.y, kind: 'warp' });
   for (const o of def.objects ?? []) {
     if (o.kind !== 'building' || o.to !== next || !present(o, flags)) continue;
     const [x, y] = doorOf(o);
