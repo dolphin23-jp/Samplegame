@@ -93,6 +93,7 @@ export const TRAINER_LIST: TrainerDef[] = [
       b('kazamidori', 37, 'ようき', 'a85 s85', ['isami_mai', 'hayate_gotoku', 'hirari_giri', 'tetsukabuto_zutsuki'], 'crit_lens', 'super_luck'),
       b('kuwamogu', 37, 'いじっぱり', 'a85 s85', ['igaiga_baramaki', 'guruguru_drill', 'tetsukabuto_zutsuki', 'hayate_gotoku'], 'power_band', 'tough_claws'),
       b('hikarimai', 38, 'おくびょう', 'c85 s85', ['habataki_mai', 'inazuma_gaeri', 'yurayura_kousen', 'kogarashi_yaiba'], 'bite_berry', 'tinted_lens'),
+      b('kiraseki', 37, 'いじっぱり', 'h85 a85', ['ukiishi_wana', 'iwa_ori', 'biribiri_punch', 'yasegaman'], 'clear_berry', 'sturdy'),
       b('oobake', 39, 'いじっぱり', 'a85 s85', ['suitori_tane', 'donguri_hou', 'dashinuki_attack', 'isami_mai'], 'full_berry', 'prankster'),
     ],
   },
