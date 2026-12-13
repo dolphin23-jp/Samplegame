@@ -158,7 +158,7 @@ const seeker: Script = async (s) => {
 };
 
 export const YOTSUTSUJI: MapDef = {
-  id: M, name: 'ヨツツジ', theme: 'city', bgm: 'mh_yotsutsuji', area: 'hub2',
+  id: M, name: 'ヨツツジ', theme: 'city', bgm: 'mh_yotsutsuji', bgmNight: 'mh_yotsutsuji_night', area: 'hub2',
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night'] }, { id: 'wind_plains', volume: 0.3 }],
   fly: { x: 30, y: 46 }, townMap: { x: 0.48, y: 0.44 },
   rows: terrain(),

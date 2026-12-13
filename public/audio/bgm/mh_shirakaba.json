@@ -1,0 +1,13 @@
+{
+  "loopStart": 29.675102,
+  "loopEnd": 66.596395,
+  "sampleRate": 44100,
+  "loopStartSample": 1308672,
+  "loopEndSample": 2936901,
+  "matchScore": 0.9797,
+  "waveCorr": 0.739,
+  "source": "mh_shirakaba.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}
