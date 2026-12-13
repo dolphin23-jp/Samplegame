@@ -9,6 +9,8 @@ import { MessageScene } from '../ui/message';
 import type { MapDef, SymbolBuild, TrainerDef } from '../world/types';
 import { difficultyOf, trainerBattleOpts, wildBattleOpts } from '../game/difficulty';
 import { buildTrainerParty } from './party';
+// バトル施設（facilityLaunch.ts）なども ここから よぶ
+export { buildTrainerParty } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
 import type { Weather } from '../data/schema';

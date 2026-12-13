@@ -176,7 +176,7 @@ const AMATSU: MapDef = {
     'CC..................ppp.............pCCCCCCC',
     'CC..................ppp.............pCCCCCCC',
     'CC....pppppppp......ppp.............pCCCCCCC',
-    'CC..ppppppppppppppppppppppppppppppppp.....CC',
+    'ppppppppppppppppppppppppppppppppppppp.....CC',
     'CC..ppppppppppppppppppppppppppppppppp.....CC',
     'CC..................ppp...................CC',
     'CC...........T......ppp.....T...........T.CC',
@@ -229,6 +229,9 @@ const AMATSU: MapDef = {
     // クリア後
     { kind: 'npc', id: 'kai', x: 24, y: 28, sprite: 'kai', facing: 'down', move: 'look', showIf: FLAGS.gameClear, script: kaiPostgame },
     { kind: 'npc', x: 12, y: 20, sprite: 'scientist', facing: 'down', move: 'look', showIf: FLAGS.gameClear, text: 'カネヤマこうどうの いちばん おくで\nじめんが うなる おとが するらしい。\nだいちの おう ツチノミヤかも しれない！' },
+    // クリア後: にしの はしから バトル施設の こじまへ（クリアまでは みはりが とおさない）
+    { kind: 'npc', x: 1, y: 19, sprite: 'guard', facing: 'right', move: 'still', hideIf: FLAGS.gameClear, text: 'この さきの こじまは つよい トレーナーの やかた。\nそらの おうじゃに なった ものしか とおせないよ。' },
+    { kind: 'sign', x: 3, y: 18, style: 'post', text: '← かざしるべの やかた\nそらの おうじゃに なった トレーナーの しょうぶの やかた' },
     { kind: 'symbol', x: 39, y: 8, species: ENC.kumoei.species, level: ENC.kumoei.level, flag: 'sym_kumoei', text: ENC.kumoei.text },
     { kind: 'item', x: 6, y: 36, item: 'dawn_stone', flag: 'item_amatsushima_1' },
     { kind: 'item', x: 40, y: 3, item: 'tm23', flag: 'item_amatsushima_2' },
@@ -240,6 +243,7 @@ const AMATSU: MapDef = {
   warps: [
     ...rowWarps(20, 22, 39, 'sky_bridge', 12, 1, 'down'),
     { x: 43, y: 13, to: 'sky_altar', tx: 9, ty: 24, facing: 'up' },
+    { x: 0, y: 19, to: 'kazashirube', tx: 22, ty: 11, facing: 'left' },
   ],
   encounters: ENC.amatsushima,
   fly: { x: 16, y: 33 },

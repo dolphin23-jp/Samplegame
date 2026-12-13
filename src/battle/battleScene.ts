@@ -41,6 +41,11 @@ export interface BattleSetup {
   weather: Weather | null;
   /** むずかしさ・ぬしの オーラなど（launch.ts が きめる。下の 既定値を うわがき） */
   opts?: Partial<BattleOpts>;
+  /**
+   * バトル施設の しょうぶ（src/game/facility.ts）。経験値・賞金なし、バッグは つかえない（にげる・つかまえるは トレーナー戦なので もとから できない）。
+   * 手持ちは 呼ぶ側が レベルを そろえた 写しに さしかえておく。
+   */
+  facility?: boolean;
 }
 
 /**
@@ -162,6 +167,8 @@ export class BattleScene extends Scene {
       symbol: setup.symbol,
       enemyItems: tr?.items,
       shift: s.settings.battleStyle === 'shift',
+      noExp: setup.facility,
+      noPrize: setup.facility,
       ...setup.opts,
     });
     this.showTrainer.enemy = setup.kind === 'trainer';
@@ -299,6 +306,8 @@ export class BattleScene extends Scene {
         this.queueMoney(e.amount);
         break;
       case 'end':
+        // 賞金の ない しょうぶ（バトル施設）でも 負けた トレーナーの ひとことは 出す
+        if (this.setup.facility && e.result === 'win') this.queueTrainerLose();
         break;
     }
   }
@@ -446,6 +455,12 @@ export class BattleScene extends Scene {
   }
 
   private queueMoney(amount: number): void {
+    this.queueTrainerLose();
+    this.queue(this.call(() => addMoney(this.game.save, amount)));
+  }
+
+  /** 負けた トレーナーが もどってきて ひとこと */
+  private queueTrainerLose(): void {
     const tr = this.setup.trainer;
     if (tr) {
       const s = this.game.save;
@@ -456,7 +471,6 @@ export class BattleScene extends Scene {
         this.say(lose, 90),
       );
     }
-    this.queue(this.call(() => addMoney(this.game.save, amount)));
   }
 
   // ---- カプセルを投げる
@@ -788,9 +802,10 @@ export class BattleScene extends Scene {
         if (this.moveCursor >= b.player.mon.moves.length) this.moveCursor = 0;
         return;
       case 1:
-        if (b.itemBlockReason) {
+        const itemBlock = this.setup.facility ? 'この しょうぶでは どうぐは つかえない！' : b.itemBlockReason;
+        if (itemBlock) {
           this.mode = 'steps';
-          this.queue(this.say(b.itemBlockReason), this.call(() => this.openCommand()));
+          this.queue(this.say(itemBlock), this.call(() => this.openCommand()));
           return;
         }
         this.mode = 'wait';

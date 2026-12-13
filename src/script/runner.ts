@@ -177,6 +177,7 @@ export class ScriptRunner {
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
       weather: (w) => f.setWeather(w),
       setDifficulty: (d) => { save.settings.difficulty = d; },
+      ext: async (fn) => fn({ game: g, field: f }),
     };
     return ctx;
   }

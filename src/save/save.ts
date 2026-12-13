@@ -4,6 +4,7 @@
  */
 import type { Monster } from '../game/monster';
 import { DEFAULT_DIFFICULTY, type Difficulty } from '../game/difficulty';
+import type { FacilitySave } from '../game/facility';
 
 export const SAVE_VERSION = 2;
 
@@ -57,6 +58,8 @@ export interface SaveData {
   /** むしよけの残り歩数 */
   repel: number;
   settings: Settings;
+  /** バトル施設（かざしるべの やかた）の きろく。はじめて 入るまで 無い（src/game/facility.ts の getFacility で 読む） */
+  facility?: FacilitySave;
 }
 
 export const BOX_COUNT = 8;

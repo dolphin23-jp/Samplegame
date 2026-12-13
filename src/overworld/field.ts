@@ -568,7 +568,7 @@ export class FieldScene extends Scene {
   // ------------------------------------------------------------ つれあるき
   /** つれあるきに 出る 手持ち（せっていが OFF・全員 たおれている なら null） */
   followerLead(): Monster | null {
-    if (this.game.save.settings.follower === false) return null;
+    if (this.game.save.settings.follower === false || this.map?.def.noFollower) return null;
     return this.game.save.party.find((m) => !isFainted(m)) ?? null;
   }
 

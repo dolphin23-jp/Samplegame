@@ -61,6 +61,10 @@ export interface BattleOpts {
   noItems?: boolean;
   /** がくしゅうのわ で 戦っていない 仲間が もらう 割合（ふだんは 0.5） */
   expShareRate?: number;
+  /** 経験値・努力値を くばらない（バトル施設など。レベルを 一時的に そろえた たたかい） */
+  noExp?: boolean;
+  /** 勝っても 賞金を もらわない（バトル施設など） */
+  noPrize?: boolean;
 }
 
 const STAT_NAMES: Record<BoostKey, string> = {
@@ -370,6 +374,8 @@ export class Battle {
     if (!alive(1)) {
       if (this.opts.kind === 'trainer') {
         this.msg(`${this.opts.trainerName}との しょうぶに かった！`);
+      }
+      if (this.opts.kind === 'trainer' && !this.opts.noPrize) {
         const last = this.sides[1].party[this.sides[1].party.length - 1];
         let prize = (this.opts.prizeBase ?? 40) * (last?.level ?? 5);
         if (this.sides[0].party.some((m) => m.item && ITEMS[m.item]?.held === 'amulet_coin')) prize *= 2;
@@ -1448,6 +1454,7 @@ export class Battle {
    * その相手と 戦った 仲間は まるごと、がくしゅうのわ が オンなら 戦っていない 仲間も 半分。
    */
   private awardExp(foe: Combatant): void {
+    if (this.opts.noExp) return;
     const s = speciesOf(foe.mon);
     const party = this.sides[0].party;
     party.forEach((m, i) => {
