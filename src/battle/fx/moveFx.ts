@@ -93,6 +93,7 @@ const STATUS_SPECIAL: Record<string, RecipeId> = {
   toxic_spikes: 'hazard', rest: 'heal', weather_heal: 'heal', roost: 'heal', heal_bell: 'heal', leech_seed: 'seed',
   trick: 'swap', pain_split: 'swap', haze: 'haze', defog: 'haze', trick_room: 'field', tailwind: 'gust', roar: 'sound',
   focus_energy: 'buff', belly_drum: 'buff', taunt: 'debuff', yawn: 'powder', sleep_talk: 'glow',
+  ally_cheer: 'buff', draw_fire: 'glow', spread_guard: 'screen',
 };
 
 const KICK = /キック|げり|けり/;

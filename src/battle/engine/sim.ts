@@ -6,9 +6,11 @@
  *
  * A は Battle の player の側、B は enemy の側（トレーナー戦）。手持ちは 写しを 使うので、渡した モンスターは 変わらない。
  * A の側も 同じ AI（chooseAction）が えらぶ。A が 相手を 倒すと ふだんどおり 経験値が 入る（写しの ほうに）。
+ * ダブルバトルは battle: { format: 'double' }（どちらの 側も aiDouble.ts の AI）。
  */
 import type { Monster } from '../../game/monster';
 import { chooseAction, chooseReplacement, type AiLevel } from './ai';
+import { chooseDoubleActions, chooseReplacementDouble } from './aiDouble';
 import { Battle, type BattleOpts } from './battle';
 import type { Action, BattleEvent } from './state';
 
@@ -50,7 +52,16 @@ export function simulateBattle(partyA: Monster[], partyB: Monster[], opts: SimOp
   const log = opts.onEvents ?? (() => {});
   log(b.start());
   for (let guard = 0; b.phase !== 'end' && guard < maxTurns * 6; guard++) {
-    if (b.phase === 'action') {
+    if (b.phase === 'action' && b.isDouble) {
+      if (b.field.turn >= maxTurns) break;
+      const acts = chooseDoubleActions(b, 0, { level: levelA, bag: bagA });
+      for (const a of acts) if (a?.kind === 'item') { const i = bagA.indexOf(a.item); if (i >= 0) bagA.splice(i, 1); }
+      log(b.submit(acts));
+    } else if (b.isDouble && (b.phase === 'switch' || b.phase === 'pivot')) {
+      const i = chooseReplacementDouble(b, 0, b.switchSlot, b.phase === 'pivot', levelA);
+      if (i < 0) break;
+      log(b.submitSwitch(i));
+    } else if (b.phase === 'action') {
       if (b.field.turn >= maxTurns) break;
       let act: Action = { kind: 'move', slot: 0 };
       if (!b.isForced(0)) act = chooseAction(b, 0, { level: levelA, bag: bagA });

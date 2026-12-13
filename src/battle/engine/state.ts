@@ -8,6 +8,12 @@ import type { Monster } from '../../game/monster';
 
 export type Side = 0 | 1; // 0 = プレイヤー、1 = 相手
 
+/** シングル（1 対 1）か ダブル（2 対 2） */
+export type BattleFormat = 'single' | 'double';
+
+/** 場の 位置（ダブルでは slot 0・1。シングルは いつも 0） */
+export interface Pos { side: Side; slot: number }
+
 export interface Volatile {
   confusion: number;
   flinch: boolean;
@@ -31,6 +37,12 @@ export interface Volatile {
   moved: boolean;
   /** ひんしの処理を済ませた */
   faintDone: boolean;
+  /** ダブル: このターン 味方に おうえんされた（技の 威力 1.5 倍） */
+  cheer: boolean;
+  /** ダブル: このターン 相手の 技を ひきつけている */
+  drawFire: boolean;
+  /** ダブル: ためる技の ねらい（2 ターン目に つかう） */
+  aim: Pos | null;
 }
 
 export function freshVolatile(): Volatile {
@@ -38,6 +50,7 @@ export function freshVolatile(): Volatile {
     confusion: 0, flinch: false, protect: false, protectChain: 0, endure: false, leechSeed: false, taunt: 0, yawn: 0,
     charging: null, semi: false, recharge: false, focusEnergy: false, choiceLock: null, flashFire: false, roost: false,
     turnsOut: 0, toxic: 0, lastMove: null, damageTaken: null, moved: false, faintDone: false,
+    cheer: false, drawFire: false, aim: null,
   };
 }
 
@@ -45,6 +58,8 @@ export interface Combatant {
   mon: Monster;
   index: number; // 手持ちの何番目か
   side: Side;
+  /** 場の 位置（ダブルで 0・1。シングルは 0） */
+  slot: number;
   stats: Stats;
   boosts: Record<BoostKey, number>;
   types: TypeId[];
@@ -58,11 +73,16 @@ export function freshBoosts(): Record<BoostKey, number> {
 
 export interface SideState {
   party: Monster[];
+  /** 場の 1 番目（slots[0] と 同じもの。シングルでは これだけ） */
   active: Combatant | null;
+  /** 場の モンスター（シングルは 1 つ、ダブルは 2 つ。あいた 場所は null） */
+  slots: (Combatant | null)[];
   hazards: { rocks: boolean; spikes: number; tspikes: number };
   reflect: number;
   lightScreen: number;
   tailwind: number;
+  /** ダブル: このターン まとめて ねらう 技を ふせぐ */
+  spreadGuard: boolean;
 }
 
 /** いまの フィールド（画面は Battle.terrain をそのまま 表示する） */
@@ -82,7 +102,8 @@ export interface FieldState {
 }
 
 export type Action =
-  | { kind: 'move'; slot: number } // slot -1 = わるあがき（やけっぱち）
+  /** slot -1 = わるあがき（やけっぱち）。aim はダブルで ねらう 位置（省略なら 正面の 相手） */
+  | { kind: 'move'; slot: number; aim?: Pos }
   | { kind: 'switch'; to: number }
   | { kind: 'item'; item: string; target: number; moveSlot?: number }
   | { kind: 'ball'; item: string }
@@ -90,17 +111,21 @@ export type Action =
 
 export type BattleResult = 'win' | 'lose' | 'run' | 'caught' | 'flee';
 
+/**
+ * side と slot で モンスターを さす イベントは、slot が 0 なら slot を はぶく（シングルは いつも はぶかれる）。
+ * use の targets は ダブルで ねらった 位置（まとめて あたる 技は 全員）。
+ */
 export type BattleEvent =
   | { t: 'msg'; text: string }
   /** くりだした（snap はその時点の見た目。画面はこれを表示する） */
-  | { t: 'send'; side: Side; index: number; snap: Snap }
-  | { t: 'recall'; side: Side }
-  | { t: 'use'; side: Side; move: string }
-  | { t: 'hit'; side: Side; eff: number; crit: boolean }
-  | { t: 'hp'; side: Side; hp: number }
-  | { t: 'faint'; side: Side }
-  | { t: 'status'; side: Side; status: MajorStatus | null }
-  | { t: 'boost'; side: Side; stat: BoostKey; delta: number }
+  | { t: 'send'; side: Side; slot?: number; index: number; snap: Snap }
+  | { t: 'recall'; side: Side; slot?: number }
+  | { t: 'use'; side: Side; slot?: number; move: string; targets?: Pos[] }
+  | { t: 'hit'; side: Side; slot?: number; eff: number; crit: boolean }
+  | { t: 'hp'; side: Side; slot?: number; hp: number }
+  | { t: 'faint'; side: Side; slot?: number }
+  | { t: 'status'; side: Side; slot?: number; status: MajorStatus | null }
+  | { t: 'boost'; side: Side; slot?: number; stat: BoostKey; delta: number }
   | { t: 'weather'; weather: Weather | null }
   /** フィールドが はじまった・おわった（null） */
   | { t: 'terrain'; terrain: Terrain | null }

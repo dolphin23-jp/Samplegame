@@ -91,7 +91,18 @@ export type SpecialEffect =
   | 'defog' // 両方の場の設置物と壁を払い、相手の回避 -1
   | 'super_fang' // half_hp と同じ（別名）
   | 'terrain_pulse' // フィールドに あわせて タイプが かわり 威力 2 倍（地面に いるときだけ）
+  | 'ally_cheer' // ダブル: そのターン 味方の 技の 威力 1.5 倍（味方が もう 動いていたら 失敗）
+  | 'draw_fire' // ダブル: そのターン 相手の 1 体を ねらう 技を 自分に ひきつける（シングルでは 失敗）
+  | 'spread_guard' // ダブル: そのターン 味方の 場を まとめて ねらう 技から まもる（連続で 使うと 失敗しやすい）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
+
+/**
+ * 技の 対象（ダブルバトルで 意味が ある。シングルでは 'self'・場の技 以外は みな 相手 1 体）。
+ * foe: となりの 相手 1 体 / any: 自分以外の だれか 1 体（味方も えらべる） / ally: 味方 1 体 / self: 自分
+ * allySide: 味方の 場 / foeSide: 相手の 場 / foes: 相手 全員（まとめて） / all: 自分以外 全員（味方も まきこむ）
+ * field: 場 全体（天気・フィールドなど） / randomFoe: 相手の だれか 1 体（でたらめ）
+ */
+export type MoveTarget = 'foe' | 'any' | 'ally' | 'self' | 'allySide' | 'foeSide' | 'foes' | 'all' | 'field' | 'randomFoe';
 
 export interface MoveData {
   id: string;
@@ -106,8 +117,10 @@ export interface MoveData {
   pp: number;
   /** 優先度（-7〜+5、省略は 0） */
   prio?: number;
-  /** 対象。省略時: 攻撃技と相手への変化技は 'foe'、自分を強化する技は 'self' */
-  target?: 'foe' | 'self' | 'field';
+  /** 対象（くわしくは MoveTarget）。省略時は targetOf()（src/data/moves.ts）が 効果から きめる */
+  target?: MoveTarget;
+  /** ダブルバトル向けの技（覚える技の 自動生成と、野生・トレーナーの 技えらびには 入れない） */
+  doubles?: boolean;
   flags?: MoveFlag[];
   /** 急所ランクの上乗せ（急所に当たりやすい技は 1） */
   crit?: number;

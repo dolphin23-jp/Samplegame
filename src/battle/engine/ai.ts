@@ -11,6 +11,8 @@
  * - 相手の モンスターは 見えた ことだけで 考える。特性は はたらいて 見えたときだけ（Battle.abilityKnown）、
  *   技は つかった技（Battle.knownMoves）と「タイプ一致の 技を もっている」という 見こみ、
  *   控えは 場に 出てきた モンスター（Battle.wasSeen）だけ。
+ *
+ * ダブルバトルは aiDouble.ts が ここの 部品（makeCtx・scoreMove など）を 1 体と 1 体の 組ごとに つかう。
  */
 import { ITEMS } from '../../data/items';
 import { MOVES } from '../../data/moves';
@@ -51,7 +53,7 @@ function guessedMoves(c: Combatant): MoveData[] {
  * 相手の側は、つかった技＋その種族が そのレベルで ふつう 覚えている技（図鑑で わかる 知識）。
  * タイプ一致の 攻撃技が 見あたらなければ、それも あると 見こむ。
  */
-function movesSeenBy(b: Battle, side: Side, c: Combatant): MoveData[] {
+export function movesSeenBy(b: Battle, side: Side, c: Combatant): MoveData[] {
   if (c.side === side) return c.mon.moves.filter((s) => s.pp > 0).map((s) => MOVES[s.id]).filter((m): m is MoveData => !!m);
   if (c.v.charging && MOVES[c.v.charging]) return [MOVES[c.v.charging]];
   if (c.v.choiceLock && MOVES[c.v.choiceLock]) return [MOVES[c.v.choiceLock]];
@@ -137,7 +139,7 @@ export function koChance(d: DmgRange, def: Combatant, mv: MoveData): number {
 }
 
 /** a が d より 先に 動く 確率（優先度 → すばやさ。同じなら 半分。さかさまのへやは 逆） */
-function firstProb(b: Battle, a: Combatant, aPrio: number, d: Combatant, dPrio: number): number {
+export function firstProb(b: Battle, a: Combatant, aPrio: number, d: Combatant, dPrio: number): number {
   if (aPrio !== dPrio) return aPrio > dPrio ? 1 : 0;
   const sa = b.speedOf(a);
   const sd = b.speedOf(d);
@@ -147,7 +149,7 @@ function firstProb(b: Battle, a: Combatant, aPrio: number, d: Combatant, dPrio: 
 
 // ------------------------------------------------------------ 場面の まとめ
 
-interface Threat {
+export interface Threat {
   /** 相手が いちばん 使いそうな 攻撃 */
   best: MoveData | null;
   avg: number;
@@ -159,10 +161,12 @@ interface Threat {
   actP: number;
 }
 
-interface Ctx {
+export interface Ctx {
   b: Battle;
   side: Side;
   lv: number;
+  /** 交代先に しない 手持ち（ダブル: 場の 2 体と、もう 1 体が えらんだ 交代先） */
+  exclude?: number[];
   me: Combatant;
   /** 相手（見えている 姿） */
   foe: Combatant;
@@ -207,9 +211,8 @@ function threatOf(b: Battle, foe: Combatant, me: Combatant, moves: MoveData[]): 
   return { best, avg: bestV, max, koP, prio: best ? b.priorityOf(foe, best) : 0, actP };
 }
 
-function makeCtx(b: Battle, side: Side, lv: number): Ctx {
-  const me = b.sides[side].active!;
-  const foeRaw = b.sides[otherSide(side)].active!;
+/** me（自分の 場の 1 体）から 見た 相手 foeRaw との 場面（シングルは 場の 2 体。ダブルは 組ごとに よぶ） */
+export function makeCtx(b: Battle, side: Side, lv: number, me: Combatant = b.sides[side].active!, foeRaw: Combatant = b.sides[otherSide(side)].active!): Ctx {
   const foe = viewOf(b, side, foeRaw);
   const foeMoves = movesSeenBy(b, side, foeRaw);
   const threat = threatOf(b, foe, me, foeMoves);
@@ -240,7 +243,7 @@ function makeCtx(b: Battle, side: Side, lv: number): Ctx {
 }
 
 /** 1 対 1 の 有利さ（-1〜+1）。mine が hp の とき、相手 foe（見えている姿）と 殴りあったら どちらが 先に 倒れるか */
-function matchupOf(b: Battle, mine: Combatant, hp: number, foe: Combatant, foeMoves: MoveData[]): number {
+export function matchupOf(b: Battle, mine: Combatant, hp: number, foe: Combatant, foeMoves: MoveData[]): number {
   if (hp <= 0) return -1;
   let myBest = 0;
   for (const s of mine.mon.moves) {
@@ -262,7 +265,7 @@ function matchupOf(b: Battle, mine: Combatant, hp: number, foe: Combatant, foeMo
 }
 
 /** 交代で 出たときの 設置技の ダメージ */
-function hazardLoss(b: Battle, side: Side, c: Combatant): number {
+export function hazardLoss(b: Battle, side: Side, c: Combatant): number {
   if (c.ability === 'magic_guard') return 0;
   const h = b.sides[side].hazards;
   let d = 0;
@@ -272,12 +275,13 @@ function hazardLoss(b: Battle, side: Side, c: Combatant): number {
 }
 
 /** 相手の 見えている 控え（場に 出たことが あり、まだ 戦える） */
-function seenBench(b: Battle, side: Side): Combatant[] {
+export function seenBench(b: Battle, side: Side): Combatant[] {
   const os = otherSide(side);
   const act = b.sides[os].active;
+  const on = b.isDouble ? b.onField(os) : [];
   return b.sides[os].party
     .map((m, i) => ({ m, i }))
-    .filter(({ m, i }) => !isFainted(m) && b.wasSeen(m) && i !== act?.index)
+    .filter(({ m, i }) => !isFainted(m) && b.wasSeen(m) && (b.isDouble ? !on.includes(i) : i !== act?.index))
     .map(({ i }) => viewOf(b, side, b.previewCombatant(os, i)));
 }
 
@@ -671,7 +675,7 @@ export function scoreMoveFor(b: Battle, side: Side, mv: MoveData, lv = 2): numbe
   return scoreMove(makeCtx(b, side, lv), mv);
 }
 
-function scoreMove(ctx: Ctx, mv: MoveData | undefined): number {
+export function scoreMove(ctx: Ctx, mv: MoveData | undefined): number {
   if (!mv) return -1;
   return mv.cat === 'status' ? scoreStatus(ctx, mv) : scoreAttack(ctx, mv);
 }
@@ -686,7 +690,7 @@ function bestSwitch(ctx: Ctx, entryHit = true): SwitchPick | null {
   const cur = matchupOf(b, me, me.mon.hp, foe, foeMoves);
   let best: SwitchPick | null = null;
   b.sides[side].party.forEach((m, i) => {
-    if (i === me.index || isFainted(m)) return;
+    if (i === me.index || isFainted(m) || ctx.exclude?.includes(i)) return;
     const c = b.previewCombatant(side, i);
     // 交代先が うける 一撃: 相手は いまの 自分を ねらって 技を えらぶが、読まれている かもしれないので 多めに 見る
     let hit = 0;
@@ -707,7 +711,7 @@ function bestSwitch(ctx: Ctx, entryHit = true): SwitchPick | null {
   return pick;
 }
 
-function switchOption(ctx: Ctx): { action: Action; score: number } | null {
+export function switchOption(ctx: Ctx): { action: Action; score: number } | null {
   const { me, lv } = ctx;
   const sw = bestSwitch(ctx, true);
   if (!sw) return null;
@@ -722,7 +726,7 @@ function switchOption(ctx: Ctx): { action: Action; score: number } | null {
   return { action: { kind: 'switch', to: sw.to }, score };
 }
 
-function itemOption(ctx: Ctx, bag: readonly string[]): { action: Action; score: number } | null {
+export function itemOption(ctx: Ctx, bag: readonly string[]): { action: Action; score: number } | null {
   if (!bag.length) return null;
   const { me, threat, lv } = ctx;
   const max = me.stats.hp;

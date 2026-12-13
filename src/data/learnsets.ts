@@ -20,7 +20,8 @@ const BANNED = new Set(['struggle']);
 
 function usable(m: MoveData): boolean {
   // フィールドの技は 自動生成に 入れない（あとから 足した技で ほかの種族の 覚える技が ずれないように）
-  return !BANNED.has(m.id) && m.special !== 'ohko' && m.special !== 'struggle' && !m.terrain && m.special !== 'terrain_pulse';
+  // ダブルバトル向けの技も 同じ（EXTRA で 足す）
+  return !BANNED.has(m.id) && m.special !== 'ohko' && m.special !== 'struggle' && !m.terrain && m.special !== 'terrain_pulse' && !m.doubles;
 }
 
 /** 自動生成のあとに 足す技（フィールドの技）。フィールドを よぶ 特性の 系統と、にあう 種族だけ */
@@ -30,6 +31,12 @@ const EXTRA: Record<string, [number, string][]> = {
   kujiko: [[22, 'niwa_kodama'], [28, 'yumeutsutsu_niwa']], daikichi: [[22, 'niwa_kodama'], [28, 'yumeutsutsu_niwa']], kintsugi: [[38, 'yumeutsutsu_niwa']],
   watabo: [[20, 'niwa_kodama']], watagumo: [[20, 'niwa_kodama'], [28, 'asamoya_niwa']], watahime: [[20, 'niwa_kodama'], [28, 'asamoya_niwa']],
   konpei: [[30, 'asamoya_niwa']], kiraboshi: [[30, 'asamoya_niwa']],
+  // ダブルバトル向けの技（おうえん・ひきつけ・まとめてまもる）。にあう 種族だけ
+  komaneki: [[27, 'ouen_yell']], fukumaneki: [[27, 'ouen_yell']], oriko: [[29, 'ouen_yell']], senbazuru: [[29, 'ouen_yell']],
+  tsukimidango: [[33, 'ouen_yell']],
+  kororin: [[30, 'kocchi_kocchi']], nebukuro: [[30, 'kocchi_kocchi']], horafuki: [[28, 'kocchi_kocchi']], jaodori: [[32, 'kocchi_kocchi']],
+  urokoro: [[32, 'matomete_guard']], maruuroko: [[32, 'matomete_guard']], runemask: [[30, 'matomete_guard']],
+  nagakubi: [[36, 'matomete_guard']], kodairyu: [[36, 'matomete_guard']],
 };
 
 /** 進化の段階（1 = たね、2、3） */
@@ -119,9 +126,9 @@ export function learnsetOf(s: SpeciesData): [number, string][] {
   return out;
 }
 
-/** そのレベルまでに覚える技のうち、新しいもの 4 つ（野生や トレーナーの モンスター用） */
+/** そのレベルまでに覚える技のうち、新しいもの 4 つ（野生や トレーナーの モンスター用。ダブルバトル向けの技は 入れない） */
 export function movesAtLevel(s: SpeciesData, level: number): string[] {
-  const ls = learnsetOf(s).filter(([lv]) => lv <= level).map(([, id]) => id);
+  const ls = learnsetOf(s).filter(([lv, id]) => lv <= level && !MOVES[id]?.doubles).map(([, id]) => id);
   const uniq = [...new Set(ls)];
   return uniq.slice(-4);
 }
