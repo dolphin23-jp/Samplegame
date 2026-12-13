@@ -60,7 +60,7 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
     abilities: ['keen_eye', 'hidokei'], hidden: 'early_bird', catchRate: 190, expYield: 58, growth: 'medium_fast', evYield: { spe: 1 },
     evo: [{ to: 'kagehakari', level: 30 }], style: 'physical', coverage: ['steel', 'ground'], habitat: ['special'], rarity: 'common',
     dex: { category: 'みはりモンスター', height: 0.4, weight: 1.0, text: 'さきゅうの うえで まっすぐ たって みはりを する。 かげの ながさで いまの じかんを しっている。' },
-    art: 'A small meerkat standing bolt upright on a dune with a little brass sundial plate on its belly, its long shadow pointing the hour. Sand tan, brass and dark eye patches; cute.',
+    art: 'A small meerkat standing bolt upright and alert with a little brass sundial plate on its belly and a thin tail used as a prop. Sand tan, brass and dark eye patches; cute.',
   },
   {
     id: 'kagehakari', num: 192, name: 'カゲハカリ', types: ['steel', 'normal'], base: [75, 100, 95, 50, 80, 85],
@@ -89,7 +89,7 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
     abilities: ['slush_rush', 'run_away'], hidden: 'thick_fat', catchRate: 190, expYield: 58, growth: 'medium_fast', evYield: { atk: 1 },
     evo: [{ to: 'yukiwatari', level: 30 }], style: 'physical', coverage: ['normal', 'fighting'], habitat: ['snow'], rarity: 'common',
     dex: { category: 'そりいぬモンスター', height: 0.5, weight: 10.0, text: 'ちいさな そりを ひくのが だいすき。 にもつが おもいほど うれしそうに しっぽを ふる。' },
-    art: 'A fluffy sled-dog pup with a little harness, a frosty blue-white coat, a curled tail and one blue and one amber eye, pulling a tiny sled. White, slate grey and ice blue; cute.',
+    art: 'A fluffy sled-dog pup with a little harness, a frosty blue-white coat, a curled tail and one blue and one amber eye and a tiny sled harness strap. White, slate grey and ice blue; cute.',
   },
   {
     id: 'yukiwatari', num: 196, name: 'ユキワタリ', types: ['ice', 'fighting'], base: [85, 105, 75, 50, 65, 105],

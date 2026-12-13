@@ -54,6 +54,8 @@ FRONT_FACES_RIGHT = {
     # ミハテ地方（v2）
     "hikoro", "susurou", "hariko", "namibari", "hanekoma", "hitsujigumo", "hitsujigumo_hizakari",
     "hitsujigumo_kosame", "tobiko", "yagori_mihate",
+    # ミハテ地方 第 2 幕
+    "soriko",
 }
 
 
