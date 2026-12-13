@@ -222,7 +222,7 @@ type SettingRow =
   | { kind: 'option'; label: string; help: string; options: string[]; get: () => number; set: (i: number) => void }
   | { kind: 'back'; label: string; help: string };
 
-/** 1 行の高さ（iPad で 44pt 以上） */
+/** 1 行の高さ（iPad で 44pt 以上）。行が ふえて 入りきらないときは、もどるボタンの上に 収まるまで つめる */
 const SET_ROW = 30;
 const SET_Y = 42;
 /** 音量の目盛り（10 こ）と左右の矢印の位置 */
@@ -231,14 +231,15 @@ const VOL = { minus: 228, blocks: 270, block: 18, plus: 456, value: 520 };
 const CHIP = { x: 232, right: W - 20, gap: 6 };
 const BACK_BTN = { x: W - 152, y: H - 50, w: 132, h: 40 };
 
-function chipRect(n: number, k: number, y: number) {
+function chipRect(n: number, k: number, y: number, h = SET_ROW) {
   const w = Math.min(112, Math.floor((CHIP.right - CHIP.x - (n - 1) * CHIP.gap) / n));
-  return { x: CHIP.x + k * (w + CHIP.gap), y, w, h: SET_ROW };
+  return { x: CHIP.x + k * (w + CHIP.gap), y, w, h };
 }
 
 export class SettingsScene extends Scene {
   private cursor = 0;
   private rows: SettingRow[];
+  private rowH = SET_ROW;
 
   constructor(game: Game, _field: FieldScene | null) {
     super(game);
@@ -253,20 +254,23 @@ export class SettingsScene extends Scene {
         get: () => s.textSpeed, set: (i) => { s.textSpeed = i as 0 | 1 | 2 | 3; } },
       { kind: 'option', label: 'そうさボタン', help: 'がめんの ボタン（タッチだけ: ボタンなしで ぜんぶ タップ）', options: ['じどう', 'いつも', 'かくす', 'タッチだけ'],
         get: () => touch.indexOf(s.touchControls), set: (i) => { s.touchControls = touch[i]; } },
-      { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーションを みるか どうか', options: ['みる', 'みない'],
-        get: () => (s.battleAnim ? 0 : 1), set: (i) => { s.battleAnim = i === 0; } },
+      { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーション（はやい: 2ばいの はやさ）', options: ['ふつう', 'はやい', 'みない'],
+        get: () => (!s.battleAnim ? 2 : s.battleSpeed === 2 ? 1 : 0), set: (i) => { s.battleAnim = i < 2; s.battleSpeed = i === 1 ? 2 : 1; } },
       { kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（いれかえ）', options: ['いれかえ', 'かちぬき'],
         get: () => (s.battleStyle === 'shift' ? 0 : 1), set: (i) => { s.battleStyle = i === 0 ? 'shift' : 'set'; } },
       { kind: 'option', label: 'わざの こうか', help: 'あった ことの ある あいてに わざの こうかを だす', options: ['だす', 'ださない'],
         get: () => (s.typeHints ? 0 : 1), set: (i) => { s.typeHints = i === 0; } },
       { kind: 'option', label: 'じどう レポート', help: 'いこいのいえで やすんだら レポートを かく', options: ['かく', 'かかない'],
         get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
+      { kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
+        get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
       { kind: 'back', label: 'もどる', help: 'せっていを おわる' },
     ];
+    this.rowH = Math.min(SET_ROW, Math.floor((BACK_BTN.y - 10 - SET_Y) / (this.rows.length - 1)));
   }
 
   private rowY(i: number): number {
-    return SET_Y + i * SET_ROW;
+    return SET_Y + i * this.rowH;
   }
 
   private close(): void {
@@ -322,16 +326,16 @@ export class SettingsScene extends Scene {
       const focus = () => { if (this.cursor !== i) this.cursor = i; };
       if (r.kind === 'volume') {
         const level = (x: number) => Math.max(0, Math.min(10, Math.floor((x - VOL.blocks) / VOL.block) + 1));
-        hits.add(`set:${i}:minus`, { x: VOL.minus - 10, y, w: 36, h: SET_ROW }, { tap: () => { focus(); this.apply(r, r.get() - 1); } });
-        hits.add(`set:${i}:plus`, { x: VOL.plus - 10, y, w: 36, h: SET_ROW }, { tap: () => { focus(); this.apply(r, r.get() + 1); } });
-        hits.add(`set:${i}:bar`, { x: VOL.blocks - 6, y, w: VOL.block * 10 + 8, h: SET_ROW }, {
+        hits.add(`set:${i}:minus`, { x: VOL.minus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() - 1); } });
+        hits.add(`set:${i}:plus`, { x: VOL.plus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() + 1); } });
+        hits.add(`set:${i}:bar`, { x: VOL.blocks - 6, y, w: VOL.block * 10 + 8, h: this.rowH }, {
           tap: (p) => { focus(); this.apply(r, level(p.x)); },
           drag: (dr) => { focus(); this.apply(r, level(dr.x)); },
         });
       } else {
-        r.options.forEach((_, k) => hits.add(`set:${i}:${k}`, chipRect(r.options.length, k, y), { tap: () => { focus(); this.apply(r, k); } }));
+        r.options.forEach((_, k) => hits.add(`set:${i}:${k}`, chipRect(r.options.length, k, y, this.rowH), { tap: () => { focus(); this.apply(r, k); } }));
       }
-      hits.add(`set:${i}`, { x: 12, y, w: CHIP.x - 16, h: SET_ROW }, { highlight: false, tap: () => { if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); } } });
+      hits.add(`set:${i}`, { x: 12, y, w: CHIP.x - 16, h: this.rowH }, { highlight: false, tap: () => { if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); } } });
     });
     hits.add('set:win', { x: 4, y: 4, w: W - 8, h: H - 8 }, { highlight: false, tap: () => undefined });
     hits.dispatch(inp, () => this.close());
@@ -348,7 +352,7 @@ export class SettingsScene extends Scene {
       const ty = y + 7;
       if (i === this.cursor) {
         ctx.fillStyle = UI.fillShade;
-        ctx.fillRect(12, y + 1, W - 24, SET_ROW - 2);
+        ctx.fillRect(12, y + 1, W - 24, this.rowH - 2);
         drawCursor(ctx, 18, ty);
       }
       f.draw(ctx, r.label, 32, ty, UI.text, UI.shadow);
@@ -377,12 +381,12 @@ export class SettingsScene extends Scene {
 
   private drawOptions(ctx: CanvasRenderingContext2D, options: string[], cur: number, y: number): void {
     options.forEach((o, k) => {
-      const r = chipRect(options.length, k, y);
+      const r = chipRect(options.length, k, y, this.rowH);
       if (k === cur) {
         ctx.fillStyle = UI.frameOuter;
-        ctx.fillRect(r.x, y + 3, r.w, SET_ROW - 6);
+        ctx.fillRect(r.x, y + 3, r.w, this.rowH - 6);
         ctx.fillStyle = '#3878d8';
-        ctx.fillRect(r.x + 2, y + 5, r.w - 4, SET_ROW - 10);
+        ctx.fillRect(r.x + 2, y + 5, r.w - 4, this.rowH - 10);
         this.game.font.drawCenter(ctx, o, r.x + r.w / 2, y + 6, UI.textLight, '#203060');
       } else {
         this.game.font.drawCenter(ctx, o, r.x + r.w / 2, y + 6, UI.dim);

@@ -360,6 +360,14 @@ tools/pixelize/build_monsters.sh [id,id,...]
 
 It exports species + `MONSTER_SIZES` to `tmp/*.json`, runs `monster_art.py slice` (→ `tools/pixelize/monster_sheet.py`: split figures, 15-colour k-means, mode downscale into the class canvas, outline, 2× upscale) and then `tools/pixelize/monster_contact.py`, which redraws the review sheets: `art/monsters/contact_01..05.png` (dex order, front/back/big with class labels), `contact_size_<CLS>.png` (one sheet per class), `contact_size_lines.png` (evolution lines side by side) and `contact_size_lineup.png` (all fronts sorted by class and height). After changing a class, look at the lines/lineup sheets, then check battles with `node tools/dev/sizeshot.mjs` (screenshots in `tmp/sizes/`, `--ui` adds party/dex/box/evolution/field shots). `tests/sizes.test.ts` checks PNG sizes against `sizes.ts`. On the overworld, strong-individual symbols draw `<id>_front.png` at ½ (1 art px = 1 screen px); the old pilot file `runemask_field.png` is not touched by this pipeline.
 
+## Follower sprites → `public/sprites/follow/<id>.png`
+
+The lead party member walks one tile behind the player on the field. Its small sprite is cut from the **same raw sheets** as the battle sprites (no new generation): `tools/pixelize/follow_sprites.py` reuses `monster_sheet.py`'s figure split, 14-colour k-means, mode downscale and outline, but at the field's density (1 art px = 1 screen px, like the 32×48 walk sheets) and without upscaling. Canvas height by size class: XS 24, S 30, M 36, L 42, XL 48, XXL 54 (1 px margin top/bottom is cropped, so the tallest figure per class is 22…52 px; width may grow to 1.25×). Each PNG is a strip of 6 equal frames: down, down-step, up, up-step, left, left-step (right = left mirrored at draw time). The step frame removes one row ~30 % above the feet (a 1-px squash). The front art is a 3/4 view; species whose front faces right are listed in `FRONT_FACES_RIGHT` (checked by eye) and flipped for the side frames. Feet sit on the bottom row, centred.
+
+```
+tools/pixelize/build_follow.sh [id,id,...]   # ≈35 s for all 150; also redraws art/monsters/follow_contact.png
+```
+
 ## Quality notes
 
 - Walk sheets: a few wide poses (ryuzen's cape, raika's twin tails) touch the 32 px frame edge in side views; frames are aligned by head and feet so walking does not jitter.

@@ -5,6 +5,7 @@
  *  - 人・看板・道具・扉などを タップすると、となりまで歩いて そちらを向き、話しかける（調べる・入る）。
  *  - 何もない所を 押しつづける（または すべらせる）と、押した所を まんなかにした スティックになり、指の向きへ歩きつづける。
  *  - 主人公を タップするか、右上の「メニュー」（タッチだけの せってい）で メニューを開く。
+ *  - うしろを ついてくる 手持ち（つれあるき）を タップすると 話しかける。
  * キーボード・ゲームパッドで動かすと、タッチの道は やめる。
  */
 import type { Facing } from '../save/save';
@@ -208,6 +209,8 @@ export class FieldTouch {
     const ty = Math.floor((y - oy) / TILE);
     const p = f.player;
     this.stick = null;
+    // うしろを ついてくる 手持ちを タップ → 話しかける（主人公と 重なる所は 手前に いるほう）
+    if (p.progress === 0 && f.followerTapped(x - ox, y - oy)) { this.route = null; f.talkToFollower(); return; }
     // 主人公（絵は 1 マスより 背が高い）をタップ → メニュー
     if ((tx === p.x && (ty === p.y || ty === p.y - 1)) && p.progress === 0) { this.openMenu(); return; }
     const plan = this.planFor(tx, ty);

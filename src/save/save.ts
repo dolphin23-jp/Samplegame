@@ -17,12 +17,16 @@ export interface Settings {
   touchControls: 'auto' | 'always' | 'hidden' | 'touch';
   /** わざのアニメーション */
   battleAnim: boolean;
+  /** わざの アニメーションの はやさ（2 = はやい。省略は ふつう） */
+  battleSpeed?: 1 | 2;
   /** 相手が倒れたとき、入れ替えるかたずねる（いれかえ）／たずねない（かちぬき） */
   battleStyle: 'shift' | 'set';
   /** たたかいで わざの こうか（ばつぐん など）を 出す（あったことの ある あいてだけ） */
   typeHints: boolean;
   /** いこいのいえで やすんだら 自動で レポートを かく */
   autosave: boolean;
+  /** つれあるき（手持ちの先頭が うしろを ついて歩く）。古いセーブには無いので、読み込むと 既定の true になる */
+  follower: boolean;
 }
 
 export interface SaveData {
@@ -61,7 +65,7 @@ export const BOX_SIZE = 30;
 export function defaultSettings(): Settings {
   return {
     bgmVolume: 0.8, sfxVolume: 0.9, textSpeed: 1, touchControls: 'auto', battleAnim: true, battleStyle: 'shift',
-    typeHints: true, autosave: true,
+    typeHints: true, autosave: true, follower: true,
   };
 }
 
