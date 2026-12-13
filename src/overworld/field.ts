@@ -114,6 +114,8 @@ export class FieldScene extends Scene {
   terrain: TerrainField = newTerrainField();
   /** かぜみちで 運ばれている（fieldWind.ts） */
   windRide = false;
+  /** こおりの 床で すべって いる（fieldIce.ts） */
+  iceRide = false;
   /** 囲いに 入った 押して 運ぶ 子（人の id。fieldPush.ts。マップを 読みなおすと からっぽ） */
   penned = new Set<string>();
 
@@ -173,6 +175,7 @@ export class FieldScene extends Scene {
       landOnTide(this);
       resetTerrain(this);
       this.windRide = false;
+      this.iceRide = false;
       this.penned.clear();
       rideOnEnter(this, first);
       warmFieldGround(this);

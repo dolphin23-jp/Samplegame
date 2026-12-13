@@ -83,6 +83,8 @@ export const DECOR = [
   // 本編（ミハテ）の あかい 谷（ベニガラ）
   'cairn', 'cairn_fallen', 'shirube_base', 'rock_arch', 'red_falls', 'nest', 'raft', 'glow_ore', 'flood', 'rubble',
   'pigment_jar', 'dye_cloth', 'wall_paint',
+  // 本編（ミハテ）の 雪の 森（ネユキ・シラカバ）
+  'birch', 'ice_gauge', 'ice_hole', 'glow_drift', 'sled', 'snow_lantern', 'ice_hut',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

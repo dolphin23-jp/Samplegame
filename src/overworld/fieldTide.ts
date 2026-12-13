@@ -8,6 +8,8 @@
  */
 import { H, W } from '../engine/screen';
 import { seaTide, tideKey, tideOverrides, tideKind } from '../game/tide';
+import { timeOfDay } from '../game/clock';
+import { thinIceFrozen } from '../game/ice';
 import { surfItem } from '../game/tools';
 import type { FieldScene } from './field';
 import type { MapData } from './map';
@@ -33,11 +35,13 @@ export function syncTide(s: FieldScene, entering = false): void {
   if (!def) { m.over = undefined; return; }
   const flags = s.game.save.flags;
   const sea = seaTide(s.time.minute, s.weather);
-  const key = tideKey(def, sea, flags);
+  // うすい こおり（u）は 時間帯で こおる・とける
+  const frozen = thinIceFrozen(timeOfDay(s.time.minute));
+  const key = tideKey(def, sea, flags, frozen);
   const st = states.get(m);
   if (st && st.key === key && m.over && !entering) return;
   const prev = m.over ?? null;
-  m.over = tideOverrides(def, m.w, m.h, sea, flags);
+  m.over = tideOverrides(def, m.w, m.h, sea, flags, frozen);
   states.set(m, { key, prev: entering ? null : prev, since: s.game.frame });
   if (!entering && st) keepPlayerSafe(s);
 }
@@ -64,6 +68,8 @@ export function landOnTide(s: FieldScene): void {
 function keepPlayerSafe(s: FieldScene): void {
   const p = s.player;
   const t = s.map.over?.get(p.y * s.map.w + p.x);
+  // うすい こおりの 上（こおりが とけた）は ことばを かえる
+  const ice = s.map.def.tides ? tideKind(s.map.def.tides, p.x, p.y) === 'u' : false;
   if (t === undefined) {
     // もとの 地面に もどった（水が ひいた）。なみのり中なら おりる
     if (s.surfing && !SURF.has(s.map.tiles[p.y * s.map.w + p.x])) s.surfing = false;
@@ -71,7 +77,11 @@ function keepPlayerSafe(s: FieldScene): void {
   }
   if (t === T.WATER) {
     if (s.surfing) return;
-    if (surfItem(s.game.save)) { s.surfing = true; notify(s, 'しおが みちて きた！\nうきぐで みずに うかんだ。'); return; }
+    if (surfItem(s.game.save)) {
+      s.surfing = true;
+      notify(s, ice ? 'あしもとの こおりが とけた！\nうきぐで みずに うかんだ。' : 'しおが みちて きた！\nうきぐで みずに うかんだ。');
+      return;
+    }
   } else if (t !== T.VOID) {
     if (s.surfing) s.surfing = false;
     return;
@@ -87,7 +97,8 @@ function keepPlayerSafe(s: FieldScene): void {
     s.game.save.player.x = spot.x;
     s.game.save.player.y = spot.y;
   }
-  notify(s, t === T.WATER ? 'しおが みちて きた！\nあわてて かわいた ところへ あがった。' : 'しおが ひいて どろに なった！\nあわてて かたい ところへ あがった。');
+  notify(s, ice ? 'あしもとの こおりが とけて きた！\nあわてて きしへ あがった。'
+    : t === T.WATER ? 'しおが みちて きた！\nあわてて かわいた ところへ あがった。' : 'しおが ひいて どろに なった！\nあわてて かたい ところへ あがった。');
 }
 
 function notify(s: FieldScene, text: string): void {
@@ -194,10 +205,16 @@ function drawLayer(s: FieldScene, ctx: CanvasRenderingContext2D, over: Map<numbe
   for (let y = ty0; y <= ty1; y++) {
     for (let x = tx0; x <= tx1; x++) {
       const k = def.layer[y]?.[x];
-      if (k !== 'f' && k !== 'c' && k !== 'r' && k !== 's') continue;
+      if (k !== 'f' && k !== 'c' && k !== 'r' && k !== 's' && k !== 'u') continue;
       const o = over.get(y * mp.w + x);
       const sx = x * TILE + ox;
       const sy = y * TILE + oy;
+      // うすい こおり: とけて いれば 水の ふちに 白い こおりの かけら、こおって いれば ひびの ある うすい こおり
+      if (k === 'u') {
+        if (water(x, y)) iceRim(ctx, sx, sy, x, y, frame, water);
+        else thinIce(ctx, sx, sy, x, y);
+        continue;
+      }
       if (water(x, y)) {
         // 岸: 水で ない となりの 辺に ぬれた 土の ふちと とぎれとぎれの あわ
         const fo = (frame >> 5) % 2;
@@ -335,6 +352,58 @@ function stone(ctx: CanvasRenderingContext2D, sx: number, sy: number, x: number,
   ctx.fillStyle = 'rgba(96,140,70,0.7)';
   ctx.fillRect(cx - 6, cy - 5, 4, 1);
   ctx.fillRect(cx + 3, cy - 3, 3, 1);
+}
+
+/** とけた うすい こおりの ふち（水で ない となりの 辺に のこる 白い こおりと、ういて ゆれる かけら） */
+function iceRim(ctx: CanvasRenderingContext2D, sx: number, sy: number, x: number, y: number, frame: number,
+  water: (x: number, y: number) => boolean): void {
+  const edges: [boolean, number, number, number, number][] = [
+    [!water(x, y - 1), sx, sy, TILE, 3], [!water(x, y + 1), sx, sy + TILE - 3, TILE, 3],
+    [!water(x - 1, y), sx, sy, 3, TILE], [!water(x + 1, y), sx + TILE - 3, sy, 3, TILE],
+  ];
+  for (const [on, ex, ey, ew, eh] of edges) {
+    if (!on) continue;
+    ctx.fillStyle = 'rgba(236,246,255,0.85)';
+    ctx.fillRect(ex, ey, ew, eh);
+    ctx.fillStyle = 'rgba(150,190,220,0.7)';
+    if (ew > eh) ctx.fillRect(ex, ey === sy ? ey + eh : ey - 1, ew, 1);
+    else ctx.fillRect(ex === sx ? ex + ew : ex - 1, ey, 1, eh);
+  }
+  // ういて いる こおりの かけら（ゆっくり ゆれる）
+  if (hash(x, y, 101) < 0.45) {
+    const bob = Math.round(Math.sin(frame / 40 + x * 1.3 + y) * 1.5);
+    const fx = sx + 6 + Math.floor(hash(x, y, 103) * 16) + bob;
+    const fy = sy + 8 + Math.floor(hash(x, y, 105) * 14);
+    const fw = 5 + Math.floor(hash(x, y, 107) * 6);
+    ctx.fillStyle = 'rgba(40,80,110,0.35)';
+    ctx.fillRect(fx + 1, fy + 2, fw, 3);
+    ctx.fillStyle = 'rgba(232,244,255,0.9)';
+    ctx.fillRect(fx, fy, fw, 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(fx + 1, fy, Math.max(2, fw - 3), 1);
+  }
+}
+
+/** こおった うすい こおり（あつい こおりより 青く くらく、白い ひびが はしる） */
+function thinIce(ctx: CanvasRenderingContext2D, sx: number, sy: number, x: number, y: number): void {
+  ctx.fillStyle = 'rgba(40,90,140,0.28)';
+  ctx.fillRect(sx, sy, TILE, TILE);
+  // した の 水が すけて 見える むら
+  const v = valueNoise(x * TILE, y * TILE, 3 * TILE, 111);
+  if (v > 0.55) { ctx.fillStyle = 'rgba(20,60,110,0.18)'; ctx.fillRect(sx, sy, TILE, TILE); }
+  ctx.strokeStyle = 'rgba(240,250,255,0.75)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i < 2; i++) {
+    const ax = sx + 2 + Math.floor(hash(x, y, 113 + i) * 28);
+    const ay = sy + 2 + Math.floor(hash(x, y, 117 + i) * 28);
+    const bx = ax + Math.round((hash(x, y, 121 + i) - 0.5) * 22);
+    const by = ay + Math.round((hash(x, y, 125 + i) - 0.5) * 22);
+    ctx.moveTo(ax + 0.5, ay + 0.5);
+    ctx.lineTo(bx + 0.5, by + 0.5);
+    ctx.lineTo(bx + Math.round((hash(x, y, 129 + i) - 0.5) * 10) + 0.5, by + 6.5);
+  }
+  ctx.stroke();
 }
 
 /** 潮の 層の 文字（テストや 開発用） */

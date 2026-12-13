@@ -22,6 +22,7 @@ import { AF } from '../src/world/mihate/ashinami/flags';
 import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { MD, YO } from '../src/world/mihate/chuuban/flags';
 import { HF } from '../src/world/mihate/hatenashi/flags';
+import { NF } from '../src/world/mihate/neyuki/flags';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
@@ -63,6 +64,7 @@ const setFlags = new Set<string>([
   // 中盤・ヨツツジの フラグ表（chuuban/flags.ts の MD・YO）: s.set(MD.xxx)・s.set(YO.xxx)
   ...[...source.matchAll(/\.set\(MD\.([a-zA-Z0-9]+)/g)].map((m) => MD[m[1] as keyof typeof MD]),
   ...[...source.matchAll(/\.set\(YO\.([a-zA-Z0-9]+)/g)].map((m) => YO[m[1] as keyof typeof YO]),
+  ...[...source.matchAll(/\.set\(NF\.([a-zA-Z0-9]+)/g)].map((m) => NF[m[1] as keyof typeof NF]),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

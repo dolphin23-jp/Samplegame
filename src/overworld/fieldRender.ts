@@ -30,6 +30,7 @@ import { drawWinds } from './fieldWind';
 import { drawFogs, drawNeedle } from './fieldFog';
 import { drawMonActor, monSprite } from './fieldPush';
 import { drawPropFx } from './mihateArt';
+import { SNOW_FLAT_PROPS } from './mihateArtSnow';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
 interface Camera { offX: number; offY: number; cx: number; cy: number }
@@ -184,7 +185,7 @@ function objectDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Dra
       list.push({ y: foot, draw: () => ctx.drawImage(img, sx + b.door[0] * TILE + (TILE >> 1) - (img.width >> 1), sy + b.h * TILE + 3 - img.height) });
     } else if (o.kind === 'decor') {
       const img = propImage(art, o.sprite);
-      const flat = o.sprite === 'rug' || o.sprite === 'window';
+      const flat = o.sprite === 'rug' || o.sprite === 'window' || SNOW_FLAT_PROPS.has(o.sprite);
       const fw = o.w ?? 1;
       const fh = o.h ?? 1;
       const y = flat ? o.y * TILE : (o.y + fh) * TILE - 1;
@@ -209,7 +210,8 @@ function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Draw
     const sx = ax + ox;
     const sy = ay + oy;
     if (sx < -64 || sx > W + 32 || sy < -64 || sy > H + 64) continue;
-    const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 ? (a.step ? 1 : 2) : 0;
+    // こおりの 床で すべって いる 主人公は 足を うごかさない
+    const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 && !(a === s.player && s.iceRide) ? (a.step ? 1 : 2) : 0;
     // モンスターの 人（群れ・押して 運ぶ 子。fieldPush.ts）
     const mon = a === s.player ? null : monSprite(a.sprite);
     if (mon) {

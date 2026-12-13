@@ -2,6 +2,8 @@
  * 開発用: ミハテの 旅を 第1幕の 区域の 入口から はじめる（ふだんは あぜみち（sokusen4）の 西の はし。
  * area: 'ashinami' なら つつみみち（sokusen2）の 東の はし）。
  * プロローグ（ニイハリ〜モトイ）を おえた ことに した セーブを つくる（最初の 1 匹・はりばこ・やぶきりナタ）。
+ * area: 'neyuki' なら 第1幕と 中盤を おえて ヨツツジに 着いた セーブで、ヨツツジの ひがしの もんから（証 3 こ・しるべの すず。
+ *   badges を 4〜5 に すると 第2幕の ほかの 区域を おえた ことに する。tools/dev/pt/mh6.mjs）。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
  * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
@@ -32,7 +34,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami';
+  area?: 'hatenashi' | 'ashinami' | 'neyuki';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -51,7 +53,19 @@ export interface MihateStartOpts {
 const AREA_START = {
   hatenashi: { map: 'sokusen4', x: 1, y: 46, facing: 'right', badge: 'mb_wadachi' },
   ashinami: { map: 'sokusen2', x: 38, y: 40, facing: 'left', badge: 'mb_hishi' },
+  neyuki: { map: 'yotsutsuji', x: 56, y: 29, facing: 'right', badge: 'mb_kooriana' },
 } as const;
+
+/** 第1幕の おわりと 中盤（ほうこくかい・しるべの すず・ヒトスジの わたし・ヨツツジ）の フラグ */
+const MIDPOINT_FLAGS = [
+  'mh_kei2_done', 'mh_act1_report', 'mh_tool_bell', 'mh_watashi_vanish', 'mh_vs_bokashi1', 'mh_midpoint_done', 'mh_hub2_arrived',
+  'mh_md_hakobe_fog', 'mh_md_sendoff', 'mh_md_arrive', 'mh_md_crossed', 'mh_md_ferry_back', 'mh_yo_welcome',
+];
+/** 第2幕の ほかの 区域（証 4・5 こめ。イサゴ・ソコゾラ） */
+const ACT2_BADGES: { badge: string; flags: string[] }[] = [
+  { badge: 'mb_hari', flags: ['mh_inc_isago'] },
+  { badge: 'mb_hoshizoko', flags: ['mh_inc_sokozora'] },
+];
 
 /** 証ごとに 立てる フラグ（その 区域を おえた ことに する） */
 const BADGE_STEPS: { badge: string; flags: string[] }[] = [
@@ -103,7 +117,8 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   Object.assign(s.bag, { sokuzucho: 1, wansho: 1, harikobako: 1, yabukiri: 1, capsule: 10, drop_s: 5 });
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
-  const n = Math.max(0, Math.min(3, opts.badges ?? 0));
+  const act2 = opts.area === 'neyuki';
+  const n = act2 ? 3 : Math.max(0, Math.min(3, opts.badges ?? 0));
   const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
   for (const step of steps) {
     s.badges.push(step.badge);
@@ -115,10 +130,25 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   if (n > 0) s.flags.mh_kei_cameo1 = true;
   // 証 3 こ: 院長の よびだし（toolDelivery.ts が 3 こめの あとに 立てる）
   if (steps.length >= 3) s.flags.mh_act1_called = true;
+  if (act2) {
+    // 第2幕: ほうこくかい・中盤を おえて ヨツツジに 着いた ところ（しるべの すず）。証 4・5 は 第2幕の ほかの 区域
+    for (const f of MIDPOINT_FLAGS) s.flags[f] = true;
+    s.bag.shirube_bell = 1;
+    s.money = 20000;
+    const more = Math.max(0, Math.min(2, (opts.badges ?? 3) - 3));
+    for (const b of ACT2_BADGES.slice(0, more)) {
+      s.badges.push(b.badge);
+      for (const f of b.flags) s.flags[f] = true;
+      s.vars.mh_yohaku_inc = (s.vars.mh_yohaku_inc ?? 0) + 1;
+    }
+    // 証 4 の 届け（いわわりづち・よじのぼりづな）は 第2幕の さいしょの 証で とどく
+    if (more >= 1) { s.bag.iwawari = 1; s.bag.yojinobori = 1; s.flags.mh_tool_iwawari = true; s.flags.mh_tool_yojinobori = true; }
+    if (more >= 2) s.flags.mh_kei3_called = true;
+  }
   for (const f of opts.flags ?? []) s.flags[f] = true;
   for (const [it, k] of Object.entries(opts.items ?? {})) s.bag[it] = k;
   // 全滅したら 区域の 入口へ（いこいの いえ・テントで やすむと そこに かわる）。証 3 なら モトイの いこいのいえの まえ
-  s.respawn = n >= 3 ? { map: 'motoi', x: 6, y: 28 } : { map: at.map, x: at.x, y: at.y };
+  s.respawn = act2 ? { map: at.map, x: at.x, y: at.y } : n >= 3 ? { map: 'motoi', x: 6, y: 28 } : { map: at.map, x: at.x, y: at.y };
   s.player = { map: opts.map ?? at.map, x: opts.x ?? at.x, y: opts.y ?? at.y, facing: opts.facing ?? at.facing };
   game.save = s;
   const f = new FieldScene(game);

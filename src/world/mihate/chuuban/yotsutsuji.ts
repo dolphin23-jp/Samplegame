@@ -88,9 +88,8 @@ const westGuard: Script = async (s) => {
 };
 const eastGuard: Script = async (s) => {
   const n = 'もんばん';
-  await s.say('ひがしの しらかばみちは ゆきで\nうまって しまってね。', n);
-  await s.say('みちを しらべおわるまで\nとおせないんだ。 わるいね。', n);
-  await contentEnd(s);
+  await s.say('ひがしの しらかばみちの ゆきかき、\nやっと おわったよ。', n);
+  await s.say('この さきは ネユキの もり。\nさむいから きを つけてな。', n);
 };
 const northGuard: Script = async (s) => {
   const n = 'もんばん';
@@ -214,7 +213,6 @@ export const YOTSUTSUJI: MapDef = {
     { kind: 'npc', x: 57, y: 28, sprite: 'guard', facing: 'down', move: 'still', script: eastGuard },
     { kind: 'npc', x: 31, y: 2, sprite: 'guard', facing: 'left', move: 'still', script: northGuard },
     { kind: 'trigger', x: 1, y: 29, w: 1, h: 2, script: stop(westGuard, 'r', 'left') },
-    { kind: 'trigger', x: 58, y: 29, w: 1, h: 2, script: stop(eastGuard, 'l', 'right') },
     { kind: 'trigger', x: 29, y: 1, w: 2, h: 1, script: stop(northGuard, 'd', 'up') },
     // できごと
     { kind: 'npc', id: 'hakobe_yo', x: 30, y: 54, sprite: 'mh_hakobe', facing: 'down', move: 'still', showIf: 'mh_yo_never' },
@@ -255,9 +253,13 @@ export const YOTSUTSUJI: MapDef = {
   warps: [
     { x: 29, y: 59, to: 'sokusen7', tx: 19, ty: 1, entry: 'from_yotsutsuji' },
     { x: 30, y: 59, to: 'sokusen7', tx: 20, ty: 1, entry: 'from_yotsutsuji' },
+    // ひがしの もん（しらかばみち。第2幕 東）
+    { x: 59, y: 29, to: 'sokusen10', tx: 1, ty: 27, entry: 'from_yotsutsuji' },
+    { x: 59, y: 30, to: 'sokusen10', tx: 1, ty: 28, entry: 'from_yotsutsuji' },
   ],
   entries: {
     from_sokusen7: { x: 29, y: 58, facing: 'up' },
+    from_sokusen10: { x: 58, y: 29, facing: 'left' },
   },
   glides: [{ x: 47, y: 8, facing: 'left', tx: 40, ty: 8 }],
 };
