@@ -24,6 +24,7 @@ import { MD, YO } from '../src/world/mihate/chuuban/flags';
 import { HF } from '../src/world/mihate/hatenashi/flags';
 import { DREAM, LAMP, MIRROR, SO } from '../src/world/mihate/sokozora/flags';
 import { STAR_ROOMS } from '../src/world/mihate/sokozora/trial';
+import { NF } from '../src/world/mihate/neyuki/flags';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
@@ -73,6 +74,7 @@ const setFlags = new Set<string>([
   ...(source.includes('s.set(flag, !s.flag(flag))') ? MIRROR : []),
   ...(source.includes('s.set(room.flags[k], v)') ? STAR_ROOMS.flatMap((r) => r.flags) : []),
   ...(source.includes('s.set(room.done)') ? STAR_ROOMS.map((r) => r.done) : []),
+  ...[...source.matchAll(/\.set\(NF\.([a-zA-Z0-9]+)/g)].map((m) => NF[m[1] as keyof typeof NF]),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

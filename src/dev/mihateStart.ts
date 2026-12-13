@@ -1,8 +1,10 @@
 /**
  * 開発用: ミハテの 旅を 第1幕の 区域の 入口から はじめる（ふだんは あぜみち（sokusen4）の 西の はし。
- * area: 'ashinami' なら つつみみち（sokusen2）の 東の はし。
- * area: 'sokozora' なら 第2幕: 中盤（わたし〜ヨツツジ）まで すんだ セーブで だんだんざか（sokusen7）の ほらあなの まえ）。
+ * area: 'ashinami' なら つつみみち（sokusen2）の 東の はし）。
  * プロローグ（ニイハリ〜モトイ）を おえた ことに した セーブを つくる（最初の 1 匹・はりばこ・やぶきりナタ）。
+ * area: 'neyuki' なら 第1幕と 中盤を おえて ヨツツジに 着いた セーブで、ヨツツジの ひがしの もんから（証 3 こ・しるべの すず。
+ *   badges を 4〜5 に すると 第2幕の ほかの 区域を おえた ことに する。tools/dev/pt/mh6.mjs）。
+ * area: 'sokozora' なら おなじ セーブで だんだんざか（sokusen7）の ソコゾラへの ほらあなの まえから（tools/dev/pt/mh7.mjs）。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
  * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
@@ -33,7 +35,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami' | 'sokozora';
+  area?: 'hatenashi' | 'ashinami' | 'neyuki' | 'sokozora';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -52,16 +54,22 @@ export interface MihateStartOpts {
 const AREA_START = {
   hatenashi: { map: 'sokusen4', x: 1, y: 46, facing: 'right', badge: 'mb_wadachi' },
   ashinami: { map: 'sokusen2', x: 38, y: 40, facing: 'left', badge: 'mb_hishi' },
+  neyuki: { map: 'yotsutsuji', x: 56, y: 29, facing: 'right', badge: 'mb_kooriana' },
   sokozora: { map: 'sokusen7', x: 33, y: 32, facing: 'down', badge: 'mb_hoshizoko' },
 } as const;
 
-/** 第2幕の 区域から はじめる ときに 立てる フラグ（第1幕の おわり・中盤・ヨツツジに 着いた。証 3 つが いる） */
-const ACT2_AREAS = new Set(['sokozora']);
-const ACT2_START_FLAGS = [
-  'mh_kei2_done', 'mh_act1_report', 'mh_tool_bell', 'mh_md_hakobe_fog', 'mh_md_sendoff', 'mh_md_arrive', 'mh_md_crossed',
-  'mh_md_current', 'mh_md_fog_lost', 'mh_md_ferry_back', 'mh_md_courier', 'mh_md_cave_seen', 'mh_watashi_vanish',
-  'mh_vs_bokashi1', 'mh_midpoint_done', 'mh_hub2_arrived', 'mh_yo_welcome',
+/** 第1幕の おわりと 中盤（ほうこくかい・しるべの すず・ヒトスジの わたし・ヨツツジ）の フラグ */
+const MIDPOINT_FLAGS = [
+  'mh_kei2_done', 'mh_act1_report', 'mh_tool_bell', 'mh_watashi_vanish', 'mh_vs_bokashi1', 'mh_midpoint_done', 'mh_hub2_arrived',
+  'mh_md_hakobe_fog', 'mh_md_sendoff', 'mh_md_arrive', 'mh_md_crossed', 'mh_md_ferry_back', 'mh_yo_welcome',
+  'mh_md_current', 'mh_md_fog_lost', 'mh_md_courier', 'mh_md_cave_seen',
   'visited_motoi', 'visited_watashi', 'visited_yotsutsuji',
+];
+/** 第2幕の ほかの 区域（証 4・5 こめ。はじめる 区域の 証は とばす） */
+const ACT2_BADGES: { badge: string; flags: string[] }[] = [
+  { badge: 'mb_hari', flags: ['mh_inc_isago'] },
+  { badge: 'mb_hoshizoko', flags: ['mh_inc_sokozora'] },
+  { badge: 'mb_kooriana', flags: ['mh_inc_neyuki'] },
 ];
 
 /** 証ごとに 立てる フラグ（その 区域を おえた ことに する） */
@@ -114,7 +122,8 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   Object.assign(s.bag, { sokuzucho: 1, wansho: 1, harikobako: 1, yabukiri: 1, capsule: 10, drop_s: 5 });
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
-  const n = Math.max(0, Math.min(3, opts.badges ?? 0));
+  const act2 = opts.area === 'neyuki' || opts.area === 'sokozora';
+  const n = act2 ? 3 : Math.max(0, Math.min(3, opts.badges ?? 0));
   const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
   for (const step of steps) {
     s.badges.push(step.badge);
@@ -126,11 +135,20 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   if (n > 0) s.flags.mh_kei_cameo1 = true;
   // 証 3 こ: 院長の よびだし（toolDelivery.ts が 3 こめの あとに 立てる）
   if (steps.length >= 3) s.flags.mh_act1_called = true;
-  // 第2幕: 中盤の おわり（しるべの すず・ヨツツジ）まで。証は badges で（3 つ）。全滅の もどり先は 区域の 入口
-  const act2 = ACT2_AREAS.has(opts.area ?? '');
   if (act2) {
-    for (const f of ACT2_START_FLAGS) s.flags[f] = true;
+    // 第2幕: ほうこくかい・中盤を おえて ヨツツジに 着いた ところ（しるべの すず）。証 4・5 は 第2幕の ほかの 区域
+    for (const f of MIDPOINT_FLAGS) s.flags[f] = true;
     s.bag.shirube_bell = 1;
+    s.money = 20000;
+    const more = Math.max(0, Math.min(2, (opts.badges ?? 3) - 3));
+    for (const b of ACT2_BADGES.filter((x) => x.badge !== at.badge).slice(0, more)) {
+      s.badges.push(b.badge);
+      for (const f of b.flags) s.flags[f] = true;
+      s.vars.mh_yohaku_inc = (s.vars.mh_yohaku_inc ?? 0) + 1;
+    }
+    // 証 4 の 届け（いわわりづち・よじのぼりづな）は 第2幕の さいしょの 証で とどく
+    if (more >= 1) { s.bag.iwawari = 1; s.bag.yojinobori = 1; s.flags.mh_tool_iwawari = true; s.flags.mh_tool_yojinobori = true; }
+    if (more >= 2) s.flags.mh_kei3_called = true;
   }
   for (const f of opts.flags ?? []) s.flags[f] = true;
   for (const [it, k] of Object.entries(opts.items ?? {})) s.bag[it] = k;

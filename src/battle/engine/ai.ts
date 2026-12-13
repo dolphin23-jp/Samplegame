@@ -352,6 +352,9 @@ function weatherFor(c: Combatant, moves: MoveData[], w: Weather | null): number 
   if ((ab === 'solar_power' || ab === 'dry_skin') && w === 'sun') v += ab === 'solar_power' ? 10 : -10;
   if (['rain_dish', 'tide_heart', 'hydration', 'dry_skin'].includes(ab) && w === 'rain') v += 10;
   if (ab === 'ice_body' && w === 'snow') v += 8;
+  // 本編: 霧（きりおよぎ・あとかたなし）
+  if (ab === 'kiri_oyogi' && w === 'fog') v += 30;
+  if (ab === 'atokata_nashi' && w === 'fog') v += 15;
   if (ab === 'sand_force' && w === 'sand') v += 15;
   if (w === 'sand' && c.types.includes('rock')) v += 12;
   if (w === 'snow' && c.types.includes('ice')) v += 12;
@@ -367,6 +370,7 @@ function weatherFor(c: Combatant, moves: MoveData[], w: Weather | null): number 
     if (mv.special === 'solar_beam') m += w === 'sun' ? 20 : -10;
     const wa = mv.weatherAcc?.[w];
     if (wa !== undefined) m += wa === 0 ? 12 : -8;
+    if (w === 'fog' && mv.condPower && mv.cond?.weather?.includes('fog')) m += 15; // きりのしずく
     up = Math.max(up, m);
     down = Math.min(down, m);
   }

@@ -15,6 +15,7 @@ import { ITEMS } from '../src/data/items';
 import { canLearnTm, learnsetOf } from '../src/data/learnsets';
 import { MOVE_LIST, MOVES } from '../src/data/moves';
 import { MOVES_MIHATE_ACT1 } from '../src/data/movesMihateAct1';
+import { EXTRA_V2_ACT3 } from '../src/data/movesMihateAct3';
 import { SPECIES } from '../src/data/species';
 import { effectiveness } from '../src/data/types';
 import { MIHATE_SPECIES_LIST } from '../src/data/speciesMihate';
@@ -94,9 +95,9 @@ describe('第 1 幕と なかほどの 種族', () => {
     }
   });
 
-  it('覚える技に 専用技が あり、新しい 技は EXTRA_V2_ACT1 の 種族だけが 覚える', () => {
+  it('覚える技に 専用技が あり、新しい 技は EXTRA_V2_ACT1（と 第 3 幕の EXTRA_V2_ACT3）の 種族だけが 覚える', () => {
     const own = new Map<string, Set<string>>();
-    for (const [sid, list] of Object.entries(EXTRA_V2_ACT1)) for (const [, mv] of list) {
+    for (const [sid, list] of [...Object.entries(EXTRA_V2_ACT1), ...Object.entries(EXTRA_V2_ACT3)]) for (const [, mv] of list) {
       if (!own.has(mv)) own.set(mv, new Set());
       own.get(mv)!.add(sid);
     }

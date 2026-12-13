@@ -12,7 +12,8 @@ export type StatKeyHp = 'hp' | StatKey;
 export type BoostKey = StatKey | 'acc' | 'eva';
 export type Stats = Record<StatKeyHp, number>;
 export type MajorStatus = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
-export type Weather = 'sun' | 'rain' | 'sand' | 'snow';
+/** 戦闘の 天気。fog（霧）は 本編（ミハテ）の 天気（命中 0.9 倍など。battle/engine/mihateAct3.ts）。体験版には 出てこない */
+export type Weather = 'sun' | 'rain' | 'sand' | 'snow' | 'fog';
 /** フィールド（地面に はたらく 5 ターンの 効果。浮いている モンスターには きかない） */
 export type Terrain = 'electric' | 'grassy' | 'psychic' | 'misty';
 export type MoveCategory = 'phys' | 'spec' | 'status';
@@ -113,6 +114,12 @@ export type SpecialEffect =
   // ここから 第 2 幕（砂の海・雪の森・地底の洞窟都市）の 技（data/movesMihateAct2.ts。処理は battle/engine/mihateAct2.ts）
   | 'bloom_type' // 朝・昼は くさ、夕方・夜は フェアリーの 技になる（よいまちのはな）
   | 'end_snow' // 当てたあと ゆきが やむ（ゆきおろし）
+  // ここから 第 3 幕と クリア後の 技（data/movesMihateAct3.ts。処理は battle/engine/mihateAct3.ts）
+  | 'cleanse' // 自分の どく・やけど・まひを 治す（boosts と いっしょに。たきうたれ）
+  | 'erase_map' // 当てたあと 両方の 場の しかけと かべを 消す（ちずけし）
+  | 'carve' // 相手の 場の かべと おいかぜを 壊してから 攻撃する（ちずきざみ）
+  | 'shimenawa' // 5 ターン 味方は ひるまず こんらんしない（まもりのしめなわ）
+  | 'mind_map' // 5 ターン 味方の 場の 急所ランク +1（こころのちず）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**
@@ -180,6 +187,8 @@ export interface MoveData {
   condPrio?: number;
   condHits?: [number, number];
   condBoosts?: Partial<Record<BoostKey, number>>;
+  /** 条件を みたすと 追加効果の 確率（boostChance・statusChance の かわり。うきしまのかげ: 霧で 60%） */
+  condChance?: number;
   /** もう 1 つの タイプの 相性も かける（ゆうれいぶね: ゴースト＋みず） */
   dualType?: TypeId;
   /** 専用技（覚える技の 自動生成に 入れない。learnsets.ts の EXTRA_V2 で 覚えさせる） */
@@ -195,13 +204,17 @@ export interface MoveData {
 
 /** 本編の 技の 条件（省略した ものは いつでも） */
 export interface MoveCond {
-  /** 戦闘の 天気（fog は 霧を 戦闘の 天気に 入れるまで みたさない） */
-  weather?: (Weather | 'fog')[];
+  /** 戦闘の 天気（fog は 本編の 霧） */
+  weather?: Weather[];
   /** 時間帯（フィールドの いまの 時間帯。BattleOpts.time か game/weather.ts の worldEnv） */
   time?: TimeOfDay[];
   terrain?: Terrain;
   /** 自分の 場に おいかぜ（そよかぜマーチ）が ふいている */
   sideBreeze?: boolean;
+  /** 相手が この タイプを もつ（たかねおとし: ひこう） */
+  targetType?: TypeId;
+  /** 相手が この ターンに 交代で 場に 出てきた（かんもんらいめい。戦闘の はじめの 1 体目は ふくまない） */
+  foeSwitchedIn?: boolean;
 }
 
 export interface AbilityData {

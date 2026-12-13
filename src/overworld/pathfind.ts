@@ -5,9 +5,11 @@
  *  - ほかの出入口は 踏まない（ゴールのときだけ 踏む）
  *  - 踏むと動くイベントのマスは、ほかに道が あれば よける
  *  - なみのり中は 水の上を進み、陸に上がったら そのあとは陸だけ（陸から水へは もどれない）
+ *  - こおりの 床（game/ice.ts）は すべって とまる マスまでを 1 歩と かぞえる（出入口・踏むと動くイベントの マスでも とまる）
  * 画面を持たない純粋な処理なので、テストで確かめられる。
  */
 import type { Facing } from '../save/save';
+import { isIce, slideNext } from '../game/ice';
 import { SURF, T } from './tiles';
 
 export const DIRS4: [Facing, number, number][] = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]];
@@ -71,6 +73,12 @@ export function findPath(g: PathGrid, start: { x: number; y: number }, goals: Go
     }
   }
   const surfing = !!opts.surfing;
+  // こおりの すべり（マップの 外は ふさがり、出入口・踏むと動くイベントで とまる）
+  const ice = {
+    tile: (x: number, y: number) => g.tile(x, y),
+    blocked: (x: number, y: number) => x < 0 || y < 0 || x >= g.w || y >= g.h || g.blocked(x, y),
+    trigger: (x: number, y: number) => g.warp(x, y) || g.trigger(x, y),
+  };
   const prev = new Int32Array(n);
   const how = new Uint8Array(n);
   const q = new Int32Array(n);
@@ -91,7 +99,7 @@ export function findPath(g: PathGrid, start: { x: number; y: number }, goals: Go
       }
       for (let di = 0; di < 4; di++) {
         const [d, dx, dy] = DIRS4[di];
-        const nx = x + dx;
+        let nx = x + dx;
         let ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= g.w || ny >= g.h) continue;
         const t = g.tile(nx, ny);
@@ -105,6 +113,19 @@ export function findPath(g: PathGrid, start: { x: number; y: number }, goals: Go
           ny += dy;
           if (ny < 0 || ny >= g.h || g.blocked(nx, ny)) continue;
         } else if (g.blocked(nx, ny) && !through[key(nx, ny)]) continue;
+        else if (isIce(t)) {
+          // こおり: とまる マスまで すべる
+          let cx = nx;
+          let cy = ny;
+          for (let i = 0; i < n; i++) {
+            const nxt = slideNext(ice, cx, cy, d);
+            if (!nxt) break;
+            cx = nxt.x;
+            cy = nxt.y;
+          }
+          nx = cx;
+          ny = cy;
+        }
         const nk = key(nx, ny);
         if (prev[nk] !== -2 || (mark[nk] & 1) || (avoid && (mark[nk] & 2))) continue;
         // 水から 陸へは 上がれる（なみのりが おわる）が、陸から 水へは もどれない

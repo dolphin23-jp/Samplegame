@@ -88,6 +88,8 @@ export const DECOR = [
   // 本編（ミハテ）の あかい 谷（ベニガラ）
   'cairn', 'cairn_fallen', 'shirube_base', 'rock_arch', 'red_falls', 'nest', 'raft', 'glow_ore', 'flood', 'rubble',
   'pigment_jar', 'dye_cloth', 'wall_paint',
+  // 本編（ミハテ）の 雪の 森（ネユキ・シラカバ）
+  'birch', 'ice_gauge', 'ice_hole', 'glow_drift', 'sled', 'snow_lantern', 'ice_hut',
   // 本編（ミハテ）の 地底の 結晶の 町（ソコゾラ）
   'crystal_lamp_off', 'crystal_lamp_on', 'crystal_mirror_a', 'crystal_mirror_b', 'light_spring', 'crystal_door',
   'big_crystal_dim', 'big_crystal', 'star_stone_off', 'star_stone_on', 'fog_crystal', 'crystal_cluster', 'reset_stone',

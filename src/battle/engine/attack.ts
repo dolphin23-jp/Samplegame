@@ -12,7 +12,7 @@ import type { Battle } from './battle';
 import { calcDamage, ignoresAbility, moveEffectiveness, moveType, rollCrit } from './calc';
 import { boost, confuse, damage, faintUser, heal, pos, recoil, rememberItem, setStatus, tryStatus } from './effects';
 import { checkFaints } from './faint';
-import { beforeAttack, hitRange, keepsItem, onHit } from './mihate';
+import { beforeAttack, chanceOf, hitRange, keepsItem, onHit } from './mihate';
 import type { Combatant } from './state';
 import { switchTo } from './switching';
 
@@ -292,11 +292,12 @@ function secondary(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
   const shield = t.ability === 'shield_dust' && !ignoresAbility(c, t);
   const mult = c.ability === 'serene_grace' ? 2 : 1;
   const roll = (p: number) => b.rng() * 100 < p * mult;
-  if (mv.status && mv.statusChance && !shield && !isFainted(t.mon) && roll(mv.statusChance)) tryStatus(b, c, t, mv.status, false);
+  if (mv.status && mv.statusChance && !shield && !isFainted(t.mon) && roll(chanceOf(b, c, mv, mv.statusChance))) tryStatus(b, c, t, mv.status, false);
   if (mv.flinch && !shield && !isFainted(t.mon) && !t.v.moved && t.ability !== 'inner_focus' && roll(mv.flinch)) t.v.flinch = true;
   if (mv.confuse && !shield && !isFainted(t.mon) && roll(mv.confuse)) confuse(b, t);
   if (mv.boosts) {
-    if (mv.boostSelf) { if (!isFainted(c.mon) && roll(mv.boostChance ?? 100)) boost(b, c, mv.boosts, true); }
-    else if (!shield && !isFainted(t.mon) && roll(mv.boostChance ?? 100)) boost(b, t, mv.boosts, false, c);
+    const p = chanceOf(b, c, mv, mv.boostChance ?? 100);
+    if (mv.boostSelf) { if (!isFainted(c.mon) && roll(p)) boost(b, c, mv.boosts, true); }
+    else if (!shield && !isFainted(t.mon) && roll(p)) boost(b, t, mv.boosts, false, c);
   }
 }

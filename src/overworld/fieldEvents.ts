@@ -23,6 +23,7 @@ import { toolInteract } from './fieldTools';
 import { dismount } from './fieldRide';
 import { playerWindStep } from './fieldWind';
 import { playerFogStep } from './fieldFog';
+import { playerIceStep } from './fieldIce';
 import { herdTouch } from './fieldPush';
 
 /** 1 マス歩き終わった */
@@ -47,9 +48,12 @@ export function onPlayerStep(s: FieldScene): void {
     if (o.kind !== 'trigger' || !present(o, g.save.flags)) continue;
     if (p.x >= o.x && p.x < o.x + (o.w ?? 1) && p.y >= o.y && p.y < o.y + (o.h ?? 1)) {
       void s.runner.run(o.script);
+      s.iceRide = false;
       return;
     }
   }
+  // こおりの 床（すべり つづける あいだは 視線・草むらを 見ない。fieldIce.ts）
+  if (playerIceStep(s)) return;
   // トレーナーの視線
   if (checkTrainers(s)) return;
   // いっしょに歩くと なかよくなる（64 歩ごとに +1）

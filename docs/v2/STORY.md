@@ -468,7 +468,7 @@
 | もんの いしぶみ 4 つ（依頼 Q33） | 北・西・東の もん、ふるい もんの 裏（つち） | — | `mh_yo_tablet1`〜`4` |
 | いちばの ちょうめん（伝承 #13） | `yotsutsuji_market` | — | `mh_yo_ledger` |
 | あずかりやの 話（まだ ひらかない） | `yotsutsuji_daycare` | — | `mh_yo_daycare` |
-| もんばんの ことば「いまは ヨツツジまで」（1 回） | 西・東・北の もん | — | `mh_yo_content_end` |
+| もんばんの ことば「いまは ヨツツジまで」（1 回） | 西・北の もん（東は ネユキへ ひらいた） | — | `mh_yo_content_end` |
 
 ### 5.4 第2幕
 | # | できごと | 場所 | 条件 | 立つフラグ |
@@ -480,6 +480,25 @@
 | B5 | 道具の届け（証 4：つち・つな） | 証をもらった町 | 証 4 | `mh_tool_tsuchi` |
 | B6 | ケイ 3（姉のことを話す） | `yotsutsuji` | 証 5 で ヨツツジに入る | `mh_kei3_done` |
 | B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ） | `yotsutsuji_branch` | 証 6 | `mh_act2_report` `mh_tool_dive_glide` |
+
+ネユキの くわしい フラグ（`src/world/mihate/neyuki/flags.ts`。区域の 中だけの ものは `mh_ne_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| シラカバむらで ザラメに あう | `shirakaba` 西の 入口 | — | `mh_ne_zarame_met` |
+| おじいさんの たのみ（依頼 Q42） | `shirakaba_zarame` | — | `mh_ne_asked` |
+| うすい こおりを はじめて みる | `neyuki` かわの 両岸 | — | `mh_ne_thin_seen` |
+| こおった おがわの めもり 3 つ → ザラメ「みずうみが へん」 | `neyuki` 東 | `mh_ne_asked` | `mh_ne_gauge1`〜`3` → `mh_ne_ice_checked` |
+| カスレの きりぶえ（オーロラが きえる）・たたかい | `neyuki_lake` 北の きし | `mh_ne_ice_checked` | `mh_ne_kasure_beaten`（inc 4 なら `mh_tag2_done` も） |
+| みずうみの しるべいしを もどす | `neyuki_lake` | `mh_ne_kasure_beaten` | `mh_st_neyuki_1` `mh_inc_neyuki`、`mh_yohaku_inc` +1 |
+| 先代の こや（よるまで まつ・オーロラの はなし） | `neyuki_cabin` | `mh_st_neyuki_1` | `mh_ne_aurora_talk` |
+| しるべいし 2・3（もりの まんなか・きたの みち）→ あらまし図 | `neyuki` | — | `mh_st_neyuki_2` `mh_st_neyuki_3` → `mh_ne_survey` |
+| ザラメが 試練を ひらく | `shirakaba` 試練の 前 | `mh_ne_aurora_talk` ＋ `mh_ne_survey` | `mh_ne_trial_open` |
+| 試練・証・まきもの（れいきビーム） | `trial_shirakaba` | `mh_ne_trial_open` | `mh_trial_shirakaba_done` `mb_kooriana` `mh_ne_trial_guide` |
+| 道具の 届け | `shirakaba` 試練の 前の みち | 試練の あと | `mh_ne_delivered` |
+| オーロラの よるに みずうみの しま（依頼 Q44） | `neyuki_lake` | — | `mh_ne_aurora_island` |
+| りょうしの こや（依頼 Q45） | `neyuki_hut` | よじのぼり | `mh_ne_hut_seen` |
+| きたのねみちの みはり（いまは ここまで） | `sokusen11` 北の はし | — | `mh_ne_north_guard` |
 
 ソコゾラ（第2幕 南）の くわしい フラグ（`src/world/mihate/sokozora/flags.ts`。頭は `mh_so_`）：
 

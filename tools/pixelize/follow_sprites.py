@@ -58,6 +58,8 @@ FRONT_FACES_RIGHT = {
     "soriko",
     # 第 1 幕と なかほど（speciesMihateAct1.ts）
     "kagiwake",
+    # 第 3 幕と クリア後（speciesMihateAct3.ts）
+    "moyamushi", "takaneko", "kokiba", "nagakiba", "hiratsuno", "ishibumi",
 }
 
 

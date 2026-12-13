@@ -7,6 +7,7 @@
  *  しつげん（アシナミ）: reeds・reeds2 あしの しげみ（reed_bed・reed_bed2 は せの ひくい めいろの かべ） / tide_pillar しおみばしら / water_gate すいもん / heron_nest さぎの す /
  *  pond_handle いけの ハンドル / greenhouse おんしつ / aobi よるの あおび / herb_mud どろの くすりぐさ /
  *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
+ *  あかい 谷（ベニガラ）は mihateArtCanyon.ts、雪の 森（ネユキ・シラカバ）は mihateArtSnow.ts
  */
 import { H, W } from '../engine/screen';
 import type { FieldScene } from './field';
@@ -14,6 +15,7 @@ import { present } from './map';
 import { worldEnv } from '../game/weather';
 import { canyonProp, drawCanyonFx } from './mihateArtCanyon';
 import { crystalProp } from './mihateArtCrystal';
+import { drawSnowFx, snowProp } from './mihateArtSnow';
 import { hash, TILE } from './tiles';
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -476,12 +478,13 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? crystalProp(name);
+  return canyonProp(name) ?? snowProp(name) ?? crystalProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
 export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number): void {
   drawCanyonFx(s, ctx, ox, oy, frame);
+  drawSnowFx(s, ctx, ox, oy, frame);
   const flags = s.game.save.flags;
   const dark = worldEnv().time === 'night' || worldEnv().time === 'evening';
   for (const o of s.map.def.objects ?? []) {

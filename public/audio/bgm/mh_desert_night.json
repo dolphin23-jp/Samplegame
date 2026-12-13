@@ -1,0 +1,14 @@
+{
+  "loopStart": 28.792744,
+  "loopEnd": 67.194286,
+  "sampleRate": 44100,
+  "loopStartSample": 1269760,
+  "loopEndSample": 2963268,
+  "matchScore": 0.9888,
+  "waveCorr": 0.7999,
+  "source": "mh_desert_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_desert"
+}

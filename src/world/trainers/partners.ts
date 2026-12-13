@@ -21,12 +21,24 @@ export const PARTNER_LIST: PartnerDef[] = [
       2: [{ species: 'yadomochi', level: 26 }, { species: 'tsumujidori', level: 25 }],
     },
   },
-  // 第2幕の タッグ（2 つめの 区域の 幹部の できごと。mh_yohaku_inc == 4。相手は 幹部と ぬりて：段階 4 / 5 で エース 43 / 50）。
+  // 第2幕の タッグ（2 つめの できごと。ネユキの みずうみ: カスレと ぬりての 2 人組。段階 3 / 4 / 5）。
+  // ハコベの 相棒は ここで 大きく なる（ツムジドリ → カザミドリ）。
+  {
+    id: 'hakobe_tag2_ne', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
+    party: [{ species: 'yadomochi', level: 38 }, { species: 'kazamidori', level: 37 }],
+    tiers: {
+      3: [{ species: 'yadomochi', level: 35 }, { species: 'kazamidori', level: 34 }],
+      4: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+      5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
+    },
+  },
+  // 第2幕の タッグ（ソコゾラが 2 つめの できごとの とき。ほしぞこの ほら: ボカシと ぬりて。段階 3 / 4 / 5）。
   // ハコベの ツムジドリが カザミドリに しんか した（ヤドモチは しんか しない。姿の かわる 持ち物の 絵が できたら もたせる）
   {
     id: 'hakobe_tag2', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
     party: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
     tiers: {
+      3: [{ species: 'yadomochi', level: 35 }, { species: 'kazamidori', level: 34 }],
       4: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
       5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
     },

@@ -13,6 +13,7 @@ import { damage, faintUser, pos, setStatus } from './effects';
 import { checkFaints } from './faint';
 import type { Combatant, Pos, Side } from './state';
 import { afterUse } from './mihate';
+import { flinchBlocked } from './mihateAct3';
 import { statusMove } from './statusMove';
 
 const STRUGGLE: MoveData = {
@@ -60,7 +61,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
       return;
     }
   }
-  if (c.v.flinch) {
+  if (c.v.flinch && !flinchBlocked(b, c)) {
     b.msg(`${b.nameOf(c)}は ひるんで うごけなかった！`);
     c.v.charging = null; c.v.semi = false;
     return;

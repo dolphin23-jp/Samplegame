@@ -4,13 +4,14 @@
  *   体験版の 種族は MOVE_LIST だけ、新しい 種族は 両方から 自動で えらぶ（learnsets.ts）
  * - exclusive（専用技）は 自動で えらばず、learnsets.ts の EXTRA_V2 で 覚えさせる
  * - 天気・時間・フィールド・おいかぜの 条件は cond と condPower・condPrio・condHits・condBoosts（処理は battle/engine/mihate.ts）。
- *   霧（fog）の 条件は 霧を 戦闘の 天気に 入れるまで はたらかない（P3）
+ *   霧（fog）は 戦闘の 天気（フィールドの 霧と きりのいのり。処理は battle/engine/mihateAct3.ts）
  * - わざマシンの 番号（45〜）は 技マシンの 置き場所と あわせて あとで きめる
- * - まだの 技: ダブル用（むれでかける・かたぐるま など）、どろかべ、きりのいのり など
+ * - まだの 技: ダブル用（むれでかける・かたぐるま など）、どろかべ など（きりのいのりは movesMihateAct3.ts）
  *   （しおだまり・ひびわれのち・しるべいし・うきしまのかげ ほかは movesMihateAct1.ts）
  */
 import { MOVES_MIHATE_ACT1 } from './movesMihateAct1';
 import { MOVES_MIHATE_ACT2 } from './movesMihateAct2';
+import { MOVES_MIHATE_ACT3 } from './movesMihateAct3';
 import { MOVES_MIHATE_SHARED } from './movesMihateShared';
 import type { MoveData } from './schema';
 
@@ -70,4 +71,6 @@ export const MOVES_V2: MoveData[] = [
   // 第 2 幕（砂の海・雪の森・地底の洞窟都市）と、ほかの 幕と かさなる 技
   ...MOVES_MIHATE_ACT2,
   ...MOVES_MIHATE_SHARED,
+  // 第 3 幕と クリア後（霧の群島・天のふち高地・消された島・うつろいの遺跡・伝説と幻）
+  ...MOVES_MIHATE_ACT3,
 ];
