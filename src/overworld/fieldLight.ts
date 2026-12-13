@@ -47,7 +47,7 @@ export function gradeAt(minute: number): Grade & { night: number } {
 
 /** 時間帯の 色を かける マップか（屋外。屋内・天井の ある 所（roofed）・暗い 洞窟・洞窟の テーマは かけない） */
 export function tintedMap(def: MapDef): boolean {
-  return !def.indoor && !def.roofed && !def.dark && def.theme !== 'cave';
+  return !def.indoor && !def.roofed && !def.dark && !def.darkness && def.theme !== 'cave';
 }
 
 // ------------------------------------------------------------ 灯りの 表

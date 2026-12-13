@@ -481,6 +481,30 @@
 | B6 | ケイ 3（姉のことを話す） | `yotsutsuji` | 証 5 で ヨツツジに入る | `mh_kei3_done` |
 | B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ） | `yotsutsuji_branch` | 証 6 | `mh_act2_report` `mh_tool_dive_glide` |
 
+ソコゾラ（第2幕 南）の くわしい フラグ（`src/world/mihate/sokozora/flags.ts`。頭は `mh_so_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| ほらあなが ひらく | `sokusen7` 東の 段 | B1 | （`mh_hub2_arrived` で 入口が かわる） |
+| いりぐちどうに 入る（暗やみの 説明） | `sokozora_gate` | — | `mh_so_arrive` |
+| 結晶の灯を ともす | いりぐちどう 4・町 5・ほら 2・湖 2 | — | `mh_so_lamp_g1`〜`g4` `mh_so_lamp_t1`〜`t5` `mh_so_lamp_d1` `d2` `mh_so_lamp_l1` `l2` |
+| 西口の すな（9ばん そくせんは まだ） | `sokozora_gate` 西 | — | `mh_so_sand_seen` |
+| 町に 着く: そこの そらが くもる・ユメジ（依頼 Q47） | `sokozora` 南 | — | `mh_so_town_arrive` `mh_so_asked` |
+| 町の 灯 5 つ | `sokozora` | — | `mh_so_lamps_done` |
+| ねむれない 人の 夢 3 つ | `sokozora_house1`〜`3` | — | `mh_so_dream1`〜`3` `mh_so_dreams_done` |
+| ユメジが ほしぞこの ほらを ゆるす | `sokozora` ひろば | 夢 3 つ | `mh_so_deep_open` |
+| かがみの 結晶（6） | `sokozora_deep` ひかりの 間 | — | `mh_so_mirror1`〜`6`（`\` の とき） |
+| 光が とびらに とどく | `sokozora_deep` | — | `mh_so_door_open` |
+| ボカシの 霧晶ほり（B2。inc 4 なら ハコベと タッグ） | `sokozora_deep` ほりの 広間 | とびら | `mh_so_bokashi_beaten` `mh_inc_sokozora`（`mh_tag2_done`）、`mh_yohaku_inc` +1、道具 `so_shirube` |
+| くずれ: ボカシと 2 人で ルリを たすける（めんが はずれる） | `sokozora_deep` | 同上 | `mh_so_child_saved`、道具 `hoshidane` |
+| ふるい 地図（伝承 #19） | `sokozora_deep` きたの へや | とびら | `mh_so_old_map` |
+| 大結晶が よみがえる・試練を ひらく | `sokozora` ひろば | `hoshidane` | `mh_so_crystal_revived` `mh_so_trial_open` |
+| しるべいし 3（いりぐちどう・ほら・湖）→ あらまし図 | | — | `mh_st_sokozora_1`〜`3` `mh_so_survey` |
+| 試練の 案内・星の いし・3 つの 間 | `trial_sokozora` | — | `mh_so_trial_guide` `mh_so_star{1〜3}_{0〜3}` `mh_so_room1`〜`3` |
+| ユメジに 勝つ（B4） | `trial_sokozora` | あらまし図 | `mh_trial_sokozora_done`、証 `mb_hoshizoko`、`tm_psychic` |
+| 道具の 届け | 試練の 前の みち（下へ） | B4 | `mh_so_delivered`（証の 数で toolDelivery） |
+| うわさ（めんの むすめ）・湖の そこの 壁画（伝承 #18） | 町・`sokozora_lake_bottom` | 壁画は もぐりめん | `mh_so_rumor` `mh_so_mural` |
+
 ### 5.5 第3幕
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|

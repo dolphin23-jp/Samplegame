@@ -308,6 +308,8 @@ interface QuestSave { state: 'active' | 'done' | 'claimed'; step: number; day?: 
 - **トレーナーの登場**：横からすべり込む。ボスは名前の帯と顔絵のカットイン。
   - **できた（カットイン）**：`TrainerDef.face`（顔絵の id、例 `mh_kei_determined`）が ある トレーナーは、勝負の 前に 名前の 帯と 顔絵の カットイン（`src/ui/cutIn.ts`、約 1 秒。A・B・タップで とばせる）。目が 合った ときの 言葉にも その 顔絵が つく。顔絵が 読めない ときは カットインを 出さない。
 - **戦闘背景**：場所（テーマ）× 時間帯（朝・昼・夕・夜）。夜は暗い版を色調で作ってもよい。
+- **暗い ほら（`MapDef.darkness`。できた。ソコゾラで 使う）**：画面を 暗さで おおい、主人公と 灯りの まわりだけ 見える。`radius`・`grow`（ともった 結晶の灯 1 つごとに 見える 半径が ひろがる）・`max`、`depth`（数 か 時間帯ごと。そとの 時間を うつす 町）、`dim`（フラグで 足す 暗さ）、`lamps`（`flag` で ともる 灯り。`small` は 半径を ひろげない かざりの 灯り）、`stars`（かべの 結晶が またたく）、`beams`（光の すじ。かがみで まがり、的に とどくと フラグ。`src/game/beam.ts`）。計算は `src/game/darkness.ts`、描くのは `src/overworld/fieldDark.ts`。昔の `dark: true` は そのまま 使える。
+- **地面の 絵の さしかえ（`MapDef.groundTex`）**：theme は そのまま、地形の 種類ごとに 地面の 絵（`public/sprites/field/tex_<name>.png`）を かえる（例 `{ cave: 'crystalcave', rock: 'crystalrock' }`）。
 
 ## 20. テストと道具
 

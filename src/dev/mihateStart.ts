@@ -1,6 +1,7 @@
 /**
  * 開発用: ミハテの 旅を 第1幕の 区域の 入口から はじめる（ふだんは あぜみち（sokusen4）の 西の はし。
- * area: 'ashinami' なら つつみみち（sokusen2）の 東の はし）。
+ * area: 'ashinami' なら つつみみち（sokusen2）の 東の はし。
+ * area: 'sokozora' なら 第2幕: 中盤（わたし〜ヨツツジ）まで すんだ セーブで だんだんざか（sokusen7）の ほらあなの まえ）。
  * プロローグ（ニイハリ〜モトイ）を おえた ことに した セーブを つくる（最初の 1 匹・はりばこ・やぶきりナタ）。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
  * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
@@ -32,7 +33,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami';
+  area?: 'hatenashi' | 'ashinami' | 'sokozora';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -51,7 +52,17 @@ export interface MihateStartOpts {
 const AREA_START = {
   hatenashi: { map: 'sokusen4', x: 1, y: 46, facing: 'right', badge: 'mb_wadachi' },
   ashinami: { map: 'sokusen2', x: 38, y: 40, facing: 'left', badge: 'mb_hishi' },
+  sokozora: { map: 'sokusen7', x: 33, y: 32, facing: 'down', badge: 'mb_hoshizoko' },
 } as const;
+
+/** 第2幕の 区域から はじめる ときに 立てる フラグ（第1幕の おわり・中盤・ヨツツジに 着いた。証 3 つが いる） */
+const ACT2_AREAS = new Set(['sokozora']);
+const ACT2_START_FLAGS = [
+  'mh_kei2_done', 'mh_act1_report', 'mh_tool_bell', 'mh_md_hakobe_fog', 'mh_md_sendoff', 'mh_md_arrive', 'mh_md_crossed',
+  'mh_md_current', 'mh_md_fog_lost', 'mh_md_ferry_back', 'mh_md_courier', 'mh_md_cave_seen', 'mh_watashi_vanish',
+  'mh_vs_bokashi1', 'mh_midpoint_done', 'mh_hub2_arrived', 'mh_yo_welcome',
+  'visited_motoi', 'visited_watashi', 'visited_yotsutsuji',
+];
 
 /** 証ごとに 立てる フラグ（その 区域を おえた ことに する） */
 const BADGE_STEPS: { badge: string; flags: string[] }[] = [
@@ -115,10 +126,16 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   if (n > 0) s.flags.mh_kei_cameo1 = true;
   // 証 3 こ: 院長の よびだし（toolDelivery.ts が 3 こめの あとに 立てる）
   if (steps.length >= 3) s.flags.mh_act1_called = true;
+  // 第2幕: 中盤の おわり（しるべの すず・ヨツツジ）まで。証は badges で（3 つ）。全滅の もどり先は 区域の 入口
+  const act2 = ACT2_AREAS.has(opts.area ?? '');
+  if (act2) {
+    for (const f of ACT2_START_FLAGS) s.flags[f] = true;
+    s.bag.shirube_bell = 1;
+  }
   for (const f of opts.flags ?? []) s.flags[f] = true;
   for (const [it, k] of Object.entries(opts.items ?? {})) s.bag[it] = k;
   // 全滅したら 区域の 入口へ（いこいの いえ・テントで やすむと そこに かわる）。証 3 なら モトイの いこいのいえの まえ
-  s.respawn = n >= 3 ? { map: 'motoi', x: 6, y: 28 } : { map: at.map, x: at.x, y: at.y };
+  s.respawn = act2 ? { map: at.map, x: at.x, y: at.y } : n >= 3 ? { map: 'motoi', x: 6, y: 28 } : { map: at.map, x: at.x, y: at.y };
   s.player = { map: opts.map ?? at.map, x: opts.x ?? at.x, y: opts.y ?? at.y, facing: opts.facing ?? at.facing };
   game.save = s;
   const f = new FieldScene(game);

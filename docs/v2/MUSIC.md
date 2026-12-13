@@ -240,6 +240,7 @@ Lyria は上の共通の部分をそのまま付けた。ElevenLabs（72 秒、`
 | `night_insects` | 夜の屋外の草むら（ハテナシ・ニイハリ・測線）。夜の `mh_plains_night` の下に `wind_plains` を小さく重ねてもよい | 合成 | 20.0 秒 | 341 KB |
 | `campfire` | ワダチの夜のたき火のそば（火までの距離で音量）、夜の野営 | 合成 | 20.0 秒 | 341 KB |
 | `rain_light` | 雨の天気の屋外。屋内（テント・家）では小さく、高い音を落として（こもらせて）鳴らす | 合成 | 20.0 秒 | 341 KB |
+| `cave_drips` | ソコゾラの ほら（いりぐちどう・町・ほしぞこの ほら・ちていこ・試練）。ひくい 空気の ゆれ、こだまする しずく、ときどき 結晶の ちいさな 音 | 合成 | 20.0 秒 | 342 KB |
 
 - 合計 1.6 MB。音量はどれも **積分ラウドネス -28 LUFS**（フィールドの曲より 12 dB 小さい）、true peak -10 dBTP 以下。ゲームでは「環境音」の音量（BGM とは別）を作り、まず 1.0 で鳴らして耳で決める。
 - 作り直し: `python3 tools/audio/ambience.py synth <id>`（合成。乱数の種は固定なので、何度作っても同じ音）、`python3 tools/audio/ambience.py clip waves_shore art/amb_raw/waves_shore.mp3 --start 0.3 --len 13.0 --xfade 3.0 --model mirelo_text_to_audio`。

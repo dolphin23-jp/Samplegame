@@ -22,6 +22,8 @@ import { AF } from '../src/world/mihate/ashinami/flags';
 import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { MD, YO } from '../src/world/mihate/chuuban/flags';
 import { HF } from '../src/world/mihate/hatenashi/flags';
+import { DREAM, LAMP, MIRROR, SO } from '../src/world/mihate/sokozora/flags';
+import { STAR_ROOMS } from '../src/world/mihate/sokozora/trial';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
@@ -63,6 +65,14 @@ const setFlags = new Set<string>([
   // 中盤・ヨツツジの フラグ表（chuuban/flags.ts の MD・YO）: s.set(MD.xxx)・s.set(YO.xxx)
   ...[...source.matchAll(/\.set\(MD\.([a-zA-Z0-9]+)/g)].map((m) => MD[m[1] as keyof typeof MD]),
   ...[...source.matchAll(/\.set\(YO\.([a-zA-Z0-9]+)/g)].map((m) => YO[m[1] as keyof typeof YO]),
+  // ソコゾラの フラグ表（sokozora/flags.ts の SO）: s.set(SO.xxx)。結晶の灯は lampOn、夢は s.set(DREAM[i])、
+  // かがみは s.set(flag, !s.flag(flag))、星の いしは s.set(room.flags[k], v)・s.set(room.done)
+  ...[...source.matchAll(/\.set\(SO\.([a-zA-Z0-9]+)/g)].map((m) => SO[m[1] as keyof typeof SO]),
+  ...(source.includes('lampOn(s, flag)') ? Object.values(LAMP).flat() : []),
+  ...(source.includes('s.set(DREAM[i])') ? DREAM : []),
+  ...(source.includes('s.set(flag, !s.flag(flag))') ? MIRROR : []),
+  ...(source.includes('s.set(room.flags[k], v)') ? STAR_ROOMS.flatMap((r) => r.flags) : []),
+  ...(source.includes('s.set(room.done)') ? STAR_ROOMS.map((r) => r.done) : []),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

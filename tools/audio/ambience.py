@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """環境音（ループ）を作る。public/audio/amb/<id>.m4a と <id>.json（loopStart / loopEnd 秒）を書き出す。
 
-  - 合成（wind_plains・night_insects・campfire・rain_light）: 雑音を 曲の長さ L の 輪（FFT のまま 周期的）で 色づけし、
+  - 合成（wind_plains・night_insects・campfire・rain_light・cave_drips）: 雑音を 曲の長さ L の 輪（FFT のまま 周期的）で 色づけし、
     ゆっくりした ゆれも L で 一周する 乱数で 作り、虫の 声・はぜる 音・しずくは 時刻を L で 折り返して 置く。
     どこで 切っても 終わりと はじめが つながる（継ぎ目が ない）。乱数の 種は 固定なので、何度 作っても 同じ 音になる。
   - 生成した 音（--clip）: 末尾と 先頭を 等パワーで 重ねて（--xfade 秒）輪にする（雑音のような 音向け）。
@@ -174,7 +174,37 @@ def rain_light(n: int, rng: np.random.Generator) -> np.ndarray:
     return 0.25 * bed + 1.2 * drops + 0.8 * plinks + 0.7 * drips
 
 
-SYNTH = {"wind_plains": (wind_plains, 1), "night_insects": (night_insects, 2), "campfire": (campfire, 3), "rain_light": (rain_light, 4)}
+def cave_drips(n: int, rng: np.random.Generator) -> np.ndarray:
+    """地底の ほらあな: とても 低い ごうという 空気の うなり＋ぽちゃんと 落ちる しずく（こだまが 2〜3 回 かえる）
+    ＋ときどき 遠くで 鳴る 結晶の かすかな りん（高い 音が ゆっくり 消える）"""
+    L = n / SR
+    air = band(n, rng, 0, 140, -6) * (0.7 + 0.3 * wobble(n, rng, 0.15))[:, None]
+    hum = band(n, rng, 300, 900, -3) * (0.5 + 0.5 * wobble(n, rng, 0.3))[:, None]
+    drips = np.zeros((n, 2))
+    for _ in range(int(1.6 * L)):
+        m = int(0.08 * SR)
+        tt = np.arange(m) / SR
+        f0 = rng.uniform(700, 1600)
+        ph = 2 * np.pi * np.cumsum(f0 * (1 + 0.8 * tt / 0.08)) / SR  # ぽちゃん（音が すこし 上がる）
+        ev = np.sin(ph) * np.exp(-tt / rng.uniform(0.012, 0.025)) * np.exp(rng.normal(-1.6, 0.4))
+        t0 = int(rng.uniform(0, L) * SR)
+        pan = rng.uniform(-0.8, 0.8)
+        put(drips, ev, t0, pan)
+        for k, (d, g) in enumerate(((0.21, 0.35), (0.43, 0.16), (0.68, 0.07))):  # こだま
+            put(drips, ev * g, t0 + int(d * SR * rng.uniform(0.9, 1.1)), -pan * (0.6 if k % 2 == 0 else 0.3))
+    drips = filt(drips, 300, 6000)
+    chime = np.zeros((n, 2))
+    for _ in range(max(1, int(0.12 * L))):
+        m = int(2.5 * SR)
+        tt = np.arange(m) / SR
+        f0 = rng.uniform(1800, 3200)
+        ev = (np.sin(2 * np.pi * f0 * tt) + 0.4 * np.sin(2 * np.pi * f0 * 2.76 * tt)) * np.exp(-tt / 0.7) * 0.05
+        put(chime, ev, int(rng.uniform(0, L) * SR), rng.uniform(-0.6, 0.6))
+    return 0.5 * air + 0.05 * hum + 1.0 * drips + 0.8 * chime
+
+
+SYNTH = {"wind_plains": (wind_plains, 1), "night_insects": (night_insects, 2), "campfire": (campfire, 3), "rain_light": (rain_light, 4),
+         "cave_drips": (cave_drips, 5)}
 
 
 # ---- 書き出し ----

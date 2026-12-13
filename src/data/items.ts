@@ -158,6 +158,10 @@ const BASE: ItemData[] = [
   I({ id: 'fune_kaji', name: 'ふるいかじ', pocket: 'key', price: 0, desc: 'わたしの ふるい くらに あった かじ。 むかしの わたしぶねの もの らしい。' }),
   I({ id: 'ichiba_tsutsumi', name: 'いちばのつつみ', pocket: 'key', price: 0, desc: 'ヨツツジの いちばの おばさんに たのまれた ひがわりの しな。 まちの ひとへ とどける。' }),
   I({ id: 'nao_ruler', name: 'かすれたものさし', pocket: 'key', price: 0, desc: 'めもりの かすれた ものさし。みならいの ナオの もの。' }),
+  // ---- 本編 第2幕 南（ソコゾラ）
+  I({ id: 'so_shirube', name: 'ソコゾラのしるべいし', pocket: 'key', price: 0, desc: 'ヨハクだんが ほしぞこの ほらから ぬいた しるべいし。 もとの だいに もどそう。' }),
+  I({ id: 'hoshidane', name: 'ほしのたね', pocket: 'key', price: 0, desc: 'きりしょうの ねもとで みつかった ちいさな けっしょう。 なかで ほしが ゆれている。' }),
+  I({ id: 'tm_psychic', name: 'まきもの ひらめきずつき', pocket: 'tm', price: 0, tmMove: 'hirameki_zutsuki', desc: 'ひらめきずつきを おぼえさせる まきもの。 ひらめきの ちからで ぶつかる わざ。 なんどでも つかえる。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

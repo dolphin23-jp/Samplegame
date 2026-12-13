@@ -13,6 +13,7 @@ import type { FieldScene } from './field';
 import { present } from './map';
 import { worldEnv } from '../game/weather';
 import { canyonProp, drawCanyonFx } from './mihateArtCanyon';
+import { crystalProp } from './mihateArtCrystal';
 import { hash, TILE } from './tiles';
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -475,7 +476,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name);
+  return canyonProp(name) ?? crystalProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
