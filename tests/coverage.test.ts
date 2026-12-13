@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SPECIES_LIST } from '../src/data/species';
+import { allEncounters } from '../src/world/encounters';
 import { ALL_MAPS } from '../src/world/maps';
 import { STARTERS } from '../src/world/story';
 
@@ -17,7 +18,7 @@ const literals = new Set([...source.matchAll(/['"`]([a-z0-9_]+)['"`]/g)].map((m)
 
 const wild = new Set<string>();
 for (const def of ALL_MAPS) {
-  for (const table of Object.values(def.encounters ?? {})) for (const s of table ?? []) wild.add(s.species);
+  for (const enc of allEncounters(def)) for (const table of Object.values(enc)) for (const s of table ?? []) wild.add(s.species);
   for (const o of def.objects ?? []) if (o.kind === 'symbol') wild.add(o.species);
 }
 const obtainable = (id: string) => wild.has(id) || literals.has(id) || STARTERS.includes(id);

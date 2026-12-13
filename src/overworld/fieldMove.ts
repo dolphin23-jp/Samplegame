@@ -11,7 +11,7 @@ import { envMatches, worldEnv } from '../game/weather';
 import type { FieldScene } from './field';
 import { type Actor, DIRS } from './fieldActor';
 import { interact, onPlayerStep } from './fieldEvents';
-import { doorOf, inside, parseMap, present, staticBlocked, tileAt } from './map';
+import { doorOf, inside, objectsAt, parseMap, present, staticBlocked, tileAt } from './map';
 import { SURF, T, TILE } from './tiles';
 
 export function blocked(s: FieldScene, x: number, y: number, who: Actor): boolean {
@@ -53,6 +53,10 @@ export function moveActor(s: FieldScene, id: string, path: string, speed = 2): P
   return new Promise((r) => { a.onDone = r; });
 }
 
+/** ふだんの 動き（見回す・うろうろ）を する 主人公からの 距離（マス。画面は よこ 20・たて 11 マス） */
+const FREEZE_X = 16;
+const FREEZE_Y = 12;
+
 /** 毎フレーム: 歩いている途中なら進め、道順があれば次の 1 歩、なければ ふだんの動き（見回す・うろうろ） */
 export function updateActor(s: FieldScene, a: Actor): void {
   if (a.exclaim > 0) a.exclaim--;
@@ -80,6 +84,8 @@ export function updateActor(s: FieldScene, a: Actor): void {
   const o = a.obj as NpcObj | TrainerObj | null;
   const mode = o && o.kind === 'npc' ? o.move ?? 'look' : 'still';
   if (mode === 'still') return;
+  // 画面から 遠い 人は 止めておく（大きな マップで 見えない 所の 人まで 動かさない。近づけば また 動く）
+  if (Math.abs(a.x - s.player.x) > FREEZE_X || Math.abs(a.y - s.player.y) > FREEZE_Y) return;
   if (--a.timer > 0) return;
   a.timer = 80 + Math.floor(Math.random() * 160);
   const dirs: Facing[] = ['up', 'down', 'left', 'right'];
@@ -219,7 +225,10 @@ export function warpAt(s: FieldScene, x: number, y: number): { to: string; tx: n
   const env = worldEnv();
   // しまっている 出入口（when）の マスは 建物の 扉でも 入れない
   for (const w of s.map.def.warps ?? []) if (w.x === x && w.y === y) return !w.when || envMatches(w.when, env) ? w : null;
-  for (const o of s.map.def.objects ?? []) {
+  // そのマスに かかる 物だけ（索引。建物は 扉の マスも 入っている）
+  const objs = s.map.def.objects ?? [];
+  for (const i of objectsAt(s.map, x, y)) {
+    const o = objs[i];
     if (o.kind !== 'building' || !o.to || !present(o, s.game.save.flags)) continue;
     const [dx, dy] = doorOf(o);
     if (dx === x && dy === y) return { to: o.to, tx: o.tx ?? 0, ty: o.ty ?? 0, facing: 'up' };

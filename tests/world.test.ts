@@ -14,6 +14,7 @@ import { BUILDINGS, DECOR, NPC_SPRITES, TRAINER_SPRITES } from '../src/world/ass
 import { ALL_MAPS, getMapDef, hasMap } from '../src/world/maps';
 import { ALL_TRAINERS, TRAINERS } from '../src/world/trainers';
 import { BATTLE_BGS } from '../src/world/assets';
+import { allEncounters } from '../src/world/encounters';
 
 const npcSprites = new Set<string>(NPC_SPRITES);
 const decor = new Set<string>(DECOR);
@@ -101,11 +102,18 @@ describe('マップ', () => {
       });
 
       it('出現表のモンスターがいる', () => {
-        for (const list of Object.values(def.encounters ?? {})) {
-          for (const e of list ?? []) {
-            expect(SPECIES[e.species], `${def.id}: ${e.species}`).toBeTruthy();
-            expect(e.min <= e.max && e.min >= 1 && e.max <= 100, `${def.id}: ${e.species} Lv`).toBe(true);
+        // マップの 表と 出現の 範囲（zones）の 表
+        for (const enc of allEncounters(def)) {
+          for (const list of Object.values(enc)) {
+            for (const e of list ?? []) {
+              expect(SPECIES[e.species], `${def.id}: ${e.species}`).toBeTruthy();
+              expect(e.min <= e.max && e.min >= 1 && e.max <= 100, `${def.id}: ${e.species} Lv`).toBe(true);
+            }
           }
+        }
+        const m = parseMap(def);
+        for (const z of def.zones ?? []) {
+          expect(z.w > 0 && z.h > 0 && z.x >= 0 && z.y >= 0 && z.x + z.w <= m.w && z.y + z.h <= m.h, `${def.id}: 出現の 範囲 (${z.x},${z.y}) が マップの 外`).toBe(true);
         }
         if (def.battleBg) expect(bgs.has(def.battleBg), `${def.id}: 戦闘背景 ${def.battleBg}`).toBe(true);
       });

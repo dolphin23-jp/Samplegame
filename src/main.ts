@@ -121,6 +121,11 @@ async function boot(): Promise<void> {
   (window as unknown as { __game: Game }).__game = game;
   // 更新の しらべ（tools/dev/updatecheck.mjs・こまった ときの コンソール用）
   (window as unknown as { __update: object }).__update = { build: APP_BUILD, check, hardReload };
+  // 開発サーバーの ときだけ: 大きな 試しの マップに 入る（src/dev/bigMap.ts。本番の ビルドには 入らない）
+  if (import.meta.env.DEV) {
+    (window as unknown as { __devBigMap: (x?: number, y?: number) => Promise<unknown> }).__devBigMap = (x, y) =>
+      import('./dev/bigMap').then((d) => d.enterBigMap(game, x, y));
+  }
 }
 
 boot().catch((e) => {

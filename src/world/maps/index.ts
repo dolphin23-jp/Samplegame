@@ -25,3 +25,11 @@ export function getMapDef(id: string): MapDef {
   console.error(`マップ ${id} が ありません。さとやまの村に もどります`);
   return BY_ID.get('satoyama') ?? ALL_MAPS[0];
 }
+
+/**
+ * 開発用の マップを 足す（src/dev/。開発サーバーの ときだけ 使う）。
+ * ALL_MAPS・MAP_IDS には 入れないので、点検・図鑑・とべる 町・行き来の 点検には 出ない。
+ */
+export function addDevMap(def: MapDef): void {
+  BY_ID.set(def.id, def);
+}

@@ -7,13 +7,16 @@ import { battleBgFor, startWildBattle } from '../battle/launch';
 import { isFainted } from '../game/monster';
 import { aliveCount } from '../game/state';
 import { slotsNow, worldEnv } from '../game/weather';
+import { encountersAt } from '../world/encounters';
 import type { FieldScene } from './field';
 import { tileAt } from './map';
 import { T } from './tiles';
 
 export function checkEncounter(s: FieldScene): void {
   const p = s.player;
-  const enc = s.map.def.encounters;
+  // 出現の 範囲（MapDef.zones）の 中なら その 表と 確率
+  const here = encountersAt(s.map.def, p.x, p.y);
+  const enc = here.encounters;
   if (!enc || aliveCount(s.game.save) === 0) return;
   const t = tileAt(s.map, p.x, p.y);
   let table = null;
@@ -24,7 +27,7 @@ export function checkEncounter(s: FieldScene): void {
   else if ((t === T.CAVE || t === T.DIRT || t === T.ASH || t === T.SNOW || t === T.ICE || t === T.RUIN || t === T.PAVE) && enc.cave) { table = enc.cave; rate = 1 / 14; place = 'cave'; }
   if (table) table = slotsNow(table, worldEnv());
   if (!table || !table.length) return;
-  if (Math.random() >= (s.map.def.rate ?? rate)) return;
+  if (Math.random() >= (here.rate ?? rate)) return;
   let roll = Math.random() * table.reduce((sum, e) => sum + e.weight, 0);
   const e = table.find((x) => (roll -= x.weight) < 0) ?? table[0];
   const level = e.min + Math.floor(Math.random() * (e.max - e.min + 1));
