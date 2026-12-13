@@ -15,6 +15,8 @@ import { SPECIES } from '../data/species';
 import { allEncounters } from './encounters';
 import { MIHATE_SPECIES_LIST } from '../data/speciesMihate';
 import { MIHATE_MAPS, MIHATE_TRAINERS } from './mihate';
+import { CAST, castFaceIds } from './mihate/cast';
+import { AMBIENCE_IDS, ambienceIdsOf } from './ambience';
 import { ALL_MAPS } from './maps/index';
 import { buildRegionManifests, type AssetFile, type RegionBuildInput, type RegionBuildResult, type RegionId } from './regionManifest';
 import { STARTERS } from './story';
@@ -34,6 +36,8 @@ export interface RegionDef {
   /** 戦闘の 絵（トレーナー）・歩く 絵で、マップや トレーナーに 書いていない もの */
   extraTrainerSprites?: readonly string[];
   extraChars?: readonly string[];
+  /** 顔絵（public/sprites/faces/<id>.png）で、トレーナーの face に 書いていない もの（会話の 顔絵） */
+  extraFaces?: readonly string[];
   /** データから 拾えない ファイル（public/ からの パス。鳴らす しくみが まだ 無い 環境音など） */
   extraFiles?: readonly string[];
   /** 保険（体験版だけ）。regionManifest.ts の RegionBuildInput.catchAll */
@@ -81,6 +85,10 @@ export interface RegionRefs {
   buildings: Set<string>;
   decor: Set<string>;
   battleBgs: Set<string>;
+  /** 顔絵（会話・カットイン） */
+  faces: Set<string>;
+  /** 環境音（マップの ambience） */
+  ambience: Set<string>;
 }
 
 export function regionRefs(def: RegionDef): RegionRefs {
@@ -92,10 +100,13 @@ export function regionRefs(def: RegionDef): RegionRefs {
     buildings: new Set(),
     decor: new Set(),
     battleBgs: new Set(['trial']),
+    faces: new Set(def.extraFaces ?? []),
+    ambience: new Set(),
   };
   const usedTrainers = new Set<string>();
   for (const m of def.maps) {
     r.bgm.add(m.bgm);
+    for (const a of ambienceIdsOf(m)) r.ambience.add(a);
     for (const bg of battleBgsOf(m)) r.battleBgs.add(bg);
     for (const enc of allEncounters(m)) for (const list of Object.values(enc)) for (const e of list ?? []) r.species.add(e.species);
     for (const o of m.objects ?? []) {
@@ -112,6 +123,7 @@ export function regionRefs(def: RegionDef): RegionRefs {
     if (t.eyeBgm) r.bgm.add(t.eyeBgm);
     r.trainerSprites.add(t.sprite);
     if (t.sprite2) r.trainerSprites.add(t.sprite2);
+    if (t.face) r.faces.add(t.face);
     for (const p of t.party) r.species.add(p.species);
   }
   r.species = withFamilies(r.species);
@@ -138,6 +150,8 @@ export function refPaths(r: RegionRefs, exists?: (path: string) => boolean): str
   for (const n of r.buildings) out.push(n.startsWith('house_') ? `sprites/field/${n}.png` : `sprites/field/buildings/${n}.png`);
   for (const n of r.decor) out.push(`sprites/field/props/${n}.png`);
   for (const n of r.battleBgs) out.push(`sprites/battle/${n}.png`);
+  for (const n of r.faces) out.push(`sprites/faces/${n}.png`);
+  for (const n of r.ambience) out.push(`audio/amb/${n}.m4a`, `audio/amb/${n}.json`);
   return out;
 }
 
@@ -153,8 +167,8 @@ const MIHATE_BGM = [
   'mh_trial', 'mh_yohaku', 'mh_wild_battle', 'mh_trainer_battle', 'mh_rival_battle', 'mh_leader_battle', 'mh_yohaku_battle',
   'mh_tag_battle',
 ];
-/** 環境音（public/audio/amb。鳴らす しくみは あとで 作る。docs/v2/MUSIC.md） */
-const MIHATE_AMB = ['wind_plains', 'waves_shore', 'night_insects', 'campfire', 'rain_light'];
+/** 環境音（public/audio/amb。docs/v2/MUSIC.md §6）。マップの ambience からも 拾うが、マップが そろうまでは ぜんぶ 入れる */
+const MIHATE_AMB = AMBIENCE_IDS;
 
 export const REGIONS: readonly RegionDef[] = [
   {
@@ -178,6 +192,10 @@ export const REGIONS: readonly RegionDef[] = [
     extraBgm: MIHATE_BGM,
     // マップが まだ 無いので 本編の 種族（姿ちがいも）は ぜんぶ ここに 書く
     extraSpecies: MIHATE_SPECIES_LIST.map((s) => s.id),
+    // 主な 人物の 絵（マップが まだ 少ないので CAST から。world/mihate/cast.ts）と 会話の 顔絵
+    extraChars: Object.values(CAST).map((c) => c.char),
+    extraTrainerSprites: Object.values(CAST).map((c) => c.trainer),
+    extraFaces: castFaceIds(),
     extraFiles: MIHATE_AMB.flatMap((id) => [`audio/amb/${id}.m4a`, `audio/amb/${id}.json`]),
   },
 ];

@@ -222,7 +222,9 @@ try {
     const base = new URL(document.baseURI).pathname;
     const { SettingsScene } = await import(`${base}src/ui/startMenu.ts`);
     const g = window.__game;
-    g.scenes.push(new SettingsScene(g, g.scenes.top));
+    const s = new SettingsScene(g, g.scenes.top);
+    s.page = 2; // とけい・みち（みちしるべ）
+    g.scenes.push(s);
   });
   for (let i = 0; i < 3; i++) await press('ArrowUp', 4);
   await frames(6);

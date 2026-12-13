@@ -62,6 +62,7 @@ export class CreditsScene extends Scene {
 
   enter(): void {
     void this.game.audio.playBgm('ending', { fadeIn: 1 });
+    this.game.audio.setAmbience(null, 1, 2);
   }
 
   private get progress(): number {

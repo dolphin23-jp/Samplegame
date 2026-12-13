@@ -195,12 +195,27 @@ export interface TriggerObj extends ObjBase {
 
 export type MapObj = NpcObj | TrainerObj | ItemObj | SignObj | BuildingObj | DecorObj | SymbolObj | TriggerObj;
 
+/**
+ * 環境音の 1 行（public/audio/amb/<id>.m4a。docs/v2/MUSIC.md §6）。time・weather を 書くと その 時間帯・天気の ときだけ。
+ * volume は 0〜1（省略 1。せっていの「かんきょうおん」と かけあわせる）
+ */
+export interface AmbienceDef extends EnvCond {
+  id: string;
+  volume?: number;
+}
+
 export interface MapDef {
   id: string;
   /** 入ったときに左上に出る地名 */
   name: string;
   theme: Theme;
   bgm: string;
+  /**
+   * 環境音（BGM の 下で 小さく くり返す。風・波・虫・たき火・雨）。1 つ（'wind_plains'）か、
+   * 条件つきの 行の 並び（上から 見て はじめに あう 行。あう 行が なければ 鳴らさない。world/ambience.ts）。
+   * 例: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'night_insects', time: ['night'] }, { id: 'wind_plains', volume: 0.7 }]
+   */
+  ambience?: string | AmbienceDef | readonly AmbienceDef[];
   /** 地形（1 文字 1 マス。文字の意味は tiles.ts の CHARS） */
   rows: string[];
   objects?: MapObj[];
@@ -293,6 +308,11 @@ export interface TrainerDef {
   name: string;
   /** 戦闘の絵（assets.ts の TRAINER_SPRITES） */
   sprite: string;
+  /**
+   * 顔絵の id（public/sprites/faces/<id>.png。例 'mh_kei_determined'）。ある ときは 勝負の 前に 名前の 帯と 顔絵の
+   * カットイン（ui/cutIn.ts）を 出し、目が 合った ときの 言葉にも 顔絵を つける。ライバル・試練の主・幹部 など
+   */
+  face?: string;
   /** 手持ち（tiers が あるときは どの 段にも あてはまらない ときの 予備） */
   party: TrainerMon[];
   /**
@@ -351,10 +371,19 @@ export interface PartnerDef {
   ai: 0 | 1 | 2 | 3;
 }
 
+/** 会話の 出しかた（s.say の 3 つめ） */
+export interface SayOpts {
+  /**
+   * 顔絵の id（public/sprites/faces/<id>.png。例 'mh_nagame_smile'）。窓の 左に 96×96 で 出す。
+   * 絵が 無ければ 顔絵なしで 出す（エラーに しない）。人物の 会話は ふつう world/mihate/cast.ts の talk() が わたす
+   */
+  face?: string;
+}
+
 /** イベントの命令（src/script/runner.ts が実装する） */
 export interface ScriptCtx {
-  /** 会話を出す（name を付けると「名前『…』」の形）。{player} {rival} は名前に置き換わる */
-  say(text: string, name?: string): Promise<void>;
+  /** 会話を出す（name を付けると「名前『…』」の形）。{player} {rival} は名前に置き換わる。opts.face で 顔絵 */
+  say(text: string, name?: string, opts?: SayOpts): Promise<void>;
   /** はい／いいえ */
   yesno(text: string): Promise<boolean>;
   /** 選択肢（えらんだ番号。B でやめたら -1）。start は はじめの カーソルの 位置 */

@@ -14,7 +14,7 @@ import { StarterScene } from '../scenes/starter';
 import { CreditsScene } from '../scenes/credits';
 import { dismount } from '../overworld/fieldRide';
 import type { FieldScene } from '../overworld/field';
-import type { Script, ScriptCtx } from '../world/types';
+import type { SayOpts, Script, ScriptCtx } from '../world/types';
 import { TRAINERS } from '../world/trainers';
 import { PARTNERS } from '../world/trainers/partners';
 import { canDouble, DOUBLE_DECLINE, startTrainerBattle, startWildBattle, whiteout } from '../battle/launch';
@@ -77,8 +77,8 @@ export class ScriptRunner {
     const g = this.game;
     const f = this.field;
     const save = g.save;
-    const say = (text: string, name?: string) =>
-      this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined));
+    const say = (text: string, name?: string, opts?: SayOpts) =>
+      this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined, opts?.face || undefined));
     /** 道具を 手に いれた ことを 知らせる（ジングルと「○○を てにいれた！」。add なら バッグにも 入れる） */
     const gotItem = async (item: string, count: number, add: boolean, verb = 'てにいれた') => {
       const it = ITEMS[item];

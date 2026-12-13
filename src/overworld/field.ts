@@ -38,6 +38,8 @@ import { interact, trainerEncounter } from './fieldEvents';
 import { followerAt, followerLead, followerTapped, resetFollower, talkToFollower, updateFollower } from './fieldFollower';
 import { renderField, warmFieldGround } from './fieldRender';
 import { type FieldWeather, updateWeather, type WeatherParticle } from './fieldWeather';
+import { ambienceFor } from '../world/ambience';
+import { worldEnv } from '../game/weather';
 import { fieldWeatherNow, installTimeDebug, newFieldTime, syncFieldTime, tickFieldTime } from './fieldTime';
 import { spriteOf } from '../data/forms';
 import { newTerrainField, resetTerrain, type TerrainField } from './fieldTools';
@@ -194,6 +196,13 @@ export class FieldScene extends Scene {
 
   playFieldBgm(): void {
     void this.game.audio.playBgm(this.map.def.bgm, { fadeIn: 0.5 });
+    this.playFieldAmbience();
+  }
+
+  /** 環境音（マップの ambience と いまの 時間帯・天気。かわった ときだけ クロスフェード。world/ambience.ts） */
+  playFieldAmbience(): void {
+    const a = ambienceFor(this.map.def, worldEnv());
+    this.game.audio.setAmbience(a?.id ?? null, a?.volume ?? 1);
   }
 
   // ------------------------------------------------------------ 暗転
@@ -281,6 +290,7 @@ export class FieldScene extends Scene {
     if (this.loading || !this.ground) return;
     g.save.playSeconds += 1 / 60;
     tickFieldTime(this);
+    this.playFieldAmbience();
     if (this.shakeFrames > 0) this.shakeFrames--;
     if (this.bumpCooldown > 0) this.bumpCooldown--;
     if (this.banner && ++this.banner.t > 170) this.banner = null;

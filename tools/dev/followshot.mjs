@@ -354,7 +354,9 @@ try {
     const base = new URL(document.baseURI).pathname;
     const { SettingsScene } = await import(`${base}src/ui/startMenu.ts`);
     const g = window.__game;
-    g.scenes.push(new SettingsScene(g, g.scenes.top));
+    const s = new SettingsScene(g, g.scenes.top);
+    s.page = 1; // あそび（つれあるき）
+    g.scenes.push(s);
   });
   for (let i = 0; i < 2; i++) { await frames(6); await page.keyboard.press('ArrowUp'); }
   await frames(6);

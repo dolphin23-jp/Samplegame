@@ -5,6 +5,8 @@
  *  - ジングル: 鳴っている間 BGM を止め、終わったら戻す。新しい BGM を鳴らすときや画面を離れるときは止める
  *  - 効果音・鳴き声: コードで合成したものを再生
  *  - iPad の Safari では最初のタップで unlock() を呼ぶ必要がある
+ *  - 環境音（public/audio/amb。docs/v2/MUSIC.md §6）: BGM と べつに 小さく くり返す。setAmbience で 切りかえると
+ *    クロスフェード。戦闘の あいだ（pushBgm〜popBgm）は 消す。音量は せっていの「かんきょうおん」
  *  - 地方の 曲は はじめて 鳴らすときに 取りにいく（docs/v2/FEATURES.md §13）。とどくまでは 無音で ゲームを すすめ、
  *    とどいたら 鳴らす。オフラインで 取れなければ 無音のまま（つぎに その曲を 鳴らすときか、つながりなおしたときに 1 回 ためす）
  */
@@ -42,6 +44,17 @@ export class AudioManager {
   private master: GainNode;
   private bgmBus: GainNode;
   private sfxBus: GainNode;
+  /** 環境音（せっていの 音量）→ ambDuck（戦闘で 0）→ master */
+  private ambBus: GainNode;
+  private ambDuck: GainNode;
+  private ambTracks = new Map<string, Promise<BgmTrack>>();
+  /** 鳴っている 環境音 */
+  private amb: { id: string; volume: number; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  /** 鳴らしたい 環境音（unlock の 前・読みこみ中も 覚えておく） */
+  private ambWanted: { id: string; volume: number } | null = null;
+  private ambRequest = 0;
+  /** 戦闘で 消している（pushBgm の 数） */
+  private ambDucks = 0;
   private tracks = new Map<string, Promise<BgmTrack>>();
   private playing: Playing | null = null;
   private stackSaved: { id: string; pos: number }[] = [];
@@ -66,6 +79,10 @@ export class AudioManager {
     this.bgmBus.connect(this.master);
     this.sfxBus = this.ctx.createGain();
     this.sfxBus.connect(this.master);
+    this.ambDuck = this.ctx.createGain();
+    this.ambDuck.connect(this.master);
+    this.ambBus = this.ctx.createGain();
+    this.ambBus.connect(this.ambDuck);
     // iOS: 消音モードでも鳴らす（対応しているブラウザのみ）
     const nav = navigator as unknown as { audioSession?: { type: string } };
     if (nav.audioSession) nav.audioSession.type = 'playback';
@@ -94,6 +111,8 @@ export class AudioManager {
       this.sfxBank = bank;
       this.jingles = jingles;
       if (this.wantedBgm && !this.playing) this.playBgm(this.wantedBgm);
+      const a = this.ambWanted;
+      if (a && !this.amb) { this.ambWanted = null; this.setAmbience(a.id, a.volume); }
     }
   }
 
@@ -104,9 +123,92 @@ export class AudioManager {
     return out;
   }
 
-  setVolumes(bgm: number, sfx: number): void {
+  /** 音量（0〜1）。amb は 環境音（省略は 1） */
+  setVolumes(bgm: number, sfx: number, amb = 1): void {
     this.bgmBus.gain.value = bgm * 0.8;
     this.sfxBus.gain.value = sfx;
+    this.ambBus.gain.value = amb;
+  }
+
+  // ------------------------------------------------------------ 環境音
+  get currentAmbience(): string | null {
+    return this.ambWanted?.id ?? null;
+  }
+
+  /** 環境音を 読む（ファイルは 曲と 同じ 形: <id>.m4a と ループ位置の <id>.json。代わりの 音は 無い） */
+  private loadAmb(id: string): Promise<BgmTrack> {
+    let p = this.ambTracks.get(id);
+    if (!p) {
+      const load = (async () => {
+        const [data, meta] = await Promise.all([
+          loadArrayBuffer(`audio/amb/${id}.m4a`),
+          loadJson<{ loopStart: number; loopEnd: number }>(`audio/amb/${id}.json`),
+        ]);
+        const buffer = await this.ctx.decodeAudioData(data);
+        return { buffer, loopStart: meta.loopStart, loopEnd: Math.min(meta.loopEnd, buffer.duration) };
+      })();
+      // 通信できずに 読めなかった ときは 覚えない（つぎに ためす）
+      load.catch((e: unknown) => { if (isOfflineError(e) && this.ambTracks.get(id) === load) this.ambTracks.delete(id); });
+      this.ambTracks.set(id, load);
+      p = load;
+    }
+    return p;
+  }
+
+  /**
+   * 環境音を かえる（null で 止める）。同じ 音なら 音量だけ かえる。前の 音とは fade 秒で クロスフェード。
+   * 読めない ときは 鳴らさない（エラーに しない）
+   */
+  setAmbience(id: string | null, volume = 1, fade = 1.2): void {
+    const cur = this.ambWanted;
+    if (cur?.id === id && cur?.volume === volume) return;
+    this.ambWanted = id ? { id, volume } : null;
+    if (!this.unlocked) return;
+    const now = this.ctx.currentTime;
+    if (this.amb && this.amb.id === id) {
+      this.amb.volume = volume;
+      this.amb.gain.gain.cancelScheduledValues(now);
+      this.amb.gain.gain.setValueAtTime(this.amb.gain.gain.value, now);
+      this.amb.gain.gain.linearRampToValueAtTime(volume, now + fade);
+      return;
+    }
+    const req = ++this.ambRequest;
+    const old = this.amb;
+    this.amb = null;
+    if (old) {
+      old.gain.gain.cancelScheduledValues(now);
+      old.gain.gain.setValueAtTime(old.gain.gain.value, now);
+      old.gain.gain.linearRampToValueAtTime(0, now + fade);
+      old.src.stop(now + fade + 0.05);
+    }
+    if (!id) return;
+    this.loadAmb(id).then((track) => {
+      if (req !== this.ambRequest || this.ambWanted?.id !== id) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = track.buffer;
+      src.loop = true;
+      src.loopStart = track.loopStart;
+      src.loopEnd = track.loopEnd;
+      const gain = this.ctx.createGain();
+      src.connect(gain).connect(this.ambBus);
+      const t = this.ctx.currentTime;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(this.ambWanted.volume, t + fade);
+      // ループの どこからでも つながるので、毎回 ちがう 所から（同じ 音の 出だしが 耳に つかないように）
+      const len = track.loopEnd - track.loopStart;
+      src.start(t, track.loopStart + Math.random() * len);
+      this.amb = { id, volume: this.ambWanted.volume, src, gain };
+    }).catch(() => undefined);
+  }
+
+  /** 戦闘の あいだ 環境音を 消す（on の 数を 数える。pushBgm・popBgm が よぶ） */
+  private duckAmbience(on: boolean): void {
+    this.ambDucks = Math.max(0, this.ambDucks + (on ? 1 : -1));
+    const now = this.ctx.currentTime;
+    const g = this.ambDuck.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(this.ambDucks > 0 ? 0 : 1, now + (this.ambDucks > 0 ? 0.3 : 1.0));
   }
 
   /**
@@ -222,6 +324,7 @@ export class AudioManager {
 
   /** いまの曲と位置を覚えてから、別の曲に切り替える（バトル開始など） */
   async pushBgm(id: string): Promise<void> {
+    this.duckAmbience(true);
     const cur = this.playing;
     if (cur) {
       const track = await this.loadTrack(cur.id);
@@ -234,6 +337,7 @@ export class AudioManager {
 
   /** pushBgm で覚えた曲を、止めた位置から再開する */
   async popBgm(): Promise<void> {
+    this.duckAmbience(false);
     const s = this.stackSaved.pop();
     if (s) await this.playBgm(s.id, { offset: s.pos, fadeIn: 0.6 });
   }

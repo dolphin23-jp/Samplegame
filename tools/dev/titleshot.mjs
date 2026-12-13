@@ -180,7 +180,7 @@ try {
   await sleep(300);
   const speed0 = await page.evaluate(() => window.__game.save.settings.textSpeed);
   const want = speed0 === 2 ? 1 : 2;
-  await tapRegion(`set:2:${want}`);
+  await tapRegion(`set:textSpeed:${want}`);
   const speed1 = await page.evaluate(() => window.__game.save.settings.textSpeed);
   check('タイトルの せってい: タップで かわる', speed1 === want, `${speed0} → ${speed1}`);
   await tapRegion('set:back');

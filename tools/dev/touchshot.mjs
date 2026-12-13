@@ -452,7 +452,7 @@ try {
   await sleep(300);
   await shot('settings', true);
   const speed0 = await page.evaluate(() => window.__game.save.settings.textSpeed);
-  await tapRegion(`set:2:${speed0 === 2 ? 1 : 2}`);
+  await tapRegion(`set:textSpeed:${speed0 === 2 ? 1 : 2}`);
   check('せっていの 札を タップで かえる', (await page.evaluate(() => window.__game.save.settings.textSpeed)) !== speed0);
   await tapRegion('set:back');
   await sleep(200);

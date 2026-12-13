@@ -8,7 +8,7 @@ import { Input } from './engine/input';
 import { SceneStack, type Game } from './engine/scene';
 import { computeLayout, H, readSafeArea, Screen, W } from './engine/screen';
 import { TouchControls } from './engine/touch';
-import { defaultSettings, loadMeta, newSave, requestPersistence, type SaveMeta } from './save/save';
+import { AMB_VOLUME_DEFAULT, defaultSettings, loadMeta, newSave, requestPersistence, type SaveMeta } from './save/save';
 import { TitleScene } from './scenes/title';
 import { drawToast, showToast } from './ui/toast';
 import { startOfflineSupport } from './ui/regionSave';
@@ -56,7 +56,7 @@ async function boot(): Promise<void> {
     scenes: new SceneStack(),
     wait: (frames: number) => new Promise<void>((resolve) => { timers.push({ at: game.frame + Math.max(1, frames), fn: resolve }); }),
     onSettingsChanged: () => {
-      audio.setVolumes(save.settings.bgmVolume, save.settings.sfxVolume);
+      audio.setVolumes(save.settings.bgmVolume, save.settings.sfxVolume, save.settings.ambVolume ?? AMB_VOLUME_DEFAULT);
       relayout();
     },
   };

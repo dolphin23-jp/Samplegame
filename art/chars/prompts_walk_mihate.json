@@ -1,0 +1,58 @@
+{
+ "settings": "image model, 1:1, 1k, quality medium, background transparent (1 credit each); reference = the character's portrait-sheet job (art/faces/prompts_faces.json jobs), none for the two generic townsfolk",
+ "rejected": {
+  "mh_kei": "ff193f32-3fe1-4253-b40c-980b136774f0 (with the pilot walk sheet as a second, format reference: the capelet turned into a long coat)"
+ },
+ "characters": {
+  "mh_kei": {
+   "prompt": "Pixel art RPG walking sprite sheet. A 13-year-old boy with neat dark-blue hair parted to one side, a high-collared white shirt under a short navy capelet with gold trim, dark navy trousers, polished brown boots, a brass ruler-stylus at his belt, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "7e0664af-8e0f-4479-abe7-b355a85bbbb2",
+   "job": "7c88068a-7a50-4e0e-92bc-c8324ae6ffe5"
+  },
+  "mh_nagame": {
+   "prompt": "Pixel art RPG walking sprite sheet. A woman around 40 who is a field biologist, with messy chestnut hair in a loose bun with two pencils stuck in it, round glasses pushed up on her head, a long khaki field coat with mud on the hem over a green shirt, dark brown trousers, green rubber boots, a thick sketchbook under one arm, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "4f46771f-90d2-4b37-b898-8140312fe4fe",
+   "job": "29fc6200-4d09-4669-a180-28dcb910978e"
+  },
+  "mh_hakobe": {
+   "prompt": "Pixel art RPG walking sprite sheet. A 12-year-old girl with messy short green-brown hair with a leaf-shaped clip, an oversized magnifying glass on a cord around her neck, a yellow t-shirt under faded blue overalls with muddy knees, bright yellow rain boots, a small specimen jar clipped to her strap, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "2b957cec-12dc-44e5-b756-d1d72218af93",
+   "job": "5f8ca650-3e5e-4e95-ad67-b54706d4c907"
+  },
+  "mh_ito": {
+   "prompt": "Pixel art RPG walking sprite sheet. A small grandmother around 70 with white hair in a neat bun, a faded indigo fisherman's apron over a light kimono-style top with crossed collar, dark baggy work trousers, straw sandals with white socks, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "9ac66e43-1d8d-4d95-95b9-86e900a66f91",
+   "job": "4360baf5-5a42-4c06-b344-1bade37a3485"
+  },
+  "mh_abumi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A sturdy tall 42-year-old caravan chief woman with sun-tanned skin, a red bandana over wild long auburn hair, a brown leather vest with saddle studs and small brass bells over a cream shirt with rolled sleeves, a wide belt with a coiled rope at her hip, brown trousers, tall riding boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "8b4b22df-2d6f-4813-9b07-48f2a0e5b63d",
+   "job": "3af87839-3db7-47cb-a760-a5a3730bf376"
+  },
+  "mh_kuga": {
+   "prompt": "Pixel art RPG walking sprite sheet. A tall man in his mid-60s with short white hair and a short white beard, a dark green long coat with brass buttons, a brass sextant on a strap, dark trousers, black boots, holding a tall wooden measuring staff with painted red and white marks, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "64cfba27-d9a8-4ae0-84c3-271c3ba3f22c",
+   "job": "990a0b6a-5b30-4e36-a874-95f11ae1c42f"
+  },
+  "mh_fusen": {
+   "prompt": "Pixel art RPG walking sprite sheet. A polite young woman receptionist with a neat dark-teal bob and thin glasses, a pencil behind her ear, a cream blouse with a navy vest dotted with colorful sticky notes, a navy knee-length skirt, dark tights, brown loafers, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "fac22883-afd8-428f-91bb-44bb762c0eb3",
+   "job": "699a77e6-2200-4ad2-a4fe-7e786d6e9903"
+  },
+  "mh_nijimi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A lanky young man showman with messy lavender hair, colorful paint smudges on his face, a battered black top hat with a white hollow-circle emblem, a patchwork tailcoat in mustard and teal splattered with paint, black and white striped trousers, pointed black boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "9d5245fa-d283-4d7a-9a94-c088eb5e9f85",
+   "job": "c773b52f-3741-4ff8-b072-c9b58cfa07c7"
+  },
+  "mh_yohaku_m": {
+   "prompt": "Pixel art RPG walking sprite sheet. A young man who is a grunt of a secretive group, short dark hair, a white cloth cap, a long light-grey painter's smock splattered with white and pale blue paint, a big hollow white ring emblem outlined in dark grey on the chest and on the back, grey work trousers, black boots, a small glowing pale lantern hanging on his belt, holding a wide paint brush, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": null,
+   "job": "db1cf616-f799-4e09-b3c2-75fcc713d444"
+  },
+  "mh_yohaku_f": {
+   "prompt": "Pixel art RPG walking sprite sheet. A young woman who is a grunt of a secretive group, a short brown ponytail, a white cloth cap, a light-grey painter's smock dress splattered with white and pale blue paint, a big hollow white ring emblem outlined in dark grey on the chest and on the back, grey leggings, black boots, a small glowing pale lantern hanging on her belt, carrying a small paint bucket, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": null,
+   "job": "80bf3079-8733-4197-ab90-a1754708447a"
+  }
+ }
+}

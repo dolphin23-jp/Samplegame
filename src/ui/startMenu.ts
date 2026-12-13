@@ -8,7 +8,7 @@ import { MessageBox, MessageScene } from './message';
 import { ChoiceScene } from './choice';
 import { applyUpdate, updateReady } from '../engine/update';
 import { drawCursor, drawWindow, MENU_ROW, ROW_H, selectOrConfirm, UI } from './window';
-import { exportSave, readSlots, writeSave, writeSettings } from '../save/save';
+import { AMB_VOLUME_DEFAULT, exportSave, readSlots, writeSave, writeSettings, type Settings } from '../save/save';
 import { askImportSlot, importInto, modalDialog, readImportFile, slotName } from '../scenes/slots';
 import { hasItem, playTime } from '../game/state';
 import { battleStyleFree, DIFFICULTIES, DIFFICULTY_NAME, difficultyOf } from '../game/difficulty';
@@ -268,70 +268,109 @@ class SavingScene extends Scene {
 }
 
 // ------------------------------------------------------------ せってい
-type SettingRow =
-  | { kind: 'volume'; label: string; help: string; get: () => number; set: (v: number) => void }
-  | { kind: 'option'; label: string; help: string; options: string[]; get: () => number; set: (i: number) => void }
+export type SettingRow = { key: string; label: string; help: string } & (
+  | { kind: 'volume'; get: () => number; set: (v: number) => void }
+  | { kind: 'option'; options: string[]; get: () => number; set: (i: number) => void }
   /** えらぶと 別の 画面を 開く 行（右に いまの ようすを 出す） */
-  | { kind: 'action'; label: string; help: string; status: () => string; run: () => void }
-  | { kind: 'back'; label: string; help: string };
+  | { kind: 'action'; status: () => string; run: () => void }
+);
 
-/** 1 行の高さ（iPad で 44pt 以上）。行が ふえて 入りきらないときは、もどるボタンの上に 収まるまで つめる */
-const SET_ROW = 30;
-const SET_Y = 42;
+/** せっていの ページ（上の タブ）。rows は buildSettingRows の key */
+export const SETTING_PAGES: readonly { label: string; rows: readonly string[] }[] = [
+  { label: 'おと・がめん', rows: ['bgm', 'amb', 'sfx', 'textSpeed', 'touch', 'battleAnim'] },
+  { label: 'あそび', rows: ['difficulty', 'battleStyle', 'typeHints', 'autosave', 'follower'] },
+  { label: 'とけい・みち', rows: ['clock', 'guide', 'region'] },
+];
+
+/**
+ * せっていの 行（ぜんぶ。どの ページに 出すかは SETTING_PAGES）。s は せってい（その場で 書きかえる）、
+ * region は「この ちほうを たんまつに ほぞん」の 行の ようすと 開く 画面
+ */
+export function buildSettingRows(s: Settings, region: { status: () => string; open: () => void }): SettingRow[] {
+  const level = (v: number) => Math.round(v * 10);
+  const touch = ['auto', 'always', 'hidden', 'touch'] as const;
+  return [
+    { key: 'bgm', kind: 'volume', label: 'BGM', help: 'おんがくの おおきさ', get: () => level(s.bgmVolume), set: (v) => { s.bgmVolume = v / 10; } },
+    { key: 'amb', kind: 'volume', label: 'かんきょうおん', help: 'かぜや なみ むしの こえ など まわりの おとの おおきさ',
+      get: () => level(s.ambVolume ?? AMB_VOLUME_DEFAULT), set: (v) => { s.ambVolume = v / 10; } },
+    { key: 'sfx', kind: 'volume', label: 'こうかおん', help: 'こうかおんと なきごえの おおきさ', get: () => level(s.sfxVolume), set: (v) => { s.sfxVolume = v / 10; } },
+    { key: 'textSpeed', kind: 'option', label: 'もじの はやさ', help: 'メッセージの もじが でる はやさ（おしつづけると はやおくり）', options: ['おそい', 'ふつう', 'はやい', 'いっしゅん'],
+      get: () => s.textSpeed, set: (i) => { s.textSpeed = i as 0 | 1 | 2 | 3; } },
+    { key: 'touch', kind: 'option', label: 'そうさボタン', help: 'がめんの ボタン（タッチだけ: ボタンなしで ぜんぶ タップ）', options: ['じどう', 'いつも', 'かくす', 'タッチだけ'],
+      get: () => touch.indexOf(s.touchControls), set: (i) => { s.touchControls = touch[i]; } },
+    { key: 'battleAnim', kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーション（はやい: 2ばいの はやさ）', options: ['ふつう', 'はやい', 'みない'],
+      get: () => (!s.battleAnim ? 2 : s.battleSpeed === 2 ? 1 : 0), set: (i) => { s.battleAnim = i < 2; s.battleSpeed = i === 1 ? 2 : 1; } },
+    { key: 'difficulty', kind: 'option', label: 'むずかしさ', help: 'あいての つよさ（いつでも かえられる）', options: DIFFICULTIES.map((d) => DIFFICULTY_NAME[d]),
+      get: () => DIFFICULTIES.indexOf(difficultyOf(s)), set: (i) => { s.difficulty = DIFFICULTIES[i]; } },
+    { key: 'battleStyle', kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（ふつう だけ）', options: ['いれかえ', 'かちぬき'],
+      get: () => (battleStyleFree(difficultyOf(s)) && s.battleStyle === 'shift' ? 0 : 1),
+      set: (i) => { if (battleStyleFree(difficultyOf(s))) s.battleStyle = i === 0 ? 'shift' : 'set'; } },
+    { key: 'typeHints', kind: 'option', label: 'わざの こうか', help: 'あった ことの ある あいてに わざの こうかを だす', options: ['だす', 'ださない'],
+      get: () => (s.typeHints ? 0 : 1), set: (i) => { s.typeHints = i === 0; } },
+    { key: 'autosave', kind: 'option', label: 'じどう レポート', help: 'いこいのいえで やすんだら レポートを かく', options: ['かく', 'かかない'],
+      get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
+    { key: 'follower', kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
+      get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
+    { key: 'clock', kind: 'option', label: 'とけい', help: 'ゲーム: 1にちが 36ぷん（フィールドで すすむ）／ほんもの: たんまつの じこく', options: ['ゲーム', 'ほんもの'],
+      get: () => (clockMode(s) === 'real' ? 1 : 0), set: (i) => { s.clockMode = i === 1 ? 'real' : 'game'; } },
+    // いらいの しるし（！）と もくてきへの やじるし を 1 ぎょうで
+    { key: 'guide', kind: 'option', label: 'みちしるべ', help: 'いらいの 「！」と、 もくてきへの みちを さす やじるし', options: ['しるし', 'りょうほう', 'やじるし', 'なし'],
+      get: () => (s.questMarks === false ? (s.navArrow ? 2 : 3) : s.navArrow ? 1 : 0),
+      set: (i) => { s.questMarks = i < 2; s.navArrow = i === 1 || i === 2; } },
+    { key: 'region', kind: 'action', label: 'この ちほうを たんまつに ほぞん', help: 'でんぱが なくても あそべるように おんがくと えを ほぞん',
+      status: region.status, run: region.open },
+  ];
+}
+
+/** 1 行の高さ（タッチで 押しやすい 40 ドット ＝ iPad で 60pt）。ページごとに 6 行まで */
+export const SET_ROW = 40;
+const SET_Y = 58;
+/** 上の タブ（ページ） */
+const TAB = { x: 120, right: W - 12, y: 8, h: 40, gap: 6 };
 /** 音量の目盛り（10 こ）と左右の矢印の位置 */
 const VOL = { minus: 228, blocks: 270, block: 18, plus: 456, value: 520 };
 /** 選択肢の札（数に合わせて幅を決める） */
 const CHIP = { x: 232, right: W - 20, gap: 6 };
 const BACK_BTN = { x: W - 152, y: H - 50, w: 132, h: 40 };
+/** ページに 入る 行の 数 */
+export const SET_ROWS_MAX = Math.floor((BACK_BTN.y - 8 - SET_Y) / SET_ROW);
 
 function chipRect(n: number, k: number, y: number, h = SET_ROW) {
   const w = Math.min(112, Math.floor((CHIP.right - CHIP.x - (n - 1) * CHIP.gap) / n));
   return { x: CHIP.x + k * (w + CHIP.gap), y, w, h };
 }
 
+/** タブの 場所 */
+export function settingTabRect(k: number) {
+  const n = SETTING_PAGES.length;
+  const w = Math.floor((TAB.right - TAB.x - (n - 1) * TAB.gap) / n);
+  return { x: TAB.x + k * (w + TAB.gap), y: TAB.y, w, h: TAB.h };
+}
+
+/** 前に 見た ページ（つぎに 開いた ときも そこから） */
+let lastPage = 0;
+
+/**
+ * せってい画面。上の タブで ページを かえる（おと・がめん／あそび／とけい・みち）。どの 行も 40 ドットの 高さ。
+ * キーボード: ↑↓で 行（いちばん 上の 行の 上は タブ）、タブで ←→ ページ、行で ←→ 値。B・START で とじる。
+ * タッチの 場所の 名前: タブ set:tab:<k>、行 set:<key>、札 set:<key>:<k>、音量 set:<key>:minus|plus|bar、もどる set:back
+ */
 export class SettingsScene extends Scene {
+  /** 行（ページの 中の 番号）。-1 は タブ */
   private cursor = 0;
-  private rows: SettingRow[];
-  private rowH = SET_ROW;
+  page = lastPage;
+  private all: SettingRow[];
   private region = new RegionRowStatus();
 
   constructor(game: Game, _field: FieldScene | null) {
     super(game);
     this.overlay = true;
-    const s = game.save.settings;
-    const level = (v: number) => Math.round(v * 10);
-    const touch = ['auto', 'always', 'hidden', 'touch'] as const;
-    this.rows = [
-      { kind: 'volume', label: 'BGM', help: 'おんがくの おおきさ', get: () => level(s.bgmVolume), set: (v) => { s.bgmVolume = v / 10; } },
-      { kind: 'volume', label: 'こうかおん', help: 'こうかおんと なきごえの おおきさ', get: () => level(s.sfxVolume), set: (v) => { s.sfxVolume = v / 10; } },
-      { kind: 'option', label: 'もじの はやさ', help: 'メッセージの もじが でる はやさ（おしつづけると はやおくり）', options: ['おそい', 'ふつう', 'はやい', 'いっしゅん'],
-        get: () => s.textSpeed, set: (i) => { s.textSpeed = i as 0 | 1 | 2 | 3; } },
-      { kind: 'option', label: 'そうさボタン', help: 'がめんの ボタン（タッチだけ: ボタンなしで ぜんぶ タップ）', options: ['じどう', 'いつも', 'かくす', 'タッチだけ'],
-        get: () => touch.indexOf(s.touchControls), set: (i) => { s.touchControls = touch[i]; } },
-      { kind: 'option', label: 'たたかいの えんしゅつ', help: 'わざの アニメーション（はやい: 2ばいの はやさ）', options: ['ふつう', 'はやい', 'みない'],
-        get: () => (!s.battleAnim ? 2 : s.battleSpeed === 2 ? 1 : 0), set: (i) => { s.battleAnim = i < 2; s.battleSpeed = i === 1 ? 2 : 1; } },
-      { kind: 'option', label: 'むずかしさ', help: 'あいての つよさ（いつでも かえられる）', options: DIFFICULTIES.map((d) => DIFFICULTY_NAME[d]),
-        get: () => DIFFICULTIES.indexOf(difficultyOf(s)), set: (i) => { s.difficulty = DIFFICULTIES[i]; } },
-      { kind: 'option', label: 'しあいの ルール', help: 'あいてを たおしたとき いれかえるか きく（ふつう だけ）', options: ['いれかえ', 'かちぬき'],
-        get: () => (battleStyleFree(difficultyOf(s)) && s.battleStyle === 'shift' ? 0 : 1),
-        set: (i) => { if (battleStyleFree(difficultyOf(s))) s.battleStyle = i === 0 ? 'shift' : 'set'; } },
-      { kind: 'option', label: 'わざの こうか', help: 'あった ことの ある あいてに わざの こうかを だす', options: ['だす', 'ださない'],
-        get: () => (s.typeHints ? 0 : 1), set: (i) => { s.typeHints = i === 0; } },
-      { kind: 'option', label: 'じどう レポート', help: 'いこいのいえで やすんだら レポートを かく', options: ['かく', 'かかない'],
-        get: () => (s.autosave ? 0 : 1), set: (i) => { s.autosave = i === 0; } },
-      { kind: 'option', label: 'つれあるき', help: 'てもちの せんとうが うしろを ついて あるく', options: ['ON', 'OFF'],
-        get: () => (s.follower ? 0 : 1), set: (i) => { s.follower = i === 0; } },
-      { kind: 'option', label: 'とけい', help: 'ゲーム: 1にちが 36ぷん（フィールドで すすむ）／ほんもの: たんまつの じこく', options: ['ゲーム', 'ほんもの'],
-        get: () => (clockMode(s) === 'real' ? 1 : 0), set: (i) => { s.clockMode = i === 1 ? 'real' : 'game'; } },
-      // いらいの しるし（！）と もくてきへの やじるし を 1 ぎょうで（行を ふやしすぎない）
-      { kind: 'option', label: 'みちしるべ', help: 'いらいの 「！」と、 もくてきへの みちを さす やじるし', options: ['しるし', 'りょうほう', 'やじるし', 'なし'],
-        get: () => (s.questMarks === false ? (s.navArrow ? 2 : 3) : s.navArrow ? 1 : 0),
-        set: (i) => { s.questMarks = i < 2; s.navArrow = i === 1 || i === 2; } },
-      { kind: 'action', label: 'この ちほうを たんまつに ほぞん', help: 'でんぱが なくても あそべるように おんがくと えを ほぞん',
-        status: () => this.region.text, run: () => game.scenes.push(new RegionSaveScene(game)) },
-      { kind: 'back', label: 'もどる', help: 'せっていを おわる' },
-    ];
-    this.rowH = Math.min(SET_ROW, Math.floor((BACK_BTN.y - 10 - SET_Y) / (this.rows.length - 1)));
+    this.all = buildSettingRows(game.save.settings, { status: () => this.region.text, open: () => game.scenes.push(new RegionSaveScene(game)) });
+  }
+
+  /** いまの ページの 行 */
+  get rows(): SettingRow[] {
+    return SETTING_PAGES[this.page].rows.map((k) => this.all.find((r) => r.key === k)!).filter(Boolean);
   }
 
   enter(): void {
@@ -343,13 +382,22 @@ export class SettingsScene extends Scene {
     this.region.refresh(this.game);
   }
 
-  private rowY(i: number): number {
-    return SET_Y + i * this.rowH;
+  /** ページを かえる（カーソルは タブの まま／行なら 先頭に） */
+  setPage(k: number): void {
+    const n = SETTING_PAGES.length;
+    const p = ((k % n) + n) % n;
+    if (p === this.page) return;
+    this.page = lastPage = p;
+    if (this.cursor >= 0) this.cursor = 0;
+    this.game.audio.sfx('cursor');
   }
 
-  /** 行の 文字の y（行が つまっても 行の 中に おさまるように） */
+  private rowY(i: number): number {
+    return SET_Y + i * SET_ROW;
+  }
+
   private textY(y: number): number {
-    return y + Math.max(3, Math.min(7, Math.round((this.rowH - 16) / 2)));
+    return y + Math.round((SET_ROW - 16) / 2) - 1;
   }
 
   private close(): void {
@@ -380,48 +428,56 @@ export class SettingsScene extends Scene {
   update(): void {
     const g = this.game;
     const inp = g.input;
-    const n = this.rows.length;
+    const rows = this.rows;
+    const n = rows.length;
     const prev = this.cursor;
-    if (inp.repeat('down')) this.cursor = (this.cursor + 1) % n;
-    if (inp.repeat('up')) this.cursor = (this.cursor + n - 1) % n;
+    // -1（タブ）〜 n-1 を まわる
+    if (inp.repeat('down')) this.cursor = this.cursor + 1 >= n ? -1 : this.cursor + 1;
+    if (inp.repeat('up')) this.cursor = this.cursor - 1 < -1 ? n - 1 : this.cursor - 1;
     if (prev !== this.cursor) g.audio.sfx('cursor');
     if (inp.pressed('b') || inp.pressed('start')) { this.close(); return; }
-    const row = this.rows[this.cursor];
+    // select で つぎの ページ（どの 行に いても）
+    if (inp.pressed('select')) this.setPage(this.page + 1);
     const d = inp.repeat('right') ? 1 : inp.repeat('left') ? -1 : 0;
-    if (d && (row.kind === 'volume' || row.kind === 'option')) {
-      if (row.kind === 'volume' && (row.get() + d < 0 || row.get() + d > 10)) g.audio.sfx('bump');
-      this.apply(row, row.get() + d);
+    const row = this.cursor >= 0 ? rows[this.cursor] : null;
+    if (!row) {
+      if (d) this.setPage(this.page + d);
+      if (inp.pressed('a')) { this.cursor = 0; g.audio.sfx('cursor'); }
+    } else {
+      if (d && (row.kind === 'volume' || row.kind === 'option')) {
+        if (row.kind === 'volume' && (row.get() + d < 0 || row.get() + d > 10)) g.audio.sfx('bump');
+        this.apply(row, row.get() + d);
+      }
+      if (inp.pressed('a')) {
+        if (row.kind === 'option') this.apply(row, row.get() + 1);
+        if (row.kind === 'action') { g.audio.sfx('confirm'); row.run(); return; }
+      }
     }
-    if (inp.pressed('a')) {
-      if (row.kind === 'back') { this.close(); return; }
-      if (row.kind === 'option') this.apply(row, row.get() + 1);
-      if (row.kind === 'action') { g.audio.sfx('confirm'); row.run(); return; }
-    }
-    // タッチ: 札は 1 回の タップで えらぶ（すぐ 反映）。音量は 目盛りを タップか ドラッグ
+    // タッチ: タブ・札は 1 回の タップで えらぶ（すぐ 反映）。音量は 目盛りを タップか ドラッグ
     const hits = g.hits;
     // 窓の 地は いちばん 下に（あとから 足した ものが 上。さいごに 足すと ぜんぶの タップを うけて しまう）
     hits.add('set:win', { x: 4, y: 4, w: W - 8, h: H - 8 }, { highlight: false, tap: () => undefined });
     hits.add('set:back', BACK_BTN, { tap: () => this.close() });
-    this.rows.forEach((r, i) => {
+    SETTING_PAGES.forEach((_, k) => hits.add(`set:tab:${k}`, settingTabRect(k), { tap: () => { this.cursor = -1; this.setPage(k); } }));
+    rows.forEach((r, i) => {
       const y = this.rowY(i);
-      if (r.kind === 'back') return;
       const focus = () => { if (this.cursor !== i) this.cursor = i; };
       if (r.kind === 'action') {
-        hits.add(`set:${i}`, { x: 12, y, w: W - 24, h: this.rowH }, { tap: () => { focus(); g.audio.sfx('confirm'); r.run(); } });
+        hits.add(`set:${r.key}`, { x: 12, y, w: W - 24, h: SET_ROW }, { tap: () => { focus(); g.audio.sfx('confirm'); r.run(); } });
         return;
       }
       if (r.kind === 'volume') {
         const level = (x: number) => Math.max(0, Math.min(10, Math.floor((x - VOL.blocks) / VOL.block) + 1));
-        hits.add(`set:${i}:minus`, { x: VOL.minus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() - 1); } });
-        hits.add(`set:${i}:plus`, { x: VOL.plus - 10, y, w: 36, h: this.rowH }, { tap: () => { focus(); this.apply(r, r.get() + 1); } });
-        hits.add(`set:${i}:bar`, { x: VOL.blocks - 6, y, w: VOL.block * 10 + 8, h: this.rowH }, {
+        hits.add(`set:${r.key}:minus`, { x: VOL.minus - 16, y, w: 44, h: SET_ROW }, { tap: () => { focus(); this.apply(r, r.get() - 1); } });
+        hits.add(`set:${r.key}:plus`, { x: VOL.plus - 6, y, w: 44, h: SET_ROW }, { tap: () => { focus(); this.apply(r, r.get() + 1); } });
+        hits.add(`set:${r.key}:bar`, { x: VOL.blocks - 6, y, w: VOL.block * 10 + 2, h: SET_ROW }, {
           tap: (p) => { focus(); this.apply(r, level(p.x)); },
           drag: (dr) => { focus(); this.apply(r, level(dr.x)); },
         });
       } else {
-        r.options.forEach((_, k) => hits.add(`set:${i}:${k}`, chipRect(r.options.length, k, y, this.rowH), { tap: () => { focus(); this.apply(r, k); } }));
+        r.options.forEach((_, k) => hits.add(`set:${r.key}:${k}`, chipRect(r.options.length, k, y), { tap: () => { focus(); this.apply(r, k); } }));
       }
-      hits.add(`set:${i}`, { x: 12, y, w: CHIP.x - 16, h: this.rowH }, { highlight: false, tap: () => { if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); } } });
+      hits.add(`set:${r.key}`, { x: 12, y, w: CHIP.x - 16, h: SET_ROW }, { highlight: false, tap: () => { if (this.cursor !== i) { this.cursor = i; g.audio.sfx('cursor'); } } });
     });
     hits.dispatch(inp, () => this.close());
   }
@@ -429,15 +485,28 @@ export class SettingsScene extends Scene {
   render(ctx: CanvasRenderingContext2D): void {
     const f = this.game.font;
     drawWindow(ctx, 4, 4, W - 8, H - 8);
-    f.draw(ctx, 'せってい', 24, 14, UI.text, UI.shadow);
-    f.drawRight(ctx, 'タップか ←→で かえる', W - 24, 14, UI.dim);
-    this.rows.forEach((r, i) => {
-      if (r.kind === 'back') return;
+    f.draw(ctx, 'せってい', 24, 20, UI.text, UI.shadow);
+    SETTING_PAGES.forEach((p, k) => {
+      const r = settingTabRect(k);
+      const on = k === this.page;
+      ctx.fillStyle = UI.frameOuter;
+      ctx.fillRect(r.x + 1, r.y, r.w - 2, r.h);
+      ctx.fillRect(r.x, r.y + 1, r.w, r.h - 2);
+      ctx.fillStyle = on ? '#3878d8' : UI.fill;
+      ctx.fillRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
+      if (!on) { ctx.fillStyle = UI.fillShade; ctx.fillRect(r.x + 2, r.y + r.h - 5, r.w - 4, 3); }
+      f.drawCenter(ctx, p.label, r.x + r.w / 2, r.y + 11, on ? UI.textLight : UI.text, on ? '#203060' : UI.shadow);
+      if (on && this.cursor < 0) drawCursor(ctx, r.x + 8, r.y + 11, UI.textLight);
+    });
+    ctx.fillStyle = UI.fillShade;
+    ctx.fillRect(16, SET_Y - 5, W - 32, 1);
+    const rows = this.rows;
+    rows.forEach((r, i) => {
       const y = this.rowY(i);
       const ty = this.textY(y);
       if (i === this.cursor) {
         ctx.fillStyle = UI.fillShade;
-        ctx.fillRect(12, y + 1, W - 24, this.rowH - 2);
+        ctx.fillRect(12, y + 1, W - 24, SET_ROW - 2);
         drawCursor(ctx, 18, ty);
       }
       f.draw(ctx, r.label, 32, ty, UI.text, UI.shadow);
@@ -451,8 +520,11 @@ export class SettingsScene extends Scene {
     // 下の段: 説明ともどるボタン
     ctx.fillStyle = UI.fillShade;
     ctx.fillRect(16, BACK_BTN.y - 8, W - 32, 1);
-    f.draw(ctx, this.rows[this.cursor].help, 24, BACK_BTN.y + 11, UI.text, UI.shadow);
-    drawButton(ctx, this.game, 'もどる', BACK_BTN.x, BACK_BTN.y, BACK_BTN.w, BACK_BTN.h, this.rows[this.cursor].kind === 'back');
+    const help = this.cursor >= 0 ? rows[this.cursor]?.help ?? '' : 'タブを タップか ←→で ページを かえる';
+    // もどるボタンに かからない はばで おりかえす（2 行まで）
+    const lines = wrapText(f, help, BACK_BTN.x - 32).slice(0, 2);
+    lines.forEach((l, i) => f.draw(ctx, l, 24, BACK_BTN.y + (lines.length > 1 ? 1 : 11) + i * 20, UI.text, UI.shadow));
+    drawButton(ctx, this.game, 'もどる', BACK_BTN.x, BACK_BTN.y, BACK_BTN.w, BACK_BTN.h);
   }
 
   private drawVolume(ctx: CanvasRenderingContext2D, level: number, ty: number): void {
@@ -469,16 +541,15 @@ export class SettingsScene extends Scene {
   }
 
   private drawOptions(ctx: CanvasRenderingContext2D, options: string[], cur: number, y: number): void {
-    // 行が つまったら 札の 上下の すき間も へらす（文字が 札から はみ出ないように）
-    const pad = this.rowH >= 28 ? 3 : 1;
-    const ty = this.rowH >= 28 ? y + 6 : this.textY(y);
+    const pad = 4;
+    const ty = this.textY(y);
     options.forEach((o, k) => {
-      const r = chipRect(options.length, k, y, this.rowH);
+      const r = chipRect(options.length, k, y);
       if (k === cur) {
         ctx.fillStyle = UI.frameOuter;
-        ctx.fillRect(r.x, y + pad, r.w, this.rowH - pad * 2);
+        ctx.fillRect(r.x, y + pad, r.w, SET_ROW - pad * 2);
         ctx.fillStyle = '#3878d8';
-        ctx.fillRect(r.x + 2, y + pad + 2, r.w - 4, this.rowH - pad * 2 - 4);
+        ctx.fillRect(r.x + 2, y + pad + 2, r.w - 4, SET_ROW - pad * 2 - 4);
         this.game.font.drawCenter(ctx, o, r.x + r.w / 2, ty, UI.textLight, '#203060');
       } else {
         this.game.font.drawCenter(ctx, o, r.x + r.w / 2, ty, UI.dim);
