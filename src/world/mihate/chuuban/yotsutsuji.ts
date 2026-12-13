@@ -25,6 +25,8 @@ function terrain(): string[] {
     const d = Math.min(x, y, 59 - x, 59 - y);
     return d < 2 || (d < 3 && smooth(x, y, 3, 1003) > 0.55);
   });
+  // もんの まわりは ひらけた ところ
+  g.rect(2, 26, 4, 8, '.').rect(54, 26, 4, 8, '.').rect(26, 2, 8, 4, '.');
   // おおどおり（きた・みなみ と にし・ひがし）と よつかどの ひろば
   g.rect(29, 0, 2, 60, 'p').rect(0, 29, 60, 2, 'p');
   g.rect(22, 22, 16, 16, 'p');
@@ -106,19 +108,19 @@ const stop = (guard: Script, back: 'l' | 'r' | 'd', face: 'left' | 'right' | 'up
 };
 
 // ------------------------------------------------------------ めじるし・いしぶみ（Q33）
-async function tablet(s: ScriptCtx, flag: string, lines: string[]): Promise<void> {
+async function tablet(s: ScriptCtx, flag: string, mark: () => void, lines: string[]): Promise<void> {
   for (const l of lines) await s.say(l);
   if (!s.flag(flag)) {
-    s.set(flag);
+    mark();
     s.sfx('sparkle');
     await s.say('いしぶみの ことばを\nそくずちょうに うつした。');
   }
 }
 
-const tabletN: Script = (s) => tablet(s, YO.tablet1, ['きたもんの いしぶみ。\n『てんの ふちへ つづく みち』']);
-const tabletW: Script = (s) => tablet(s, YO.tablet2, ['にしもんの いしぶみ。\n『すなの うみの みなと へ』']);
-const tabletE: Script = (s) => tablet(s, YO.tablet3, ['ひがしもんの いしぶみ。\n『しらかばの もり の むら へ』']);
-const tabletOld: Script = (s) => tablet(s, YO.tablet4, [
+const tabletN: Script = (s) => tablet(s, YO.tablet1, () => s.set(YO.tablet1), ['きたもんの いしぶみ。\n『てんの ふちへ つづく みち』']);
+const tabletW: Script = (s) => tablet(s, YO.tablet2, () => s.set(YO.tablet2), ['にしもんの いしぶみ。\n『すなの うみの みなと へ』']);
+const tabletE: Script = (s) => tablet(s, YO.tablet3, () => s.set(YO.tablet3), ['ひがしもんの いしぶみ。\n『しらかばの もり の むら へ』']);
+const tabletOld: Script = (s) => tablet(s, YO.tablet4, () => s.set(YO.tablet4), [
   'ふるい もんの いしぶみ。\nうらに ちいさく ほってある。',
   '『よっつめの みちは そらへ。\nいまは きりの なか』',
 ]);
@@ -193,7 +195,7 @@ export const YOTSUTSUJI: MapDef = {
     prop('sign_board', 46, 40, { script: makiba }),
     // いしぶみ（Q33）
     prop('stone_tablet', 27, 4, { script: tabletN }),
-    prop('stone_tablet', 4, 27, { script: tabletW }),
+    prop('stone_tablet', 5, 27, { script: tabletW }),
     prop('stone_tablet', 55, 27, { script: tabletE }),
     prop('stone_tablet', 6, 55, { script: tabletOld }),
     // ひろば
@@ -202,7 +204,7 @@ export const YOTSUTSUJI: MapDef = {
     prop('lamp', 23, 23), prop('lamp', 36, 23), prop('lamp', 23, 36), prop('lamp', 36, 36),
     // いちばの にぎわい
     prop('cart', 35, 20), prop('wagon', 49, 21, { w: 2 }), prop('crate', 38, 21), prop('barrel', 39, 21), prop('crate', 53, 18 + 3),
-    prop('haystack', 56, 36), prop('well', 37, 44),
+    prop('haystack', 46, 36), prop('well', 37, 44),
     // まきばの こ（あずかりの まえぶれ）
     { kind: 'npc', x: 50, y: 35, sprite: 'mon:hanekoma', facing: 'down', move: 'wander', roam: 2, text: 'ハネコマが のんびり くさを はんでいる。' },
     { kind: 'npc', x: 53, y: 37, sprite: 'mon:pettan', facing: 'left', move: 'wander', roam: 2, text: 'ペッタンが ぴょんと はねた。' },
@@ -245,8 +247,8 @@ export const YOTSUTSUJI: MapDef = {
     // 道具（ふつう・かくし・道具の いる 所）
     item(M, 1, 56, 9, 'high_capsule', { count: 2 }),
     item(M, 2, 5, 56, 'pp_spring'),
-    item(M, 3, 57, 44, 'drop_l', { hidden: true }),
-    item(M, 4, 25, 36, 'repel_m', { hidden: true }),
+    item(M, 3, 57, 41, 'drop_l', { hidden: true }),
+    item(M, 4, 25, 35, 'repel_m', { hidden: true }),
     item(M, 5, 33, 9, 'good_capsule', { count: 3, hidden: true }),
     item(M, 6, 14, 4, 'cure_all'),
   ],

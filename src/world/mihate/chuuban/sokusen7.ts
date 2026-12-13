@@ -8,7 +8,6 @@ import type { MapDef, Script } from '../../types';
 import { item, person, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { sp } from '../planned';
-import { MH_FLAGS as F } from '../story';
 import { LMC, MD } from './flags';
 
 const M = 'sokusen7';

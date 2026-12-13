@@ -59,6 +59,11 @@
    "prompt": "Pixel art RPG walking sprite sheet. A young woman who is a grunt of a secretive group, a short brown ponytail, a white cloth cap, a light-grey painter's smock dress splattered with white and pale blue paint, a big hollow white ring emblem outlined in dark grey on the chest and on the back, grey leggings, black boots, a small glowing pale lantern hanging on her belt, carrying a small paint bucket, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
    "reference": null,
    "job": "80bf3079-8733-4197-ab90-a1754708447a"
+  },
+  "mh_bokashi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A 19-year-old young woman with dark-blue hair in a long ponytail, wearing a plain white paper half-mask over the upper face painted with a soft blurred gray brush gradient, a long hooded ash-gray cloak reaching below the knees with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic, dark gloves, dark boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, mask, cloak and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "98965a72-e590-423e-a1c2-ee194f98a18c",
+   "job": "11a2791c-d6bd-429f-aa42-c3dfb48a883d"
   }
  }
 }

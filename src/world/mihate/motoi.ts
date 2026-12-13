@@ -9,7 +9,7 @@ import type { GoalDef, QuestDef } from '../../game/quests';
 import { HOUSE_ENTRY } from '../maps/common';
 import type { MapDef, Script } from '../types';
 import type { MihateArea } from './index';
-import { motoiEnter, MOTOI_ACT1_OBJECTS, MOTOI_NORTH_WARPS, northGuard } from './chuuban/act1end';
+import { KEI2_GOAL, motoiEnter, MOTOI_ACT1_OBJECTS, MOTOI_NORTH_WARPS, northGuard } from './chuuban/act1end';
 import { DOJO_TRAINERS, HEAL_ENTRY, MOTOI_ROOMS, SHOP_ENTRY } from './motoi_rooms';
 import { landmark, MH_FLAGS as F } from './story';
 
@@ -376,6 +376,8 @@ export const MOTOI_QUESTS: QuestDef[] = [
 export const MOTOI_GOALS: GoalDef[] = [
   { until: { flag: F.initiated }, text: 'モトイの そくずいん 2かいの いんちょうしつへ', target: 'motoi_institute_2f' },
   { until: { flag: F.questTutorial }, text: 'そくずいん 1かいの フセンに はなしかけよう', target: 'motoi_institute_1f' },
+  // 証 2 で おおはしの ケイ（chuuban/act1end.ts）
+  KEI2_GOAL,
 ];
 
 export const MOTOI_AREA: MihateArea = {

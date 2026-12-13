@@ -1,9 +1,11 @@
 /**
  * 第1幕の おわり（docs/v2/STORY.md §2.2 の おわり・§5.2 A11・A12）。モトイの マップ・そくずいん 2かいから よぶ。
  *  - ケイ 2: 証 2 で モトイに 入ると おおはしの 上で ケイが まっている（mh_kei2_done）
- *  - ほうこくかい: 証 3（と ケイ 2 の あと）で そくずいん 2かいへ 入ると はじまる。しるべの すず（mh_act1_report・mh_tool_bell）
+ *  - ほうこくかい: 院長の よびだし（mh_act1_called。証 3 の 道具の 届け ../toolDelivery.ts）と ケイ 2 の あとで
+ *    そくずいん 2かいへ 入ると はじまる。しるべの すず（mh_act1_report・mh_tool_bell）
  *  - きたの もん: ほうこくかいの あと ひらく（かわぞいみち sokusen6 へ）
  */
+import type { GoalDef } from '../../../game/quests';
 import type { MapObj, Script, ScriptCtx, Warp } from '../../types';
 import { talk, CAST } from '../cast';
 import { approach } from '../hatenashi/common';
@@ -80,9 +82,12 @@ export const MOTOI_NORTH_WARPS: Warp[] = [
 ];
 
 // ------------------------------------------------------------ ほうこくかい（そくずいん 2かい）
-/** そくずいん 2かいに 入った とき（入院式の あと）: 証 3 で ほうこくかい。ケイ 2 が まだなら ひしょが おおはしへ */
+/** 院長の よびだし（証 3 の 道具の 届けで 立つ。../toolDelivery.ts） */
+const ACT1_CALLED = 'mh_act1_called';
+
+/** そくずいん 2かいに 入った とき（入院式の あと）: よびだしの あとで ほうこくかい。ケイ 2 が まだなら ひしょが おおはしへ */
 export async function act1Report(s: ScriptCtx): Promise<void> {
-  if (!s.flag(F.initiated) || s.flag(F.act1Report) || s.badges() < 3) return;
+  if (!s.flag(F.initiated) || s.flag(F.act1Report) || !(s.flag(ACT1_CALLED) || s.badges() >= 3)) return;
   if (!s.flag(F.kei2Done)) return;
   s.show('nagame', 8, 5);
   s.show('kei', 12, 5);
@@ -134,7 +139,7 @@ export async function act1Report(s: ScriptCtx): Promise<void> {
 /** ひしょの ことば（ほうこくかいの まえと あと） */
 export async function hishoAct1(s: ScriptCtx): Promise<boolean> {
   const n = 'ひしょ';
-  if (s.badges() >= 3 && !s.flag(F.kei2Done)) {
+  if ((s.flag(ACT1_CALLED) || s.badges() >= 3) && !s.flag(F.kei2Done)) {
     await s.say('ケイくんが おおはしで あなたを\nまって いたわよ。 いって あげて。', n);
     return true;
   }
@@ -144,3 +149,8 @@ export async function hishoAct1(s: ScriptCtx): Promise<boolean> {
   }
   return false;
 }
+
+/** つぎの 目あて（モトイの 区域の 目あてに つなぐ。第1幕の 区域の 目あてより さきに 出る） */
+export const KEI2_GOAL: GoalDef = {
+  when: { badges: 2 }, until: { flag: F.kei2Done }, text: 'モトイの おおはしで ケイが まっている', target: 'motoi',
+};

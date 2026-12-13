@@ -1,7 +1,7 @@
 /**
  * 開発用: ミハテの 旅を あぜみち（sokusen4）の 西の はしから はじめる。
  * プロローグ（ニイハリ〜モトイ）を おえた ことに した セーブを つくる（バッジ 0・最初の 1 匹・はりばこ・やぶきりナタ）。
- * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。tools/dev/pt/mh3.mjs が ベニガラで つかう）。
+ * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
  * 本番の ビルドには 入らない。
  */
@@ -30,12 +30,17 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /**
-   * はじめから もっている 証の 数（0〜2。第1幕の ほかの 区域を おえた ことに する）。
-   * 1: わだちの あかし ＋ のりくら、2: さらに ひしの あかし ＋ うきぐ（道具の 届けの フラグも 立てる）
+   * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
+   * 1: わだちの あかし ＋ のりくら、2: さらに ひしの あかし ＋ うきぐ（道具の 届けの フラグも 立てる）、
+   * 3: さらに べにの あかし（院長の よびだし mh_act1_called まで）
    */
   badges?: number;
   /** ほかに 立てる フラグ */
   flags?: string[];
+  /** ほかに もたせる 道具（id → 数） */
+  items?: Record<string, number>;
+  /** はじめの 向き（省略は right） */
+  facing?: 'up' | 'down' | 'left' | 'right';
 }
 
 /** 証の 数ごとの もちもの（第1幕は ワダチ → ヒシ の 順に おえた ことに する） */
@@ -49,6 +54,15 @@ const BADGE_STEPS: { badge: string; flags: string[]; items: string[] }[] = [
     ],
   },
   { badge: 'mb_hishi', flags: ['mh_takayuka_asked', 'mh_inc_ashinami', 'mh_hishi_back', 'mh_tool_ukigu'], items: ['ukigu'] },
+  {
+    badge: 'mb_beni', items: [],
+    flags: [
+      'mh_benigara_asked', 'mh_st_benigara_1', 'mh_st_benigara_2', 'mh_st_benigara_3', 'mh_inc_benigara', 'mh_hani_back',
+      'mh_be_hani_seen', 'mh_be_slide_open', 'mh_be_mine_heard', 'mh_be_grunts_beaten', 'mh_be_miners_saved', 'mh_be_hakobe_mine',
+      'mh_be_cairn1', 'mh_be_cairn2', 'mh_be_cairn3', 'mh_be_cairn4', 'mh_be_cairn5', 'mh_be_cairns_done', 'mh_be_trial_open',
+      'mh_be_survey', 'mh_trial_benigara_done', 'mh_be_delivered', 'mh_be_trial_guide', 'mh_act1_called',
+    ],
+  },
 ];
 
 /** プロローグ あとの セーブに して、あぜみちの 西の 入口（from_motoi）から はじめる */
@@ -77,9 +91,10 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
     s.vars.mh_yohaku_inc = (s.vars.mh_yohaku_inc ?? 0) + 1;
   }
   for (const f of opts.flags ?? []) s.flags[f] = true;
-  // 全滅したら あぜみちの 西の はしへ（ワダチの いこいの テントで やすむと そこに かわる）
-  s.respawn = { map: 'sokusen4', x: 1, y: 46 };
-  s.player = { map: opts.map ?? 'sokusen4', x: opts.x ?? 1, y: opts.y ?? 46, facing: 'right' };
+  for (const [it, n] of Object.entries(opts.items ?? {})) s.bag[it] = n;
+  // 全滅したら あぜみちの 西の はしへ（ワダチの いこいの テントで やすむと そこに かわる）。証 2 から モトイの いこいのいえの まえ
+  s.respawn = (opts.badges ?? 0) >= 2 ? { map: 'motoi', x: 6, y: 28 } : { map: 'sokusen4', x: 1, y: 46 };
+  s.player = { map: opts.map ?? 'sokusen4', x: opts.x ?? 1, y: opts.y ?? 46, facing: opts.facing ?? 'right' };
   game.save = s;
   const f = new FieldScene(game);
   game.scenes.reset(f);

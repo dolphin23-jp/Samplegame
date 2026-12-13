@@ -100,6 +100,19 @@
         "wink: playful wink with tongue out, finger near his face",
         "serious: rare serious expression, cold eyes"
       ]
+    },
+    "mh_bokashi": {
+      "d": "a 19-year-old young woman with dark-blue hair tied in a long ponytail with a few loose strands at the face, sharp narrow eyes, a hooded ash-gray cloak with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic underneath",
+      "e": [
+        "mask: plain white paper half-mask with a blurred gray brush gradient, calm closed mouth",
+        "mask_battle: the same half-mask, mouth set firm, gloved hand raised near the face",
+        "sad_smile: mask removed, lonely gentle smile with sad eyes",
+        "determined: mask removed, resolute narrowed eyes",
+        "tears: mask removed, quiet tears",
+        "relief: mask removed, relieved soft smile"
+      ],
+      "note": "the template is not used as is: the mask changes between cells, so the full prompt is given here",
+      "prompt": "Pixel art character portrait sheet for the dialogue window of a 2D monster-collecting RPG. The SAME character drawn 6 times on an even 3-column by 2-row grid with wide empty space between the cells. Each cell is a head-and-shoulders bust cropped at mid-chest, the head large in the cell, body turned slightly to the right (three-quarter view facing right). Each cell shows a different expression. Top row, left to right: wearing a plain white paper half-mask over the upper face painted with a soft blurred gray brush gradient, calm closed mouth; the same white half-mask, mouth set firm, one gloved hand raised near the face as if ready to command; the mask removed, a lonely gentle smile with sad eyes. Bottom row, left to right: the mask removed, a resolute determined look with narrowed eyes; the mask removed, quiet tears running down her cheeks; the mask removed, a relieved soft smile with relaxed eyes. Character: a 19-year-old young woman with dark-blue hair tied in a long ponytail with a few loose strands at the face, sharp narrow eyes, a hooded ash-gray cloak with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic underneath. Identical design, hairstyle, outfit, colors, size and framing in every cell; only the mask, eyes, eyebrows, mouth, small hand gestures near the face and a slight head tilt change. Anime style with large expressive eyes, crisp pixels, clean dark outlines, soft cel shading, light from the upper left, vibrant colors. Transparent background. No text, no labels, no frames, no borders, no grid lines."
     }
   },
   "jobs": {
@@ -111,6 +124,7 @@
     "mh_abumi": "8b4b22df-2d6f-4813-9b07-48f2a0e5b63d",
     "mh_kuga": "64cfba27-d9a8-4ae0-84c3-271c3ba3f22c",
     "mh_fusen": "fac22883-afd8-428f-91bb-44bb762c0eb3",
-    "mh_nijimi": "9d5245fa-d283-4d7a-9a94-c088eb5e9f85"
+    "mh_nijimi": "9d5245fa-d283-4d7a-9a94-c088eb5e9f85",
+    "mh_bokashi": "98965a72-e590-423e-a1c2-ee194f98a18c"
   }
 }

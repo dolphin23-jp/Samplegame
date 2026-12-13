@@ -446,7 +446,25 @@
 | M1 | 渡し場に着く。夕方、向こう岸が消える | `watashi` | `mh_act1_report` | `mh_watashi_vanish` |
 | M2 | ケイと組んで ボカシ・ニジミ | `watashi` 船着き場 | M1 | `mh_vs_bokashi1` |
 | M3 | 霧の川を渡り、しるべいしを立て直す | `hitosuji` 北岸 | M2 ＋ うきぐ | `mh_midpoint_done` |
-| M4 | 高原のふちで院の伝令（北の区域の説明） | `sokusen7` | M3 | — |
+| M4 | 高原のふちで院の伝令（北の区域の説明） | `sokusen7` | M3 | `mh_md_courier` |
+
+中盤・ヨツツジの くわしい フラグ（`src/world/mihate/chuuban/flags.ts`。中盤は `mh_md_`、ヨツツジは `mh_yo_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| ケイ 2（おおはしの 両はしで はじまる） | `motoi` | 証 2 | `mh_kei2_done` |
+| 報告会（しるべの すず）・ハコベの 霧の 子の 話 | `motoi_institute_2f`（入ったとき） | `mh_act1_called`（または 証 3）＋ `mh_kei2_done` | `mh_act1_report` `mh_tool_bell` `mh_md_hakobe_fog` |
+| かわぞいみちで ハコベが みおくる | `sokusen6` 南の 入口 | `mh_act1_report` | `mh_md_sendoff` |
+| わたしに 着く（夕方に する） | `watashi` 南の 入口 | — | `mh_md_arrive` → `mh_watashi_vanish` |
+| ダブル（負けても また いどめる） | `watashi` 船着き場 | `mh_watashi_vanish` | `mh_vs_bokashi1` |
+| 霧で はじめて もどされる／はやせに はじめて 流される | `hitosuji` | — | `mh_md_fog_lost` `mh_md_current` |
+| しるべいしを 立てなおす・わたしぶねが もどる | `hitosuji` 北岸 | `mh_vs_bokashi1` | `mh_midpoint_done` `mh_md_crossed` `mh_md_ferry_back` |
+| ほらあなを のぞく（ソコゾラは まだ） | `sokusen7` 東の 段 | — | `mh_md_cave_seen` |
+| ヨツツジに 着く（ハコベ） | `yotsutsuji` 南門 | — | `mh_hub2_arrived` `mh_yo_welcome` |
+| もんの いしぶみ 4 つ（依頼 Q33） | 北・西・東の もん、ふるい もんの 裏（つち） | — | `mh_yo_tablet1`〜`4` |
+| いちばの ちょうめん（伝承 #13） | `yotsutsuji_market` | — | `mh_yo_ledger` |
+| あずかりやの 話（まだ ひらかない） | `yotsutsuji_daycare` | — | `mh_yo_daycare` |
+| もんばんの ことば「いまは ヨツツジまで」（1 回） | 西・東・北の もん | — | `mh_yo_content_end` |
 
 ### 5.4 第2幕
 | # | できごと | 場所 | 条件 | 立つフラグ |

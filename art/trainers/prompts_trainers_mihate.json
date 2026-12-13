@@ -73,5 +73,14 @@
   "job": "c8af9c96-5fd2-476d-9c99-130dab9f9a3c",
   "raw": "art/trainers/raw/mh_player_back.webp",
   "pixelize": "cutfit --names mh_player_back --fit-h 156 --colors 28 --gap 3"
+ },
+ "mh_bokashi": {
+  "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: one single character shown full body from head to boots, facing the viewer in a graceful, guarded anime pose, one gloved hand raised and the long ash-gray cloak sweeping to the side. A 19-year-old young woman with dark-blue hair in a long ponytail, wearing a plain white paper half-mask over the upper face painted with a soft blurred gray brush gradient, a long hooded ash-gray cloak with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic, dark gloves, dark trousers and boots. The first reference image is a tiny walking sprite sheet of this character's full-body design, the second shows close-up dialogue portraits: keep the same hairstyle, mask, outfit and colors. Stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+  "settings": "image model, 2:3, 1k, quality medium, background transparent (1 credit); single figure",
+  "references": [
+   "11a2791c-d6bd-429f-aa42-c3dfb48a883d (walk sheet)",
+   "98965a72-e590-423e-a1c2-ee194f98a18c (portrait sheet)"
+  ],
+  "job": "65590e63-12df-4e84-b7a2-bf23fc067ac1"
  }
 }

@@ -24,9 +24,6 @@ export const MD = {
   courier: 'mh_md_courier',
   /** だんだんざかの ほらあなを のぞいた */
   caveSeen: 'mh_md_cave_seen',
-  /** せんどうの いらい（Q29）: いたを あつめた・ふるい くらを ひらいた */
-  planks: 'mh_md_planks',
-  storehouse: 'mh_md_storehouse',
 } as const;
 
 /** ヨツツジ */
@@ -42,10 +39,6 @@ export const YO = {
   tablet2: 'mh_yo_tablet2',
   tablet3: 'mh_yo_tablet3',
   tablet4: 'mh_yo_tablet4',
-  /** いちばの おばさんの とどけもの（Q30） */
-  deliver1: 'mh_yo_deliver1',
-  deliver2: 'mh_yo_deliver2',
-  deliver3: 'mh_yo_deliver3',
   /** いちばの ちょうめん（ふるい きろく #13）を よんだ */
   ledger: 'mh_yo_ledger',
 } as const;

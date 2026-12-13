@@ -7,7 +7,6 @@
  * へや: いこいのいえ・よろずや・せんどうの いえ・ふるい くら（いわわりづち）・ちょうろうの いえ。
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
-import { restUntil } from '../../../game/clock';
 import { talk } from '../cast';
 import { approach, item, person, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';

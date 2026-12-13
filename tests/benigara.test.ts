@@ -264,10 +264,11 @@ describe('がけのぼりの しれん', () => {
 });
 
 describe('ベニガラの 依頼・目あて・登録', () => {
-  it('区域の 順は 序章 → モトイ → ハテナシ → ベニガラ（さいご）', () => {
+  it('区域の 順は 序章 → モトイ → ハテナシ → … → ベニガラ → 中盤', () => {
     const ids = MIHATE_AREAS.map((a) => a.id);
     expect(ids.slice(0, 3)).toEqual(['prologue', 'motoi', 'hatenashi']);
-    expect(ids[ids.length - 1]).toBe('benigara');
+    // ベニガラの あとは 中盤（chuuban/）だけ
+    expect(ids.slice(ids.indexOf('benigara') + 1)).toEqual(['midpoint', 'yotsutsuji']);
   });
 
   it('道具・めじるし', () => {

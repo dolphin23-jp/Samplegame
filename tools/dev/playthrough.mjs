@@ -10,7 +10,8 @@
  *   export default async function (pt) { await pt.stage('なまえ', async () => { await pt.go('route1'); ... }); }
  * 先頭に指定した章は start の状態から（start が無ければ タイトルから）、続く章は 前の章の続きから あそぶ。
  *
- * ミハテ: mh0（プロローグ）・mh1（ハテナシ）・mh3（ベニガラだに。すすきみち 南から → しれん → しおかぜみち）。
+ * ミハテ: mh0（プロローグ）・mh1（ハテナシ）・mh3（ベニガラだに。すすきみち 南から → しれん → しおかぜみち）・
+ *   mh4（第1幕の おわり と 中盤。ケイ 2 → ほうこくかい → ヒトスジの わたし → 霧の かわ → ヨツツジ）。
  * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る

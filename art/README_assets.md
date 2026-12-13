@@ -383,7 +383,8 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | Walk sheets, 10 characters (each with its portrait sheet as reference; townsfolk `mh_yohaku_m/f` without) | 1:1, 1k, medium, transparent | 10 | 10 credits |
 | Battle trainer sprites, 3 sheets × 3 (walk + portrait jobs of the three as references) | 3:2, 1k, medium, transparent | 3 | 3 credits |
 | Mihate protagonist: walk sheet `mh_player` (ref = portrait sheet) + battle back `mh_player_back` (refs = walk + portrait) | 1:1 / 2:3, 1k, medium, transparent | 2 | 2 credits |
-| **Total** | | **25** | **27.25 credits** |
+| Mid-game admin `mh_bokashi`: portrait sheet (the mask comes and goes between cells), walk sheet (ref = portrait) and a single battle figure (refs = walk + portrait) | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
+| **Total** | | **28** | **30.5 credits** |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 
@@ -402,12 +403,13 @@ One 3×2 expression sheet per character (same bust, only the face changes). `too
 | `mh_kuga` | stern, smile, pained, angry, regret, proud |
 | `mh_fusen` | normal, smile, surprised, worried, serious, laugh |
 | `mh_nijimi` | grin, laugh, bored, surprised, wink, serious |
+| `mh_bokashi` | mask, mask_battle, sad_smile, determined, tears, relief |
 
 The Japanese expression names used in scripts (`talk(s, 'kei', 'きりっ', …)`) map to these suffixes in `CAST[*].expr` (`src/world/mihate/cast.ts`).
 
 ### Walk sheets → `public/sprites/field/chars/mh_*.png` and trainers → `public/sprites/trainers/mh_*.png`
 
-Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga. `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
+Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45, bokashi 46. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga. `mh_bokashi` is a single figure (`art/trainers/raw/mh_bokashi.webp`). `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
 
 ```
 tools/pixelize/build_faces.sh                       # portraits (54 PNGs)
