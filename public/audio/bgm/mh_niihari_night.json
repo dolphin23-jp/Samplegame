@@ -1,0 +1,14 @@
+{
+  "loopStart": 15.952109,
+  "loopEnd": 59.582177,
+  "sampleRate": 44100,
+  "loopStartSample": 703488,
+  "loopEndSample": 2627574,
+  "matchScore": 0.9969,
+  "waveCorr": 0.9069,
+  "source": "mh_niihari_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_niihari"
+}

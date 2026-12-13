@@ -102,6 +102,9 @@ export type SpecialEffect =
   | 'moss_heal' // HP を 1/2 回復（あめ 2/3、はれ 1/4）
   | 'float' // 3 ターン 浮く（じめんの 技・しかけを うけない）
   | 'clear_grassy' // わかばのにわを 消す（消せる ときは cond・condPower で 威力が あがる）
+  // ここから 第 2 幕（砂の海・雪の森・地底の洞窟都市）の 技（data/movesMihateAct2.ts。処理は battle/engine/mihateAct2.ts）
+  | 'bloom_type' // 朝・昼は くさ、夕方・夜は フェアリーの 技になる（よいまちのはな）
+  | 'end_snow' // 当てたあと ゆきが やむ（ゆきおろし）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**
@@ -237,6 +240,7 @@ export type EvoMethod = (
   | { to: string; item: string }
   | { to: string; friendship: number } // なつき度（0〜255）がこの値以上でレベルアップ
   | { to: string; levelMove: string } // この技を覚えた状態でレベルアップ
+  | { to: string; levelUp: true } // どの レベルでも レベルアップ したとき（time・weather・area と くみあわせる）
   | { to: string; trade: true } // 使わない（交換進化はレベルや道具に置き換える）
 ) & EvoCond;
 
@@ -244,6 +248,8 @@ export type EvoMethod = (
 export interface EvoCond {
   time?: TimeOfDay[];
   weather?: WeatherKind[];
+  /** エリアの id（MapDef.area。例: 雪の森 snowforest）。その エリアで レベルアップ したとき */
+  area?: string[];
 }
 
 /** 生息地。出現表と図鑑の分布表示に使う */
@@ -259,12 +265,13 @@ export interface SpeciesForm {
   ability?: string;
   /**
    * ここから 本編（ミハテ）の 姿変化（game/forms.ts）。key は 姿の id（Monster.formKey に 入る）。
-   * trigger: fieldWeather はフィールドの 天気・tide は 潮で きまる（出会った とき・戦闘の はじめに きめなおす）
+   * trigger: fieldWeather はフィールドの 天気・tide は 潮・time は 時間帯で きまる（出会った とき・戦闘の はじめに きめなおす）
    */
   key?: string;
-  trigger?: 'fieldWeather' | 'tide';
+  trigger?: 'fieldWeather' | 'tide' | 'time';
   weather?: WeatherKind[];
   tide?: Tide;
+  time?: TimeOfDay[];
   /** 姿の 画像の id（省略で 種族の id の 画像） */
   sprite?: string;
   /** 姿の 絵の ちがい（英語。種族の art に たして 絵を 作る） */

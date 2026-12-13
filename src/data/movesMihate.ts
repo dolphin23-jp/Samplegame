@@ -9,6 +9,8 @@
  * - まだの 技: ダブル用（むれでかける・しおだまり・かたぐるま など）、しかけ・場の 状態（ひびわれのち・しるべいし）、
  *   どろかべ、きりのいのり、ヤドモチの 持ち物の 姿の 技（うきしまのかげ）など
  */
+import { MOVES_MIHATE_ACT2 } from './movesMihateAct2';
+import { MOVES_MIHATE_SHARED } from './movesMihateShared';
 import type { MoveData } from './schema';
 
 export const MOVES_V2: MoveData[] = [
@@ -61,5 +63,7 @@ export const MOVES_V2: MoveData[] = [
   { id: 'satetsu_no_yoroi', name: 'さてつのよろい', type: 'steel', cat: 'status', power: 0, acc: 0, pp: 15, target: 'self', boosts: { def: 1 }, boostSelf: true, cond: { weather: ['sand'] }, condBoosts: { def: 1, spd: 1 }, desc: 'さてつを まとう。ぼうぎょが あがる。すなあらしなら とくぼうも。' },
   { id: 'kanazuchi_uchi', name: 'かなづちうち', type: 'steel', cat: 'phys', power: 85, acc: 100, pp: 10, flags: ['contact'], boosts: { def: -1 }, boostSelf: false, boostChance: 20, desc: 'かなづちのように うちつける。ときどき ぼうぎょを さげる。' },
   // ── フェアリー ──
-  { id: 'kiri_no_shizuku', name: 'きりのしずく', type: 'fairy', cat: 'spec', power: 70, acc: 100, pp: 15, cond: { weather: ['fog'] }, condPower: 2, desc: 'きりの しずくを とばす。きりの なかでは いりょく 2ばい。' },
+  { id: 'kiri_no_shizuku', name: 'きりのしずく', type: 'fairy', cat: 'spec', power: 70, acc: 100, pp: 15, cond: { weather: ['fog'] }, condPower: 2, desc: 'きりの しずくを とばす。きりの なかでは いりょく 2ばい。' },  // 第 2 幕（砂の海・雪の森・地底の洞窟都市）と、ほかの 幕と かさなる 技
+  ...MOVES_MIHATE_ACT2,
+  ...MOVES_MIHATE_SHARED,
 ];

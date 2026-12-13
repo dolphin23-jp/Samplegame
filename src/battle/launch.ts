@@ -98,7 +98,8 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     bg: BOSS_CLASS.test(tr.cls) ? (field.map.def.battleBg ?? 'trial') : battleBgFor(field.map.def),
     bgm: tr.bgm ?? 'trainer_battle',
     canLose: opts.canLose,
-    place: 'other',
+    // 洞窟の 中の トレーナー戦も cave（ほしあかり。カプセルは トレーナー戦では つかわない）
+    place: field.map.def.theme === 'cave' ? 'cave' : 'other',
     weather: battleWeatherOf(field.weather),
     format: p ? 'double' : tr.format,
     opts: trainerBattleOpts(tr, d, game.save.settings),
