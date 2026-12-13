@@ -1,7 +1,7 @@
 /**
  * 地方ごとの 登録（docs/v2/FEATURES.md §1）。マップ・トレーナー・はじめの 場所・図鑑の 並び・とべる 町。
  *  - soratsugi: 体験版。いまの 場所（world/maps・world/trainers）の ものを そのまま 登録する（ファイルは うごかさない）
- *  - mihate: 本編。まだ からっぽ（src/world/mihate/ が できたら ここに つなぐ）
+ *  - mihate: 本編。src/world/mihate/（区域ごとの ファイルを mihate/index.ts で まとめる）
  * 種族・技・特性・道具は 全地方で 共通（src/data/）。名前と はじめの 場所は world/campaign.ts（セーブからも よむ かるい ほう）。
  */
 import { MIHATE_DEX } from '../data/dexMihate';
@@ -12,6 +12,7 @@ import { GOALS } from './goals';
 import { ALL_MAPS } from './maps';
 import { QUESTS } from './quests';
 import { TRAINERS } from './trainers';
+import { MIHATE_GOALS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from './mihate';
 import type { MapDef, TrainerDef } from './types';
 
 export { CAMPAIGN_IDS, CAMPAIGN_INFO, campaignReady, isCampaign, MIHATE_READY, type Campaign } from './campaign';
@@ -45,16 +46,16 @@ export const CAMPAIGNS: Record<Campaign, CampaignDef> = {
     landmarks: [],
     mapItem: 'town_map',
   },
-  // まだ からっぽ（遊べるように なるまで タイトルで「じゅんびちゅう」）
+  // 遊べるように なるまで タイトルで「じゅんびちゅう」（campaign.ts の MIHATE_READY）
   mihate: {
     ...CAMPAIGN_INFO.mihate,
-    maps: [],
-    trainers: {},
+    maps: MIHATE_MAPS,
+    trainers: Object.fromEntries(MIHATE_TRAINERS.map((t) => [t.id, t])),
     // ミハテ図鑑の ならびの うち、データの ある 種族だけ（ふえれば 自然に のびる）
     dexOrder: MIHATE_DEX.filter((id) => SPECIES[id]),
-    flyTowns: [],
-    quests: [],
-    goals: [],
-    landmarks: [],
+    flyTowns: MIHATE_MAPS.filter((m) => m.fly).map((m) => m.id),
+    quests: MIHATE_QUESTS,
+    goals: MIHATE_GOALS,
+    landmarks: MIHATE_LANDMARKS,
   },
 };

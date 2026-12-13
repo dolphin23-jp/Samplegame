@@ -1,0 +1,28 @@
+/**
+ * ミハテ地方（本編）の 登録。区域ごとの ファイル（prologue.ts・motoi.ts・hatenashi.ts など）が MihateArea を 出し、ここで まとめる。
+ *  - マップ・トレーナーの id は 体験版と かぶらない こと（maps/index.ts・trainers/index.ts が 全地方 まとめて id で 引く）
+ *  - 区域の ファイルは maps/index.ts・trainers/index.ts・world/index.ts を import しない（循環を さける）
+ *  - goals は 区域の 順に つなぐ（さきの 区域の 目あてが 先）
+ * 区域を 足したら 下の MIHATE_AREAS に 1 行 足す。
+ */
+import type { GoalDef, QuestDef } from '../../game/quests';
+import type { MapDef, TrainerDef } from '../types';
+
+export interface MihateArea {
+  id: string;
+  maps: MapDef[];
+  trainers?: TrainerDef[];
+  quests?: QuestDef[];
+  goals?: GoalDef[];
+  /** 名所の id（踏破率） */
+  landmarks?: string[];
+}
+
+/** 物語の 順 */
+export const MIHATE_AREAS: MihateArea[] = [];
+
+export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);
+export const MIHATE_TRAINERS: TrainerDef[] = MIHATE_AREAS.flatMap((a) => a.trainers ?? []);
+export const MIHATE_QUESTS: QuestDef[] = MIHATE_AREAS.flatMap((a) => a.quests ?? []);
+export const MIHATE_GOALS: GoalDef[] = MIHATE_AREAS.flatMap((a) => a.goals ?? []);
+export const MIHATE_LANDMARKS: string[] = MIHATE_AREAS.flatMap((a) => a.landmarks ?? []);

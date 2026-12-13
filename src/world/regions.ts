@@ -14,6 +14,7 @@ import { BIG_FRONT } from '../data/sizes';
 import { SPECIES } from '../data/species';
 import { allEncounters } from './encounters';
 import { MIHATE_SPECIES_LIST } from '../data/speciesMihate';
+import { MIHATE_MAPS, MIHATE_TRAINERS } from './mihate';
 import { ALL_MAPS } from './maps/index';
 import { buildRegionManifests, type AssetFile, type RegionBuildInput, type RegionBuildResult, type RegionId } from './regionManifest';
 import { STARTERS } from './story';
@@ -172,8 +173,8 @@ export const REGIONS: readonly RegionDef[] = [
   {
     id: 'mihate',
     name: 'ミハテ',
-    maps: [],
-    trainers: [],
+    maps: MIHATE_MAPS,
+    trainers: MIHATE_TRAINERS,
     extraBgm: MIHATE_BGM,
     // マップが まだ 無いので 本編の 種族（姿ちがいも）は ぜんぶ ここに 書く
     extraSpecies: MIHATE_SPECIES_LIST.map((s) => s.id),

@@ -8,10 +8,16 @@ import { MAPS as CH1 } from './ch1';
 import { MAPS as CH2 } from './ch2';
 import { MAPS as CH3 } from './ch3';
 import { DEV_MAPS } from './dev';
+import { MIHATE_MAPS } from '../mihate';
 
 export const ALL_MAPS: MapDef[] = [...CH0, ...CH1, ...CH2, ...CH3];
 const BY_ID = new Map<string, MapDef>();
 for (const m of ALL_MAPS) {
+  if (BY_ID.has(m.id)) console.warn(`マップ id がかぶっています: ${m.id}`);
+  BY_ID.set(m.id, m);
+}
+// 本編（ミハテ）の マップも id で 引ける（ALL_MAPS は 体験版だけ。本編の 一覧は CAMPAIGNS.mihate.maps）
+for (const m of MIHATE_MAPS) {
   if (BY_ID.has(m.id)) console.warn(`マップ id がかぶっています: ${m.id}`);
   BY_ID.set(m.id, m);
 }
