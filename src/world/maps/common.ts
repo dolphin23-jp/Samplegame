@@ -4,6 +4,7 @@
  */
 import type { Facing } from '../../save/save';
 import { restUntil } from '../../game/clock';
+import { markRelief, reliefFor } from '../../game/relief';
 import type { MapDef, MapObj, NpcObj, Script, ScriptCtx } from '../types';
 
 export interface Exit { to: string; x: number; y: number }
@@ -20,10 +21,37 @@ export const healScript: Script = async (s) => {
     await s.say('では おあずかり しますね。', 'かかりの ひと');
     await s.heal();
     await s.say('おまたせしました！\nみんな すっかり げんきに なりましたよ。', 'かかりの ひと');
+    await reliefScript(s);
     await restScript(s);
   }
   await s.say('また いつでも どうぞ！', 'かかりの ひと');
 };
+
+/**
+ * お金の きゅうさい（src/game/relief.ts）: お金か カプセルが 少ないとき、1 日 1 回 係の 人が たすけて くれる。
+ * どの 町の いこいのいえでも 同じ（本編の 町も このひな形を つかう）。
+ */
+export async function reliefScript(s: ScriptCtx): Promise<void> {
+  const day = s.clock().day;
+  const r = await s.ext(({ game }) => {
+    const got = reliefFor(game.save, day);
+    if (got) markRelief(game.save, day);
+    return got;
+  });
+  if (!r) return;
+  await s.say('…… あら、 たびの しきんが\nこころぼそい ようですね。', 'かかりの ひと');
+  if (r.money > 0) {
+    await s.say('いこいのいえには たびの ひとを\nたすける おかねが あるんです。', 'かかりの ひと');
+    s.money(r.money);
+    await s.jingle('item');
+    await s.say(`{player}は ${r.money}リン うけとった！`);
+  }
+  if (r.capsules > 0) {
+    await s.say('カプセルも すこし\nもって いって くださいね。', 'かかりの ひと');
+    await s.give('capsule', r.capsules);
+  }
+  await s.say('こまった ときは いつでも\nよって くださいね。 1にち 1かい ですよ。', 'かかりの ひと');
+}
 
 /**
  * いこいのいえで やすむ（ゲームの とけいの とき だけ。docs/v2/FEATURES.md §2）: あさ（6:00）まで／よる（20:00）まで／このまま。

@@ -8,6 +8,7 @@ import { addEvs, addExp, calcStats, displayName, expProgress, isFainted, species
 import type { Battle } from './battle';
 import { boost, pos, pushHp } from './effects';
 import type { BattleResult, Combatant, Side } from './state';
+import { wildPrize } from '../../game/relief';
 
 export function checkFaints(b: Battle, ...cs: Combatant[]): void {
   for (const c of cs) {
@@ -88,6 +89,15 @@ export function checkEnd(b: Battle): boolean {
       if (b.sides[0].party.some((m) => m.item && ITEMS[m.item]?.held === 'amulet_coin')) prize *= 2;
       b.ev.push({ t: 'money', amount: prize });
       b.msg(`${prize}リン もらった！`);
+    }
+    // 野生でも 少し ひろえる（お金の きゅうさい。src/game/relief.ts）
+    if (b.opts.kind === 'wild' && !b.opts.noPrize) {
+      const doubled = b.sides[0].party.some((m) => m.item && ITEMS[m.item]?.held === 'amulet_coin');
+      const found = wildPrize(b.sides[1].party.map((m) => m.level), doubled);
+      if (found > 0) {
+        b.ev.push({ t: 'money', amount: found });
+        b.msg(`${b.opts.playerName}は ${found}リン ひろった！`);
+      }
     }
     finish(b, 'win');
     return true;

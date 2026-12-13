@@ -14,6 +14,7 @@ export { buildTrainerParty, trainerIntro } from './party';
 import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
 import { battleWeatherOf } from '../game/weather';
+import { whiteoutLoss } from '../game/relief';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -97,8 +98,8 @@ export const DOUBLE_DECLINE = 'モンスターが 2ひき いないと しょう
 export async function whiteout(game: Game, field: FieldScene): Promise<void> {
   const s = game.save;
   const top = Math.max(1, ...s.party.map((m) => m.level));
-  const mult = [8, 16, 24, 36, 48, 64, 80, 100, 120][Math.min(8, s.badges.length)];
-  const lost = Math.min(s.money, top * mult);
+  // 半分より 多くは おとさない・さいごの 500 リンは のこる（src/game/relief.ts）
+  const lost = whiteoutLoss(s.money, top, s.badges.length);
   s.money -= lost;
   await new Promise<void>((r) => game.scenes.push(new MessageScene(game,
     `${s.name}は めのまえが まっくらに なった！${lost > 0 ? `\n${lost}リン おとして しまった……` : ''}`, () => r())));
