@@ -263,8 +263,8 @@ export default async function (pt) {
     await pt.walk(20, 47);
     await shot('sokusen5_landslide');
     await pt.talk('landslide_worker');
-    await pt.expectFlag('mh_slice_end');
-    await shot('slice_end');
+    await pt.expectFlag('mh_be_slide_open');
+    await shot('slide_open');
     await pt.summary();
   });
 }

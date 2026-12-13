@@ -3,12 +3,12 @@
  * 入り江の 上に 高い 床の 家が ならぶ 村。島と 島を 板の 橋で つなぐ。北の 板の 道の 先が くすりの ぬまぞの（試練）。
  *  - 東から はじめて 入る: 村の 人が ヒシの くすりごやへ あんない
  *  - ヒシの くすりごや: 困りごと（mh_takayuka_asked・依頼 Q16 にがい くすり）。薬草が そろえば くすりを つくる
- *  - 北の さく: 試練の 前の しらべ（ヒシが もどった・あらまし図）と 試練の あとの 道具の 届け（delivery.ts）
+ *  - 北の さく: 試練の 前の しらべ（ヒシが もどった・あらまし図）と 試練の あとの 道具の 届け（../toolDelivery.ts）
  */
 import { HEAL_ENTRY, healHouse, reliefScript, restScript, SHOP_ENTRY, shopHouse, smallHouse } from '../../maps/common';
 import type { MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
-import { toolDelivery } from '../delivery';
+import { toolDelivery } from '../toolDelivery';
 import { person, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { AF, Q } from './flags';
@@ -104,15 +104,12 @@ const gateScript: Script = async (s) => {
   }
 };
 
-/** 試練の あとの 道具の 届け（証の 数で かわる。delivery.ts） */
+/** 試練の あとの 道具の 届け（証の 数で かわる。流れは どの 町でも おなじ ../toolDelivery.ts） */
 async function deliver(s: ScriptCtx): Promise<void> {
   await toolDelivery(s, {
-    flag: AF.delivered, hakobe: 'hakobe_ty', kei: 'kei_ty', from: ['down', 'left', 'right'],
-    local: {
-      1: async (c) => { await talk(c, 'hakobe', 'しんぱい', '…… ヒシさんの くすり、 わたしも\nのまされたの。 すっごく にがかった！'); },
-      2: async (c) => { await talk(c, 'hakobe', 'にかっ', 'しつげんの みおすじも\nうきぐで わたれるね！'); },
-      3: async (c) => { await talk(c, 'hakobe', 'ふつう', 'ヒシさんも「いって らっしゃい」\nって。 ねむそうな かおで。'); },
-    },
+    doneFlag: AF.delivered, hakobe: 'hakobe_ty', kei: 'kei_ty', from: ['down', 'left', 'right'],
+    afterNorikura: async (c) => { await talk(c, 'hakobe', 'しんぱい', '…… ヒシさんの くすり、 わたしも\nのまされたの。 すっごく にがかった！'); },
+    afterUkigu: async (c) => { await talk(c, 'hakobe', 'にかっ', 'しつげんの みおすじも\nうきぐで わたれるね！'); },
   });
 }
 

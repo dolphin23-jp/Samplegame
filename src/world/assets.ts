@@ -74,6 +74,9 @@ export const DECOR = [
   // 本編（ミハテ）の しつげん
   'reeds', 'reeds2', 'reed_bed', 'reed_bed2', 'tide_pillar', 'water_gate', 'heron_nest', 'pond_handle', 'greenhouse', 'aobi', 'herb_mud', 'reed_flower',
   'glow_moss', 'drying_rack',
+  // 本編（ミハテ）の あかい 谷（ベニガラ）
+  'cairn', 'cairn_fallen', 'shirube_base', 'rock_arch', 'red_falls', 'nest', 'raft', 'glow_ore', 'flood', 'rubble',
+  'pigment_jar', 'dye_cloth', 'wall_paint',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

@@ -19,6 +19,7 @@ import { allEncounters } from '../src/world/encounters';
 import { ALL_MAPS } from '../src/world/maps';
 import { MIHATE_AREAS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate';
 import { AF } from '../src/world/mihate/ashinami/flags';
+import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { HF } from '../src/world/mihate/hatenashi/flags';
 import { MH_FLAGS } from '../src/world/mihate/story';
 import { ALL_TRAINERS } from '../src/world/trainers';
@@ -55,6 +56,9 @@ const setFlags = new Set<string>([
   ...[...source.matchAll(/\.set\(HF\.([a-zA-Z0-9]+)/g)].map((m) => HF[m[1] as keyof typeof HF]),
   // アシナミの フラグ表（ashinami/flags.ts の AF）: s.set(AF.xxx)
   ...[...source.matchAll(/\.set\(AF\.([a-zA-Z0-9]+)/g)].map((m) => AF[m[1] as keyof typeof AF]),
+  // ベニガラの フラグ表（benigara/flags.ts の BF）: s.set(BF.xxx)。つみいしは s.set(CAIRN[n])
+  ...[...source.matchAll(/\.set\(BF\.([a-zA-Z0-9]+)/g)].map((m) => BF[m[1] as keyof typeof BF]),
+  ...(source.includes('.set(CAIRN[') ? CAIRN : []),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

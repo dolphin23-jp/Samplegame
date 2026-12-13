@@ -2,7 +2,8 @@
  * 開発用: ミハテの 旅を 第1幕の 区域の 入口から はじめる（ふだんは あぜみち（sokusen4）の 西の はし。
  * area: 'ashinami' なら つつみみち（sokusen2）の 東の はし）。
  * プロローグ（ニイハリ〜モトイ）を おえた ことに した セーブを つくる（最初の 1 匹・はりばこ・やぶきりナタ）。
- * badges で ほかの 区域の 証を 0〜2 こ もたせる（証の 数で 道具も: 1 こ のりくら・2 こ うきぐ。delivery.ts と おなじ）。
+ * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
+ * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
  * 本番の ビルドには 入らない。
  */
@@ -30,10 +31,15 @@ export interface MihateStartOpts {
   y?: number;
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
-  /** はじめる 区域（入口と 全滅の もどり先） */
+  /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
   area?: 'hatenashi' | 'ashinami';
-  /** もって いる 証の 数（はじめる 区域の 証は のぞく。0〜2） */
+  /**
+   * はじめから もっている 証の 数（0〜2。第1幕の ほかの 区域を おえた ことに する）。
+   * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）
+   */
   badges?: number;
+  /** ほかに 立てる フラグ */
+  flags?: string[];
 }
 
 /** 区域の 入口（全滅の もどり先も ここ）と その 区域の 証 */
@@ -41,12 +47,36 @@ const AREA_START = {
   hatenashi: { map: 'sokusen4', x: 1, y: 46, facing: 'right', badge: 'mb_wadachi' },
   ashinami: { map: 'sokusen2', x: 38, y: 40, facing: 'left', badge: 'mb_hishi' },
 } as const;
-/** 第1幕の 証（もたせる 順） */
-const ACT1_BADGES = ['mb_wadachi', 'mb_beni', 'mb_hishi'];
-/** 証の 数で とどく 道具（delivery.ts の TOOL_FLAGS と おなじ 順） */
+
+/** 証ごとに 立てる フラグ（その 区域を おえた ことに する） */
+const BADGE_STEPS: { badge: string; flags: string[] }[] = [
+  {
+    badge: 'mb_wadachi',
+    flags: [
+      'mh_met_tabi', 'mh_wadachi_asked', 'mh_young_n', 'mh_young_sw', 'mh_inc_hatenashi', 'mh_tag1_done', 'mh_abumi_back',
+      'mh_st_hatenashi_1', 'mh_st_hatenashi_2', 'mh_st_hatenashi_3', 'mh_ha_survey', 'mh_wd_arrive', 'mh_wd_reunion',
+      'mh_trial_wadachi_done', 'mh_wd_delivered',
+    ],
+  },
+  {
+    badge: 'mb_hishi',
+    flags: [
+      'mh_takayuka_asked', 'mh_as_arrive', 'mh_as_child', 'mh_inc_ashinami', 'mh_tag1_done', 'mh_hishi_back',
+      'mh_st_ashinami_1', 'mh_st_ashinami_2', 'mh_st_ashinami_3', 'mh_as_survey', 'mh_trial_takayuka_done', 'mh_ty_delivered',
+    ],
+  },
+  {
+    badge: 'mb_beni',
+    flags: [
+      'mh_benigara_asked', 'mh_inc_benigara', 'mh_tag1_done', 'mh_hani_back', 'mh_st_benigara_1', 'mh_st_benigara_2',
+      'mh_st_benigara_3', 'mh_be_survey', 'mh_trial_benigara_done', 'mh_be_delivered',
+    ],
+  },
+];
+/** 証の 数で とどく 道具（toolDelivery.ts の TOOL_FLAGS と おなじ 順） */
 const TOOLS_BY_COUNT: [string, string][] = [['norikura', 'mh_tool_norikura'], ['ukigu', 'mh_tool_ukigu']];
 
-/** プロローグ あとの セーブに して、あぜみちの 西の 入口（from_motoi）から はじめる */
+/** プロローグ あとの セーブに して、区域の 入口（ふだんは あぜみちの 西の はし）から はじめる */
 export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promise<FieldScene> {
   const { FieldScene } = await import('../overworld/field');
   const keep = game.save.settings;
@@ -66,9 +96,17 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
   const n = Math.max(0, Math.min(2, opts.badges ?? 0));
-  s.badges = ACT1_BADGES.filter((b) => b !== at.badge).slice(0, n);
+  const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
+  for (const step of steps) {
+    s.badges.push(step.badge);
+    for (const f of step.flags) s.flags[f] = true;
+    // ヨハク団の できごとも 1 つ ずつ すんだ ことに する
+    s.vars.mh_yohaku_inc = (s.vars.mh_yohaku_inc ?? 0) + 1;
+  }
   for (const [tool, flag] of TOOLS_BY_COUNT.slice(0, n)) { s.bag[tool] = 1; s.flags[flag] = true; }
-  // 全滅したら 区域の 入口へ（いこいの いえで やすむと そこに かわる）
+  if (n > 0) s.flags.mh_kei_cameo1 = true;
+  for (const f of opts.flags ?? []) s.flags[f] = true;
+  // 全滅したら 区域の 入口へ（いこいの いえ・テントで やすむと そこに かわる）
   s.respawn = { map: at.map, x: at.x, y: at.y };
   s.player = { map: opts.map ?? at.map, x: opts.x ?? at.x, y: opts.y ?? at.y, facing: at.facing };
   game.save = s;

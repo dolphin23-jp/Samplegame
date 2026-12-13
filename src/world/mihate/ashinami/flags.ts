@@ -45,7 +45,7 @@ export const AF = {
   aobi3: 'mh_as_aobi3',
   journal: 'mh_as_journal',
   oldBox: 'mh_as_old_box',
-  /** ひがたみちを ぬけて ニイハリへ（目あての おわり） */
+  /** ひがたみちを ぬけて ニイハリへ 着いた */
   south: 'mh_as_south',
   /** 試練: 3 つの 池の 水門（ハンドル。立つと 水が あがる） */
   pond1: 'mh_tt_pond1',

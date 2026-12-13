@@ -41,8 +41,6 @@ export const HF = {
   pen2: 'mh_tw_pen2',
   pen3: 'mh_tw_pen3',
   q23Seen: 'mh_ha_storm_nushi',
-  /** たいけんばんの おわりの ことば（いちど だけ） */
-  sliceEnd: 'mh_slice_end',
 } as const;
 
 /** 証 */

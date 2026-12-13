@@ -3,7 +3,6 @@
  * Q16（にがい くすり）は 物語の 依頼（story）: 受ける・ほうこくは 台本で する（ヒシ・ねつの ひと）。試練は Q16 を またない。
  */
 import type { GoalDef, QuestDef } from '../../../game/quests';
-import { ACT1_GROUP, chainGoals } from '../goals';
 import { AF, BADGE_HISHI, Q } from './flags';
 
 export const ASHINAMI_QUESTS: QuestDef[] = [
@@ -138,13 +137,18 @@ export const ASHINAMI_QUESTS: QuestDef[] = [
   },
 ];
 
-/** つぎの 目あて（§11.29。アシナミの ぶん。上から 順。第1幕の ほかの 区域と 組で 並ぶ） */
-export const ASHINAMI_GOALS: GoalDef[] = chainGoals(ACT1_GROUP, [
+/**
+ * つぎの 目あて（§11.29。アシナミの ぶん。上から 順）。第1幕の 3 区域は 好きな 順に まわるので 組 'mh_act1'。
+ * 区域の 中では 1 つ だけ 出るように、それぞれ「ひとつ 前が おわった とき」（when）に する。
+ */
+const CHAIN: Omit<GoalDef, 'group' | 'when'>[] = [
   { until: { flag: AF.asked }, text: 'にしの つつみみちと しつげんを ぬけて タカユカむらへ', target: 'takayuka' },
   { until: { flag: AF.child }, text: 'なかすの きりの なかの こを さがそう。 はりばこを たよりに', target: 'ashinami' },
   { until: { flag: AF.inc }, text: 'しおみばしらの しるべいしを とりもどそう', target: 'ashinami' },
   { until: { flag: AF.survey }, text: 'アシナミの しるべいし 3つに さわろう（ひきしおと みちしおを よんで）', target: 'ashinami' },
   { until: { badge: BADGE_HISHI }, text: 'タカユカの きたの ぬまぞので ヒシの しれん', target: 'trial_takayuka' },
   { until: { flag: AF.delivered }, text: 'ぬまぞのを でて タカユカの さくの まえへ', target: 'takayuka' },
-  { until: { flag: AF.south }, text: 'みなみの ひがたみちを とおって ニイハリへ', target: 'sokusen3' },
-]);
+];
+export const ASHINAMI_GOALS: GoalDef[] = CHAIN.map((g, i) => ({
+  ...g, group: 'mh_act1', when: i === 0 ? { flag: AF.initiated } : CHAIN[i - 1].until,
+}));

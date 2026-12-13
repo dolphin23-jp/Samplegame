@@ -229,6 +229,9 @@ export function themeArt(art: FieldArt, theme: Theme): { trees: Record<string, I
     tall = art.tall.map((t) => tint(t, 'ash'));
   } else if (theme === 'beach' || theme === 'sea') {
     tall = art.tall.map((t) => tint(t, 'dry'));
+  } else if (theme === 'canyon') {
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, tint(v, 'dry')]));
+    tall = art.tall.map((t) => tint(t, 'dry'));
   } else if (theme === 'sky') {
     tall = art.tall.map((t) => tint(t, 'teal'));
   }

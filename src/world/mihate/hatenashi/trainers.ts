@@ -163,7 +163,7 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     after: 'ベニガラの あかい いしは\nえのぐに なるの。 たかく うれるよ。' },
   { id: 'mh_s5_iwao', cls: 'やまあるき', name: 'イワオ', sprite: 'hiker', ...ROUTE,
     party: [mon('horewan', 11), mon('urinbo', 12), mon('horewan', 12)],
-    intro: 'がけくずれで とおれん！\nいらいらを ぶつけさせて くれ！',
+    intro: 'がけくずれで まちぼうけ だった！\nいらいらを ぶつけさせて くれ！',
     lose: '…… すっきり した。\nありがとう よ。',
-    after: 'がけくずれが なおるまで\nここで まつ しか ないな。' },
+    after: 'みちが ひらいたなら ベニガラの\nがけに のぼりに いくか！' },
 ];

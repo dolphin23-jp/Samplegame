@@ -8,7 +8,7 @@
 import { restScript, reliefScript, pcScript } from '../../maps/common';
 import type { MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
-import { toolDelivery as sharedDelivery } from '../delivery';
+import { toolDelivery as sharedDelivery } from '../toolDelivery';
 import { item, lines, person, prop, sign } from './common';
 import { HF, LM, Q } from './flags';
 import { Grid, noise, smooth } from './grid';
@@ -157,34 +157,31 @@ const gateScript: Script = async (s) => {
   }
 };
 
-/** 試練の あとの 道具の 届け（証の 数で かわる。§11.25。ワダチでは くらやの じいさんが のりくらを わたす） */
+/** 試練の あとの 道具の 届け（証の 数で かわる。§11.25。流れは どの 町でも おなじ ../toolDelivery.ts） */
 export async function toolDelivery(s: ScriptCtx): Promise<void> {
   await sharedDelivery(s, {
-    flag: HF.wadachiDelivered, hakobe: 'hakobe_wd', kei: 'kei_wd', alsoHide: ['kuraya_wd'],
-    norikura: async (c) => {
-      await talk(c, 'hakobe', 'きらきら', 'そくずいんから ゆるしの てがみを\nとどけに きたの！');
-      await c.say('そくずいんの ゆるしぶみ。\n『のりくらの しよう を ゆるす』');
-      const p = c.pos();
-      c.show('kuraya_wd', p.x - 1, p.y + 1);
-      c.face('kuraya_wd', 'up');
-      await c.say('ふぉっふぉっ。\nでは わしの でばん じゃな。', KURAYA);
-      const q08 = c.quest(Q.q08);
-      if (q08 === 'claimed' || q08 === 'done') await c.say('いんちょうどのの ちゅうもんどおり、\nとびきりの くらを こしらえた。', KURAYA);
-      else await c.say('アブミの ぶんまで おれいを こめて\nとびきりの くらを こしらえた。', KURAYA);
-      await c.give('norikura');
-      await c.say('のりくらを つければ {sp:lead}の\nせなかに のって はしれる。', KURAYA);
-      await c.say('ちいさい こなら そりを ひかせる\nかたちに なる。 しんぱい いらん。', KURAYA);
-      await c.say('やわらかい すなも へっちゃら。\nむれと ならんで はしる ことも できる。', KURAYA);
+    doneFlag: HF.wadachiDelivered,
+    hakobe: 'hakobe_wd',
+    kei: 'kei_wd',
+    extraHide: ['kuraya_wd'],
+    // ワダチでは くらやの じいさんが じぶんで わたす
+    norikura: async (sc) => {
+      const p = sc.pos();
+      sc.show('kuraya_wd', p.x - 1, p.y + 1);
+      sc.face('kuraya_wd', 'up');
+      await sc.say('ふぉっふぉっ。\nでは わしの でばん じゃな。', KURAYA);
+      const q08 = sc.quest(Q.q08);
+      if (q08 === 'claimed' || q08 === 'done') await sc.say('いんちょうどのの ちゅうもんどおり、\nとびきりの くらを こしらえた。', KURAYA);
+      else await sc.say('アブミの ぶんまで おれいを こめて\nとびきりの くらを こしらえた。', KURAYA);
+      await sc.give('norikura');
     },
-    local: {
-      1: async (c) => {
-        await talk(c, 'koma', null, 'むれの さきがしらに ついて いくと\nひみつの ばしょに つれて いって くれるよ！');
-        await c.say('C キー か「のる」ボタンで\nのったり おりたり できる！');
-      },
-      2: async (c) => {
-        await talk(c, 'koma', null, 'ハテナシの おがわの うえの ほうにも\nいけるよ！ いずみが あるんだ！');
-        await talk(c, 'hakobe', 'てれわらい', '…… アブミさん、 わたしにまで\nごちそう くれたの。 おなか いっぱい！');
-      },
+    afterNorikura: async (sc) => {
+      await sc.say('むれと ならんで はしる ことも\nできる。 しんぱい いらん。', KURAYA);
+      await talk(sc, 'koma', null, 'むれの さきがしらに ついて いくと\nひみつの ばしょに つれて いって くれるよ！');
+    },
+    afterUkigu: async (sc) => {
+      await talk(sc, 'koma', null, 'ハテナシの おがわの うえの ほうにも\nいけるよ！ いずみが あるんだ！');
+      await talk(sc, 'hakobe', 'てれわらい', '…… アブミさん、 わたしにまで\nごちそう くれたの。 おなか いっぱい！');
     },
   });
 }

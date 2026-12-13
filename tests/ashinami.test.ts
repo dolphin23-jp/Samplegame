@@ -219,20 +219,24 @@ describe('目あて', () => {
     save.badges.push(...pre.badges, ...badges);
     return { save };
   }
-  it('入院の あと ハテナシと アシナミの 目あてが いっしょに 並ぶ（どちらから でも）', () => {
+  it('入院の あと 第1幕の 区域の 目あてが いっしょに 並ぶ（どちらから でも）', () => {
     const targets = (e: QuestEnv) => currentGoals(MIHATE_GOALS, e).map((g) => g.target);
     const first = targets(env({}));
     expect(first).toContain('takayuka');
     expect(first.length).toBeGreaterThan(1);
     // ハテナシを おえても アシナミの 目あては のこる
-    const done = env({ [HF.metTabi]: true, [HF.asked]: true, [HF.youngN]: true, [HF.youngSw]: true, [HF.abumiBack]: true, [HF.survey]: true, [HF.wadachiDelivered]: true, [HF.sliceEnd]: true }, ['mb_wadachi']);
-    expect(targets(done)).toEqual(['takayuka']);
+    const done = env({ [HF.metTabi]: true, [HF.asked]: true, [HF.youngN]: true, [HF.youngSw]: true, [HF.abumiBack]: true, [HF.survey]: true, [HF.wadachiDelivered]: true }, ['mb_wadachi']);
+    expect(targets(done)).toContain('takayuka');
+    expect(targets(done)).not.toContain('wadachi');
+    expect(targets(done)).not.toContain('hatenashi');
     // アシナミを すすめると つぎの 目あて
     const mid = env({ [AF.asked]: true, [AF.child]: true, [AF.inc]: true, [AF.survey]: true });
     expect(targets(mid)).toContain('trial_takayuka');
     const fin = env({ [AF.asked]: true, [AF.child]: true, [AF.inc]: true, [AF.survey]: true, [AF.delivered]: true }, [BADGE_HISHI]);
-    expect(targets(fin)).toContain('sokusen3');
     expect(targets(fin)).not.toContain('takayuka');
+    expect(targets(fin)).not.toContain('trial_takayuka');
+    // 区域ごとに 1 つ だけ
+    expect(currentGoals(MIHATE_GOALS, env({})).filter((g) => ['takayuka', 'ashinami', 'trial_takayuka'].includes(g.target ?? '')).length).toBe(1);
   });
 });
 
