@@ -8,7 +8,7 @@
  *    おひさまの 向き（あさ・ひる・ゆうがた）で かげが うごく。どの 帯の まえにも おひさまの レバー。
  *    てっぺんで しるべもり ヤスリ。
  */
-import type { MapDef, MapObj, Script } from '../../types';
+import type { MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
 import { prop, sign } from '../hatenashi/common';
 import { Grid } from '../hatenashi/grid';
@@ -99,7 +99,6 @@ export const TRIAL_FUIGO_1F: MapDef = {
     sign(14, 18, 'ながい はりの レバー', { style: 'none' }),
     prop('stone_tablet', 11, 18, { script: resetScript }),
     sign(3, 19, '『にしと きた、 みなみと ひがし。\nはりの いない がわを ゆけ』', { style: 'none' }),
-    { kind: 'trigger', x: T1_ENTRY.x, y: T1_ENTRY.y - 1, w: 1, h: 1, hideIf: IS.trialGuide, script: guideScript },
     { kind: 'npc', x: 13, y: 21, sprite: 'lass', facing: 'left', move: 'still', script: async (s) => {
       await s.say('はりの さきが ろうかを ふさぐ。\nふさがって いない がわを とおってね。', 'しれんの あんない');
       await s.say('こまったら もどしの ばんで\nはじめから！', 'しれんの あんない');
@@ -115,7 +114,10 @@ export const TRIAL_FUIGO_1F: MapDef = {
     from_fuigo: { x: T1_ENTRY.x, y: T1_ENTRY.y, facing: 'up' },
     from_2f: { x: T1_STAIRS.x, y: T1_STAIRS.y + 1, facing: 'down' },
   },
-  onEnter: async (s) => applyClock(s),
+  onEnter: async (s) => {
+    applyClock(s);
+    await guideScript(s);
+  },
 };
 
 // ------------------------------------------------------------ 2F
@@ -129,6 +131,8 @@ export const SUN_ANSWER = [0, 2, 0] as const;
 export const SUN_CRATES = [{ x: 8, y: 16 }, { x: 14, y: 11 }, { x: 13, y: 6 }] as const;
 export const T2_STAIRS = { x: 11, y: 22 };
 export const YASURI_AT = { x: 11, y: 3 };
+/** フイゴの とけいだいの 扉の まえ（fuigo の from_trial） */
+const TOWER_FRONT = { x: 20, y: 10 };
 const BAND_X0 = 2;
 const BAND_X1 = 21;
 
@@ -166,6 +170,7 @@ function sunObjects(): MapObj[] {
 const yasuriScript: Script = async (s) => {
   if (s.flag(IS.trialDone)) {
     await talk(s, 'yasuri', 'ほほえむ', 'はりは うそを つかない。\nうそを つくのは よみかた です。');
+    if (await s.yesno('とけいだいの したまで おりますか？')) await downstairs(s);
     return;
   }
   const n = s.badges();
@@ -177,7 +182,7 @@ const yasuriScript: Script = async (s) => {
   await talk(s, 'yasuri', 'こまる', 'わたしは よみかたを まちがえて ばかり。\nでも あなたの ちずは……。');
   await talk(s, 'yasuri', 'めがね', 'フイゴの しるべもり ヤスリ。\n…… しょうぶ、 おねがい します。');
   if (!(await s.battle('mh_leader_yasuri'))) return;
-  await talk(s, 'yasuri', 'ほっとする', '…… すこし、 ずれて いました ね。\nわたしの ほうが。');
+  await talk(s, 'yasuri', 'ほっとする', 'あなたの はりは、 さいごまで\nまっすぐ でした。');
   await talk(s, 'yasuri', 'まじめ', 'そくずちょうを みせて いただけますか。');
   await s.say('{player}は そくずちょうを\nヤスリに みせた。');
   await talk(s, 'yasuri', 'ほほえむ', 'ながれずなの みち、 しんきろう、\nうもれた かんそくじょ……。');
@@ -190,7 +195,17 @@ const yasuriScript: Script = async (s) => {
   await talk(s, 'yasuri', 'めがね', 'かなづちの ように うちつける わざ。\nはがねの こに どうぞ。');
   await talk(s, 'yasuri', 'こまる', '…… そとで だれかが\nまって いる ようです。 いそいで いた ような。');
   s.set(IS.trialDone);
+  await talk(s, 'yasuri', 'まじめ', 'したまで しょうこうきで\nおくりましょう。');
+  await downstairs(s);
 };
+
+/** しれんの あと: しょうこうきで とけいだいの まえへ（ひなたの 帯を もどらなくて よい） */
+async function downstairs(s: ScriptCtx): Promise<void> {
+  s.sfx('thud');
+  await s.fadeOut(12);
+  await s.warp('fuigo', TOWER_FRONT.x, TOWER_FRONT.y, 'down');
+  await s.fadeIn(12);
+}
 
 export const TRIAL_FUIGO_2F: MapDef = {
   id: T2, name: 'はりの とけいだい 2F', theme: 'indoor', bgm: 'mh_trial', battleBg: 'trial', indoor: true,

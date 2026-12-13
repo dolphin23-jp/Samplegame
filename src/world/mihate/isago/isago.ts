@@ -181,7 +181,7 @@ function objects(): MapObj[] {
     prop('mirage_spring', SPRING.x, SPRING.y, { w: 2, when: DAY, script: springScript }),
     prop('spring_dry', SPRING.x, SPRING.y, { w: 2, when: NIGHT, script: springScript }),
     // すなてつ（よるだけ。Q38）
-    ...[[58, 47], [43, 51], [50, 43], [33, 13], [47, 11]].map(([x, y], i): MapObj => ({
+    ...[[58, 47], [41, 53], [57, 50], [32, 12], [47, 11]].map(([x, y], i): MapObj => ({
       kind: 'decor', x, y, sprite: 'iron_sand', solid: false, when: { time: ['night'] }, hideIf: SATETSU[i], script: satetsuScript(i),
       light: { r: 26, color: '#8ab8ff' },
     })),
