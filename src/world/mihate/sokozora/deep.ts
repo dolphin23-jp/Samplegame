@@ -154,7 +154,7 @@ const gangScript: Script = async (s) => {
     await talk(s, 'hakobe', 'しんぱい', 'はあ、 はあ……！ まちの ひとに\nきいて、 おいかけて きたの！');
     await talk(s, 'hakobe', 'ぷくー', 'ねむれない ひとが いっぱい いるの！\nそらを かえして！');
     await talk(s, 'bokashi', 'めん', '…… ふたり なら、\nこちらも ふたりで。');
-    await talk(s, 'hakobe', 'きりっ', '{player}、 いっしょに たたかお！\n{sp:yadomochi}も つよく なったんだから！');
+    await talk(s, 'hakobe', 'きりっ', '{player}、 いっしょに たたかお！\n{sp:tsumujidori}も {sp:kazamidori}に なったんだから！');
     if (!(await s.battle('mh_admin_tag_sokozora', { partner: 'hakobe_tag2' }))) return;
     await talk(s, 'bokashi', 'めんかなしい', '…… いい コンビね。');
   } else {
@@ -246,7 +246,7 @@ const socketScript: Script = async (s) => {
   }
   await s.say('しるべいしの だいだけが のこって いる。\nしろい まるの しるしが かかれている……。');
   if (!s.has('so_shirube')) return;
-  if (!(await s.yesno('とりかえした しるべいしを\nだいに もどしますか？'))) return;
+  if (!(await s.yesno('とりもどした しるべいしを\nだいに たてますか？'))) return;
   s.take('so_shirube');
   s.sfx('confirm');
   await s.say('{player}は しるべいしを\nだいに たてなおした。');
@@ -276,13 +276,16 @@ export const SOKOZORA_DEEP: MapDef = {
   groundTex: CRYSTAL_GROUND,
   rows: DEEP_ROWS,
   darkness: {
-    radius: 56, grow: 16, max: 120, depth: 0.93, stars: true,
+    radius: 64, grow: 16, max: 128, depth: 0.93, stars: true,
     lamps: [
       { x: SPRING.x, y: SPRING.y, r: 96, color: '#c8f6ff' },
       ...LAMPS.lamps,
       // きりしょう（しろく けむる）
       { x: 36, y: 27, r: 40, color: '#e8eef8', small: true },
       { x: 40, y: 27, r: 40, color: '#e8eef8', small: true },
+      // かがみの 結晶と とびらは うすく ひかる（暗くても さがせる）
+      ...MIRRORS.map((p) => ({ x: p.x, y: p.y, r: 36, color: '#bfe8ff', small: true })),
+      { x: DOOR.x, y: DOOR.y, r: 40, color: '#bfe8ff', small: true },
     ],
     beams: [DEEP_BEAM],
   },

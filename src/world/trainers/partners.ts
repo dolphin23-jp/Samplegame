@@ -22,13 +22,13 @@ export const PARTNER_LIST: PartnerDef[] = [
     },
   },
   // 第2幕の タッグ（2 つめの 区域の 幹部の できごと。mh_yohaku_inc == 4。相手は 幹部と ぬりて：段階 4 / 5 で エース 43 / 50）。
-  // ハコベの ヤドモチも つよく なった（姿の かわる 持ち物の 絵が できたら もたせる）
+  // ハコベの ツムジドリが カザミドリに しんか した（ヤドモチは しんか しない。姿の かわる 持ち物の 絵が できたら もたせる）
   {
     id: 'hakobe_tag2', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
-    party: [{ species: 'yadomochi', level: 42 }, { species: 'tsumujidori', level: 41 }],
+    party: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
     tiers: {
-      4: [{ species: 'yadomochi', level: 42 }, { species: 'tsumujidori', level: 41 }],
-      5: [{ species: 'yadomochi', level: 49 }, { species: 'tsumujidori', level: 48 }],
+      4: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+      5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
     },
   },
   // 中盤（ヒトスジの わたし）で 組む ケイ。ケイの 1 匹めの 2 だんめ（Lv 33）と ソラウタイ。

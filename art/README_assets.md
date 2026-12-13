@@ -152,9 +152,9 @@ p9 note: the first p9 request (swimsuits, three references) was blocked by the p
 | cave_mouth | 3×3 (1,2) | 96×78 | sheet_b7_gpt.webp | a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock… |
 | kazashirube | 8×6 (4,5) | 247×248 | sheet_b10_gpt.webp | another design of the same kind of hall (a grand hall for monster battles on a windy sky island): pale cream walls with teal pillars, deep blue roof with upturned eaves, round lookout tower with a golden wind-vane arrow and a pinwheel, blue feather banners… |
 | market | 8×4 (4,3) | 256×162 | sheet_b11_gpt.webp | a covered market hall of a highland stone town: a huge striped saffron-and-cream canvas roof on timber posts, a fieldstone base, produce stalls, paper lanterns (Mihate, Yotsutsuji; the hole behind the open entrance is filled by `fillholes.py`) |
-| cave_house_a | 5×5 (2,4) | 158×168 | sheet_b12_gpt.webp | a small cozy cave dwelling of dark blue-grey rock, round lit windows, teal crystals on top (Mihate, Sokozora) |
-| cave_house_b | 5×5 (2,4) | 158×164 | sheet_b12_gpt.webp | the same kind of dwelling in slate-violet stone blocks, lilac crystals, round door, clay pots (Mihate, Sokozora) |
-| star_hall | 7×6 (3,5) | 228×196 | sheet_b12_gpt.webp | a star-reading observatory hall carved into rock: big round star window, carved constellations, brass telescope (Mihate, Sokozora trial) |
+| cave_house_a | 5×5 (2,4) | 158×168 | sheet_b12.webp | a small cozy cave dwelling of dark blue-grey rock, round lit windows, teal crystals on top (Mihate, Sokozora) |
+| cave_house_b | 5×5 (2,4) | 158×164 | sheet_b12.webp | the same kind of dwelling in slate-violet stone blocks, lilac crystals, round door, clay pots (Mihate, Sokozora) |
+| star_hall | 7×6 (3,5) | 228×196 | sheet_b12.webp | a star-reading observatory hall carved into rock: big round star window, carved constellations, brass telescope (Mihate, Sokozora trial) |
 
 b12 came back with an opaque dark background → background removed with the remove-background tool (job 93798b8d-2a35-4e04-bc83-0dcf89326f30), alpha thresholded, then the sheet was upscaled ×2 before `cutfit.py` (at a scale under ~2 the block coverage test leaves a grid of holes).
 
