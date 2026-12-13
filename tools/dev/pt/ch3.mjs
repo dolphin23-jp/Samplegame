@@ -146,7 +146,14 @@ export default async function (pt) {
 
   await pt.stage('sky_bridge', async () => {
     await pt.boost(80);
-    // かんぶ 2 人の ダブル（寄り道）。勝つと 2 人は いなくなる
+    // かんぶ 2 人の ダブル（寄り道）。たたかえる モンスターが 1 体だけだと ことわられる
+    await pt.approach('d_shigure');
+    await pt.page.evaluate(() => window.__game.save.party.forEach((m, i) => { if (i > 0) m.hp = 0; }));
+    await pt.talk('d_shigure');
+    await pt.expectFlag('trainer_d_admins', false);
+    if (!(await pt.page.evaluate(() => window.__pt.actor('d_shigure')))?.visible) throw new Error('ことわったのに シグレが いない');
+    await pt.heal();
+    // 2 体 いれば しょうぶ。勝つと 2 人は いなくなる
     await pt.talk('d_shigure');
     await pt.expectFlag('trainer_d_admins');
     if ((await pt.page.evaluate(() => window.__pt.actor('d_tsumuji')))?.visible) throw new Error('ツムジが のこっている');

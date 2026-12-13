@@ -197,7 +197,16 @@ export default async function (pt) {
     await pt.boost(32);
     await go(pt, 'route3');
     await pt.heal(); // とちゅうの こや（route3_hut）で やすむ かわり
-    // ダブル（2 人組）。見つかって いなければ こちらから 話しかける
+    // ダブル（2 人組）。たたかえる モンスターが 1 体だけだと ことわられる（目が あっても 声を かけてこない）。
+    // とちゅうの トレーナーに つかまらないよう 2 人の となりへ とんで たしかめ、もとの 場所へ もどる
+    const back = await pt.pos();
+    await pt.page.evaluate(() => window.__game.save.party.forEach((m, i) => { if (i > 0) m.hp = 0; }));
+    await pt.setState({ map: 'route3', x: 21, y: 14, facing: 'left' });
+    await pt.talk('trainer_route3_pair_2');
+    await pt.expectFlag('trainer_route3_pair', false);
+    await pt.heal();
+    await pt.setState({ map: back.map, x: back.x, y: back.y, facing: back.facing });
+    // 2 体 いれば しょうぶ（見つかって いなければ こちらから 話しかける）
     await pt.talk('trainer_route3_pair');
     await pt.expectFlag('trainer_route3_pair');
     await pt.heal();

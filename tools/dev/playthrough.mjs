@@ -456,6 +456,13 @@ const pt = {
     await press('z', 200);
     await settle();
   },
+  /** 人の となりまで 歩いて そちらを 向く（話しかけない） */
+  async approach(id) {
+    const a = await page.evaluate((i) => window.__pt.actor(i), id);
+    if (!a) throw new Error(`approach: ${id} が いない`);
+    const last = await follow(new Function(`return window.__pt.route([], [${a.x},${a.y}])`), `approach ${id}`);
+    if (last && last !== 'moved') await pt.face(last);
+  },
   /** 人に話しかける */
   async talk(id) {
     const a = await page.evaluate((i) => window.__pt.actor(i), id);

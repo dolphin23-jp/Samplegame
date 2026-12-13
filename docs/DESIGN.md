@@ -205,6 +205,7 @@ HP     = floor((2×種族値 + 31 + floor(努力値/4)) × Lv / 100) + Lv + 10
   | ユキミじま | ゆきあそび なかま シズリと ユキエ | 54〜55 | おうえんエール、ゆきの まとめうち |
   | 7ばんすいどう | ふなのり コンビ イサリと カジキ | 56〜57 | おおゆれ と とんでいる 味方、まとめてガード |
   | てんの はし | ヨイヤミだん かんぶ シグレと ツムジ | 66〜68 | 大遺跡の あとの「けじめ」。話しかけると イベント（`ch3_sky.ts` の `adminDuo`）、勝つと 2 人は さる。ボス あつかい（`difficulty.ts`） |
+- 通しの 点検（`tools/dev/playthrough.mjs`）：ch1 で 3ばんどうろの 2 人組、ch3 で てんの はしの かんぶ 2 人に、まず 1 体だけ たたかえる 手持ちで 話しかけて ことわられるのを たしかめ、そのあと 勝つ。ダブルの ねらいは いちばん 効く 相手。
 - コードから はじめる：`startTrainerBattle(game, field, { ...trainerDef, format: 'double' })`、または `startBattle(game, setup)` で `BattleSetup.format: 'double'`（手持ちの 一覧 `enemy` と ほかの 設定は シングルと おなじ）。手持ちの 先頭 2 体（たおれていない もの）が 出る。エンジンだけなら `new Battle({ ..., format: 'double' })`。
 - バトル施設の ダブルは まだ（`FacilityFormat` に 'double' を 足す。ROADMAP M5）。
 
