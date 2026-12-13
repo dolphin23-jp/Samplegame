@@ -8,6 +8,7 @@
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
 import { prop, sign } from '../hatenashi/common';
+import { CAST } from '../cast';
 import { Grid, smooth } from '../hatenashi/grid';
 import { BADGE_BENI, BF } from './flags';
 import { HANI } from './events';
@@ -113,7 +114,7 @@ export const TRIAL_BENIGARA: MapDef = {
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'wind_plains', volume: 0.6 }],
   rows: terrain(),
   objects: [
-    { kind: 'npc', id: 'hani_tr', x: TRIAL_HANI.x, y: TRIAL_HANI.y, sprite: 'girl', facing: 'down', move: 'still', script: haniScript },
+    { kind: 'npc', id: 'hani_tr', x: TRIAL_HANI.x, y: TRIAL_HANI.y, sprite: CAST.hani.char, facing: 'down', move: 'still', script: haniScript },
     sign(14, 1, 'しるべもり ハニ\n「てっぺんまで のぼった もん が かち！」', { style: 'none' }),
     prop('cairn', 5, 1), prop('cairn', 18, 1), prop('pigment_jar', 8, 1), prop('dye_cloth', 15, 2),
     // 入口

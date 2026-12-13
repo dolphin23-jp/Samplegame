@@ -14,7 +14,9 @@ F=public/sprites/field
 
 # 歩くキャラ（32×48 × 12 コマ）。名前:背の高さ（ドット。子どもは 低め、大人は 高め。クガは 杖の ぶん 高く）[:regrid の ふくらまし]
 # mh_yohaku_m は 刷毛と ランタンが となりの コマに とどくので ふくらましを 2 に
-CHARS="mh_kei:44 mh_nagame:46 mh_hakobe:41 mh_ito:41 mh_abumi:47 mh_kuga:48 mh_fusen:45 mh_nijimi:47 mh_bokashi:46 mh_yohaku_m:45:2 mh_yohaku_f:45"
+CHARS="mh_kei:44 mh_nagame:46 mh_hakobe:41 mh_ito:41 mh_abumi:47 mh_kuga:48 mh_fusen:45 mh_nijimi:47 mh_yohaku_m:45:2 mh_yohaku_f:45
+mh_hishi:46 mh_hani:44 mh_yasuri:46 mh_zarame:40 mh_yumeji:48 mh_otogi:40 mh_touge:46
+mh_bokashi:45 mh_kasure:48 mh_usuzumi:48 mh_tabi:43 mh_koma:37"
 if want chars; then
   for e in $CHARS; do
     IFS=: read -r n h dil <<< "$e"
@@ -29,14 +31,14 @@ if want chars; then
 fi
 
 # トレーナー（戦闘の 全身。いちばん 背の 高い 人が 156 ドット。1 枚に 3 人、パレットは 1 人ずつ 28 色）
-TRAINERS="mh1:mh_kei,mh_abumi,mh_nijimi mh2:mh_hakobe,mh_nagame,mh_ito mh3:mh_yohaku_m,mh_yohaku_f,mh_kuga"
+TRAINERS="mh1:mh_kei,mh_abumi,mh_nijimi mh2:mh_hakobe,mh_nagame,mh_ito mh3:mh_yohaku_m,mh_yohaku_f,mh_kuga
+mh4:mh_hishi,mh_hani,mh_yasuri mh5:mh_zarame,mh_yumeji,mh_otogi mh6:mh_touge,mh_tabi,mh_koma
+mh7:mh_bokashi,mh_kasure,mh_usuzumi"
 if want trainers; then
   for e in $TRAINERS; do
     s=${e%%:*}; names=${e#*:}
     python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_${s}.webp public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
   done
-  # ボカシ（1 人の 絵）
-  python3 tools/pixelize/cutfit.py art/trainers/raw/mh_bokashi.webp public/sprites/trainers/ --names mh_bokashi --fit-h 156 --colors 28 --gap 3
   # ミハテの 主人公の 背中（膝から 上。体験版の player_back と 同じ 高さ）
   python3 tools/pixelize/cutfit.py art/trainers/raw/mh_player_back.webp public/sprites/trainers/ --names mh_player_back --fit-h 156 --colors 28 --gap 3
 fi

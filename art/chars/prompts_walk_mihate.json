@@ -1,7 +1,8 @@
 {
  "settings": "image model, 1:1, 1k, quality medium, background transparent (1 credit each); reference = the character's portrait-sheet job (art/faces/prompts_faces.json jobs), none for the two generic townsfolk",
  "rejected": {
-  "mh_kei": "ff193f32-3fe1-4253-b40c-980b136774f0 (with the pilot walk sheet as a second, format reference: the capelet turned into a long coat)"
+  "mh_kei": "ff193f32-3fe1-4253-b40c-980b136774f0 (with the pilot walk sheet as a second, format reference: the capelet turned into a long coat)",
+  "mh_kasure": "2c761c42-23ee-4ac0-8f7e-426cca753316 (came with a semi-transparent fog backdrop that could not be keyed out); raw kept as art/chars/raw/mh_kasure_v1.webp"
  },
  "characters": {
   "mh_player": {
@@ -60,10 +61,77 @@
    "reference": null,
    "job": "80bf3079-8733-4197-ab90-a1754708447a"
   },
+  "mh_hishi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A 31-year-old village apothecary woman with long glossy black hair in a single thick braid with a sprig of purple herb, a woven reed hat hanging on her back, a pale sage shirt with rolled sleeves under a long dark green work apron, a leather belt with small glass vials of purple and green medicine, dark brown trousers, brown ankle boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "3fa298c8-fbf1-46a1-b0f1-d8862f934425",
+   "job": "d55d0f39-2003-46b6-ad57-61c398cd8d16",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 46 --colors 24 --dark-bias 1.15"
+  },
+  "mh_hani": {
+   "prompt": "Pixel art RPG walking sprite sheet. A wiry 16-year-old climber girl with dark reddish-brown hair in a short high ponytail, red pigment smudges on her cheeks, a cropped rust-red canvas work jacket with rolled sleeves over a black tank top, chalk-white bare hands, a small chalk pouch at her hip, rugged olive-brown work trousers with knee pads, grey climbing shoes, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "c01e43af-11dd-493a-92ad-6ec8aaed1708",
+   "job": "d3f2c91e-0b52-4cae-baa2-23a2fa3e81ea",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 44 --colors 24 --dark-bias 1.15"
+  },
+  "mh_yasuri": {
+   "prompt": "Pixel art RPG walking sprite sheet. A slim 24-year-old compass smith man with neat ash-grey hair, thin round spectacles, a desert-white high-collared shirt, a long soot-marked brown leather apron with needles in the chest pocket, a brass loupe on a chain, khaki trousers, brown leather boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "80b10f63-518b-4335-aa58-e34b62c1ffbc",
+   "job": "7a1a29ac-7a77-4f0f-bc8f-0905d882c19a",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 46 --colors 24 --dark-bias 1.15"
+  },
+  "mh_zarame": {
+   "prompt": "Pixel art RPG walking sprite sheet. A small 12-year-old girl with short pale silver-blue hair, a fluffy white fur hat with ear flaps and a pompom, a thick pale-blue knitted coat with white fur trim, long white mittens, white fur boots, a short ice-fishing rod over her shoulder and a small woven fish basket at her side, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "f01d344a-5ac4-48c4-8627-257b20042f0e",
+   "job": "15de186f-fc89-48d4-b86b-0270affaf2ad",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 40 --colors 24 --dark-bias 1.15"
+  },
+  "mh_yumeji": {
+   "prompt": "Pixel art RPG walking sprite sheet. A lanky 35-year-old man with messy shaggy indigo hair, tinted brass goggles with amber lenses pushed up on his forehead, a long dark navy coat reaching his ankles embroidered with pale-gold constellation patterns, small crystal pendants, dark trousers, black boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "f924d373-1b1d-42bf-8141-d64c63637561",
+   "job": "5c709e13-18a9-46a9-801f-3a8cdc1fd31a",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 48 --colors 24 --dark-bias 1.15"
+  },
+  "mh_otogi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A tiny 76-year-old island storyteller grandmother with long fluffy white hair decorated with pink seashell ornaments, wrapped in a huge pink and lilac shawl with wave and flower patterns, a long cream skirt, a driftwood cane hung with small bells and ribbons, straw sandals, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "97fcb387-c28e-4759-a343-2d2b6f1212f9",
+   "job": "bf97b36f-3763-42e0-a2e6-7fb8c4bfbe94",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 40 --colors 24 --dark-bias 1.15"
+  },
+  "mh_touge": {
+   "prompt": "Pixel art RPG walking sprite sheet. An athletic 33-year-old woman mountain runner with short windswept dark brown hair, a red headband with two long tails, a sleeveless sky-blue and white running top, forearms wrapped in white cloth bands, dark grey shorts over knee-high white cloth leg wraps, light running sandals, a folded canvas glider wing strapped to her back, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "055ce165-1f17-4861-9b99-743da0434735",
+   "job": "16528e40-1b18-4ff3-88a1-afea6b971cc2",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 46 --colors 24 --dark-bias 1.15"
+  },
   "mh_bokashi": {
-   "prompt": "Pixel art RPG walking sprite sheet. A 19-year-old young woman with dark-blue hair in a long ponytail, wearing a plain white paper half-mask over the upper face painted with a soft blurred gray brush gradient, a long hooded ash-gray cloak reaching below the knees with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic, dark gloves, dark boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, mask, cloak and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
-   "reference": "98965a72-e590-423e-a1c2-ee194f98a18c",
-   "job": "11a2791c-d6bd-429f-aa42-c3dfb48a883d"
+   "prompt": "Pixel art RPG walking sprite sheet. A slender 19-year-old masked woman with a hooded ash-grey cloak reaching her knees with the hood up, a white paper half-mask with a blurred grey-to-pale-blue gradient over the upper face, strands of dark-blue hair, a white hollow-circle clasp, a dark grey fitted outfit underneath, dark grey boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "aecd3062-97a4-44b8-95d5-6afde215fbed",
+   "job": "c4a45ee7-615a-4e40-9c46-3ea4cff34d2e",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 45 --colors 24 --dark-bias 1.15"
+  },
+  "mh_kasure": {
+   "prompt": "Pixel art RPG walking sprite sheet. A gaunt tall 52-year-old former sailor man with unkempt dark grey hair tied back, salt-and-pepper stubble, a long dark charcoal coat whose frayed hem looks like dry brush strokes, a white hollow-circle pin, dark trousers, worn black sea boots, a large curled brass foghorn instrument slung on his back, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Fully transparent empty background with no fog, no mist, no smoke and no backdrop. No text, no labels, no grid lines.",
+   "reference": "b902e85a-c86f-44e7-b616-dde8f5b45eac",
+   "job": "8bed1e03-e6cd-4d2c-bca3-46cb873ac35e",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 48 --colors 24 --dark-bias 1.15"
+  },
+  "mh_usuzumi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A tall elegant 69-year-old woman with long silver-grey hair flowing loose to her waist, a pale grey outer robe with ink-wash grey hems reaching the ground over a dark charcoal high-collared inner robe, a solid grey shawl over her shoulders, a white hollow-circle clasp, holding a tall brush-staff with a white-tipped head, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Fully transparent empty background with no fog, no mist and no backdrop. No text, no labels, no grid lines.",
+   "reference": "89978cd9-8d43-4526-8f03-8f79b158f409",
+   "job": "6caf30ec-e73c-48b3-894e-c6cfbb139490",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 48 --colors 24 --dark-bias 1.15"
+  },
+  "mh_tabi": {
+   "prompt": "Pixel art RPG walking sprite sheet. An energetic 14-year-old boy apprentice rider with tousled sandy-blonde hair, round riding goggles around his neck, a teal neckerchief, a light tan riding vest over a white shirt, brown riding trousers, tall brown riding boots, a small white feather on a cord, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "2cea1bcd-5a6b-4d0a-b58e-b774c1e64403",
+   "job": "e58ab2ab-0b3f-4cd4-a848-0f1f766ce945",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 43 --colors 24 --dark-bias 1.15"
+  },
+  "mh_koma": {
+   "prompt": "Pixel art RPG walking sprite sheet. A small 8-year-old boy with wild messy auburn hair and a red bandana tied around his forehead, freckles, a small brown leather vest with a tiny brass bell over a cream shirt, brown shorts, little brown boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "1ccbd00c-ca60-4c88-835c-f11c4b38d35b",
+   "job": "268876e6-35fc-415d-ba2d-45ecc4a757a6",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 37 --colors 24 --dark-bias 1.15"
   }
  }
 }

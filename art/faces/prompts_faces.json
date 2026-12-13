@@ -101,18 +101,153 @@
         "serious: rare serious expression, cold eyes"
       ]
     },
-    "mh_bokashi": {
-      "d": "a 19-year-old young woman with dark-blue hair tied in a long ponytail with a few loose strands at the face, sharp narrow eyes, a hooded ash-gray cloak with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic underneath",
+    "mh_hishi": {
+      "d": "a 31-year-old village apothecary woman from a marsh village: long glossy black hair in a single thick braid over one shoulder with a small sprig of purple herb tucked in it, sleepy half-lidded dark green eyes, pale skin, a woven reed hat hanging on her back by a cord, a dark green work apron over a pale sage shirt with rolled sleeves, a leather strap across the chest holding small glass vials of purple and green medicine",
       "e": [
-        "mask: plain white paper half-mask with a blurred gray brush gradient, calm closed mouth",
-        "mask_battle: the same half-mask, mouth set firm, gloved hand raised near the face",
-        "sad_smile: mask removed, lonely gentle smile with sad eyes",
-        "determined: mask removed, resolute narrowed eyes",
-        "tears: mask removed, quiet tears",
-        "relief: mask removed, relieved soft smile"
+        "sleepy: drowsy half-closed eyes, relaxed neutral mouth",
+        "smirk: a faint dry knowing smile",
+        "exasperated: flat unimpressed stare, one eyebrow raised, sweat drop",
+        "serious: eyes fully open and sharp, focused, closed mouth",
+        "surprised: eyes open wide, small open mouth",
+        "worried: uneasy frown, looking aside"
       ],
-      "note": "the template is not used as is: the mask changes between cells, so the full prompt is given here",
-      "prompt": "Pixel art character portrait sheet for the dialogue window of a 2D monster-collecting RPG. The SAME character drawn 6 times on an even 3-column by 2-row grid with wide empty space between the cells. Each cell is a head-and-shoulders bust cropped at mid-chest, the head large in the cell, body turned slightly to the right (three-quarter view facing right). Each cell shows a different expression. Top row, left to right: wearing a plain white paper half-mask over the upper face painted with a soft blurred gray brush gradient, calm closed mouth; the same white half-mask, mouth set firm, one gloved hand raised near the face as if ready to command; the mask removed, a lonely gentle smile with sad eyes. Bottom row, left to right: the mask removed, a resolute determined look with narrowed eyes; the mask removed, quiet tears running down her cheeks; the mask removed, a relieved soft smile with relaxed eyes. Character: a 19-year-old young woman with dark-blue hair tied in a long ponytail with a few loose strands at the face, sharp narrow eyes, a hooded ash-gray cloak with the hood pushed back, a small white hollow-circle pin at the collar, a charcoal high-collared tunic underneath. Identical design, hairstyle, outfit, colors, size and framing in every cell; only the mask, eyes, eyebrows, mouth, small hand gestures near the face and a slight head tilt change. Anime style with large expressive eyes, crisp pixels, clean dark outlines, soft cel shading, light from the upper left, vibrant colors. Transparent background. No text, no labels, no frames, no borders, no grid lines."
+      "pixelize": "--alpha 240 --min-area 3000 (semi-transparent grey background)"
+    },
+    "mh_hani": {
+      "d": "a wiry 16-year-old girl who climbs red canyon cliffs bare-handed: dark reddish-brown hair in a short high ponytail, smudges of bright red pigment dust on her cheeks and nose, bright amber eyes, a cropped rust-red canvas work jacket with rolled sleeves over a black tank top, bare hands white with climbing chalk, a small chalk pouch on a cord",
+      "e": [
+        "grin: confident cocky grin, one fang showing",
+        "sulk: puffed cheeks, scowling, looking away",
+        "surprised: wide eyes, mouth open",
+        "bashful: blushing, embarrassed, scratching her cheek with a chalky finger",
+        "fierce: fierce competitive glare, gritted-teeth smile, chalky fist raised",
+        "laugh: eyes closed, big laugh"
+      ]
+    },
+    "mh_yasuri": {
+      "d": "a slim 24-year-old compass smith man from a desert oasis town: neat ash-grey hair, thin round wire spectacles, gentle grey eyes, a soot smudge on one cheek, a soot-marked brown leather apron over a desert-white high-collared shirt, many fine steel needles pinned in a neat row on his chest pocket, a small brass loupe on a chain around his neck",
+      "e": [
+        "serious: calm precise expression, closed mouth",
+        "flustered: troubled, sweat drops, eyebrows raised, a hand near his mouth",
+        "relieved: relieved gentle sigh, eyes softly closed, faint smile",
+        "glint: pushing up his spectacles with one finger, the lenses glinting white",
+        "surprised: startled wide eyes, spectacles slightly askew",
+        "smile: shy polite smile"
+      ]
+    },
+    "mh_zarame": {
+      "d": "a small 12-year-old girl from a snowy birch-forest village: short straight pale silver-blue hair, big calm light-blue eyes, an expressionless face, rosy pink cheeks from the cold, a fluffy white fur hat with ear flaps and a small pompom, a thick pale-blue knitted coat with white fur trim, long white mittens",
+      "e": [
+        "blank: completely expressionless, calm still eyes, tiny flat mouth",
+        "happy: a very faint shy smile, slightly pink cheeks",
+        "anxious: uneasy eyes, small frown, mittens held together near her chin",
+        "sweets: sparkling starry eyes, mouth slightly open, staring longingly at something sweet",
+        "surprised: round eyes, small o-shaped mouth",
+        "determined: quietly determined, small firm mouth, mitten clenched"
+      ]
+    },
+    "mh_yumeji": {
+      "d": "a lanky 35-year-old man who reads the stars of an underground crystal city: messy shaggy indigo hair, tinted brass goggles with amber lenses pushed up on his forehead, sleepy violet eyes, light stubble, a long dark navy coat with a high collar embroidered with small glowing pale-gold constellation patterns, several small pale crystal pendants on cords",
+      "e": [
+        "sleepy: drowsy half-lidded eyes, lazy relaxed mouth",
+        "smirk: knowing sly smile, eyes narrowed",
+        "serious: sharp focused eyes, one hand lifting the goggles on his forehead",
+        "surprised: eyes wide open, mouth open",
+        "laugh: relaxed laugh, eyes closed",
+        "thinking: looking upward, finger on his chin, pondering"
+      ]
+    },
+    "mh_otogi": {
+      "d": "a tiny 76-year-old island storyteller grandmother: long fluffy white hair loosely gathered to one side and decorated with small pink and white seashell ornaments, twinkling teal eyes with deep smile wrinkles, rosy cheeks, wrapped in a huge soft shawl patterned with pink, lilac and cream wave and flower motifs, a little bell on a ribbon at her collar",
+      "e": [
+        "grin: mischievous impish grin",
+        "secret: one finger on her lips, one eye closed, sly whisper",
+        "sad: sorrowful downcast eyes, small frown",
+        "stare: steady piercing serious gaze",
+        "laugh: laughing heartily, eyes closed, hand near her mouth",
+        "surprised: eyebrows raised, round open mouth"
+      ]
+    },
+    "mh_touge": {
+      "d": "an athletic 33-year-old woman who is a mountain runner and glider pilot from a highland above the clouds: short windswept dark brown hair, a red headband with two long tails fluttering, sun-tanned skin, bright brown eyes, a sleeveless sky-blue and white running top, forearms wrapped in white cloth bands, the straps of a folded canvas glider wing over her shoulders",
+      "e": [
+        "grin: bright confident grin",
+        "laugh: loud booming laugh, head back, eyes closed",
+        "fired: fierce battle shout, eyes blazing, wrapped fist raised",
+        "grumpy: sulky scowl, arms crossed, annoyed at a lie",
+        "teary: moved to tears, wobbly smile, tears streaming",
+        "surprised: startled wide eyes, mouth open"
+      ]
+    },
+    "mh_bokashi": {
+      "d": "a mysterious 19-year-old woman executive of a secret society: a hooded ash-grey cloak with the hood up, a white paper half-mask covering the upper half of her face painted with a soft blurred grey-to-pale-blue ink-wash gradient and narrow eye holes, a few strands of dark-blue hair peeking out of the hood, pale skin, a white hollow-circle clasp on the cloak",
+      "e": [
+        "calm (mask): calm composed closed mouth, upright",
+        "fighting (mask_fight): battle-ready, firm mouth, one hand raised at chest height",
+        "cold (mask_cold): cold slight frown, chin lowered",
+        "surprised (mask_surprised): lips parted in surprise, head pulled back slightly",
+        "hesitant (mask_touch): one hand touching the edge of her mask, hesitant",
+        "sad (mask_sad): head turned slightly away, small sad downturned mouth"
+      ]
+    },
+    "mh_kasure": {
+      "d": "a gaunt 52-year-old former sailor man who leads the hardliners of a secret society: a pale scar along his jaw, hollow tired grey eyes with dark shadows, salt-and-pepper stubble, unkempt dark grey hair tied back, a long dark charcoal coat with a high collar whose edges are frayed like dry brush strokes, a white hollow-circle pin on the collar, the brass mouthpiece of a large curled foghorn instrument over his shoulder",
+      "e": [
+        "cold: cold emotionless stare",
+        "angry: furious snarl, teeth bared",
+        "sneer: contemptuous sneer, looking down",
+        "grief: anguished grief, eyes shut tight, brow furrowed",
+        "shocked: shocked wide eyes, mouth agape",
+        "grim: grim determined glare, jaw set"
+      ]
+    },
+    "mh_usuzumi": {
+      "d": "a tall elegant 69-year-old woman who is the leader of a secret society: long silver-grey hair flowing loose over her shoulders, calm pale grey eyes with dark lashes and clearly drawn dark eyebrows, a refined aged face with fine wrinkles, a pale grey outer robe with ink-wash grey edges over a dark charcoal high-collared inner robe for contrast, a solid opaque grey shawl over her shoulders, a white hollow-circle clasp at her collar. Strong value contrast and clear dark outlines around the face, hair and robes; everything fully opaque",
+      "e": [
+        "calm: quiet serene composed face",
+        "sad: sorrowful eyes cast down",
+        "stern: stern cold gaze",
+        "smile: faint gentle smile",
+        "pained: anguished expression, eyes squeezed",
+        "resolved: resolute firm gaze straight ahead"
+      ]
+    },
+    "mh_tabi": {
+      "d": "an energetic 14-year-old boy who is an apprentice rider of a caravan village on a windy prairie: tousled sandy-blonde hair, sun-tanned skin, bright teal eyes, a sun-faded teal neckerchief, a light tan riding vest over a white shirt, a pair of round riding goggles hanging around his neck, a small white feather on a cord",
+      "e": [
+        "smile: friendly open smile",
+        "laugh: big cheerful laugh, eyes closed",
+        "surprised: wide eyes, mouth open",
+        "worried: worried frown, eyebrows raised",
+        "determined: confident determined grin, thumb pointing at himself",
+        "sheepish: embarrassed laugh, scratching the back of his head"
+      ]
+    },
+    "mh_koma": {
+      "d": "an 8-year-old boy, the son of a caravan chief: wild messy auburn hair with a small red bandana tied around his forehead, big green eyes, freckles, sun-tanned round cheeks, a small brown leather vest with a tiny brass bell over a cream shirt",
+      "e": [
+        "normal: shy quiet neutral face",
+        "smile: happy gap-toothed smile",
+        "teary: teary eyes, trembling lip, about to cry",
+        "surprised: wide eyes, open mouth",
+        "determined: brave determined face, small fists clenched",
+        "laugh: laughing, eyes closed"
+      ]
+    },
+    "mh_bokashi_bare": {
+      "d": "(sheet with two references: the masked mh_bokashi sheet job and the mh_kei portrait job) a 19-year-old young woman, now UNMASKED with her hood lowered onto her shoulders: long dark-blue hair tied in a long ponytail with a few loose strands framing her face, sharp narrow blue-grey eyes, pale skin, an ash-grey hooded cloak (hood down) with a white hollow-circle clasp, a white paper half-mask with a blurred grey-to-pale-blue ink-wash gradient hanging at her neck on a cord; same cloak and art style as the first reference, the younger brother's (second reference) dark-blue hair color and sharp narrow eye shape as a family resemblance",
+      "e": [
+        "sadsmile: a lonely, wistful small smile, eyes softened by sadness",
+        "determined: resolute sharp eyes, firm mouth",
+        "tears: tears running down her cheeks, trembling lips",
+        "relieved: relieved gentle smile, eyes half-closed, shoulders relaxed",
+        "surprised: wide eyes, lips parted",
+        "serious: calm cool serious gaze"
+      ],
+      "references": [
+        "aecd3062-97a4-44b8-95d5-6afde215fbed",
+        "7e0664af-8e0f-4479-abe7-b355a85bbbb2"
+      ]
     }
   },
   "jobs": {
@@ -125,6 +260,21 @@
     "mh_kuga": "64cfba27-d9a8-4ae0-84c3-271c3ba3f22c",
     "mh_fusen": "fac22883-afd8-428f-91bb-44bb762c0eb3",
     "mh_nijimi": "9d5245fa-d283-4d7a-9a94-c088eb5e9f85",
-    "mh_bokashi": "98965a72-e590-423e-a1c2-ee194f98a18c"
+    "mh_hishi": "3fa298c8-fbf1-46a1-b0f1-d8862f934425",
+    "mh_hani": "c01e43af-11dd-493a-92ad-6ec8aaed1708",
+    "mh_yasuri": "80b10f63-518b-4335-aa58-e34b62c1ffbc",
+    "mh_zarame": "f01d344a-5ac4-48c4-8627-257b20042f0e",
+    "mh_yumeji": "f924d373-1b1d-42bf-8141-d64c63637561",
+    "mh_otogi": "97fcb387-c28e-4759-a343-2d2b6f1212f9",
+    "mh_touge": "055ce165-1f17-4861-9b99-743da0434735",
+    "mh_bokashi": "aecd3062-97a4-44b8-95d5-6afde215fbed",
+    "mh_kasure": "b902e85a-c86f-44e7-b616-dde8f5b45eac",
+    "mh_usuzumi": "89978cd9-8d43-4526-8f03-8f79b158f409",
+    "mh_tabi": "2cea1bcd-5a6b-4d0a-b58e-b774c1e64403",
+    "mh_koma": "1ccbd00c-ca60-4c88-835c-f11c4b38d35b",
+    "mh_bokashi_bare": "dcf603a4-5e1a-43b9-875d-b6917c559b06"
+  },
+  "rejected": {
+    "mh_usuzumi": "9f21568f-1d1f-471a-a730-f927a49ec3b0 (sheer veil and pale robes came out semi-transparent and washed out at 96 px; raw kept as art/faces/raw/mh_usuzumi_v1.webp; the redraw adds a dark inner robe and an opaque shawl)"
   }
 }

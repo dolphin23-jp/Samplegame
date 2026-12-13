@@ -34,7 +34,7 @@ export const CHUUBAN_TRAINERS: TrainerDef[] = [
 
   // ---- ヨハク団 幹部（わたしの ふなつき。ケイと 組む）
   { id: 'mh_admin_bokashi_nijimi', cls: 'ヨハクだん かんぶ', name: 'ボカシと ニジミ', sprite: CAST.bokashi.trainer, sprite2: CAST.nijimi.trainer,
-    face: 'mh_bokashi_mask_battle', format: 'double', ai: 3, prize: 80, bgm: 'mh_admin_battle',
+    face: 'mh_bokashi_mask_fight', format: 'double', ai: 3, prize: 80, bgm: 'mh_admin_battle',
     party: [mon('koumorigasa', 32), mon('dokugasa_mihate', 32), mon('kageegitsune', 34), mon('kaitou', 33)],
     intro: '…… ここは もう ちずに ない。\nとおして あげる わけには いかない。',
     lose: '…… そう。\nつよく なったのね。',

@@ -178,7 +178,7 @@ function objects(): MapObj[] {
     } }),
     prop('dye_cloth', 15, 17), prop('dye_cloth', 16, 17), prop('pigment_jar', 35, 18),
     // うえの 段
-    { kind: 'npc', id: 'hani_town', x: 24, y: 9, sprite: 'girl', facing: 'down', move: 'look', showIf: BF.haniBack, script: haniTownScript },
+    { kind: 'npc', id: 'hani_town', x: 24, y: 9, sprite: CAST.hani.char, facing: 'down', move: 'look', showIf: BF.haniBack, script: haniTownScript },
     { kind: 'npc', id: 'be_gate_deshi', x: 21, y: 9, sprite: 'ace_m', facing: 'left', move: 'still', script: async (s) => {
       if (!s.flag(BF.trialOpen)) await s.say('しれんは いま おやすみ。\nべにじいが ゆるさないと ひらかないの。', 'しるべの でし');
       else if (!s.flag(BF.survey)) await s.say('あらまし図が まだ みたいだね。\nたにの しるべいしは 3つ だよ。', 'しるべの でし');

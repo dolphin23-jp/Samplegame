@@ -7,7 +7,7 @@
  * へや: いこいのいえ・よろずや・せんどうの いえ・ふるい くら（いわわりづち）・ちょうろうの いえ。
  */
 import type { MapDef, Script, ScriptCtx } from '../../types';
-import { talk } from '../cast';
+import { CAST, talk } from '../cast';
 import { approach, item, person, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { keiTrainerId, MH_FLAGS as F, MH_VARS } from '../story';
@@ -105,7 +105,7 @@ const dock: Script = async (s) => {
   await approach(s, 'kei_w', 5, ['left', 'right', 'down']);
   await talk(s, 'kei', 'むっ', '{player}、 かってに さきへ いくな。\nふたりなら ふたりで やるぞ。');
   s.face('player', 'up');
-  await talk(s, 'bokashi', 'めん たたかう', '…………。');
+  await talk(s, 'bokashi', 'めんたたかう', '…………。');
   const pick = s.getVar(MH_VARS.starter);
   const won = await s.battle('mh_admin_bokashi_nijimi', { canLose: true, partner: keiTrainerId('kei_tag_mid', pick) });
   if (!won) {
@@ -124,7 +124,7 @@ const dock: Script = async (s) => {
   s.face('bokashi', 'down');
   await s.wait(20);
   await talk(s, 'bokashi', 'めん', '……………………');
-  await talk(s, 'bokashi', 'めん', '…… おおきく なったね。');
+  await talk(s, 'bokashi', 'めんためらう', '…… おおきく なったね。');
   await talk(s, 'kei', 'がくぜん', '―― え……？');
   s.sfx('whoosh');
   await s.fadeOut(20);
@@ -223,11 +223,11 @@ export const WATASHI: MapDef = {
     { kind: 'decor', x: 22, y: 5, sprite: 'buoy', solid: true },
     // むらの ひと
     { kind: 'npc', id: 'villager_a', x: 16, y: 24, sprite: 'woman', facing: 'down', move: 'still', showIf: 'mh_md_never' },
-    { kind: 'npc', id: 'bokashi', x: 15, y: 4, sprite: 'mh_bokashi', facing: 'down', move: 'still', showIf: F.watashiVanish, hideIf: F.vsBokashi1,
+    { kind: 'npc', id: 'bokashi', x: 15, y: 4, sprite: CAST.bokashi.char, facing: 'down', move: 'still', showIf: F.watashiVanish, hideIf: F.vsBokashi1,
       script: dock },
-    { kind: 'npc', id: 'nijimi', x: 16, y: 4, sprite: 'mh_nijimi', facing: 'down', move: 'still', showIf: F.watashiVanish, hideIf: F.vsBokashi1,
+    { kind: 'npc', id: 'nijimi', x: 16, y: 4, sprite: CAST.nijimi.char, facing: 'down', move: 'still', showIf: F.watashiVanish, hideIf: F.vsBokashi1,
       script: dock },
-    { kind: 'npc', id: 'kei_w', x: 15, y: 14, sprite: 'mh_kei', facing: 'up', move: 'still', showIf: 'mh_md_never' },
+    { kind: 'npc', id: 'kei_w', x: 15, y: 14, sprite: CAST.kei.char, facing: 'up', move: 'still', showIf: 'mh_md_never' },
     { kind: 'npc', id: 'elder_dock', x: 13, y: 12, sprite: 'oldman', facing: 'up', move: 'still', showIf: 'mh_md_never' },
     { kind: 'npc', id: 'sendou_sad', x: 17, y: 10, sprite: 'sailor', facing: 'up', move: 'still', showIf: F.watashiVanish, hideIf: F.midpointDone,
       script: sendouSad },

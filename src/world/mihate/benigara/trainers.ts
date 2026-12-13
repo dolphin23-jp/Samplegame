@@ -136,7 +136,7 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
   // ---- しるべもり ハニ（じめん。段階 0: 2 匹 Lv14 / 1: 3 匹 Lv22 / 2: 4 匹 Lv29）
   // 0: もぐらの じめん ＋ いわの よろいの 子。1: まわり ぜんぶを うつ じめんの わざ ＋ ういた あいてへの そなえ。
   // 2: すなあらしの チーム ＋ じめんの エース
-  { id: 'mh_leader_hani', cls: 'しるべもり', name: 'ハニ', sprite: 'girl', ai: 2, prize: 80, bgm: 'mh_leader_battle',
+  { id: 'mh_leader_hani', cls: 'しるべもり', name: 'ハニ', sprite: CAST.hani.trainer, face: 'mh_hani_fierce', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
     party: [mon('jariko', 13), mon('moguta', 14)],
     tiers: {

@@ -11,6 +11,7 @@
  */
 import type { MapDef, MapObj } from '../../types';
 import { item, prop, sign } from '../hatenashi/common';
+import { CAST } from '../cast';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { sp } from '../planned';
 import { BF, CAIRN, LM } from './flags';
@@ -187,7 +188,7 @@ function objects(): MapObj[] {
     sign(3, 65, 'ベニガラだに\nひがし ベニガラまち ・ がけの だんさに ちゅうい'),
     sign(55, 37, 'この さき ベニガラまち\nべにの いろの まち'),
     // ハニ（はじめて 谷に 入った とき、がけを すでで のぼって くる）
-    { kind: 'npc', id: 'hani_climb', x: 30, y: 9, sprite: 'girl', facing: 'up', move: 'still', showIf: 'mh_be_never' },
+    { kind: 'npc', id: 'hani_climb', x: 30, y: 9, sprite: CAST.hani.char, facing: 'up', move: 'still', showIf: 'mh_be_never' },
     { kind: 'trigger', x: 29, y: 4, w: 5, h: 1, hideIf: BF.haniSeen, script: haniClimbScript },
     { kind: 'trigger', x: 3, y: WEST.y, w: 1, h: 2, hideIf: BF.haniSeen, script: haniClimbScript },
     // しるべいし 1（上の ふちの みはらし。ぬかれて いる → 坑道で とりかえす）

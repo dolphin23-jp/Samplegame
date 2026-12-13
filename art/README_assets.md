@@ -375,7 +375,7 @@ tools/pixelize/build_follow.sh [id,id,...]   # ≈35 s for all 150; also redraws
 
 ## Mihate cast: portraits, walk sheets, trainers
 
-Main-campaign (Mihate) characters. All designs are original and described only by their own looks (see the prompt files); prompts never name existing games or characters. Generated with the Higgsfield image tools (one image model for everything below; model names are kept out of this log on purpose). Raw images are lossless WebP under `art/faces/raw/`, `art/chars/raw/mh_*.webp`, `art/trainers/raw/sheet_mh*.webp`; contact sheets: `art/preview/mihate_{faces,chars_walk,trainers}.png`.
+Main-campaign (Mihate) characters. All designs are original and described only by their own looks (see the prompt files); prompts never name existing games or characters. Generated with the Higgsfield image tools (one image model for everything below; model names are kept out of this log on purpose). Raw images are lossless WebP under `art/faces/raw/`, `art/chars/raw/mh_*.webp`, `art/trainers/raw/sheet_mh*.webp`; contact sheets: `art/preview/mihate_{faces,chars_walk,trainers}.png` (first pass) and `art/preview/mihate2_{faces,chars_walk,trainers}.png` (second pass, drawn with `tools/pixelize/mihate_contact.py`).
 
 | What | Settings | Jobs | Cost |
 |---|---|---|---|
@@ -384,9 +384,13 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | Walk sheets, 10 characters (each with its portrait sheet as reference; townsfolk `mh_yohaku_m/f` without) | 1:1, 1k, medium, transparent | 10 | 10 credits |
 | Battle trainer sprites, 3 sheets × 3 (walk + portrait jobs of the three as references) | 3:2, 1k, medium, transparent | 3 | 3 credits |
 | Mihate protagonist: walk sheet `mh_player` (ref = portrait sheet) + battle back `mh_player_back` (refs = walk + portrait) | 1:1 / 2:3, 1k, medium, transparent | 2 | 2 credits |
-| Mid-game admin `mh_bokashi`: portrait sheet (the mask comes and goes between cells), walk sheet (ref = portrait) and a single battle figure (refs = walk + portrait) | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
-| Yotsutsuji market hall `market` (sheet b11, 2 designs, left used; style ref = the b10 reference) | 3:2, 1k, medium, transparent | 1 | 1 credit |
-| **Total** | | **29** | **31.5 credits** |
+| **First pass total** | | **25** | **27.25 credits** |
+| Second pass: portrait sheets, 12 characters + ボカシ unmasked (refs: her masked sheet + Kei's sheet, for the family look) + 1 redraw (ウスズミ v1: sheer veil and pale robes came out semi-transparent and washed out at 96 px) | 3:2, 1k, quality high, transparent | 14 | 17.5 credits |
+| Second pass: walk sheets, 12 characters (ref = own portrait sheet) + 1 redraw (カスレ v1 came with a fog backdrop) | 1:1, 1k, medium, transparent | 13 | 13 credits |
+| Second pass: battle sprites, 4 sheets × 3 (refs = walk + portrait jobs of the three) | 3:2, 1k, medium, transparent | 4 | 4 credits |
+| **Second pass total** (balance 313.23 → 278.73) | | **31** | **34.5 credits** |
+| Midpoint branch (separate, before the second pass): a first `mh_bokashi` portrait / walk / battle set, superseded by the second-pass sheets above and not shipped | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
+| Midpoint branch: Yotsutsuji market hall `market` (sheet b11, 2 designs, left used; style ref = the b10 reference) | 3:2, 1k, medium, transparent | 1 | 1 credit |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 
@@ -405,27 +409,42 @@ One 3×2 expression sheet per character (same bust, only the face changes). `too
 | `mh_kuga` | stern, smile, pained, angry, regret, proud |
 | `mh_fusen` | normal, smile, surprised, worried, serious, laugh |
 | `mh_nijimi` | grin, laugh, bored, surprised, wink, serious |
-| `mh_bokashi` | mask, mask_battle, sad_smile, determined, tears, relief |
+| `mh_hishi` | sleepy, smirk, exasperated, serious, surprised, worried (semi-transparent grey background: `--alpha 240 --min-area 3000`) |
+| `mh_hani` | grin, sulk, surprised, bashful, fierce, laugh |
+| `mh_yasuri` | serious, flustered, relieved, glint, surprised, smile |
+| `mh_zarame` | blank, happy, anxious, sweets, surprised, determined |
+| `mh_yumeji` | sleepy, smirk, serious, surprised, laugh, thinking |
+| `mh_otogi` | grin, secret, sad, stare, laugh, surprised |
+| `mh_touge` | grin, laugh, fired, grumpy, teary, surprised |
+| `mh_bokashi` | mask, mask_fight, mask_cold, mask_surprised, mask_touch, mask_sad (hood up, half-mask) |
+| `mh_bokashi_bare` | sadsmile, determined, tears, relieved, surprised, serious (unmasked, hood down; files `mh_bokashi_bare_<expr>`, used through `CAST.bokashi` / `CAST.tsuzuri` as `face: 'mh_bokashi'` + `bare_*`) |
+| `mh_kasure` | cold, angry, sneer, grief, shocked, grim |
+| `mh_usuzumi` | calm, sad, stern, smile, pained, resolved (raw `mh_usuzumi.webp` is the redraw; v1 kept as `mh_usuzumi_v1.webp`) |
+| `mh_tabi` | smile, laugh, surprised, worried, determined, sheepish |
+| `mh_koma` | normal, smile, teary, surprised, determined, laugh |
 
 The Japanese expression names used in scripts (`talk(s, 'kei', 'きりっ', …)`) map to these suffixes in `CAST[*].expr` (`src/world/mihate/cast.ts`).
 
 ### Walk sheets → `public/sprites/field/chars/mh_*.png` and trainers → `public/sprites/trainers/mh_*.png`
 
-Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45, bokashi 46. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga. `mh_bokashi` is a single figure (`art/trainers/raw/mh_bokashi.webp`). `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
+Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45; second pass: hishi 46, hani 44, yasuri 46, zarame 40, yumeji 48, otogi 40, touge 46, bokashi 45, kasure 48, usuzumi 48, tabi 43, koma 37 (`mh_kasure_v1.webp` is the rejected fog-backdrop sheet). Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga; `mh4` = hishi, hani, yasuri; `mh5` = zarame, yumeji, otogi; `mh6` = touge, tabi, koma; `mh7` = bokashi, kasure, usuzumi (one scale per sheet, so the children and the tiny storyteller stay smaller than the adults). `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
 
 ```
-tools/pixelize/build_faces.sh                       # portraits (54 PNGs)
+tools/pixelize/build_faces.sh                       # portraits (132 PNGs)
 tools/pixelize/build_mihate_cast.sh [chars|trainers|all]
 ```
 
-(verified: both scripts rebuild every committed PNG byte-for-byte.) In-game check: `node tools/dev/faceshot.mjs` (a dialogue with each portrait, a no-portrait dialogue, three cut-ins, the three settings pages).
+(verified: both scripts rebuild every committed PNG byte-for-byte.) In-game check: `node tools/dev/faceshot.mjs` (a dialogue with each portrait, a no-portrait dialogue, six cut-ins, the three settings pages). The second pass was also checked in a real leader battle (ヒシ and ハニ intros with their battle sprites and cut-in faces).
 
 ### Notes / gaps
 
 - The protagonist's look depends on the save's campaign (`src/game/playerLook.ts`): the pilot (ソラツギ) keeps `player` / `player_back` (red cap), Mihate uses `mh_player` / `mh_player_back`. Field walking, riding, gliding, battle and tag-battle intros and the trainer card all go through it; check with `node tools/dev/playershot.mjs`.
 - `mh_nijimi` (trainer): the juggling balls float apart from the body and are dropped by `cutfit` (a larger gap merges the three figures).
 - `mh_abumi` (field): the red bandana is only a few pixels at 32×48.
-- `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` still use pilot stand-ins and have no portraits.
+- Second pass prompt notes: each character is described only by age, role, hair, face, clothes and props taken from docs/v2/STORY.md §3.8–§3.10 and §4 (e.g. ヒシ: black single braid, reed hat on her back, green apron with potion vials; ハニ: short high ponytail, red pigment on the cheeks, chalky bare hands; ボカシ: ash-grey hooded cloak and a white paper half-mask with a blurred ink-wash gradient, unmasked with Kei's dark-blue hair in a long ponytail). Full prompts and job ids are in the three prompt files.
+- `mh_zarame` (field): white hat and coat are very light; the outline keeps her readable on snow.
+- `mh_bokashi` (battle): at 1× the half-mask is a pale band over the eyes; it reads better in the portrait.
+- `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` now have their own portraits, walk sheets and battle sprites (they do not battle yet).
 
 ## Quality notes
 

@@ -303,7 +303,7 @@ interface QuestSave { state: 'active' | 'done' | 'claimed'; step: number; day?: 
 ## 19. 演出の追加
 
 - **顔絵**：`s.say(text, name, { face: 'kai_smile' })`。会話の窓の左に 96×96 の顔絵（主要人物、表情 4〜6）。
-  - **できた**：`public/sprites/faces/<id>.png`（使うときに読む。ミハテの地方の一覧に入る）。無い顔絵は窓だけ（エラーにしない）。ミハテの人物は `talk(s, who, expr, text)`（`src/world/mihate/cast.ts`）が `${face}_${表情}` を渡す（表情の名前が無いときは その人の さいしょの 表情）。10 人 × 6 表情 = 60 枚（`mh_player`・`mh_nagame`・`mh_kei`・`mh_hakobe`・`mh_ito`・`mh_abumi`・`mh_kuga`・`mh_fusen`・`mh_nijimi`・`mh_bokashi`）。作り方は `art/README_assets.md` の「Portraits」。
+  - **できた**：`public/sprites/faces/<id>.png`（使うときに読む。ミハテの地方の一覧に入る）。無い顔絵は窓だけ（エラーにしない）。ミハテの人物は `talk(s, who, expr, text)`（`src/world/mihate/cast.ts`）が `${face}_${表情}` を渡す（表情の名前が無いときは その人の さいしょの 表情）。22 枚の 表情シート × 6 表情 = 132 枚（主な 人物・しるべ守・ヨハク団の 幹部。ボカシは 面の `mh_bokashi_*` と 素顔の `mh_bokashi_bare_*` の 2 シート。一覧は `tools/pixelize/build_faces.sh`）。作り方は `art/README_assets.md` の「Portraits」。
 - **待機の動き**：戦闘のモンスターは全種、息づかい（縦にわずかに伸び縮み、種族の大きさで周期を変える）。主要な約 40 種は動画から切り出したコマ（`public/sprites/anim/<id>.png`）。
 - **トレーナーの登場**：横からすべり込む。ボスは名前の帯と顔絵のカットイン。
   - **できた（カットイン）**：`TrainerDef.face`（顔絵の id、例 `mh_kei_determined`）が ある トレーナーは、勝負の 前に 名前の 帯と 顔絵の カットイン（`src/ui/cutIn.ts`、約 1 秒。A・B・タップで とばせる）。目が 合った ときの 言葉にも その 顔絵が つく。顔絵が 読めない ときは カットインを 出さない。
