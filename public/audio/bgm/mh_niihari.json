@@ -1,0 +1,13 @@
+{
+  "loopStart": 16.532608,
+  "loopEnd": 60.16907,
+  "sampleRate": 44100,
+  "loopStartSample": 729088,
+  "loopEndSample": 2653456,
+  "matchScore": 0.9979,
+  "waveCorr": 0.7479,
+  "source": "mh_niihari.mp3",
+  "tailMs": 500.0,
+  "model": "lyria-3.5",
+  "loudnessTarget": -16.0
+}

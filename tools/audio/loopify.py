@@ -10,7 +10,8 @@
 出力:
   OUT.m4a（AAC）と、OUT.json（loopStart / loopEnd を秒で記録）
 
-使い方: loopify.py IN.mp3 OUT_PREFIX [--min-loop 30] [--intro-max 20]
+使い方: loopify.py IN.mp3 OUT_PREFIX [--min-loop 30] [--intro-max 20] [--tail-ms 500]
+  --tail-ms を付けると、OUT.m4a はループ終点のあとにも少し続く（ゲームは loopEnd で戻るので鳴らない）。
 """
 from __future__ import annotations
 
@@ -106,6 +107,9 @@ def main() -> None:
     ap.add_argument("--window", type=float, default=4.0, help="一致を比べる長さ（秒）")
     ap.add_argument("--tail-guard", type=float, default=2.0, help="曲の終わり（フェードなど）を避ける秒数")
     ap.add_argument("--xfade-ms", type=float, default=40.0)
+    ap.add_argument("--tail-ms", type=float, default=0.0,
+                    help="ループ終点のあとに、始点からの続きをこの長さだけ足す（ミリ秒）。ゲームは loopEnd で戻るので鳴らないが、"
+                         "AAC は終わりの急な切れ目で直前の波形が乱れるので、継ぎ目の直前を正しく残すために使う")
     ap.add_argument("--bitrate", default="160k")
     a = ap.parse_args()
 
@@ -122,6 +126,9 @@ def main() -> None:
     out = x[:j_s].copy()
     ramp = np.linspace(0, 1, F, dtype=np.float32)[:, None]
     out[j_s - F:j_s] = x[j_s - F:j_s] * (1 - ramp) + x[i_s - F:i_s] * ramp
+    T = int(a.tail_ms / 1000 * SR)
+    if T:
+        out = np.concatenate([out, x[i_s:i_s + T]])
 
     a.prefix.parent.mkdir(parents=True, exist_ok=True)
     m4a = a.prefix.with_suffix(".m4a")
@@ -134,6 +141,8 @@ def main() -> None:
     meta = {"loopStart": round(i_s / SR, 6), "loopEnd": round(j_s / SR, 6), "sampleRate": SR,
             "loopStartSample": i_s, "loopEndSample": j_s,
             "matchScore": round(score, 4), "waveCorr": round(corr, 4), "source": a.input.name}
+    if T:
+        meta["tailMs"] = a.tail_ms
     a.prefix.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
     print(json.dumps(meta))
 

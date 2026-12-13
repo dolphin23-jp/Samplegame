@@ -1,0 +1,37 @@
+[
+ {
+  "name": "mh_plains",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 80,
+  "force_instrumental": true,
+  "adopted": false,
+  "note": "1 回目（不採用）。静かに始まって最後まで大きくなり続け、ループの一致度 0.96 止まり・音量差 2〜5 dB",
+  "prompt": "Instrumental exploration music for a modern Japanese handheld monster-RPG: a vast, endless grassland where tall grass ripples in waves under the wind and caravans travel to the horizon. 100 BPM, 4/4, D major with a Mixolydian lilt; expansive, free, adventurous and a little wistful. A soaring, memorable original melody on an ocarina-like wooden flute, answered by a solo fiddle; a steady fingerpicked acoustic guitar ostinato like rolling hills that never stops; wide, shimmering string pads; a warm upright bass; a deep, soft taiko-like drum on the downbeats with light tambourine and shaker keeping time; a faint wind-chime shimmer. Starts right away on the groove with at most a one-bar pickup. Section A states the melody, section B lifts to G major with the strings carrying a broad countermelody, then A and B return. Warm, clean, airy mix, never harsh. Strict steady tempo and the same instrumentation and volume all the way through: no breakdown, no ritardando, no fade-out; the last bar continues the groove as if the music goes on, so it can loop seamlessly."
+ },
+ {
+  "name": "mh_plains",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 80,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "2 回目（採用）。art/bgm_raw/mh_plains.mp3",
+  "prompt": "Instrumental field music for a modern Japanese handheld monster-RPG: an endless grassland where tall grass ripples in waves under the wind and caravans travel to the horizon. 104 BPM, 4/4, D major, expansive, free and adventurous with a touch of wistfulness. The full band plays from the very first bar at full, level volume: an ocarina-like wooden flute carries a memorable original melody, answered by a solo fiddle; a fingerpicked acoustic guitar ostinato never stops; warm string pads, a round upright bass, a soft taiko-like drum on every downbeat, and a light shaker and tambourine keeping steady eighth notes. Form: an 8-bar section A, an 8-bar section B in G major with a broad string countermelody, then A and B played again with the same instruments. The arrangement and loudness stay exactly the same all the way through: no quiet intro, no build-up, no crescendo, no breakdown, no ritardando and no fade-out; the last bar keeps the groove going as if the music continues, so it can loop seamlessly. Warm, clean, airy mix, never harsh."
+ },
+ {
+  "name": "mh_institute",
+  "model": "elevenlabs_music_v2_5",
+  "duration": 80,
+  "force_instrumental": true,
+  "adopted": true,
+  "note": "採用。art/bgm_raw/mh_institute.mp3（指示に反して少しずつ大きくなるが、拍は 96 BPM ちょうどで、16 小節のループが取れた）",
+  "prompt": "Instrumental music for a modern Japanese handheld monster-RPG: the headquarters of a centuries-old survey institute, with tall shelves of atlases, a giant map inlaid in the floor and gleaming brass instruments. 96 BPM, 4/4, B-flat major, inquisitive, warm and dignified, calm with a quiet sense of purpose. A warm string ensemble and harp keep a steady walking pulse in eighth notes; an oboe states a short, curious, rising five-note motif (scale degrees 1, 2, 5, 6, then up to the high 1), answered by a noble French horn; soft celesta and vibraphone colors, a round cello and pizzicato bass line, a light brushed snare and soft timpani. The full ensemble plays from the very first bar at a level, moderate volume. Form: an 8-bar section A, an 8-bar section B, then A and B played again with the same instruments. Strict steady tempo, and the arrangement and loudness stay exactly the same all the way through: no quiet intro, no build-up, no crescendo, no ritardando and no fade-out; the last bar continues as if the music goes on, so it can loop seamlessly. Warm, clean mix, never harsh."
+ },
+ {
+  "name": "waves_shore",
+  "model": "mirelo_text_to_audio",
+  "duration": 20,
+  "adopted": true,
+  "note": "環境音。art/amb_raw/waves_shore.mp3（モノラル 20 秒）",
+  "prompt": "Calm ocean waves gently washing onto a sandy beach, soft rolling surf and foamy wash retreating over wet sand, steady and peaceful shoreline ambience, no seagulls, no birds, no voices, no music"
+ }
+]
