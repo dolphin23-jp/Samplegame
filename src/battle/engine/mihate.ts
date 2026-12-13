@@ -8,14 +8,16 @@
  *   float（ふわりいと）・clear_grassy（やきはらい）・ゆきの ふゆごもり
  * - 特性: あとおい・ひばりごえ・むれのきずな・すみかえ・くもがわり（すなあらしの ダメージ）・どくのはなびら・はつねつ・
  *   まわりだす・あかはら・どくぬま（しおどき・くもがわりの 姿は game/forms.ts。戦闘の とちゅうでは かわらない）
+ * - 第 2 幕（砂の海・雪の森・地底の洞窟都市）の 技・特性は engine/mihateAct2.ts（下の フックから よぶ）
  */
-import type { BoostKey, MoveData } from '../../data/schema';
+import type { BoostKey, MoveData, StatKey } from '../../data/schema';
 import type { TypeId } from '../../data/types';
 import type { TimeOfDay } from '../../game/clock';
 import { isFainted } from '../../game/monster';
 import { worldEnv } from '../../game/weather';
 import type { Battle } from './battle';
 import { boost, heal, tryStatus } from './effects';
+import { endTurnAct2, moveTypeAct2, onHitAct2, powerModAct2, statMultAct2 } from './mihateAct2';
 import type { Combatant, Side } from './state';
 
 // ------------------------------------------------------------ 技の 条件
@@ -63,17 +65,24 @@ export function restSleep(b: Battle, c: Combatant, mv: MoveData): number {
 
 // ------------------------------------------------------------ タイプ
 /** 技の タイプ（form_type: 使う者の いまの 1 つめの タイプ）。かわらなければ null */
-export function moveTypeV2(c: Combatant, mv: MoveData): TypeId | null {
-  return mv.special === 'form_type' ? c.types[0] ?? 'normal' : null;
+export function moveTypeV2(c: Combatant, mv: MoveData, b?: Battle): TypeId | null {
+  if (mv.special === 'form_type') return c.types[0] ?? 'normal';
+  return moveTypeAct2(b, mv);
 }
 
 // ------------------------------------------------------------ 威力の 補正（特性）
 /** 特性の 威力の 倍率（calc.ts の calcDamage）。ひばりごえ: 音の技 1.3 倍、あとおい: このターンに 出てきた 相手へ 1.5 倍 */
-export function abilityPowerMod(c: Combatant, t: Combatant, mv: MoveData): number {
+export function abilityPowerMod(c: Combatant, t: Combatant, mv: MoveData, b?: Battle, type?: TypeId): number {
   let m = 1;
   if (c.ability === 'hibarigoe' && mv.flags?.includes('sound')) m *= 1.3;
   if (c.ability === 'atooi' && t.v.turnsOut === 0) m *= 1.5;
+  if (b && type) m *= powerModAct2(b, c, type);
   return m;
+}
+
+/** 特性の 能力の 倍率（calc.ts の 攻撃と 防御。第 2 幕: ひどけい・ひなたかべ・ゆきどうろう・ほしあかり） */
+export function statMultV2(b: Battle, c: Combatant, key: StatKey): number {
+  return statMultAct2(b, c, key);
 }
 
 /** 浮いている（ふわりいと）。じめんの 技と しかけを うけない */
@@ -96,6 +105,7 @@ export function beforeAttack(b: Battle, c: Combatant, t: Combatant, mv: MoveData
 /** 攻撃が あたった あと（afterHit。接触の 特性の あと） */
 export function onHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: number): void {
   if (dealt <= 0) return;
+  onHitAct2(b, c, t, mv);
   // どくのはなびら: 攻撃わざを うけると（接触で なくても）30% で 相手を どくに
   if (t.ability === 'doku_no_hanabira' && !isFainted(c.mon) && b.rng() < 0.3 && tryStatus(b, t, c, 'psn', true)) b.reveal(t);
   // まわりだす: かぜの わざを うけると とくこう +1
@@ -183,6 +193,7 @@ export function entryV2(b: Battle, c: Combatant): void {
 /** ターンの おわり（ふわりいとの のこり） */
 export function endTurnV2(b: Battle, c: Combatant): void {
   if (c.v.float && --c.v.float === 0) b.msg(`${b.nameOf(c)}は じめんに おりた。`);
+  endTurnAct2(b, c);
 }
 
 /** すなあらしの ダメージを うけない 本編の 特性 */

@@ -229,6 +229,7 @@ export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: s
     if ('level' in e && m.level >= e.level) return e.to;
     if ('friendship' in e && m.friendship >= e.friendship) return e.to;
     if ('levelMove' in e && m.moves.some((x) => x.id === e.levelMove)) return e.to;
+    if ('levelUp' in e) return e.to; // どの レベルでも（time・weather・area は 上の envMatches で みた）
   }
   return null;
 }

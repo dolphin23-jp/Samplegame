@@ -69,16 +69,22 @@ export function rollWeather(table: readonly WeatherRoll[] | undefined, day: numb
 
 // ------------------------------------------------------------ 条件
 /** いまの ようす（時間帯と 天気） */
-export interface WorldEnv { time: TimeOfDay; weather: WeatherKind }
+export interface WorldEnv {
+  time: TimeOfDay;
+  weather: WeatherKind;
+  /** いる エリアの id（MapDef.area。エリアの ない マップ・わからない ときは null か 省略） */
+  area?: string | null;
+}
 
-/** 時間帯・天気の 条件（省略した ものは いつでも） */
-export interface EnvCond { time?: readonly TimeOfDay[]; weather?: readonly WeatherKind[] }
+/** 時間帯・天気・エリアの 条件（省略した ものは いつでも） */
+export interface EnvCond { time?: readonly TimeOfDay[]; weather?: readonly WeatherKind[]; area?: readonly string[] }
 
 /** 条件に あうか（cond が 無い・空の 配列なら あう） */
 export function envMatches(cond: EnvCond | undefined, env: WorldEnv): boolean {
   if (!cond) return true;
   if (cond.time?.length && !cond.time.includes(env.time)) return false;
   if (cond.weather?.length && !cond.weather.includes(env.weather)) return false;
+  if (cond.area?.length && !(env.area && cond.area.includes(env.area))) return false;
   return true;
 }
 
@@ -98,5 +104,5 @@ export function worldEnv(): WorldEnv {
 
 /** いまの ようすを 書く（フィールドの 毎フレーム・テスト） */
 export function setWorldEnv(env: WorldEnv | null): void {
-  current = env ? { time: env.time, weather: env.weather } : DEFAULT_ENV;
+  current = env ? { time: env.time, weather: env.weather, ...(env.area ? { area: env.area } : {}) } : DEFAULT_ENV;
 }

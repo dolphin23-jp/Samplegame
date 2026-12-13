@@ -7,7 +7,7 @@ import type { MajorStatus, MoveData, StatKey, Terrain } from '../../data/schema'
 import { SPECIES } from '../../data/species';
 import { effectiveness, type TypeId } from '../../data/types';
 import type { Battle } from './battle';
-import { abilityPowerMod, condBasePower, condPriority, floating, moveTypeV2 } from './mihate';
+import { abilityPowerMod, condBasePower, condPriority, floating, moveTypeV2, statMultV2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
@@ -43,7 +43,7 @@ const FIELD_SPECIALS = new Set([
 ]);
 
 export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
-  const v2 = moveTypeV2(c, mv);
+  const v2 = moveTypeV2(c, mv, b);
   if (v2) return v2;
   if (mv.special === 'terrain_pulse') {
     const tr = b.field.terrain?.id;
@@ -141,7 +141,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (ab === 'analytic' && t.v.moved) power *= 1.3;
   if (ab === 'sky_sovereign' && type === 'flying') power *= 1.3;
   if (ab === 'tide_heart' && type === 'water') power *= 1.3;
-  power *= abilityPowerMod(c, t, mv);
+  power *= abilityPowerMod(c, t, mv, b, type);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
@@ -182,6 +182,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     if (!phys && ab === 'solar_power' && b.field.weather === 'sun') A = Math.floor(A * 1.5);
     if (item?.held === 'choice_band' && phys) A = Math.floor(A * 1.5);
     if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
+    A = Math.floor(A * statMultV2(b, c, atkKey));
   }
   const tItem = t.mon.item ? ITEMS[t.mon.item] : undefined;
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
@@ -189,6 +190,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (defKey === 'spd' && tItem?.held === 'assault_vest') D = Math.floor(D * 1.5);
   if (defKey === 'spd' && b.field.weather === 'sand' && t.types.includes('rock')) D = Math.floor(D * 1.5);
   if (defKey === 'def' && b.field.weather === 'snow' && t.types.includes('ice')) D = Math.floor(D * 1.5);
+  if (!ignoresAbility(c, t)) D = Math.floor(D * statMultV2(b, t, defKey));
   D = Math.max(1, D);
 
   let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
