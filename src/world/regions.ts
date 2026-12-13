@@ -13,6 +13,7 @@ import { FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_SETS 
 import { BIG_FRONT } from '../data/sizes';
 import { SPECIES } from '../data/species';
 import { allEncounters } from './encounters';
+import { MIHATE_SPECIES_LIST } from '../data/speciesMihate';
 import { ALL_MAPS } from './maps/index';
 import { buildRegionManifests, type AssetFile, type RegionBuildInput, type RegionBuildResult, type RegionId } from './regionManifest';
 import { STARTERS } from './story';
@@ -126,6 +127,10 @@ export function refPaths(r: RegionRefs, exists?: (path: string) => boolean): str
   for (const id of r.species) {
     out.push(`sprites/monsters/${id}_front.png`, `sprites/monsters/${id}_back.png`, `sprites/follow/${id}.png`);
     if (BIG_FRONT.includes(id)) out.push(`sprites/monsters/${id}_front_big.png`);
+    // 姿ちがいの 絵（ヒツジグモ・シオマチ。data/forms.ts の spriteOf）
+    for (const f of SPECIES[id]?.forms ?? []) {
+      if (f.sprite) out.push(`sprites/monsters/${f.sprite}_front.png`, `sprites/monsters/${f.sprite}_back.png`, `sprites/follow/${f.sprite}.png`);
+    }
   }
   for (const n of r.trainerSprites) out.push(`sprites/trainers/${n}.png`);
   for (const n of r.chars) out.push(n === 'player' ? 'sprites/field/player.png' : `sprites/field/chars/${n}.png`);
@@ -170,7 +175,8 @@ export const REGIONS: readonly RegionDef[] = [
     maps: [],
     trainers: [],
     extraBgm: MIHATE_BGM,
-    extraSpecies: [],
+    // マップが まだ 無いので 本編の 種族（姿ちがいも）は ぜんぶ ここに 書く
+    extraSpecies: MIHATE_SPECIES_LIST.map((s) => s.id),
     extraFiles: MIHATE_AMB.flatMap((id) => [`audio/amb/${id}.m4a`, `audio/amb/${id}.json`]),
   },
 ];

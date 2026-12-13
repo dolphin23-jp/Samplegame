@@ -15,6 +15,8 @@ import type { BattleResult } from './engine/state';
 import { BattleScene, type BattleSetup } from './battleScene';
 import { battleWeatherOf } from '../game/weather';
 import { whiteoutLoss } from '../game/relief';
+import { applyForm, refreshForms } from '../game/forms';
+import { fieldFormEnv } from '../overworld/fieldTime';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -45,6 +47,10 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
   opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild } = {}): Promise<BattleResult> {
   const b = opts.build;
   const mon = createMonster(species, level, { hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? null });
+  // 姿（天気・潮）は 出会った ときに きまる。手持ちも 戦闘の はじめに きめなおす（game/forms.ts）
+  const env = fieldFormEnv(field);
+  applyForm(mon, env);
+  refreshForms(game.save.party, env);
   // シンボル個体は努力値つき（少し強い）。ぬしの 型（world/nushi.ts）が あれば その 努力値と 特性
   if (opts.symbol && !opts.legend) for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const) mon.evs[k] = 40;
   if (b?.evs) Object.assign(mon.evs, b.evs);
@@ -78,6 +84,7 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
   const d = difficultyOf(game.save.settings);
   // 証の 数で 手持ちの 段を えらんでから むずかしさの 補正（docs/v2/FEATURES.md §11）
   const enemy = buildTrainerParty(tr, d, game.save.badges.length);
+  refreshForms([...enemy, ...game.save.party], fieldFormEnv(field));
   for (const m of enemy) markSeen(game.save, m.species);
   const p = opts.partner;
   const r = await startBattle(game, {

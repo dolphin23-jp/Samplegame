@@ -35,3 +35,9 @@ export function areaWeatherOn(area: string | undefined, day: number): WeatherKin
   if (!area) return 'clear';
   return rollWeather(AREA_WEATHER[area], day, area);
 }
+
+/**
+ * 潮の ある エリア（海辺・河口・湿原）。ここでは 潮で 姿の かわる 種族（シオマチ）が その 潮の 姿に なる
+ * （game/clock.ts の tideAt、game/forms.ts）。ほかの ところでは 前の 姿の まま。
+ */
+export const TIDE_AREAS: readonly string[] = ['furusato', 'hub1', 'marsh'];

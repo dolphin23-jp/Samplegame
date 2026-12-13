@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIES, SPECIES_LIST } from '../src/data/species';
+import { ALL_SPECIES_LIST, SPECIES, SPECIES_LIST } from '../src/data/species';
 import { ABILITIES } from '../src/data/abilities';
 import { TYPES, type TypeId } from '../src/data/types';
 import type { SpeciesData } from '../src/data/schema';
@@ -20,7 +20,9 @@ describe('種族データ（150 種）', () => {
   it('id と名前が重複せず、名前はカタカナ 6 文字以内', () => {
     expect(new Set(SPECIES_LIST.map((s) => s.id)).size).toBe(150);
     expect(new Set(SPECIES_LIST.map((s) => s.name)).size).toBe(150);
-    expect(Object.keys(SPECIES).length).toBe(150);
+    // SPECIES は 本編の 種族も ふくむ（本編の 点検は tests/mihate.test.ts）
+    expect(Object.keys(SPECIES).length).toBe(ALL_SPECIES_LIST.length);
+    for (const s of SPECIES_LIST) expect(SPECIES[s.id], s.id).toBe(s);
     for (const s of SPECIES_LIST) {
       expect(s.id, s.id).toMatch(/^[a-z]+$/);
       expect([...s.name].length, s.name).toBeLessThanOrEqual(6);

@@ -2,7 +2,7 @@
  * 覚える技の自動生成。種族データに learnset が無いときに、タイプ・能力・戦い方から作る。
  * 乱数は種族 id から決まるので、毎回同じ結果になる。わざのまきもので覚えられるかもここで判定する。
  */
-import { MOVE_LIST, MOVES } from './moves';
+import { MOVE_LIST, MOVES, MOVES_V2 } from './moves';
 import type { MoveData, SpeciesData } from './schema';
 import { SPECIES } from './species';
 import type { TypeId } from './types';
@@ -39,6 +39,46 @@ const EXTRA: Record<string, [number, string][]> = {
   nagakubi: [[36, 'matomete_guard']], kodairyu: [[36, 'matomete_guard']],
 };
 
+/**
+ * 本編（ミハテ）の 種族に 足す技（専用技 exclusive と、にあう 技。docs/v2/MONSTERS.md §4 の「覚える種族」）。
+ * 進化前で 覚える ものは 進化後にも 書く（自動生成は 種族ごと）
+ */
+const EXTRA_V2: Record<string, [number, string][]> = {
+  mebaku: [[13, 'michihiraki'], [25, 'koke_no_futon']], shidabaku: [[13, 'michihiraki'], [25, 'koke_no_futon']],
+  kokeyama: [[13, 'michihiraki'], [25, 'koke_no_futon'], [40, 'doromizu_nagashi']],
+  hikoro: [[13, 'noroshiage'], [22, 'yonaki_no_koe']], susurou: [[13, 'noroshiage'], [22, 'yonaki_no_koe']],
+  noroshigami: [[13, 'noroshiage'], [22, 'yonaki_no_koe'], [36, 'yuureibune'], [40, 'kagerou_yurashi'], [44, 'yakiharai']],
+  hariko: [[13, 'kitaboshi_shirube'], [20, 'koori_suberi'], [26, 'shiodoki_no_nami']],
+  namibari: [[13, 'kitaboshi_shirube'], [20, 'koori_suberi'], [26, 'shiodoki_no_nami'], [30, 'koori_wari_no_tsuno']],
+  kitaboshi: [[13, 'kitaboshi_shirube'], [20, 'koori_suberi'], [26, 'shiodoki_no_nami'], [30, 'koori_wari_no_tsuno'], [36, 'yuki_shimaki'], [42, 'namikiri_kakkuu']],
+  piichiku: [[11, 'nobori_kiryuu'], [26, 'hibari_no_koe']], agehibari: [[11, 'nobori_kiryuu'], [26, 'hibari_no_koe']],
+  sorautai: [[11, 'nobori_kiryuu'], [26, 'hibari_no_koe']],
+  kayane: [[16, 'susukinami']], hozumi: [[16, 'susukinami'], [22, 'hozue_uchi']],
+  mizugomori: [[18, 'yuugure_no_mure']], yuukage: [[18, 'yuugure_no_mure']],
+  hashiriko: [[7, 'sakibashiri']], sakigake: [[7, 'sakibashiri'], [30, 'kanazuchi_uchi'], [36, 'satetsu_no_yoroi']],
+  hanekoma: [[14, 'nokake']], ashinami: [[14, 'nokake']],
+  yadomochi: [[22, 'shiodoki_no_nami']],
+  hitsujigumo: [[1, 'mukumuku_gumo'], [18, 'susukinami'], [26, 'mawari_denki'], [34, 'kiri_no_shizuku']],
+  shiomachi: [[12, 'dorohane_jump'], [20, 'iwahada_keri'], [26, 'shiodoki_no_nami'], [32, 'doromizu_nagashi']],
+  komai: [[14, 'numa_no_dokuki']], bugakuhime: [[1, 'bugaku_no_mai'], [14, 'numa_no_dokuki']],
+  zazenbo: [[16, 'koke_no_futon'], [24, 'yukidoke_no_homura'], [30, 'fuyugomori']],
+  gokousou: [[16, 'koke_no_futon'], [24, 'yukidoke_no_homura'], [30, 'fuyugomori'], [44, 'yakiharai']],
+  kazaguru: [[18, 'mawari_denki']], fuusha: [[18, 'mawari_denki'], [36, 'nobori_kiryuu'], [40, 'satetsu_no_yoroi']],
+  tobiko: [[20, 'namikiri_kakkuu']], namitobi: [[20, 'namikiri_kakkuu'], [32, 'koori_wari_no_tsuno'], [36, 'nobori_kiryuu']],
+  sansho_mihate: [[14, 'doku_no_numeri'], [22, 'shiodoki_no_nami'], [28, 'numa_no_dokuki']],
+  hanzaki_mihate: [[14, 'doku_no_numeri'], [22, 'shiodoki_no_nami'], [28, 'numa_no_dokuki'], [36, 'doromizu_nagashi']],
+  yagori_mihate: [[14, 'doku_no_numeri'], [22, 'numa_no_dokuki']],
+  tonboryu_mihate: [[14, 'doku_no_numeri'], [22, 'numa_no_dokuki'], [34, 'sakeme_no_kiba']],
+  itomaki_mihate: [[16, 'susukinami']], ayatori_mihate: [[16, 'susukinami'], [24, 'fuwari_ito']],
+};
+
+/** 自動生成で えらぶ 技の 表（体験版の 種族は 体験版の 表だけ。本編の 種族は 本編の 技も。専用技は 入れない） */
+function poolOf(s: SpeciesData): MoveData[] {
+  if (s.num <= 150 && !s.regionalOf) return MOVE_LIST;
+  return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive)]);
+}
+let v2Pool: MoveData[] | null = null;
+
 /** 進化の段階（1 = たね、2、3） */
 export function stageOf(s: SpeciesData): number {
   let n = 1;
@@ -63,13 +103,13 @@ export function effPower(m: MoveData): number {
   return Math.round(m.power * (lo === hi ? lo : lo === 2 && hi === 5 ? 3.1 : (lo + hi) / 2));
 }
 
-function damaging(types: TypeId[], lean: 'phys' | 'spec' | 'mixed', min: number, max: number): MoveData[] {
-  return MOVE_LIST.filter((m) => usable(m) && m.cat !== 'status' && types.includes(m.type) && effPower(m) >= min && effPower(m) <= max
+function damaging(types: TypeId[], lean: 'phys' | 'spec' | 'mixed', min: number, max: number, pool: MoveData[] = MOVE_LIST): MoveData[] {
+  return pool.filter((m) => usable(m) && m.cat !== 'status' && types.includes(m.type) && effPower(m) >= min && effPower(m) <= max
     && (lean === 'mixed' || m.cat === lean) && !m.special?.match(/explosion|recharge|charge_turn|solar_beam|fixed_level|half_hp|super_fang|counter|mirror_coat|dream_eater/));
 }
 
-function statusMoves(types: TypeId[]): MoveData[] {
-  return MOVE_LIST.filter((m) => usable(m) && m.cat === 'status' && (types.includes(m.type) || m.type === 'normal'));
+function statusMoves(types: TypeId[], pool: MoveData[] = MOVE_LIST): MoveData[] {
+  return pool.filter((m) => usable(m) && m.cat === 'status' && (types.includes(m.type) || m.type === 'normal'));
 }
 
 const cache: Record<string, [number, string][]> = {};
@@ -78,6 +118,9 @@ export function learnsetOf(s: SpeciesData): [number, string][] {
   if (s.learnset?.length) return s.learnset;
   if (cache[s.id]) return cache[s.id];
   const r = seeded(s.id);
+  const pool = poolOf(s);
+  const dmg = (t: TypeId[], l: 'phys' | 'spec' | 'mixed', lo: number, hi: number) => damaging(t, l, lo, hi, pool);
+  const stm = (t: TypeId[]) => statusMoves(t, pool);
   const pick = <T>(a: T[]): T | undefined => (a.length ? a[Math.floor(r() * a.length)] : undefined);
   const lean = leanOf(s);
   const own = [...s.types];
@@ -94,33 +137,34 @@ export function learnsetOf(s: SpeciesData): [number, string][] {
   const weakest = (a: MoveData[]) => [...a].sort((x, y) => effPower(x) - effPower(y));
 
   // Lv1: 体当たり系の基本技と、相手の能力を下げる技
-  add(1, MOVES['wata_atari'] && lean !== 'spec' ? MOVES['wata_atari'] : pick(damaging(['normal'], lean, 35, 50)) ?? MOVES['wata_atari']);
-  add(1, pick(statusMoves(['normal']).filter((m) => m.boosts && !m.boostSelf && Object.values(m.boosts).every((v) => (v ?? 0) < 0))));
+  add(1, MOVES['wata_atari'] && lean !== 'spec' ? MOVES['wata_atari'] : pick(dmg(['normal'], lean, 35, 50)) ?? MOVES['wata_atari']);
+  add(1, pick(stm(['normal']).filter((m) => m.boosts && !m.boostSelf && Object.values(m.boosts).every((v) => (v ?? 0) < 0))));
   // 序盤: いちばん弱いタイプ一致技
-  const ownWeak = weakest(damaging(own, lean, 20, 55));
-  add(stage >= 3 ? 1 : 4, ownWeak[0] ?? weakest(damaging(own, 'mixed', 20, 60))[0]);
-  add(9, ownWeak[1] ?? pick(damaging(['normal'], lean, 50, 70)));
+  const ownWeak = weakest(dmg(own, lean, 20, 55));
+  add(stage >= 3 ? 1 : 4, ownWeak[0] ?? weakest(dmg(own, 'mixed', 20, 60))[0]);
+  add(9, ownWeak[1] ?? pick(dmg(['normal'], lean, 50, 70)));
   // 補助技（タイプのもの優先）
-  const st = statusMoves(own).filter((m) => m.type !== 'normal');
-  add(12, pick(st) ?? pick(statusMoves(['normal'])));
+  const st = stm(own).filter((m) => m.type !== 'normal');
+  add(12, pick(st) ?? pick(stm(['normal'])));
   // 中盤
-  const mid = damaging(own, lean, 56, 82);
+  const mid = dmg(own, lean, 56, 82);
   add(15, weakest(mid)[0]);
-  add(20, pick(damaging(cov.length ? cov : ['normal'], lean, 50, 80)));
-  add(24, pick(st.filter((m) => !used.has(m.id))) ?? pick(statusMoves(['normal']).filter((m) => m.target === 'self')));
+  add(20, pick(dmg(cov.length ? cov : ['normal'], lean, 50, 80)));
+  add(24, pick(st.filter((m) => !used.has(m.id))) ?? pick(stm(['normal']).filter((m) => m.target === 'self')));
   add(28, strongest(mid)[0]);
   const second = s.types[1];
-  if (second) add(31, pick(damaging([second], lean, 55, 85)));
+  if (second) add(31, pick(dmg([second], lean, 55, 85)));
   // 終盤
-  const big = damaging(own, lean, 83, 120);
-  add(34, pick(statusMoves(own).filter((m) => m.target === 'self' && m.boosts && !used.has(m.id))));
+  const big = dmg(own, lean, 83, 120);
+  add(34, pick(stm(own).filter((m) => m.target === 'self' && m.boosts && !used.has(m.id))));
   add(38, weakest(big)[0]);
-  add(42, pick(damaging(cov.length ? cov : own, lean, 80, 100)));
-  add(47, pick(statusMoves(['normal', ...own]).filter((m) => (m.heal || m.special === 'weather_heal' || m.special === 'roost' || m.special === 'protect') && !used.has(m.id))));
+  add(42, pick(dmg(cov.length ? cov : own, lean, 80, 100)));
+  add(47, pick(stm(['normal', ...own]).filter((m) => (m.heal || m.special === 'weather_heal' || m.special === 'roost' || m.special === 'protect') && !used.has(m.id))));
   add(52, strongest(big)[0]);
-  if (second) add(56, strongest(damaging([second], lean, 80, 130))[0]);
-  add(60, strongest(damaging(own, lean, 100, 150))[0]);
+  if (second) add(56, strongest(dmg([second], lean, 80, 130))[0]);
+  add(60, strongest(dmg(own, lean, 100, 150))[0]);
   for (const [lv, id] of EXTRA[s.id] ?? []) add(lv, MOVES[id]);
+  for (const [lv, id] of EXTRA_V2[s.id] ?? []) add(lv, MOVES[id]);
   out.sort((a, b) => a[0] - b[0]);
   cache[s.id] = out;
   return out;

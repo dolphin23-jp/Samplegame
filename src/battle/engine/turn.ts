@@ -174,7 +174,7 @@ function orderActions(b: Battle, list: { side: Side; action: Action; c?: Combata
     let prio = 0;
     if (action.kind === 'switch') prio = 7;
     else if (action.kind === 'item' || action.kind === 'ball' || action.kind === 'run') prio = 8;
-    else if (action.kind === 'move') prio = priorityOf(c, moveForSlot(c, action.slot));
+    else if (action.kind === 'move') prio = priorityOf(c, moveForSlot(c, action.slot), b);
     return { side, action, prio, speed: speedOf(b, c), tie: b.rng(), ...(who ? { c: who } : {}) };
   });
   const tr = b.field.trickRoom > 0;

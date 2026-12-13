@@ -21,6 +21,7 @@
  * 味方の モンスターの HP の 窓には 味方の 名前の 札（経験値の 線は ない）。
  */
 import { playCry } from '../audio/cry';
+import { spriteOf } from '../data/forms';
 import type { MajorStatus, Weather } from '../data/schema';
 import { Scene, type Game } from '../engine/scene';
 import type { Monster } from '../game/monster';
@@ -186,7 +187,7 @@ export class BattleScene extends Scene {
       // 野生は最初から姿が見えている（左からすべりこむ）
       const d = this.disp[1];
       const m = setup.enemy[0];
-      setFromSnap(d, 0, { species: m.species, level: m.level, hp: m.hp, maxHp: 1, status: m.status, exp: 0, shiny: m.shiny });
+      setFromSnap(d, 0, { species: m.species, ...(m.formKey ? { sprite: spriteOf(m) } : {}), level: m.level, hp: m.hp, maxHp: 1, status: m.status, exp: 0, shiny: m.shiny });
       d.visible = true;
       d.offX = -420;
     }
@@ -318,7 +319,7 @@ export class BattleScene extends Scene {
     const snap = this.disp[p].snap;
     if (!snap) return null;
     const view = sideOf(p) === 0 ? 'back' : this.setup.symbol || this.setup.legend ? 'front_big' : 'front';
-    return monsterSprite(snap.species, view, snap.shiny);
+    return monsterSprite(snap.sprite ?? snap.species, view, snap.shiny);
   }
 
   /** 立つ 位置（絵の下端の中央。味方は メッセージ欄の 上はし） */

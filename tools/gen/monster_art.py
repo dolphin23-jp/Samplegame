@@ -101,7 +101,35 @@ def job_name(line: list[dict]) -> str:
     return "mon_" + "_".join(s["id"] for s in line)
 
 
+def count_rule(n: int) -> str:
+    """図の 数を はっきり 書く（3 列めや 同じ 図の 二重描きを ふせぐ）。"""
+    return (f"exactly {2 * n} figures in total: {n} in the top row and {n} in the bottom row. Never draw an extra "
+            "column, a duplicate figure or two figures in one cell.")
+
+
+def forms_prompt(line: list[dict]) -> str:
+    """同じ 種族の 姿ちがい（formsOf）の 1 枚。大きさと 形は おなじで、色と 小さな 部分だけ かえる。"""
+    n = len(line)
+    base = line[0]
+    forms = " ".join(f"{i + 1}) {s.get('formName', '')}, {'/'.join(s['types'])} type: {s.get('formArt', '').strip()}."
+                     for i, s in enumerate(line))
+    layout = ("Two views side by side with wide magenta space between them. LEFT: front view facing the viewer "
+              "(slight 3/4 front). RIGHT: back view of the same creature seen from behind (slight 3/4 back)."
+              if n == 1 else
+              f"Layout: {n} columns and 2 rows, {count_rule(n)} TOP ROW: the front view (slight 3/4 front, facing the viewer) of each "
+              "form, from left to right. BOTTOM ROW: the back view (seen from behind, slight 3/4 back) of the SAME form "
+              "that is directly above it. Every figure is drawn whole, centered in its own cell, never touching or "
+              "overlapping another figure, with clear magenta space between all figures.")
+    return ("Original creature design for a cute 2D monster-collecting RPG: ONE creature shown in "
+            f"{n} alternate form{'s' if n > 1 else ''}. " + STYLE + " " + layout + " All forms are the SAME species: "
+            "same body shape, same size, same pose and same face; only the colors and a few small parts change as "
+            "described. " + CLEAN + f" The creature, about {base['dex']['height']} m tall: {base['art'].strip()} "
+            "The forms: " + forms)
+
+
 def prompt_for(line: list[dict]) -> str:
+    if line[0].get("formsOf"):
+        return forms_prompt(line)
     n = len(line)
     words = STAGE_WORD[n]
     desc = []
@@ -114,7 +142,7 @@ def prompt_for(line: list[dict]) -> str:
                 "between them. LEFT: front view facing the viewer (slight 3/4 front). RIGHT: back view of the same "
                 "creature seen from behind (slight 3/4 back). " + CLEAN + " Creature: " + desc[0])
     return ("Original creature designs for a cute 2D monster-collecting RPG: one evolution family of "
-            f"{n} creatures. " + STYLE + f" Layout: {n} columns and 2 rows. TOP ROW: the front view (slight 3/4 "
+            f"{n} creatures. " + STYLE + f" Layout: {n} columns and 2 rows, {count_rule(n)} TOP ROW: the front view (slight 3/4 "
             "front, facing the viewer) of each creature, from left to right in evolution order. BOTTOM ROW: the back "
             "view (seen from behind, slight 3/4 back) of the SAME creature that is directly above it. Every figure is "
             "drawn whole, centered in its own cell, never touching or overlapping another figure, with clear magenta "

@@ -222,4 +222,6 @@ export const HOVER: ReadonlySet<string> = new Set([
   'chikari', 'hikarimai', 'yakkodako', 'hauchiwa', 'kawahori', 'koumorigasa', 'tonboryu', 'bonbori', 'yomiakari',
   'fuuriri', 'kohakubane', 'tenkuuki', 'sorakko', 'kumotatsu', 'unryu', 'mokumoku', 'raiun', 'kazebukuro', 'kiraboshi',
   'oriko', 'senbazuru', 'houkiboshi', 'kumoei', 'amakakeru',
+  // 本編（ミハテ）
+  'yuukage', 'hitsujigumo', 'tonboryu_mihate', 'agehibari',
 ]);

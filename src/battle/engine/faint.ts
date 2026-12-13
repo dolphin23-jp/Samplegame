@@ -7,6 +7,7 @@ import { MOVES } from '../../data/moves';
 import { addEvs, addExp, calcStats, displayName, expProgress, isFainted, speciesOf } from '../../game/monster';
 import type { Battle } from './battle';
 import { boost, pos, pushHp } from './effects';
+import { noteFaint } from './mihate';
 import type { BattleResult, Combatant, Side } from './state';
 import { wildPrize } from '../../game/relief';
 
@@ -14,6 +15,7 @@ export function checkFaints(b: Battle, ...cs: Combatant[]): void {
   for (const c of cs) {
     if (!isFainted(c.mon) || c.v.faintDone) continue;
     c.v.faintDone = true;
+    noteFaint(b, c.side);
     c.v.charging = null;
     c.v.semi = false;
     b.ev.push({ t: 'faint', ...pos(c) });

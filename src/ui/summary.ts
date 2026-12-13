@@ -8,6 +8,7 @@ import type { BitmapFont } from '../engine/font';
 import { H, W } from '../engine/screen';
 import { playCry } from '../audio/cry';
 import { ABILITIES } from '../data/abilities';
+import { spriteOf } from '../data/forms';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
 import { NATURE_BY_ID } from '../data/natures';
@@ -371,7 +372,7 @@ export class SummaryScene extends Scene {
     f.drawRight(ctx, `Lv${m.level}`, x + w - 16, y + 12, UI.text, UI.shadow);
     // 絵（ひんしは うすく）
     const bob = this.t % 60 < 30 ? 0 : 1;
-    drawMonSprite(ctx, m.species, m.shiny, SPRITE_AREA.x + SPRITE_AREA.w / 2, SPRITE_AREA.y + SPRITE_AREA.h + bob, 160, isFainted(m) ? 0.5 : 1);
+    drawMonSprite(ctx, spriteOf(m), m.shiny, SPRITE_AREA.x + SPRITE_AREA.w / 2, SPRITE_AREA.y + SPRITE_AREA.h + bob, 160, isFainted(m) ? 0.5 : 1);
     // 手持ちの何番目か
     const n = this.party.length;
     if (n > 1) {

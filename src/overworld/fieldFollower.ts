@@ -6,6 +6,7 @@
 import { playCry } from '../audio/cry';
 import { H, W } from '../engine/screen';
 import { displayName, isFainted, maxHp, speciesOf, type Monster } from '../game/monster';
+import { spriteOf } from '../data/forms';
 import type { FieldScene } from './field';
 import { clumpAt, type Drawable, GRASS_FRONT, wobble } from './fieldSprites';
 import { followSprite, FOLLOW_FRAMES } from './followArt';
@@ -115,7 +116,7 @@ function followerRect(s: FieldScene): { x: number; y: number; w: number; h: numb
   const lead = followerLead(s);
   const f = s.follow;
   if (!lead || f.hidden || !s.player.visible) return null;
-  const img = followSprite.get(lead.species);
+  const img = followSprite.get(spriteOf(lead));
   if (!img) return null;
   const fw = img.width / FOLLOW_FRAMES;
   const { x, y } = trailPos(f, s.followT, TILE);
@@ -173,7 +174,7 @@ export function talkToFollower(s: FieldScene): void {
 export function followerDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawable[], ox: number, oy: number, frame: number, tall: Img[]): void {
   const r = followerRect(s);
   const lead = followerLead(s);
-  const img = lead && followSprite.get(lead.species);
+  const img = lead && followSprite.get(spriteOf(lead));
   if (!r || !lead || !img) return;
   const f = s.follow;
   const m = s.map;

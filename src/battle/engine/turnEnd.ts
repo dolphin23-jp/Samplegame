@@ -8,6 +8,7 @@ import type { Battle } from './battle';
 import { grounded, orderAll, orderSides, other } from './calc';
 import { boost, damage, heal, setStatus, TERRAIN_END, tryStatus, WEATHER_END } from './effects';
 import { checkFaints } from './faint';
+import { endTurnV2, SAND_IMMUNE_V2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export function endOfTurn(b: Battle): void {
@@ -28,7 +29,7 @@ export function endOfTurn(b: Battle): void {
   for (const c of order) {
     if (!c || isFainted(c.mon)) continue;
     if (w2 === 'sand' && !c.types.some((t) => t === 'rock' || t === 'ground' || t === 'steel')
-      && !['sand_rush', 'sand_force', 'overcoat', 'magic_guard'].includes(c.ability)) {
+      && !['sand_rush', 'sand_force', 'overcoat', 'magic_guard', ...SAND_IMMUNE_V2].includes(c.ability)) {
       damage(b, c, Math.max(1, Math.floor(c.stats.hp / 16)));
       b.msg(`すなあらしが ${b.nameOf(c)}を おそう！`);
     }
@@ -84,6 +85,7 @@ export function endOfTurn(b: Battle): void {
       if (it?.held === 'toxic_orb' && !c.mon.status) tryStatus(b, c, c, 'tox', true);
     }
     if (c.v.roost) { c.v.roost = false; c.types = [...speciesOf(c.mon).types]; }
+    endTurnV2(b, c);
     c.v.protect = false;
     c.v.endure = false;
     if (c.v.lastMove && !['protect', 'endure', 'spread_guard'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;

@@ -18,10 +18,11 @@
  */
 import type { Game } from '../engine/scene';
 import {
-  clockMode, ensureClock, FRAMES_PER_MINUTE, MINUTES_PER_DAY, normalizeClock, realClock, tickClock, timeOfDay, type ClockSave,
+  clockMode, ensureClock, FRAMES_PER_MINUTE, MINUTES_PER_DAY, normalizeClock, realClock, tickClock, tideAt, timeOfDay, type ClockSave,
 } from '../game/clock';
+import { refreshForms, type FormEnv } from '../game/forms';
 import { setWorldEnv, WEATHER_KINDS, worldEnv, type WeatherKind, type WorldEnv } from '../game/weather';
-import { areaWeatherOn } from '../world/weather';
+import { areaWeatherOn, TIDE_AREAS } from '../world/weather';
 import type { FieldScene } from './field';
 import { present } from './map';
 import { newWeatherFx, type FieldWeather, type WeatherFx } from './fieldWeather';
@@ -84,7 +85,21 @@ export function syncFieldTime(s: FieldScene): void {
   if (env.time !== cur.time || env.weather !== cur.weather) {
     setWorldEnv(env);
     refreshWhen(s);
+    // くもがわり: 手持ちは フィールドの 天気の 姿に（潮の 姿は 戦闘の はじめだけ）
+    refreshForms(save.party, fieldFormEnv(s, false));
   }
+}
+
+/**
+ * 姿を きめる ための いまの ようす（game/forms.ts）。天気は 天気の ある マップ（エリア・マップの 天気・上書き）だけ、
+ * 潮は 潮の ある エリア（TIDE_AREAS）だけ。ない ものは null（前の 姿の まま）
+ */
+export function fieldFormEnv(s: FieldScene, withTide = true): FormEnv {
+  const area = s.map?.def.area;
+  return {
+    weather: s.weather ?? (area ? 'clear' : null),
+    tide: withTide && area && TIDE_AREAS.includes(area) ? tideAt(s.time.minute) : null,
+  };
 }
 
 /** いまの 天気（イベントの 上書き override → マップの weather → エリアの 天気。開発用の 上書きが いちばん 先） */

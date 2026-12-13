@@ -104,7 +104,7 @@ export function tryStatus(b: Battle, src: Combatant, t: Combatant, s: MajorStatu
     || ((s === 'psn' || s === 'tox') && (t.types.includes('poison') || t.types.includes('steel')))
     || (s === 'frz' && t.types.includes('ice'));
   const immuneAb = (s === 'slp' && ab === 'insomnia') || ((s === 'psn' || s === 'tox') && ab === 'immunity')
-    || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward';
+    || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward' || (s === 'frz' && ab === 'hatsunetsu');
   const immuneSun = s === 'frz' && b.field.weather === 'sun';
   if (immuneType || immuneAb || immuneSun) {
     if (immuneAb && !immuneType) b.reveal(t);
