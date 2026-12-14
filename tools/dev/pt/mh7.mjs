@@ -10,7 +10,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, pos, settle } = pt;
-  const TEAM = { extra: [['hanekoma', 38], ['piichiku', 38], ['kayane', 38]], level: 39 };
+  const TEAM = { extra: [['hanekoma', 38], ['piichiku', 38], ['kayane', 38], ['ichimatsu', 38], ['raiun', 38]], level: 39 };
 
   /** しるべの すず: バッグから つかって、to の まちを えらぶ（mh4 と おなじ） */
   const bell = async (to) => {
@@ -197,7 +197,7 @@ export default async function (pt) {
     await shot('trial_room3_done');
     await pt.heal();
     await pt.boost(47);
-    await pt.talk('yumeji_tr');
+    await pt.winWithRetry('ユメジ', 'mh_trial_sokozora_done', () => pt.talk('yumeji_tr'));
     await pt.expectFlag('mh_trial_sokozora_done');
     const badges = await page.evaluate(() => window.__game.save.badges);
     if (!badges.includes('mb_hoshizoko')) throw new Error(`あかしが ない（${badges}）`);

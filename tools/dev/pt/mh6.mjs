@@ -10,7 +10,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, pos, settle, step } = pt;
-  const TEAM = { extra: [['hanekoma', 38], ['piichiku', 38], ['kayane', 38]], level: 40 };
+  const TEAM = { extra: [['hanekoma', 38], ['piichiku', 38], ['kayane', 38], ['ichimatsu', 38], ['raiun', 38]], level: 40 };
   pt.choose(/よるまで まちますか/, 'はい');
 
   /** うきぐで のる（水ぎわの (x,y) を しらべる） */
@@ -91,9 +91,7 @@ export default async function (pt) {
     await pt.boost(50);
     await pt.walk(14, 11);
     await shot('lake_before_kasure');
-    await step('up');
-    await settle();
-    await pt.expectFlag('mh_ne_kasure_beaten');
+    await pt.winWithRetry('カスレ', 'mh_ne_kasure_beaten', async () => { await step('up'); await settle(); });
     await shot('lake_after_kasure');
     await pt.heal();
     await pt.inspect(17, 11, 'しるべいし 1');
@@ -172,7 +170,7 @@ export default async function (pt) {
     await pt.walk(12, 1);
     await shot('trial_top');
     await pt.heal();
-    await pt.talk('zarame_tr');
+    await pt.winWithRetry('ザラメ', 'mh_trial_shirakaba_done', () => pt.talk('zarame_tr'));
     await settle();
     await pt.expectFlag('mh_trial_shirakaba_done');
     const b = await page.evaluate(() => window.__game.save.badges.includes('mb_kooriana'));

@@ -10,7 +10,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, step, pos, settle } = pt;
-  const TEAM = { extra: [['hanekoma', 46], ['piichiku', 46], ['kayane', 46]], level: 46 };
+  const TEAM = { extra: [['hanekoma', 46], ['piichiku', 46], ['kayane', 46], ['ichimatsu', 46], ['raiun', 46]], level: 46 };
   const I = 'isago';
   pt.choose(/なかへ はいりますか|ひきますか|もどしますか/, 'はい');
 
@@ -163,7 +163,7 @@ export default async function (pt) {
     await look(16, 9, 'おひさまの レバー 3');
     await pt.walk(9, 6);
     await pt.heal();
-    await pt.talk('yasuri_tr');
+    await pt.winWithRetry('ヤスリ', 'mh_trial_isago_done', () => pt.talk('yasuri_tr'));
     await pt.expectFlag('mh_trial_isago_done');
     const s = await pt.summary();
     if (!s.badges.includes('mb_hari')) throw new Error('はりの あかし が ない');

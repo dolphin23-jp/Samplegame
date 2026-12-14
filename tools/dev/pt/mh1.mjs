@@ -216,8 +216,7 @@ export default async function (pt) {
     await step('down');
     await settle();
     await pt.expectFlag('mh_tw_pen3');
-    await pt.talk('abumi_tr');
-    await pt.expectFlag('mh_trial_wadachi_done');
+    await pt.winWithRetry('アブミ', 'mh_trial_wadachi_done', () => pt.talk('abumi_tr'));
     await shot('trial_badge');
     await pt.weather(null);
   });

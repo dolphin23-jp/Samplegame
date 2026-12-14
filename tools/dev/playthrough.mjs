@@ -741,6 +741,21 @@ const pt = {
   /** 手持ちを lv 以上にして 全回復（バランスではなく 流れを見るため） */
   async boost(lv) { await page.evaluate((l) => window.__pt.boost(l), lv); log(`  [boost] Lv${lv}`); },
   async heal() { await page.evaluate(() => window.__pt.heal()); },
+  /**
+   * ボス戦（fight で はじまり flag が たつ）を まけたら 回復して tries かいまで やりなおす（乱数で まける ことが あるので。流れを みる ため）。
+   * まけると 回復場所へ もどされるので、はじめの 場所（その マップ）へ もどして から もう いちど
+   */
+  async winWithRetry(label, flag, fight, tries = 3) {
+    const at = await pos();
+    for (let i = 1; ; i++) {
+      await pt.heal();
+      if (i > 1) await pt.setState({ map: at.map, x: at.x, y: at.y, facing: at.facing });
+      await fight(i);
+      if ((await pt.flags())[flag] || i >= tries) break;
+      log(`  [retry] ${label}（${i} かいめ まけ）`);
+    }
+    await pt.expectFlag(flag);
+  },
   /** ゲームの とけい（h 時）・天気（null で もとに もどす） */
   async time(h, m = 0) { await page.evaluate(([a, b]) => window.__game.debug.setTime(a, b), [h, m]); await sleep(300); log(`  [time] ${h}:${String(m).padStart(2, '0')}`); },
   async weather(w) { await page.evaluate((x) => window.__game.debug.setWeather(x), w); await sleep(300); log(`  [weather] ${w}`); },

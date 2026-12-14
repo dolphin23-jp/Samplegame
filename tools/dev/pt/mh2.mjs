@@ -173,7 +173,7 @@ export default async function (pt) {
     await pt.expectFlag('mh_tt_pond3');
     await sleep(800);
     await shot('trial_pond3_up');
-    await pt.talk('hishi_tr');
+    await pt.winWithRetry('ヒシ', 'mh_trial_takayuka_done', () => pt.talk('hishi_tr'));
     if ((await page.evaluate(() => window.__game.save.bag.fever_medicine ?? 0)) > 0) {
       log('  ねつさましの くすりを うけとった');
       await pt.talk('hishi_tr');

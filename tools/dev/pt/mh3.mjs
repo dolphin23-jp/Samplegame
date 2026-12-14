@@ -107,7 +107,7 @@ export default async function (pt) {
     await pt.boost(27);
     await pt.go('trial_benigara');
     await pt.heal();
-    await pt.talk('hani_tr');
+    await pt.winWithRetry('ハニ', 'mh_trial_benigara_done', () => pt.talk('hani_tr'));
     await pt.expectFlag('mh_trial_benigara_done');
     const s = await pt.summary();
     if (!s.badges.includes('mb_beni')) throw new Error('べにの あかし が ない');
