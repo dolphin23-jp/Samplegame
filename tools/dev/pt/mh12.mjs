@@ -16,6 +16,18 @@ export default async function (pt) {
     const p = await pt.pos();
     if (p.x !== x || p.y !== y) throw new Error(`${label} (${x},${y}) の はずが (${p.x},${p.y}) ${p.map}`);
   };
+  /** オートの たたかいは 乱数で まける ことが ある → 回復して 3 かいまで やりなおす（流れを みる ため） */
+  const winWithRetry = async (map, npc, flag) => {
+    for (let tries = 1; ; tries++) {
+      await pt.talk(npc);
+      if ((await pt.flags())[flag]) break;
+      if (tries >= 3) break;
+      log(`  [retry] ${npc}（${tries} かいめ まけ）`);
+      await pt.heal();
+      if ((await pt.pos()).map !== map) await pt.go(map);
+    }
+    await pt.expectFlag(flag);
+  };
   /** とびだし台 (x,y) で dir を むいて しらべる → (tx,ty) に おりる */
   const glide = async (x, y, dir, tx, ty) => {
     await pt.walk(x, y);
@@ -152,8 +164,7 @@ export default async function (pt) {
     await pt.boost(92);
     await pt.go('sg_trial_hall');
     await shot('trial_hall');
-    await pt.talk('pg_friend');
-    await pt.expectFlag('mh_pg_friend_won');
+    await winWithRetry('sg_trial_hall', 'pg_friend', 'mh_pg_friend_won');
     await pt.heal();
     await pt.go('sg_amatsushima');
   });
@@ -163,8 +174,7 @@ export default async function (pt) {
     await pt.boost(100);
     await pt.go('sg_sky_tower_top');
     await shot('tower_top');
-    await pt.talk('pg_ouja');
-    await pt.expectFlag('mh_pg_ouja_won');
+    await winWithRetry('sg_sky_tower_top', 'pg_ouja', 'mh_pg_ouja_won');
     await pt.heal();
     // 体験版の セーブを スロット 3 に おく（よむ だけ。名前と 手持ちが かわる）
     await page.evaluate(async (base) => {
