@@ -146,10 +146,10 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
   // ---- しるべもり アブミ（ノーマル。段階 0: 2 匹 Lv21 / 1: 3 匹 Lv26 / 2: 4 匹 Lv31。エースは アシナミ、段階 0〜1 は ハネコマ）
   { id: 'mh_leader_abumi', cls: 'しるべもり', name: 'アブミ', sprite: CAST.abumi.trainer, face: 'mh_abumi_determined', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
-    party: bossParty([mon('urinbo', 20), mon('hanekoma', 21)]),
+    party: bossParty([mon('urinbo', 22), mon('hanekoma', 23)]),
     tiers: {
-      0: bossParty([mon('urinbo', 20), mon('hanekoma', 21)]),
-      1: bossParty([mon('pettan', 25), mon('hitsujigumo', 25), mon('hanekoma', 26)]),
+      0: bossParty([mon('urinbo', 22), mon('hanekoma', 23)]),
+      1: bossParty([mon('pettan', 26), mon('hitsujigumo', 26), mon('hanekoma', 27)]),
       2: bossParty([mon('hozumi', 30), mon('hitsujigumo', 30), mon('moushishi', 30), mon('ashinami', 31)]),
     },
     intro: 'ハテナシの しるべもり アブミ！\nいざ、 しょうぶ！',

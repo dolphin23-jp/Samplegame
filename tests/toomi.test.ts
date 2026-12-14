@@ -418,8 +418,8 @@ describe('てっぺん（F7 刻みの主・F8 エンディング）', () => {
 describe('レベルと 曲（WORLD.md §5・MUSIC.md §2）', () => {
   const tr = (id: string) => MIHATE_TRAINERS.find((t) => t.id === id)!;
   const lv = (id: string) => tr(id).party.map((p) => p.level);
-  it('カスレ 73・ウスズミ 77・ケイ 5 75〜77・四方守 77〜80・院長 80', () => {
-    expect(Math.max(...lv('mh_admin_kasure_to'))).toBe(73);
+  it('カスレ 74・ウスズミ 77・ケイ 5 75〜77・四方守 77〜80・院長 80', () => {
+    expect(Math.max(...lv('mh_admin_kasure_to'))).toBe(74);
     expect(Math.max(...lv('mh_boss_usuzumi'))).toBe(77);
     for (const s of ['a', 'b', 'c']) {
       expect(Math.min(...lv(`mh_kei5_${s}`))).toBe(75);

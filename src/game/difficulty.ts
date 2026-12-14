@@ -4,6 +4,8 @@
  * - むずかしい（きほん）: ちょうせいした まま。しあいの ルールは かちぬき だけ。
  * - しんげき: トレーナーの レベル +2、AI が 1 だんかい かしこく（さいだい 3）。試練と ボスでは バッグの 道具が つかえない。
  *   回復の くすりは 1.5 ばいの ねだん。がくしゅうのわ の 経験値は 4 ぶんの 1。
+ *   ミハテ（mh_ ではじまる トレーナー）は レベルの +2 なし。もともと ボスが ふつうの チームより 2〜3 たかく、
+ *   がくしゅうのわ 4 ぶんの 1 で 終盤ほど おくれが ふえる ため（docs/v2/BALANCE.md）
  * 戦闘の 入口（battle/launch.ts）と 店（ui/shop.ts）から つかう。
  */
 import type { BattleOpts } from '../battle/engine/battle';
@@ -46,14 +48,16 @@ export function isTrialTrainer(tr: Pick<TrainerDef, 'id'>): boolean {
   return TRIAL_ID.test(tr.id);
 }
 
-/** トレーナーの レベルの ずれ */
-export function trainerLevelDelta(d: Difficulty): number {
-  return d === 'normal' ? -3 : d === 'extreme' ? 2 : 0;
+/** トレーナーの レベルの ずれ（tr を わたすと ミハテの しんげき は +0） */
+export function trainerLevelDelta(d: Difficulty, tr?: Pick<TrainerDef, 'id'>): number {
+  if (d === 'normal') return -3;
+  if (d === 'extreme') return tr && tr.id.startsWith('mh_') ? 0 : 2;
+  return 0;
 }
 
 /** むずかしさに あわせた トレーナーの 1 匹（技を きめていない モンスターは あたらしい レベルの 技を おぼえる） */
 export function adjustTrainerMon(p: TrainerMon, tr: Pick<TrainerDef, 'id'>, d: Difficulty): TrainerMon {
-  const level = Math.max(2, Math.min(100, p.level + trainerLevelDelta(d)));
+  const level = Math.max(2, Math.min(100, p.level + trainerLevelDelta(d, tr)));
   const evs = d === 'normal' && p.evs && isBossTrainer(tr)
     ? Object.fromEntries(Object.entries(p.evs).map(([k, v]) => [k, Math.floor((v ?? 0) / 2)]))
     : p.evs;

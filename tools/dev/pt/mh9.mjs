@@ -60,7 +60,7 @@ export default async function (pt) {
     await page.evaluate(() => window.__game.debug.freeze(true));
     await pt.time(7);
     await pt.weather('clear');
-    await pt.boost(56);
+    await pt.boost(60);
     await shot('pier');
     await pt.walk(100, 47);
     await pt.expectFlag('mh_mi_arrive');
@@ -253,7 +253,7 @@ export default async function (pt) {
     await pt.devMihate({ ...TEAM, area: 'mishirazu', badges: 7 });
     await page.evaluate(() => window.__game.debug.freeze(true));
     await pt.time(13);
-    await pt.boost(66);
+    await pt.boost(68);
     log(`  [inc] ${await v('mh_yohaku_inc')} / badges ${(await pt.summary()).badges.length}`);
     await page.evaluate(async () => {
       const g = window.__game;

@@ -65,7 +65,7 @@ export const TOOMI_TRAINERS: TrainerDef[] = [
   // カスレ（幹部・強硬派。さいごの 勝負。みず・あく。エース 73）
   { id: 'mh_admin_kasure_to', cls: 'ヨハクだん かんぶ', name: 'カスレ', sprite: CAST.kasure.trainer, face: 'mh_kasure_grim', ai: 3, prize: 120,
     bgm: 'mh_admin_battle', items: ['drop_l', 'drop_l'],
-    party: bossParty([mon('hauchiwa', 70), mon('samidare', 70), mon('kageegitsune', 71), mon('kitaboshi', 71), mon('tsurugiuo', 72), mon('shiokaze', 73)]),
+    party: bossParty([mon('hauchiwa', 71), mon('samidare', 71), mon('kageegitsune', 72), mon('kitaboshi', 72), mon('tsurugiuo', 73), mon('shiokaze', 74)]),
     intro: 'ふえも ない。 きりも ない。\n…… それでも、 おれは ゆずらん。',
     lose: '…… これで、\nおわりか。',
     after: '……' },

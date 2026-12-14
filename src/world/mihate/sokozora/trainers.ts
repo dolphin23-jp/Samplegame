@@ -85,18 +85,18 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
     party: [mon('kaitou', 40), mon('uwabami', 39)],
     tiers: {
       3: [mon('kaitou', 40), mon('uwabami', 39)],
-      4: [mon('kaitou', 46), mon('uwabami', 45), mon('mokumoku', 45)],
-      5: [mon('kaitou', 52), mon('uwabami', 51), mon('mokumoku', 52)],
+      4: [mon('kaitou', 46), mon('uwabami', 45), mon('raiun', 45)],
+      5: [mon('kaitou', 52), mon('uwabami', 51), mon('raiun', 52)],
     },
     intro: 'ほりの じゃまは させない！\nよはくに かえれ！',
     lose: 'ぬりのこし…… た……。',
     after: '……' },
   { id: 'mh_grunt_so_b', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_f.trainer, ai: 1, prize: 40, bgm: 'mh_yohaku_battle',
-    party: [mon('hauchiwa', 40), mon('mokumoku', 41)],
+    party: [mon('hauchiwa', 40), mon('raiun', 41)],
     tiers: {
-      3: [mon('hauchiwa', 40), mon('mokumoku', 41)],
-      4: [mon('hauchiwa', 46), mon('mokumoku', 47), mon('kaitou', 46)],
-      5: [mon('hauchiwa', 52), mon('mokumoku', 53), mon('kaitou', 52)],
+      3: [mon('hauchiwa', 40), mon('raiun', 41)],
+      4: [mon('hauchiwa', 46), mon('raiun', 47), mon('kaitou', 46)],
+      5: [mon('hauchiwa', 52), mon('raiun', 53), mon('kaitou', 52)],
     },
     intro: 'きりしょうは わたさない！\nはけさばきを みせて やる！',
     lose: 'インクが…… かすれた……。',
@@ -108,7 +108,7 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
     tiers: {
       3: bossParty([mon('koumorigasa', 41), mon('dokugasa_mihate', 42), mon('kageegitsune', 43)]),
       4: bossParty([mon('koumorigasa', 47), mon('dokugasa_mihate', 48), mon('kaitou', 47), mon('kageegitsune', 49)]),
-      5: bossParty([mon('koumorigasa', 53), mon('dokugasa_mihate', 54), mon('kaitou', 53), mon('mokumoku', 53), mon('kageegitsune', 55)]),
+      5: bossParty([mon('koumorigasa', 53), mon('dokugasa_mihate', 54), mon('kaitou', 53), mon('raiun', 53), mon('kageegitsune', 55)]),
     },
     intro: '…… また あなた。\nここは もう ちずに ない ばしょ。',
     lose: '…… つよく なったのね。\nほんとうに。',
@@ -127,9 +127,9 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
 
   // ---- ほしよみの まど（弟子 段階 3 / 4 / 5 で 38〜40 / 44〜46 / 50〜52）
   { id: 'mh_tr_sokozora_1', cls: 'ほしよみの でし', name: 'サジ', sprite: 'mystic', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('itoboshi', 38), mon('kujiko', 39)],
+    party: [mon('chikaboshi', 38), mon('kujiko', 39)],
     tiers: {
-      3: [mon('itoboshi', 38), mon('kujiko', 39)],
+      3: [mon('chikaboshi', 38), mon('kujiko', 39)],
       4: [mon('chikaboshi', 44), mon('kujiko', 45)],
       5: [mon('chikaboshi', 50), mon('daikichi', 51)],
     },
@@ -137,9 +137,9 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
     lose: 'よみが あまかった……。',
     after: 'ひくい ほしから たかい ほしへ。\nみなみから きた だよ。' },
   { id: 'mh_tr_sokozora_2', cls: 'ほしよみの でし', name: 'カナエ', sprite: 'lass', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('mowatake_mihate', 39), mon('itoboshi', 39), mon('kujiko', 40)],
+    party: [mon('dokugasa_mihate', 39), mon('chikaboshi', 39), mon('kujiko', 40)],
     tiers: {
-      3: [mon('mowatake_mihate', 39), mon('itoboshi', 39), mon('kujiko', 40)],
+      3: [mon('dokugasa_mihate', 39), mon('chikaboshi', 39), mon('kujiko', 40)],
       4: [mon('dokugasa_mihate', 45), mon('chikaboshi', 45), mon('daikichi', 46)],
       5: [mon('dokugasa_mihate', 51), mon('chikaboshi', 51), mon('daikichi', 52)],
     },

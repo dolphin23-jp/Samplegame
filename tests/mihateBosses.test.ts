@@ -12,7 +12,7 @@ import { canLearnTm, learnsetOf, movesAtLevel } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
 import { SPECIES } from '../src/data/species';
-import { adjustTrainerMon, isBossTrainer, isTrialTrainer } from '../src/game/difficulty';
+import { adjustTrainerMon, isBossTrainer, isTrialTrainer, trainerLevelDelta } from '../src/game/difficulty';
 import { MIHATE_TRAINERS } from '../src/world/mihate';
 import type { TrainerDef, TrainerMon } from '../src/world/types';
 
@@ -85,6 +85,14 @@ describe('むずかしさの ボス あつかい', () => {
     const n = adjustTrainerMon(p, t, 'normal');
     expect(n.level).toBe(p.level - 3);
     expect(n.evs!.hp).toBe(Math.floor(p.evs!.hp! / 2));
+  });
+  it('しんげき では ミハテの レベルは そのまま（体験版は +2）', () => {
+    const t = MIHATE_TRAINERS.find((x) => x.id === 'mh_leader_yasuri')!;
+    const p = t.tiers![3].at(-1)!;
+    expect(adjustTrainerMon(p, t, 'extreme').level).toBe(p.level);
+    expect(trainerLevelDelta('extreme', t)).toBe(0);
+    expect(trainerLevelDelta('extreme', { id: 'leader_1' })).toBe(2);
+    expect(trainerLevelDelta('extreme')).toBe(2);
   });
 });
 

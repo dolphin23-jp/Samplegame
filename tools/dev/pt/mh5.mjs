@@ -19,7 +19,7 @@ export default async function (pt) {
   await pt.stage('ヨツツジの にしもん → かれのみち', async () => {
     await pt.devMihate({ ...TEAM, area: 'isago', badges: 4 });
     await pt.time(10);
-    await pt.boost(48);
+    await pt.boost(47);
     await shot('yotsutsuji_west_gate');
     await pt.go('sokusen8');
     await pt.talk('r8_nomad');
@@ -75,7 +75,7 @@ export default async function (pt) {
   });
 
   await pt.stage('うもれた かんそくじょ', async () => {
-    await pt.boost(52);
+    await pt.boost(50);
     await pt.go('isago_obs_1f');
     await shot('obs_1f');
     await pt.go('isago_obs_b1');
@@ -143,7 +143,7 @@ export default async function (pt) {
   });
 
   await pt.stage('はりの とけいだい 1F（はり）', async () => {
-    await pt.boost(56);
+    await pt.boost(53);
     await pt.go('trial_fuigo_1f');
     await pt.expectFlag('mh_is_trial_guide');
     await shot('trial_1f');

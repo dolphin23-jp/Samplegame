@@ -7,7 +7,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, settle } = pt;
-  const TEAM = { extra: [['hanekoma', 90], ['piichiku', 90], ['kayane', 90], ['ichimatsu', 90]], level: 92 };
+  const TEAM = { extra: [['hanekoma', 84], ['piichiku', 84], ['kayane', 84], ['ichimatsu', 84]], level: 85 };
   const base = new URL(page.url()).pathname;
 
   const vars = () => page.evaluate(() => ({ ...window.__game.save.vars }));
@@ -47,7 +47,7 @@ export default async function (pt) {
     await pt.expectFlag('mh_game_clear');
     // 試練の 道の でしは とばして しるべ守の まえから（流れを みる ため 手持ちは つよめ）
     await pt.setState({ map: 'trial_benigara', x: 11, y: 3, facing: 'up' });
-    await pt.boost(100);
+    await pt.boost(88);
     await pt.heal();
     await shot('leader_hani_before');
     await pt.talk('hani_tr');
@@ -60,9 +60,15 @@ export default async function (pt) {
   });
 
   await pt.stage('スミナワ ちずてん: ケイ（毎週）', async () => {
-    await pt.setState({ map: 'motoi_suminawa', x: 5, y: 7, facing: 'up' });
-    await shot('suminawa_kei');
-    await pt.talk('pg2_kei');
+    // ケイ（毎週。80〜85・型つき・AI 3）は 乱数で まける ことが ある → 回復して 3 かいまで やりなおす（流れを みる ため）
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      await pt.setState({ map: 'motoi_suminawa', x: 5, y: 7, facing: 'up' });
+      if (tries === 1) await shot('suminawa_kei');
+      await pt.talk('pg2_kei');
+      if ((await pt.flags()).mh_pg_kei_weekly || tries >= 3) break;
+      log(`  [retry] ケイ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_pg_kei_weekly');
     await expectVar('mh_pg2_kei_week', (v) => v > 0);
     await pt.talk('pg2_tsuzuri');

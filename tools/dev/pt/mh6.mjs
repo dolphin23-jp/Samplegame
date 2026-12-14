@@ -28,7 +28,7 @@ export default async function (pt) {
     await pt.devMihate({ ...TEAM, area: 'neyuki', badges: 4 });
     await pt.time(10);
     await pt.weather('snow');
-    await pt.boost(40);
+    await pt.boost(44);
     await pt.walk(56, 30);
     await shot('yotsutsuji_east_gate');
     await pt.go('sokusen10');
@@ -88,7 +88,7 @@ export default async function (pt) {
   await pt.stage('みずうみ: カスレ', async () => {
     await pt.go('neyuki_lake');
     await pt.heal();
-    await pt.boost(46);
+    await pt.boost(50);
     await pt.walk(14, 11);
     await shot('lake_before_kasure');
     await step('up');
@@ -159,7 +159,7 @@ export default async function (pt) {
 
   await pt.stage('こおりあなの しれん', async () => {
     await pt.heal();
-    await pt.boost(50);
+    await pt.boost(53);
     await pt.go('trial_shirakaba');
     await shot('trial_entry');
     // つりあなに おちて 入口へ もどる（(13,20) は 1だんめの あな）

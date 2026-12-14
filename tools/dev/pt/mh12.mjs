@@ -10,7 +10,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, settle, step } = pt;
-  const TEAM = { extra: [['hanekoma', 85], ['piichiku', 85], ['kayane', 85], ['ichimatsu', 85]], level: 86 };
+  const TEAM = { extra: [['hanekoma', 82], ['piichiku', 82], ['kayane', 82], ['ichimatsu', 82]], level: 83 };
 
   const at = async (x, y, label = '') => {
     const p = await pt.pos();
@@ -156,7 +156,7 @@ export default async function (pt) {
   });
 
   await pt.stage('Z3 しれんの やかた（おさななじみ）', async () => {
-    await pt.boost(92);
+    await pt.boost(89);
     await pt.go('sg_trial_hall');
     await shot('trial_hall');
     await winWithRetry('sg_trial_hall', 'pg_friend', 'mh_pg_friend_won');
@@ -166,7 +166,7 @@ export default async function (pt) {
 
   await pt.stage('Z3 そらの おうじゃ（体験版の セーブ なし → あり）', async () => {
     // 流れを みる ため（オートの たたかいは おうじゃに まける ことが ある）
-    await pt.boost(100);
+    await pt.boost(92);
     await pt.go('sg_sky_tower_top');
     await shot('tower_top');
     await winWithRetry('sg_sky_tower_top', 'pg_ouja', 'mh_pg_ouja_won');

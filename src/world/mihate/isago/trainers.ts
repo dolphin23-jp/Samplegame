@@ -95,16 +95,16 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     'ここは ふるい そくずたいの\nかんそくじょ。 おたからの においが する！', 'おたからは きみの ものか……。',
     'したの かいで わらいごえが\nきこえるんだ。 ぶきみ だよ。', { prize: 44 }),
   { id: 'mh_grunt_isago_a', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_m.trainer, ai: 1, prize: 34, bgm: 'mh_yohaku_battle',
-    party: [mon('kosodoro', 39), mon('mokumoku', 40)],
-    tiers: tiers([mon('kosodoro', 39), mon('mokumoku', 40)], [
-      [mon('kaitou', 45), mon('mokumoku', 45), mon('karasuke', 46)],
+    party: [mon('kaitou', 39), mon('raiun', 40)],
+    tiers: tiers([mon('kaitou', 39), mon('raiun', 40)], [
+      [mon('kaitou', 45), mon('raiun', 45), mon('hauchiwa', 46)],
       [mon('kaitou', 51), mon('sunagumo', 51), mon('hauchiwa', 52)],
     ]),
     intro: 'ここから さきは ニジミさまの\nあそびば だ！ かえれ かえれ！', lose: 'ぬりのこし…… た……。', after: '……' },
   { id: 'mh_grunt_isago_b', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_f.trainer, ai: 1, prize: 34, bgm: 'mh_yohaku_battle',
-    party: [mon('chibihebi', 39), mon('karasuke', 40)],
-    tiers: tiers([mon('chibihebi', 39), mon('karasuke', 40)], [
-      [mon('uwabami', 45), mon('karasuke', 45), mon('kosodoro', 46)],
+    party: [mon('uwabami', 39), mon('hauchiwa', 40)],
+    tiers: tiers([mon('uwabami', 39), mon('hauchiwa', 40)], [
+      [mon('uwabami', 45), mon('hauchiwa', 45), mon('kaitou', 46)],
       [mon('uwabami', 51), mon('hauchiwa', 51), mon('kaitou', 52)],
     ]),
     intro: 'ほりだした くいは ぜーんぶ\nすなの そこへ ぽい！ じゃま しないで！', lose: 'はけが…… かすれた……。', after: '……' },
@@ -121,9 +121,9 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
   // 2 つめの 幹部の できごとの タッグ（ニジミと ぬりて。こちらは ハコベと）
   { id: 'mh_tag_isago', cls: 'ヨハクだん', name: 'ニジミと ぬりて', sprite: CAST.nijimi.trainer, sprite2: CAST.yohaku_m.trainer, face: 'mh_nijimi_grin',
     format: 'double', ai: 2, prize: 70, bgm: 'mh_tag_battle',
-    party: bossParty([mon('dokugasa_mihate', 47), mon('kosodoro', 46), mon('kageegitsune', 48), mon('daikyou', 49)]),
+    party: bossParty([mon('dokugasa_mihate', 47), mon('kaitou', 46), mon('kageegitsune', 48), mon('daikyou', 49)]),
     tiers: {
-      3: bossParty([mon('dokugasa_mihate', 41), mon('kosodoro', 40), mon('kageegitsune', 42), mon('daikyou', 43)]),
+      3: bossParty([mon('dokugasa_mihate', 41), mon('kaitou', 40), mon('kageegitsune', 42), mon('daikyou', 43)]),
       4: bossParty([mon('dokugasa_mihate', 47), mon('kaitou', 46), mon('kageegitsune', 48), mon('daikyou', 49)]),
       5: bossParty([mon('dokugasa_mihate', 53), mon('kaitou', 52), mon('kageegitsune', 54), mon('daikyou', 55)]),
     },
@@ -139,8 +139,8 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     intro: 'とけいの はりは 2ほん！\nどちらも まわさないと とおれないぞ！', lose: 'はりが…… ずれた……。',
     after: 'みじかい はりと ながい はり、\nおなじ がわに よせて ごらん。' },
   { id: 'mh_tr_isago_2', cls: 'かじや', name: 'トキ', sprite: 'ace_f', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
-    party: [mon('mihariko', 38), mon('fuusha', 39), mon('kuwamogu', 39)],
-    tiers: tiers([mon('mihariko', 38), mon('fuusha', 39), mon('kuwamogu', 39)], [
+    party: [mon('kagehakari', 38), mon('fuusha', 39), mon('kuwamogu', 39)],
+    tiers: tiers([mon('kagehakari', 38), mon('fuusha', 39), mon('kuwamogu', 39)], [
       [mon('kagehakari', 44), mon('fuusha', 45), mon('kuwamogu', 45)],
       [mon('kagehakari', 50), mon('fuusha', 51), mon('kanatokage', 51)],
     ]),

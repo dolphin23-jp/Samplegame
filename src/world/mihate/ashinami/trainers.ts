@@ -167,10 +167,10 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
   // ---- しるべもり ヒシ（どく。段階 0: 2 匹 Lv21 / 1: 3 匹 Lv26 / 2: 4 匹 Lv31）
   { id: 'mh_leader_hishi', cls: 'しるべもり', name: 'ヒシ', sprite: CAST.hishi.trainer, face: 'mh_hishi_serious', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
-    party: bossParty([mon('komai', 20), mon('sansho_mihate', 21)]),
+    party: bossParty([mon('komai', 22), mon('sansho_mihate', 23)]),
     tiers: {
-      0: bossParty([mon('komai', 20), mon('sansho_mihate', 21)]),
-      1: bossParty([mon(sp('dokumi', 'komai'), 25), mon('zazenbo', 25), mon('sansho_mihate', 26)]),
+      0: bossParty([mon('komai', 22), mon('sansho_mihate', 23)]),
+      1: bossParty([mon(sp('dokumi', 'komai'), 26), mon('zazenbo', 26), mon('sansho_mihate', 27)]),
       2: bossParty([mon('bugakuhime', 30), mon(sp('samidare', 'sumougaeru'), 30), mon('tonboryu_mihate', 30), mon('hanzaki_mihate', 31)]),
     },
     intro: 'タカユカの しるべもり ヒシ。\n…… にがいわよ？',

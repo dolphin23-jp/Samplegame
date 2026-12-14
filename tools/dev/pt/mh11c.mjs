@@ -10,7 +10,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, settle, step } = pt;
-  const TEAM = { extra: [['hanekoma', 70], ['piichiku', 70], ['kayane', 70], ['ichimatsu', 70]], level: 72 };
+  const TEAM = { extra: [['hanekoma', 66], ['piichiku', 66], ['kayane', 66], ['ichimatsu', 66]], level: 68 };
   const bag = async (id) => page.evaluate((i) => window.__game.save.bag[i] ?? 0, id);
 
   await pt.stage('よるの のろし台（C5 ツヅリの 寝返り）', async () => {
@@ -18,7 +18,7 @@ export default async function (pt) {
     await page.evaluate(() => window.__game.debug.freeze(true));
     await pt.time(22);
     await pt.weather('clear');
-    await pt.boost(72);
+    await pt.boost(70);
     await shot('noroshi_night_beacon');
     await pt.go('noroshi_beacon');
     await pt.go('noroshi_beacon_2f');

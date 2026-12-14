@@ -357,8 +357,8 @@ describe('ミシラズの トレーナー・できごと・登録', () => {
   const lv = (id: string, tier: number) => Math.max(...TRAINERS[id].tiers![tier].map((m) => m.level));
   const n = (id: string, tier: number) => TRAINERS[id].tiers![tier].length;
 
-  it('オトギ: 段 6 は 5 匹 エース 64、段 7 は 6 匹 エース 70。弟子は オトギより ひくい', () => {
-    expect([lv('mh_leader_otogi', 6), lv('mh_leader_otogi', 7)]).toEqual([64, 70]);
+  it('オトギ: 段 6 は 5 匹 エース 65、段 7 は 6 匹 エース 71。弟子は オトギより ひくい', () => {
+    expect([lv('mh_leader_otogi', 6), lv('mh_leader_otogi', 7)]).toEqual([65, 71]);
     expect([n('mh_leader_otogi', 6), n('mh_leader_otogi', 7)]).toEqual([5, 6]);
     for (const id of ['mh_tr_mitsuke_1', 'mh_tr_mitsuke_2', 'mh_tr_mitsuke_3']) {
       expect(lv(id, 6)).toBeLessThan(lv(id, 7));
@@ -368,8 +368,8 @@ describe('ミシラズの トレーナー・できごと・登録', () => {
     expect(TRAINERS.mh_leader_otogi.face).toBeTruthy();
   });
 
-  it('ニジミ: エース 63 / 68。タッグ（できごと 7）は ふたりぐみ で ハコベ（hakobe_tag3）と くむ', () => {
-    expect([lv('mh_admin_nijimi_mi', 6), lv('mh_admin_nijimi_mi', 7)]).toEqual([63, 68]);
+  it('ニジミ: エース 64 / 69。タッグ（できごと 7）は ふたりぐみ で ハコベ（hakobe_tag3）と くむ', () => {
+    expect([lv('mh_admin_nijimi_mi', 6), lv('mh_admin_nijimi_mi', 7)]).toEqual([64, 69]);
     expect(TRAINERS.mh_admin_nijimi_mi.bgm).toBe('mh_admin_battle');
     expect(TRAINERS.mh_tag_mishirazu.format).toBe('double');
     // 第3幕の タッグは 2 つめの できごと（ふやす まえの 数が 7。あまのふちと おなじ きまり）

@@ -15,7 +15,7 @@ export default async function (pt) {
     await pt.devMihate({ ...TEAM, area: 'noroshi' });
     await pt.time(13);
     await pt.weather('clear');
-    await pt.boost(54);
+    await pt.boost(58);
     await shot('yotsutsuji_start');
     await pt.walk(30, 27);
     await settle();

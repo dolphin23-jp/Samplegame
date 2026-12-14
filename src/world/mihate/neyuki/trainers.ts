@@ -142,15 +142,15 @@ export const NEYUKI_TRAINERS: TrainerDef[] = [
 
   // ---- こおりあなの しれん（弟子 段階 3 / 4 / 5 で 38〜40 / 44〜46 / 50〜52）
   { id: 'mh_tr_shirakaba_1', cls: 'しるべの でし', name: 'ワカサ', sprite: 'fisher', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('fukumochi', 38), mon('soriko', 39)],
-    tiers: { 3: [mon('fukumochi', 38), mon('soriko', 39)], 4: [mon('fukumochi', 44), mon('yukiwatari', 45)], 5: [mon('ginyoku', 50), mon('yukiwatari', 51)] },
+    party: [mon('ginyoku', 38), mon('yukiwatari', 39)],
+    tiers: { 3: [mon('ginyoku', 38), mon('yukiwatari', 39)], 4: [mon('ginyoku', 44), mon('yukiwatari', 45)], 5: [mon('ginyoku', 50), mon('yukiwatari', 51)] },
     intro: 'こおりあなの 1ばんめ！\nすべる まえに しょうぶ！',
     lose: 'つるっと まけた……。',
     after: 'つりあなに おちたら いりぐちから\nやりなおし。 あわてないでね。' },
   { id: 'mh_tr_shirakaba_2', cls: 'しるべの でし', name: 'ユキシロ', sprite: 'skier', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('kororin_mihate', 39), mon('mizoreko', 39), mon('yukimame', 40)],
+    party: [mon('nebukuro_mihate', 39), mon('mizoreko', 39), mon('yukienaga', 40)],
     tiers: {
-      3: [mon('kororin_mihate', 39), mon('mizoreko', 39), mon('yukimame', 40)],
+      3: [mon('nebukuro_mihate', 39), mon('mizoreko', 39), mon('yukienaga', 40)],
       4: [mon('nebukuro_mihate', 45), mon('mizoreko', 45), mon('yukienaga', 46)],
       5: [mon('nebukuro_mihate', 51), mon('kyokkou', 51), mon('yukienaga', 52)],
     },
@@ -158,9 +158,9 @@ export const NEYUKI_TRAINERS: TrainerDef[] = [
     lose: 'ゆきだまりに\nうもれたい きぶん……。',
     after: 'ゆきだまりに はいると とまれる。\nそこで むきを かえるの。' },
   { id: 'mh_tr_shirakaba_3', cls: 'しるべの でし', name: 'ヒムロ', sprite: 'ace_m', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('shimozaru', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
+    party: [mon('fubukimashira', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
     tiers: {
-      3: [mon('shimozaru', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
+      3: [mon('fubukimashira', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
       4: [mon('fubukimashira', 45), mon('bonbori_mihate', 46), mon('tsuraragi', 46)],
       5: [mon('fubukimashira', 51), mon('yomiakari_mihate', 52), mon('tsuraragi', 52)],
     },

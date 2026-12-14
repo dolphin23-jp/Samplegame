@@ -39,7 +39,7 @@ export default async function (pt) {
     await pt.devMihate({ ...TEAM, area: 'amanofuchi' });
     await pt.time(10);
     await pt.weather('clear');
-    await pt.boost(54);
+    await pt.boost(58);
     await shot('amanofuchi_enter');
     await pt.walk(4, 64);
     await settle();
@@ -119,8 +119,8 @@ export default async function (pt) {
     await pt.heal();
     await pt.go('kiribue_tower_3f');
     await pt.heal();
-    // 流れを みる ため（カスレは 6 ひき。オートの たたかいでは 64 だと まける ことが ある）
-    await pt.boost(70);
+    // カスレ（段 6。6 ひき・エース 65）の まえに ふつうの チームの レベルへ（docs/v2/BALANCE.md §9）
+    await pt.boost(64);
     await pt.walk(10, 12);
     await shot('tower_3f_before');
     await step('up');
@@ -195,7 +195,7 @@ export default async function (pt) {
 
   await pt.stage('かぜのぼりの どうじょう', async () => {
     await pt.heal();
-    await pt.boost(68);
+    await pt.boost(67);
     await pt.go('trial_itadaki');
     await settle();
     await shot('trial_entry');

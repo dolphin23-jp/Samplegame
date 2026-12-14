@@ -45,7 +45,7 @@ export default async function (pt) {
   await pt.stage('モトイ: おおはしの ケイ', async () => {
     await pt.devMihate({ ...TEAM, badges: 3, map: 'motoi', x: 28, y: 21 });
     await pt.time(10);
-    await pt.boost(31);
+    await pt.boost(32);
     const kei = await page.evaluate(() => window.__pt.actor('kei2'));
     if (!kei?.visible) throw new Error('おおはしに ケイが いない');
     await shot('motoi_kei2');

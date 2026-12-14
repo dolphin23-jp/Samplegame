@@ -29,7 +29,7 @@ import { SPECIES } from '../../src/data/species';
 import { ITEMS } from '../../src/data/items';
 import { expGain, expForLevel, levelForExp } from '../../src/data/growth';
 import { trainerPartyFor } from '../../src/battle/party';
-import { expShareRate, trainerLevelDelta, type Difficulty } from '../../src/game/difficulty';
+import { adjustTrainerMon, expShareRate, type Difficulty } from '../../src/game/difficulty';
 import { WILD_PRIZE_PER_LEVEL } from '../../src/game/relief';
 import type { EncounterSlot, MapDef, TrainerDef } from '../../src/world/types';
 
@@ -174,8 +174,7 @@ export interface BossRow {
 }
 
 function partyAt(tr: TrainerDef, badges: number) {
-  const d = trainerLevelDelta(DIFF);
-  return trainerPartyFor(tr, badges).map((p) => ({ ...p, level: Math.max(2, Math.min(100, p.level + d)) }));
+  return trainerPartyFor(tr, badges).map((p) => adjustTrainerMon(p, tr, DIFF));
 }
 
 /** 回復と カプセルの いちばん よい もの（証の 数で 店に ならぶ。motoi_rooms.ts・各町の mhShop） */

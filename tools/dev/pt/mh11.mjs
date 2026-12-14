@@ -9,7 +9,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, settle, step } = pt;
-  const TEAM = { extra: [['hanekoma', 78], ['piichiku', 78], ['kayane', 78], ['ichimatsu', 78]], level: 80 };
+  const TEAM = { extra: [['hanekoma', 75], ['piichiku', 75], ['kayane', 75], ['ichimatsu', 75]], level: 75 };
 
   /** にげる（刻みの主の 1 かいめ。主たちの 戦いは シンボル あつかいで ふだんは 戦うので） */
   const flee = async (t) => {
@@ -89,6 +89,8 @@ export default async function (pt) {
     await pt.expectFlag('mh_to_base_enter');
     await shot('base_1f_walls');
     // オートの たたかいは 乱数で まける ことが ある → 回復して 3 かいまで やりなおす（流れを みる ため）
+    // devMihate の 手持ちは 努力値 0。カスレ（ボスの 型つき）の まえに ふつうの チームの レベルで 努力値を つける
+    await pt.boost(76);
     await pt.go('toomi_base_2f');
     for (let tries = 1; ; tries++) {
       await pt.heal();
@@ -111,7 +113,7 @@ export default async function (pt) {
     await pt.expectFlag('mh_to_lore27');
     await pt.heal();
     // 流れを みる ため（オートの たたかいは 団長に まける ことが ある）
-    await pt.boost(90);
+    await pt.boost(79);
     await pt.walk(16, 10);
     await shot('base_3f_before');
     await step('up');
@@ -134,7 +136,7 @@ export default async function (pt) {
   });
 
   await pt.stage('塔 1F: ケイ 5・院長・のろしの あかり・コチ', async () => {
-    await pt.boost(92);
+    await pt.boost(80);
     await step('up');
     await settle();
     await pt.expectFlag('mh_kei5_done');
@@ -196,7 +198,7 @@ export default async function (pt) {
   });
 
   await pt.stage('塔 5F: 院長クガ', async () => {
-    await pt.boost(95);
+    await pt.boost(82);
     await pt.walk(12, 10);
     await shot('tensoku_5f_before');
     await step('up');

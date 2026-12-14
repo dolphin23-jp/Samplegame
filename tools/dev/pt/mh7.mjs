@@ -42,7 +42,7 @@ export default async function (pt) {
   await pt.stage('だんだんざかの ほらあな → いりぐちどう', async () => {
     await pt.devMihate({ ...TEAM, area: 'sokozora', badges: 3 });
     await pt.time(13);
-    await pt.boost(39);
+    await pt.boost(42);
     await shot('sokusen7_cave_mouth');
     await pt.go('sokozora_gate');
     await pt.walk(33, 30);
@@ -128,7 +128,7 @@ export default async function (pt) {
   await pt.stage('ボカシの 霧晶ほり → くずれ', async () => {
     await pt.heal();
     // ぬりて 2 人 と ボカシの 3 れんせん（いのちの かいふく なし）。39 だと 運しだいで まける
-    await pt.boost(41);
+    await pt.boost(44);
     await pt.walk(31, 34);
     await settle();
     await pt.expectFlag('mh_so_bokashi_beaten');
@@ -196,7 +196,7 @@ export default async function (pt) {
     await pt.expectFlag('mh_so_room3');
     await shot('trial_room3_done');
     await pt.heal();
-    await pt.boost(40);
+    await pt.boost(47);
     await pt.talk('yumeji_tr');
     await pt.expectFlag('mh_trial_sokozora_done');
     const badges = await page.evaluate(() => window.__game.save.badges);

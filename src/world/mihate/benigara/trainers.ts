@@ -139,10 +139,10 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
   // 2: すなあらしの チーム ＋ じめんの エース
   { id: 'mh_leader_hani', cls: 'しるべもり', name: 'ハニ', sprite: CAST.hani.trainer, face: 'mh_hani_fierce', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
-    party: bossParty([mon('jariko', 20), mon('moguta', 21)]),
+    party: bossParty([mon('jariko', 22), mon('moguta', 23)]),
     tiers: {
-      0: bossParty([mon('jariko', 20), mon('moguta', 21)]),
-      1: bossParty([mon('kiraseki', 25, ['togari_iwa', 'iwa_ori', 'sunakaze_inori']), mon('uwabami', 25), mon('moguta', 26, ['ooyure', 'doshin_doshin', 'doronko_tackle'])]),
+      0: bossParty([mon('jariko', 22), mon('moguta', 23)]),
+      1: bossParty([mon('kiraseki', 26, ['togari_iwa', 'iwa_ori', 'sunakaze_inori']), mon('uwabami', 26), mon('moguta', 27, ['ooyure', 'doshin_doshin', 'doronko_tackle'])]),
       2: bossParty([
         mon('kiraseki', 30, ['sunakaze_inori', 'togari_iwa', 'iwa_ori']), mon(KAZEBUKURO, 30), mon('uwabami', 30),
         mon(SOUGAN, 31, ['ooyure', 'guruguru_drill', 'togari_iwa']),
