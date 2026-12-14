@@ -3,7 +3,7 @@
  * - うみ・こじま・ときの しまの 8 人（しまびと・ふなのり・およぎて・つりびと。50〜56）と
  *   ふたりぐみ「しまびとの きょうだい」（ミツケじまの はま）
  * - ヨハク団: ぬりて 2 人（かがみじまの めいろ。段階 6 / 7 で 52〜54 / 57〜59）、幹部 ニジミ（エース 57 / 62）、
- *   第3幕 さいしょの できごとの ときの タッグ（ニジミ と ぬりて。ハコベと くむ。mh_yohaku_inc == 6）
+ *   第3幕 2 つめの できごとの ときの タッグ（ニジミ と ぬりて。ハコベと くむ。mh_yohaku_inc == 7）
  * - 試練の 弟子 3 人（52〜54 / 58〜60）と しるべもり オトギ（5 匹 エース 58 / 6 匹 エース 64）
  * 段階は 証の 数（tiers の えらびかた。証 6 で ここに 来たら 段階 6）。
  */
@@ -94,7 +94,7 @@ export const MISHIRAZU_TRAINERS: TrainerDef[] = [
         mon('daikyou', 62)],
     },
     intro: 'さあさあ おたちあい！\nかがみの めいろの ショーの はじまり！', lose: 'あれれ？ かがみが\nわれちゃった？', after: '……' },
-  // 第3幕 さいしょの 幹部の できごとの タッグ（ニジミと ぬりて。こちらは ハコベと。mh_yohaku_inc == 6）
+  // 第3幕 2 つめの 幹部の できごとの タッグ（ニジミと ぬりて。こちらは ハコベと。mh_yohaku_inc == 7）
   { id: 'mh_tag_mishirazu', cls: 'ヨハクだん', name: 'ニジミと ぬりて', sprite: CAST.nijimi.trainer, sprite2: CAST.yohaku_m.trainer, face: 'mh_nijimi_grin',
     format: 'double', ai: 2, prize: 80, bgm: 'mh_tag_battle',
     party: [mon('dokugasa_mihate', 55), mon('kosodoro', 54), mon('kageegitsune', 56), mon('daikyou', 57)],

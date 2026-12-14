@@ -547,7 +547,7 @@
 |---|---|---|---|---|
 | C1 | ノロシに着く | `noroshi` | B7 | `mh_hub3_arrived` |
 | C2 | （区域ごと）困りごと・しるべいし・幹部 | ミシラズ（ニジミ）／あまのふち（カスレ） | C1 | `mh_inc_mishirazu` `mh_inc_amanofuchi`、`mh_yohaku_inc` +1 |
-| C2a | 第3幕のタッグ戦 | C2 のうち 1 つめ | `mh_yohaku_inc == 6` | `mh_tag_act3_done`（味方 `hakobe_tag3`） |
+| C2a | 第3幕のタッグ戦 | C2 のうち 2 つめ | `mh_yohaku_inc == 7`（`ACT3_TAG_INC`） | ミシラズなら `mh_mi_tag_done`（味方 `hakobe_tag3`）、あまのふちなら `mh_am_tag_done`（味方 `hakobe_tag3_am`） |
 | C3 | ミツケじまの描きかたを選ぶ | `mitsuke` | オトギの話 | 変数 `mh_mitsuke_choice`（0 ぜんぶ／1 てんせん／2 よはく） |
 | C4 | （区域ごと）試練・証 | 試練の場 | — | `mb_otogi` `mb_itadaki` |
 | C5 | ツヅリの寝返り（ボカシ 2） | `noroshi_beacon`（夜） | 証 7 で ノロシに入る（夜でなければ のろし台の人が「よるに また」） | `mh_tsuzuri_defect`（裏日誌の写し） |
@@ -557,9 +557,10 @@
 | C9 | きりの ね：タッグ（カスレ・ニジミ）、霧の主 | `kiri_no_ne` | C8 | `mh_tag3_done` `mh_kiri_calmed`（つかまえたら `mh_kiri_caught`） |
 | C10 | トオミじまが現れる | `noroshi` 北の岬 | C9 | `mh_toomi_revealed` |
 
-第3幕の できごとの 数（`mh_yohaku_inc`）の きまり（第2幕の `== 4` を のばす）：第1幕の 3 つ（0〜2 → 3）、第2幕の 3 つ（3〜5 → 6）の あと、
-第3幕の 区域の できごと（C2）は 2 つ。**さきに すませた ほう（`inc == 6`）で ハコベと タッグ**（`mh_tag_act3_done`、味方 `hakobe_tag3`。
-ハコベは ノロシの のろしで 島が ひかって みえて かけつける）、**あとの ほう（`inc == 7`）は 幹部 ひとり**。どちらも すんだら 8。
+第3幕の できごとの 数（`mh_yohaku_inc`）の きまり：数は できごとの まえに よみ、おわってから +1 する。第1幕の 3 つは 0・1・2（タッグは 0）、
+第2幕の 3 つは 3・4・5（タッグは 4）。第3幕の 区域の できごと（C2）は 2 つで 6・7。**さきに すませた ほう（`inc == 6`）は 幹部 ひとり、
+あとの ほう（`inc == 7`、`amanofuchi/flags.ts` の `ACT3_TAG_INC`。ミシラズも これを つかう）で ハコベと タッグ**。どちらも すんだら 8。
+タッグを した 区域の フラグは ミシラズ `mh_mi_tag_done`／あまのふち `mh_am_tag_done`（どちらか 1 つだけ 立つ）。
 C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`（べつの フラグ。いまは まだ ない）。
 証 7 の 道具の 届け（`toolDelivery`）は もう 道具が ないので、ハコベが「のろしだいの ひとが よるに きて」と つたえる（`mh_act3_beacon_called`。C5 の まえぶれ）。
 
@@ -575,7 +576,7 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 | ながろうの うた（伝承 #22） | `mitsuke` | — | `mh_mi_song` |
 | うたの いし（あさの しま・よるの しま・かがみじま） | ときの しま | 時間の 窓 | `mh_mi_song_asa` `mh_mi_song_yoru` `mh_mi_song_kagami` → `mh_mi_songs_done` |
 | ふるい てちょう（伝承 #21） | `mishirazu_yoru` | ゆうがた・よる | `mh_mi_journal` |
-| まぼろしの かがみ 2 つ → ニジミ（C2。inc 6 なら ハコベと タッグ） | `kagami_isle` | ひる・ゆうがた・あめ | `mh_mi_fake1` `mh_mi_fake2` → `mh_mi_nijimi_beaten` `mh_inc_mishirazu`、`mh_yohaku_inc` +1（`mh_tag_act3_done`） |
+| まぼろしの かがみ 2 つ → ニジミ（C2。inc 6 ひとり・7 ハコベと タッグ） | `kagami_isle` | ひる・ゆうがた・あめ | `mh_mi_fake1` `mh_mi_fake2` → `mh_mi_nijimi_beaten` `mh_inc_mishirazu`、`mh_yohaku_inc` +1（inc 7 なら `mh_mi_tag_done`） |
 | しるべいし 3 つ（ブイの こじま・ミツケ・みなみの くろいわ） | | — | `mh_st_mishirazu_1`〜`3` → `mh_mi_survey` |
 | よりあい：ミツケじまを どう かくか（C3） | `mitsuke_yoriai` | `mh_mi_songs_done` | 変数 `mh_mitsuke_choice`、`mh_mi_meeting` `mh_mi_trial_open` |
 | おとぎの にわ（3 つの にわ） | `trial_mitsuke` | `mh_mi_trial_open` ＋ `mh_mi_survey` | `mh_mi_trial_guide` `mh_mi_garden1`〜`3` |
@@ -597,6 +598,26 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 | みなとの まよい霧で はじめて もどされる | `noroshi` したの だん | 天気 霧 | `mh_no_harbor_fog` |
 | きたの みさきの 霧に もどされる | `noroshi` きたの みさき | `mh_toomi_revealed` の まえ | `mh_no_cape_fog` |
 | のろしの ばん（依頼 Q50）: ぬりて 2 人 | `noroshi_beacon_2f`・`_3f` | ゆうがた〜よる | `trainer_mh_grunt_no_a` `trainer_mh_grunt_no_b` |
+
+あまのふち（第3幕 東）の くわしい フラグ（`src/world/mihate/amanofuchi/flags.ts`。頭は `mh_am_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| あまのふちに 着く（くもの うみ）／はじめて とびだし台に のる | `amanofuchi` 西の 入口／かぜみの おかの 台 | — | `mh_am_arrive`／`mh_am_pad_seen` |
+| うきいわの 乗り場の くい | `amanofuchi` | — | `mh_am_rock_talk` |
+| むらで トウゲに あう・たのみ（依頼 Q57） | `itadaki` 西の 入口 | — | `mh_am_touge_met` `mh_am_asked` |
+| れんしゅうの コース（まとの はた） | `amanofuchi` まとの 島 | `mh_am_asked` | `mh_am_course_done` |
+| ながされた うきいわの ソヨ → トウゲが たすけに くる（そのあと 霧） | `amanofuchi` 雲の 上の 島 | 見つける／`mh_am_asked` | `mh_am_child_found` → `mh_am_child_saved` |
+| やぐら 3F の カスレ（inc 6 ひとり・7 ハコベと タッグ）→ トウゲが やぐらを こわす | `kiribue_tower_3f` | `mh_am_child_saved` | `mh_am_kasure_beaten` `mh_am_tower_broken` |
+| やぐらの したの しるべいし 1 を もどす（霧が はれる） | `amanofuchi` | `mh_am_kasure_beaten` | `mh_st_amanofuchi_1` `mh_inc_amanofuchi`、`mh_yohaku_inc` +1（inc 7 なら `mh_am_tag_done`） |
+| しるべいし 2・3 → あらまし図 | かぜみの おか・`amanofuchi_peak` | — | `mh_st_amanofuchi_2` `mh_st_amanofuchi_3` → `mh_am_survey` |
+| いただきの はしで 塔の 影を みる | `amanofuchi_peak` | `mh_am_kasure_beaten` | `mh_am_peak_view` |
+| ふるい 地図（伝承 #24）／のりての にっし（伝承 #25） | `amanofuchi_peak`／`itadaki_elder` | — | `mh_am_old_map`／`mh_am_rider_journal` |
+| トウゲが どうじょうを ひらく | `itadaki` どうじょうの 前 | `mh_am_survey` ＋ `mh_am_peak_view` | `mh_am_trial_open` |
+| 試練（弟子に かつと のぼりかぜ）・証・まきもの（いきつぎパンチ） | `trial_itadaki` | `mh_am_trial_open` | `mh_am_trial_guide`、`mh_trial_itadaki_done`、証 `mb_itadaki`、`tm_fighting` |
+| 道具の 届け | `itadaki` どうじょうの 前の みち（下へ） | 試練の あと | `mh_am_delivered` |
+| かっくう きょうそう（依頼 Q56）: あおい はた 3 つ・のりて 3 人 | `amanofuchi` 雲の 上の 島 | Q56 | `mh_am_race_flag1`〜`3`、ほうびで `mh_am_sail_blue`（ほの しまが あおい） |
+| ソヨの おれい | `itadaki` | `mh_am_child_saved` | `mh_am_soyo_thanks` |
 
 ### 5.6 終章
 | # | できごと | 場所 | 条件 | 立つフラグ |

@@ -18,6 +18,7 @@ import { terrainOpenAt, toolStep } from './fieldTools';
 import { terrainPassable } from '../game/tools';
 import { playerSpeed, toggleRide } from './fieldRide';
 import { bumpActor, pushedStep } from './fieldPush';
+import { ukiiwaStep } from './fieldAir';
 
 export function blocked(s: FieldScene, x: number, y: number, who: Actor): boolean {
   if (!inside(s.map, x, y)) return true;
@@ -171,6 +172,8 @@ export function tryMove(s: FieldScene, d: Facing): void {
   }
   // 調査道具の 地形（つたを のぼる・のぼり場・道具が ないときの ヒント。fieldTools.ts）
   if (toolStep(s, d, nx, ny)) return;
+  // うきいわの 線（乗り場から 流れの 向きへ 歩くと 乗る。fieldAir.ts）
+  if (ukiiwaStep(s, d, nx, ny)) return;
   // 段差（下向きだけ飛び降りられる）
   const t = tileAt(s.map, nx, ny);
   if (t === T.LEDGE) {

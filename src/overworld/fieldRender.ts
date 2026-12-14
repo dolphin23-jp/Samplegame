@@ -26,6 +26,7 @@ import { hash, T, TILE } from './tiles';
 import { drawRider } from './fieldRide';
 import { drawPlayerSpecial, drawTerrainScreen, terrainDrawables } from './terrainArt';
 import { drawWinds } from './fieldWind';
+import { airRiding, drawAir } from './fieldAir';
 import { drawFogs, drawNeedle } from './fieldFog';
 import { drawQuicksand, drawSandGlow } from './fieldDesert';
 import { drawMonActor, monSprite } from './fieldPush';
@@ -57,6 +58,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   // 潮の 水・どろ・うきあし（fieldTide.ts）と かぜみちの 風の すじ（fieldWind.ts）。地面の すぐ 上
   drawTides(s, ctx, ox, oy, frame);
   drawWinds(s, ctx, ox, oy, frame);
+  drawAir(s, ctx, ox, oy, frame);
   drawQuicksand(s, ctx, ox, oy, frame);
   const ta = themeArt(art, theme);
   const list: Drawable[] = [];
@@ -148,7 +150,7 @@ function tileDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawa
         const dx = sx + 16 - (img.width >> 1) + jx + wobble(s.shaking, ty * m.w + tx);
         list.push({ y: ty * TILE + 18, draw: () => ctx.drawImage(img, dx, sy + TILE + 2 + jy - img.height) });
       } else if (id === T.ROCK) {
-        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' || theme === 'canyon' || theme === 'desert' || theme === 'fog_sea' ? propImage(art, 'boulder') : art.props.rock;
+        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' || theme === 'canyon' || theme === 'desert' || theme === 'highland' || theme === 'fog_sea' ? propImage(art, 'boulder') : art.props.rock;
         list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height) });
       } else if (id === T.SIGN) {
         const img = art.props.sign;
@@ -214,7 +216,7 @@ function actorDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Draw
     const sy = ay + oy;
     if (sx < -64 || sx > W + 32 || sy < -64 || sy > H + 64) continue;
     // こおりの 床で すべって いる 主人公は 足を うごかさない
-    const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 && !(a === s.player && s.iceRide) ? (a.step ? 1 : 2) : 0;
+    const stepFrame: 0 | 1 | 2 = a.progress > TILE / 2 && a.jump === 0 && !(a === s.player && (s.iceRide || airRiding(s))) ? (a.step ? 1 : 2) : 0;
     // モンスターの 人（群れ・押して 運ぶ 子。fieldPush.ts）
     const mon = a === s.player ? null : monSprite(a.sprite);
     if (mon) {

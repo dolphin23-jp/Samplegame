@@ -2,7 +2,7 @@
  * 通しプレイ ミハテ 第2幕の おわり → ハブ3 ノロシ（src/world/mihate/chuuban/act2end.ts・src/world/mihate/noroshi/）:
  * 証 6 の ヨツツジ → ひろばの ケイ 3 → ぶんしょの 院長（北の ゆるし・もぐりめん と かざうけの ほ は ふたつ もらわない）
  * → きたの もん → きりの とうげ（トレーナー・まよい霧・いしぶみ・みはらし）→ ノロシに 着く（C1）→ ぜんせんじょ
- * → よるの のろし台（ひかりの みち・依頼 Q50 の ぬりて 2 人）→ みなと（はれ と 霧の 日）・さんばし（ミシラズの うみ と いききする）と ひがしの みちの はし
+ * → よるの のろし台（ひかりの みち・依頼 Q50 の ぬりて 2 人）→ みなと（はれ と 霧の 日）・さんばし（ミシラズの うみ と いききする）と ひがしの みち（あまのふち）
  * → きたの みさきの 霧 → きたのねみちへ ぬける。
  * start は 書かない（window.__devMihate({ area: 'noroshi' }) で 第2幕を おえた セーブを つくる）。
  */
@@ -147,12 +147,13 @@ export default async function (pt) {
     await pt.weather('clear');
   });
 
-  await pt.stage('ひがしの みちの はし・きたの みさき', async () => {
-    await pt.walk(45, 24);
-    await step('right');
-    await settle();
+  await pt.stage('ひがしの みち（あまのふちへ 行って もどる）・きたの みさき', async () => {
+    await pt.go('amanofuchi');
+    const a = await pos();
+    if (a.x !== 1 || a.y !== 64) throw new Error(`あまのふちの 入口が ちがう (${a.x},${a.y})`);
+    await pt.go('noroshi');
     const p = await pos();
-    if (p.map !== 'noroshi' || p.x > 45) throw new Error(`ひがしの はしで とまらない (${p.map} ${p.x},${p.y})`);
+    if (p.x !== 45 || p.y !== 24) throw new Error(`ノロシの ひがしの 入口が ちがう (${p.x},${p.y})`);
     await shot('noroshi_east_end');
     await pt.inspect(31, 5, 'きたの みさき');
     await pt.walk(29, 4);

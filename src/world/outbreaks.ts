@@ -43,6 +43,7 @@ export const OUTBREAK_MIN_BADGES: Record<string, number> = {
   neyuki: 3,
   sokozora: 3,
   isago: 3,
+  amanofuchi: 6,
 };
 
 interface Candidate { map: string; place: OutbreakPlace; slots: EncSlot[] }

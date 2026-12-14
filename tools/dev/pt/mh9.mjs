@@ -3,10 +3,11 @@
  * ふなつき（せんどう）→ あさの もん → ブイの みち（あさ。霧の 道を はりと ブイで）→ ブイの こじまの しるべいし 1
  * → きりの こじまの まいごの こ → ミツケじま（「みつけないで」・しるべいし 2・ながろう・まいごの こ の いえ）
  * → あさの しま（うたの いし）→ みなみの くろいわ（はりの 道・しるべいし 3）
- * → ひる: かがみじま（まぼろしの かがみ 2 つ → ニジミ と ぬりて × ハコベと タッグ → うたの いし）
+ * → ひる: かがみじま（まぼろしの かがみ 2 つ → ニジミ（できごと 6 なので ひとり）→ うたの いし）
  * → ゆうがた: よるの しま（うたの いし・ふるい てちょう）→ よりあい（えらび）→ おとぎの にわ（3 つの 霧の にわ・弟子 3 人）
  * → オトギ → 証 → 道具の 届け（証 7: のろしだいの ことづけ）
- * → よる: みちあかりの みちで ひがしへ → もぐりめんで うみの そこ（しずんだ ふね）→ にしの ふちへ うきあがる。
+ * → よる: みちあかりの みちで ひがしへ → もぐりめんで うみの そこ（しずんだ ふね）→ にしの ふちへ うきあがる
+ * → 証 7（あまのふちを さきに おえた）の セーブで かがみじまの ニジミと ぬりて × ハコベの タッグ（できごと 7）。
  * start は 書かない（window.__devMihate({ area: 'mishirazu', badges: 6 }) で 第3幕の さいしょの セーブを つくる）。
  */
 export default async function (pt) {
@@ -147,7 +148,8 @@ export default async function (pt) {
     await pt.walk(16, 12);
     await settle();
     await pt.expectFlag('mh_mi_nijimi_beaten');
-    await pt.expectFlag('mh_tag_act3_done');
+    // できごと 6（第3幕の 1 つめ）なので ニジミ ひとり。タッグは 2 つめ（7）の とき（さいごの だんで みる）
+    await pt.expectFlag('mh_mi_tag_done', false);
     log(`  [inc] ${await v('mh_yohaku_inc')}`);
     await pt.inspect(16, 9, 'うたの いし（かがみ）');
     await pt.expectFlag('mh_mi_song_kagami');
@@ -243,6 +245,27 @@ export default async function (pt) {
     log(`  [surface] ${p.x},${p.y} surfing=${p.surfing}`);
     await shot('surfaced_west');
     await pt.summary();
+  });
+
+  await pt.stage('できごと 7: かがみじまで ハコベと タッグ（証 7 の セーブ）', async () => {
+    await pt.devMihate({ ...TEAM, area: 'mishirazu', badges: 7 });
+    await page.evaluate(() => window.__game.debug.freeze(true));
+    await pt.time(13);
+    await pt.boost(66);
+    log(`  [inc] ${await v('mh_yohaku_inc')} / badges ${(await pt.summary()).badges.length}`);
+    await page.evaluate(async () => {
+      const g = window.__game;
+      Object.assign(g.save.flags, { mh_mi_fake1: true, mh_mi_fake2: true, mh_mi_arrive: true });
+      const f = g.scenes.stack.find((x) => x.constructor.name === 'FieldScene');
+      await f.loadMap('kagami_isle', 16, 25, 'up');
+    });
+    await settle();
+    await pt.walk(16, 12);
+    await settle();
+    await pt.expectFlag('mh_mi_nijimi_beaten');
+    await pt.expectFlag('mh_mi_tag_done');
+    if ((await v('mh_yohaku_inc')) !== 8) throw new Error(`できごとの 数が 8 に ならない (${await v('mh_yohaku_inc')})`);
+    await shot('kagami_tag_after');
   });
   log('  ミシラズ おわり');
 }

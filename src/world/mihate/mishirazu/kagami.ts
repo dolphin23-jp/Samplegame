@@ -2,7 +2,7 @@
  * かがみじま（`kagami_isle`。32×28。ひる・ゆうがた、あめの 日は いつでも あらわれる ときの しま）。
  * ニジミの まぼろしの めいろ（docs/v2/WORLD.md §4.13・STORY.md §4.4）: かがみの かべが 3 重の わ。
  * わの 入口は 「うつらない かがみ」（まぼろし。しらべると きえる）。まんなかで ニジミが 3 つめの うたの いしを もって いる。
- * ヨハク団の できごとの 数（mh_yohaku_inc）が 6（第3幕 さいしょの できごと）なら ハコベが かけつけて タッグ、
+ * ヨハク団の できごとの 数（mh_yohaku_inc）が 7（第3幕 2 つめの できごと。ACT3_TAG_INC）なら ハコベが かけつけて タッグ、
  * それ いがいは ニジミ ひとり（エース 57 / 62）。勝つと うたの いしを かえして くれる。
  */
 import type { DecorObj, MapDef, MapObj, Script } from '../../types';
@@ -10,6 +10,7 @@ import { CAST, talk } from '../cast';
 import { approach, prop, sign } from '../hatenashi/common';
 import { Grid } from '../hatenashi/grid';
 import { AMB, AREA, BGM, BGM_NIGHT, MAP } from './common';
+import { ACT3_TAG_INC } from '../amanofuchi/flags';
 import { LM, MI, VAR_YOHAKU } from './flags';
 
 const M = MAP.kagami;
@@ -87,8 +88,8 @@ const nijimiScript: Script = async (s) => {
   s.faceToPlayer('kg_nijimi');
   await s.exclaim('kg_nijimi');
   s.bgm('mh_yohaku');
-  if (inc === 6) {
-    // 第3幕 さいしょの できごと: ハコベと タッグ（STORY.md §6 の 4。act-2 の inc == 4 と おなじ きまり）
+  if (inc === ACT3_TAG_INC) {
+    // 第3幕 2 つめの できごと: ハコベと タッグ（第1幕 inc 0・第2幕 inc 4 と おなじ「ふやす まえの 数」で みる）
     await talk(s, 'nijimi', 'にやにや', 'おや、 うわさの みならい！\nまぼろしを ぬけて くるとは ねえ。');
     await talk(s, 'nijimi', 'ウインク', 'じゃあ こんどは ふたりで\nあそんで あげよう！');
     await s.say('ぬりつぶせー！', GRUNT);
@@ -120,7 +121,7 @@ const nijimiScript: Script = async (s) => {
   await s.fadeIn(16);
   s.restoreBgm();
   await s.say('かがみの めいろが すこし\nうすく なった きが する。');
-  if (inc === 6) {
+  if (inc === ACT3_TAG_INC) {
     await talk(s, 'hakobe', 'しんぱい', 'ニジミ、 なんだか さみしそう\nだったね……。 せんせいに しらせる！');
     await s.fadeOut(12);
     s.hide('kg_hakobe');

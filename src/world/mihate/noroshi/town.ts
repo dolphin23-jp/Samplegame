@@ -9,7 +9,6 @@
  *  - みなとの さんばし（0, 30・31）→ ミシラズの うみ（mishirazu の from_noroshi）
  *  - ひがしの みち（47, 24・25）→ あまのふち（amanofuchi の from_noroshi）
  *  - きたの みさき（29・30, 0）→ トオミじま（toomi の from_noroshi。mh_toomi_revealed まで 霧で もどされる）
- * まだ ない となりの 区域へは、その まえの マスで やさしく とめる（区域が とどいたら なにも しない。mapReady）。
  */
 import type { FogDef, MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
@@ -32,12 +31,6 @@ export const HARBOR_FOG_ROUTE = 'lll' + 'dddd' + 'llll' + 'uuuuuuu' + 'lll' + 'd
  * 絵の 霧は ふちから 3 マスかけて こくなるので、まわりの うみと 地図の そとまで ひろげて 北ほど こく 見せる
  */
 export const CAPE_FOG = { x: 26, y: -3, w: 8, h: 8 };
-
-/** あまのふち・トオミじま が この ブランチに あるか（ない ときは 手前で とめる） */
-async function mapReady(id: string): Promise<boolean> {
-  const { hasMap } = await import('../../maps');
-  return hasMap(id);
-}
 
 function terrain(): string[] {
   const g = new Grid(W, H, '~');
@@ -108,16 +101,6 @@ const onEnter: Script = async (s) => {
   if (s.flag(LATER.tsuzuriDefect) && !s.flag(LATER.kei4Done)) {
     // TODO(C6): ケイ 4（STORY.md §5.5。ツヅリの 寝返りの あと、ノロシで ケイと しょうぶ。mh_kei4_done）
   }
-};
-
-// ------------------------------------------------------------ となりの 区域の 手前（まだ ない ときだけ とめる）
-/** TODO(第3幕 東): あまのふち が とどいたら mapReady が true に なり、ここは なにも しない */
-const eastEnd: Script = async (s) => {
-  if (await mapReady('amanofuchi')) return;
-  s.face('player', 'right');
-  await s.say('ひがしの みちは がけくずれで\nいまは とおれない みたいだ。');
-  await s.say('―― あまのふちは\nこれから とどきます。 おたのしみに！');
-  await s.move('player', 'l');
 };
 
 // ------------------------------------------------------------ めじるし
@@ -256,7 +239,6 @@ function objects(): MapObj[] {
     { kind: 'trainer', x: 13, y: 44, trainer: 'mh_no_pair', sprite: 'sailor', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 14, y: 44, trainer: 'mh_no_pair', id: 'mh_no_pair_2', sprite: 'lass', facing: 'left', sight: 2 },
     // となりの 区域の 手前（まだ ない ときだけ とめる）
-    { kind: 'trigger', x: 46, y: 24, w: 1, h: 2, script: eastEnd },
     // 道具
     item(M, 1, 9, 49, 'revive_max', { hidden: true }),
     item(M, 2, 16, 45, 'high_capsule', { count: 3 }),

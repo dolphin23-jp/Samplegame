@@ -9,8 +9,8 @@ export const MI = {
   st2: 'mh_st_mishirazu_2',
   st3: 'mh_st_mishirazu_3',
   inc: 'mh_inc_mishirazu',
-  /** 第3幕の タッグ（さいしょの 幹部の できごと。mh_yohaku_inc == 6 の とき。あまのふち でも おなじ フラグ） */
-  tagAct3: 'mh_tag_act3_done',
+  /** 第3幕の タッグを ミシラズで した（2 つめの できごと。mh_yohaku_inc == ACT3_TAG_INC（7）の とき。あまのふちは mh_am_tag_done） */
+  tagAct3: 'mh_mi_tag_done',
   trialDone: 'mh_trial_mitsuke_done',
   // 区域の 中だけ
   /** ミシラズの うみに はじめて 来た（ふなつきの せんどうが ふたつの みちを はなす） */

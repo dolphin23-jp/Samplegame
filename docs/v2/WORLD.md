@@ -631,25 +631,37 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
   - ときの しま（ワープの `when`）：あさの しま（14,12）あさ・ひる／かがみじま（36,8）ひる・ゆうがた、あめの 日は（37,8）から いつでも／よるの しま（8,84）ゆうがた・よる。とじている ときは しまかげの 霧（`isle_mist`）と `closedText`。
   - ときの もん：あさの もん（93,15。あさだけ）・ゆうべの もん（47,82。ゆうがただけ）。とじた ときは `kiri_wall`（`when` が その ほかの 時間）。中で 時間が すぎても きりの まくを しらべれば そとへ でられる（とじこめない）。
   - しるべいし：ブイの こじま（50,16）・ミツケの ひろば（22,18）・みなみの くろいわ（24,78。はりの 道）→ `mh_mi_survey`。どれも どの 時間でも ブイの みちから 行ける。`tests/mishirazu.test.ts` が あさ・ひる・ゆうがた・よる × はれ・あめ・きり・あらし の すべてで「行ける」、窓を どう のりついでも「もどれる」を たしかめる。
-  - かがみじま：かがみの かべ 3 重。わの 入口は うつらない かがみ（まぼろし。しらべると きえる `mh_mi_fake2`→`mh_mi_fake1`）。まんなかで ニジミ（できごとの 数で タッグ。STORY §5.5）。勝つと 3 つめの うたの いし。
+  - かがみじま：かがみの かべ 3 重。わの 入口は うつらない かがみ（まぼろし。しらべると きえる `mh_mi_fake2`→`mh_mi_fake1`）。まんなかで ニジミ（できごとの 数が 7 なら ニジミと ぬりて × ハコベの タッグ、6 なら ひとり。STORY §5.5）。勝つと 3 つめの うたの いし。
   - よりあい（`mitsuke_yoriai`、うた 3 つの あと）で `mh_mitsuke_choice` を えらぶ → `mh_mi_trial_open`。試練の まえの でしは あらまし図も みる。
   - おとぎの にわ：3 つの にわが どれも slack 0 の まよい霧（はりは ささない）。おはなしの いたの ことば（まいごの こが あるいた みち）の とおりに あるく。いけがきの すきまに 弟子が 1 人ずつ、おくで オトギ（`mb_otogi`・`tm_fairy`）。もどる ときに 試練の まえで 道具の 届け（証 7 なら のろしだいの ことづけ `mh_act3_beacon_called`）。
   - つながり：東の ふなつき（109,47）= entry `from_noroshi`。x 111 の y 46〜48 → `noroshi` の entry `from_mishirazu`。きたの はて（43,0）→ `kiri_no_ne` の `from_mishirazu`（もどりは `from_kiri_no_ne`、手前の トリガーが `mh_noroshi_fog` まで おしもどす）。うつろいじま（2,91）は `mh_game_clear` まで おしもどす。
-  - 開発用：`__devMihate({ area: 'mishirazu', badges: 6 })`（証 6・できごと 6 で ふなつきから。`badges: 7` で あまのふちを すませた つもり、できごと 7）。通しプレイ `tools/dev/pt/mh9.mjs`。
+  - 開発用：`__devMihate({ area: 'mishirazu', badges: 6 })`（証 6・できごと 6 で ふなつきから。`badges: 7` で あまのふちを すませた つもり、できごと 7 で タッグ）。通しプレイ `tools/dev/pt/mh9.mjs`。
 
 ### 4.14 第3幕 東：あまのふち（かくとう・トウゲ）
 
 | マップ | 種類・大きさ | theme / bgm | つながり |
 |---|---|---|---|
-| `amanofuchi`「あまのふち」 | field 96×88 | highland / `mh_highland` | 西 `from_noroshi`、北東 `from_itadaki`、頂上 |
-| `itadaki`「イタダキむら」 | town 40×40 | highland / `mh_itadaki` | fly |
-| `amanofuchi_peak`「てんの いただき」 | field 32×48 | highland | 天測の塔が霧の向こうに見える |
-| `kiribue_tower`「きりぶえの やぐら」 | dungeon 20×20 ×3 | ruins / `mh_yohaku` | カスレの できごと |
+| `amanofuchi`「あまのふち」 | field 96×88 | highland / `mh_highland` | 西 `from_noroshi`（→ ノロシ `from_amanofuchi`）、北東 `from_itadaki`、頂上 `from_peak`、やぐら `from_tower` |
+| `itadaki`「イタダキむら」 | town 40×40 | highland / `mh_highland`（`mh_itadaki` が できるまで） | 西 `from_amanofuchi`、北 どうじょう `from_trial`。fly |
+| 室内 | `itadaki_heal` `itadaki_shop` `itadaki_touge` `itadaki_elder`（伝承 25） `itadaki_work`（ほの したてや） `itadaki_house` | | |
+| `amanofuchi_peak`「てんの いただき」 | field 32×48 | highland / `mh_highland` | 南 `from_amanofuchi`。天測の塔が霧の向こうに見える |
+| `kiribue_tower_1f`〜`_3f`「きりぶえの やぐら」 | dungeon 20×20 ×3 | ruins / `mh_yohaku` | カスレの できごと |
 | `trial_itadaki`「かぜのぼりの どうじょう」 | dungeon 28×32 | highland / `mh_trial` | トウゲ |
 
 - **仕掛け：風に乗る（滑空）と浮き岩**。とびだし台から向いている方へ滑空。上昇気流の床でさらに遠くへ。**うきいわ** は決まった線の上を動く足場で、朝は東へ、夕は西へ流れる（昼と夜は止まる）。
   - 必ず通る道は、うきいわが止まっていても滑空と歩きで行けるようにし、うきいわは近道と寄り道に使う。
 - できごと：流された うきいわ に取り残された乗り手の子／カスレの きりぶえの やぐら／頂上から天測の塔が見える。
+- **実装のきまり**（`src/world/mihate/amanofuchi/`、フラグは `mh_am_`、証 `mb_itadaki`。area `highland`）：
+  - 雲（`C`）の うみに 陸が 4 つ：西の すそのの はら と かぜみの おか（歩いて つながる）、東の たかだい と いただきの ふもと（くびで つながる）。雲の 上の 島が 3 つ（ながされた うきいわ・れんしゅうの まと・くもの いけの こじま）。
+  - 滑空は `MapDef.glides`。上昇気流は `MapDef.updrafts`（四角を とおると 1 回 `lift` マス のびる。`when` で 時間・天気、`flag` で フラグの ある ときだけ）。着く ところが ふさがって いれば とばない（「いまの かぜでは とどきそうに ない」）。
+  - かならず 通る 道（西 → 東・東 → 西・ふもと → ソヨ → おか・ふもと → まと → たかだい）は どれも いつも ふく 気流と 滑空だけ。
+  - うきいわは `MapDef.ukiiwa`（`src/game/ukiiwa.ts`、絵と うごきは `src/overworld/fieldAir.ts`）。横の 線の 両はしが 乗り場、あさ ひがし・ゆう にし。流れて くる がわの 乗り場から 流れの 向きへ 歩くと 向こうまで 運ばれる。ひる・よるは 線の とちゅうで とまる。線は 5 本（南の 近道・おか ⇄ うきいわ ⇄ ふもと・くもの いけ 2 本）。くもの いけの こじまは うきいわでしか 行けない 寄り道で、下へ もどる 台が ある。
+  - `tests/amanofuchi.test.ts` が 歩き・段差・つた・滑空・うきいわで しらべ、どの 時間に 入っても・時間が かわっても 出口へ もどれる こと、物語の 場所へ どの 時間でも 行ける ことを たしかめる。
+  - 物語：むらで トウゲに あう（Q57）→ まとの はた → ソヨ（トウゲが たすけに くる。そのあと やぐらの 霧）→ やぐら 3F で カスレ（`mh_yohaku_inc` が 6 なら ひとりで、7 なら ハコベと タッグ `mh_admin_kasure_tag_am`）→ トウゲが ふえと やぐらの 上を こわす（`mh_am_tower_broken`、建物の 絵が `kiribue_tower_broken` に かわる）→ やぐらの したの しるべいし 1 で 霧が はれる → かぜみの おか（2）・いただき（3）→ いただきの はしで 塔の 影（`tensoku_far`）→ トウゲが どうじょうを ひらく。
+  - どうじょう：雲の 上の 台 7 つ。うえへ とぶ 台は 弟子（`trainer_mh_tr_itadaki_1〜3`）に かつと のぼりかぜが ふく。どの 台にも 下へ もどる 台。トウゲに かつと 証・まきもの `tm_fighting`・どうじょうの 前へ はこんで くれる。前の みちを 下へ 歩くと 道具の 届け。
+  - 依頼 Q56（かっくう きょうそう：あおい はた 3 つ と のりて 3 人。ほうびで 主人公の ほの しまが あおく なる `mh_am_sail_blue`）・Q57（物語）。伝承 24（いただきの ふるい 地図）・25（おばばの いえの のりての にっし）。
+  - 置き物は コードで 描く（`src/overworld/mihateArtHighland.ts`：ふきながし・ほの たな・くい・うきいわの かけら・はた・きりぶえ・かざぐるま・塔の 影）。やぐらの 建物は 絵（`kiribue_tower`・`kiribue_tower_broken`）。
+  - 開発用：`__devMihate({ area: 'amanofuchi' })`（第2幕の 証 6 こ・ノロシから 西の 入口）。通しプレイ `tools/dev/pt/mh10.mjs`。
 
 ### 4.15 終：トオミじま と 天測の塔
 

@@ -723,13 +723,17 @@ function drawGlider(s: FieldScene, ctx: CanvasRenderingContext2D, sheet: Img, ox
   }
   // 下向き（こちらを 向く）は 帆が 背中の うしろ。ほかは 帆が 手前に かかる
   const behind = gl.facing === 'down';
-  if (behind) drawSail(ctx, sx + 16, by - 24, gl.facing, open, frame);
+  const stripe = s.game.save.flags[SAIL_BLUE_FLAG] ? '#3a78c8' : '#d04a3a';
+  if (behind) drawSail(ctx, sx + 16, by - 24, gl.facing, open, frame, stripe);
   drawChar(ctx, sheet, sx, by, p.facing, 0, false);
-  if (!behind) drawSail(ctx, sx + 16, by - 24, gl.facing, open, frame);
+  if (!behind) drawSail(ctx, sx + 16, by - 24, gl.facing, open, frame, stripe);
 }
 
-/** かざうけの ほ（三角の 帆。cx は 真ん中、y は 帆の 下の ふち） */
-function drawSail(ctx: CanvasRenderingContext2D, cx: number, y: number, facing: Facing, open: number, frame: number): void {
+/** 帆の しまが あおく なる しるし（あまのふちの 依頼 Q56 の ごほうび） */
+export const SAIL_BLUE_FLAG = 'mh_am_sail_blue';
+
+/** かざうけの ほ（三角の 帆。cx は 真ん中、y は 帆の 下の ふち。stripe は しまの 色） */
+function drawSail(ctx: CanvasRenderingContext2D, cx: number, y: number, facing: Facing, open: number, frame: number, stripe = '#d04a3a'): void {
   const side = facing === 'left' || facing === 'right';
   const half = Math.round((side ? 18 : 30) * open);
   if (half < 2) return;
@@ -752,9 +756,9 @@ function drawSail(ctx: CanvasRenderingContext2D, cx: number, y: number, facing: 
     if (botY <= topY) continue;
     const xx = Math.round(cx + x);
     px(ctx, xx, topY - 1, '#3a2a20', 1, botY - topY + 2);
-    const stripe = Math.abs(x) % 10 < 4;
-    px(ctx, xx, topY, stripe ? '#d04a3a' : '#f4ecd8', 1, botY - topY);
-    if (x < 0 && !stripe) px(ctx, xx, topY, '#ffffff', 1, 1);
+    const band = Math.abs(x) % 10 < 4;
+    px(ctx, xx, topY, band ? stripe : '#f4ecd8', 1, botY - topY);
+    if (x < 0 && !band) px(ctx, xx, topY, '#ffffff', 1, 1);
   }
   // 骨
   px(ctx, Math.round(cx) - half, y + 1, '#6a4424', half * 2 + 1, 1);

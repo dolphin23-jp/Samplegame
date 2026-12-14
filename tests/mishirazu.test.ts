@@ -5,7 +5,7 @@
  * - どの マス（ときの しま・ときの もんの いりえ・うみの そこ を ふくむ）からも どの 窓でも ふなつきへ もどれる（とじこめられない）
  * - ときの しま・ときの もんは 窓の ときだけ ひらく。どの しまも 2 つ 以上の 窓が ある
  * - かがみじまの まぼろしの かがみ・おとぎの にわ（3 つの 霧の にわ）・きりの ね の から
- * - トレーナーの 段・タッグ（できごとの 数 6）・登録
+ * - トレーナーの 段・タッグ（できごとの 数 7）・登録
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { ITEMS } from '../src/data/items';
@@ -24,6 +24,7 @@ import {
 } from '../src/world/mihate/mishirazu/sea';
 import { DISCIPLES, GAPS, GARDENS, OTOGI, TRIAL_MITSUKE } from '../src/world/mihate/mishirazu/trial';
 import { MITSUKE, STONE2, TRIAL_DOOR } from '../src/world/mihate/mishirazu/village';
+import { ACT3_TAG_INC } from '../src/world/mihate/amanofuchi/flags';
 import { TOOL_FLAGS } from '../src/world/mihate/toolDelivery';
 import { PARTNERS } from '../src/world/trainers/partners';
 import { TRAINERS } from '../src/world/trainers';
@@ -354,10 +355,13 @@ describe('ミシラズの トレーナー・できごと・登録', () => {
     expect(TRAINERS.mh_leader_otogi.face).toBeTruthy();
   });
 
-  it('ニジミ: エース 57 / 62。タッグは ふたりぐみ で ハコベ（hakobe_tag3）と くむ', () => {
+  it('ニジミ: エース 57 / 62。タッグ（できごと 7）は ふたりぐみ で ハコベ（hakobe_tag3）と くむ', () => {
     expect([lv('mh_admin_nijimi_mi', 6), lv('mh_admin_nijimi_mi', 7)]).toEqual([57, 62]);
     expect(TRAINERS.mh_admin_nijimi_mi.bgm).toBe('mh_admin_battle');
     expect(TRAINERS.mh_tag_mishirazu.format).toBe('double');
+    // 第3幕の タッグは 2 つめの できごと（ふやす まえの 数が 7。あまのふちと おなじ きまり）
+    expect(ACT3_TAG_INC).toBe(7);
+    expect(MI.tagAct3).toBe('mh_mi_tag_done');
     const p = PARTNERS.hakobe_tag3;
     expect(p).toBeTruthy();
     expect(Object.keys(p.tiers ?? {}).map(Number).sort()).toEqual([6, 7]);

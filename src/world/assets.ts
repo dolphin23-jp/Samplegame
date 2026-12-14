@@ -71,6 +71,9 @@ export const BUILDINGS: Record<string, { w: number; h: number; door: [number, nu
   cave_house_b: { w: 5, h: 5, door: [2, 4] },
   // ミハテ ソコゾラの ほしよみの やかた（まるい 星の まど・とおめがね）
   star_hall: { w: 7, h: 6, door: [3, 5] },
+  // ミハテ あまのふちの きりぶえの やぐら（木の やぐらに ふえの つつ）と、上の 半分が くずれた あと
+  kiribue_tower: { w: 6, h: 8, door: [3, 7] },
+  kiribue_tower_broken: { w: 6, h: 8, door: [3, 7] },
 };
 
 /** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */
@@ -99,6 +102,9 @@ export const DECOR = [
   'crystal_lamp_off', 'crystal_lamp_on', 'crystal_mirror_a', 'crystal_mirror_b', 'light_spring', 'crystal_door',
   'big_crystal_dim', 'big_crystal', 'star_stone_off', 'star_stone_on', 'fog_crystal', 'crystal_cluster', 'reset_stone',
   'mural', 'sand_pile',
+  // 本編（ミハテ）の 雲の 上の 高原（あまのふち・イタダキむら）
+  'windsock', 'glider_rack', 'rock_post', 'drift_rock', 'race_flag', 'race_flag_blue', 'fog_horn', 'fog_horn_broken',
+  'windmill_small', 'windmill', 'tensoku_far',
   // 本編（ミハテ）の 霧の うみの のろし台の 町（ノロシ）
   'light_road', 'net_rack', 'bollard', 'fog_bell',
   // 本編（ミハテ）の きりの うみ（ミシラズの うみ・ミツケじま・ときの しま）

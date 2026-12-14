@@ -18,6 +18,7 @@ import { CAMPAIGN_INFO } from '../src/world/campaign';
 import { allEncounters } from '../src/world/encounters';
 import { ALL_MAPS } from '../src/world/maps';
 import { MIHATE_AREAS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate';
+import { AM } from '../src/world/mihate/amanofuchi/flags';
 import { AF } from '../src/world/mihate/ashinami/flags';
 import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { MD, YO } from '../src/world/mihate/chuuban/flags';
@@ -36,7 +37,7 @@ import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
 
 /** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す） */
-const LATER_MAPS = new Set<string>(['sokozora_gate', 'amanofuchi', 'toomi']);
+const LATER_MAPS = new Set<string>(['sokozora_gate', 'toomi']);
 
 const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
 const npcSprites = new Set<string>(NPC_SPRITES);
@@ -91,6 +92,8 @@ const setFlags = new Set<string>([
   ...[...source.matchAll(/\.set\(MI\.([a-zA-Z0-9]+)/g)].map((m) => MI[m[1] as keyof typeof MI]),
   ...(source.includes('s.set(GARDENS[i].flag)') ? GARDENS.map((g) => g.flag) : []),
   ...(source.includes('script: fakeScript(f.flag)') ? [MI.fake1, MI.fake2] : []),
+  // あまのふちの フラグ表（amanofuchi/flags.ts の AM）: s.set(AM.xxx)
+  ...[...source.matchAll(/\.set\(AM\.([a-zA-Z0-9]+)/g)].map((m) => AM[m[1] as keyof typeof AM]),
   // ノロシの フラグ表（noroshi/flags.ts の NO）と 道具の 届け（toolDelivery.ts の TOOL_FLAGS）
   ...[...source.matchAll(/\.set\(NO\.([a-zA-Z0-9]+)/g)].map((m) => NO[m[1] as keyof typeof NO]),
   ...[...source.matchAll(/\.set\(TOOL_FLAGS\.([a-zA-Z0-9]+)/g)].map((m) => TOOL_FLAGS[m[1] as keyof typeof TOOL_FLAGS]),
