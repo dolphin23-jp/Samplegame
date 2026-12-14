@@ -41,7 +41,7 @@ const KAZEBUKURO = sp('kazebukuro_mihate', 'kazebukuro');
 
 export const ISAGO_TRAINERS: TrainerDef[] = [
   // ---- かれのみち（sokusen8）
-  route('mh_is_r8_hama', 'すなわたり', 'ハマ', 'hiker', [mon('sunaoyogi', 28), mon('kobuko', 29)],
+  route('mh_is_r8_hama', 'すなわたり', 'ハマ', 'mh_nomad', [mon('sunaoyogi', 28), mon('kobuko', 29)],
     'すなの うみへ いくのか？\nまずは あたしと しょうぶ！', 'すなに あしを とられた きぶん……。',
     'ながれずなは みちを はずれると\nのまれるよ。 かげと すじを みな。'),
   route('mh_is_r8_roku', 'たびの しょうにん', 'ロク', 'mh_merchant', [mon('mihariko', 29), mon('kosodoro', 29), mon(KAZEBUKURO, 30)],
@@ -52,18 +52,18 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     'にしへ いくほど くさが へって\nすなが ふえて いくんだ。'),
 
   // ---- すなぞこみち（sokusen9）
-  route('mh_is_r9_sayu', 'すなわたり', 'サユ', 'ace_f', [mon('yoimachi', 30), mon('sunaoyogi', 30)],
+  route('mh_is_r9_sayu', 'すなわたり', 'サユ', 'mh_nomad', [mon('yoimachi', 30), mon('sunaoyogi', 30)],
     'たにの そこは すずしいの。\nひとやすみ ついでに しょうぶ！', 'すずしく なりすぎた……。',
     'ひがしの もんの さきは ソコゾラ。\nそらが ちかい くに なんだって。'),
   route('mh_is_r9_muro', 'いせきほり', 'ホリベ', 'mh_miner', [mon('kiraseki', 30), mon('kobuko', 31), mon('uwabami', 31)],
     'この たにの いわには むかしの\nいきものの あとが あるんだ！', 'ほりあてたのは きみ だね。',
     'やわらかい すなの くぼみに\nなにか うまってる らしいよ。'),
-  route('mh_is_r9_jin', 'すなわたり', 'ジン', 'ace_m', [mon('kamakuran_mihate', 31), mon('mokumoku', 32)],
-    'たにを ぬける まえに\nおれを ぬいて いけ！', 'ぬかれた……！',
-    'たにの ひがしの だなに ひびの いわ。\nわれば なにか あるかもな。'),
+  route('mh_is_r9_jin', 'すなわたり', 'ヒサゴ', 'mh_nomad', [mon('kamakuran_mihate', 31), mon('mokumoku', 32)],
+    'たにを ぬける まえに\nあたしを ぬいて いきな！', 'ぬかれた……！',
+    'たにの ひがしの だなに ひびの いわ。\nわれば なにか あるかもね。'),
 
   // ---- イサゴの うみ
-  route('mh_is_f_taki', 'すなわたり', 'タキ', 'ace_f', [mon('kamakuran_mihate', 32), mon('sunaoyogi', 33)],
+  route('mh_is_f_taki', 'すなわたり', 'タキ', 'mh_nomad', [mon('kamakuran_mihate', 32), mon('sunaoyogi', 33)],
     'ひざしの つよい ひは\nこの こが げんきに なるの！', 'あつさに まけた わ……。',
     'すなあらしの ひは まわりが\nみえなく なる。 むりは しない こと。'),
   route('mh_is_f_maruka', 'かげはかり', 'マルカ', 'scientist', [mon('mihariko', 32), mon('kagehakari', 34)],
@@ -75,8 +75,8 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
   route('mh_is_f_gou', 'やまあるき', 'ゴウ', 'hiker', [mon('kuwamogu', 33), mon('okibi', 34)],
     'ほねの いわまで のぼったぞ！\nつぎは しょうぶの やまだ！', 'のぼりより きつかった……。',
     'ほねの いわは むかしの いきものの\nほね だって はなしも あるぞ。'),
-  route('mh_is_f_kaza', 'すなわたり', 'カザ', 'ace_m', [mon(KAZEBUKURO, 34), mon('mokumoku', 34)],
-    'すなあらしは おれの みかた！\nふきとばして やるぜ！', 'かぜが やんだ……。',
+  route('mh_is_f_kaza', 'すなわたり', 'カザ', 'mh_nomad', [mon(KAZEBUKURO, 34), mon('mokumoku', 34)],
+    'すなあらしは あたしの みかた！\nふきとばして あげる！', 'かぜが やんだ……。',
     'あらしの あとは すなが うごいて\nうもれた ものが でて くるんだ。'),
   route('mh_is_f_asagi', 'いせきほり', 'アサギ', 'mh_miner', [mon('kiraseki', 33), mon('kanatokage', 35)],
     'かんそくじょの まわりは わたしの\nほりば！ じゃまは させない！', 'ほりあてたのは きみの ほう か。',
@@ -84,11 +84,11 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
   route('mh_is_f_mitsu', 'ほしよみ', 'ミツ', 'mh_starreader', [mon('kujiko', 33), mon('daikichi', 35)],
     'ほしの ない きたを しってる？\nむかしの ちずに かいて あるのよ。', 'ふしぎな ちからを かんじた……。',
     'きたは ふたつ ある。 ひとつは ほし、\nもうひとつは …… なんだった かしら。'),
-  route('mh_is_f_pair', 'すなわたりの ふたり', 'ナギと ナミ', 'ace_m',
+  route('mh_is_f_pair', 'すなわたりの ふたり', 'ナギと ナミ', 'mh_nomad',
     [mon('sunaoyogi', 34), mon('kobuko', 34), mon(KAZEBUKURO, 35), mon('kamakuran_mihate', 35)],
     'ふたりで わたれば すなの うみも\nこわく ない！ しょうぶ！', 'ふたりで まけた……。',
     'ほんものの いずみは ひるの まぼろしの\nなかに ひとつ だけ あるの。',
-    { sprite2: 'ace_f', format: 'double', prize: 44 }),
+    { sprite2: 'mh_nomad', format: 'double', prize: 44 }),
 
   // ---- うもれた かんそくじょ
   route('mh_is_o_muro', 'いせきほり', 'ムロ', 'mh_miner', [mon('kiraseki', 36), mon('kanatokage', 37)],
@@ -130,7 +130,7 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     intro: 'ふたり と ふたり！\nにぎやかで いいねえ！', lose: 'ありゃりゃ、 ぬりつぶされたのは\nこっち だったか！', after: '……' },
 
   // ---- はりの とけいだい（かじや 38〜40 / 44〜46 / 50〜52）
-  { id: 'mh_tr_isago_1', cls: 'かじや', name: 'ネジ', sprite: 'worker', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_isago_1', cls: 'かじや', name: 'ネジ', sprite: 'mh_smith', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
     party: [mon('kuwamogu', 38), mon('sakigake', 39)],
     tiers: tiers([mon('kuwamogu', 38), mon('sakigake', 39)], [
       [mon('kuwamogu', 44), mon('sakigake', 45), mon('torokkon', 45)],
@@ -138,7 +138,7 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     ]),
     intro: 'とけいの はりは 2ほん！\nどちらも まわさないと とおれないぞ！', lose: 'はりが…… ずれた……。',
     after: 'みじかい はりと ながい はり、\nおなじ がわに よせて ごらん。' },
-  { id: 'mh_tr_isago_2', cls: 'かじや', name: 'トキ', sprite: 'ace_f', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_isago_2', cls: 'かじや', name: 'トキ', sprite: 'mh_smith', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
     party: [mon('kagehakari', 38), mon('fuusha', 39), mon('kuwamogu', 39)],
     tiers: tiers([mon('kagehakari', 38), mon('fuusha', 39), mon('kuwamogu', 39)], [
       [mon('kagehakari', 44), mon('fuusha', 45), mon('kuwamogu', 45)],
@@ -146,13 +146,13 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     ]),
     intro: 'ひなたは あつくて あるけない。\nかげを えらんで すすむ のよ！', lose: 'かげが…… きえた……。',
     after: 'はしらの かげは おひさまの\nはんたいに のびるの。' },
-  { id: 'mh_tr_isago_3', cls: 'かじや', name: 'カナメ', sprite: 'ace_m', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_isago_3', cls: 'かじや', name: 'カナメ', sprite: 'mh_smith', ai: 2, prize: 44, bgm: 'mh_trainer_battle',
     party: [mon('torokkon', 39), mon('sakigake', 39), mon('kagehakari', 40)],
     tiers: tiers([mon('torokkon', 39), mon('sakigake', 39), mon('kagehakari', 40)], [
       [mon('torokkon', 45), mon('sakigake', 45), mon('kagehakari', 46)],
       [mon('torokkon', 51), mon('fuusha', 51), mon('kagehakari', 52)],
     ]),
-    intro: 'この うえで ヤスリさんが まってる。\nさいごの はりは おれだ！', lose: 'ぴたり と あって しまった。',
+    intro: 'この うえで ヤスリさんが まってる。\nさいごの はりは あたしだ！', lose: 'ぴたり と あって しまった。',
     after: 'ヤスリさんは しずかな ひと だけど\nしょうぶは だれより せいかく だよ。' },
 
   // ---- しるべもり ヤスリ（はがね）

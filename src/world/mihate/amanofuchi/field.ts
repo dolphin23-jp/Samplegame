@@ -262,10 +262,10 @@ function objects(): MapObj[] {
     prop('windmill_small', 57, 52), prop('windmill_small', 88, 46), prop('windmill_small', 6, 78),
     prop('cairn', 24, 52), prop('cairn', 66, 36), prop('cairn', 90, 84),
     // トレーナー（道から すこし はずれた 所）
-    { kind: 'trainer', x: 9, y: 70, trainer: 'mh_am_t_hayase', sprite: 'ace_m', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 22, y: 26, trainer: 'mh_am_t_oroshi', sprite: 'hiker', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 9, y: 70, trainer: 'mh_am_t_hayase', sprite: 'mh_glider_m', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 22, y: 26, trainer: 'mh_am_t_oroshi', sprite: 'mh_runner', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 16, y: 10, trainer: 'mh_am_t_hibari', sprite: 'mh_glider', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 63, y: 42, trainer: 'mh_am_t_iwao', sprite: 'hiker', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 63, y: 42, trainer: 'mh_am_t_iwao', sprite: 'mh_runner', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 76, y: 52, trainer: 'mh_am_t_kazane', sprite: 'ace_f', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 88, y: 14, trainer: 'mh_am_t_kurama', sprite: 'mystic', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 65, y: 78, trainer: 'mh_am_t_pair', sprite: 'boy', facing: 'right', sight: 2 },
@@ -273,7 +273,7 @@ function objects(): MapObj[] {
     // Q56 の のりて（はたの そば）
     { kind: 'trainer', x: 27, y: 12, trainer: 'mh_am_race_1', sprite: 'boy', facing: 'right', sight: 1 },
     { kind: 'trainer', x: 89, y: 42, trainer: 'mh_am_race_2', sprite: 'lass', facing: 'left', sight: 1 },
-    { kind: 'trainer', x: 61, y: 66, trainer: 'mh_am_race_3', sprite: 'ace_m', facing: 'right', sight: 1 },
+    { kind: 'trainer', x: 61, y: 66, trainer: 'mh_am_race_3', sprite: 'girl', facing: 'right', sight: 1 },
     // 人
     { kind: 'npc', x: 5, y: 62, sprite: 'hiker', facing: 'right', move: 'look', script: async (s) => {
       await s.say('ここから さきは くもの うえの たかはら。\nあしもとの くもは ふめないぞ。', 'たびびと');

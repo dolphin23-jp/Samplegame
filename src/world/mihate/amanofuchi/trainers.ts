@@ -15,12 +15,12 @@ const FIELD = { ai: 2 as const, prize: 52, bgm: 'mh_trainer_battle' };
 
 export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
   // ---- あまのふち（amanofuchi。55〜61）
-  { id: 'mh_am_t_hayase', cls: 'かざうけ', name: 'ハヤセ', sprite: 'ace_m', ...FIELD,
+  { id: 'mh_am_t_hayase', cls: 'かざうけ', name: 'ハヤセ', sprite: 'mh_glider_m', ...FIELD,
     party: [mon('sorautai', 55), mon('mineoroshi', 56)],
     intro: 'くもの うえの はらへ ようこそ！\nかぜの あいさつ、 うけて みな！',
     lose: 'むかいかぜ だった……！',
     after: 'とびだしだいの まえの かぜの すじ、\nあれが のぼりかぜ だよ。' },
-  { id: 'mh_am_t_oroshi', cls: 'いわはしり', name: 'オロシ', sprite: 'hiker', ...FIELD,
+  { id: 'mh_am_t_oroshi', cls: 'いわはしり', name: 'オロシ', sprite: 'mh_runner', ...FIELD,
     party: [mon('hakuunseki', 56), mon('kanabou_mihate', 56), mon('zeppeki', 57)],
     intro: 'おかを かけのぼる まいにちの\nくんれん！ じゃまするなら しょうぶ！',
     lose: 'いきが きれた……。',
@@ -30,7 +30,7 @@ export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
     intro: 'うきいわを まってるの。\nまつ あいだ、 しょうぶ しよう！',
     lose: 'いわより さきに\nまけちゃった……。',
     after: 'あさは ひがし、 ゆうがたは にし。\nいわの じかんを おぼえてね。' },
-  { id: 'mh_am_t_iwao', cls: 'いわはしり', name: 'イワオ', sprite: 'hiker', ...FIELD,
+  { id: 'mh_am_t_iwao', cls: 'いわはしり', name: 'イワオ', sprite: 'mh_runner', ...FIELD,
     party: [mon('hakuunseki', 58), mon('kanabou_mihate', 58)],
     intro: 'たかだいの いわは おれの いわ！\nとおりたければ かって いけ！',
     lose: 'いわが くだけた……！',
@@ -74,7 +74,7 @@ export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
     intro: 'まとの みなみの はたは\nわたしの なわばり！',
     lose: 'なわばり、\nとられた……。',
     after: 'まとの はたは ふもとの だいから\nみなみへ とべば すぐ だよ。' },
-  { id: 'mh_am_race_3', cls: 'かざうけの こ', name: 'ナギ', sprite: 'ace_m', ...FIELD, prize: 48,
+  { id: 'mh_am_race_3', cls: 'かざうけの こ', name: 'ナギ', sprite: 'girl', ...FIELD, prize: 48,
     party: [mon('ayatori_mihate', 58), mon('kanabou_mihate', 59)],
     intro: 'こじまの はたは うきいわ でしか\nいけない！ じかんを よんだ？',
     lose: 'じかんを よまれた……！',

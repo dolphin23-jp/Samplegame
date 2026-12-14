@@ -2,8 +2,8 @@
  * ハテナシ（第1幕 東）の トレーナー（docs/v2/STORY.md §11.27。手持ちの レベルは WORLD.md §5）。
  * - 道の トレーナーは 手持ちを 固定（あぜみち・すすきみち 8〜12、ハテナシ 11〜15）。
  * - 試練の 弟子・ぬりて・アブミは 証の 数で 段（tiers）を かえる。
- * 絵: のうふ（mh_farmer）・のりて（mh_rider）・みならい そくずし（mh_apprentice_*）・たびの しょうにん（mh_merchant）は ミハテの 絵
- * （WORLD.md §7.2。マップの 歩く 絵と 同じ もの）。むれかい・くさばなずき などは まだ 体験版の 絵。
+ * 絵: のうふ（mh_farmer）・のりて（mh_rider）・みならい そくずし（mh_apprentice_*）・たびの しょうにん（mh_merchant）・
+ * むれかい（mh_herder。わだちの 試練の 弟子も）・くさばなずき（mh_flowergirl）は ミハテの 絵（WORLD.md §7.2。マップの 歩く 絵と 同じ もの）。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
 import { bossParty } from '../bossBuild';
@@ -47,7 +47,7 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     intro: 'かぜみちの よこで まちぶせ！\nのりての しょうぶ、 うけてみな！',
     lose: 'かぜが……\nやんだ……。',
     after: 'かぜみちの うえでは しょうぶ\nしないの。 はこばれちゃうから。' },
-  { id: 'mh_ha_nobu', cls: 'むれかい', name: 'ノブ', sprite: 'hiker', ...ROUTE, prize: 32,
+  { id: 'mh_ha_nobu', cls: 'むれかい', name: 'ノブ', sprite: 'mh_herder', ...ROUTE, prize: 32,
     party: [mon('hanekoma', 13), mon('hanekoma', 13), mon('hanekoma', 14)],
     intro: 'むれを まもるのが おれの しごと！\nちかづく やつは しょうぶだ！',
     lose: 'むれより さきに\nおれが まいっちまった。',
@@ -57,7 +57,7 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     intro: 'くさの なかに かくれてたんだ！\nみつかったら しょうぶ だ！',
     lose: 'かくれんぼも しょうぶも\nまけた……。',
     after: 'たかい くさの おくに なにか\nおちてたよ。 ひろって みな。' },
-  { id: 'mh_ha_yuri', cls: 'くさばなずき', name: 'ユリ', sprite: 'lass', ...ROUTE,
+  { id: 'mh_ha_yuri', cls: 'くさばなずき', name: 'ユリ', sprite: 'mh_flowergirl', ...ROUTE,
     party: [mon('watabo', 13), mon('watabo', 12), mon('oriko', 13)],
     intro: 'はなの わの はな、 ふんでない？\n…… なら しょうぶ しましょ！',
     lose: 'はなの ように\nちって しまったわ。',
@@ -117,13 +117,13 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     after: '……' },
 
   // ---- まきばの しれん（弟子 段階 0 / 1 / 2 で 15〜17 / 20〜22 / 26〜28）
-  { id: 'mh_tr_wadachi_1', cls: 'しるべの でし', name: 'クツワ', sprite: 'ace_m', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_wadachi_1', cls: 'しるべの でし', name: 'クツワ', sprite: 'mh_herder', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('pettan', 15), mon('hanekoma', 16)],
     tiers: { 0: [mon('pettan', 15), mon('hanekoma', 16)], 1: [mon('pettan', 20), mon('hanekoma', 21)], 2: [mon('kineusa', 26), mon('hanekoma', 27)] },
     intro: '1くかくめの クツワ！\nむれおいの まえに しょうぶだ！',
     lose: 'おしかたが うまい ひとは\nしょうぶも うまいのか……。',
     after: 'こどもは まうしろから。\nななめからは おせないよ。' },
-  { id: 'mh_tr_wadachi_2', cls: 'しるべの でし', name: 'オケ', sprite: 'hiker', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_wadachi_2', cls: 'しるべの でし', name: 'オケ', sprite: 'mh_herder', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('kayane', 16), mon('urinbo', 16), mon('hanekoma', 17)],
     tiers: {
       0: [mon('kayane', 16), mon('urinbo', 16), mon('hanekoma', 17)],
@@ -133,7 +133,7 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     intro: '2くかくめの オケ！ いわを よける\nみちすじ、 みえてるか？',
     lose: 'みえてた みたい だな……。',
     after: 'まわりこむ ときは こどもを\nおいこさない ように ね。' },
-  { id: 'mh_tr_wadachi_3', cls: 'しるべの でし', name: 'ワラ', sprite: 'ace_f', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_wadachi_3', cls: 'しるべの でし', name: 'ワラ', sprite: 'mh_herder', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('itomaki_mihate', 16), mon('pettan', 17), mon('hanekoma', 17)],
     tiers: {
       0: [mon('itomaki_mihate', 16), mon('pettan', 17), mon('hanekoma', 17)],

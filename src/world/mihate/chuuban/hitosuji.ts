@@ -174,7 +174,7 @@ export const HITOSUJI: MapDef = {
       await s.say('きりの なかで ずっと\nふねの おとを まって おったよ。', 'おばあさん');
       await s.say('わたしの まごに あいに\nいかなくちゃ。 ありがとうね。', 'おばあさん');
     } }),
-    { kind: 'trainer', x: 30, y: 45, trainer: 'mh_hs_sendou', sprite: 'sailor', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 30, y: 45, trainer: 'mh_hs_sendou', sprite: 'mh_boatman', facing: 'left', sight: 3 },
     // わたしぶねの いた（Q29。霧が はれた あと 3 まい）
     item(M, 1, 31, 16, 'fune_ita', { showIf: F.midpointDone }),
     item(M, 2, 9, 30, 'fune_ita', { showIf: F.midpointDone }),

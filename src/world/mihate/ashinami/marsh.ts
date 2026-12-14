@@ -329,7 +329,7 @@ function objects(): MapObj[] {
   // ---- トレーナー（道から すこし はなれて。sight が 道に かからない）
   o.push(
     { kind: 'trainer', x: 50, y: 13, trainer: 'mh_as_kogame', sprite: 'fisher', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 64, y: 20, trainer: 'mh_as_suzu', sprite: 'lass', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 64, y: 20, trainer: 'mh_as_suzu', sprite: 'mh_flowergirl', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 31, y: 27, trainer: 'mh_as_hama', sprite: 'mh_apprentice_f', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 44, y: 30, trainer: 'mh_as_noboru', sprite: 'hiker', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 24, y: 64, trainer: 'mh_as_tsuta', sprite: 'bugkid', facing: 'up', sight: 2 },

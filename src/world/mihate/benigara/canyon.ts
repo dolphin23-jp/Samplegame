@@ -227,11 +227,11 @@ function objects(): MapObj[] {
       await s.say('いちど あければ ずっと\nちかみちに なるぞい。', 'おじいさん');
     } },
     // トレーナー
-    { kind: 'trainer', x: 22, y: 5, trainer: 'mh_be_t_sora', sprite: 'ace_f', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 22, y: 5, trainer: 'mh_be_t_sora', sprite: 'mh_climber', facing: 'down', sight: 3 },
     { kind: 'trainer', x: 12, y: 19, trainer: 'mh_be_t_kanta', sprite: 'mh_miner', facing: 'right', sight: 3 },
-    { kind: 'trainer', x: 46, y: 20, trainer: 'mh_be_t_iwana', sprite: 'ace_m', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 46, y: 20, trainer: 'mh_be_t_iwana', sprite: 'mh_climber', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 16, y: 40, trainer: 'mh_be_t_tetsu', sprite: 'mh_miner', facing: 'up', sight: 3 },
-    { kind: 'trainer', x: 38, y: 56, trainer: 'mh_be_t_hikari', sprite: 'ace_f', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 38, y: 56, trainer: 'mh_be_t_hikari', sprite: 'mh_climber', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 47, y: 50, trainer: 'mh_be_t_bros', sprite: 'mh_miner', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 48, y: 50, trainer: 'mh_be_t_bros', id: 'bros2', sprite: 'boy', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 13, y: 71, trainer: 'mh_be_t_goro', sprite: 'hiker', facing: 'right', sight: 3 },

@@ -67,7 +67,7 @@ export const SOKUSEN8: MapDef = {
     prop('big_rock', 34, 26, { w: 3, h: 2 }), prop('lone_tree', 40, 30),
     { kind: 'trainer', x: 38, y: 17, trainer: 'mh_is_r8_ganji', sprite: 'hiker', facing: 'down', sight: 3 },
     { kind: 'trainer', x: 22, y: 17, trainer: 'mh_is_r8_roku', sprite: 'mh_merchant', facing: 'up', sight: 2 },
-    { kind: 'trainer', x: 12, y: 18, trainer: 'mh_is_r8_hama', sprite: 'hiker', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 12, y: 18, trainer: 'mh_is_r8_hama', sprite: 'mh_nomad', facing: 'right', sight: 3 },
     item(M, 1, 40, 4, 'good_capsule', { count: 2 }),
     item(M, 2, 26, 33, 'drop_m'),
     item(M, 3, 45, 6, 'repel_m', { hidden: true }),

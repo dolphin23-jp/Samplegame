@@ -4,8 +4,8 @@
  * - 試練の 弟子（くすりし）・ぬりて・ヒシは 証の 数で 段（tiers）を かえる。
  * - ヒシ（どく。STORY.md §3.9）: 段階 0 は 小さな どくと どろの 子（2 匹・14）、段階 1 は どくを まく 子と じぶんを なおす
  *   ささえ役を 足す（3 匹・26）、段階 2 は 雨を よぶ 子と どく・みずの エース（湿原の ぬしの ような ハンザキ。4 匹・31）。
- * 絵: あしかり（mh_reedcutter）・しおひがり（mh_clamdigger）・みならい そくずし（mh_apprentice_*）は ミハテの 絵
- * （WORLD.md §7.2。マップの 歩く 絵と 同じ もの）。くすりし などは まだ 体験版の 絵。
+ * 絵: あしかり（mh_reedcutter）・しおひがり（mh_clamdigger）・みならい そくずし（mh_apprentice_*）・くすりし（mh_apothecary）・
+ * くさばなずき（mh_flowergirl）は ミハテの 絵（WORLD.md §7.2。マップの 歩く 絵と 同じ もの）。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
 import { bossParty } from '../bossBuild';
@@ -45,7 +45,7 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     intro: 'しおみばしらが くるって\nりょうに ならん！ やつあたり だ！',
     lose: 'あたる あいてを\nまちがえた……。',
     after: 'しおの よみかたは\nしおみばしらの めもりで おぼえるんだ。' },
-  { id: 'mh_as_suzu', cls: 'くさばなずき', name: 'スズ', sprite: 'lass', ...ROUTE,
+  { id: 'mh_as_suzu', cls: 'くさばなずき', name: 'スズ', sprite: 'mh_flowergirl', ...ROUTE,
     party: [mon('zazenbo', 14), mon('komai', 14)],
     intro: 'あしの はなが さく ころね。\nしょうぶ しましょ！',
     lose: 'はなより さきに\nわたしが しおれたわ。',
@@ -138,13 +138,13 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     after: '……' },
 
   // ---- くすりの ぬまぞの（弟子 くすりし。段階 0 / 1 / 2 で 15〜17 / 20〜22 / 26〜28）
-  { id: 'mh_tr_takayuka_1', cls: 'くすりし', name: 'ハッカ', sprite: 'lass', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_takayuka_1', cls: 'くすりし', name: 'ハッカ', sprite: 'mh_apothecary', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('komai', 15), mon('zazenbo', 16)],
     tiers: { 0: [mon('komai', 15), mon('zazenbo', 16)], 1: [mon('komai', 20), mon('zazenbo', 21)], 2: [mon('bugakuhime', 26), mon('zazenbo', 27)] },
     intro: 'ひとつめの いけの ハッカ！\nにがい しょうぶ、 のめる？',
     lose: 'あら、 にがく なかった？',
     after: 'ハンドルを まわすと\nいけの みずが あがったり さがったり。' },
-  { id: 'mh_tr_takayuka_2', cls: 'くすりし', name: 'ドクダ', sprite: 'scientist', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_takayuka_2', cls: 'くすりし', name: 'ドクダ', sprite: 'mh_apothecary', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('sansho_mihate', 16), mon('yagori_mihate', 16), mon('komai', 17)],
     tiers: {
       0: [mon('sansho_mihate', 16), mon('yagori_mihate', 16), mon('komai', 17)],
@@ -154,7 +154,7 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     intro: 'ふたつめの いけの ドクダ！\nうきあしと どろの みち、 よめるかな？',
     lose: 'みずの よみが\nたりなかった……。',
     after: 'しまの うえの ハンドルで\nもういちど みずを さげて ごらん。' },
-  { id: 'mh_tr_takayuka_3', cls: 'くすりし', name: 'センブ', sprite: 'mystic', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_takayuka_3', cls: 'くすりし', name: 'センブ', sprite: 'mh_apothecary', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('zazenbo', 16), mon(sp('dokumi', 'komai'), 17), mon('sansho_mihate', 17)],
     tiers: {
       0: [mon('zazenbo', 16), mon(sp('dokumi', 'komai'), 17), mon('sansho_mihate', 17)],

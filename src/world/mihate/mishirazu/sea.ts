@@ -341,7 +341,7 @@ function objects(): MapObj[] {
     // ---- にし: ブイの こじま（しるべいし 1）
     prop('shirube_stone', STONE1.x, STONE1.y, { script: stone1Script }),
     sign(52, 18, 'ブイの こじま\nブイの みちの にしの はし', { style: 'post' }),
-    { kind: 'trainer', x: 48, y: 17, trainer: 'mh_mi_t_shima1', sprite: 'fisher', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 48, y: 17, trainer: 'mh_mi_t_shima1', sprite: 'mh_islander', facing: 'down', sight: 3 },
     // きりの こじま（まいごの こ）
     { kind: 'npc', id: 'mi_kid', x: KID.x, y: KID.y, sprite: 'girl', facing: 'down', move: 'look', hideIf: MI.kidFound, script: kidScript },
     prop('lamp_buoy', KID.x + 3, KID.y - 1),
@@ -354,7 +354,7 @@ function objects(): MapObj[] {
       await s.say('…… しっ。 こえを おおきく しないで。\nしまの ことは そとの ひとに ないしょ。', 'しまびと');
       await s.say('きりの ひだけ はまに でるの。\nきりが あれば みつからない から。', 'しまびと');
     } },
-    { kind: 'trainer', x: 31, y: 54, trainer: 'mh_mi_t_shima2', sprite: 'hiker', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 31, y: 54, trainer: 'mh_mi_t_shima2', sprite: 'mh_islander', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 17, y: 42, trainer: 'mh_mi_d_kyoudai', sprite: 'boy', facing: 'down', sight: 3 },
     { kind: 'trainer', x: 18, y: 42, trainer: 'mh_mi_d_kyoudai', sprite: 'girl', facing: 'down', sight: 3 },
     item(M, 7, 15, 50, 'net_capsule'),

@@ -48,16 +48,25 @@ if want trainers; then
 fi
 
 # 道の トレーナーの 肩書きの 絵（WORLD.md §7.2。体験版の 絵の 代わりを なくす）。歩く 絵は 1 人 1 枚、戦闘の 絵は 1 枚に 3〜4 人
-ROAD_CHARS="mh_apprentice_m:43 mh_apprentice_f:44 mh_merchant:43 mh_miner:43 mh_farmer:43 mh_clamdigger:40:2
-mh_starreader:45 mh_glider:44 mh_rider:44 mh_reedcutter:42"
-ROAD_TRAINERS="mh10:mh_apprentice_m,mh_apprentice_f,mh_merchant,mh_miner mh11:mh_farmer,mh_rider,mh_reedcutter"
+# 名前:背の高さ[:regrid の ふくらまし]。--fit-frame で 帽子・荷物・道具が 32 ドットの 枠から はみだす ぶんを 切らずに おさめる
+# （横むきの 段は 2 ドットまで ずらし、それでも 出る ぶんは 体の 芯より 外だけ ちぢめる）ので、大人も 46 ドットに できる。
+# 2 かいめ（mh_climber から あと）は 体験版の 絵を かりて いた 11 の 肩書き。mh_flowergirl・mh_runner は 白い 背景つきで
+# とどいたので keybg.py で 抜いてから 切る
+ROAD_CHARS="mh_apprentice_m:43 mh_apprentice_f:44 mh_merchant:46 mh_miner:46 mh_farmer:46 mh_clamdigger:40:2
+mh_starreader:45 mh_glider:44 mh_rider:44 mh_reedcutter:45
+mh_climber:44 mh_nomad:45 mh_herder:45 mh_islander:46 mh_apothecary:44 mh_smith:45 mh_flowergirl:43 mh_runner:46
+mh_musician:42 mh_glider_m:45 mh_boatman:46"
+KEYED="mh_flowergirl mh_runner"
+ROAD_TRAINERS="mh10:mh_apprentice_m,mh_apprentice_f,mh_merchant,mh_miner mh11:mh_farmer,mh_rider,mh_reedcutter
+mh13:mh_climber,mh_nomad,mh_herder,mh_islander mh14:mh_apothecary,mh_smith,mh_flowergirl,mh_runner"
 if want road; then
   for e in $ROAD_CHARS; do
     IFS=: read -r n h dil <<< "$e"
     raw=art/chars/raw/${n}.webp
     [ -f "$raw" ] || { echo "skip $n (元画像なし)"; continue; }
+    if [[ " $KEYED " == *" $n "* ]]; then python3 tools/pixelize/keybg.py "$raw" "$TMP/${n}_key.png"; raw=$TMP/${n}_key.png; fi
     python3 tools/pixelize/regrid.py "$raw" "$TMP/$n.png" 3x4 ${dil:-4}
-    python3 tools/pixelize/sheet.py "$TMP/$n.png" "$F/chars/$n" --grid 3x4 --frame 32x48 --fit-h "$h" --colors 24 --dark-bias 1.15 --strip
+    python3 tools/pixelize/sheet.py "$TMP/$n.png" "$F/chars/$n" --grid 3x4 --frame 32x48 --fit-h "$h" --colors 24 --dark-bias 1.15 --strip --fit-frame
   done
   for e in $ROAD_TRAINERS; do
     s=${e%%:*}; names=${e#*:}
@@ -65,7 +74,9 @@ if want road; then
     [ -f "$raw" ] || { echo "skip $s (元画像なし)"; continue; }
     python3 tools/pixelize/cutfit.py "$raw" public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
   done
-  # mh12 は 子ども（しおひがり）が 大人と 同じ 背に ならないよう、1 人ずつ 高さを きめる
+  # mh12・mh15 は 子ども（しおひがり・がくし）が 大人と 同じ 背に ならないよう、1 人ずつ 高さを きめる
   python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_mh12.webp public/sprites/trainers/ --names mh_clamdigger,mh_starreader,mh_glider \
     --sizes mh_clamdigger=h132,mh_starreader=h154,mh_glider=h156 --colors 28 --gap 3
+  python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_mh15.webp public/sprites/trainers/ --names mh_musician,mh_glider_m,mh_boatman \
+    --sizes mh_musician=h140,mh_glider_m=h156,mh_boatman=h154 --colors 28 --gap 3
 fi

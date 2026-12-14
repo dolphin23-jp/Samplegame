@@ -480,7 +480,33 @@ Ten Mihate trainer classes from docs/v2/WORLD.md §7.2 that had been borrowing p
 | Battle sprites: `mh10` (4 figures, 16:9), `mh11`, `mh12` (3 figures, 3:2); references = the walk-sheet jobs | 1k, medium, transparent | 3 | 3 credits |
 | **Total** (balance 72.44 → 58.44) | | **14** | **14 credits** |
 
-Pixelized with the same numbers as the cast (`tools/pixelize/build_mihate_cast.sh road`): field heights apprentice_m 43, apprentice_f 44, merchant 43, miner 43, farmer 43, clamdigger 40 (regrid dilate 2: the rake is thin), starreader 45, glider 44, rider 44, reedcutter 42 (the wide hats, packs and tools are kept inside the 32-px frame); battle `cutfit --fit-h 156 --colors 28 --gap 3`, except `mh12`, which uses per-figure heights so the child clam-digger stays smaller (`--sizes mh_clamdigger=h132,mh_starreader=h154,mh_glider=h156`). Contact sheets: `art/preview/mihate_road_{chars_walk,trainers}.png`. Still on pilot art: むれかい, くさばなずき, くすりし, がけのぼり, かじや, すなわたり, しまびと, いわはしり, せんどう, がくし and the trial disciples (しるべの でし) — the pilot classes (やまあるき, むしあつめ, げんきっこ, おしゃまさん, つりびと, ふなのり, エリートトレーナー …) are meant to stay.
+Pixelized with the same numbers as the cast (`tools/pixelize/build_mihate_cast.sh road`), plus `sheet.py --fit-frame`: hats, packs and tools that would stick out of the 32-px frame are kept whole instead of being cut (side-facing rows may shift up to 2 px; whatever still sticks out is squeezed horizontally outside a 7-px body core; every frame keeps its left and right column empty, which `tests/mihateMaps.test.ts` checks). With that the adults are back to cast height: field heights apprentice_m 43, apprentice_f 44, merchant 46, miner 46, farmer 46, clamdigger 40 (regrid dilate 2: the rake is thin), starreader 45, glider 44, rider 44, reedcutter 45 (the first pass had merchant, miner, farmer and reed-cutter at 42–43 and still clipped a few pixels of hat, pack or pickaxe in some side frames); battle `cutfit --fit-h 156 --colors 28 --gap 3`, except `mh12`, which uses per-figure heights so the child clam-digger stays smaller (`--sizes mh_clamdigger=h132,mh_starreader=h154,mh_glider=h156`). Contact sheets: `art/preview/mihate_road_{chars_walk,trainers}.png`.
+
+#### Wave 2 (the classes that were still on pilot art)
+
+| id | class (cls) | used by |
+|---|---|---|
+| `mh_climber` | がけのぼり・しるべの でし（ベニガラの 試練） | Benigara canyon, Hani's trial |
+| `mh_nomad` | すなわたり・すなわたりの ふたり | Isago roads and sand sea |
+| `mh_herder` | むれかい・しるべの でし（わだちの 試練） | Hatenashi plain, Abumi's trial |
+| `mh_islander` | しまびと（the two men; アサギ and ヨイ keep `lass` / `mystic`） | Mishirazu isles |
+| `mh_apothecary` | くすりし | Takayuka trial (Hishi's disciples) |
+| `mh_smith` | かじや | Fuigo trial (Yasuri's disciples) |
+| `mh_flowergirl` | くさばなずき | Hatenashi, Ashinami, かわぞいみち |
+| `mh_runner` | いわはしり | Amanofuchi |
+| `mh_musician` | がくし・たびの がくだん（タイコ） | Yotsutsuji dojo, だんだんざか |
+| `mh_glider_m` | かざうけ（ハヤセ） | Amanofuchi |
+| `mh_boatman` | せんどう | ヒトスジがわ |
+
+| What | Settings | Jobs | Cost |
+|---|---|---|---|
+| Walk sheets, 11 classes (no reference; one batch) | 1:1, 1k, medium, transparent | 11 | 11 credits |
+| Battle sprites: `mh13`, `mh14` (4 figures, 16:9), `mh15` (3 figures, 3:2); references = the walk-sheet jobs | 1k, medium, transparent | 3 | 3 credits |
+| **Total** (balance 58.44 → 44.44) | | **14** | **14 credits** |
+
+Field heights climber 44, nomad 45, herder 45, islander 46, apothecary 44, smith 45, flowergirl 43, runner 46, musician 42 (14-year-old), glider_m 45, boatman 46, all with `--fit-frame`. `mh_flowergirl` and `mh_runner` came back with an opaque off-white backdrop despite the transparent setting; `tools/pixelize/keybg.py` removes it (flood fill from the border, stopped by the dark outline) before regrid. Battle `mh15` uses per-figure heights (`--sizes mh_musician=h140,mh_glider_m=h156,mh_boatman=h154`). Prompts and job ids: `art/chars/prompts_walk_mihate.json`, `art/trainers/prompts_trainers_mihate.json` (sheets `m13`–`m15`). Contact sheets: `art/preview/mihate_road2_{chars_walk,trainers}.png`.
+
+Text changes so the speakers match the art: the female nomad replaced ジン（すなわたり, renamed ヒサゴ）and カザ, and the female smith replaced カナメ, so their lines no longer use おれ. The trial disciples (しるべの でし) borrow the class of their trial's land (WORLD.md §7.2: わだち → むれかい, ベニガラ → がけのぼり); the しらかば disciples (ice fishing, ski, ice cave) are still on pilot art. Also `mh_am_race_3`（かざうけの こ ナギ）used the adult `ace_m` and is now `girl`. Still on pilot art on purpose: the generic pilot classes (やまあるき, むしあつめ, げんきっこ, おしゃまさん, つりびと, ふなのり, エリートトレーナー …).
 
 ### Finale: drawn in code (no image generation)
 

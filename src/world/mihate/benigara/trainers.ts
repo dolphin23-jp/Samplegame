@@ -20,7 +20,7 @@ const SOUGAN = sp('sougan', 'kuwamogu');
 
 export const BENIGARA_TRAINERS: TrainerDef[] = [
   // ---- ベニガラだに
-  { id: 'mh_be_t_sora', cls: 'がけのぼり', name: 'ソラ', sprite: 'ace_f', ...ROUTE,
+  { id: 'mh_be_t_sora', cls: 'がけのぼり', name: 'ソラ', sprite: 'mh_climber', ...ROUTE,
     party: [mon(GAKEKO, 12), mon('tsuruhashigi', 13)],
     intro: 'うえの ふちは あたしの なわばり！\nのぼって きた なら しょうぶ！',
     lose: 'くやしー！\nてが すべった！',
@@ -30,7 +30,7 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
     intro: 'べにの いろが いい いしは\nこの へんに ねむってる！',
     lose: 'いしより かたい\nあいてだった……。',
     after: 'がけの まど から みる たには\nいちばん あかく みえるんだ。' },
-  { id: 'mh_be_t_iwana', cls: 'がけのぼり', name: 'イワナ', sprite: 'ace_m', ...ROUTE,
+  { id: 'mh_be_t_iwana', cls: 'がけのぼり', name: 'イワナ', sprite: 'mh_climber', ...ROUTE,
     party: [mon(GAKEKO, 14), mon('hashiriko', 13), mon('tsuruhashigi', 14)],
     intro: 'てがかりの ある がけは\nした から のぼれる。 しってた？',
     lose: 'しょうぶの ほうは\nてがかり なし か……。',
@@ -40,7 +40,7 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
     intro: 'こうどうが うまって しごとが ない！\nうでが なるぜ、 しょうぶ だ！',
     lose: 'うでは なった けど\nまけちまった。',
     after: 'こうどうの いりぐちは したの だん。\nにしの はし だよ。' },
-  { id: 'mh_be_t_hikari', cls: 'がけのぼり', name: 'ヒカリ', sprite: 'ace_f', ...ROUTE,
+  { id: 'mh_be_t_hikari', cls: 'がけのぼり', name: 'ヒカリ', sprite: 'mh_climber', ...ROUTE,
     party: [mon('tsuruhashigi', 15), mon(GAKEKO, 15)],
     intro: 'ハニに いつか かつのが ゆめ！\nまずは あなたで れんしゅう！',
     lose: 'ゆめは まだまだ\nとおい なあ……。',
@@ -107,13 +107,13 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
     after: '……' },
 
   // ---- がけのぼりの しれん（弟子 段階 0 / 1 / 2 で 15〜17 / 20〜22 / 26〜28）
-  { id: 'mh_tr_benigara_1', cls: 'しるべの でし', name: 'ザイル', sprite: 'ace_m', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_benigara_1', cls: 'しるべの でし', name: 'ザイル', sprite: 'mh_climber', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('moguta', 15), mon(GAKEKO, 16)],
     tiers: { 0: [mon('moguta', 15), mon(GAKEKO, 16)], 1: [mon('moguta', 20), mon(GAKEKO, 21)], 2: [mon('kuwamogu', 26), mon(GAKEKO, 27)] },
     intro: '1だんめの ザイル！\nのぼる まえに しょうぶ だ！',
     lose: 'てがかり みたいに\nしっかり した しょうぶ だった。',
     after: 'のぼり場は したから うえへ。\nいちど に 1だん ずつ だよ。' },
-  { id: 'mh_tr_benigara_2', cls: 'しるべの でし', name: 'ハーケ', sprite: 'hiker', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_benigara_2', cls: 'しるべの でし', name: 'ハーケ', sprite: 'mh_climber', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('jariko', 16), mon('chibihebi', 16), mon('moguta', 17)],
     tiers: {
       0: [mon('jariko', 16), mon('chibihebi', 16), mon('moguta', 17)],
@@ -123,7 +123,7 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
     intro: '2だんめの ハーケ！\nもんの ちかみち、 きづいたか？',
     lose: 'きづいてた みたい だな……。',
     after: 'もんは うえの だんから だけ\nひらく。 いちど あければ らくちん さ。' },
-  { id: 'mh_tr_benigara_3', cls: 'しるべの でし', name: 'カラビ', sprite: 'ace_f', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
+  { id: 'mh_tr_benigara_3', cls: 'しるべの でし', name: 'カラビ', sprite: 'mh_climber', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
     party: [mon('tsuruhashigi', 16), mon(GAKEKO, 17), mon('jariko', 17)],
     tiers: {
       0: [mon('tsuruhashigi', 16), mon(GAKEKO, 17), mon('jariko', 17)],

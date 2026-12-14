@@ -279,9 +279,9 @@ function objects(): MapObj[] {
   // ---- トレーナー
   o.push(
     { kind: 'trainer', x: 18, y: 34, trainer: 'mh_ha_soyo', sprite: 'mh_rider', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 34, y: 31, trainer: 'mh_ha_nobu', sprite: 'hiker', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 34, y: 31, trainer: 'mh_ha_nobu', sprite: 'mh_herder', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 26, y: 62, trainer: 'mh_ha_take', sprite: 'boy', facing: 'up', sight: 3 },
-    { kind: 'trainer', x: 44, y: 60, trainer: 'mh_ha_yuri', sprite: 'lass', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 44, y: 60, trainer: 'mh_ha_yuri', sprite: 'mh_flowergirl', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 56, y: 51, trainer: 'mh_ha_kurumi', sprite: 'mh_apprentice_f', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 7, y: 53, trainer: 'mh_ha_kanematsu', sprite: 'mh_merchant', facing: 'down', sight: 0 },
     { kind: 'trainer', x: 79, y: 20, trainer: 'mh_ha_asa', sprite: 'mh_rider', facing: 'left', sight: 3 },

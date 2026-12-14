@@ -49,9 +49,9 @@ export const SOKUSEN9: MapDef = {
       await s.say('この たにを ぬけると ソコゾラ。\nそこの ない そらの くに じゃ。', 'たびの ろうじん');
       await s.say('ほしが ちかい ところ でな。\nよるは とくに きれい じゃよ。', 'たびの ろうじん');
     } },
-    { kind: 'trainer', x: 16, y: 8, trainer: 'mh_is_r9_sayu', sprite: 'ace_f', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 16, y: 8, trainer: 'mh_is_r9_sayu', sprite: 'mh_nomad', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 9, y: 24, trainer: 'mh_is_r9_muro', sprite: 'mh_miner', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 31, y: 36, trainer: 'mh_is_r9_jin', sprite: 'ace_m', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 31, y: 36, trainer: 'mh_is_r9_jin', sprite: 'mh_nomad', facing: 'left', sight: 3 },
     item(M, 1, 4, 19, 'high_capsule'),
     item(M, 2, 33, 14, 'drop_l', { hidden: true }),
     item(M, 3, 27, 30, 'repel_m', { hidden: true }),

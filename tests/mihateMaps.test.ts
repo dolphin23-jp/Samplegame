@@ -144,6 +144,42 @@ function flagReachable(f: string): boolean {
   return setFlags.has(f);
 }
 
+
+/** 歩く 絵の PNG（data URL）。はみだしの 点検で 画素を 読む */
+const CHAR_PNG = import.meta.glob('../public/sprites/field/chars/mh_*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
+/** 8 ビット RGBA・インターレース なしの PNG を ひらく（sheet.py の 出力の かたち） */
+async function readPng(url: string): Promise<{ w: number; h: number; px: (x: number, y: number) => number[] }> {
+  const bin = Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
+  const dv = new DataView(bin.buffer);
+  let w = 0, h = 0;
+  const idat: Uint8Array[] = [];
+  for (let o = 8; o < bin.length;) {
+    const len = dv.getUint32(o);
+    const type = String.fromCharCode(...bin.subarray(o + 4, o + 8));
+    if (type === 'IHDR') {
+      w = dv.getUint32(o + 8); h = dv.getUint32(o + 12);
+      if (bin[o + 16] !== 8 || bin[o + 17] !== 6 || bin[o + 20] !== 0) throw new Error('RGBA 8 ビットの PNG だけ');
+    }
+    if (type === 'IDAT') idat.push(bin.subarray(o + 8, o + 8 + len));
+    o += 12 + len;
+  }
+  const raw = new Uint8Array(await new Response(new Blob(idat as BlobPart[]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const stride = w * 4;
+  const out = new Uint8Array(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let i = 0; i < stride; i++) {
+      const v = raw[y * (stride + 1) + 1 + i];
+      const a = i >= 4 ? out[y * stride + i - 4] : 0;
+      const b = y > 0 ? out[(y - 1) * stride + i] : 0;
+      const c = i >= 4 && y > 0 ? out[(y - 1) * stride + i - 4] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      const pred = f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : f === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? b : c) : 0;
+      out[y * stride + i] = (v + pred) & 255;
+    }
+  }
+  return { w, h, px: (x, y) => Array.from(out.subarray(y * stride + x * 4, y * stride + x * 4 + 4)) };
+}
 describe('ミハテの マップ', () => {
   it('区域が 登録されている（序章 → モトイ が さき）', () => {
     expect(MIHATE_AREAS[0].id).toBe('prologue');
@@ -298,9 +334,15 @@ describe('ミハテの トレーナー・依頼・めじるし', () => {
       べにほり: ['mh_miner'], ほりびと: ['mh_miner'], いせきほり: ['mh_miner'], のりて: ['mh_rider'], 'のりての なかま': ['mh_rider'],
       のうふ: ['mh_farmer'], あしかり: ['mh_reedcutter'], しおひがり: ['mh_clamdigger'], ほしよみ: ['mh_starreader'],
       'ほしよみの ふたご': ['mh_starreader'],
+      // 2 かいめ（しまびとの 女の 人 2 人は 体験版の 絵の まま。しるべの でしは 試練ごとに その 土地の 肩書きの 絵）
+      がけのぼり: ['mh_climber'], すなわたり: ['mh_nomad'], 'すなわたりの ふたり': ['mh_nomad'], むれかい: ['mh_herder'],
+      しまびと: ['mh_islander', 'lass', 'mystic'], くすりし: ['mh_apothecary'], かじや: ['mh_smith'], くさばなずき: ['mh_flowergirl'],
+      いわはしり: ['mh_runner'], がくし: ['mh_musician'], かざうけ: ['mh_glider', 'mh_glider_m'], せんどう: ['mh_boatman'],
     };
     const road = ['mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
-      'mh_clamdigger', 'mh_starreader', 'mh_glider'];
+      'mh_clamdigger', 'mh_starreader', 'mh_glider',
+      'mh_climber', 'mh_nomad', 'mh_herder', 'mh_islander', 'mh_apothecary', 'mh_smith', 'mh_flowergirl', 'mh_runner',
+      'mh_musician', 'mh_glider_m', 'mh_boatman'];
     for (const r of road) {
       expect(npcSprites.has(r) && trainerSprites.has(r), `${r}: 歩く 絵と 戦闘の 絵`).toBe(true);
       expect(MIHATE_TRAINERS.some((t) => t.sprite === r || t.sprite2 === r), `${r} を つかう トレーナー`).toBe(true);
@@ -308,6 +350,29 @@ describe('ミハテの トレーナー・依頼・めじるし', () => {
     for (const t of MIHATE_TRAINERS) {
       const w = want[t.cls];
       if (w) expect(w.includes(t.sprite), `${t.id}（${t.cls}）: ${t.sprite}`).toBe(true);
+    }
+    // 試練の 弟子（しるべの でし）: わだち は むれかい、ベニガラ は がけのぼり の 絵
+    for (const t of MIHATE_TRAINERS.filter((x) => /^mh_tr_(wadachi|benigara)_/.test(x.id))) {
+      expect(t.sprite, t.id).toBe(t.id.includes('wadachi') ? 'mh_herder' : 'mh_climber');
+    }
+    // 大人の トレーナーに 子どもの 絵、子どもに 大人の 絵を つかわない（かざうけの こ など）
+    for (const t of MIHATE_TRAINERS.filter((x) => /の こ$|きょうだい$|ペア$/.test(x.cls))) {
+      for (const sp of [t.sprite, t.sprite2]) if (sp) expect(['ace_m', 'ace_f'].includes(sp), `${t.id}: ${sp}`).toBe(false);
+    }
+  });
+
+  it('道の トレーナーの 歩く 絵は 32 ドットの 枠から はみだして 切れて いない（各 コマの 左右 1 列は 空き。sheet.py --fit-frame）', async () => {
+    const road = ['mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
+      'mh_clamdigger', 'mh_starreader', 'mh_glider', 'mh_climber', 'mh_nomad', 'mh_herder', 'mh_islander', 'mh_apothecary',
+      'mh_smith', 'mh_flowergirl', 'mh_runner', 'mh_musician', 'mh_glider_m', 'mh_boatman'];
+    for (const n of road) {
+      const png = await readPng(CHAR_PNG[`../public/sprites/field/chars/${n}.png`]);
+      expect([png.w, png.h], n).toEqual([32 * 12, 48]);
+      const edge: string[] = [];
+      for (let f = 0; f < 12; f++) {
+        for (const x of [f * 32, f * 32 + 31]) for (let y = 0; y < 48; y++) if (png.px(x, y)[3] > 0) edge.push(`コマ${f} x${x % 32} y${y}`);
+      }
+      expect(edge, n).toEqual([]);
     }
   });
 

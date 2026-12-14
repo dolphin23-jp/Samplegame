@@ -176,9 +176,9 @@ function objects(): MapObj[] {
     // ハンドル
     ...HANDLES.map((h) => prop('pond_handle', h.x, h.y, { script: handleScript(h.pond) })),
     // 弟子
-    { kind: 'trainer', x: 16, y: 18, trainer: 'mh_tr_takayuka_1', sprite: 'lass', facing: 'left', sight: 3 },
-    { kind: 'trainer', x: 16, y: 13, trainer: 'mh_tr_takayuka_2', sprite: 'scientist', facing: 'left', sight: 3 },
-    { kind: 'trainer', x: 23, y: 8, trainer: 'mh_tr_takayuka_3', sprite: 'mystic', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 16, y: 18, trainer: 'mh_tr_takayuka_1', sprite: 'mh_apothecary', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 16, y: 13, trainer: 'mh_tr_takayuka_2', sprite: 'mh_apothecary', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 23, y: 8, trainer: 'mh_tr_takayuka_3', sprite: 'mh_apothecary', facing: 'left', sight: 3 },
     // 入口
     prop('bell_post', 11, 21, { script: bellScript }),
     { kind: 'npc', id: 'tt_guide', x: 16, y: 21, sprite: 'girl', facing: 'left', move: 'still', script: async (s) => {

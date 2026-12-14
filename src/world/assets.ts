@@ -28,6 +28,9 @@ export const NPC_SPRITES = [
   // ミハテの 道の トレーナーの 肩書き（WORLD.md §7.2。歩く 絵と 戦闘の 絵が 同じ 人）
   'mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
   'mh_clamdigger', 'mh_starreader', 'mh_glider',
+  // 2 かいめ（体験版の 絵を かりて いた 肩書き。しるべの でしは 試練ごとに むれかい・がけのぼり の 絵）
+  'mh_climber', 'mh_nomad', 'mh_herder', 'mh_islander', 'mh_apothecary', 'mh_smith', 'mh_flowergirl', 'mh_runner',
+  'mh_musician', 'mh_glider_m', 'mh_boatman',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -47,6 +50,8 @@ export const TRAINER_SPRITES = [
   // ミハテの 道の トレーナーの 肩書き（WORLD.md §7.2。歩く 絵と 戦闘の 絵が 同じ 人）
   'mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
   'mh_clamdigger', 'mh_starreader', 'mh_glider',
+  'mh_climber', 'mh_nomad', 'mh_herder', 'mh_islander', 'mh_apothecary', 'mh_smith', 'mh_flowergirl', 'mh_runner',
+  'mh_musician', 'mh_glider_m', 'mh_boatman',
   // クリア後: そらの おうじゃ（体験版の 主人公の 何年も あと）
   'sora_ouja',
 ] as const;

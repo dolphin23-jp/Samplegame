@@ -103,7 +103,7 @@ export const TRIAL_FUIGO_1F: MapDef = {
       await s.say('はりの さきが ろうかを ふさぐ。\nふさがって いない がわを とおってね。', 'しれんの あんない');
       await s.say('こまったら もどしの ばんで\nはじめから！', 'しれんの あんない');
     } },
-    { kind: 'trainer', x: 19, y: 19, trainer: 'mh_tr_isago_1', sprite: 'worker', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 19, y: 19, trainer: 'mh_tr_isago_1', sprite: 'mh_smith', facing: 'left', sight: 2 },
     prop('anvil', 3, 21), prop('barrel', 20, 21),
   ],
   warps: [
@@ -216,8 +216,8 @@ export const TRIAL_FUIGO_2F: MapDef = {
     sign(14, 2, 'しるべもり ヤスリ\n「はりは うそを つかない」', { style: 'none' }),
     prop('anvil', 4, 3), prop('forge', 17, 2, { w: 2 }),
     sign(3, 20, '『かげは おひさまの はんたい。\nあさは にし、 ゆうがたは ひがし』', { style: 'none' }),
-    { kind: 'trainer', x: 3, y: 15, trainer: 'mh_tr_isago_2', sprite: 'ace_f', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 20, y: 9, trainer: 'mh_tr_isago_3', sprite: 'ace_m', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 3, y: 15, trainer: 'mh_tr_isago_2', sprite: 'mh_smith', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 20, y: 9, trainer: 'mh_tr_isago_3', sprite: 'mh_smith', facing: 'left', sight: 2 },
   ],
   warps: [{ x: T2_STAIRS.x, y: T2_STAIRS.y, to: T1, tx: T1_STAIRS.x, ty: T1_STAIRS.y + 1, entry: 'from_2f' }],
   entries: { from_1f: { x: T2_STAIRS.x, y: T2_STAIRS.y - 1, facing: 'up' } },

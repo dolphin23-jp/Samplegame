@@ -106,7 +106,7 @@ export const SOKUSEN7: MapDef = {
     { kind: 'trainer', x: 16, y: 44, trainer: 'mh_s7_hibari', sprite: 'ace_f', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 26, y: 36, trainer: 'mh_s7_tsuji', sprite: 'mh_merchant', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 14, y: 20, trainer: 'mh_s7_pair', sprite: 'lass', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 15, y: 20, trainer: 'mh_s7_pair', id: 'mh_s7_pair_2', sprite: 'boy', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 15, y: 20, trainer: 'mh_s7_pair', id: 'mh_s7_pair_2', sprite: 'mh_musician', facing: 'down', sight: 2 },
     item(M, 1, 35, 58, 'good_capsule', { count: 2 }),
     item(M, 2, 5, 44, 'drop_m'),
     item(M, 3, 34, 24, 'cure_all'),

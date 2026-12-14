@@ -5,8 +5,8 @@
  * - ヨハク団の 幹部 ボカシ・ニジミ（わたし。ケイと 組む ダブル。エース 35）
  * - 道の トレーナー（かわぞいみち・ヒトスジがわ・だんだんざか。24〜30）と たびの がくだん（ダブル）
  * - ヨツツジの てあわせじょ（まいしゅう ちがう 5 にん。証の 数で 段）
- * 道の 人の 絵: たびの しょうにん（mh_merchant）・みならい そくずし（mh_apprentice_*）は ミハテの 絵。
- * せんどう・がくし などは まだ 体験版の 絵。
+ * 道の 人の 絵: たびの しょうにん（mh_merchant）・みならい そくずし（mh_apprentice_*）・せんどう（mh_boatman）・
+ * がくし（mh_musician。たびの がくだんの タイコも）・くさばなずき（mh_flowergirl）は ミハテの 絵。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
 import { bossParty } from '../bossBuild';
@@ -74,7 +74,7 @@ export const CHUUBAN_TRAINERS: TrainerDef[] = [
     intro: 'つつみの うえは みはらしが いい！\nしょうぶも みはらし よく いこう！',
     lose: 'みはらしが よすぎて\nまけたのが よく みえる……。',
     after: 'かわぞいに ふるい すいもんが ある。\nむかしの こうずいの あとさ。' },
-  { id: 'mh_s6_nono', cls: 'くさばなずき', name: 'ノノ', sprite: 'lass', ...ROUTE,
+  { id: 'mh_s6_nono', cls: 'くさばなずき', name: 'ノノ', sprite: 'mh_flowergirl', ...ROUTE,
     party: [mon('hozumi', 25), mon('watagumo', 25), mon('orifune', 26)],
     intro: 'かわべの はなは みずを\nたっぷり すって きれいなの！',
     lose: 'はなびらが\nながれて いっちゃった……。',
@@ -86,7 +86,7 @@ export const CHUUBAN_TRAINERS: TrainerDef[] = [
     after: 'わたしの さきは ヨツツジ。\nおおきな まちだ。 まよわないでね。' },
 
   // ---- ヒトスジがわ（hitosuji）
-  { id: 'mh_hs_sendou', cls: 'せんどう', name: 'ロクスケ', sprite: 'sailor', ...ROUTE, prize: 40,
+  { id: 'mh_hs_sendou', cls: 'せんどう', name: 'ロクスケ', sprite: 'mh_boatman', ...ROUTE, prize: 40,
     party: [mon('namitobi', 26), mon('yadomochi', 26), mon('shiomachi', 27)],
     intro: 'ふねを なくした せんどうでも\nうでは なくしちゃ いないぞ！',
     lose: 'はっはっ、 かわに\nなげだされた きぶんだ。',
@@ -108,7 +108,7 @@ export const CHUUBAN_TRAINERS: TrainerDef[] = [
     intro: 'ヨツツジの いちばへ いく ところ。\nにもつは かるく、 しょうぶは おもく！',
     lose: 'おもい まけだ……\nにもつが ふえた きぶん。',
     after: 'ヨツツジの いちばは まいにち\nならぶ ものが かわるんだ。' },
-  { id: 'mh_s7_pair', cls: 'たびの がくだん', name: 'フエと タイコ', sprite: 'lass', sprite2: 'boy', format: 'double', ...ROUTE, prize: 40,
+  { id: 'mh_s7_pair', cls: 'たびの がくだん', name: 'フエと タイコ', sprite: 'lass', sprite2: 'mh_musician', format: 'double', ...ROUTE, prize: 40,
     party: [mon('sorautai', 29), mon('kineusa', 28), mon('hagoromo', 28), mon('itoboshi', 29)],
     intro: 'たびの がくだん、 ただいま\nれんしゅう ちゅう！ いっきょく どう？',
     lose: 'きょくの とちゅうで\nおわっちゃった……！',
@@ -123,7 +123,7 @@ export const YOTSU_DOJO_TRAINERS: TrainerDef[] = ([
   ['mh_ydojo_3', 'ふなのり', 'カイ', 'sailor', ['tobiko', 'shiomachi', 'namitobi']],
   ['mh_ydojo_4', 'やまあるき', 'イワ', 'hiker', ['jariko', 'moguta', 'kuwamogu']],
   ['mh_ydojo_5', 'むしあつめ', 'カナ', 'bugkid', ['itoboshi', 'hashiriko', 'sakigake']],
-  ['mh_ydojo_6', 'がくし', 'ソウ', 'boy', ['agehibari', 'konpei', 'sorautai']],
+  ['mh_ydojo_6', 'がくし', 'ソウ', 'mh_musician', ['agehibari', 'konpei', 'sorautai']],
   ['mh_ydojo_7', 'みならい そくずし', 'エマ', 'mh_apprentice_f', ['mihariko', 'horewan', 'kagehakari']],
   ['mh_ydojo_8', 'よみせの あるじ', 'ゲン', 'mh_merchant', ['tekage', 'kosodoro', 'kaitou']],
 ] as const).map(([id, cls, name, sprite, [a, b, c]]) => ({

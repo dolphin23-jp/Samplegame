@@ -38,7 +38,7 @@ export const MISHIRAZU_TRAINERS: TrainerDef[] = [
     lose: 'つりそこねた……。',
     after: 'ゆうがたには みなみの いりえの\nもんが ひらく らしいぞ。' },
   // ---- にしの うみ・ミツケじま
-  { id: 'mh_mi_t_shima1', cls: 'しまびと', name: 'オボロ', sprite: 'fisher', ...ISLE,
+  { id: 'mh_mi_t_shima1', cls: 'しまびと', name: 'オボロ', sprite: 'mh_islander', ...ISLE,
     party: [mon('kokeshin', 57), mon('hanegai', 56), mon('fuuriri', 58)],
     intro: '…… みつかって しまった か。\nなら しょうぶで わすれて もらう！',
     lose: 'わすれて くれ とは\nもう いえないな。',
@@ -48,7 +48,7 @@ export const MISHIRAZU_TRAINERS: TrainerDef[] = [
     intro: 'ブイを ひとつずつ およいで\nかぞえて いるんだ！ じゃま するなよ！',
     lose: 'いくつまで かぞえたか\nわすれた……。',
     after: 'きたの きりの かべの むこうには\nだれも いけないんだって。' },
-  { id: 'mh_mi_t_shima2', cls: 'しまびと', name: 'ゴロウ', sprite: 'hiker', ...ISLE,
+  { id: 'mh_mi_t_shima2', cls: 'しまびと', name: 'ゴロウ', sprite: 'mh_islander', ...ISLE,
     party: [mon('hakuunseki', 59), mon('kokeshin', 58)],
     intro: 'きりの ひは はまに でる。\nよそものも ついでに おいかえす！',
     lose: 'まいった。\nよそものは つよいな。',
