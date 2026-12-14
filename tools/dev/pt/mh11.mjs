@@ -153,7 +153,7 @@ export default async function (pt) {
   });
 
   await pt.stage('塔 1F: ケイ 5・院長・のろしの あかり・コチ', async () => {
-    await pt.boost(80);
+    await pt.boost(82);
     // ケイ 5 は 乱数で まける ことが ある → 回復して 3 かいまで やりなおす
     const atKei = await pt.pos();
     for (let tries = 1; ; tries++) {
@@ -219,7 +219,7 @@ export default async function (pt) {
   });
 
   await pt.stage('塔 5F: 院長クガ', async () => {
-    await pt.boost(82);
+    await pt.boost(84);
     for (let tries = 1; ; tries++) {
       await pt.heal();
       if (tries > 1) await pt.setState({ map: 'tensoku_5f', x: 12, y: 10, facing: 'up' });
