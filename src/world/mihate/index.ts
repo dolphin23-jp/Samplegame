@@ -17,6 +17,7 @@ import { ISAGO_AREA } from './isago';
 import { MOTOI_AREA } from './motoi';
 import { NEYUKI_AREA } from './neyuki';
 import { NOROSHI_AREA } from './noroshi';
+import { POSTGAME_AREA } from './postgame';
 import { PROLOGUE_AREA } from './prologue';
 import { SOKOZORA_AREA } from './sokozora';
 import { MISHIRAZU_AREA } from './mishirazu';
@@ -62,6 +63,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   CLIMAX_AREA,
   TOOMI_AREA,
   TENSOKU_AREA,
+  POSTGAME_AREA,
   // クリア後: うつろいの いせき（階は id から 作る。入口の うつろいじまは ミシラズの 区域）
   UTSUROI_AREA,
 ];

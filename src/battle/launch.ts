@@ -57,6 +57,8 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
   opts: {
     place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild;
+    /** カプセルを つかえない（伝説の 試しの 戦い） */
+    noCatch?: boolean;
     /** 戦いの 曲（省略は legend なら legend_battle、ほかは wild_battle） */
     bgm?: string;
     /** 色ちがいの 確率（連鎖・おまもり。game/chain.ts）と 持っている 道具（game/wildItems.ts）。草むらなどの 野生が わたす */
@@ -88,7 +90,9 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     symbol: opts.symbol,
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
     weather: battleWeatherOf(field.weather),
-    opts: { ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}) },
+    opts: {
+      ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}), ...(opts.noCatch ? { noCatch: true } : {}),
+    },
   });
   if (r === 'lose') await whiteout(game, field);
   return r;

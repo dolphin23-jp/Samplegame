@@ -116,5 +116,12 @@
   "references": "image_references = the mikaze walk-sheet job (5c122f2d-fd77-4804-bf60-21100a52b146)",
   "raw": "art/trainers/raw/mikaze_gpt.webp",
   "pixelize": "cutfit --names mikaze --fit-h 156 --colors 28 --gap 3"
+ },
+ "sora_ouja": {
+  "prompt": "Pixel art character art for the battle screen of a 2D RPG: one single original character, a teenage sky traveler about 16 years old, shown full body from head to shoes, facing the viewer in a calm, confident pose, centered with empty space around him. He wears a red cap, has short messy brown hair and brown eyes, a royal-blue zip jacket with white zipper over a white shirt, dark navy trousers, brown boots, a small yellow satchel, and a short pale sky-blue cape fluttering behind him; one arm raised with an open palm as if calling the wind, a calm smile. Stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Flat solid pure magenta #FF00FF background. No text, no labels, no ground, no shadows.",
+  "model": "Higgsfield image tool, 2:3, 1k, medium, 1 credit (a first try with the old player walk sheet as reference was safety-blocked; this one has no reference)",
+  "job": "02696fcd-c85c-4341-a65f-2b7b85d82c5c",
+  "raw": "art/trainers/raw/sora_ouja_gpt.webp",
+  "pixelize": "cutfit --names sora_ouja --fit-h 156 --colors 28 --gap 3"
  }
 }

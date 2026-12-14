@@ -256,7 +256,8 @@ export async function masterScript(s: ScriptCtx, species: string, level: number)
   await s.say(`いせきの ぬし ${SPECIES[species]?.name ?? species}が\nかいだんの まえを ふさいでいる！`);
   await s.cry(species);
   const r = await s.wild(species, level, {
-    noRun: true, bgm: MASTER_BGM,
+    // げんちちょうたつでは 主も つかまえて なかまに できる（もちこみは しずめる だけ）
+    noRun: true, noCatch: run.rule === 'motikomi', bgm: MASTER_BGM,
     build: { aura: { atk: 1, spa: 1 }, evs: { hp: 120, atk: 60, def: 60, spa: 60, spd: 60, spe: 60 } },
   });
   if (r === 'lose' || !activeRun(game.save)) return;
