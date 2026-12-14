@@ -155,7 +155,7 @@ function objects(): MapObj[] {
     { kind: 'trainer', x: 8, y: 68, trainer: 'mh_pg_t_kumoi', sprite: 'mystic', facing: 'right', sight: 2 },
     { kind: 'trainer', x: 40, y: 54, trainer: 'mh_pg_t_iwakaze', sprite: 'hiker', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 14, y: 26, trainer: 'mh_pg_t_hibiki', sprite: 'ace_f', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 33, y: 20, trainer: 'mh_pg_t_soyoka', sprite: 'lass', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 33, y: 20, trainer: 'mh_pg_t_soyoka', sprite: 'mh_rider', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 20, y: 4, trainer: 'mh_pg_t_toki', sprite: 'skier', facing: 'right', sight: 2 },
     // 道具
     item(M, 1, 30, 91, 'drop_max'),

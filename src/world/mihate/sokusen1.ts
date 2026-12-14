@@ -23,7 +23,7 @@ export const PROLOGUE_TRAINERS: TrainerDef[] = [
   { id: keiTrainerId('mh_kei1', 1), ...KEI1, party: [m(MH_STARTERS[2], 5)] },
   { id: keiTrainerId('mh_kei1', 2), ...KEI1, party: [m(MH_STARTERS[0], 5)] },
   {
-    id: 'mh_s1_hama', cls: 'しおひがり', name: 'ハマ', sprite: 'swimmer_f', prize: 20, ai: 0, bgm: 'mh_trainer_battle',
+    id: 'mh_s1_hama', cls: 'しおひがり', name: 'ハマ', sprite: 'mh_clamdigger', prize: 20, ai: 0, bgm: 'mh_trainer_battle',
     party: [m('kayane', 5)],
     intro: 'しおが ひいてる うちに かいを\nとるの！ じゃまするなら しょうぶ！',
     lose: 'あらら…… かいより さきに\nわたしが ほられちゃった。',
@@ -37,7 +37,7 @@ export const PROLOGUE_TRAINERS: TrainerDef[] = [
     after: 'がけの だんさは とびおりると\nちかみち なんだぜ！',
   },
   {
-    id: 'mh_s1_tomo', cls: 'みならい そくずし', name: 'トモ', sprite: 'ace_m', prize: 30, ai: 1, bgm: 'mh_trainer_battle',
+    id: 'mh_s1_tomo', cls: 'みならい そくずし', name: 'トモ', sprite: 'mh_apprentice_m', prize: 30, ai: 1, bgm: 'mh_trainer_battle',
     party: [m('piichiku', 6), m('horewan', 7)],
     intro: 'きみも みならい？ どっちの ちずが\nただしいか しょうぶで きめよう！',
     lose: 'ぼくの ちず…… ここの\nまがりかど まちがえてた。',
@@ -223,9 +223,9 @@ export const SOKUSEN1: MapDef = {
     { kind: 'npc', x: 9, y: 45, sprite: 'fisher', facing: 'left', move: 'still', script: fisher },
     { kind: 'npc', id: 'kusuri', x: 16, y: 60, sprite: 'lass', facing: 'left', move: 'look', script: medicineGirl },
     { kind: 'npc', id: 'nao_s1', x: 12, y: 49, sprite: 'scientist', facing: 'up', move: 'look', hideIf: F.initiated, script: nao },
-    { kind: 'trainer', x: 12, y: 9, trainer: 'mh_s1_tomo', sprite: 'ace_m', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 12, y: 9, trainer: 'mh_s1_tomo', sprite: 'mh_apprentice_m', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 13, y: 22, trainer: 'mh_s1_riki', sprite: 'boy', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 12, y: 68, trainer: 'mh_s1_hama', sprite: 'swimmer_f', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 12, y: 68, trainer: 'mh_s1_hama', sprite: 'mh_clamdigger', facing: 'right', sight: 3 },
     // 道具
     { kind: 'item', x: 20, y: 26, item: 'capsule', count: 2, flag: 'item_s1_1', hidden: true },
     { kind: 'item', x: 6, y: 36, item: 'capsule', flag: 'item_s1_2' },

@@ -63,11 +63,11 @@ export const SOKUSEN4: MapDef = {
       await s.say('なにか あったのかしら……。', 'おばさん');
     } }),
     person(9, 20, 'boy', { move: 'wander', text: 'あぜの くさむらには むしが いっぱい！\nよるは ちがう むしが でるよ！' }),
-    { kind: 'trainer', x: 18, y: 28, trainer: 'mh_s4_mameta', sprite: 'worker', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 18, y: 28, trainer: 'mh_s4_mameta', sprite: 'mh_farmer', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 6, y: 24, trainer: 'mh_s4_kichi', sprite: 'bugkid', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 15, y: 40, trainer: 'mh_s4_rui', sprite: 'lass', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 29, y: 16, trainer: 'mh_s4_saya', sprite: 'ace_f', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 20, y: 51, trainer: 'mh_s4_pair', sprite: 'worker', facing: 'up', sight: 2 },
+    { kind: 'trainer', x: 29, y: 16, trainer: 'mh_s4_saya', sprite: 'mh_apprentice_f', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 20, y: 51, trainer: 'mh_s4_pair', sprite: 'mh_farmer', facing: 'up', sight: 2 },
     { kind: 'trainer', x: 21, y: 51, trainer: 'mh_s4_pair', id: 'mh_s4_pair_2', sprite: 'lass', facing: 'up', sight: 2 },
   ],
   warps: [
@@ -159,7 +159,7 @@ export const SOKUSEN5: MapDef = {
       await s.say('この さきは ベニガラだにの\nうえの ふち。 だんさに きを つけな！', 'はたらく ひと');
     } }),
     prop('crate', 18, 49), prop('pickaxe_rack', 22, 49),
-    { kind: 'trainer', x: 26, y: 20, trainer: 'mh_s5_otane', sprite: 'worker', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 26, y: 20, trainer: 'mh_s5_otane', sprite: 'mh_merchant', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 22, y: 44, trainer: 'mh_s5_iwao', sprite: 'hiker', facing: 'right', sight: 2 },
     item(S5, 1, 8, 42, 'good_capsule', { count: 2 }),
     item(S5, 2, 33, 31, 'drop_m', { hidden: true }),

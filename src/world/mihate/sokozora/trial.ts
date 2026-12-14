@@ -164,9 +164,9 @@ export const TRIAL_SOKOZORA: MapDef = {
     { kind: 'trigger', x: TRIAL_ENTRY.x, y: 25, w: 1, h: 1, hideIf: SO.trialGuide, script: guideScript },
     ...ROOMS.objs,
     // 弟子（それぞれの 間）
-    { kind: 'trainer', x: 21, y: 24, trainer: 'mh_tr_sokozora_1', sprite: 'mystic', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 21, y: 24, trainer: 'mh_tr_sokozora_1', sprite: 'mh_starreader', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 7, y: 16, trainer: 'mh_tr_sokozora_2', sprite: 'lass', facing: 'right', sight: 3 },
-    { kind: 'trainer', x: 20, y: 9, trainer: 'mh_tr_sokozora_3', sprite: 'mystic', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 20, y: 9, trainer: 'mh_tr_sokozora_3', sprite: 'mh_starreader', facing: 'left', sight: 3 },
   ],
   warps: [{ x: TRIAL_ENTRY.x, y: 27, to: 'sokozora', tx: 30, ty: 11, entry: 'from_trial' }],
   entries: { from_town: { x: TRIAL_ENTRY.x, y: TRIAL_ENTRY.y, facing: 'up' } },

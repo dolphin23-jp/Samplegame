@@ -146,6 +146,56 @@
     "d78139ca-2915-435e-a285-55eb53554193"
    ],
    "job": "e1dcf9c6-a81d-493d-adbb-4a8a6af95b23"
+  },
+  "m10": {
+   "names": [
+    "mh_apprentice_m",
+    "mh_apprentice_f",
+    "mh_merchant",
+    "mh_miner"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly four separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Far left: a 14-year-old apprentice land-surveyor boy with spiky light-brown hair under a khaki flat cap with a small brass compass badge, a moss-green work vest with many pockets over a white shirt with rolled sleeves, a red-and-white striped measuring pole held upright in one hand, a coil of measuring tape at his belt, tan shorts, grey knee socks and brown boots, grinning and pointing forward. Center left: a 15-year-old apprentice land-surveyor girl with a long auburn braid over one shoulder, a teal bandana headband, a mustard-yellow short field coat with a dark green armband, a small brass tripod strapped to her back, dark green culottes, brown boots, holding up a wooden clipboard with a pencil, winking. Center right: a cheerful middle-aged traveling peddler man with a round face and a short black beard, a wide conical straw hat, an indigo short jacket tied with a rope sash, a tall narrow wooden backpack box with small drawers on his back, grey leggings with cloth wraps and straw sandals, holding out an abacus with a big laugh. Far right: a burly adult pigment miner man with a square jaw and stubble, a dented brass helmet with a small headlamp, a rust-red stained canvas apron over a dark grey shirt with rolled sleeves, thick leather gloves, a short pickaxe resting on his shoulder and a cloth sack of red ochre stones on his hip, brown work trousers and heavy boots. The reference images are tiny walking sprite sheets showing each character's full-body design, in the same left-to-right order: keep the same hairstyle, face, outfit, props and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "fce4eb05-ef9b-4bec-ad54-691a6a9bdd42",
+    "e846c38d-27cb-47fc-869c-0000d1eed855",
+    "0e7f6a5a-dc0d-492b-bea9-a76f4e66ce08",
+    "7126160b-1097-4c5d-a5e9-c0ca486adca3"
+   ],
+   "job": "6e91c0fa-a921-4b82-891a-f4add95f6f1c",
+   "settings": "image model, 16:9, 1k, quality medium, background transparent (1 credit; four figures)",
+   "note": "road-trainer classes: references = the walk-sheet jobs only (no portraits)"
+  },
+  "m11": {
+   "names": [
+    "mh_farmer",
+    "mh_rider",
+    "mh_reedcutter"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: a kind sun-tanned middle-aged farmer man with a wide straw hat with a red cord, a small towel around his neck, a faded blue work jacket with rolled sleeves tied with a cloth belt, a wooden hoe held across his body, baggy brown work trousers tucked into black rubber boots, smiling warmly. Center: a lively 17-year-old tomboyish girl who rides flying monsters, with a short dark teal bob haircut, round amber flight goggles pushed up on her forehead, a long white scarf trailing in the wind, a cropped burgundy riding jacket with brass buckles, fingerless brown gloves, cream riding breeches and tall black riding boots, one fist raised. Right: a sturdy young woman reed cutter with a short black ponytail, a flat round sedge hat, a sage-green wrap top with white arm covers, a big bundle of golden reeds tied on her back, dark olive chest-high waders, holding a curved sickle ready. The reference images are tiny walking sprite sheets showing each character's full-body design, in the same left-to-right order: keep the same hairstyle, face, outfit, props and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "ef7aa025-e25b-4dcd-ac0b-75e6113862ed",
+    "ab02d540-cb2a-4fe7-ae99-035a3c6ebf6a",
+    "00c44fd7-5189-4bd4-bde5-5914ade44030"
+   ],
+   "job": "a82a256a-4409-4f52-b0db-91149155de9f",
+   "settings": "image model, 3:2, 1k, quality medium, background transparent (1 credit)",
+   "note": "road-trainer classes: references = the walk-sheet jobs only (no portraits)"
+  },
+  "m12": {
+   "names": [
+    "mh_clamdigger",
+    "mh_starreader",
+    "mh_glider"
+   ],
+   "prompt": "Pixel art character art for the battle screen of a 2D monster-collecting RPG: exactly three separate characters standing side by side in one row, with wide empty space between them so they do not touch or overlap. Each is shown full body from head to shoes, facing the viewer in a dynamic, confident anime pose. Left: a cheerful 12-year-old girl who digs clams on tidal flats, with short wavy brown hair under a big yellow sun visor, a white T-shirt under a coral-pink pinafore, trousers rolled up to the knees, orange rubber sandals, raising a small hand rake and holding a tin bucket full of shells. Center: a calm young woman star-reader with long silver-lavender hair, a deep midnight-blue hooded mantle embroidered with tiny gold stars and constellation lines, a round brass astrolabe pendant, a small brass telescope at her belt, a long dark robe and soft grey boots, unrolling a glowing star chart. Right: an athletic 18-year-old young woman who glides on mountain updrafts, with a sandy-blonde ponytail, a brown leather aviator cap with ear flaps and green goggles, a sky-blue windbreaker, a folded triangular canvas sail wing with bamboo ribs strapped in a harness on her back, a coil of rope at her hip, grey cargo pants and laced boots, hands on hips. The reference images are tiny walking sprite sheets showing each character's full-body design, in the same left-to-right order: keep the same hairstyle, face, outfit, props and colors. Draw them taller and more detailed with stylish anime proportions about five heads tall. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no ground, no shadows.",
+   "references": [
+    "116c0370-b9ba-44a4-971e-e56ffe4b9a77",
+    "c61e0291-0145-4618-b016-561e0684eac1",
+    "ff1caa24-eac0-426b-a8d9-2ba76027a345"
+   ],
+   "job": "3e047eeb-aa07-4256-bdea-3ea731f77baf",
+   "settings": "image model, 3:2, 1k, quality medium, background transparent (1 credit)",
+   "note": "road-trainer classes: references = the walk-sheet jobs only (no portraits)"
   }
  },
  "settings": "image model, 3:2, 1k, quality medium, background transparent (1 credit per sheet of 3); references = the walk-sheet and portrait-sheet jobs of the three characters",
@@ -170,7 +220,17 @@
   "mh_koma": "a small 8-year-old boy with wild messy auburn hair, a red bandana tied around his forehead, freckles, a small brown leather vest with a tiny brass bell over a cream shirt, brown shorts, little brown boots, standing bravely with both small fists clenched",
   "mh_bokashi": "a slender 19-year-old masked woman in a hooded ash-grey cloak reaching her knees with the hood up, a white paper half-mask with a blurred grey-to-pale-blue ink-wash gradient over the upper face, strands of dark-blue hair, a white hollow-circle clasp, a dark grey fitted outfit, dark grey boots, one arm sweeping the cloak aside, calm and guarded",
   "mh_kasure": "a gaunt tall 52-year-old former sailor man with unkempt dark grey hair tied back, a scar on his jaw, salt-and-pepper stubble, hollow eyes, a long dark charcoal coat whose frayed hem looks like dry brush strokes, a white hollow-circle pin, dark trousers, worn black sea boots, holding a large curled brass foghorn instrument in one hand, cold menacing stare",
-  "mh_usuzumi": "a tall elegant 69-year-old woman with long silver-grey hair flowing loose, a pale grey outer robe with ink-wash grey hems reaching the ground over a dark charcoal high-collared inner robe, a solid grey shawl over her shoulders, a white hollow-circle clasp, standing tall and holding a tall brush-staff with a white-tipped head, calm sorrowful dignity"
+  "mh_usuzumi": "a tall elegant 69-year-old woman with long silver-grey hair flowing loose, a pale grey outer robe with ink-wash grey hems reaching the ground over a dark charcoal high-collared inner robe, a solid grey shawl over her shoulders, a white hollow-circle clasp, standing tall and holding a tall brush-staff with a white-tipped head, calm sorrowful dignity",
+  "mh_apprentice_m": "a 14-year-old apprentice land-surveyor boy with spiky light-brown hair under a khaki flat cap with a small brass compass badge, a moss-green work vest with many pockets over a white shirt with rolled sleeves, a red-and-white striped measuring pole held upright in one hand, a coil of measuring tape at his belt, tan shorts, grey knee socks and brown boots, grinning and pointing forward",
+  "mh_apprentice_f": "a 15-year-old apprentice land-surveyor girl with a long auburn braid over one shoulder, a teal bandana headband, a mustard-yellow short field coat with a dark green armband, a small brass tripod strapped to her back, dark green culottes, brown boots, holding up a wooden clipboard with a pencil, winking",
+  "mh_merchant": "a cheerful middle-aged traveling peddler man with a round face and a short black beard, a wide conical straw hat, an indigo short jacket tied with a rope sash, a tall narrow wooden backpack box with small drawers on his back, grey leggings with cloth wraps and straw sandals, holding out an abacus with a big laugh",
+  "mh_miner": "a burly adult pigment miner man with a square jaw and stubble, a dented brass helmet with a small headlamp, a rust-red stained canvas apron over a dark grey shirt with rolled sleeves, thick leather gloves, a short pickaxe resting on his shoulder and a cloth sack of red ochre stones on his hip, brown work trousers and heavy boots",
+  "mh_farmer": "a kind sun-tanned middle-aged farmer man with a wide straw hat with a red cord, a small towel around his neck, a faded blue work jacket with rolled sleeves tied with a cloth belt, a wooden hoe held across his body, baggy brown work trousers tucked into black rubber boots, smiling warmly",
+  "mh_rider": "a lively 17-year-old tomboyish girl who rides flying monsters, with a short dark teal bob haircut, round amber flight goggles pushed up on her forehead, a long white scarf trailing in the wind, a cropped burgundy riding jacket with brass buckles, fingerless brown gloves, cream riding breeches and tall black riding boots, one fist raised",
+  "mh_reedcutter": "a sturdy young woman reed cutter with a short black ponytail, a flat round sedge hat, a sage-green wrap top with white arm covers, a big bundle of golden reeds tied on her back, dark olive chest-high waders, holding a curved sickle ready",
+  "mh_clamdigger": "a cheerful 12-year-old girl who digs clams on tidal flats, with short wavy brown hair under a big yellow sun visor, a white T-shirt under a coral-pink pinafore, trousers rolled up to the knees, orange rubber sandals, raising a small hand rake and holding a tin bucket full of shells",
+  "mh_starreader": "a calm young woman star-reader with long silver-lavender hair, a deep midnight-blue hooded mantle embroidered with tiny gold stars and constellation lines, a round brass astrolabe pendant, a small brass telescope at her belt, a long dark robe and soft grey boots, unrolling a glowing star chart",
+  "mh_glider": "an athletic 18-year-old young woman who glides on mountain updrafts, with a sandy-blonde ponytail, a brown leather aviator cap with ear flaps and green goggles, a sky-blue windbreaker, a folded triangular canvas sail wing with bamboo ribs strapped in a harness on her back, a coil of rope at her hip, grey cargo pants and laced boots, hands on hips"
  },
  "mh_player_back": {
   "prompt": "Pixel art of the hero for the battle screen of a 2D monster-collecting RPG, seen from behind: a 12-year-old apprentice surveyor child with short dark hair under a wide-brim beige canvas field hat with a brown band, a navy field jacket with many pockets, a brown leather satchel on a strap across the back with rolled maps sticking out, a light armband on the left sleeve, rolled-up brown shorts. Viewed from the back and slightly from the side, the right arm stretched forward as if giving a command. Show only the upper body down to the knees (the image is cropped at the knees). The reference images are this character's tiny walking sprite sheet and dialogue portraits: keep exactly the same design and colors, but draw the character larger and more detailed with stylish anime proportions about five heads tall. Only one character, centered. Crisp pixels, clean dark outlines, soft cel shading, vibrant colors. Transparent background. No text, no labels, no shadows.",

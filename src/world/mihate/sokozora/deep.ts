@@ -300,14 +300,14 @@ export const SOKOZORA_DEEP: MapDef = {
     prop('reset_stone', 12, 27, { script: resetScript }),
     prop('crystal_door', DOOR.x, DOOR.y, { hideIf: SO.doorOpen, text: '結晶で ふさがれた とおりみち。\nひかりを あてれば とけそうだ。' }),
     sign(20, 25, 'かべの え: いずみの ひかりが\nかがみで まがり、 とびらを とかす。', { style: 'none' }),
-    { kind: 'trainer', x: 12, y: 35, trainer: 'mh_so_d_gen', sprite: 'worker', facing: 'up', sight: 2 },
+    { kind: 'trainer', x: 12, y: 35, trainer: 'mh_so_d_gen', sprite: 'mh_miner', facing: 'up', sight: 2 },
     item(M, 1, 28, 27, 'high_capsule', { count: 2 }),
     // ---- 入口の ほら
-    { kind: 'trainer', x: 28, y: 41, trainer: 'mh_so_d_kagami', sprite: 'mystic', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 28, y: 41, trainer: 'mh_so_d_kagami', sprite: 'mh_starreader', facing: 'left', sight: 2 },
     sign(25, 45, 'ほしぞこの ほら\n「ほしが おちて ねむる ところ」', { style: 'post' }),
     // ---- にしの ほら
-    { kind: 'trainer', x: 6, y: 41, trainer: 'mh_so_d_futago', sprite: 'mystic', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 7, y: 41, trainer: 'mh_so_d_futago', id: 'mh_so_d_futago_2', sprite: 'lass', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 6, y: 41, trainer: 'mh_so_d_futago', sprite: 'mh_starreader', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 7, y: 41, trainer: 'mh_so_d_futago', id: 'mh_so_d_futago_2', sprite: 'mh_starreader', facing: 'down', sight: 2 },
     item(M, 2, 10, 44, 'drop_l'),
     item(M, 3, 1, 42, 'revive_max'),
     item(M, 4, 5, 34, 'moon_stone'),
@@ -331,7 +331,7 @@ export const SOKOZORA_DEEP: MapDef = {
     item(M, 6, 44, 39, 'dusk_capsule', { count: 3 }),
     // ---- きたの へや
     prop('stone_tablet', 37, 16, { script: oldMapScript }),
-    { kind: 'trainer', x: 39, y: 19, trainer: 'mh_so_d_yomi', sprite: 'mystic', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 39, y: 19, trainer: 'mh_so_d_yomi', sprite: 'mh_starreader', facing: 'left', sight: 2 },
     item(M, 7, 35, 17, 'pp_spring', { hidden: true }),
     prop('crystal_cluster', 40, 16), prop('crystal_cluster', 35, 21),
   ],

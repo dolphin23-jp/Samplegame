@@ -202,11 +202,11 @@ function objects(): MapObj[] {
     // トレーナー（道から すこし はずれた 所）
     { kind: 'trainer', x: 70, y: 37, trainer: 'mh_is_f_taki', sprite: 'ace_f', facing: 'down', sight: 3 },
     { kind: 'trainer', x: 83, y: 45, trainer: 'mh_is_f_maruka', sprite: 'scientist', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 31, y: 46, trainer: 'mh_is_f_yoru', sprite: 'mystic', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 31, y: 46, trainer: 'mh_is_f_yoru', sprite: 'mh_starreader', facing: 'down', sight: 3 },
     { kind: 'trainer', x: 82, y: 36, trainer: 'mh_is_f_gou', sprite: 'hiker', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 36, y: 60, trainer: 'mh_is_f_kaza', sprite: 'ace_m', facing: 'right', sight: 3 },
-    { kind: 'trainer', x: 22, y: 17, trainer: 'mh_is_f_asagi', sprite: 'worker', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 56, y: 18, trainer: 'mh_is_f_mitsu', sprite: 'mystic', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 22, y: 17, trainer: 'mh_is_f_asagi', sprite: 'mh_miner', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 56, y: 18, trainer: 'mh_is_f_mitsu', sprite: 'mh_starreader', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 74, y: 66, trainer: 'mh_is_f_pair', sprite: 'ace_m', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 75, y: 66, trainer: 'mh_is_f_pair', id: 'is_pair2', sprite: 'ace_f', facing: 'down', sight: 2 },
     // 道具（ふつう）

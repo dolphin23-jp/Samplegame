@@ -67,8 +67,8 @@ function objects(): MapObj[] {
     ...([[15, 55], [24, 52], [11, 44], [25, 41], [16, 24], [24, 20], [13, 14], [26, 12]] as [number, number][])
       .map(([x, y]) => prop('birch', x, y)),
     // トレーナー
-    { kind: 'trainer', x: 22, y: 40, trainer: 'mh_ne_t_hokuto', sprite: 'hiker', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 16, y: 18, trainer: 'mh_ne_t_nadare', sprite: 'skier', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 22, y: 40, trainer: 'mh_ne_t_hokuto', sprite: 'ace_m', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 16, y: 18, trainer: 'mh_ne_t_nadare', sprite: 'hiker', facing: 'right', sight: 2 },
     { kind: 'npc', x: 22, y: 61, sprite: 'oldman', facing: 'left', move: 'look', script: async (s) => {
       await s.say('この みちは きたの とうげへ\nつづいて おる。', 'やまの じいさん');
       await s.say('がけの つたは よじのぼりが\nないと のぼれんぞ。', 'やまの じいさん');

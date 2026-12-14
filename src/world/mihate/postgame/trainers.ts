@@ -32,7 +32,7 @@ export const POSTGAME_TRAINERS: TrainerDef[] = [
     intro: 'もんの むこうへ いけるのは\nつよい ものだけ。 ためさせて！',
     lose: 'いいわ。\nあなたなら とおれる。',
     after: 'もんばんは ちからを みる まで\nだれも とおさない らしいわ。' },
-  { id: 'mh_pg_t_soyoka', cls: 'のりて', name: 'ソヨカ', sprite: 'lass', ...FIELD,
+  { id: 'mh_pg_t_soyoka', cls: 'のりて', name: 'ソヨカ', sprite: 'mh_rider', ...FIELD,
     party: [mon('sorautai', 77), mon('hagoromo', 77), mon('taniwatari', 78)],
     intro: 'あまのふちで ならった とびかた、\nここで ためして いるの！',
     lose: 'もっと たかく\nとばなきゃ……！',

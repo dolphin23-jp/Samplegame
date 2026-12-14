@@ -5,7 +5,8 @@
  * - ヨハク団の 幹部 ボカシ・ニジミ（わたし。ケイと 組む ダブル。エース 34）
  * - 道の トレーナー（かわぞいみち・ヒトスジがわ・だんだんざか。24〜30）と たびの がくだん（ダブル）
  * - ヨツツジの てあわせじょ（まいしゅう ちがう 5 にん。証の 数で 段）
- * 道の 人の 絵（せんどう・がくし など）は まだ ないので、体験版の 絵で 代わりに する。
+ * 道の 人の 絵: たびの しょうにん（mh_merchant）・みならい そくずし（mh_apprentice_*）は ミハテの 絵。
+ * せんどう・がくし などは まだ 体験版の 絵。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
 import { bossParty } from '../bossBuild';
@@ -78,7 +79,7 @@ export const CHUUBAN_TRAINERS: TrainerDef[] = [
     intro: 'かわべの はなは みずを\nたっぷり すって きれいなの！',
     lose: 'はなびらが\nながれて いっちゃった……。',
     after: 'ゆうがたの かわは\nいろが かわって きれいよ。' },
-  { id: 'mh_s6_jin', cls: 'みならい そくずし', name: 'ジン', sprite: 'ace_m', ...ROUTE,
+  { id: 'mh_s6_jin', cls: 'みならい そくずし', name: 'ジン', sprite: 'mh_apprentice_m', ...ROUTE,
     party: [mon('hauchiwa', 26), mon('kagiwake', 27)],
     intro: 'きたの くいきへ いく みならい？\nうでを ためさせて もらう！',
     lose: '…… さすが あかし 3つ。\nおいつけない。',
@@ -102,7 +103,7 @@ export const CHUUBAN_TRAINERS: TrainerDef[] = [
     intro: 'がけの かぜに のる とりたち！\nみてて、 すごいから！',
     lose: 'かぜが まがっちゃった……。',
     after: 'たにわたりは よるに なると\nがけの あなに かえるのよ。' },
-  { id: 'mh_s7_tsuji', cls: 'たびの しょうにん', name: 'ツジ', sprite: 'worker', ...ROUTE, prize: 70,
+  { id: 'mh_s7_tsuji', cls: 'たびの しょうにん', name: 'ツジ', sprite: 'mh_merchant', ...ROUTE, prize: 70,
     party: [mon('kujiko', 28), mon('kobuko', 29), mon('okibi', 29)],
     intro: 'ヨツツジの いちばへ いく ところ。\nにもつは かるく、 しょうぶは おもく！',
     lose: 'おもい まけだ……\nにもつが ふえた きぶん。',
@@ -123,8 +124,8 @@ export const YOTSU_DOJO_TRAINERS: TrainerDef[] = ([
   ['mh_ydojo_4', 'やまあるき', 'イワ', 'hiker', ['jariko', 'moguta', 'kuwamogu']],
   ['mh_ydojo_5', 'むしあつめ', 'カナ', 'bugkid', ['itoboshi', 'hashiriko', 'sakigake']],
   ['mh_ydojo_6', 'がくし', 'ソウ', 'boy', ['agehibari', 'konpei', 'sorautai']],
-  ['mh_ydojo_7', 'みならい そくずし', 'エマ', 'ace_f', ['mihariko', 'horewan', 'kagehakari']],
-  ['mh_ydojo_8', 'よみせの あるじ', 'ゲン', 'worker', ['tekage', 'kosodoro', 'kaitou']],
+  ['mh_ydojo_7', 'みならい そくずし', 'エマ', 'mh_apprentice_f', ['mihariko', 'horewan', 'kagehakari']],
+  ['mh_ydojo_8', 'よみせの あるじ', 'ゲン', 'mh_merchant', ['tekage', 'kosodoro', 'kaitou']],
 ] as const).map(([id, cls, name, sprite, [a, b, c]]) => ({
   id, cls, name, sprite, prize: 36, ai: 2 as const, bgm: 'mh_trainer_battle',
   party: [mon(a, 30), mon(b, 31), mon(c, 32)],

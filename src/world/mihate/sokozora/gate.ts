@@ -109,11 +109,11 @@ export const SOKOZORA_GATE: MapDef = {
     prop('crystal_cluster', 3, 30), prop('cart', 29, 34, { text: 'ふるい トロッコ。\nけっしょうの かけらが すこし のこっている。' }),
     // みなみにしの すみ
     prop('shirube_stone', 4, 34, { script: stoneScript }),
-    { kind: 'trainer', x: 9, y: 35, trainer: 'mh_so_t_hoshino', sprite: 'mystic', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 9, y: 35, trainer: 'mh_so_t_hoshino', sprite: 'mh_starreader', facing: 'left', sight: 3 },
     item(M, 1, 2, 33, 'dusk_capsule', { count: 2 }),
     item(M, 2, 10, 33, 'drop_l', { hidden: true }),
     // 大広間
-    { kind: 'trainer', x: 17, y: 22, trainer: 'mh_so_t_kaneto', sprite: 'worker', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 17, y: 22, trainer: 'mh_so_t_kaneto', sprite: 'mh_miner', facing: 'right', sight: 3 },
     item(M, 3, 13, 18, 'repel_m'),
     item(M, 4, 26, 23, 'pp_drop', { hidden: true }),
     // ひびの いわの おく（いわわりづち）

@@ -489,9 +489,9 @@ const tm = (species: string, level: number): TrainerMon => ({ species, level });
 
 /** てあわせじょの あいて（証の 数で 手持ちが かわる。docs/v2/WORLD.md §5 の 試練の弟子の 高さ） */
 export const DOJO_TRAINERS: TrainerDef[] = [
-  ['mh_dojo_1', 'みならい そくずし', 'ユズ', 'ace_f', ['kayane', 'hanekoma']],
+  ['mh_dojo_1', 'みならい そくずし', 'ユズ', 'mh_apprentice_f', ['kayane', 'hanekoma']],
   ['mh_dojo_2', 'やまあるき', 'ゴロウ', 'hiker', ['horewan', 'zazenbo']],
-  ['mh_dojo_3', 'しおひがり', 'ナミ', 'swimmer_f', ['shiomachi', 'tobiko']],
+  ['mh_dojo_3', 'しおひがり', 'ナミ', 'mh_clamdigger', ['shiomachi', 'tobiko']],
   ['mh_dojo_4', 'むしあつめ', 'セミ', 'bugkid', ['itomaki_mihate', 'komai']],
   ['mh_dojo_5', 'おしゃまさん', 'リン', 'lass', ['watabo', 'hitsujigumo']],
   ['mh_dojo_6', 'りょうし', 'カツオ', 'fisher', ['mizugomori', 'umimou']],
