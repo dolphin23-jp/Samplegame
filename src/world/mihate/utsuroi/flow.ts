@@ -46,9 +46,9 @@ async function saveNow(game: Game): Promise<boolean> {
   }
 }
 
-/** もちこみの えらびかた（バトル施設の えらぶ 画面を つかう。レベルは 50 に そろえる） */
-function motikomiRules(n: number): FacilityRules {
-  return { format: 'single', teamSize: n, level: MOTIKOMI.level, roundLength: 7, banned: MOTIKOMI.banned };
+/** もちこみの えらびかた（バトル施設の えらぶ 画面を つかう。レベルは 50 に そろえる。画面の 下の よびなは「もちこみ」） */
+export function motikomiRules(n: number): FacilityRules {
+  return { format: 'single', teamSize: n, level: MOTIKOMI.level, roundLength: 7, banned: MOTIKOMI.banned, label: `いせき・${RULE_NAME.motikomi}` };
 }
 
 /** いまの 日の 番号（ゲームの とけいなら clock.day、ほんものなら 日付） */

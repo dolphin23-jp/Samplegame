@@ -9,7 +9,9 @@
  *  - hoshiyomi.ts うろつく ホシヨミ（はれた 夜）
  *  - dojo.ts 手合わせ所（モトイ・ヨツツジ・ノロシ）の でし頭と クリア後の 手持ち
  */
+import type { GoalDef } from '../../../game/quests';
 import type { MihateArea } from '../index';
+import { PG } from '../postgame/flags';
 import { DOJO_TRAINERS } from '../motoi_rooms';
 import { YOTSU_DOJO_TRAINERS } from '../chuuban/trainers';
 import { NOROSHI_DOJO_TRAINERS } from '../noroshi/trainers';
@@ -28,6 +30,21 @@ export const POSTGAME2_PATCHES = [
   ...LEADER_PATCHES, ...SHIHO_PATCHES, ...KEI_PATCHES, ...USUZUMI_PATCHES, ...NIJIMI_PATCHES, ...HOSHIYOMI_PATCHES,
 ];
 
+/**
+ * つぎの 目あて（クリア後 A の そらの おうじゃの あと）。どちらから でも よいので 組に する。
+ * ぜんぶ おわったら 目あては なし（しるべ守の 本気・ケイ・なぞなぞ などは 週ごと・日ごとの あそび）
+ */
+export const POSTGAME2_GOALS: GoalDef[] = [
+  {
+    group: 'mh_postgame_b', when: { flag: PG.oujaWon }, until: { flag: 'mh_pg_kirimori_done' },
+    text: 'ノロシの ひろばの きりもり ウスズミの しごとを てつだおう', target: 'noroshi',
+  },
+  {
+    group: 'mh_postgame_b', when: { flag: PG.oujaWon }, until: { flag: 'mh_ut_first' },
+    text: 'ミシラズの うみの うつろいじまの いせきへ', target: 'utsuroi_isle',
+  },
+];
+
 export const POSTGAME2_AREA: MihateArea = {
   id: 'postgame2',
   maps: [],
@@ -36,5 +53,6 @@ export const POSTGAME2_AREA: MihateArea = {
     ...DESHI_HEAD_TRAINERS, ...DOJO_PG_TRAINERS,
   ],
   quests: USUZUMI_QUESTS,
+  goals: POSTGAME2_GOALS,
   patches: POSTGAME2_PATCHES,
 };

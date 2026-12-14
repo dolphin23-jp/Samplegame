@@ -1,7 +1,8 @@
 /**
- * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの試練の証（バッジ）を見せる。
+ * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの証（バッジ。体験版は 試練の 証、ミハテは しるべ守の 証）を見せる。
  * バッジの絵はコードで描く（タイプの色の円盤に、ドットで描いた模様）。どこをタップしても閉じる。
  * バトル施設の あるじに かつと、主人公の絵の 右上に やかたの しるし（銀・金）が つく。シングルは 上、ダブルは その下（矢が 2 本の しるし）。
+ * 称号（save.title。うつろいの いせきの 深さ・霧守の しごと）が あれば 記録の いちばん 下に 出す。
  */
 import { loadImage } from '../engine/assets';
 import { playerLook } from '../game/playerLook';
@@ -10,6 +11,7 @@ import { H, W } from '../engine/screen';
 import { facilitySymbol, type FacilityFormat, type MasterKind } from '../game/facility';
 import { hasBadge, hasItem, playTime } from '../game/state';
 import { TYPE_COLORS, type TypeId } from '../data/types';
+import type { SaveData } from '../save/save';
 import { UI } from './window';
 
 /** 試練の順（b1〜b8）とタイプ */
@@ -51,7 +53,30 @@ const MOTIF: Record<string, string[]> = {
   ],
 };
 
+/** ミハテ地方の 8 つの 証（STORY §3 の しるべ守の 順）。模様の ない タイプは 色の 円盤だけ */
+export const MIHATE_BADGES: { id: string; type: TypeId }[] = [
+  { id: 'mb_hishi', type: 'poison' }, { id: 'mb_wadachi', type: 'normal' }, { id: 'mb_beni', type: 'ground' },
+  { id: 'mb_hari', type: 'steel' }, { id: 'mb_kooriana', type: 'ice' }, { id: 'mb_hoshizoko', type: 'psychic' },
+  { id: 'mb_otogi', type: 'fairy' }, { id: 'mb_itadaki', type: 'fighting' },
+];
+
+/** カードに ならべる 証（地方ごと）。体験版は 試練の 証 b1〜b8 */
+export function cardBadges(s: SaveData): { id: string; type: TypeId; owned: boolean }[] {
+  const list = s.campaign === 'mihate' ? MIHATE_BADGES : BADGE_TYPES.map((type, i) => ({ id: `b${i + 1}`, type }));
+  return list.map((b) => ({ ...b, owned: hasBadge(s, b.id) }));
+}
+
 const CARD = { x: 36, y: 20, w: 568, h: 320 };
+
+/** カードの 左の 記録の 行（なまえ・おかね・ずかん・プレイじかん・称号） */
+export function cardRows(s: SaveData): [string, string][] {
+  const rows: [string, string][] = [['なまえ', s.name], ['おかね', `${s.money}リン`]];
+  if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
+  rows.push(['プレイじかん', playTime(s)]);
+  // 称号（うつろいの いせきの 深さ・霧守 など。save.title）
+  if (s.title) rows.push(['しょうごう', s.title]);
+  return rows;
+}
 
 export class TrainerCardScene extends Scene {
   private portrait: HTMLImageElement | null = null;
@@ -124,12 +149,11 @@ export class TrainerCardScene extends Scene {
     f.draw(ctx, 'トレーナーカード', x + 20, y + 11, UI.textLight, '#203060');
     f.drawRight(ctx, 'タップで とじる', x + w - 18, y + 11, '#c8d8f8');
 
-    // 左: 記録
-    const rows: [string, string][] = [['なまえ', s.name], ['おかね', `${s.money}リン`]];
-    if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
-    rows.push(['プレイじかん', playTime(s)]);
+    // 左: 記録。5 行（称号つき）の ときは 行の あいだを すこし つめる
+    const rows = cardRows(s);
+    const step = rows.length > 4 ? 30 : 34;
     rows.forEach(([k, v], i) => {
-      const ry = y + 52 + i * 34;
+      const ry = y + 52 + i * step;
       f.draw(ctx, k, x + 26, ry, '#604828');
       f.drawRight(ctx, v, x + 374, ry, UI.text, '#e8d0a0');
       ctx.fillStyle = '#d8b880';
@@ -159,12 +183,13 @@ export class TrainerCardScene extends Scene {
     // 下: バッジ
     const by = y + 206;
     f.draw(ctx, 'バッジ', x + 26, by, '#604828');
-    f.drawRight(ctx, `${BADGE_TYPES.filter((_, i) => hasBadge(s, `b${i + 1}`)).length} / 8`, x + w - 26, by, '#604828');
+    const badges = cardBadges(s);
+    f.drawRight(ctx, `${badges.filter((b) => b.owned).length} / ${badges.length}`, x + w - 26, by, '#604828');
     ctx.fillStyle = 'rgba(96,64,32,0.18)';
     ctx.fillRect(x + 20, by + 22, w - 40, 72);
-    BADGE_TYPES.forEach((type, i) => {
+    badges.forEach((b, i) => {
       const cx = x + 54 + i * 66;
-      drawBadge(ctx, cx, by + 58, type, hasBadge(s, `b${i + 1}`), (this.t + i * 23) % 180);
+      drawBadge(ctx, cx, by + 58, b.type, b.owned, (this.t + i * 23) % 180);
     });
   }
 }
@@ -199,9 +224,9 @@ export function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   disc(ctx, cx, cy, 20, shade(base, -0.25));
   disc(ctx, cx, cy - 1, 18, base);
   disc(ctx, cx - 5, cy - 7, 6, shade(base, 0.35));
-  const mask = MOTIF[type];
+  const mask = MOTIF[type] ?? [];
   const k = 2;
-  const ox = cx - Math.floor((mask[0].length * k) / 2);
+  const ox = cx - Math.floor(((mask[0]?.length ?? 0) * k) / 2);
   const oy = cy - Math.floor((mask.length * k) / 2);
   mask.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {

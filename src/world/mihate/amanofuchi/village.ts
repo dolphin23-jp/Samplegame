@@ -120,6 +120,8 @@ const tougeGateScript: Script = async (s) => {
   await talk(s, 'touge', 'なみだ', 'だれも しんじて くれなかった けど、\n…… うそじゃ なかったんだ。');
   await talk(s, 'touge', 'きあい', 'よし！ どうじょうを ひらく！\nいちばん うえまで とんで きな！');
   s.set(AM.trialOpen);
+  // 依頼 Q57（そらの はしり）の さいごの 段も ここで おわる。ほかの しるべ守と おなじく その場で ほうこく
+  if (s.quest(Q.q57) === 'done') await s.questClaim(Q.q57);
   await s.fadeOut(12);
   s.hide('touge_gate');
   await s.fadeIn(12);

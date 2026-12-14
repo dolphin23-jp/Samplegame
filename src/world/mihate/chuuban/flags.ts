@@ -47,6 +47,7 @@ export const QY = {
   q30: 'mh_q30',
   q32: 'mh_q32',
   q33: 'mh_q33',
+  q36: 'mh_q36',
 } as const;
 
 /** 名所（踏破率。WORLD.md §4.7・§4.8） */

@@ -276,6 +276,18 @@ export function receiveEgg(save: SaveData, opts: EggOpts = {}): { egg: Monster; 
   return { egg, where: 'box', box };
 }
 
+/** もらいものの タマゴ（おやの いない タマゴ。レベル 1・ふつうの わざ）。手持ちか ボックスへ。どちらも いっぱいなら null */
+export function giftEgg(save: SaveData, species: string, opts: EggOpts = {}): { egg: Monster; where: 'party' | 'box'; box?: number } | null {
+  const box = save.party.length < PARTY_MAX ? -1 : save.boxes.findIndex((b) => b.length < BOX_SIZE);
+  if (save.party.length >= PARTY_MAX && box < 0) return null;
+  const egg = createMonster(species, 1, { rng: opts.rng, shinyChance: opts.shinyChance, ball: 'capsule' });
+  egg.friendship = 120;
+  egg.egg = { steps: hatchStepsFor(species) };
+  if (box < 0) { save.party.push(egg); return { egg, where: 'party' }; }
+  save.boxes[box].push(egg);
+  return { egg, where: 'box', box };
+}
+
 // ------------------------------------------------------------ かえる
 /** 手持ちに タマゴを あたためる 仲間（ねっするからだ）が いるか */
 export function warmParty(party: readonly Monster[]): boolean {
@@ -297,8 +309,12 @@ export function eggStep(party: readonly Monster[]): Monster[] {
   return ready;
 }
 
+/** はじめて タマゴを かえした ときに 立つ フラグ（依頼「はじめての タマゴ」などが 見る） */
+export const HATCHED_FLAG = 'hatched_egg';
+
 /** タマゴが かえる（図鑑に のせる・調査の「かえした」・出会った 場所）。演出は scenes/hatch.ts */
 export function hatchEgg(save: SaveData, m: Monster, mapId?: string): void {
+  save.flags[HATCHED_FLAG] = true;
   delete m.egg;
   m.metLevel = m.level;
   if (mapId) m.metMap = mapId;

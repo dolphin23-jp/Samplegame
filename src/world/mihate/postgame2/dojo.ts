@@ -99,7 +99,12 @@ export interface DojoConfig {
   reward: [string, number];
   /** 負けた ときの ことば */
   lose?: string;
+  /** はじめて 5 にん ぬく 依頼（STORY §7 の Q12・Q36。物語の 依頼: ここで うけて、ぬいたら ほうこく） */
+  quest?: string;
 }
+
+/** 依頼の 5 にん ぬきを はたした フラグ */
+export const dojoQuestFlag = (quest: string): string => `${quest}_won`;
 
 /** クリア後の ほうびの 上のせ */
 export const DOJO_PG_BONUS: [string, number] = ['grow_candy', 1];
@@ -117,6 +122,7 @@ export async function dojoRun(s: ScriptCtx, c: DojoConfig): Promise<void> {
   await s.say(c.welcome[1], n);
   await s.say(`こんしゅうの でしがしらは ${head.type}の\n${head.name}。 5にん ぬいたら でて くる。`, n);
   if (pg) await s.say('…… クリアした そくずしか。\nならば みな ほんきで いかせる。', n);
+  if (c.quest && s.quest(c.quest) === 'available') await s.questStart(c.quest);
   if (!(await s.yesno('てあわせ しますか？'))) { await s.say('いつでも まって いるぞ。', n); return; }
   const ids = [...c.lineup(week), headId(head.leader)].map((id) => (pg ? pgId(id) : id));
   for (let i = 0; i < ids.length; i++) {
@@ -129,4 +135,8 @@ export async function dojoRun(s: ScriptCtx, c: DojoConfig): Promise<void> {
   await s.say(c.clear, n);
   await s.give(c.reward[0], c.reward[1]);
   if (pg) await s.give(DOJO_PG_BONUS[0], DOJO_PG_BONUS[1]);
+  if (c.quest && s.quest(c.quest) === 'active') {
+    s.set(dojoQuestFlag(c.quest));
+    await s.questClaim(c.quest);
+  }
 }

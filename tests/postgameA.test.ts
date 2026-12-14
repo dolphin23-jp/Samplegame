@@ -120,6 +120,11 @@ const touches = (r: Set<string>, x: number, y: number, w = 1, h = 1) => {
   }
   return false;
 };
+/** カウンターごしに 話せる（となりが カウンターで、その さきに とどく。overworld/pathfind.ts の adjacentGoals） */
+const acrossCounter = (def: MapDef, r: Set<string>, x: number, y: number) => {
+  const m = parseMap(def);
+  return [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([dx, dy]) => tileAt(m, x + dx, y + dy) === T.COUNTER && r.has(key(x + dx * 2, y + dy * 2)));
+};
 const entriesOf = (def: MapDef): Pt[] => Object.values(def.entries ?? {}).map((e) => [e.x, e.y]);
 const warpTiles = (def: MapDef): Pt[] => (def.warps ?? []).map((w) => [w.x, w.y]);
 const doors = (def: MapDef, flags: Flags): Pt[] =>
@@ -381,7 +386,8 @@ describe('ソラツギ（何年も あと）の マップ', () => {
   const day = env('day');
 
   it('どの マップも 入口から 出口・人・道具に とどき、どこからでも 出口へ もどれる', () => {
-    for (const def of [...SORATSUGI_MAPS, KAYOIJI_GATE]) {
+    // バトル施設の バトルルームは 連戦の ときに スクリプトで はこばれる だけ（出口も ない）
+    for (const def of [...SORATSUGI_MAPS, KAYOIJI_GATE].filter((d) => d.id !== 'sg_kazashirube_hall')) {
       const starts: Pt[] = entriesOf(def);
       for (const other of MIHATE_MAPS) {
         for (const w of other.warps ?? []) if (w.to === def.id) starts.push(w.entry ? [def.entries![w.entry].x, def.entries![w.entry].y] : [w.tx, w.ty]);
@@ -401,7 +407,7 @@ describe('ソラツギ（何年も あと）の マップ', () => {
         if (o.kind === 'decor' && !o.text && !o.script) continue;
         if (!present(o, ARRIVED, day)) continue;
         const [w, h] = o.kind === 'decor' ? [o.w ?? 1, o.h ?? 1] : [1, 1];
-        expect(touches(all, o.x, o.y, w, h), `${def.id} ${o.kind} (${o.x},${o.y})`).toBe(true);
+        expect(touches(all, o.x, o.y, w, h) || acrossCounter(def, all, o.x, o.y), `${def.id} ${o.kind} (${o.x},${o.y})`).toBe(true);
       }
     }
   });

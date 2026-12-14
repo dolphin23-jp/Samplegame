@@ -17,6 +17,8 @@ export const DESK = { x: 12, y: 10 };
 export const GUIDE = { x: 7, y: 13 };
 export const TRADER = { x: 17, y: 13 };
 export const BOARD = { x: 15, y: 10 };
+/** かぜのはねで ついた 場所（ふなつきの うえ） */
+export const ISLE_FLY = { x: 12, y: 19 };
 
 const flow = () => import('./flow');
 const desk: Script = async (s) => (await flow()).deskScript(s);
@@ -58,4 +60,8 @@ export const UTSUROI_ISLE: MapDef = {
   warps: [{ x: 12, y: 23, to: MAP.sea, tx: 0, ty: 0, entry: 'from_utsuroi' }],
   entries: { from_sea: { x: 12, y: 21, facing: 'up' }, from_ruins: { ...ISLE_SPOT } },
   onEnter: enter,
+  // かぜのはねで とべる（クリアの あとに 1 ど 来てから）。地図では ミシラズの うみの みなみ
+  fly: { ...ISLE_FLY },
+  townMap: { x: 0.12, y: 0.29 },
+  mapIf: 'mh_game_clear',
 };

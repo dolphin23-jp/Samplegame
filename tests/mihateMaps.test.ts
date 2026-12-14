@@ -22,7 +22,9 @@ import { AM } from '../src/world/mihate/amanofuchi/flags';
 import { CL } from '../src/world/mihate/climax/flags';
 import { AF } from '../src/world/mihate/ashinami/flags';
 import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
-import { MD, YO } from '../src/world/mihate/chuuban/flags';
+import { MD, QY, YO } from '../src/world/mihate/chuuban/flags';
+import { dojoQuestFlag } from '../src/world/mihate/postgame2/dojo';
+import { HATCHED_FLAG } from '../src/game/daycare';
 import { HF } from '../src/world/mihate/hatenashi/flags';
 import { IS, MIRAGE, SATETSU } from '../src/world/mihate/isago/flags';
 import { PUZZLE_FLAGS } from '../src/world/mihate/isago/puzzles';
@@ -43,8 +45,8 @@ import { YOHAKU_SPOTS } from '../src/world/mihate/postgame2/usuzumi';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
 
-/** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す） */
-const LATER_MAPS = new Set<string>(['sokozora_gate']);
+/** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す）。本編が そろったので いまは ない */
+const LATER_MAPS = new Set<string>([]);
 
 const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
 const npcSprites = new Set<string>(NPC_SPRITES);
@@ -114,6 +116,11 @@ const setFlags = new Set<string>([
   // クリア後 B（postgame2）: ホシヨミの 場所（hoshiyomi.ts の placeHoshi）・よはくの しるべ（usuzumi.ts）
   ...(source.includes('sv.flags[spotFlag(i)] =') ? HOSHI_SPOTS.map((_, i) => spotFlag(i)) : []),
   ...(source.includes('s.set(p.flag)') ? YOHAKU_SPOTS.map((p) => p.flag) : []),
+  // 手合わせ所の 依頼（postgame2/dojo.ts の dojoRun に quest を わたす）: s.set(dojoQuestFlag(c.quest))
+  ...(source.includes('s.set(dojoQuestFlag(c.quest))') ? [...source.matchAll(/quest: '(mh_q\d+)'/g)].map((m) => dojoQuestFlag(m[1])) : []),
+  ...(source.includes('quest: QY.q36') ? [dojoQuestFlag(QY.q36)] : []),
+  // はじめて タマゴを かえした（game/daycare.ts の hatchEgg）
+  HATCHED_FLAG,
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

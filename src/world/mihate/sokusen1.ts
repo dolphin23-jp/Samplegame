@@ -63,10 +63,33 @@ const whiteSign: Script = async (s) => {
   await landmark(s, 'sokusen1_whitesign');
 };
 
+/** いりえの こじまの 古地図①（伝承 #2。STORY §8）を よんだ */
+export const COVE_MAP_FLAG = 'mh_lore_cove_map';
+
+/** がけの うえの みはらし。うきぐが あれば いりえの こじまへ おりて 古地図①を よむ（がけで かこまれて いるので スクリプトで はこぶ） */
 const coveView: Script = async (s) => {
+  if (s.flag(COVE_MAP_FLAG)) {
+    await s.say('がけの したの ちいさな いりえ。\nこじまで ふるい ちずを みつけた。');
+    await landmark(s, 'sokusen1_cove');
+    return;
+  }
   await s.say('がけの したに ちいさな いりえ。\nこじまに なにか ひっかかって いる。');
-  await s.say('うきぐが あれば\nわたれそう だけど……。');
+  if (!s.has('ukigu')) {
+    await s.say('うきぐが あれば\nわたれそう だけど……。');
+    await landmark(s, 'sokusen1_cove');
+    return;
+  }
+  if (!(await s.yesno('うきぐで いりえの こじまへ おりますか？'))) { await landmark(s, 'sokusen1_cove'); return; }
+  await s.fadeOut(10);
+  await s.fadeIn(10);
+  await s.say('こじまの いわに ふるい かみが\nひっかかって いる。');
+  await s.say('…… ふるい ちずの きれはし だ。\nいまより しまが ずっと おおい。');
+  await s.say('きたの うみに しまの てんが\nたくさん うたれて いる……。');
+  s.set(COVE_MAP_FLAG);
   await landmark(s, 'sokusen1_cove');
+  await s.fadeOut(10);
+  await s.fadeIn(10);
+  await s.say('{player}は がけの うえに もどった。');
 };
 
 const fisher: Script = async (s) => {

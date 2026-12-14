@@ -21,6 +21,7 @@ import { MH_FLAGS as F } from '../story';
 import { CL, fogNow } from '../climax/flags';
 import { NOROSHI_CLIMAX_OBJECTS, noroshiClimaxEnter } from '../climax/noroshi';
 import { LATER, LMN, NO } from './flags';
+import { ferrySailor } from './quests';
 
 const W = 48;
 const H = 52;
@@ -244,15 +245,8 @@ function objects(): MapObj[] {
     // まちの 人
     person(30, 4, 'oldman', { facing: 'up', script: capeWatcher }),
     person(14, 38, 'woman', { facing: 'down', script: fisherWife }),
-    person(6, 32, 'sailor', { id: 'ferry_sailor', facing: 'up', script: async (s) => {
-      const n = 'ていきせんの ふなのり';
-      // TODO(Q51 ときの しま): よるの ていきせんで ミシラズの よるの しまへ（ミシラズの うみが とどいたら）
-      if (s.time() === 'night') {
-        await s.say('よるの ていきせんは のろしの ひかりを\nたよりに でる。 いまは じゅんびちゅう。', n);
-        return;
-      }
-      await s.say('ていきせんは よるに でる。\nのろしの ひが はいって からだ。', n);
-    } }),
+    // ていきせん（依頼 Q51 ときの しま。./quests.ts）
+    person(6, 32, 'sailor', { id: 'ferry_sailor', facing: 'up', script: ferrySailor }),
     person(23, 20, 'girl', { move: 'wander', script: forgetful('おんなのこ', ['ねえ、 ここ なんて まち だっけ？\nずっと すんでる のに……。'],
       said('おんなのこ', 'よるの のろしだい、 きれい なんだよ！\nうみに ひかりの みちが できるの！')) }),
     person(36, 23, 'man', { facing: 'down', script: async (s) => {
@@ -279,7 +273,6 @@ function objects(): MapObj[] {
     // トレーナー（みなとの ふなのりの ふうふ）
     { kind: 'trainer', x: 13, y: 44, trainer: 'mh_no_pair', sprite: 'sailor', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 14, y: 44, trainer: 'mh_no_pair', id: 'mh_no_pair_2', sprite: 'lass', facing: 'left', sight: 2 },
-    // となりの 区域の 手前（まだ ない ときだけ とめる）
     // 道具
     item(M, 1, 9, 49, 'revive_max', { hidden: true }),
     item(M, 2, 16, 45, 'high_capsule', { count: 3 }),
