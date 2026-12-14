@@ -17,6 +17,12 @@ export const TRIAL_ENTRY = { x: 13, y: 26 };
 export const OTOGI = { x: 13, y: 2 };
 /** いけがきの すきま（にわ 1 → 2 → 3 → オトギ） */
 export const GAPS = [{ x: 13, y: 18 }, { x: 13, y: 11 }, { x: 13, y: 4 }] as const;
+/** 弟子（すきまの となりで すきまを むいて 立つ） */
+export const DISCIPLES = [
+  { x: 12, y: 18, trainer: 'mh_tr_mitsuke_1', sprite: 'oldwoman', facing: 'right' },
+  { x: 14, y: 11, trainer: 'mh_tr_mitsuke_2', sprite: 'lass', facing: 'left' },
+  { x: 12, y: 4, trainer: 'mh_tr_mitsuke_3', sprite: 'mystic', facing: 'right' },
+] as const;
 
 /** おはなしの にわ（start から route。おはなしの いたの ことばと おなじ） */
 export const GARDENS = [
@@ -50,7 +56,9 @@ function rows(): string[] {
   g.rect(4, 1, 20, 3, '.');
   for (const gd of GARDENS) g.rect(gd.rect.x, gd.rect.y, gd.rect.w, gd.rect.h, '.');
   g.paint('*', (x, y) => (x * 7 + y * 3) % 11 === 0, '.');
-  for (const gp of GAPS) g.set(gp.x, gp.y, '.').set(gp.x - 1, gp.y, '.').set(gp.x + 1, gp.y, '.');
+  // すきまは 1 マス。弟子の 立つ マスだけ わきを ひらく（よけて とおれない）
+  for (const gp of GAPS) g.set(gp.x, gp.y, '.');
+  for (const d of DISCIPLES) g.set(d.x, d.y, '.');
   g.rect(12, 25, 3, 3, '.');
   g.rect(TRIAL_ENTRY.x, 27, 1, 1, 'm');
   // いずみ
@@ -125,15 +133,14 @@ export const TRIAL_MITSUKE: MapDef = {
     sign(15, 1, 'しるべもり オトギ\n「むかし むかし…… きのうの はなし」', { style: 'none' }),
     prop('lantern', 10, 2), prop('lantern', 16, 3),
     { kind: 'trigger', x: TRIAL_ENTRY.x, y: 25, w: 1, h: 1, hideIf: MI.trialGuide, script: guideScript },
-    // おはなしの いた（にわの 入口の わき）
+    // おはなしの いた（にわの 入口の わき。にわ 2・3 は すきまを ぬけた すぐ よこ）
     prop('tale_board', 12, 25, { script: taleScript(0) }),
-    prop('tale_board', 14, 18, { script: taleScript(1) }),
-    prop('tale_board', 12, 11, { script: taleScript(2) }),
-    ...GAPS.map((gp, i) => ({ kind: 'trigger' as const, x: gp.x, y: gp.y, w: 1, h: 1, hideIf: GARDENS[i].flag, script: passScript(i) })),
+    prop('tale_board', 14, 17, { script: taleScript(1) }),
+    prop('tale_board', 14, 10, { script: taleScript(2) }),
+    // すきまを ぬけた 1 マス さき（すきまの マスでは 弟子が さきに 目を とめる）
+    ...GAPS.map((gp, i) => ({ kind: 'trigger' as const, x: gp.x, y: gp.y - 1, w: 1, h: 1, hideIf: GARDENS[i].flag, script: passScript(i) })),
     // 弟子（いけがきの すきまの わき）
-    { kind: 'trainer', x: 12, y: 18, trainer: 'mh_tr_mitsuke_1', sprite: 'oldwoman', facing: 'right', sight: 1 },
-    { kind: 'trainer', x: 14, y: 11, trainer: 'mh_tr_mitsuke_2', sprite: 'lass', facing: 'left', sight: 1 },
-    { kind: 'trainer', x: 12, y: 4, trainer: 'mh_tr_mitsuke_3', sprite: 'mystic', facing: 'right', sight: 1 },
+    ...DISCIPLES.map((d) => ({ kind: 'trainer' as const, ...d, sight: 1 })),
   ],
   warps: [{ x: TRIAL_ENTRY.x, y: 27, to: MAP.village, tx: 0, ty: 0, entry: 'from_trial' }],
   entries: { from_town: { x: TRIAL_ENTRY.x, y: TRIAL_ENTRY.y, facing: 'up' } },

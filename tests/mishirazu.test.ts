@@ -22,7 +22,7 @@ import {
   BUOY_ROUTE, BUOY_START, DIVE_E, DIVE_W, FOG_W, FOG_X, GATE_E, GATE_M, KIRI, LAND, LANE_Y, MISHIRAZU, PIER, STONE1, STONE3,
   UTSUROI, VILLAGE_GATE,
 } from '../src/world/mihate/mishirazu/sea';
-import { GAPS, GARDENS, OTOGI, TRIAL_MITSUKE } from '../src/world/mihate/mishirazu/trial';
+import { DISCIPLES, GAPS, GARDENS, OTOGI, TRIAL_MITSUKE } from '../src/world/mihate/mishirazu/trial';
 import { MITSUKE, STONE2, TRIAL_DOOR } from '../src/world/mihate/mishirazu/village';
 import { TOOL_FLAGS } from '../src/world/mihate/toolDelivery';
 import { PARTNERS } from '../src/world/trainers/partners';
@@ -316,6 +316,15 @@ describe('かがみじま・ミツケじま・おとぎの にわ', () => {
     const r = reach(TRIAL_MITSUKE, [entry(TRIAL_MITSUKE, 'from_town')], {}, env);
     expect(touches(r, OTOGI.x, OTOGI.y)).toBe(true);
     for (const g of GAPS) expect(r.has(key(g.x, g.y))).toBe(true);
+    // いけがきの 列は すきま 1 マスだけ（弟子の 目の まえを かならず とおる）
+    const m = md(TRIAL_MITSUKE);
+    GAPS.forEach((g, i) => {
+      const d = DISCIPLES[i];
+      expect(d.y).toBe(g.y);
+      expect(d.x + (d.facing === 'right' ? 1 : -1)).toBe(g.x);
+      const open = [...Array(m.w).keys()].filter((x) => !SOLID.has(tileAt(m, x, g.y)));
+      expect(open.sort((a, b) => a - b)).toEqual([g.x, d.x].sort((a, b) => a - b));
+    });
     GARDENS.forEach((_gd, i) => {
       const f = TRIAL_MITSUKE.fogs![i];
       expect(f.slack).toBe(0);

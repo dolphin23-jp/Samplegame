@@ -2,7 +2,7 @@
  * 通しプレイ ミハテ 第2幕の おわり → ハブ3 ノロシ（src/world/mihate/chuuban/act2end.ts・src/world/mihate/noroshi/）:
  * 証 6 の ヨツツジ → ひろばの ケイ 3 → ぶんしょの 院長（北の ゆるし・もぐりめん と かざうけの ほ は ふたつ もらわない）
  * → きたの もん → きりの とうげ（トレーナー・まよい霧・いしぶみ・みはらし）→ ノロシに 着く（C1）→ ぜんせんじょ
- * → よるの のろし台（ひかりの みち・依頼 Q50 の ぬりて 2 人）→ みなと（はれ と 霧の 日）・さんばし と ひがしの みちの はし
+ * → よるの のろし台（ひかりの みち・依頼 Q50 の ぬりて 2 人）→ みなと（はれ と 霧の 日）・さんばし（ミシラズの うみ と いききする）と ひがしの みちの はし
  * → きたの みさきの 霧 → きたのねみちへ ぬける。
  * start は 書かない（window.__devMihate({ area: 'noroshi' }) で 第2幕を おえた セーブを つくる）。
  */
@@ -121,11 +121,14 @@ export default async function (pt) {
     await pt.inspect(11, 24, 'きりがね');
     await pt.walk(2, 30);
     await shot('harbor_pier');
-    await step('left');
-    await settle();
+    // さんばしの はしから ミシラズの うみへ（ふなつき from_noroshi）、もどると さんばしの ねもと（from_mishirazu）
+    await pt.go('mishirazu');
     const p = await pos();
-    if (p.map !== 'noroshi' || p.x < 2) throw new Error(`さんばしの はしで とまらない (${p.map} ${p.x},${p.y})`);
-    log(`  さんばしの はし: ${JSON.stringify(p)}`);
+    if (p.x !== 109 || p.y !== 47) throw new Error(`ミシラズの ふなつきに 着かない (${p.map} ${p.x},${p.y})`);
+    await pt.go('noroshi');
+    const q = await pos();
+    if (q.x !== 2 || q.y !== 30) throw new Error(`さんばしに もどらない (${q.map} ${q.x},${q.y})`);
+    log(`  さんばし ⇄ ミシラズ: ${JSON.stringify(q)}`);
   });
 
   await pt.stage('みなと（霧の 日）', async () => {

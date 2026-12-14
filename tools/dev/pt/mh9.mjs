@@ -182,6 +182,7 @@ export default async function (pt) {
   });
 
   await pt.stage('おとぎの にわ → オトギ', async () => {
+    await pt.heal();
     await pt.go('trial_mitsuke');
     await shot('trial_entry');
     await pt.walk(13, 19);
@@ -189,6 +190,14 @@ export default async function (pt) {
     await pt.walk(13, 10);
     await pt.expectFlag('mh_mi_garden1');
     await pt.expectFlag('mh_mi_garden2');
+    await pt.expectFlag('trainer_mh_tr_mitsuke_1');
+    await pt.expectFlag('trainer_mh_tr_mitsuke_2');
+    await shot('trial_garden3');
+    await pt.heal();
+    await pt.walk(13, 3);
+    await pt.expectFlag('mh_mi_garden3');
+    await pt.expectFlag('trainer_mh_tr_mitsuke_3');
+    await pt.heal();
     await pt.talk('otogi_tr');
     await pt.expectFlag('mh_trial_mitsuke_done');
     const s = await pt.summary();
@@ -198,6 +207,7 @@ export default async function (pt) {
   });
 
   await pt.stage('道具の 届け（証 7）', async () => {
+    await pt.heal();
     await pt.go('mitsuke');
     await pt.walk(19, 12);
     await settle();
