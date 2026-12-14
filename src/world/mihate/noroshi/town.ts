@@ -199,7 +199,7 @@ function objects(): MapObj[] {
   return [
     // たてもの
     { kind: 'building', x: 19, y: 6, sprite: 'lighthouse', to: 'noroshi_beacon', tx: 5, ty: 8 },
-    { kind: 'building', x: 32, y: 8, sprite: 'city_b', to: 'noroshi_outpost', tx: 7, ty: 9 },
+    { kind: 'building', x: 32, y: 8, sprite: 'survey_post', to: 'noroshi_outpost', tx: 7, ty: 9 },
     { kind: 'building', x: 39, y: 8, sprite: 'city_a', to: 'noroshi_inn', tx: 4, ty: 6 },
     { kind: 'building', x: 33, y: 17, sprite: 'house_blue', to: 'noroshi_house1', tx: 4, ty: 6 },
     { kind: 'building', x: 39, y: 17, sprite: 'house_red', to: 'noroshi_house2', tx: 4, ty: 6 },

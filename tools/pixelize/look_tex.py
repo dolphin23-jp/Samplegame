@@ -8,8 +8,13 @@
   alpine_dark               あまのふち・イタダキむら: こけももいろの ひくい 草と ガレ（こいし）の まだら
   stonestep                 あまのふち・イタダキむら: ひらたい 石を しいた だんだんの みち（目地に 草）
   snowpath                  ネユキ: ふみかためた 雪の みち（あしあと・そりの あと・すこし とけた ところ）
+  cloudmoss・cloudmoss_dark くもの かよいじ・くうろの もん・そらの みなと: かぜに なびく しろっぽい 草と くもごけ（しろい いしの かけら）
+  cloudstone                くもの かよいじ: しろい 石を しいた みち（目地に くもごけ）
+  skypave                   くもの かよいじの はし・くうろの もん: ふるい しろ石の 四角い 敷石（金いろの すじの 象嵌）
+  cloudrock                 雲の 上の 島の 断面（groundTex の soil）: しろっぽい 石の 層
+  harbor_cobble             そらの みなと: あたたかい 色の 石だたみ
 どの 絵も 上下・左右で つながる。乱数の 種は 固定（何度 作っても 同じ 絵）。
-使い方: python3 tools/pixelize/look_tex.py
+使い方: python3 tools/pixelize/look_tex.py [名前 ...]（名前を 書かなければ ぜんぶ）
 """
 import math
 import pathlib
@@ -236,15 +241,142 @@ def snowpath() -> None:
     save("snowpath", a)
 
 
+def streaks(seed: int, n: int, length: tuple[int, int]) -> np.ndarray:
+    """かぜの すじ（よこに ながい 明るい 線。0〜1）"""
+    rng = random.Random(seed)
+    a = np.zeros((S, S))
+    for _ in range(n):
+        x, y = rng.randrange(S), rng.randrange(S)
+        L = rng.randrange(*length)
+        k = rng.uniform(0.5, 1)
+        for t in range(L):
+            f = math.sin(t / L * math.pi)
+            a[(y + int(math.sin(t / 9) * 1.2)) % S, (x + t) % S] = max(a[(y + int(math.sin(t / 9) * 1.2)) % S, (x + t) % S], f * k)
+    return a
+
+
+def cloudmoss() -> None:
+    a = recolor("grass", [(0, (86, 112, 108)), (0.35, (128, 154, 144)), (0.7, (170, 192, 178)), (1, (214, 228, 216))], 81, 0.1)
+    st = streaks(82, 260, (6, 18))[..., None]
+    a = a * (1 - st * 0.35) + np.array([236, 244, 240]) * st * 0.35
+    save("cloudmoss", a)
+    b = recolor("grass_dark", [(0, (98, 124, 124)), (0.4, (132, 158, 154)), (0.8, (168, 190, 184)), (1, (204, 220, 214))], 83, 0.1)
+    # くもごけ の なかの しろい 石の かけら
+    rng = np.random.default_rng(84)
+    for _ in range(60):
+        x, y = rng.integers(0, S, 2)
+        r = 1
+        g = int(rng.integers(196, 232))
+        for dy in range(-r, r + 1):
+            for dx in range(-r - 1, r + 2):
+                if dx * dx / ((r + 1) ** 2) + dy * dy / (r * r) <= 1:
+                    sh = 12 if dy < 0 else -14
+                    b[(y + dy) % S, (x + dx) % S] = (g + sh, g + 4 + sh, g + 10 + sh)
+    st = streaks(85, 160, (6, 14))[..., None]
+    b = b * (1 - st * 0.25) + np.array([226, 236, 234]) * st * 0.25
+    save("cloudmoss_dark", b)
+
+
+def cloudstone() -> None:
+    moss = recolor("grass_dark", [(0, (74, 98, 100)), (0.5, (112, 138, 136)), (1, (156, 178, 172))], 91, 0.2)
+    a = stones(90, 92, (206, 210, 214), 0.06, moss, 1.6, 0.03)
+    a[..., 2] += 4
+    rng = random.Random(93)
+    for _ in range(30):
+        x, y = rng.randrange(S), rng.randrange(S)
+        ang = rng.random() * math.pi
+        for t in range(rng.randrange(3, 8)):
+            a[int(y + math.sin(ang) * t) % S, int(x + math.cos(ang) * t) % S] *= 0.82
+    save("cloudstone", a)
+
+
+def skypave() -> None:
+    rng = random.Random(101)
+    grain = (fbm(102) - 0.5) * 14 + (np.random.default_rng(103).random((S, S)) - 0.5) * 6
+    a = np.zeros((S, S, 3))
+    base = (200, 204, 210)
+    for ty in range(8):
+        for tx in range(8):
+            k = 1 + (rng.random() - 0.5) * 0.08
+            x0, y0 = tx * 32, ty * 32
+            for Y in range(y0, y0 + 32):
+                for X in range(x0, x0 + 32):
+                    v = [base[i] * k + grain[Y, X] for i in range(3)]
+                    if X == x0 or Y == y0:
+                        v = [128, 134, 146]
+                    elif X == x0 + 1 or Y == y0 + 1:
+                        v = [c * 1.08 + 6 for c in v]
+                    elif X == x0 + 31 or Y == y0 + 31:
+                        v = [c * 0.84 for c in v]
+                    a[Y, X] = v
+            # 石の かどの 小さな 金の 菱（4 まいの 石の あう ところ）
+            for dx, dy in ((0, 0),):
+                cx, cy = x0 + dx, y0 + dy
+                for ox, oy in ((0, -2), (-2, 0), (2, 0), (0, 2), (0, -1), (-1, 0), (1, 0), (0, 1), (0, 0)):
+                    a[(cy + oy) % S, (cx + ox) % S] = (214, 180, 96) if (ox, oy) != (0, 0) else (246, 224, 150)
+            # すりへった 線の 象嵌（石の まんなかに うすい 円）
+            if rng.random() < 0.25:
+                for t in range(48):
+                    ang = t / 48 * math.pi * 2
+                    X = int(x0 + 16 + math.cos(ang) * 8)
+                    Y = int(y0 + 16 + math.sin(ang) * 8)
+                    a[Y, X] = a[Y, X] * 0.6 + np.array([214, 186, 112]) * 0.4
+    # ふちの くもごけ（目地に すこし）
+    m = (fbm(104) > 0.66) & (np.random.default_rng(105).random((S, S)) < 0.12)
+    a[m] = a[m] * 0.75 + np.array([130, 158, 152]) * 0.25
+    save("skypave", a)
+
+
+def cloudrock() -> None:
+    """石の 層（だんごとに 色を かえ、たての ひびで 区切る。上の ふちは 明るく、下の ふちは 暗く）"""
+    rng = random.Random(111)
+    a = np.zeros((S, S, 3))
+    grain = (fbm(112) - 0.5) * 16 + (np.random.default_rng(113).random((S, S)) - 0.5) * 8
+    y = 0
+    while y < S:
+        h = min(rng.randrange(5, 11), S - y)
+        if S - y - h < 5:
+            h = S - y
+        x = rng.randrange(S)
+        left = S
+        while left > 0:
+            w = min(rng.randrange(14, 40), left)
+            k = rng.uniform(0.86, 1.08)
+            col = np.array([178, 184, 196]) * k
+            for yy in range(h):
+                for xx in range(w):
+                    X = (x + xx) % S
+                    c = col + grain[y + yy, X]
+                    if yy == 0:
+                        c = c * 1.12 + 8
+                    elif yy == h - 1:
+                        c = np.array([92, 98, 114])
+                    elif xx == w - 1:
+                        c = c * 0.72
+                    a[y + yy, X] = c
+            x += w
+            left -= w
+        y += h
+    save("cloudrock", a)
+
+
+def harbor_cobble() -> None:
+    joint = ramp(fbm(121), [(0, (70, 62, 56)), (1, (96, 86, 76))])
+    a = stones(420, 122, (168, 156, 140), 0.12, joint, 1.3)
+    save("harbor_cobble", a)
+
+
+ALL = {
+    "seagrass": seagrass, "flagstone": flagstone, "shingle": shingle, "dunegrass": dunegrass, "alpine_moor": alpine_moor,
+    "alpine_dark": alpine_dark, "stonestep": stonestep, "snowpath": snowpath, "cloudmoss": cloudmoss, "cloudstone": cloudstone,
+    "skypave": skypave, "cloudrock": cloudrock, "harbor_cobble": harbor_cobble,
+}
+
+
 def main() -> None:
-    seagrass()
-    flagstone()
-    shingle()
-    dunegrass()
-    alpine_moor()
-    alpine_dark()
-    stonestep()
-    snowpath()
+    import sys
+    for name in sys.argv[1:] or list(ALL):
+        ALL[name]()
 
 
 if __name__ == "__main__":

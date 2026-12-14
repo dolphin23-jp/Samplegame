@@ -1,7 +1,7 @@
 /**
  * 本編（ミハテ）の クリア後の 置き物（コードで 描く）。docs/v2/STORY.md §5.7 Z1〜Z3。
  *   cloud_veil くもの かべ（てんそくぎの まの 北。ゆるしぶみ まで ふさぐ。1 マス）
- *   sky_gate 空路の門（くもの しろい もん。5×3 マス。まんなかは とおれる）
+ *   sky_gate 空路の門（ふるい そらの やしろの しろ石の アーチ。5×3 マス。まんなかは とおれる。内がわの ゆらめきは mihateArtSkyway.ts）
  *   sky_ship そらの ふね（そらの みなとの のりば。4×5 マス）
  */
 import { hash } from './tiles';
@@ -47,29 +47,80 @@ export function postgameProp(name: string): HTMLCanvasElement | null {
       return c;
     }
     case 'sky_gate': {
+      // ふるい そらの やしろの 門: しろ石の 2 本の はしらと 石を くんだ まるい アーチ、かなめ石に 金の 星。
+      // 内がわ（mihateArtSkyway.ts の SKY_GATE_OPENING）に drawSkywayFx が うすい 光の まくを 描く
       const [c, g] = canvas(160, 136);
+      const OUT = '#2a2c38';
+      const stone = (k: number) => `rgb(${Math.round(226 * k)},${Math.round(230 * k)},${Math.round(238 * k)})`;
       // 足もとの 雲
-      puff(g, 22, 122, 24, 12, 81);
-      puff(g, 138, 122, 24, 12, 82);
-      // 柱（しろい いし・金の 帯）
-      for (const x of [14, 128]) {
-        g.fillStyle = '#9aa8c8'; g.fillRect(x, 30, 18, 92);
-        g.fillStyle = '#eef2fa'; g.fillRect(x + 2, 30, 13, 92);
-        g.fillStyle = '#c8d2ea'; g.fillRect(x + 12, 30, 3, 92);
-        g.fillStyle = '#d8b048'; g.fillRect(x, 44, 18, 4); g.fillRect(x, 100, 18, 4);
-        g.fillStyle = '#f4dc80'; g.fillRect(x + 2, 45, 13, 1); g.fillRect(x + 2, 101, 13, 1);
+      puff(g, 32, 124, 30, 12, 81);
+      puff(g, 128, 124, 30, 12, 82);
+      // はしら（石を つんだ 四角い はしら。上下に ひろい 台）
+      for (const x of [22, 116]) {
+        g.fillStyle = OUT; g.fillRect(x - 1, 60, 24, 56);
+        for (let i = 0; i < 4; i++) {
+          const y = 61 + i * 13;
+          const k = 0.92 + hash(i, x, 3) * 0.1;
+          g.fillStyle = stone(k); g.fillRect(x, y, 22, 12);
+          g.fillStyle = stone(k * 0.84); g.fillRect(x + 15, y, 7, 12);
+          g.fillStyle = '#ffffff'; g.fillRect(x + 1, y, 2, 12);
+          g.fillStyle = 'rgba(70,80,110,0.55)'; g.fillRect(x, y + 12, 22, 1);
+        }
+        // きざんだ わ（はしらの まんなか）
+        g.strokeStyle = 'rgba(176,140,64,0.9)'; g.lineWidth = 1;
+        g.beginPath(); g.arc(x + 11, 88, 5, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = 'rgba(232,200,120,0.9)'; g.fillRect(x + 10, 87, 2, 2);
+        // 台
+        g.fillStyle = OUT; g.fillRect(x - 5, 114, 32, 10);
+        g.fillStyle = stone(0.95); g.fillRect(x - 4, 115, 30, 7);
+        g.fillStyle = stone(0.78); g.fillRect(x - 4, 120, 30, 2);
+        g.fillStyle = OUT; g.fillRect(x - 4, 56, 30, 8);
+        g.fillStyle = stone(1); g.fillRect(x - 3, 57, 28, 5);
+        g.fillStyle = 'rgba(176,140,64,0.9)'; g.fillRect(x - 3, 61, 28, 1);
+        // ひびと こけ
+        g.fillStyle = 'rgba(70,80,110,0.5)';
+        let cx = x + 6 + Math.floor(hash(x, 1, 5) * 8);
+        for (let y = 70; y < 86; y += 2) { g.fillRect(cx, y, 1, 2); cx += hash(y, x, 5) < 0.5 ? -1 : 1; }
+        g.fillStyle = '#86b0a4'; g.fillRect(x + 2, 110, 6, 2); g.fillRect(x + 14, 111, 5, 1);
       }
-      // 上の はり（ゆるい アーチ）
-      g.fillStyle = '#9aa8c8';
-      g.beginPath(); g.moveTo(6, 34); g.quadraticCurveTo(80, 2, 154, 34); g.lineTo(154, 44); g.quadraticCurveTo(80, 14, 6, 44); g.closePath(); g.fill();
-      g.fillStyle = '#eef2fa';
-      g.beginPath(); g.moveTo(8, 34); g.quadraticCurveTo(80, 5, 152, 34); g.lineTo(152, 40); g.quadraticCurveTo(80, 11, 8, 40); g.closePath(); g.fill();
-      // まんなかの 金の しるし（いなずまの ような 線）
+      // まるい アーチ（くさびの 石を ならべる）
+      const acx = 80, acy = 60, r0 = 36, r1 = 50;
+      g.fillStyle = OUT;
+      g.beginPath(); g.arc(acx, acy, r1 + 1, Math.PI, 0); g.arc(acx, acy, r0 - 1, 0, Math.PI, true); g.closePath(); g.fill();
+      const n = 11;
+      for (let i = 0; i < n; i++) {
+        const a0 = Math.PI + (i / n) * Math.PI, a1 = Math.PI + ((i + 1) / n) * Math.PI;
+        const k = i === (n >> 1) ? 1.04 : 0.9 + hash(i, 7, 9) * 0.1;
+        g.fillStyle = stone(k);
+        g.beginPath(); g.arc(acx, acy, r1, a0 + 0.012, a1 - 0.012); g.arc(acx, acy, r0, a1 - 0.012, a0 + 0.012, true); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.6)';
+        g.beginPath(); g.arc(acx, acy, r1 - 1, a0 + 0.03, a1 - 0.03); g.arc(acx, acy, r1 - 3, a1 - 0.03, a0 + 0.03, true); g.closePath(); g.fill();
+      }
+      // アーチの 金の すじ
+      g.strokeStyle = 'rgba(200,160,72,0.9)'; g.lineWidth = 1;
+      g.beginPath(); g.arc(acx, acy, r0 + 4, Math.PI, 0); g.stroke();
+      // かなめ石（上に つきでた 石）と 金の 星
+      g.fillStyle = OUT; g.fillRect(70, 4, 20, 14);
+      g.fillStyle = stone(1.04); g.fillRect(71, 5, 18, 12);
+      g.fillStyle = '#ffffff'; g.fillRect(71, 5, 18, 1);
       g.fillStyle = '#d8b048';
-      g.beginPath(); g.moveTo(80, 8); g.lineTo(88, 18); g.lineTo(82, 18); g.lineTo(86, 28); g.lineTo(74, 15); g.lineTo(80, 15); g.closePath(); g.fill();
-      // はりの 上の 雲
-      puff(g, 30, 30, 22, 10, 83);
-      puff(g, 130, 30, 22, 10, 84);
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        const r = k % 2 ? 3 : 6;
+        g.beginPath(); g.moveTo(80, 11); g.lineTo(80 + Math.cos(a - 0.4) * 1.6, 11 + Math.sin(a - 0.4) * 1.6); g.lineTo(80 + Math.cos(a) * r, 11 + Math.sin(a) * r);
+        g.lineTo(80 + Math.cos(a + 0.4) * 1.6, 11 + Math.sin(a + 0.4) * 1.6); g.closePath(); g.fill();
+      }
+      g.fillStyle = '#fff6c8'; g.fillRect(79, 10, 2, 2);
+      // アーチから たれる ちいさな すず（3 つ）
+      for (const [x, len] of [[58, 10], [80, 6], [102, 10]] as [number, number][]) {
+        const y = acy - Math.sqrt(Math.max(0, (r0 - 1) ** 2 - (x - acx) ** 2));
+        g.fillStyle = '#6a6458'; g.fillRect(x, Math.round(y), 1, len);
+        g.fillStyle = '#2a2c38'; g.fillRect(x - 2, Math.round(y) + len, 5, 4);
+        g.fillStyle = '#e8c870'; g.fillRect(x - 1, Math.round(y) + len, 3, 3);
+      }
+      // アーチに かかる うすい 雲
+      puff(g, 34, 54, 18, 7, 83);
+      puff(g, 128, 56, 16, 7, 84);
       return c;
     }
     case 'sky_ship': {

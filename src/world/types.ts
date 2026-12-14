@@ -323,16 +323,23 @@ export interface MapLook {
   rocks?: string[];
   /** 遺跡の 柱（R）の 絵。'masonry' は くずれた 石垣（よこに ならぶと つながる） */
   ruin?: 'masonry';
-  /** 草むら（"）の 色: sea しおかぜの はいみどり / alpine 高原の かれ草いろ */
-  tall?: 'sea' | 'alpine';
+  /** 草むら（"）の 色: sea しおかぜの はいみどり / alpine 高原の かれ草いろ / cloud 雲の 上の しろっぽい ぎんみどり */
+  tall?: 'sea' | 'alpine' | 'cloud';
   /** 道（=）の 上に 描く もの: boardwalk 板の みち */
   path?: 'boardwalk';
+  /** 石だたみ（p）の 上に 描く もの: pier 板の さんばし（道の boardwalk と おなじ 板） */
+  pave?: 'pier';
   /** 草地の 小さな 花の 色（省略は いろいろ。[] で 描かない） */
   flowers?: [string, string][];
   /** 建物の 絵の 色: weathered しおかぜで 色あせた こけらぶきの やね */
   buildings?: 'weathered';
   /** 画面に うすく ながれる もや（色と こさ 0〜1） */
   haze?: { color: string; alpha: number };
+  /**
+   * 置き物（decor）の 絵の さしかえ（もとの 絵の 名前 → この マップで 描く 絵の 名前）。絵だけ かわり、
+   * 当たり判定・しらべる こと・出る 条件は もとの まま（例 { campfire: 'beacon_brazier' }）
+   */
+  props?: Record<string, string>;
 }
 
 /**

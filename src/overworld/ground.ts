@@ -844,11 +844,11 @@ function drawBridges(m: MapData, rect: Rect): { x: number; y: number; c: HTMLCan
 const FLOWERS: [string, string][] = [['#fbf8ee', '#d8d4c4'], ['#f8d850', '#c8a030'], ['#f49ab8', '#c86a88'], ['#a8c0ff', '#7088d0']];
 
 /**
- * 板の みち（MapDef.look.path 'boardwalk'。道の マスに 板を はる）。
- * 道が よこに つづく マスは たての 板（あるく 向きに よこぎる）、ほかは よこの 板。となりの 道へは すきま なく つなぐ
+ * 板の みち（MapDef.look.path 'boardwalk' は 道の マス、look.pave 'pier' は 石だたみの マスに 板を はる）。
+ * 道が よこに つづく マスは たての 板（あるく 向きに よこぎる）、ほかは よこの 板。となりの 同じ マスへは すきま なく つなぐ
  */
-function boardwalk(g: CanvasRenderingContext2D, m: MapData, tx: number, ty: number): void {
-  const isP = (x: number, y: number) => tileAt(m, x, y) === T.PATH;
+function boardwalk(g: CanvasRenderingContext2D, m: MapData, tx: number, ty: number, kind: number = T.PATH): void {
+  const isP = (x: number, y: number) => tileAt(m, x, y) === kind;
   const l = isP(tx - 1, ty), r = isP(tx + 1, ty), u = isP(tx, ty - 1), d = isP(tx, ty + 1);
   const across = (l || r) && !(u || d);
   const x0 = tx * TILE + (l ? 0 : 3);
@@ -958,6 +958,7 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
         }
       }
       if (t === T.PATH && look?.path === 'boardwalk') boardwalk(g, m, tx, ty);
+      if (t === T.PAVE && look?.pave === 'pier') boardwalk(g, m, tx, ty, T.PAVE);
       if (t === T.SNOW && hr < 0.08) { g.fillStyle = '#ffffff'; g.fillRect(x + Math.floor(hash(tx, ty, 9) * 30), y + Math.floor(hash(tx, ty, 10) * 30), 1, 1); }
       // 段差（下向き。下の段へ飛び降りられる）
       if (t === T.LEDGE) {

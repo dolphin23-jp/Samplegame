@@ -19,6 +19,7 @@ import { Grid } from '../hatenashi/grid';
 import {
   friendScript, lettersText, minatoArriveScript, oujaScript, porterScript, skyShipScript, tsukumoScript, yunagiScript,
 } from './events';
+import { MINATO_GROUND, MINATO_LOOK, minatoScenery } from './look';
 
 /** 体験版の 曲を つかう マップ（tests/mihateMaps.test.ts の 曲の きまりの のぞき） */
 export const SORATSUGI_SIDE_MAPS = [
@@ -87,6 +88,9 @@ export const SORA_NO_MINATO: MapDef = {
   ambience: { id: 'wind_plains', volume: 0.4 },
   rows: ROWS_MINATO,
   objects: OBJ_MINATO,
+  groundTex: MINATO_GROUND,
+  look: MINATO_LOOK,
+  scenery: minatoScenery({ x: MINATO_ROAD.x, y: MINATO_WEST.y }),
   onEnter: minatoArriveScript,
   warps: [
     { x: MINATO_ROAD.x, y: 0, to: 'kayoiji_gate', tx: 12, ty: 1, entry: 'from_minato' },

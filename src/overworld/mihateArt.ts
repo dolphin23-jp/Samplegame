@@ -9,7 +9,8 @@
  *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
  *  あかい 谷（ベニガラ）は mihateArtCanyon.ts、雪の 森（ネユキ・シラカバ）は mihateArtSnow.ts、ノロシは mihateArtNoroshi.ts、
  *  きりの うみ（ミシラズ）は mihateArtFog.ts
- *  終章（トオミじま・天測の塔）は mihateArtToomi.ts、区域の 見た目（MapDef.look・scenery）は mihateArtLook.ts
+ *  終章（トオミじま・天測の塔）は mihateArtToomi.ts、区域の 見た目（MapDef.look・scenery）は mihateArtLook.ts、
+ *  石の 塔・地下の 書庫の 中は mihateArtInterior.ts、雲の 上の 道と みなとは mihateArtSkyway.ts
  */
 import { H, W } from '../engine/screen';
 import type { FieldScene } from './field';
@@ -22,6 +23,8 @@ import { highlandProp } from './mihateArtHighland';
 import { toomiProp } from './mihateArtToomi';
 import { lookProp } from './mihateArtLook';
 import { postgameProp } from './mihateArtPostgame';
+import { drawInteriorFx, interiorProp } from './mihateArtInterior';
+import { drawSkywayFx, skywayProp } from './mihateArtSkyway';
 import { drawNoroshiFx, noroshiProp } from './mihateArtNoroshi';
 import { drawSnowFx, snowProp } from './mihateArtSnow';
 import { drawFogSeaFx, fogSeaProp } from './mihateArtFog';
@@ -487,7 +490,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name) ?? toomiProp(name) ?? postgameProp(name) ?? lookProp(name);
+  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name) ?? toomiProp(name) ?? postgameProp(name) ?? lookProp(name) ?? interiorProp(name) ?? skywayProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
@@ -497,6 +500,8 @@ export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: num
   drawSnowFx(s, ctx, ox, oy, frame);
   drawNoroshiFx(s, ctx, ox, oy, frame);
   drawFogSeaFx(s, ctx, ox, oy, frame);
+  drawInteriorFx(s, ctx, ox, oy, frame);
+  drawSkywayFx(s, ctx, ox, oy, frame);
   const flags = s.game.save.flags;
   const dark = worldEnv().time === 'night' || worldEnv().time === 'evening';
   for (const o of s.map.def.objects ?? []) {
@@ -504,7 +509,7 @@ export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: num
       glow(ctx, o.x * TILE + ox + 16, o.y * TILE + oy + 20, frame, o.x * 7 + o.y, o.sprite === 'aobi' ? 6 : 2);
       continue;
     }
-    if (o.kind !== 'decor' || o.sprite !== 'campfire' || !present(o, flags)) continue;
+    if (o.kind !== 'decor' || o.sprite !== 'campfire' || !present(o, flags) || s.map.def.look?.props?.campfire) continue;
     const cx = o.x * TILE + ox + 16;
     const by = o.y * TILE + oy + TILE - 12;
     if (cx < -40 || cx > W + 40 || by < -60 || by > H + 40) continue;

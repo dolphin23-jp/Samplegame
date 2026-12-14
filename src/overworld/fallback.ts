@@ -244,7 +244,7 @@ export function snowify(img: CanvasImageSource & { width: number; height: number
 /** 色調を変える */
 export function tint(
   img: CanvasImageSource & { width: number; height: number },
-  mode: 'green' | 'yellow' | 'ash' | 'dry' | 'teal' | 'sea' | 'fog' | 'alpine' | 'weathered',
+  mode: 'green' | 'yellow' | 'ash' | 'dry' | 'teal' | 'sea' | 'fog' | 'alpine' | 'cloud' | 'weathered',
 ): HTMLCanvasElement {
   const ih = img.height;
   return mapPixels(img, (r, g, b, x, y) => {
@@ -256,6 +256,8 @@ export function tint(
       case 'fog': if (h > 0.12 && h < 0.55) return hslToRgb(0.43 + (h - 0.3) * 0.25, s * 0.5, l * 0.97); return null;
       // 高原の かれ草いろ
       case 'alpine': if (h > 0.12 && h < 0.45) return hslToRgb(0.14 + (h - 0.12) * 0.3, s * 0.6, l * 1.04); return null;
+      // 雲の 上の しろっぽい ぎんみどり
+      case 'cloud': if (h > 0.12 && h < 0.6) return hslToRgb(0.42 + (h - 0.3) * 0.15, s * 0.28, Math.min(0.9, l * 1.2 + 0.2)); return null;
       // しおかぜで 色あせた 建物: 上の 半分の 色の こい ところ（やね）は はいいろの こけらぶき、ほかは 色を うすく
       case 'weathered': {
         const wood = h > 0.03 && h < 0.13 && l < 0.42;
