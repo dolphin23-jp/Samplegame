@@ -656,14 +656,28 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 
 | マップ | 種類・大きさ | theme / bgm | つながり |
 |---|---|---|---|
-| `toomi`「トオミじま」 | field 64×64 | ruins / `mh_toomi` | ノロシの北の岬から土手道。北のはしに塔への土手道 |
-| `toomi_base_1f`〜`3f`「ヨハクだん ほんきょ」 | dungeon 各 32×32 | ruins / `mh_yohaku` | 旧測図隊の遠見台 |
-| `tensoku_1f`〜`4f`「てんそくの とう」 | dungeon 各 24×24 | observatory / `mh_tower` | 1 階ずつ四方守（東・南・西・北） |
-| `tensoku_5f`「いんちょうの ま」 | dungeon 24×24 | observatory / `mh_tower` | 院長クガ |
-| `tensoku_top`「てんそくぎの ま」 | dungeon 24×24（空がひらける） | observatory / `mh_kizami` | 刻みの主、エンディング |
+| `toomi`「トオミじま」 | field 64×64 | ruins / `mh_mystery` | 南 `from_noroshi`（→ ノロシ `from_toomi`。北の岬から土手道）、遠見台 `from_base`、北のはしの塔 `from_tensoku` |
+| `toomi_base_1f`〜`3f`「ヨハクだん ほんきょ」 | dungeon 各 32×32 | ruins / `mh_yohaku` | 旧測図隊の遠見台（建物 `toomidai`）。1F `from_field` |
+| `tensoku_1f`〜`4f`「てんそくの とう」 | dungeon 各 24×24 | indoor / `mh_tower`（戦いの背景 `tower`） | 1 階ずつ四方守（東・南・西・北）。1F `from_toomi` |
+| `tensoku_5f`「いんちょうの ま」 | dungeon 24×24 | indoor / `mh_tower` | 院長クガ |
+| `tensoku_top`「てんそくぎの ま」 | dungeon 24×24（雲の上・空がひらける） | highland / `mh_tower`（刻みの主は `mh_legend_battle`） | 刻みの主、エンディング（`mh_ending`） |
 
 - 天測の塔の 4 つの階は、方角の部屋：東（朝の光の床）・南（日だまりの床）・西（夕焼けのステンドグラス）・北（星図の床と北の星）。
 - 四方守は 10 年間、霧で島が消えてから塔に取り残されていた（STORY.md）。
+- **実装のきまり**（`src/world/mihate/toomi/`・`src/world/mihate/tensoku/`、フラグは `mh_to_`・`mh_te_` と STORY.md §5.6 の 本筋。はいれるのは C10 `mh_toomi_revealed` から）：
+  - トオミじま：島の ふちは 岩（うきぐで まわりこめない）。南の 土手道 → 院の 野営（ナガメが 回復、ハコベ）→ 旧測図隊の 石垣（南の 門）。門の 前の 列か ぬりて 2 人に 話すと「ひとが まよう の は いやだった」と よけて くれる（`mh_to_grunt_pass`）→ まんなかの 遠見台（本拠）。西は しおだまりの いりえ（中の こじまは うきぐ）、東は 旧測図隊の 野営の あと。北の はなは F3 まで まよい霧（`FogDef`。どこへ ふみだしても もどされる。しろい まるの ランタンが「だれかが たもつ 霧」）。
+  - F3（`mh_tensoku_open`）で 霧が ひき、塔の 建物（`tensoku_tower`）が あらわれ、ナガメ・ハコベが 北の はなへ うつる（塔の 前の 回復）。
+  - 本拠：1F（ぬりて 2）→ 2F（カスレが 西の かべの すきまを ふさぐ。列を ふむと F1 `mh_kasure_last`）→ 3F（ウスズミ。列を ふむと F2 → F3。勝った あと ウスズミに 話すと 島の 遠見台の 前へ おくって くれる）。3F に ウスズミの うら にっし（伝承 27）。床は `ruinfloor`。
+  - 塔：上り階段の 前に 四方守が 立ち、勝つと よこへ よける。しかけは どれも 入った ところから とどき、まちがえても やりなおせる（`tests/toomi.test.ts`）。
+    - 1F 東：入口の 列で ケイ 5（負けても すすむ）→ 院長が くる（`mh_te_kuga_arrive`）。のろしの あかり 3 つ（どの じゅんでも）→ てつの しゃったーが ひらく（`mh_te_shutter_e`）→ コチ（`mh_shiho_e`）。
+    - 2F 南：ほしかご 3 つから ほしくさ → ヒザカリの なべ（`mh_te_pot`）→ ヒザカリ（`mh_shiho_s`）。
+    - 3F 西：碑の かね 3 つを ゆうひの じゅん（きいろ → だいだい → むらさき）。床の 光の ならびが ヒント。まちがえると はじめから（`mh_te_bell` が 0 に）→ しゃったー → イリヒ（`mh_shiho_w`）。
+    - 4F 北：くらやみ（`darkness`）。星の いし 4 つを ともすと 北の 星が ひかり しゃったーが ひらく（`mh_te_stars`）→ ホクシン（`mh_shiho_n`）。伝承 28。
+    - 5F：院長クガ（列を ふむと はじまる。`mh_kuga_defeated`、主人公は そくずし に）。勝つと ハコベが 回復（てっぺんの 前の 回復）。
+    - てっぺん：天測儀（伝承 30）。列を ふむと 刻みの主 イシブミ（Lv 72・`mh_legend_battle`）。にげた・まけた ときは フラグを 立てず、もう 1 ど 列を ふむと また はじまる（まけた ときは さいごの 回復の 場所へ）。つかまえる（`mh_kizami_caught`）か たおすと よはくの しるべ・雲の 道（`mh_kizami_done`）→ エンディング → `mh_game_clear`・見習い寮の 机の 前で セーブ。たおした ときは クリアの あと ねむる イシブミに もう 1 ど いどめる。
+  - 置き物は コードで 描く（`src/overworld/mihateArtToomi.ts`：ヨハク団の はた・とおめがね・テント・のろしの あかり・てつの しゃったー・ほしかご・おおなべ・碑の かね・床の 光・星図・天測儀・よはくの しるべ・雲の 道）。遠見台と 塔の 建物（`toomidai`・`tensoku_tower`）と 塔の 床（`tex_tower_*`）は コードで つくった 絵（`tools/pixelize/toomi_buildings.py`・`tower_tex.py`）。
+  - エンディングは `MihateCreditsScene`（`src/scenes/mihateCredits.ts`。STORY.md §2.7 の 場面と みつけの ちずの えらび。さいごは 見習い寮の 机）。
+  - 開発用：`__devMihate({ area: 'toomi' })`（C10 まで おえた セーブ・ノロシの 北の 岬から）、`{ area: 'tensoku' }`（F3 まで おえて 塔 1F から）。通しプレイ `tools/dev/pt/mh11.mjs`。
 
 ### 4.16 クリア後
 
