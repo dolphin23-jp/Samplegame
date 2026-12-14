@@ -218,7 +218,7 @@ export function highlandProp(name: string): HTMLCanvasElement | null {
       const col = (a: number) => `rgba(70,86,120,${a})`;
       for (let y = 0; y < 224; y++) {
         const k = y / 224;
-        const a = Math.max(0, 0.55 - Math.max(0, k - 0.55) * 1.4);
+        const a = Math.max(0, 0.6 - Math.max(0, k - 0.72) * 2.1);
         const half = y < 26 ? 3 + Math.round((y / 26) * 7) : 10 + Math.round(k * 10);
         g.fillStyle = col(a);
         g.fillRect(48 - half, y, half * 2, 1);

@@ -51,7 +51,7 @@ function objects(): MapObj[] {
     prop('shirube_stone', PEAK_STONE.x, PEAK_STONE.y, { script: shirubeScript(3) }),
     // ながめ（北を むいて 立つ）。カスレの あとは 霧の むこうに 塔の 影
     { kind: 'trigger', x: PEAK_TOP.x, y: PEAK_TOP.y, w: PEAK_TOP.w, h: 1, hideIf: AM.peakView, script: peakViewScript },
-    { kind: 'decor', x: 16, y: 5, sprite: 'tensoku_far', solid: false, showIf: AM.kasureBeaten },
+    { kind: 'decor', x: 16, y: 8, sprite: 'tensoku_far', solid: false, showIf: AM.kasureBeaten },
     sign(PEAK_TOP.x - 1, PEAK_TOP.y + 1, 'いただきの はし\nきたの くもの うみを みわたせる。', { style: 'post' }),
     prop('big_rock', 19, 10, { script: oldMapScript }),
     prop('windsock', 13, 11),

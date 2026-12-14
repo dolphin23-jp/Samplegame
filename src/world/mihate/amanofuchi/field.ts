@@ -147,6 +147,8 @@ function terrain(): string[] {
   // いただきの 上の だん（がけの ふちと、つた・段差）
   g.rect(SUMMIT.x - 1, SUMMIT.y, SUMMIT.w + 2, SUMMIT.h + 1, 'X');
   g.rect(SUMMIT.x, SUMMIT.y, SUMMIT.w, SUMMIT.h, '.');
+  // よこの かべは 木の ならび（たての がけは 絵が ほそく なるので）
+  g.rect(SUMMIT.x - 1, SUMMIT.y, 1, SUMMIT.h, 'T').rect(SUMMIT.x + SUMMIT.w, SUMMIT.y, 1, SUMMIT.h, 'T');
   g.rect(SUMMIT.x + 2, SUMMIT.y + 1, 6, 4, '"').rect(SUMMIT.x + 15, SUMMIT.y + 3, 4, 3, '"');
   g.set(VINE.x, VINE.y, 'Z').set(LEDGE.x, LEDGE.y, 'v');
   g.rect(PEAK.x, 0, 2, SUMMIT.y, '=');

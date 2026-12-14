@@ -119,7 +119,8 @@ export default async function (pt) {
     await pt.heal();
     await pt.go('kiribue_tower_3f');
     await pt.heal();
-    await pt.boost(64);
+    // 流れを みる ため（カスレは 6 ひき。オートの たたかいでは 64 だと まける ことが ある）
+    await pt.boost(70);
     await pt.walk(10, 12);
     await shot('tower_3f_before');
     await step('up');
@@ -194,10 +195,11 @@ export default async function (pt) {
 
   await pt.stage('かぜのぼりの どうじょう', async () => {
     await pt.heal();
-    await pt.boost(60);
+    await pt.boost(68);
     await pt.go('trial_itadaki');
     await settle();
     await shot('trial_entry');
+    await glide(10, 26, 'left', 6, 26);
     await pt.inspect(2, 27, 'でし 1');
     await settle();
     await pt.expectFlag('trainer_mh_tr_itadaki_1');
