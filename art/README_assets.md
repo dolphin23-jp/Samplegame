@@ -469,7 +469,7 @@ Ten Mihate trainer classes from docs/v2/WORLD.md §7.2 that had been borrowing p
 | `mh_miner` | べにほり・ほりびと・いせきほり | Benigara, Sokozora, Isago ruins |
 | `mh_farmer` | のうふ・はたけの ふうふ | あぜみち |
 | `mh_rider` | のりて・のりての なかま | Hatenashi plain, postgame |
-| `mh_reedcutter` | あしかり | Ashinami marsh |
+| `mh_reedcutter` | あしかり・はたけの ふうふ（2 人め） | Ashinami marsh, あぜみち |
 | `mh_clamdigger` | しおひがり・しおひがりの ふたご | tidal flats, Motoi dojo |
 | `mh_starreader` | ほしよみ・ほしよみの でし・ほしよみの ふたご | Isago observatory, Sokozora |
 | `mh_glider` | かざうけ | Act 3 cliffs, Amanofuchi, Noroshi dojo |
