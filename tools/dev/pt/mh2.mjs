@@ -30,7 +30,7 @@ export default async function (pt) {
     await pt.devMihate(TEAM);
     await pt.time(8);
     await pt.weather('clear');
-    await pt.boost(22);
+    await pt.boost(23);
     await sleep(400);
     await shot('sokusen2_start');
     await pt.talk('levee_worker');

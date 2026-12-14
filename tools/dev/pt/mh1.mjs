@@ -56,7 +56,7 @@ export default async function (pt) {
   };
   if (fromArg && RESUME[fromArg]) {
     await pt.devMihate(TEAM);
-    await pt.boost(22);
+    await pt.boost(23);
     await pt.setState({ facing: 'up', ...RESUME[fromArg] });
   }
 
@@ -70,7 +70,7 @@ export default async function (pt) {
       await pt.go('sokusen4');
     } else await pt.devMihate(TEAM);
     await pt.time(10);
-    await pt.boost(22);
+    await pt.boost(23);
     await sleep(400);
     await shot('sokusen4_start');
     await pt.walk(20, 37);

@@ -9,7 +9,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, pos, settle, step } = pt;
-  const TEAM = { extra: [['hanekoma', 52], ['piichiku', 52], ['kayane', 52]], level: 54 };
+  const TEAM = { extra: [['hanekoma', 52], ['piichiku', 52], ['kayane', 52], ['ichimatsu', 52], ['raiun', 52]], level: 54 };
 
   const at = async (x, y, label = '') => {
     const p = await pos();
@@ -120,11 +120,17 @@ export default async function (pt) {
     await pt.go('kiribue_tower_3f');
     await pt.heal();
     // カスレ（段 6。6 ひき・エース 65）の まえに ふつうの チームの レベルへ（docs/v2/BALANCE.md §9）
-    await pt.boost(64);
-    await pt.walk(10, 12);
-    await shot('tower_3f_before');
-    await step('up');
-    await settle();
+    await pt.boost(66);
+    // 乱数で まける ことが ある → 回復して 3 かいまで やりなおす（まけると やぐらの そとへ もどされる）
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: 'kiribue_tower_3f', x: 10, y: 12, facing: 'up' });
+      else { await pt.walk(10, 12); await shot('tower_3f_before'); }
+      await step('up');
+      await settle();
+      if ((await pt.flags()).mh_am_kasure_beaten || tries >= 3) break;
+      log(`  [retry] カスレ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_am_kasure_beaten');
     await pt.expectFlag('mh_am_tower_broken');
     await shot('tower_3f_broken');

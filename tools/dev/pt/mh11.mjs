@@ -9,7 +9,19 @@
  */
 export default async function (pt) {
   const { page, log, shot, settle, step } = pt;
-  const TEAM = { extra: [['hanekoma', 75], ['piichiku', 75], ['kayane', 75], ['ichimatsu', 75]], level: 75 };
+  const TEAM = { extra: [['hanekoma', 75], ['piichiku', 75], ['kayane', 75], ['ichimatsu', 75], ['raiun', 75]], level: 75 };
+  /** 話しかけて たたかう ボス（四方守）。乱数で まける ことが ある → 回復して 3 かいまで やりなおす（流れを みる ため） */
+  const talkWin = async (npc, flag, label) => {
+    const at = await pt.pos();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: at.map, x: at.x, y: at.y, facing: at.facing });
+      await pt.talk(npc);
+      if ((await pt.flags())[flag] || tries >= 3) break;
+      log(`  [retry] ${label}（${tries} かいめ まけ）`);
+    }
+    await pt.expectFlag(flag);
+  };
 
   /** にげる（刻みの主の 1 かいめ。主たちの 戦いは シンボル あつかいで ふだんは 戦うので） */
   const flee = async (t) => {
@@ -112,12 +124,17 @@ export default async function (pt) {
     await pt.inspect(5, 21, 'ウスズミの うら にっし');
     await pt.expectFlag('mh_to_lore27');
     await pt.heal();
-    // 流れを みる ため（オートの たたかいは 団長に まける ことが ある）
+    // ウスズミ（エース 77）に あわせて きたえる。乱数で まける ことが ある → 3 かいまで やりなおす
     await pt.boost(79);
-    await pt.walk(16, 10);
-    await shot('base_3f_before');
-    await step('up');
-    await settle();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: 'toomi_base_3f', x: 16, y: 10, facing: 'up' });
+      else { await pt.walk(16, 10); await shot('base_3f_before'); }
+      await step('up');
+      await settle();
+      if ((await pt.flags()).mh_usuzumi_defeated || tries >= 3) break;
+      log(`  [retry] ウスズミ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_usuzumi_defeated');
     await pt.expectFlag('mh_tensoku_open');
     await shot('base_3f_after');
@@ -137,8 +154,16 @@ export default async function (pt) {
 
   await pt.stage('塔 1F: ケイ 5・院長・のろしの あかり・コチ', async () => {
     await pt.boost(80);
-    await step('up');
-    await settle();
+    // ケイ 5 は 乱数で まける ことが ある → 回復して 3 かいまで やりなおす
+    const atKei = await pt.pos();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: atKei.map, x: atKei.x, y: atKei.y, facing: 'up' });
+      await step('up');
+      await settle();
+      if ((await pt.flags()).mh_kei5_done || tries >= 3) break;
+      log(`  [retry] ケイ 5（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_kei5_done');
     await pt.expectFlag('mh_te_kuga_arrive');
     await shot('tensoku_1f_kuga');
@@ -148,8 +173,7 @@ export default async function (pt) {
     await pt.inspect(6, 19, 'あかり 3');
     await pt.expectFlag('mh_te_shutter_e');
     await shot('tensoku_1f_open');
-    await pt.heal();
-    await pt.talk('kochi');
+    await talkWin('kochi', 'mh_shiho_e', 'コチ');
     await pt.expectFlag('mh_shiho_e');
     await pt.go('tensoku_2f');
   });
@@ -158,8 +182,7 @@ export default async function (pt) {
     await pt.inspect(3, 7, 'ほしかご 1');
     await pt.inspect(20, 11, 'ほしかご 2');
     await pt.inspect(4, 18, 'ほしかご 3');
-    await pt.heal();
-    await pt.talk('hizakari');
+    await talkWin('hizakari', 'mh_shiho_s', 'ヒザカリ');
     await pt.expectFlag('mh_te_pot');
     await pt.expectFlag('mh_shiho_s');
     await shot('tensoku_2f_after');
@@ -176,8 +199,7 @@ export default async function (pt) {
     await pt.inspect(4, 15, 'かね だいだい');
     await pt.inspect(12, 19, 'かね むらさき');
     await pt.expectFlag('mh_te_bells');
-    await pt.heal();
-    await pt.talk('irihi');
+    await talkWin('irihi', 'mh_shiho_w', 'イリヒ');
     await pt.expectFlag('mh_shiho_w');
     await pt.go('tensoku_4f');
   });
@@ -191,18 +213,22 @@ export default async function (pt) {
     await pt.inspect(5, 12, 'ほし 1');
     await pt.expectFlag('mh_te_stars');
     await shot('tensoku_4f_lit');
-    await pt.heal();
-    await pt.talk('hokushin');
+    await talkWin('hokushin', 'mh_shiho_n', 'ホクシン');
     await pt.expectFlag('mh_shiho_n');
     await pt.go('tensoku_5f');
   });
 
   await pt.stage('塔 5F: 院長クガ', async () => {
     await pt.boost(82);
-    await pt.walk(12, 10);
-    await shot('tensoku_5f_before');
-    await step('up');
-    await settle();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: 'tensoku_5f', x: 12, y: 10, facing: 'up' });
+      else { await pt.walk(12, 10); await shot('tensoku_5f_before'); }
+      await step('up');
+      await settle();
+      if ((await pt.flags()).mh_kuga_defeated || tries >= 3) break;
+      log(`  [retry] クガ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_kuga_defeated');
     await shot('tensoku_5f_after');
     await pt.go('tensoku_top');

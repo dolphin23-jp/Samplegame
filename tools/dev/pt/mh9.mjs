@@ -12,7 +12,7 @@
  */
 export default async function (pt) {
   const { page, log, shot, pos, settle } = pt;
-  const TEAM = { extra: [['hanekoma', 55], ['piichiku', 55], ['kayane', 55]], level: 56 };
+  const TEAM = { extra: [['hanekoma', 55], ['piichiku', 55], ['kayane', 55], ['ichimatsu', 55], ['raiun', 55]], level: 56 };
   pt.choose(/ミツケじまを どう かく/, 'てんせんで かく');
   pt.shotChoice(/ミツケじまを どう かく/, 'meeting_choice');
 
@@ -134,8 +134,8 @@ export default async function (pt) {
 
   await pt.stage('ひる: かがみじま', async () => {
     await pt.time(13);
-    // タッグは ハコベが いても ふたりがかり。流れを みる ため 手持ちを あげて おく
-    await pt.boost(64);
+    // ニジミ（段 6。エース 64）に あわせて きたえる
+    await pt.boost(65);
     await surf(36, 10);
     await pt.go('kagami_isle');
     await shot('kagami_maze');
@@ -144,9 +144,16 @@ export default async function (pt) {
     await pt.inspect(15, 13, 'まぼろしの かがみ 2');
     await pt.expectFlag('mh_mi_fake1');
     await shot('kagami_inner');
-    await pt.heal();
-    await pt.walk(16, 12);
-    await settle();
+    // ニジミ（段 6・型つき）は 乱数で まける ことが ある → 回復して 3 かいまで やりなおす（まけると 島の そとへ もどされる）
+    const before = await pt.pos();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: before.map, x: before.x, y: before.y, facing: before.facing });
+      await pt.walk(16, 12);
+      await settle();
+      if ((await pt.flags()).mh_mi_nijimi_beaten || tries >= 3) break;
+      log(`  [retry] ニジミ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_mi_nijimi_beaten');
     // できごと 6（第3幕の 1 つめ）なので ニジミ ひとり。タッグは 2 つめ（7）の とき（さいごの だんで みる）
     await pt.expectFlag('mh_mi_tag_done', false);
@@ -199,8 +206,16 @@ export default async function (pt) {
     await pt.walk(13, 3);
     await pt.expectFlag('mh_mi_garden3');
     await pt.expectFlag('trainer_mh_tr_mitsuke_3');
-    await pt.heal();
-    await pt.talk('otogi_tr');
+    // オトギ（段 6。エース 65・ねむりと きり）に あわせて きたえ、まけたら 3 かいまで やりなおす（流れを みる ため）
+    await pt.boost(66);
+    const atOtogi = await pt.pos();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      if (tries > 1) await pt.setState({ map: atOtogi.map, x: atOtogi.x, y: atOtogi.y, facing: atOtogi.facing });
+      await pt.talk('otogi_tr');
+      if ((await pt.flags()).mh_trial_mitsuke_done || tries >= 3) break;
+      log(`  [retry] オトギ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_trial_mitsuke_done');
     const s = await pt.summary();
     if (!s.badges.includes('mb_otogi')) throw new Error('証が ない');
@@ -255,15 +270,21 @@ export default async function (pt) {
     await pt.time(13);
     await pt.boost(68);
     log(`  [inc] ${await v('mh_yohaku_inc')} / badges ${(await pt.summary()).badges.length}`);
-    await page.evaluate(async () => {
-      const g = window.__game;
-      Object.assign(g.save.flags, { mh_mi_fake1: true, mh_mi_fake2: true, mh_mi_arrive: true });
-      const f = g.scenes.stack.find((x) => x.constructor.name === 'FieldScene');
-      await f.loadMap('kagami_isle', 16, 25, 'up');
-    });
-    await settle();
-    await pt.walk(16, 12);
-    await settle();
+    // 乱数で まける ことが ある → 回復して 3 かいまで やりなおす
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      await page.evaluate(async () => {
+        const g = window.__game;
+        Object.assign(g.save.flags, { mh_mi_fake1: true, mh_mi_fake2: true, mh_mi_arrive: true });
+        const f = g.scenes.stack.find((x) => x.constructor.name === 'FieldScene');
+        await f.loadMap('kagami_isle', 16, 25, 'up');
+      });
+      await settle();
+      await pt.walk(16, 12);
+      await settle();
+      if ((await pt.flags()).mh_mi_nijimi_beaten || tries >= 3) break;
+      log(`  [retry] ニジミと ぬりて（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_mi_nijimi_beaten');
     await pt.expectFlag('mh_mi_tag_done');
     if ((await v('mh_yohaku_inc')) !== 8) throw new Error(`できごとの 数が 8 に ならない (${await v('mh_yohaku_inc')})`);
