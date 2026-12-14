@@ -1,6 +1,6 @@
 /**
  * 本編（ミハテ）の とどくか・そろって いるかの 点検（しあげ）。
- * - 依頼 60（docs/v2/STORY.md §7）: 表の どれも、登録された 依頼・しくみ・設計まちの どれかに なる。
+ * - 依頼 60（docs/v2/STORY.md §7）: 表の どれも、登録された 依頼か しくみ（Q60）の どちらかに なる（設計まちは もう ない）。
  *   登録された 依頼は 頼む 人が いて、おわらせる みち（条件・話す 人・物語の 依頼なら 台本の 受ける／ほうこく）が ある
  * - 伝承 31（STORY §8）: どの 文も ミハテの マップの どこかで 読める
  * - はじめての タマゴ（Q31）・ひかりの おまもり・化石の よみがえり: ふつうに あそんで とどく
@@ -32,8 +32,6 @@ const npcOn = (map: string, npc: string) => (byId.get(map)?.objects ?? []).some(
 const AS_SYSTEM: Record<string, string> = {
   Q60: 'ニジミの なぞなぞ（postgame2/riddles.ts。1 日 1 もん。依頼の きろくには のせない）',
 };
-/** まだ 作って いない（設計まち。STORY §7 の 表の 下に 書く） */
-const DESIGN_OPEN = ['Q02', 'Q03', 'Q09', 'Q10', 'Q11', 'Q13', 'Q14', 'Q24', 'Q34', 'Q35', 'Q37', 'Q58'];
 const STORY_IDS = Array.from({ length: 60 }, (_, i) => `Q${String(i + 1).padStart(2, '0')}`);
 /** Q59 は 4 つ（mh_q59a〜d）に わけて ある */
 const registered = (q: string) => MIHATE_QUESTS.filter((d) => new RegExp(`^mh_${q.toLowerCase()}[a-z]?$`).test(d.id));
@@ -67,16 +65,17 @@ function condLeavesOk(c: Cond | undefined, where: string): void {
 }
 
 describe('依頼 60（STORY §7）', () => {
-  it('表の どれも 登録・しくみ・設計まち の どれか 1 つ', () => {
+  it('表の どれも 登録・しくみ の どちらか 1 つ（設計まちは ない）', () => {
     for (const q of STORY_IDS) {
-      const kinds = [registered(q).length > 0, q in AS_SYSTEM, DESIGN_OPEN.includes(q)].filter(Boolean).length;
-      expect(kinds, `${q}: 登録 ${registered(q).map((d) => d.id)}・しくみ ${q in AS_SYSTEM}・設計まち ${DESIGN_OPEN.includes(q)}`).toBe(1);
+      const kinds = [registered(q).length > 0, q in AS_SYSTEM].filter(Boolean).length;
+      expect(kinds, `${q}: 登録 ${registered(q).map((d) => d.id)}・しくみ ${q in AS_SYSTEM}`).toBe(1);
     }
     // 表に ない 依頼は べつの 名前（あおびの よる など）
     const extra = MIHATE_QUESTS.filter((d) => !/^mh_q\d\d[a-z]?$/.test(d.id)).map((d) => d.id);
     expect(extra).toEqual(['mh_as_q_aobi']);
-    // いま 登録されて いる 数（ふえたら DESIGN_OPEN から けす）
-    expect(STORY_IDS.filter((q) => registered(q).length).length).toBe(60 - DESIGN_OPEN.length - Object.keys(AS_SYSTEM).length);
+    // Q60 の ほかは みな 登録（59）
+    expect(STORY_IDS.filter((q) => registered(q).length).length).toBe(60 - Object.keys(AS_SYSTEM).length);
+    expect(STORY_IDS.filter((q) => !registered(q).length)).toEqual(['Q60']);
   });
 
   it('登録された 依頼は 頼む 人が いて、おわらせる みちが ある（TODO の まま の ものは ない）', () => {

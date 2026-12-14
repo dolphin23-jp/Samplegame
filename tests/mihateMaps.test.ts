@@ -25,6 +25,9 @@ import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { MD, QY, YO } from '../src/world/mihate/chuuban/flags';
 import { dojoQuestFlag } from '../src/world/mihate/postgame2/dojo';
 import { HATCHED_FLAG } from '../src/game/daycare';
+import { QF } from '../src/world/mihate/irai/common';
+import { Q14_GOODS } from '../src/world/mihate/irai/motoi';
+import { Q34_STOPS, Q37_SPOTS } from '../src/world/mihate/irai/yotsutsuji';
 import { HF } from '../src/world/mihate/hatenashi/flags';
 import { IS, MIRAGE, SATETSU } from '../src/world/mihate/isago/flags';
 import { PUZZLE_FLAGS } from '../src/world/mihate/isago/puzzles';
@@ -68,6 +71,8 @@ function landable(mapId: string, x: number, y: number): string | null {
 const files = import.meta.glob('../src/world/mihate/**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const source = Object.values(files).join('\n');
 const flagKeys = Object.entries(MH_FLAGS) as [string, string][];
+/** irai/<name>.ts の 文字 */
+const iraiSource = (name: string) => Object.entries(files).find(([k]) => k.endsWith(`/irai/${name}.ts`))?.[1] ?? '';
 /** s.set(F.xxx) と s.set('xxx') で 立つ フラグ */
 const setFlags = new Set<string>([
   ...[...source.matchAll(/\.set\(F\.([a-zA-Z0-9]+)/g)].map((m) => MH_FLAGS[m[1] as keyof typeof MH_FLAGS]),
@@ -119,11 +124,17 @@ const setFlags = new Set<string>([
   // 手合わせ所の 依頼（postgame2/dojo.ts の dojoRun に quest を わたす）: s.set(dojoQuestFlag(c.quest))
   ...(source.includes('s.set(dojoQuestFlag(c.quest))') ? [...source.matchAll(/quest: '(mh_q\d+)'/g)].map((m) => dojoQuestFlag(m[1])) : []),
   ...(source.includes('quest: QY.q36') ? [dojoQuestFlag(QY.q36)] : []),
+  // 依頼の のこり（irai/common.ts の QF）: s.set(QF.xxx)。よいちの しなは s.set(g.flag)、きゃらばん・よっつの ふしぎは s.set(p.flag)
+  ...[...source.matchAll(/\.set\(QF\.([a-zA-Z0-9]+)/g)].map((m) => QF[m[1] as keyof typeof QF]),
+  ...(iraiSource('motoi').includes('s.set(g.flag)') ? Q14_GOODS.map((g) => g.flag) : []),
+  ...(iraiSource('yotsutsuji').includes('s.set(p.flag)') ? [...Q34_STOPS, ...Q37_SPOTS].map((p) => p.flag) : []),
   // はじめて タマゴを かえした（game/daycare.ts の hatchEgg）
   HATCHED_FLAG,
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);
+// シンボル（ぬし など）を たおす・つかまえると 立つ フラグ
+for (const m of MIHATE_MAPS) for (const o of m.objects ?? []) if (o.kind === 'symbol') setFlags.add(o.flag);
 // 依頼の ごほうびで 立つ フラグ
 for (const q of MIHATE_QUESTS) if (q.reward.flag) setFlags.add(q.reward.flag);
 

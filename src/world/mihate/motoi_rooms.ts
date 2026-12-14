@@ -465,7 +465,7 @@ const MARKET: MapDef = {
     } },
     { kind: 'decor', x: 2, y: 2, sprite: 'barrel', solid: true },
     { kind: 'decor', x: 5, y: 2, sprite: 'crate', solid: true, text: 'あさどれの さかなが\nならんでいる。' },
-    { kind: 'npc', x: 12, y: 2, sprite: 'man', facing: 'down', move: 'still', when: { time: ['evening', 'night'] }, script: async (s) => {
+    { kind: 'npc', id: 'yoichi', x: 12, y: 2, sprite: 'man', facing: 'down', move: 'still', when: { time: ['evening', 'night'] }, script: async (s) => {
       await s.say('よるだけの しなが あるよ！\nみて いって！', 'よいちの おやじ');
       await s.shop(['dusk_capsule', 'repel_s', 'pp_drop', 'cure_slp']);
     } },

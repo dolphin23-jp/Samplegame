@@ -221,7 +221,7 @@ export const MOTOI: MapDef = {
     { kind: 'npc', x: 2, y: 19, sprite: 'guard', facing: 'down', move: 'still', script: westGuard },
     { kind: 'npc', x: 53, y: 19, sprite: 'guard', facing: 'down', move: 'still', script: eastGuard },
     // まちの ひと
-    { kind: 'npc', x: 16, y: 27, sprite: 'oldman', facing: 'left', move: 'still', script: async (s) => {
+    { kind: 'npc', id: 'rougakusha', x: 16, y: 27, sprite: 'oldman', facing: 'left', move: 'still', script: async (s) => {
       const n = 'ろうがくしゃ';
       await s.say('この げんてんせきから はかって\nミハテの ちずは かかれて おる。', n);
       await s.say('100ねんまえ、 「そらの おおあれ」\nと よばれる おおあらしが あった。', n);
@@ -237,7 +237,7 @@ export const MOTOI: MapDef = {
       await s.say('さいきん うみの きりが こくてな。\nきのうまで みえた こじまが ない。', n);
       await s.say('…… きりの なかに きえちまった\nって うわさだ。 こわい ねえ。', n);
     } },
-    { kind: 'npc', x: 24, y: 35, sprite: 'boy', facing: 'down', move: 'look', script: canalKid },
+    { kind: 'npc', id: 'canal_kid', x: 24, y: 35, sprite: 'boy', facing: 'down', move: 'look', script: canalKid },
     { kind: 'npc', x: 32, y: 22, sprite: 'woman', facing: 'right', move: 'look', script: bridgeLady },
     { kind: 'npc', x: 47, y: 19, sprite: 'man', facing: 'down', move: 'look', script: async (s) => {
       const n = 'おとこ';
@@ -245,7 +245,7 @@ export const MOTOI: MapDef = {
       await s.say('あかしを 1つ もってる ひとから\nうけつけ だってさ。', n);
     } },
     { kind: 'npc', x: 50, y: 22, sprite: 'hiker', facing: 'left', move: 'look', script: merchant },
-    { kind: 'npc', x: 49, y: 35, sprite: 'oldman', facing: 'right', move: 'still', script: lighthouseKeeper },
+    { kind: 'npc', id: 'lighthouse_keeper', x: 49, y: 35, sprite: 'oldman', facing: 'right', move: 'still', script: lighthouseKeeper },
     { kind: 'npc', x: 8, y: 25, sprite: 'lass', move: 'wander', script: async (s) => {
       const n = 'さがしもの ずき';
       await s.say('さがしもの ずきの わたし。\nヒントを ひとつ あげよう。', n);
@@ -349,19 +349,19 @@ export const MOTOI_QUESTS: QuestDef[] = [
     },
   },
   {
-    // Q07（STORY §7）。Q06 の つづき。ナガメの スケッチ（生息地の 地図）は 図鑑の 機能が まだ ないので カプセルだけ
+    // Q07（STORY §7）。Q06 の つづき。ナガメの スケッチ（nagame_sketch）で 図鑑の すみかの 地図が こまかく なる（ui/dex.ts・ui/regionMap.ts）
     id: 'mh_q07', title: 'ずかん 40', kind: 'catch',
     giver: { map: 'motoi_institute_1f', npc: 'nagame', name: 'ナガメ' },
     summary: 'ナガメはかせに たのまれて、 モンスターを 40しゅるい つかまえる。',
     unlock: { quest: 'mh_q06' },
     steps: [{ text: 'モンスターを 40しゅるい つかまえる', done: { dex: 40 } }],
-    reward: { items: [['good_capsule', 5]] },
+    reward: { items: [['good_capsule', 5], ['nagame_sketch', 1]] },
     lines: {
       offer: ['10しゅるいの つぎは 40しゅるい！\nみなみの しまじまを ぜんぶ まわる くらいね。'],
       accept: '40しゅるいに なったら\nまた みせに きてね！',
       decline: 'そっか。 いつでも\nこえ かけてね。',
       remind: 'つかまえた かずが 40に なったら\nおいで。 よる だけ でる こも いるよ。',
-      thanks: ['40しゅるい！ ずかんが\nにぎやかに なって きたね！', 'はい、 グッドカプセル。\nにげあしの はやい こにも つかってね。'],
+      thanks: ['40しゅるい！ ずかんが\nにぎやかに なって きたね！', 'はい、 グッドカプセル。\nそれと わたしの スケッチ も！', 'ずかんの すみかの ちずが\nこまかく なるよ。 じかんも てんきも ね！'],
     },
   },
   {

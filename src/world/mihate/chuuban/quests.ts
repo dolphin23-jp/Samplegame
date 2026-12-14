@@ -1,7 +1,7 @@
 /**
  * 中盤・ヨツツジの 依頼（docs/v2/STORY.md §7 の Q29・Q30・Q32・Q33）と つぎの 目あて。
  * Q31（はじめての タマゴ）は あずかりや（./daycare.ts）。Q36 は 手合わせ所の しくみ（yotsutsuji_dojo）。
- * Q29 の 3 だんめ（川底・もぐりめん）・Q34・Q35・Q37 は 設計まち（docs/v2/STORY.md §7 の 表の 下）。
+ * Q29 の 3 だんめ（川底の なふだ）の かわぞこの マップ・Q34・Q35・Q37 は ../irai/（依頼の のこり）。
  */
 import type { GoalDef, QuestDef } from '../../../game/quests';
 import { MH_FLAGS as F } from '../story';
@@ -25,20 +25,22 @@ export const CHUUBAN_QUESTS: QuestDef[] = [
   {
     id: QY.q29, title: 'わたしの ふね', kind: 'chain',
     giver: { map: 'watashi_sendou', npc: 'sendou_q', name: SENDOU },
-    summary: 'きりの なかで はがれた わたしぶねの いたと、 ふるい くらの かじを あつめて ふねを なおす。',
+    summary: 'きりの なかで はがれた わたしぶねの いたと、 ふるい くらの かじと、 かわぞこの なふだを あつめて ふねを なおす。',
     unlock: { flag: F.midpointDone },
     steps: [
       { text: 'ヒトスジがわで ふねの いたを 3まい ひろう', done: { item: ['fune_ita', 3] }, where: 'hitosuji' },
       { text: 'わたしの ふるい くらで かじを さがす（いわわりづち）', done: { item: ['fune_kaji', 1] }, where: 'watashi' },
+      // 3 だんめ: わたしの ふちに もぐる（もぐりめん。かわぞこの マップは ../irai/watashi.ts）
+      { text: 'わたしの きたの ふちに もぐって なふだを さがす（もぐりめん）', done: { item: ['fune_nafuda', 1] }, where: 'watashi' },
     ],
-    takes: [['fune_ita', 3], ['fune_kaji', 1]],
+    takes: [['fune_ita', 3], ['fune_kaji', 1], ['fune_nafuda', 1]],
     reward: { items: [['high_capsule', 3], ['drop_l', 2]] },
     lines: {
-      offer: ['ふねは もどったが、 いたが\nなんまいか はがれて しもうた。', 'かわの すなすに ながれついて\nおらんかのう。 それと ふるい くらの かじ……。'],
+      offer: ['ふねは もどったが、 いたが\nなんまいか はがれて しもうた。', 'かわの すなすに ながれついて\nおらんかのう。 それと ふるい くらの かじ……。', 'それに ふねの なふだも ない。\nきたの ふちに しずんだ らしい。'],
       accept: 'たすかる！ いたは 3まい。\nかじは くらの おく じゃ。',
       decline: 'そうか……。 きが むいたら\nたのむよ。',
-      remind: 'くらの まえは ひびの いわで\nふさがって おる。 つちが いるのう。',
-      thanks: ['おお、 いたも かじも！\nこれで ふねが また つよく なる。', 'おれいじゃ。\nうけとって おくれ。'],
+      remind: 'いたは すなす、 かじは くら、\nなふだは きたの ふちの そこ じゃ。',
+      thanks: ['おお、 いたも かじも なふだも！\nこれで ふねが また つよく なる。', 'おれいじゃ。\nうけとって おくれ。'],
     },
   },
   {

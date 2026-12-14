@@ -83,8 +83,8 @@ const talkTo = async (f: Fake, m: string, npc: string) => {
 
 // ------------------------------------------------------------ 登録
 describe('クリア後 B の 登録', () => {
-  it('区域は さいご・トレーナーは TRAINERS に ある', () => {
-    expect(MIHATE_AREAS[MIHATE_AREAS.length - 1].id).toBe('postgame2');
+  it('区域は さいご（あとは 依頼の のこり だけ）・トレーナーは TRAINERS に ある', () => {
+    expect(MIHATE_AREAS.map((a) => a.id).slice(-2)).toEqual(['postgame2', 'irai']);
     for (const t of POSTGAME2_AREA.trainers ?? []) expect(TRAINERS[t.id], t.id).toBeTruthy();
     for (const q of USUZUMI_QUESTS) expect(MIHATE_QUESTS.some((d) => d.id === q.id)).toBe(true);
   });

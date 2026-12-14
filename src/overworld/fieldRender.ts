@@ -78,6 +78,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   drawPropFx(s, ctx, ox, oy, frame);
   drawFogs(s, ctx, ox, oy, frame);
   drawHaze(m.def, ctx, ox, oy, frame);
+  drawHiddenGlints(s, ctx, ox, oy, frame);
 
   // 画面 全体に かける もの（天気・時間帯の 色と 灯り。タッチの 道・UI は その 上）
   drawSky(s, ctx, ox, oy);
@@ -214,6 +215,32 @@ function objectDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Dra
     } else if (o.kind === 'symbol') {
       list.push({ y: o.y * TILE + TILE - 2, draw: () => drawSymbol(ctx, o, sx, sy, frame) });
     }
+  }
+}
+
+/** ひかる はりばこ（本編の 依頼 Q03 の ほうび。world/mihate/irai/common.ts の QF.haribakoGlow） */
+const HARIBAKO_GLOW = 'mh_haribako_hikari';
+
+/** 霧の 中（まよい霧の ある マップか 霧の 天気）で かくれた 道具が ちかちか ひかる（はりばこが ひかって いる とき） */
+function drawHiddenGlints(s: FieldScene, ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number): void {
+  const flags = s.game.save.flags;
+  if (!flags[HARIBAKO_GLOW]) return;
+  const m = s.map;
+  if (!m.def.fogs?.length && s.weather !== 'fog') return;
+  for (const o of m.def.objects ?? []) {
+    if (o.kind !== 'item' || !o.hidden || !present(o, flags)) continue;
+    const sx = o.x * TILE + ox + 16;
+    const sy = o.y * TILE + oy + 16;
+    if (sx < -16 || sx > W + 16 || sy < -16 || sy > H + 16) continue;
+    // 40 フレームに 1 ど、マスごとに ずらして またたく
+    const t = (frame + o.x * 7 + o.y * 13) % 40;
+    if (t >= 16) continue;
+    const r = t < 8 ? t >> 1 : (16 - t) >> 1;
+    ctx.fillStyle = '#fff8c0';
+    ctx.fillRect(sx - r, sy, r * 2 + 1, 1);
+    ctx.fillRect(sx, sy - r, 1, r * 2 + 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(sx - 1, sy - 1, 3, 3);
   }
 }
 
