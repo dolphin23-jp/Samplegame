@@ -32,6 +32,10 @@ export const CL = {
   fogLifted: 'mh_cl_fog_lifted',
   /** C10 北の 岬の 霧が はれ、トオミじまへの どてみちが あらわれた */
   toomiRevealed: 'mh_toomi_revealed',
+  /** きりの ね の まよい霧で はじめて もどされた */
+  kiriFog: 'mh_cl_kiri_fog',
+  /** きりの ね の いしぶみ（伝承 #23）を よんだ */
+  kiriStone: 'mh_cl_kiri_stone',
   /** ふうじ しょこの 封印記録（伝承 #29）を よんだ */
   sealRecord: 'mh_cl_seal_record',
 } as const;

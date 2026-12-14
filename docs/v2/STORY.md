@@ -564,8 +564,23 @@
 第2幕の 3 つは 3・4・5（タッグは 4）。第3幕の 区域の できごと（C2）は 2 つで 6・7。**さきに すませた ほう（`inc == 6`）は 幹部 ひとり、
 あとの ほう（`inc == 7`、`amanofuchi/flags.ts` の `ACT3_TAG_INC`。ミシラズも これを つかう）で ハコベと タッグ**。どちらも すんだら 8。
 タッグを した 区域の フラグは ミシラズ `mh_mi_tag_done`／あまのふち `mh_am_tag_done`（どちらか 1 つだけ 立つ）。
-C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`（べつの フラグ。いまは まだ ない）。
+C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`（べつの フラグ。味方は `hakobe_tag4`）。
 証 7 の 道具の 届け（`toolDelivery`）は もう 道具が ないので、ハコベが「のろしだいの ひとが よるに きて」と つたえる（`mh_act3_beacon_called`。C5 の まえぶれ）。
+
+第3幕の おわり（C5〜C10。**できた**。`src/world/mihate/climax/`。フラグ表は `climax/flags.ts` の `CL`、できごとの 中だけの ものは 頭が `mh_cl_`）：
+
+| # | できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|---|
+| C5 | ボカシ 2（`mh_admin_bokashi_no`。証 7 で 61〜63・証 8 で 64〜66）→ めんを はずす → ツヅリ。うらにっしの うつし（`ura_nisshi`。伝承 #27 と おなじ 文）。カスレの きりぶえの はなし。ケイが かいだんで きいて しまう | `noroshi_beacon_3f` に 入った とき | よる・証 7・まだ（よる でなければ 1 かいの のろしもりが「よるに また」）。まけたら たたない | `mh_tsuzuri_defect` |
+| Q52 | ツヅリの てがみ（やどの ツヅリ → モトイの スミナワ ちずてんの ケイの おかあさん。`tsuzuri_letter` → `suminawa_fuda`） | `noroshi_inn` → `motoi_suminawa` | C5 | 依頼 `mh_q52` |
+| C6 | ケイ 4（`mh_kei4_{a,b,c}`。ケイ 3 の 4 匹 ＋ うつしみ。証 7 で 62〜64・証 8 で 64〜66。まけても すすむ）「あたまを ひやしたい。 しょうぶ しろ」→ モトイへ | `noroshi` に 入った とき | C5 | `mh_kei4_done`（勝てば 変数 `mh_kei_wins` +1） |
+| C7 まえ | ハコベ「いんちょうが よんでる」（ケイ 4 の すぐ あと か、ノロシに 入った とき）。院 1 かいの ばんにんに 話しても とおれる | `noroshi`／`motoi_institute_1f` | 証 8 ＋ C6 | `mh_archive_called` |
+| C7 | ふうじ しょこ: 院長が 封を あける（封印記録 伝承 #29・本当の 報告）。院長が 頭を さげる。ナガメ「きりは きずを ふさぐ ほうたい だったんだ」 | `motoi_archive`（院 1 かいの にしの かいだん） | `mh_archive_called` | `mh_archive_open`（封の はこを しらべる と `mh_cl_seal_record`・名所 `mh_lm_fuuji_shoko`） |
+| C8 | フセンの しらせ（カスレが きりぶえを ふいた）。ノロシは 霧の主が しずまる まで 天気 霧（入る たびに `s.weather('fog')`。みなとの まよい霧も ひらく）、のろしの 火と ひかりの みちが きえ、まちの 人は まちの なまえを わすれる。やど・いこいのいえ・さんばし・ワープは そのまま | `motoi_archive` → `noroshi` | C7 | `mh_noroshi_fog`、ノロシに もどると ハコベ・ツヅリ「ぬしは まもる もの」`mh_cl_fog_arrive` |
+| C9 | きりの ね: はじめて 入ると ハコベ・ツヅリ（`mh_cl_kiri_enter`）→ まよい霧の あさせ（はりばこ。`mh_cl_kiri_fog`）→ ぬりて 2 人 → きたの しまの まえで ハコベ（`hakobe_tag4`）と タッグ（`mh_admin_kasure_nijimi_kn`。エース 66）→ ニジミ「こんなの が みたかった わけじゃ ない」→ ツヅリが きりぶえを こわす → 霧の主 ヒトヨジマ Lv65（`mh_legend_battle`。にげても まけても また いどめる） | `kiri_no_ne` | C8（ミシラズの きたの かべ） | `mh_tag3_done` `mh_cl_flute_broken` → たおす か つかまえる と `mh_kiri_calmed`（つかまえたら `mh_kiri_caught`。たおした ときは つかまえる まで また いどめる）。`kiribue_kakera` |
+| 霧が はれる | 霧の主が トオミじまの 霧を ほどく。ノロシは 霧が はれ、のろしに 火（霧の ノロシを 見て いれば のろしもりの はなし） | `kiri_no_ne` → `noroshi` | C9 | `mh_cl_fog_lifted` |
+| C10 | きたの みさきの 霧が はれ、トオミじまへの どてみちが あらわれる | `noroshi` 北の 岬（29〜31, 5 の トリガー） | `mh_kiri_calmed` | `mh_toomi_revealed`（岬の 霧が きえ、`toomi` の `from_noroshi` へ） |
+| — | きりの ね の いしぶみ（伝承 #23） | `kiri_no_ne` きたの しま | — | `mh_cl_kiri_stone`・名所 `mh_lm_kiri_ishibumi` |
 
 ミシラズ（第3幕 西）の くわしい フラグ（`src/world/mihate/mishirazu/flags.ts`。頭は `mh_mi_`）：
 
@@ -588,7 +603,7 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 | しずんだ ふね（もぐりめん） | `mishirazu_umizoko` | — | `mh_mi_wreck` |
 | きたの きりの かべ | `mishirazu` きたの はて | C8 まで とおれない | `mh_mi_kiri_seen` |
 
-ノロシ・きりの とうげ の くわしい フラグ（`src/world/mihate/noroshi/flags.ts`。頭は `mh_no_`。C5・C6・C10 は まだ フックと TODO だけで、`mh_tsuzuri_defect` `mh_kei4_done` `mh_toomi_revealed` は どこでも 立たない）：
+ノロシ・きりの とうげ の くわしい フラグ（`src/world/mihate/noroshi/flags.ts`。頭は `mh_no_`。C5・C6・C10 は 下の「第3幕の おわり」の 表）：
 
 | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|

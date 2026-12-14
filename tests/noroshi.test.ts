@@ -4,7 +4,7 @@
  * - 北の もん（ヨツツジ・きたのねみち）は 院長の ゆるし（mh_act2_report）で ひらく
  * - どこに 立っても 出口へ もどれる（とじこめ なし）
  * - みなとの 霧は 霧の 日だけ、みさきの 霧は トオミじまが あらわれる まで
- * - STORY.md §5.5 の フラグ（C1 は 立つ、C5・C6・C10 は まだ 立たない）
+ * - STORY.md §5.5 の フラグ（C1 は 立つ。C5・C6・C10 は ../climax/ が 立てる。くわしくは tests/climax.test.ts）
  */
 import { describe, expect, it } from 'vitest';
 import { fogActive, fogLost, fogRoute } from '../src/game/fog';
@@ -13,6 +13,7 @@ import { parseMap, present, staticBlocked, tileAt } from '../src/overworld/map';
 import { SOLID, SURF, T } from '../src/overworld/tiles';
 import { BUILDINGS } from '../src/world/assets';
 import { MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate';
+import { CL } from '../src/world/mihate/climax/flags';
 import { LATER, NO } from '../src/world/mihate/noroshi/flags';
 import { PASS_FOG, PASS_FOG_ROUTE, PASS_FOG_START, SOKUSEN12 } from '../src/world/mihate/noroshi/sokusen12';
 import { CAPE_FOG, HARBOR_FOG, HARBOR_FOG_ROUTE, HARBOR_FOG_START, NOROSHI } from '../src/world/mihate/noroshi/town';
@@ -262,7 +263,8 @@ describe('ノロシ（noroshi）', () => {
   });
 
   it('ひかりの みちは ゆうがた〜よる だけ', () => {
-    const road = def.objects!.filter((o) => o.kind === 'decor' && o.sprite === 'light_road');
+    // 霧の あと（mh_kiri_calmed）に もどる ぶんは べつ（tests/climax.test.ts）
+    const road = def.objects!.filter((o) => o.kind === 'decor' && o.sprite === 'light_road' && !o.showIf);
     expect(road.length).toBeGreaterThan(8);
     for (const o of road) {
       expect(present(o, {}, DAY)).toBe(false);
@@ -305,13 +307,14 @@ describe('STORY.md §5.5 の フラグ', () => {
     }
   });
 
-  it('C5・C6・C10 は あとの 波（まだ どこでも 立たない。フックが 読むだけ）', () => {
+  it('C5・C6・C10 は 第3幕の おわり（climax/）が 立てる（ノロシの LATER は おなじ フラグ）', () => {
     for (const f of Object.values(LATER)) {
       expect(Object.values(MH_FLAGS)).not.toContain(f);
-      expect(source.includes(`s.set('${f}'`)).toBe(false);
+      expect(Object.values(CL)).toContain(f);
     }
-    expect(source.includes('TODO(C5)')).toBe(true);
-    expect(source.includes('TODO(C6)')).toBe(true);
+    expect(source.includes('TODO(C5)')).toBe(false);
+    expect(source.includes('TODO(C6)')).toBe(false);
+    expect(source.includes('TODO(C10)')).toBe(false);
   });
 
   it('依頼 Q50・Q53 は ノロシに 着いて から', () => {

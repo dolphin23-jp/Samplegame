@@ -19,6 +19,7 @@ import { allEncounters } from '../src/world/encounters';
 import { ALL_MAPS } from '../src/world/maps';
 import { MIHATE_AREAS, MIHATE_LANDMARKS, MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate';
 import { AM } from '../src/world/mihate/amanofuchi/flags';
+import { CL } from '../src/world/mihate/climax/flags';
 import { AF } from '../src/world/mihate/ashinami/flags';
 import { BF, CAIRN } from '../src/world/mihate/benigara/flags';
 import { MD, YO } from '../src/world/mihate/chuuban/flags';
@@ -94,6 +95,8 @@ const setFlags = new Set<string>([
   ...[...source.matchAll(/\.set\(MI\.([a-zA-Z0-9]+)/g)].map((m) => MI[m[1] as keyof typeof MI]),
   ...(source.includes('s.set(GARDENS[i].flag)') ? GARDENS.map((g) => g.flag) : []),
   ...(source.includes('script: fakeScript(f.flag)') ? [MI.fake1, MI.fake2] : []),
+  // 第3幕の おわり（climax/flags.ts の CL）: s.set(CL.xxx)
+  ...[...source.matchAll(/\.set\(CL\.([a-zA-Z0-9]+)/g)].map((m) => CL[m[1] as keyof typeof CL]),
   // あまのふちの フラグ表（amanofuchi/flags.ts の AM）: s.set(AM.xxx)
   ...[...source.matchAll(/\.set\(AM\.([a-zA-Z0-9]+)/g)].map((m) => AM[m[1] as keyof typeof AM]),
   // ノロシの フラグ表（noroshi/flags.ts の NO）と 道具の 届け（toolDelivery.ts の TOOL_FLAGS）
