@@ -25,6 +25,9 @@ export const NPC_SPRITES = [
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
   // 四方守（天測の塔）
   'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
+  // ミハテの 道の トレーナーの 肩書き（WORLD.md §7.2。歩く 絵と 戦闘の 絵が 同じ 人）
+  'mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
+  'mh_clamdigger', 'mh_starreader', 'mh_glider',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -41,6 +44,9 @@ export const TRAINER_SPRITES = [
   'mh_hishi', 'mh_hani', 'mh_yasuri', 'mh_zarame', 'mh_yumeji', 'mh_otogi', 'mh_touge',
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
   'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
+  // ミハテの 道の トレーナーの 肩書き（WORLD.md §7.2。歩く 絵と 戦闘の 絵が 同じ 人）
+  'mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
+  'mh_clamdigger', 'mh_starreader', 'mh_glider',
   // クリア後: そらの おうじゃ（体験版の 主人公の 何年も あと）
   'sora_ouja',
 ] as const;

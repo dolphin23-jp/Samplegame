@@ -2,7 +2,8 @@
  * ハテナシ（第1幕 東）の トレーナー（docs/v2/STORY.md §11.27。手持ちの レベルは WORLD.md §5）。
  * - 道の トレーナーは 手持ちを 固定（あぜみち・すすきみち 8〜12、ハテナシ 11〜15）。
  * - 試練の 弟子・ぬりて・アブミは 証の 数で 段（tiers）を かえる。
- * 絵（farmer・rider など WORLD.md §6 の 新しい 絵）は まだ ないので、体験版の 絵で 代わりに する。
+ * 絵: のうふ（mh_farmer）・のりて（mh_rider）・みならい そくずし（mh_apprentice_*）・たびの しょうにん（mh_merchant）は ミハテの 絵
+ * （WORLD.md §7.2。マップの 歩く 絵と 同じ もの）。むれかい・くさばなずき などは まだ 体験版の 絵。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
 import { bossParty } from '../bossBuild';
@@ -14,7 +15,7 @@ const ROUTE = { ai: 1 as const, prize: 24, bgm: 'mh_trainer_battle' };
 
 export const HATENASHI_TRAINERS: TrainerDef[] = [
   // ---- あぜみち（sokusen4）
-  { id: 'mh_s4_mameta', cls: 'のうふ', name: 'マメタ', sprite: 'worker', ...ROUTE, prize: 28,
+  { id: 'mh_s4_mameta', cls: 'のうふ', name: 'マメタ', sprite: 'mh_farmer', ...ROUTE, prize: 28,
     party: [mon('kayane', 9), mon('horewan', 10)],
     intro: 'はたけを あらす やつは\nおいはらう！ …… あれ、 ちがった？',
     lose: 'あいや。 はたけあらし じゃ\nなかったか。 すまん すまん。',
@@ -29,19 +30,19 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     intro: 'その わんしょう、 すてきね。\nでも わたしの ほうが すてき！',
     lose: '…… わんしょう ごと\nすてき だったわ。',
     after: 'わたしも おおきく なったら\nわんしょう つけるの。' },
-  { id: 'mh_s4_saya', cls: 'みならい そくずし', name: 'サヤ', sprite: 'ace_f', ...ROUTE,
+  { id: 'mh_s4_saya', cls: 'みならい そくずし', name: 'サヤ', sprite: 'mh_apprentice_f', ...ROUTE,
     party: [mon('kayane', 10), mon('karasuke', 10)],
     intro: 'あぜの かどを ぜんぶ はかってるの！\nじゃまするなら しょうぶ！',
     lose: 'あーあ、 なんかい はかったか\nわすれちゃった……。',
     after: 'しげみは ナタで きりひらけるよ。\nもらった でしょ？' },
-  { id: 'mh_s4_pair', cls: 'はたけの ふうふ', name: 'イネと ムギ', sprite: 'worker', sprite2: 'lass', format: 'double', ...ROUTE,
+  { id: 'mh_s4_pair', cls: 'はたけの ふうふ', name: 'イネと ムギ', sprite: 'mh_farmer', sprite2: 'mh_reedcutter', format: 'double', ...ROUTE,
     party: [mon('kayane', 10), mon('pettan', 10), mon('horewan', 9)],
     intro: 'ふうふで そだてた こたち です！\nふたり いっしょに どうぞ！',
     lose: 'まいった まいった。\nことしは ふさく だなあ。',
     after: 'ふたりで ちからを あわせるのが\nいちばん。 はたけも しょうぶも。' },
 
   // ---- ハテナシの はら
-  { id: 'mh_ha_soyo', cls: 'のりて', name: 'ソヨ', sprite: 'ace_f', ...ROUTE, prize: 32,
+  { id: 'mh_ha_soyo', cls: 'のりて', name: 'ソヨ', sprite: 'mh_rider', ...ROUTE, prize: 32,
     party: [mon('kazaguru', 13), mon('itomaki_mihate', 12)],
     intro: 'かぜみちの よこで まちぶせ！\nのりての しょうぶ、 うけてみな！',
     lose: 'かぜが……\nやんだ……。',
@@ -61,22 +62,22 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     intro: 'はなの わの はな、 ふんでない？\n…… なら しょうぶ しましょ！',
     lose: 'はなの ように\nちって しまったわ。',
     after: 'ゆうがたに なると はなの\nいきものが あつまるのよ。' },
-  { id: 'mh_ha_kurumi', cls: 'みならい そくずし', name: 'クルミ', sprite: 'ace_f', ...ROUTE,
+  { id: 'mh_ha_kurumi', cls: 'みならい そくずし', name: 'クルミ', sprite: 'mh_apprentice_f', ...ROUTE,
     party: [mon('piichiku', 12), mon('kayane', 13), mon('horewan', 13)],
     intro: 'ハテナシ ひろすぎ！ ちずが\nかみに おさまらない！ しょうぶ！',
     lose: '…… かみを つぎたして\nがんばる……。',
     after: 'めじるしを しらべると そくずちょうに\nえが はいるの。 たのしいよね！' },
-  { id: 'mh_ha_kanematsu', cls: 'たびの しょうにん', name: 'カネマツ', sprite: 'worker', ...ROUTE, prize: 60,
+  { id: 'mh_ha_kanematsu', cls: 'たびの しょうにん', name: 'カネマツ', sprite: 'mh_merchant', ...ROUTE, prize: 60,
     party: [mon('pettan', 14), mon('kosodoro', 14)],
     intro: 'きゃらばんを まちくたびれた！\nひまつぶしに あいて しておくれ！',
     lose: 'はっはっは！ いい しょうぶ\nだった。 これは だいきんだ。',
     after: 'きゃらばんが うごけば\nわしの しょうばいも はじまる。' },
-  { id: 'mh_ha_asa', cls: 'のりて', name: 'アサ', sprite: 'ace_m', ...ROUTE, prize: 32,
+  { id: 'mh_ha_asa', cls: 'のりて', name: 'アサ', sprite: 'mh_rider', ...ROUTE, prize: 32,
     party: [mon('agehibari', 15), mon('hanekoma', 14)],
     intro: 'あさの かぜに のって\nどこまでも！ さあ しょうぶ！',
     lose: 'おちた…… かぜから\nおちちゃった……。',
     after: 'のりくらが あれば むれと\nならんで はしれるのに。' },
-  { id: 'mh_ha_pair', cls: 'のりての なかま', name: 'マキと サキ', sprite: 'ace_f', sprite2: 'ace_m', format: 'double', ...ROUTE, prize: 32,
+  { id: 'mh_ha_pair', cls: 'のりての なかま', name: 'マキと サキ', sprite: 'mh_rider', sprite2: 'mh_rider', format: 'double', ...ROUTE, prize: 32,
     party: [mon('hanekoma', 14), mon('itomaki_mihate', 13), mon('kazaguru', 14)],
     intro: 'マキと サキ、 ふたりで\nかけて きたよ！ しょうぶ！',
     lose: 'ふたり そろって\nまけちゃった……。',
@@ -157,7 +158,7 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     after: 'こんどは むれの ぬしに\nあいさつ して おいで。' },
 
   // ---- すすきみち（sokusen5）
-  { id: 'mh_s5_otane', cls: 'たびの しょうにん', name: 'オタネ', sprite: 'worker', ...ROUTE, prize: 50,
+  { id: 'mh_s5_otane', cls: 'たびの しょうにん', name: 'オタネ', sprite: 'mh_merchant', ...ROUTE, prize: 50,
     party: [mon('pettan', 11), mon('kosodoro', 12)],
     intro: 'すすきの なかで しょうばいは\nひまでね！ しょうぶ しよ！',
     lose: 'まけた まけた！\nこれは おだちん だよ。',

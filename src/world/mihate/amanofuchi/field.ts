@@ -264,7 +264,7 @@ function objects(): MapObj[] {
     // トレーナー（道から すこし はずれた 所）
     { kind: 'trainer', x: 9, y: 70, trainer: 'mh_am_t_hayase', sprite: 'ace_m', facing: 'right', sight: 2 },
     { kind: 'trainer', x: 22, y: 26, trainer: 'mh_am_t_oroshi', sprite: 'hiker', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 16, y: 10, trainer: 'mh_am_t_hibari', sprite: 'lass', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 16, y: 10, trainer: 'mh_am_t_hibari', sprite: 'mh_glider', facing: 'right', sight: 2 },
     { kind: 'trainer', x: 63, y: 42, trainer: 'mh_am_t_iwao', sprite: 'hiker', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 76, y: 52, trainer: 'mh_am_t_kazane', sprite: 'ace_f', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 88, y: 14, trainer: 'mh_am_t_kurama', sprite: 'mystic', facing: 'left', sight: 2 },

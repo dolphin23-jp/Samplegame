@@ -25,7 +25,7 @@ export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
     intro: 'おかを かけのぼる まいにちの\nくんれん！ じゃまするなら しょうぶ！',
     lose: 'いきが きれた……。',
     after: 'おかの うえの しるべいしは\nくもの うみが いちばん よく みえる。' },
-  { id: 'mh_am_t_hibari', cls: 'かざうけ', name: 'ヒバリ', sprite: 'lass', ...FIELD,
+  { id: 'mh_am_t_hibari', cls: 'かざうけ', name: 'ヒバリ', sprite: 'mh_glider', ...FIELD,
     party: [mon('sorautai', 57), mon('hagoromo', 57), mon('ayatori_mihate', 58)],
     intro: 'うきいわを まってるの。\nまつ あいだ、 しょうぶ しよう！',
     lose: 'いわより さきに\nまけちゃった……。',

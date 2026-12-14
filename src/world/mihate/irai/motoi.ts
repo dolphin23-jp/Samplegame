@@ -10,6 +10,7 @@
  *  - Q58 ふうじ しょこの そのあと（院長クガ。クリア後・くうろの ゆるしぶみの あと）: きろくの うつしを ヨツツジの ぶんしょ・
  *    ノロシの ぜんせんじょへ、さいごに モトイの ろうがくしゃに はなす
  */
+import { nightOf } from '../../../game/clock';
 import type { QuestDef } from '../../../game/quests';
 import type { Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
@@ -134,6 +135,8 @@ const Q11: QuestDef = {
   unlock: { flag: 'mh_tool_ukigu' },
   steps: [{ text: 'よるに とうだいの ひかりが さす みなみひがしの こいわを しらべる', done: { flag: QF.q11Found }, where: 'motoi' }],
   reward: { items: [['high_capsule', 3]] },
+  // 物語の 依頼なので ことばは keeperWrap が いう（remind は ひる・あさ・ゆうがたの ようすを きいた とき）
+  lines: { remind: 'ひかりが さすのは よる だけ じゃ。\nうきぐで わたって おくれ。' },
 };
 
 const keeperWrap = (orig: Script): Script => async (s) => {
@@ -153,7 +156,7 @@ const keeperWrap = (orig: Script): Script => async (s) => {
       return;
     }
   } else if (st === 'active') {
-    await s.say(s.time() === 'night' ? 'ほれ、 いま ひかりが さして おる。\nみなみひがしの うみの こいわ じゃ。' : 'ひかりが さすのは よる だけ じゃ。\nうきぐで わたって おくれ。', KEEPER);
+    await s.say(s.time() === 'night' ? 'ほれ、 いま ひかりが さして おる。\nみなみひがしの うみの こいわ じゃ。' : Q11.lines!.remind!, KEEPER);
     return;
   }
   await orig(s);
@@ -262,14 +265,15 @@ const Q14: QuestDef = {
 async function buyTonight(s: ScriptCtx): Promise<void> {
   const g = Q14_GOODS.find((x) => !s.flag(x.flag));
   if (!g) return;
-  if (s.getVar(Q14_DAY_VAR) === s.clock().day + 1) { await s.say('こんやの まぼろしの しなは\nもう うりきれ だよ。 また あした！', YOICHI); return; }
+  // ひとばん ひとつ: 日付では なく「ばん」で かぞえる（よなかの 0 時を こえても おなじ ばん。game/clock.ts の nightOf）
+  if (s.getVar(Q14_DAY_VAR) === nightOf(s.clock()) + 1) { await s.say('こんやの まぼろしの しなは\nもう うりきれ だよ。 また あした！', YOICHI); return; }
   await s.say(`こんやの まぼろしの しなは\n「${g.name}」！`, YOICHI);
   if (!(await s.yesno(`${g.price}リンで かいますか？`))) { await s.say('そうかい。 こんやかぎり だよ！', YOICHI); return; }
   if (s.moneyNow() < g.price) { await s.say('おっと、 おかねが たりないね。', YOICHI); return; }
   s.money(-g.price);
   s.sfx('confirm');
-  // 0 を「まだ」と わけるため 日に 1 を 足して おぼえる
-  s.setVar(Q14_DAY_VAR, s.clock().day + 1);
+  // 0 を「まだ」と わけるため ばんの 番号に 1 を 足して おぼえる
+  s.setVar(Q14_DAY_VAR, nightOf(s.clock()) + 1);
   await s.give(g.item, g.count);
   s.set(g.flag);
 }
@@ -323,7 +327,15 @@ const Q58: QuestDef = {
     },
   ],
   reward: { items: [['kuga_sao', 1], ['grow_candy', 2]] },
+  lines: { remind: 'うつしは とどいたか。\nきみの あしで つたえて くれ。' },
 };
+
+/** Q58 の とちゅうで クガに 話した とき（段ごと。さいごは 依頼の remind） */
+export const Q58_REMIND = [
+  'うつしは まず ヨツツジの ぶんしょへ。\nぶんしょちょうに わたして くれ。',
+  'つぎは ノロシの ぜんせんじょ だ。\nきりの まちにも しらせて ほしい。',
+  'さいごに げんてんせきの ろうがくしゃ\nにも はなして くれ。 たのんだ。',
+] as const;
 
 const kugaWrap = (orig: Script): Script => async (s) => {
   if (!s.flag('mh_kuuro_pass')) { await orig(s); return; }
@@ -343,6 +355,9 @@ const kugaWrap = (orig: Script): Script => async (s) => {
       return;
     }
     await talk(s, 'kuga', 'きびしい', 'いつでも いい。 きが むいたら こい。');
+  } else if (st === 'active') {
+    await talk(s, 'kuga', 'きびしい', Q58_REMIND[s.questStep(QI.q58)] ?? Q58.lines!.remind!);
+    return;
   }
   await orig(s);
 };

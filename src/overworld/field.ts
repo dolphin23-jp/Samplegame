@@ -80,6 +80,8 @@ export class FieldScene extends Scene {
   private fadeWaiters: (() => void)[] = [];
   shakeFrames = 0;
   banner: { text: string; t: number } | null = null;
+  /** 証を もらった ときに 上に 出す 証（id と 出してからの コマ数。スクリプトの つぎの 言葉が おわると 消える） */
+  badgeShow: { id: string; t: number } | null = null;
   surfing = false;
   runner: ScriptRunner;
   /** イベント中（プレイヤーは動かせない） */
@@ -319,6 +321,7 @@ export class FieldScene extends Scene {
     if (this.shakeFrames > 0) this.shakeFrames--;
     if (this.bumpCooldown > 0) this.bumpCooldown--;
     if (this.banner && ++this.banner.t > 170) this.banner = null;
+    if (this.badgeShow) this.badgeShow.t++;
     for (const [k, v] of this.shaking) { if (v <= 1) this.shaking.delete(k); else this.shaking.set(k, v - 1); }
     updateWeather(this.particles, this.weather, this.game.frame, this.time.fx);
     for (const a of this.actors) updateActor(this, a);

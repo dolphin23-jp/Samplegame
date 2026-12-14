@@ -458,6 +458,30 @@ tools/pixelize/build_mihate_cast.sh [chars|trainers|all]
 - `mh_bokashi` (battle): at 1× the half-mask is a pale band over the eyes; it reads better in the portrait.
 - `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` now have their own portraits, walk sheets and battle sprites (they do not battle yet).
 
+### Road-trainer classes (walk + battle, no portraits)
+
+Ten Mihate trainer classes from docs/v2/WORLD.md §7.2 that had been borrowing pilot sprites (`ace_m/f`, `worker`, `mystic`, `swimmer_f`, `lass`, `hiker`) now have their own walk sheet and battle sprite, drawn as the same person so the field NPC and the battle intro agree (`tests/mihateMaps.test.ts` checks every map trainer against its battle sprite). Designs are original and described only by age, job, hair, clothes and props (prompts and job ids in `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`, sheets `m10`–`m12`).
+
+| id | class (cls) | used by |
+|---|---|---|
+| `mh_apprentice_m` / `mh_apprentice_f` | みならい そくずし | road trainers in Acts 1–3, the dojos |
+| `mh_merchant` | たびの しょうにん・よみせの あるじ | roads, Yotsutsuji dojo |
+| `mh_miner` | べにほり・ほりびと・いせきほり | Benigara, Sokozora, Isago ruins |
+| `mh_farmer` | のうふ・はたけの ふうふ | あぜみち |
+| `mh_rider` | のりて・のりての なかま | Hatenashi plain, postgame |
+| `mh_reedcutter` | あしかり・はたけの ふうふ（2 人め） | Ashinami marsh, あぜみち |
+| `mh_clamdigger` | しおひがり・しおひがりの ふたご | tidal flats, Motoi dojo |
+| `mh_starreader` | ほしよみ・ほしよみの でし・ほしよみの ふたご | Isago observatory, Sokozora |
+| `mh_glider` | かざうけ | Act 3 cliffs, Amanofuchi, Noroshi dojo |
+
+| What | Settings | Jobs | Cost |
+|---|---|---|---|
+| Walk sheets, 10 classes (no reference) + 1 redraw (`mh_merchant` v1: the backpack frame was wider than a 32-px frame) | 1:1, 1k, medium, transparent | 11 | 11 credits |
+| Battle sprites: `mh10` (4 figures, 16:9), `mh11`, `mh12` (3 figures, 3:2); references = the walk-sheet jobs | 1k, medium, transparent | 3 | 3 credits |
+| **Total** (balance 72.44 → 58.44) | | **14** | **14 credits** |
+
+Pixelized with the same numbers as the cast (`tools/pixelize/build_mihate_cast.sh road`): field heights apprentice_m 43, apprentice_f 44, merchant 43, miner 43, farmer 43, clamdigger 40 (regrid dilate 2: the rake is thin), starreader 45, glider 44, rider 44, reedcutter 42 (the wide hats, packs and tools are kept inside the 32-px frame); battle `cutfit --fit-h 156 --colors 28 --gap 3`, except `mh12`, which uses per-figure heights so the child clam-digger stays smaller (`--sizes mh_clamdigger=h132,mh_starreader=h154,mh_glider=h156`). Contact sheets: `art/preview/mihate_road_{chars_walk,trainers}.png`. Still on pilot art: むれかい, くさばなずき, くすりし, がけのぼり, かじや, すなわたり, しまびと, いわはしり, せんどう, がくし and the trial disciples (しるべの でし) — the pilot classes (やまあるき, むしあつめ, げんきっこ, おしゃまさん, つりびと, ふなのり, エリートトレーナー …) are meant to stay.
+
 ### Finale: drawn in code (no image generation)
 
 The finale maps (`toomi`, `toomi_base_*`, `tensoku_*`) use no generated images apart from the four wardens above:

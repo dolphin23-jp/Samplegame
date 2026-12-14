@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ミハテ（本編）の 人物の 絵を、AI が描いた 元画像（art/chars/raw/mh_*.webp・art/trainers/raw/sheet_mh*.webp）から 作り直す。
-# 使い方: tools/pixelize/build_mihate_cast.sh [chars|trainers|all]   （省略時は all）。顔絵は build_faces.sh
+# 使い方: tools/pixelize/build_mihate_cast.sh [chars|trainers|road|all]   （省略時は all）。顔絵は build_faces.sh
+# road は 道の トレーナーの 肩書きの 絵（みならい そくずし・たびの しょうにん など。歩く 絵と 戦闘の 絵）
 # 体験版の 絵（build_more_assets.sh）と 同じ 手順・同じ 数値（regrid → sheet.py、cutfit）。
 # 元画像・プロンプト・費用は art/README_assets.md の「Mihate cast」、プロンプトの 全文は art/chars/prompts_walk_mihate.json と
 # art/trainers/prompts_trainers_mihate.json。
@@ -44,4 +45,27 @@ if want trainers; then
   python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_mh9.webp public/sprites/trainers/ --names mh_hokushin --fit-h 156 --colors 28 --gap 3
   # ミハテの 主人公の 背中（膝から 上。体験版の player_back と 同じ 高さ）
   python3 tools/pixelize/cutfit.py art/trainers/raw/mh_player_back.webp public/sprites/trainers/ --names mh_player_back --fit-h 156 --colors 28 --gap 3
+fi
+
+# 道の トレーナーの 肩書きの 絵（WORLD.md §7.2。体験版の 絵の 代わりを なくす）。歩く 絵は 1 人 1 枚、戦闘の 絵は 1 枚に 3〜4 人
+ROAD_CHARS="mh_apprentice_m:43 mh_apprentice_f:44 mh_merchant:43 mh_miner:43 mh_farmer:43 mh_clamdigger:40:2
+mh_starreader:45 mh_glider:44 mh_rider:44 mh_reedcutter:42"
+ROAD_TRAINERS="mh10:mh_apprentice_m,mh_apprentice_f,mh_merchant,mh_miner mh11:mh_farmer,mh_rider,mh_reedcutter"
+if want road; then
+  for e in $ROAD_CHARS; do
+    IFS=: read -r n h dil <<< "$e"
+    raw=art/chars/raw/${n}.webp
+    [ -f "$raw" ] || { echo "skip $n (元画像なし)"; continue; }
+    python3 tools/pixelize/regrid.py "$raw" "$TMP/$n.png" 3x4 ${dil:-4}
+    python3 tools/pixelize/sheet.py "$TMP/$n.png" "$F/chars/$n" --grid 3x4 --frame 32x48 --fit-h "$h" --colors 24 --dark-bias 1.15 --strip
+  done
+  for e in $ROAD_TRAINERS; do
+    s=${e%%:*}; names=${e#*:}
+    raw=art/trainers/raw/sheet_${s}.webp
+    [ -f "$raw" ] || { echo "skip $s (元画像なし)"; continue; }
+    python3 tools/pixelize/cutfit.py "$raw" public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
+  done
+  # mh12 は 子ども（しおひがり）が 大人と 同じ 背に ならないよう、1 人ずつ 高さを きめる
+  python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_mh12.webp public/sprites/trainers/ --names mh_clamdigger,mh_starreader,mh_glider \
+    --sizes mh_clamdigger=h132,mh_starreader=h154,mh_glider=h156 --colors 28 --gap 3
 fi

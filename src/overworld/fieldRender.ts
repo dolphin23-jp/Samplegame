@@ -34,6 +34,7 @@ import { drawPropFx } from './mihateArt';
 import { drawDarkness } from './fieldDark';
 import { SNOW_FLAT_PROPS } from './mihateArtSnow';
 import { coveredTiles, drawHaze, lookRock, lookRuin, lookSprite, lookTall, lookTree, lookTrees, sceneryDrawables } from './look';
+import { drawBadgeGet } from '../ui/trainerCard';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
 interface Camera { offX: number; offY: number; cx: number; cy: number }
@@ -88,6 +89,7 @@ export function renderField(s: FieldScene, ctx: CanvasRenderingContext2D): void 
   drawFieldGuides(s, ctx, ox, oy, frame);
   drawNeedle(s, ctx, frame);
   if (s.banner) drawBanner(ctx, s.game.font, s.banner.text, s.banner.t, timeOfDay(s.time.minute));
+  if (s.badgeShow) drawBadgeGet(ctx, s.game.font, s.badgeShow.id, s.badgeShow.t);
   s.touch.renderUi(ctx);
   if (s.fade > 0) {
     ctx.fillStyle = `rgba(8,8,12,${s.fade})`;

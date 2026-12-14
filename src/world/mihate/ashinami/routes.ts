@@ -65,7 +65,7 @@ export const SOKUSEN2: MapDef = {
     { kind: 'trainer', x: 22, y: 10, trainer: 'mh_s2_kawa', sprite: 'worker', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 9, y: 30, trainer: 'mh_s2_nae', sprite: 'girl', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 35, y: 28, trainer: 'mh_s2_iso', sprite: 'fisher', facing: 'left', sight: 1 },
-    { kind: 'trainer', x: 29, y: 22, trainer: 'mh_s2_hotaru', sprite: 'ace_f', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 29, y: 22, trainer: 'mh_s2_hotaru', sprite: 'mh_apprentice_f', facing: 'down', sight: 2 },
     item(S2, 1, 6, 44, 'drop_s', { count: 2 }),
     item(S2, 2, 24, 38, 'cure_psn'),
     item(S2, 3, 36, 12, 'capsule', { count: 2, hidden: true }),
@@ -176,12 +176,12 @@ function hikataObjects(): MapObj[] {
     sign(43, 16, 'この さき ニイハリむら'),
     prop('crate', OLD_BOX.x, OLD_BOX.y, { script: oldBoxScript }),
     // しおひがりの ふたご（ダブル。たたかった あとは 話す 人に）
-    { kind: 'trainer', x: 34, y: 16, trainer: 'mh_s3_twins', sprite: 'girl', facing: 'down', sight: 1, hideIf: 'trainer_mh_s3_twins' },
+    { kind: 'trainer', x: 34, y: 16, trainer: 'mh_s3_twins', sprite: 'mh_clamdigger', facing: 'down', sight: 1, hideIf: 'trainer_mh_s3_twins' },
     { kind: 'trainer', x: 35, y: 16, trainer: 'mh_s3_twins', id: 'mh_s3_twins_2', sprite: 'boy', facing: 'down', sight: 1, hideIf: 'trainer_mh_s3_twins' },
     person(34, 16, 'girl', { id: 'twins_a', showIf: 'trainer_mh_s3_twins', script: twinsTalk }),
     person(35, 16, 'boy', { id: 'twins_b', showIf: 'trainer_mh_s3_twins', script: twinsTalk }),
     { kind: 'trainer', x: 12, y: 15, trainer: 'mh_s3_kaito', sprite: 'fisher', facing: 'right', sight: 3 },
-    { kind: 'trainer', x: 20, y: 6, trainer: 'mh_s3_hana', sprite: 'ace_f', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 20, y: 6, trainer: 'mh_s3_hana', sprite: 'mh_apprentice_f', facing: 'right', sight: 2 },
     person(40, 21, 'swimmer_m', { when: { time: ['morning', 'day'] }, script: async (s) => {
       const t = await tideNow(s);
       if (t === 'high') await s.say('みちしおの あいだは\nひがたが うみに なる。 およぎ ほうだい！', 'およぎて');

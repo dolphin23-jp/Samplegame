@@ -327,9 +327,9 @@ function objects(): MapObj[] {
       await s.say('ここは ソコゾラの ほりば。\nきりしょうは ほっちゃ いけねえ きまり だ。', 'ほりびとの かしら');
     } }),
     prop('pickaxe_rack', 39, 43), prop('cart', 44, 43), prop('crystal_cluster', 46, 45), prop('crystal_cluster', 36, 47),
-    { kind: 'trainer', x: 37, y: 44, trainer: 'mh_so_h_ichi', sprite: 'worker', facing: 'right', sight: 1 },
-    { kind: 'trainer', x: 40, y: 46, trainer: 'mh_so_h_ni', sprite: 'hiker', facing: 'up', sight: 1 },
-    { kind: 'trainer', x: 44, y: 46, trainer: 'mh_so_h_mitsu', sprite: 'worker', facing: 'left', sight: 1 },
+    { kind: 'trainer', x: 37, y: 44, trainer: 'mh_so_h_ichi', sprite: 'mh_miner', facing: 'right', sight: 1 },
+    { kind: 'trainer', x: 40, y: 46, trainer: 'mh_so_h_ni', sprite: 'mh_miner', facing: 'up', sight: 1 },
+    { kind: 'trainer', x: 44, y: 46, trainer: 'mh_so_h_mitsu', sprite: 'mh_miner', facing: 'left', sight: 1 },
     prop('crystal_cluster', 12, 22), prop('crystal_cluster', 50, 31), prop('crystal_cluster', 20, 14), prop('crystal_cluster', 38, 14),
     // ---- まちの かざり: ひろばの ランタン・ひかりごけ・ひかる いし・つみいし
     ...TOWN_LANTERNS.map(([x, y]) => prop('lantern', x, y)),

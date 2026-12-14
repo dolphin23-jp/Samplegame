@@ -139,9 +139,9 @@ export const TRIAL_SHIRAKABA: MapDef = {
     } },
     { kind: 'trigger', x: TRIAL_ENTRY.x, y: TRIAL_ENTRY.y - 1, w: 1, h: 1, hideIf: NF.trialGuide, script: guideScript },
     // しるべの でし（ゆきの とおりみちに 立つ。よこを すべって ぬければ さけられる）
-    { kind: 'trainer', x: 16, y: 24, trainer: 'mh_tr_shirakaba_1', sprite: 'skier', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 6, y: 16, trainer: 'mh_tr_shirakaba_2', sprite: 'ace_m', facing: 'left', sight: 1 },
-    { kind: 'trainer', x: 21, y: 8, trainer: 'mh_tr_shirakaba_3', sprite: 'ace_f', facing: 'left', sight: 1 },
+    { kind: 'trainer', x: 16, y: 24, trainer: 'mh_tr_shirakaba_1', sprite: 'fisher', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 6, y: 16, trainer: 'mh_tr_shirakaba_2', sprite: 'skier', facing: 'left', sight: 1 },
+    { kind: 'trainer', x: 21, y: 8, trainer: 'mh_tr_shirakaba_3', sprite: 'ace_m', facing: 'left', sight: 1 },
   ],
   warps: [{ x: TRIAL_ENTRY.x, y: TH - 1, to: 'shirakaba', tx: 20, ty: 9, entry: 'from_trial' }],
   entries: { from_shirakaba: { x: TRIAL_ENTRY.x, y: TRIAL_ENTRY.y, facing: 'up' } },

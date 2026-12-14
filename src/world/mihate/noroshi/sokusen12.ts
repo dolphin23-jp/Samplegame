@@ -114,9 +114,9 @@ function objects(): MapObj[] {
     person(23, 67, 'hiker', { facing: 'left', text: 'ノロシの のろしだいは\nよるに なると ひが はいるんだ。' }),
     // トレーナー（道の そば。よけて とおれる）
     { kind: 'trainer', x: 25, y: 60, trainer: 'mh_s12_iwao', sprite: 'hiker', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 20, y: 48, trainer: 'mh_s12_kazane', sprite: 'ace_f', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 14, y: 36, trainer: 'mh_s12_tsumugi', sprite: 'worker', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 24, y: 24, trainer: 'mh_s12_sen', sprite: 'ace_m', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 20, y: 48, trainer: 'mh_s12_kazane', sprite: 'mh_glider', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 14, y: 36, trainer: 'mh_s12_tsumugi', sprite: 'mh_merchant', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 24, y: 24, trainer: 'mh_s12_sen', sprite: 'mh_apprentice_m', facing: 'down', sight: 2 },
     // 道具
     item(M, 1, 35, 41, 'pp_spring'),
     item(M, 2, 4, 47, 'revive_max'),

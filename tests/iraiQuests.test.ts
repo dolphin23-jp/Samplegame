@@ -3,10 +3,11 @@
  * 本物の セーブと 依頼の しくみ（game/quests.ts）で、にせの ScriptCtx から 台本を うごかす。
  * - Q03 はりばこ: 第1幕の 霧の あと 受けて、中盤・のろしだい・ウスズミ（クリア後）で おわる
  * - Q13 ケイの わすれもの: べんとう → てがみ → おかあさん → クリア後に へや
- * - Q14 よいち: ひと晩に ひとつ・ちがう 晩に 3 つ
+ * - Q14 よいち: ひと晩に ひとつ・ちがう 晩に 3 つ（晩は ゆうがた〜つぎの あさ。0 時を こえても おなじ 晩）
+ * - Q11 とうだいもり・Q58 クガ: とちゅうで 話すと ようすを いう
  * - Q24 むれの ぬし・Q34 きゃらばん（3 戦 → ノロシの 店）・Q37 よっつの ふしぎ・Q58 ふうじ しょこ
  * - Q29 の 3 だんめ: わたしの ふちから かわぞこへ もぐれて、なふだが ある。パッチの マス
- * - Q07 の スケッチ・Q35 の いきものちず・Q03 の はりばこの ひかり の 道具が ある
+ * - Q07 の スケッチ・Q35 の いきものちず・Q03 の はりばこの ひかり の 道具が ある。スケッチの まえに Q07 を おえた セーブにも 読みこみで わたす
  */
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../src/data/items';
@@ -21,7 +22,9 @@ import { MIHATE_MAPS, MIHATE_QUESTS, MIHATE_TRAINERS } from '../src/world/mihate
 import { HF } from '../src/world/mihate/hatenashi/flags';
 import { QF, QI, Q14_DAY_VAR } from '../src/world/mihate/irai/common';
 import { SHIOANA, SHIOANA_OKU } from '../src/world/mihate/irai/furusato';
-import { KEI_BRIDGE, Q09_STOPS, Q14_GOODS } from '../src/world/mihate/irai/motoi';
+import { KEI_BRIDGE, Q09_STOPS, Q14_GOODS, Q58_REMIND } from '../src/world/mihate/irai/motoi';
+import type { TimeOfDay } from '../src/game/clock';
+import { migrate } from '../src/save/save';
 import { KAWAZOKO, WATASHI_FUCHI } from '../src/world/mihate/irai/watashi';
 import { IRAI_TRAINERS, Q34_STOPS, Q37_SPOTS } from '../src/world/mihate/irai/yotsutsuji';
 import { GAME_CLEAR } from '../src/world/mihate/postgame2/flags';
@@ -34,20 +37,21 @@ const objOf = (m: string, pred: (o: MapObj) => boolean) => (byId.get(m)?.objects
 const npcOf = (m: string, id: string) => objOf(m, (o) => o.kind === 'npc' && o.id === id) as NpcObj | undefined;
 
 // ------------------------------------------------------------ 本物の セーブで うごく にせの ScriptCtx
-interface Run { s: ScriptCtx; save: SaveData; log: string[]; battles: string[]; day: { v: number } }
+interface Run { s: ScriptCtx; save: SaveData; log: string[]; battles: string[]; day: { v: number; m: number; time: TimeOfDay } }
 function run(save: SaveData, o: { yes?: boolean; choose?: number; win?: boolean } = {}): Run {
   const env = questEnv(save);
   const log: string[] = [];
   const battles: string[] = [];
-  const day = { v: 0 };
+  // 時計（日・分・時間帯。ふだんは 1 日目の よる 20:00）
+  const day: Run['day'] = { v: 0, m: 20 * 60, time: 'night' };
   const check = () => advanceQuests(MIHATE_QUESTS, env);
   const impl: Partial<Record<keyof ScriptCtx, unknown>> = {
     flag: (f: string) => !!save.flags[f],
     set: (f: string, v = true) => { if (v) save.flags[f] = true; else delete save.flags[f]; check(); },
     getVar: (k: string) => save.vars[k] ?? 0,
     setVar: (k: string, v: number) => { save.vars[k] = v; },
-    clock: () => ({ day: day.v, minute: 20 * 60, real: false }),
-    time: () => 'night',
+    clock: () => ({ day: day.v, minute: day.m, real: false }),
+    time: () => day.time,
     yesno: async () => o.yes ?? true,
     choose: async () => o.choose ?? 0,
     say: async (t: string) => { log.push(t); },
@@ -243,6 +247,56 @@ describe('Q14 よいちの まぼろしの しな', () => {
     expect(save.money).toBe(10000 - Q14_GOODS.reduce((a, g) => a + g.price, 0));
     expect(save.vars[Q14_DAY_VAR]).toBe(3);
   });
+
+  it('「ひとばん」は ゆうがたから つぎの あさまで（0 時を こえても おなじ ばん）', async () => {
+    const save = baseSave();
+    save.money = 10000;
+    const r = run(save);
+    // 1 日目の 23:00 に 1 つめ
+    r.day.v = 0; r.day.m = 23 * 60;
+    await talkTo(r, 'motoi_market', 'yoichi');
+    expect(save.flags[Q14_GOODS[0].flag]).toBe(true);
+    // 日付が かわった 2 日目の 1:30 は まだ おなじ ばん → うりきれ
+    r.day.v = 1; r.day.m = 90;
+    r.log.length = 0;
+    await talkTo(r, 'motoi_market', 'yoichi');
+    expect(save.flags[Q14_GOODS[1].flag]).toBeFalsy();
+    expect(r.log.some((l) => l.includes('うりきれ'))).toBe(true);
+    // 2 日目の ゆうがた 17:30 は つぎの ばん → 2 つめ
+    r.day.m = 17 * 60 + 30; r.day.time = 'evening';
+    await talkTo(r, 'motoi_market', 'yoichi');
+    expect(save.flags[Q14_GOODS[1].flag]).toBe(true);
+    // その ばんの よなか（3 日目の 4:00）も おなじ ばん
+    r.day.v = 2; r.day.m = 4 * 60; r.day.time = 'night';
+    await talkTo(r, 'motoi_market', 'yoichi');
+    expect(save.flags[Q14_GOODS[2].flag]).toBeFalsy();
+    // 3 日目の よる 19:30 → 3 つめ
+    r.day.m = 19 * 60 + 30;
+    await talkTo(r, 'motoi_market', 'yoichi');
+    expect(save.flags[Q14_GOODS[2].flag]).toBe(true);
+    expect(state(save, QI.q14)).toBe('done');
+  });
+});
+
+// ------------------------------------------------------------ Q11 とうだいもり
+describe('Q11 よるの ひかりの さき', () => {
+  it('とちゅうで とうだいもりに 話すと ようすを いう（よるは ひかりの さき、ほかは よるを まて）', async () => {
+    const save = baseSave(2);
+    save.flags.mh_tool_ukigu = true;
+    const r = run(save);
+    r.day.time = 'day';
+    await talkTo(r, 'motoi', 'lighthouse_keeper');
+    expect(state(save, QI.q11)).toBe('active');
+    r.log.length = 0;
+    await talkTo(r, 'motoi', 'lighthouse_keeper');
+    expect(r.log).toEqual([quest(QI.q11).lines!.remind!]);
+    r.day.time = 'night';
+    r.log.length = 0;
+    await talkTo(r, 'motoi', 'lighthouse_keeper');
+    expect(r.log).toHaveLength(1);
+    expect(r.log[0]).toContain('いま ひかりが さして おる');
+    expect(state(save, QI.q11)).toBe('active');
+  });
 });
 
 // ------------------------------------------------------------ Q24 むれの ぬし
@@ -320,8 +374,18 @@ describe('Q58 ふうじ しょこの そのあと', () => {
     const r = run(save);
     await talkTo(r, 'motoi_institute_2f', 'kuga');
     expect(itemCount(save, 'fuuji_utsushi')).toBe(2);
+    // とちゅうで クガに 話すと つぎの とどけ先を いう（依頼は すすまない）
+    const remind = async (i: number) => {
+      r.log.length = 0;
+      await talkTo(r, 'motoi_institute_2f', 'kuga');
+      expect(r.log).toEqual([Q58_REMIND[i]]);
+      expect(state(save, QI.q58)).toBe('active');
+    };
+    await remind(0);
     await talkTo(r, 'yotsutsuji_branch', 'branch_chief');
+    await remind(1);
     await talkTo(r, 'noroshi_outpost', 'outpost_chief');
+    await remind(2);
     await talkTo(r, 'motoi', 'rougakusha');
     expect(itemCount(save, 'fuuji_utsushi')).toBe(0);
     await talkTo(r, 'motoi_institute_2f', 'kuga');
@@ -356,5 +420,30 @@ describe('ほかの 依頼の 人', () => {
     expect(npcOf('yotsutsuji', 'qi_hakobe_yo')).toBeTruthy();
     const q35: QuestDef = quest(QI.q35);
     expect(q35.reward.items?.[0]?.[0]).toBe('ikimono_chizu');
+  });
+});
+
+// ------------------------------------------------------------ Q07 の スケッチ（あとから 足した ごほうび）
+describe('Q07 ナガメの スケッチ: スケッチを 足す まえに ほうこく ずみの セーブ', () => {
+  const raw = (q07: 'active' | 'done' | 'claimed' | null, sketch = 0) => {
+    const s = baseSave(3);
+    if (q07) s.quests = { mh_q07: { state: q07, step: q07 === 'active' ? 0 : 1 } };
+    if (sketch) s.bag.nagame_sketch = sketch;
+    return JSON.parse(JSON.stringify(s));
+  };
+  it('読みこむと 1 つ わたす。何度 読んでも 1 つ', () => {
+    const a = migrate(raw('claimed'));
+    expect(itemCount(a, 'nagame_sketch')).toBe(1);
+    const b = migrate(JSON.parse(JSON.stringify(a)));
+    expect(itemCount(b, 'nagame_sketch')).toBe(1);
+  });
+  it('まだ ほうこく して いない・もう もって いる セーブは そのまま', () => {
+    expect(itemCount(migrate(raw(null)), 'nagame_sketch')).toBe(0);
+    expect(itemCount(migrate(raw('active')), 'nagame_sketch')).toBe(0);
+    expect(itemCount(migrate(raw('done')), 'nagame_sketch')).toBe(0);
+    expect(itemCount(migrate(raw('claimed', 1)), 'nagame_sketch')).toBe(1);
+  });
+  it('いまの Q07 の ほうびにも スケッチが ある', () => {
+    expect(quest('mh_q07').reward.items).toContainEqual(['nagame_sketch', 1]);
   });
 });

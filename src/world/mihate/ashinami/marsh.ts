@@ -330,14 +330,14 @@ function objects(): MapObj[] {
   o.push(
     { kind: 'trainer', x: 50, y: 13, trainer: 'mh_as_kogame', sprite: 'fisher', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 64, y: 20, trainer: 'mh_as_suzu', sprite: 'lass', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 31, y: 27, trainer: 'mh_as_hama', sprite: 'ace_f', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 31, y: 27, trainer: 'mh_as_hama', sprite: 'mh_apprentice_f', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 44, y: 30, trainer: 'mh_as_noboru', sprite: 'hiker', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 24, y: 64, trainer: 'mh_as_tsuta', sprite: 'bugkid', facing: 'up', sight: 2 },
     { kind: 'trainer', x: 16, y: 43, trainer: 'mh_as_mio', sprite: 'swimmer_f', facing: 'left', sight: 2 },
     // あしかり 3 人（うきあしの 足場。みちしおの とき だけ 話せる。依頼 Q17）
-    { kind: 'trainer', x: 47, y: 53, trainer: 'mh_as_ashikari_1', sprite: 'worker', facing: 'up', sight: 0 },
-    { kind: 'trainer', x: 53, y: 53, trainer: 'mh_as_ashikari_2', sprite: 'worker', facing: 'up', sight: 0 },
-    { kind: 'trainer', x: 57, y: 53, trainer: 'mh_as_ashikari_3', sprite: 'hiker', facing: 'up', sight: 0 },
+    { kind: 'trainer', x: 47, y: 53, trainer: 'mh_as_ashikari_1', sprite: 'mh_reedcutter', facing: 'up', sight: 0 },
+    { kind: 'trainer', x: 53, y: 53, trainer: 'mh_as_ashikari_2', sprite: 'mh_reedcutter', facing: 'up', sight: 0 },
+    { kind: 'trainer', x: 57, y: 53, trainer: 'mh_as_ashikari_3', sprite: 'mh_reedcutter', facing: 'up', sight: 0 },
   );
 
   // ---- 道具（見える 5・かくし 6＋4）

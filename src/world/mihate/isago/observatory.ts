@@ -55,7 +55,7 @@ export const OBS_1F: MapDef = {
     prop('sand_drift', 12, 25), prop('sand_drift', 18, 26), prop('ruin_broken', 9, 13), prop('ruin_block', 22, 18),
     prop('kizamigui', 20, 13, { text: 'ほりだされて ころがった くろい くい。\nきざみめが びっしり ある。' }),
     prop('crate', 3, 8, { text: 'ヨハクだんの にもつ。\nスコップと しろい ペンキ。' }),
-    { kind: 'trainer', x: 12, y: 16, trainer: 'mh_is_o_muro', sprite: 'worker', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 12, y: 16, trainer: 'mh_is_o_muro', sprite: 'mh_miner', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 7, y: 6, trainer: 'mh_grunt_isago_a', sprite: CAST.yohaku_m.char, facing: 'down', sight: 3, hideIf: IS.nijimiBeaten },
     { kind: 'trainer', x: 27, y: 4, trainer: 'mh_grunt_isago_b', sprite: CAST.yohaku_f.char, facing: 'left', sight: 3, hideIf: IS.nijimiBeaten },
     item(F1, 1, 28, 3, 'good_capsule', { count: 2 }),

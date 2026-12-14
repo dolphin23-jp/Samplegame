@@ -20,7 +20,7 @@ import { parseMap, present, staticBlocked } from '../src/overworld/map';
 import { newSave } from '../src/save/save';
 import { FAC_MAPS_MIHATE, facMaps } from '../src/script/facility';
 import { onFlyMap } from '../src/ui/fly';
-import { cardBadges, cardRows } from '../src/ui/trainerCard';
+import { BADGE_TYPES, badgeLook, badgeMotif, cardBadges, cardRows, MIHATE_BADGES } from '../src/ui/trainerCard';
 import { addBadge } from '../src/game/state';
 import { BADGE_HISHI } from '../src/world/mihate/ashinami/flags';
 import { BADGE_WADACHI } from '../src/world/mihate/hatenashi/flags';
@@ -214,6 +214,32 @@ describe('トレーナーカード: 証の ならび', () => {
     addBadge(t, 'b1');
     expect(cardBadges(t).map((b) => b.id)).toEqual(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8']);
     expect(cardBadges(t).filter((b) => b.owned).map((b) => b.id)).toEqual(['b1']);
+  });
+
+  it('ミハテの 証は 証ごとの 模様（11×11、ほかの 証とも 体験版の 模様とも ちがう）', () => {
+    const seen = new Set(BADGE_TYPES.map((t) => badgeMotif(t)!.join('/')));
+    for (const b of MIHATE_BADGES) {
+      const m = badgeMotif(b.id);
+      expect(m, b.id).toBeDefined();
+      expect(m!).toHaveLength(11);
+      for (const row of m!) expect(row, b.id).toMatch(/^[.#+]{11}$/);
+      // 明るい 点が しっかり ある（円盤だけ には ならない）
+      expect(m!.join('').split('#').length - 1, b.id).toBeGreaterThan(20);
+      const key = m!.join('/');
+      expect(seen.has(key), `${b.id} の 模様が かぶる`).toBe(false);
+      seen.add(key);
+      expect(b.name.endsWith('の あかし'), b.id).toBe(true);
+    }
+  });
+
+  it('証の 絵の もと: ミハテは 証の id の 模様、体験版は タイプの 模様', () => {
+    expect(badgeLook(BADGE_BENI)).toEqual({ type: 'ground', motif: BADGE_BENI });
+    expect(badgeLook('b3')).toEqual({ type: 'rock', motif: 'rock' });
+    expect(badgeLook('b9')).toBeNull();
+    expect(badgeLook('nanika')).toBeNull();
+    const s = newSave('mihate');
+    expect(cardBadges(s).every((b) => b.motif === b.id)).toBe(true);
+    expect(cardBadges(newSave('soratsugi')).map((b) => b.motif)).toEqual(BADGE_TYPES);
   });
 });
 

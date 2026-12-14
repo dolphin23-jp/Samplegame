@@ -278,6 +278,39 @@ describe('ミハテの トレーナー・依頼・めじるし', () => {
     });
   }
 
+  it('マップの トレーナーの 歩く 絵は 戦闘の 絵と おなじ 人（2 人組は 1 人目・2 人目）', () => {
+    const bad: string[] = [];
+    for (const def of MIHATE_MAPS) {
+      for (const o of def.objects ?? []) {
+        if (o.kind !== 'trainer') continue;
+        const t = trainers.get(o.trainer);
+        if (!t) continue;
+        const ok = [t.sprite, t.sprite2].includes(o.sprite);
+        if (!ok) bad.push(`${def.id} (${o.x},${o.y}) ${o.trainer}: マップ ${o.sprite} ／ 戦闘 ${t.sprite}${t.sprite2 ? `+${t.sprite2}` : ''}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('道の トレーナーの ミハテの 肩書きは 専用の 絵（歩く 絵と 戦闘の 絵の 両方が ある）', () => {
+    const want: Record<string, string[]> = {
+      'みならい そくずし': ['mh_apprentice_m', 'mh_apprentice_f'], 'たびの しょうにん': ['mh_merchant'], 'よみせの あるじ': ['mh_merchant'],
+      べにほり: ['mh_miner'], ほりびと: ['mh_miner'], いせきほり: ['mh_miner'], のりて: ['mh_rider'], 'のりての なかま': ['mh_rider'],
+      のうふ: ['mh_farmer'], あしかり: ['mh_reedcutter'], しおひがり: ['mh_clamdigger'], ほしよみ: ['mh_starreader'],
+      'ほしよみの ふたご': ['mh_starreader'],
+    };
+    const road = ['mh_apprentice_m', 'mh_apprentice_f', 'mh_merchant', 'mh_miner', 'mh_farmer', 'mh_rider', 'mh_reedcutter',
+      'mh_clamdigger', 'mh_starreader', 'mh_glider'];
+    for (const r of road) {
+      expect(npcSprites.has(r) && trainerSprites.has(r), `${r}: 歩く 絵と 戦闘の 絵`).toBe(true);
+      expect(MIHATE_TRAINERS.some((t) => t.sprite === r || t.sprite2 === r), `${r} を つかう トレーナー`).toBe(true);
+    }
+    for (const t of MIHATE_TRAINERS) {
+      const w = want[t.cls];
+      if (w) expect(w.includes(t.sprite), `${t.id}（${t.cls}）: ${t.sprite}`).toBe(true);
+    }
+  });
+
   it('ケイ 1 は 主人公の 1 匹に つよい 3 とおり（Lv5）', () => {
     for (const s of ['a', 'b', 'c']) {
       const t = trainers.get(`mh_kei1_${s}`);

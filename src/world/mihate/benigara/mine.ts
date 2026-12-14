@@ -84,7 +84,7 @@ export const MINE_1F: MapDef = {
     prop('rubble', 30, 24, { w: 3, h: 2, text: 'まえの がけくずれで うまった\nこうどう。 もう つかって いない。' }),
     sign(8, 4, 'したへ おりる かいだん。\nあしもとに ちゅうい！', { style: 'none' }),
     prop('lantern', 4, 4), prop('cart', 18, 6), prop('pigment_jar', 22, 6), prop('pigment_jar', 23, 6),
-    { kind: 'trainer', x: 34, y: 14, trainer: 'mh_be_m_tsuru', sprite: 'worker', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 34, y: 14, trainer: 'mh_be_m_tsuru', sprite: 'mh_miner', facing: 'down', sight: 3 },
     item(F1, 1, 35, 6, 'drop_m'),
     item(F1, 2, 12, 18, 'capsule', { count: 2 }),
     item(F1, 3, 16, 7, 'cure_all', { hidden: true }),
@@ -272,7 +272,7 @@ export const MINE_B1: MapDef = {
     item(B1, 1, 11, 37, 'charm_ground', { hidden: true }),
     item(B1, 2, 12, 36, 'drop_l'),
     // 東の 坑道
-    { kind: 'trainer', x: 32, y: 13, trainer: 'mh_be_m_kura', sprite: 'worker', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 32, y: 13, trainer: 'mh_be_m_kura', sprite: 'mh_miner', facing: 'down', sight: 3 },
     item(B1, 3, 34, 7, 'good_capsule', { count: 2 }),
     item(B1, 4, 5, 33, 'revive', { hidden: true }),
     prop('lantern', 7, 4), prop('pigment_jar', 30, 7), prop('pickaxe_rack', 33, 6),

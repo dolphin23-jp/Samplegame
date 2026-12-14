@@ -4,7 +4,8 @@
  * - 試練の 弟子（くすりし）・ぬりて・ヒシは 証の 数で 段（tiers）を かえる。
  * - ヒシ（どく。STORY.md §3.9）: 段階 0 は 小さな どくと どろの 子（2 匹・14）、段階 1 は どくを まく 子と じぶんを なおす
  *   ささえ役を 足す（3 匹・26）、段階 2 は 雨を よぶ 子と どく・みずの エース（湿原の ぬしの ような ハンザキ。4 匹・31）。
- * 絵（あしかり・くすりし など WORLD.md §6 の 新しい 絵）は まだ ないので、体験版の 絵で 代わりに する。
+ * 絵: あしかり（mh_reedcutter）・しおひがり（mh_clamdigger）・みならい そくずし（mh_apprentice_*）は ミハテの 絵
+ * （WORLD.md §7.2。マップの 歩く 絵と 同じ もの）。くすりし などは まだ 体験版の 絵。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
 import { bossParty } from '../bossBuild';
@@ -32,7 +33,7 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     intro: 'つれた！ …… と おもったら\nひとだった！ しょうぶ だ！',
     lose: 'きょうは ぼうず だ……。',
     after: 'しおが みちる あさと ゆうがたは\nよく つれるんだ。' },
-  { id: 'mh_s2_hotaru', cls: 'みならい そくずし', name: 'ホタル', sprite: 'ace_f', ...ROUTE,
+  { id: 'mh_s2_hotaru', cls: 'みならい そくずし', name: 'ホタル', sprite: 'mh_apprentice_f', ...ROUTE,
     party: [mon('piichiku', 11), mon('komai', 12)],
     intro: 'つつみの ながさ、 なんぽで\nあるけるか はかってるの！',
     lose: 'かぞえてた かず、\nわすれちゃった……。',
@@ -49,7 +50,7 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     intro: 'あしの はなが さく ころね。\nしょうぶ しましょ！',
     lose: 'はなより さきに\nわたしが しおれたわ。',
     after: 'あしの はなは みちしおの ときだけ\nひらくのよ。' },
-  { id: 'mh_as_hama', cls: 'みならい そくずし', name: 'ハマ', sprite: 'ace_f', ...ROUTE, prize: 30,
+  { id: 'mh_as_hama', cls: 'みならい そくずし', name: 'ハマ', sprite: 'mh_apprentice_f', ...ROUTE, prize: 30,
     party: [mon('mizugomori', 14), mon('karasuke', 14), mon('yagori_mihate', 15)],
     intro: 'めいろの ちずを かいてるの！\nじゃまするなら しょうぶ！',
     lose: 'ちずの うえで\nまいご……。',
@@ -70,24 +71,24 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     lose: 'およぐ ちからまで\nなくなっちゃった。',
     after: 'しまの ふなこぎさんに たのめば\nむこうぎしまで のせて くれるよ。' },
   // あしかり 3 人（うきあしの 足場。依頼 Q17）
-  { id: 'mh_as_ashikari_1', cls: 'あしかり', name: 'カヤ', sprite: 'worker', ...ROUTE, prize: 34,
+  { id: 'mh_as_ashikari_1', cls: 'あしかり', name: 'カヤ', sprite: 'mh_reedcutter', ...ROUTE, prize: 34,
     party: [mon('zazenbo', 16), mon('numapyon', 16)],
     intro: 'うきあしの うえで たたかえるかい？\nゆれても しらないよ！',
     lose: 'あしを かる より\nむずかしい……。',
     after: 'うきあしは みちしおで うく。\nひきしおで どろに しずむ。' },
-  { id: 'mh_as_ashikari_2', cls: 'あしかり', name: 'スゲ', sprite: 'worker', ...ROUTE, prize: 34,
+  { id: 'mh_as_ashikari_2', cls: 'あしかり', name: 'スゲ', sprite: 'mh_reedcutter', ...ROUTE, prize: 34,
     party: [mon('mizugomori', 16), mon('komai', 17)],
     intro: 'あしかりの うでくらべ！\nふたりめは おれだ！',
     lose: 'かまより はやい\nしょうぶ だった。',
     after: 'あしの はなは くすりに なる。\nヒシさんが よく かいに くる。' },
-  { id: 'mh_as_ashikari_3', cls: 'あしかり', name: 'ガマ', sprite: 'hiker', ...ROUTE, prize: 40,
+  { id: 'mh_as_ashikari_3', cls: 'あしかり', name: 'ガマ', sprite: 'mh_reedcutter', ...ROUTE, prize: 40,
     party: [mon('shiomachi', 17), mon('sansho_mihate', 16), mon('zazenbo', 17)],
     intro: 'さいごの あしかりは このおれ！\nふなだいくの おやじに いわれて きたか？',
     lose: '…… まいった。\nおやじに よろしく いっといて くれ。',
     after: 'あしかり くらべ、 ぜんぶ かったな！\nタカユカの ふなだいくに しらせな。' },
 
   // ---- ひがたみち（sokusen3。9〜13）
-  { id: 'mh_s3_twins', cls: 'しおひがりの ふたご', name: 'アサリと シジミ', sprite: 'girl', sprite2: 'boy', format: 'double', ...ROUTE, prize: 30,
+  { id: 'mh_s3_twins', cls: 'しおひがりの ふたご', name: 'アサリと シジミ', sprite: 'mh_clamdigger', sprite2: 'boy', format: 'double', ...ROUTE, prize: 30,
     party: [mon('shiomachi', 12), mon('tobiko', 11), mon('yadomochi', 12)],
     intro: 'ふたごの しおひがり！\nふたり いっしょに しょうぶ！',
     lose: 'ふたり そろって\nすなに うまっちゃった。',
@@ -97,7 +98,7 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     intro: 'ひがたの さきには\nいい つりばが あるんだ！ しょうぶ！',
     lose: 'つりざおを\nおった きぶんだ……。',
     after: 'ニイハリの こじまも\nひきしおで あるいて いけるんだぜ。' },
-  { id: 'mh_s3_hana', cls: 'みならい そくずし', name: 'ハナ', sprite: 'ace_f', ...ROUTE,
+  { id: 'mh_s3_hana', cls: 'みならい そくずし', name: 'ハナ', sprite: 'mh_apprentice_f', ...ROUTE,
     party: [mon('piichiku', 11), mon('shiomachi', 12), mon('kayane', 12)],
     intro: 'ひがたの しるべぐいを\nかぞえてるの！ しょうぶ！',
     lose: 'くいの かずより\nまけた かずの ほうが おおい……。',
