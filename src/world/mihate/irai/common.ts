@@ -36,7 +36,7 @@ export const QF = {
   q37nw: 'mh_qi_q37_nw', q37ne: 'mh_qi_q37_ne', q37sw: 'mh_qi_q37_sw', q37se: 'mh_qi_q37_se',
 } as const;
 
-/** Q14 で その 晩に 買った 日（ゲームの 時計の 日） */
+/** Q14 で さいごに 買った ばん（game/clock.ts の nightOf ＋ 1。0 は まだ 買って いない） */
 export const Q14_DAY_VAR = 'mh_qi_q14_day';
 
 /**
