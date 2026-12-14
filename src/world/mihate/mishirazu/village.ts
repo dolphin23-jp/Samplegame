@@ -208,6 +208,10 @@ const gateScript: Script = async (s) => {
   }
 };
 
+const deliverScript: Script = async (s) => {
+  if (s.flag(MI.trialDone) && !s.flag(MI.delivered)) await deliver(s);
+};
+
 async function deliver(s: ScriptCtx): Promise<void> {
   await toolDelivery(s, {
     doneFlag: MI.delivered,
@@ -215,6 +219,7 @@ async function deliver(s: ScriptCtx): Promise<void> {
     kei: 'kei_mt',
     from: ['down', 'left', 'right'],
   });
+  s.set(MI.delivered); // toolDelivery が doneFlag で 立てる（ここでも 立てて おく）
   await talk(s, 'otogi', 'わらう', 'おやおや、 にぎやか だね。\nこれも あとで おはなしに しよう。');
 }
 
@@ -244,6 +249,9 @@ function objects(): MapObj[] {
     } },
     sign(21, 10, 'おとぎの にわ\nしるべもり オトギ', { style: 'post' }),
     { kind: 'trigger', x: TRIAL_GATE.x, y: TRIAL_GATE.y, w: 1, h: 1, script: gateScript },
+    // 試練の あと: 試練の まえの ひろばを ぬける 列（どこを とおっても 届けに あう。もりに かこまれて いて よけられない）
+    { kind: 'trigger', x: 9, y: TRIAL_GATE.y, w: TRIAL_GATE.x - 9, h: 1, showIf: MI.trialDone, hideIf: MI.delivered, script: deliverScript },
+    { kind: 'trigger', x: TRIAL_GATE.x + 1, y: TRIAL_GATE.y, w: 10, h: 1, showIf: MI.trialDone, hideIf: MI.delivered, script: deliverScript },
     // 道具の 届けの 人（ふだんは いない）
     { kind: 'npc', id: 'hakobe_mt', x: 19, y: 13, sprite: CAST.hakobe.char, facing: 'up', move: 'still', showIf: 'mh_mi_never' },
     { kind: 'npc', id: 'kei_mt', x: 20, y: 13, sprite: CAST.kei.char, facing: 'up', move: 'still', showIf: 'mh_mi_never' },

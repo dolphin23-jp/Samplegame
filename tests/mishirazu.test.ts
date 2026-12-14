@@ -23,7 +23,7 @@ import {
   UTSUROI, VILLAGE_GATE,
 } from '../src/world/mihate/mishirazu/sea';
 import { DISCIPLES, GAPS, GARDENS, OTOGI, TRIAL_MITSUKE } from '../src/world/mihate/mishirazu/trial';
-import { MITSUKE, STONE2, TRIAL_DOOR } from '../src/world/mihate/mishirazu/village';
+import { MITSUKE, STONE2, TRIAL_DOOR, TRIAL_GATE } from '../src/world/mihate/mishirazu/village';
 import { ACT3_TAG_INC } from '../src/world/mihate/amanofuchi/flags';
 import { TOOL_FLAGS } from '../src/world/mihate/toolDelivery';
 import { PARTNERS } from '../src/world/trainers/partners';
@@ -311,6 +311,19 @@ describe('かがみじま・ミツケじま・おとぎの にわ', () => {
       // 扉の マス（建物の 絵の 下）が 木や 水では はいれない
       expect(SOLID.has(tileAt(md(MITSUKE), dx, dy)), `${o.sprite} 扉 ${dx},${dy}`).toBe(false);
     }
+  });
+
+  it('ミツケじま: 試練の あと 試練の まえの ひろばから でるには かならず 届けの 列を とおる', () => {
+    const flags: Flags = { ...STORY, [MI.trialDone]: true };
+    setWorldEnv(env);
+    const trig = new Set<string>();
+    for (const o of MITSUKE.objects!) {
+      if (o.kind !== 'trigger' || (o.showIf && !flags[o.showIf]) || (o.hideIf && flags[o.hideIf])) continue;
+      for (let y = o.y; y < o.y + (o.h ?? 1); y++) for (let x = o.x; x < o.x + (o.w ?? 1); x++) trig.add(key(x, y));
+    }
+    const r = reach(MITSUKE, [entry(MITSUKE, 'from_trial')], flags, env, trig);
+    expect(r.has(key(...entry(MITSUKE, 'from_sea')))).toBe(false);
+    expect([...r].every((k) => Number(k.split(',')[1]) < TRIAL_GATE.y)).toBe(true);
   });
 
   it('おとぎの にわ: おはなしの とおりに あるけば 3 つの にわを ぬけて オトギへ。はずれると もどされる', () => {

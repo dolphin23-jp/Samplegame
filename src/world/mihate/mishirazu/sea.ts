@@ -336,7 +336,8 @@ function objects(): MapObj[] {
     // ---- きりの おび
     ...buoys(),
     ...laneBuoys(),
-    { kind: 'trigger', x: FOG_X + FOG_W, y: LANE_Y - 1, w: 1, h: 3, hideIf: MI.lane, when: WINDOW.lane, script: laneScript },
+    // 霧の 中の いちばん ひがしの 列（ひかりの すじの はば ぜんぶ。みちあかりの みちを とおれば かならず ふむ）
+    { kind: 'trigger', x: FOG_X + FOG_W - 1, y: LANE_Y - 1, w: 1, h: 3, hideIf: MI.lane, when: WINDOW.lane, script: laneScript },
     // ---- にし: ブイの こじま（しるべいし 1）
     prop('shirube_stone', STONE1.x, STONE1.y, { script: stone1Script }),
     sign(52, 18, 'ブイの こじま\nブイの みちの にしの はし', { style: 'post' }),

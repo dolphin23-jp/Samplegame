@@ -30,7 +30,7 @@ const wreckScript: Script = async (s) => {
 };
 
 export const MISHIRAZU_FLOOR: MapDef = {
-  id: MAP.floor, name: 'ミシラズの うみの そこ', theme: 'fog_sea', bgm: 'mh_mystery', area: AREA, underwater: true, noRide: true,
+  id: MAP.floor, name: 'ミシラズの うみの そこ', theme: 'cave', bgm: 'mh_mystery', area: AREA, underwater: true, noRide: true,
   rows: floorRows(),
   objects: [
     prop('wreck', 18, 6, { w: 4, h: 2, script: wreckScript }),

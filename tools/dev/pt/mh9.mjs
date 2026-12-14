@@ -226,7 +226,9 @@ export default async function (pt) {
     await shot('lane_night_west');
     await pt.walk(68, 47);
     await shot('lane_night_mid');
-    await pt.walk(82, 47);
+    // ボットは 踏むと うごく マスを よけて きたの ブイの みちへ まわりこむので、ひがしの はしは 1 マスずつ
+    await pt.walk(77, 47);
+    for (let i = 0; i < 5; i++) { await pt.step('right'); await settle(); }
     await pt.expectFlag('mh_mi_lane');
   });
 
@@ -234,7 +236,7 @@ export default async function (pt) {
     await pt.inspect(84, 70, 'ふかい ふち');
     await pt.expectMap('mishirazu_umizoko');
     await shot('floor');
-    await pt.inspect(19, 8, 'しずんだ ふね');
+    await pt.inspect(19, 7, 'しずんだ ふね');
     await pt.expectFlag('mh_mi_wreck');
     await pt.walk(3, 7);
     log('🔍 うきあがる');
