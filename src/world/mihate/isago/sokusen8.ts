@@ -87,13 +87,13 @@ export const SOKUSEN8: MapDef = {
   },
   encounters: {
     grass: [
-      { species: 'mihariko', min: 24, max: 28, weight: 25, time: ['morning', 'day'] },
-      { species: 'sunaoyogi', min: 24, max: 28, weight: 25 },
-      { species: 'kobuko', min: 25, max: 28, weight: 20, time: ['evening', 'night'] },
-      { species: 'kosodoro', min: 24, max: 27, weight: 10, time: ['night'] },
-      { species: 'hashiriko', min: 25, max: 28, weight: 15 },
-      { species: sp('kazebukuro_mihate', 'kazebukuro'), min: 26, max: 30, weight: 15, weather: ['sand', 'sun'] },
-      { species: 'kamakuran_mihate', min: 27, max: 30, weight: 5, time: ['day'], weather: ['sun'] },
+      { species: 'mihariko', min: 27, max: 31, weight: 25, time: ['morning', 'day'] },
+      { species: 'sunaoyogi', min: 27, max: 31, weight: 25 },
+      { species: 'kobuko', min: 28, max: 31, weight: 20, time: ['evening', 'night'] },
+      { species: 'kosodoro', min: 27, max: 30, weight: 10, time: ['night'] },
+      { species: 'hashiriko', min: 28, max: 31, weight: 15 },
+      { species: sp('kazebukuro_mihate', 'kazebukuro'), min: 29, max: 33, weight: 15, weather: ['sand', 'sun'] },
+      { species: 'kamakuran_mihate', min: 30, max: 33, weight: 5, time: ['day'], weather: ['sun'] },
     ],
   },
 };

@@ -2,7 +2,7 @@
  * あまのふち（第3幕 東）の トレーナー（レベルは docs/v2/WORLD.md §5、置きかたは §7）。
  * - あまのふち 6 人 ＋ ふたりぐみ「かざうけの ペア」（55〜61）・てんの いただき 2 人（60〜61）
  * - かっくう きょうそう（依頼 Q56）の のりて 3 人（57〜59）
- * - ヨハク団（きりぶえの やぐら。段階 6 / 7）: ぬりて 2 人・カスレ（エース 63 / 68）・2 つめの できごとの タッグ（カスレと ぬりて）
+ * - ヨハク団（きりぶえの やぐら。段階 6 / 7）: ぬりて 2 人・カスレ（エース 67 / 72）・2 つめの できごとの タッグ（カスレと ぬりて）
  * - 試練の 弟子 3 人（58〜60 / 64〜66）と しるべもり トウゲ（段階 6: 5 匹 66 / 7: 6 匹 72）
  */
 import type { TrainerDef, TrainerMon } from '../../types';
@@ -99,13 +99,13 @@ export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
     intro: 'カスレさまが ふえを ならす じゅんび\nちゅう！ じゃま しないで！',
     lose: 'インクが かぜに\nとばされた……。',
     after: '……' },
-  // カスレ（幹部・強硬派。きりの 海の たたかいかた: みず・あく。エース 63 / 68）
+  // カスレ（幹部・強硬派。きりの 海の たたかいかた: みず・あく。エース 67 / 72）
   { id: 'mh_admin_kasure_am', cls: 'ヨハクだん かんぶ', name: 'カスレ', sprite: CAST.kasure.trainer, face: 'mh_kasure_grim', ai: 3, prize: 100,
     bgm: 'mh_admin_battle', items: ['drop_l', 'drop_l'],
-    party: bossParty([mon('hauchiwa', 62), mon('samidare', 62), mon('kageegitsune', 63), mon('kitaboshi', 63), mon('tsurugiuo', 64), mon('shiokaze', 65)]),
+    party: bossParty([mon('hauchiwa', 64), mon('samidare', 64), mon('kageegitsune', 65), mon('kitaboshi', 65), mon('tsurugiuo', 66), mon('shiokaze', 67)]),
     tiers: {
-      6: bossParty([mon('hauchiwa', 62), mon('samidare', 62), mon('kageegitsune', 63), mon('kitaboshi', 63), mon('tsurugiuo', 64), mon('shiokaze', 65)]),
-      7: bossParty([mon('hauchiwa', 67), mon('samidare', 67), mon('kageegitsune', 68), mon('kitaboshi', 68), mon('tsurugiuo', 69), mon('shiokaze', 70)]),
+      6: bossParty([mon('hauchiwa', 64), mon('samidare', 64), mon('kageegitsune', 65), mon('kitaboshi', 65), mon('tsurugiuo', 66), mon('shiokaze', 67)]),
+      7: bossParty([mon('hauchiwa', 69), mon('samidare', 69), mon('kageegitsune', 70), mon('kitaboshi', 70), mon('tsurugiuo', 71), mon('shiokaze', 72)]),
     },
     intro: 'ふえの ねは もう とまらん。\n…… こい。',
     lose: '…… ふん。\nふえは もう ふいた。',
@@ -113,10 +113,10 @@ export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
   // 2 つめの できごとの タッグ（ハコベと 組む。カスレと ぬりての 2 人組）
   { id: 'mh_admin_kasure_tag_am', cls: 'ヨハクだん', name: 'カスレと ぬりて', sprite: CAST.kasure.trainer, sprite2: CAST.yohaku_m.trainer,
     face: 'mh_kasure_grim', format: 'double', ai: 3, prize: 100, bgm: 'mh_admin_battle',
-    party: bossParty([mon('hauchiwa', 68), mon('kaitou', 67), mon('kageegitsune', 69), mon('uwabami', 67), mon('shiokaze', 70)]),
+    party: bossParty([mon('hauchiwa', 70), mon('kaitou', 69), mon('kageegitsune', 71), mon('uwabami', 69), mon('shiokaze', 72)]),
     tiers: {
-      6: bossParty([mon('hauchiwa', 63), mon('kaitou', 62), mon('kageegitsune', 64), mon('uwabami', 62), mon('shiokaze', 65)]),
-      7: bossParty([mon('hauchiwa', 68), mon('kaitou', 67), mon('kageegitsune', 69), mon('uwabami', 67), mon('shiokaze', 70)]),
+      6: bossParty([mon('hauchiwa', 65), mon('kaitou', 64), mon('kageegitsune', 66), mon('uwabami', 64), mon('shiokaze', 67)]),
+      7: bossParty([mon('hauchiwa', 70), mon('kaitou', 69), mon('kageegitsune', 71), mon('uwabami', 69), mon('shiokaze', 72)]),
     },
     intro: 'ふたりで くるか。\n…… まとめて しずめて やる。',
     lose: '…… ちっ。',
@@ -148,26 +148,26 @@ export const AMANOFUCHI_TRAINERS: TrainerDef[] = [
     lose: 'さいごの かぜ、 おこすよ！\nせんせいに よろしく！',
     after: 'せんせいは はやいよ。\nさきに うごく わざに きを つけて！' },
 
-  // ---- しるべもり トウゲ（かくとう。段階 6: 5 匹 66 / 7: 6 匹 72）
+  // ---- しるべもり トウゲ（かくとう。段階 6: 5 匹 69 / 7: 6 匹 75）
   // 6: 先に うごく 技（しゅんかんジャブ）と、うつたびに つよく なる かくとう。7: おいかぜを おこす 仲間 ＋ かくとうの おもい エース
   { id: 'mh_leader_touge', cls: 'しるべもり', name: 'トウゲ', sprite: CAST.touge.trainer, face: 'mh_touge_fired', ai: 3, prize: 100,
     bgm: 'mh_leader_battle', items: ['drop_l', 'drop_l'],
-    party: bossParty([mon('kenkadako', 65), mon('zeppeki', 65), mon('kanabou_mihate', 66), mon('yukiwatari', 66), mon('mineoroshi', 67)]),
+    party: bossParty([mon('kenkadako', 67), mon('zeppeki', 67), mon('kanabou_mihate', 68), mon('yukiwatari', 68), mon('mineoroshi', 69)]),
     tiers: {
       6: bossParty([
-        mon('kenkadako', 65, ['shunkan_jab', 'sora_circus', 'nobizakari_punch', 'iwahada_keri']),
-        mon('zeppeki', 65, ['iwahada_keri', 'dosshiri_press', 'shunkan_jab']),
-        mon('kanabou_mihate', 66),
-        mon('yukiwatari', 66, ['koori_suberi', 'iwahada_keri']),
-        mon('mineoroshi', 67, ['takane_otoshi', 'nobizakari_punch', 'shunkan_jab', 'zenryoku_randa']),
+        mon('kenkadako', 67, ['shunkan_jab', 'sora_circus', 'nobizakari_punch', 'iwahada_keri']),
+        mon('zeppeki', 67, ['iwahada_keri', 'dosshiri_press', 'shunkan_jab']),
+        mon('kanabou_mihate', 68),
+        mon('yukiwatari', 68, ['koori_suberi', 'iwahada_keri']),
+        mon('mineoroshi', 69, ['takane_otoshi', 'nobizakari_punch', 'shunkan_jab', 'zenryoku_randa']),
       ]),
       7: bossParty([
-        mon('kenkadako', 71, ['soyokaze_march', 'shunkan_jab', 'sora_circus', 'iwahada_keri']),
-        mon('sorautai', 71, ['soyokaze_march', 'kogarashi_yaiba']),
-        mon('zeppeki', 71, ['iwahada_keri', 'dosshiri_press', 'shunkan_jab']),
-        mon('kanabou_mihate', 72),
-        mon('yukiwatari', 72, ['koori_suberi', 'iwahada_keri']),
-        mon('mineoroshi', 73, ['takane_otoshi', 'zenryoku_randa', 'shunkan_jab', 'nobizakari_punch']),
+        mon('kenkadako', 73, ['soyokaze_march', 'shunkan_jab', 'sora_circus', 'iwahada_keri']),
+        mon('sorautai', 73, ['soyokaze_march', 'kogarashi_yaiba']),
+        mon('zeppeki', 73, ['iwahada_keri', 'dosshiri_press', 'shunkan_jab']),
+        mon('kanabou_mihate', 74),
+        mon('yukiwatari', 74, ['koori_suberi', 'iwahada_keri']),
+        mon('mineoroshi', 75, ['takane_otoshi', 'zenryoku_randa', 'shunkan_jab', 'nobizakari_punch']),
       ]),
     },
     intro: 'はしって、 とんで、 なぐる！\nそれで ぜんぶ！ いくよ！',

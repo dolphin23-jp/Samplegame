@@ -247,15 +247,15 @@ export const KIRI_NO_NE: MapDef = {
   fogs: FOGS,
   encounters: {
     grass: [
-      { species: 'kiriga', min: 54, max: 58, weight: 35 },
-      { species: 'moyamushi', min: 54, max: 57, weight: 30 },
-      { species: 'minawa', min: 55, max: 58, weight: 20 },
-      { species: 'ichimatsu', min: 56, max: 60, weight: 15, weather: ['fog'] },
+      { species: 'kiriga', min: 65, max: 69, weight: 35 },
+      { species: 'kiriga', min: 65, max: 68, weight: 30 },
+      { species: 'minawa', min: 66, max: 69, weight: 20 },
+      { species: 'ichimatsu', min: 67, max: 71, weight: 15, weather: ['fog'] },
     ],
     water: [
-      { species: 'minawa', min: 55, max: 59, weight: 40 },
-      { species: 'tobiko', min: 54, max: 58, weight: 30 },
-      { species: 'hanegai', min: 55, max: 59, weight: 30 },
+      { species: 'minawa', min: 66, max: 70, weight: 40 },
+      { species: 'namitobi', min: 65, max: 69, weight: 30 },
+      { species: 'hanegai', min: 66, max: 70, weight: 30 },
     ],
   },
 };

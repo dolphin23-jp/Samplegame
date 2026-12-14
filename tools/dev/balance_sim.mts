@@ -103,7 +103,7 @@ export function winRate(row: BossRow, n: number, seed = 1): { win: number; left:
   // ためし: TRY_ITEMS=1 で 持ち物の ない 相手に 持たせる（エースは タイプの おまもり、ほかは たっぷりのみ）、TRY_EVS=n で 努力値を 各 n
   if (process.env.TRY_ITEMS) enemy.forEach((m, i) => { if (!m.item) m.item = i === enemy.length - 1 ? `charm_${SPECIES[m.species].types[0]}` : 'full_berry'; });
   if (process.env.TRY_EVS) for (const m of enemy) if (!Object.values(m.evs).some((v) => v > 0)) m.evs = { hp: +process.env.TRY_EVS, atk: +process.env.TRY_EVS, def: +process.env.TRY_EVS, spa: +process.env.TRY_EVS, spd: +process.env.TRY_EVS, spe: +process.env.TRY_EVS };
-  const opts = trainerBattleOpts(tr, DIFF, { battleStyle: 'set' });
+  const opts = trainerBattleOpts(tr, DIFF, { battleStyle: 'set' }, 'mihate');
   let win = 0, left = 0, team: Monster[] = [];
   for (let i = 0; i < n; i++) {
     if (i % 4 === 0) team = makeTeam(row, rng);

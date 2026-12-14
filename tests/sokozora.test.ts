@@ -224,15 +224,15 @@ describe('ほしよみの まど（試練）', () => {
   it('弟子 3 人と ユメジ: 証の 数で 段が かわる', () => {
     const lv = (id: string, tier: number) => Math.max(...TRAINERS[id].tiers![tier].map((mm) => mm.level));
     const n = (id: string, tier: number) => TRAINERS[id].tiers![tier].length;
-    expect([lv('mh_leader_yumeji', 3), lv('mh_leader_yumeji', 4), lv('mh_leader_yumeji', 5)]).toEqual([46, 52, 58]);
+    expect([lv('mh_leader_yumeji', 3), lv('mh_leader_yumeji', 4), lv('mh_leader_yumeji', 5)]).toEqual([46, 53, 60]);
     expect([n('mh_leader_yumeji', 3), n('mh_leader_yumeji', 4), n('mh_leader_yumeji', 5)]).toEqual([4, 5, 5]);
     for (const id of ['mh_tr_sokozora_1', 'mh_tr_sokozora_2', 'mh_tr_sokozora_3']) {
       expect(lv(id, 3)).toBeLessThan(lv(id, 4));
       expect(lv(id, 4)).toBeLessThan(lv(id, 5));
       expect(lv(id, 5)).toBeLessThan(lv('mh_leader_yumeji', 5));
     }
-    // ボカシ（霧晶ほり）: 切り札は 43 / 49 / 55
-    expect([3, 4, 5].map((t) => lv('mh_admin_bokashi_so', t))).toEqual([43, 49, 55]);
+    // ボカシ（霧晶ほり）: 切り札は 43 / 50 / 57
+    expect([3, 4, 5].map((t) => lv('mh_admin_bokashi_so', t))).toEqual([43, 50, 57]);
     expect(TRAINERS.mh_admin_bokashi_so.bgm).toBe('mh_admin_battle');
     expect(TRAINERS.mh_leader_yumeji.face).toBeTruthy();
   });

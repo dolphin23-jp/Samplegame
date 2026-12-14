@@ -31,6 +31,7 @@ import { expGain, expForLevel, levelForExp } from '../../src/data/growth';
 import { trainerPartyFor } from '../../src/battle/party';
 import { adjustTrainerMon, expShareRate, type Difficulty } from '../../src/game/difficulty';
 import { WILD_PRIZE_PER_LEVEL } from '../../src/game/relief';
+import { liftWild, wildLiftAt } from '../../src/world/encounters';
 import type { EncounterSlot, MapDef, TrainerDef } from '../../src/world/types';
 
 /** あそびかた: 道の トレーナーを どれだけ（経験値の 割合）・マップごとの 野生（＋つかまえる）・ゾーン 1 つごとの 野生 */
@@ -44,8 +45,8 @@ const DIFF = (process.env.DIFF ?? 'hard') as Difficulty;
 const MD = !!process.env.MD;
 const SIM = Number(process.env.SIM ?? 0);
 const G = 'medium_slow' as const;
-/** がくしゅうのわ で 戦って いない 子が もらう 割合（しんげき は 4 ぶんの 1） */
-const SHARE = expShareRate(DIFF);
+/** がくしゅうのわ で 戦って いない 子が もらう 割合（ミハテの しんげき は 0.4。SHARE=0.25 などで ためせる） */
+const SHARE = process.env.SHARE ? Number(process.env.SHARE) : expShareRate(DIFF, 'mihate');
 
 const MAP = Object.fromEntries(MIHATE_MAPS.map((m) => [m.id, m])) as Record<string, MapDef>;
 const AREA = Object.fromEntries(MIHATE_AREAS.map((a) => [a.id, a]));
@@ -140,9 +141,13 @@ const meanLv = (t: EncounterSlot[]) => {
   const w = t.reduce((a, x) => a + x.weight, 0);
   return t.reduce((a, x) => a + (x.weight * (x.min + x.max)) / 2, 0) / w;
 };
-function wildRange(maps: string[]): string {
+/** 区画の 野生の レベルの はば（証の 数で あがる ぶん（MapDef.wildLift）も たす） */
+function wildRange(maps: string[], badges: number): string {
   let lo = Infinity, hi = -Infinity;
-  for (const id of maps) for (const t of tablesOf(MAP[id])) for (const x of t) { lo = Math.min(lo, x.min); hi = Math.max(hi, x.max); }
+  for (const id of maps) {
+    const up = wildLiftAt(MAP[id], badges);
+    for (const t of tablesOf(MAP[id])) for (const x of t) { lo = Math.min(lo, x.min + up); hi = Math.max(hi, x.max + up); }
+  }
   return lo === Infinity ? '—' : `${lo}〜${hi}`;
 }
 
@@ -190,11 +195,22 @@ export function run(plan: Seg[], pf: Profile = PROFILES.typical, opts: { log?: b
   let joined = 0, kos = 0;
   const pool = new Set<string>();
   const rows: BossRow[] = [];
-  const segEnd: { seg: string; label: string; badges: number; team4: number; team6: number; top6: number; wild: string; earned: number; kit: number }[] = [];
+  const segEnd: { seg: string; label: string; badges: number; team4: number; team6: number; top6: number; wild: string; earned: number; kit: number; start6: number; wildMean: number | null }[] = [];
   // はじめの 1 匹（Lv5）と ニイハリで つかまえる 1 匹
   for (const t of teams) { t.add(5); }
   for (const seg of plan) {
-    const tables = seg.maps.flatMap((id) => tablesOf(MAP[id]).map((t, k) => ({ t, n: k === 0 ? pf.wild + pf.caps : pf.zone })));
+    const start6 = teams[1].avg();
+    // 証の 数で あがる 区域（MapDef.wildLift）は その ときの 証で レベルを たし、進化の レベルを こえた 種族は 進化した すがたに する
+    const tables = seg.maps.flatMap((id) => {
+      const up = wildLiftAt(MAP[id], badges);
+      return tablesOf(MAP[id]).map((raw, k) => ({
+        t: raw.map((x) => {
+          const mid = liftWild(x.species, Math.round((x.min + x.max) / 2), up);
+          return { ...x, species: mid.species, min: x.min + up, max: x.max + up };
+        }),
+        n: k === 0 ? pf.wild + pf.caps : pf.zone,
+      }));
+    });
     if (seg.id === 'prologue') for (const t of teams) t.add(4);
     if (seg.join && tables.length) {
       const lv = tables.reduce((a, x) => a + meanLv(x.t), 0) / tables.length;
@@ -237,7 +253,7 @@ export function run(plan: Seg[], pf: Profile = PROFILES.typical, opts: { log?: b
           seg: seg.label, id, name: `${tr.cls} ${tr.name}`.replace('{rival}', 'ケイ'), badges,
           tier: tr.tiers ? Number(Object.keys(tr.tiers).filter((x) => Number(x) <= badges).sort((a, b) => Number(b) - Number(a))[0] ?? NaN) : null,
           ace: Math.max(...lvls), avg: lvls.reduce((a, b) => a + b, 0) / lvls.length, size: lvls.length,
-          team4: teams[0].avg(), team6: teams[1].avg(), top6: teams[1].max(), wild: wildRange(seg.maps), money, kit: kitCost(badges),
+          team4: teams[0].avg(), team6: teams[1].avg(), top6: teams[1].max(), wild: wildRange(seg.maps, badges), money, kit: kitCost(badges),
           pool: [...pool], kos, size6: teams[1].exp.length,
         });
       }
@@ -249,8 +265,10 @@ export function run(plan: Seg[], pf: Profile = PROFILES.typical, opts: { log?: b
       money += prize; segMoney += prize;
     });
     doWild(wildQueue.length);
+    const wild = wildRange(seg.maps, badges);
+    const wildMean = tables.length ? tables.reduce((a, x) => a + meanLv(x.t) * x.n, 0) / tables.reduce((a, x) => a + x.n, 0) : null;
     if (seg.badge) badges++;
-    segEnd.push({ seg: seg.id, label: seg.label, badges, team4: teams[0].avg(), team6: teams[1].avg(), top6: teams[1].max(), wild: wildRange(seg.maps), earned: segMoney, kit: kitCost(badges) });
+    segEnd.push({ seg: seg.id, label: seg.label, badges, team4: teams[0].avg(), team6: teams[1].avg(), top6: teams[1].max(), wild, earned: segMoney, kit: kitCost(badges), start6, wildMean });
     segMoney = 0;
     if (opts.log) console.log(`${seg.label}: 4 匹 ${teams[0].levels().join('/')}  6 匹 ${teams[1].levels().join('/')}`);
   }
@@ -269,17 +287,19 @@ function perms<T>(xs: T[]): T[][] {
 /** 順番 自由の 区域: 何番めに 来たか ごとに、しるべ守の エースと チーム（6 匹・ふつう）の 平均 */
 function orderTable(act: 1 | 2 | 3) {
   const areas = Object.keys(act === 1 ? ACT1 : act === 2 ? ACT2 : ACT3);
-  const out: { area: string; pos: number; leader: string; ace: number; team: number; gap: number }[] = [];
+  const out: { area: string; pos: number; leader: string; ace: number; team: number; gap: number; wild: number; wteam: number }[] = [];
   for (const o of perms(areas)) {
     const r = run(storyPlan(act === 1 ? o : undefined, act === 2 ? o : undefined, act === 3 ? o : undefined));
     o.forEach((a, pos) => {
       const seg = (act === 1 ? ACT1 : act === 2 ? ACT2 : ACT3)[a];
       const lid = seg.trainers.find((t) => /leader_/.test(t))!;
       const row = r.rows.find((x) => x.id === lid)!;
+      const se = r.segEnd.find((x) => x.seg === seg.id)!;
+      const wild = se.wildMean ?? NaN, wteam = (se.start6 + se.team6) / 2;
       const cur = out.find((x) => x.area === seg.label && x.pos === pos);
       // おなじ 位置に くる ならびは いくつか ある: いちばん きびしい（差が 大きい）ものを のこす
-      if (!cur) out.push({ area: seg.label, pos, leader: lid, ace: row.ace, team: row.team6, gap: row.ace - row.team6 });
-      else if (row.ace - row.team6 > cur.gap) Object.assign(cur, { team: row.team6, gap: row.ace - row.team6 });
+      if (!cur) out.push({ area: seg.label, pos, leader: lid, ace: row.ace, team: row.team6, gap: row.ace - row.team6, wild, wteam });
+      else if (row.ace - row.team6 > cur.gap) Object.assign(cur, { team: row.team6, gap: row.ace - row.team6, wild, wteam });
     });
   }
   return out.sort((a, b) => a.pos - b.pos || a.area.localeCompare(b.area));
@@ -299,18 +319,23 @@ if (process.argv[1]?.endsWith('balance.mts')) {
     else console.log(`${x.id.padEnd(28)} ${String(x.badges).padStart(2)} ${x.size}  ${String(x.ace).padStart(4)} ${f1(x.avg).padStart(5)} ${f1(l).padStart(5)} ${f1(x.team4).padStart(5)} ${f1(x.team6).padStart(5)}(${x.top6}) ${f1(t).padStart(5)} ${sg(x.ace - x.team6).padStart(5)}`);
   });
   console.log('');
-  console.log(MD ? '| 区画 | 証（あと） | 野生 | すくなめ | ふつう 6 匹 | たくさん | かせいだ お金（ふつう） | そろえる 道具 |\n|---|---|---|---|---|---|---|---|' : '区画の おわり（お金は ふつう）');
+  // 野生の 差: 区画の 野生の 平均（たたかう 回数で おもみ）− その 区画の チーム（はじめと おわりの まんなか）
+  const wgap = (s: { wildMean: number | null; start6: number; team6: number }) => (s.wildMean == null ? '—' : sg(s.wildMean - (s.start6 + s.team6) / 2));
+  console.log(MD
+    ? '| 区画 | 証（あと） | 野生 | 野生の 平均 | ふつう 6 匹（はじめ → おわり） | 野生 − チーム | すくなめ | たくさん | かせいだ お金（ふつう） | そろえる 道具 |\n|---|---|---|---|---|---|---|---|---|---|'
+    : '区画の おわり（お金は ふつう。差は 野生の 平均 − チーム（はじめと おわりの まんなか））');
   r.segEnd.forEach((s, i) => {
     const l = L.segEnd[i].team6, t = T.segEnd[i].team6;
-    if (MD) console.log(`| ${s.label} | ${s.badges} | ${s.wild} | ${f1(l)} | ${f1(s.team6)} | ${f1(t)} | ${s.earned} | ${s.kit} |`);
-    else console.log(`  ${s.label.padEnd(30)} 証${s.badges}  野生 ${s.wild.padEnd(8)} 少 ${f1(l)}  普 ${f1(s.team6)}  多 ${f1(t)}  かせぎ ${String(s.earned).padStart(6)}  道具 ${s.kit}`);
+    const wm = s.wildMean == null ? '—' : f1(s.wildMean);
+    if (MD) console.log(`| ${s.label} | ${s.badges} | ${s.wild} | ${wm} | ${f1(s.start6)} → ${f1(s.team6)} | ${wgap(s)} | ${f1(l)} | ${f1(t)} | ${s.earned} | ${s.kit} |`);
+    else console.log(`  ${s.label.padEnd(30)} 証${s.badges}  野生 ${s.wild.padEnd(8)} 平均 ${wm.padStart(4)}  普 ${f1(s.start6)}→${f1(s.team6)}  差 ${wgap(s).padStart(5)}  少 ${f1(l)}  多 ${f1(t)}  かせぎ ${String(s.earned).padStart(6)}  道具 ${s.kit}`);
   });
   for (const act of [1, 2, 3] as const) {
     console.log('');
-    console.log(MD ? `| 第${act}幕 何番め | 区域 | しるべ守の エース | ふつう 6 匹 | 差 |\n|---|---|---|---|---|` : `第${act}幕（順番 自由。おなじ 位置の ならびで いちばん きびしい もの）`);
+    console.log(MD ? `| 第${act}幕 何番め | 区域 | しるべ守の エース | ふつう 6 匹 | 差 | 野生の 平均 | 区域の チーム | 野生 − チーム |\n|---|---|---|---|---|---|---|---|` : `第${act}幕（順番 自由。おなじ 位置の ならびで いちばん きびしい もの）`);
     for (const x of orderTable(act)) {
-      if (MD) console.log(`| ${x.pos + 1} | ${x.area} | ${x.ace} | ${f1(x.team)} | ${sg(x.gap)} |`);
-      else console.log(`  ${x.pos + 1} ばんめ ${x.area.padEnd(14)} エース ${x.ace}  チーム ${f1(x.team)}  差 ${sg(x.gap)}`);
+      if (MD) console.log(`| ${x.pos + 1} | ${x.area} | ${x.ace} | ${f1(x.team)} | ${sg(x.gap)} | ${f1(x.wild)} | ${f1(x.wteam)} | ${sg(x.wild - x.wteam)} |`);
+      else console.log(`  ${x.pos + 1} ばんめ ${x.area.padEnd(14)} エース ${x.ace}  チーム ${f1(x.team)}  差 ${sg(x.gap)}  野生 ${f1(x.wild)}  区域の チーム ${f1(x.wteam)}  差 ${sg(x.wild - x.wteam)}`);
     }
   }
   if (SIM) {

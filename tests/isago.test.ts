@@ -406,11 +406,11 @@ describe('イサゴの トレーナー・依頼・目あて', () => {
     }
   });
 
-  it('しるべもり ヤスリ（4 匹 46・5 匹 52・5 匹 58）と でし 3 人・幹部 ニジミ', () => {
+  it('しるべもり ヤスリ（4 匹 46・5 匹 53・5 匹 60）と でし 3 人・幹部 ニジミ', () => {
     const y = byId.get('mh_leader_yasuri')!;
     const top = (n: number) => Math.max(...y.tiers![n].map((p) => p.level));
     expect([y.tiers![3].length, y.tiers![4].length, y.tiers![5].length]).toEqual([4, 5, 5]);
-    expect([top(3), top(4), top(5)]).toEqual([46, 52, 58]);
+    expect([top(3), top(4), top(5)]).toEqual([46, 53, 60]);
     for (let i = 1; i <= 3; i++) {
       const d = byId.get(`mh_tr_isago_${i}`)!;
       for (const [n, lo, hi] of [[3, 38, 40], [4, 44, 46], [5, 50, 52]] as const) {
@@ -418,7 +418,7 @@ describe('イサゴの トレーナー・依頼・目あて', () => {
       }
     }
     const n = byId.get('mh_admin_nijimi_isago')!;
-    expect([3, 4, 5].map((k) => Math.max(...n.tiers![k].map((p) => p.level)))).toEqual([43, 49, 55]);
+    expect([3, 4, 5].map((k) => Math.max(...n.tiers![k].map((p) => p.level)))).toEqual([43, 50, 57]);
     expect(n.bgm).toBe('mh_admin_battle');
   });
 

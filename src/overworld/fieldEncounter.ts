@@ -2,12 +2,13 @@
  * 野生の モンスターと 出会う（1 歩ごとの 抽選）。草むら・洞窟などの 地面・水の上（なみのり）で 表と 確率が かわる。
  * むしよけ中は 先頭より レベルの ひくい 相手とは 出会わない。のりくらで 乗っていると 草むらでは 0.7 倍。
  * 行に time・weather の ある 表は、いまの 時間帯・天気に あう 行だけで 抽選する（のこらなければ 出会わない）。
+ * ミハテの 順番 自由の 区域は 証の 数で レベルが あがる（MapDef.wildLift・world/encounters.ts の liftWild）。
  */
 import { battleBgFor, startWildBattle } from '../battle/launch';
 import { isFainted } from '../game/monster';
 import { aliveCount } from '../game/state';
 import { slotsNow, worldEnv } from '../game/weather';
-import { encountersAt } from '../world/encounters';
+import { encountersAt, liftWild, wildLiftAt } from '../world/encounters';
 import { encounterScale } from '../game/ride';
 import type { FieldScene } from './field';
 import { tileAt } from './map';
@@ -45,6 +46,8 @@ export function checkEncounter(s: FieldScene): void {
   if (mihate) {
     const ob = rollOutbreak(outbreakOn(save, s.map.id), place, raw);
     if (ob) { species = ob.species; level = ob.level; }
+    // 証の 数で レベルを あげる 区域（MapDef.wildLift。大量発生の 種族は 進化させない）
+    ({ species, level } = liftWild(species, level, wildLiftAt(s.map.def, save.badges.length), !ob));
   }
   if (s.game.save.repel > 0) {
     const lead = s.game.save.party.find((m) => !isFainted(m));

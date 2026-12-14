@@ -3,9 +3,9 @@
  * - ふつう: トレーナーの レベル −3。ボスの 型は そのままで 努力値は はんぶん。入れかえ戦も えらべる。道具は じゆう。
  * - むずかしい（きほん）: ちょうせいした まま。しあいの ルールは かちぬき だけ。
  * - しんげき: トレーナーの レベル +2、AI が 1 だんかい かしこく（さいだい 3）。試練と ボスでは バッグの 道具が つかえない。
- *   回復の くすりは 1.5 ばいの ねだん。がくしゅうのわ の 経験値は 4 ぶんの 1。
+ *   回復の くすりは 1.5 ばいの ねだん。がくしゅうのわ の 経験値は 4 ぶんの 1（ミハテは 0.4。下の expShareRate）。
  *   ミハテ（mh_ ではじまる トレーナー）は レベルの +2 なし。もともと ボスが ふつうの チームより 2〜3 たかく、
- *   がくしゅうのわ 4 ぶんの 1 で 終盤ほど おくれが ふえる ため（docs/v2/BALANCE.md）
+ *   がくしゅうのわ が へる（0.4）ぶん 終盤ほど おくれが ふえる ため（docs/v2/BALANCE.md）
  * 戦闘の 入口（battle/launch.ts）と 店（ui/shop.ts）から つかう。
  */
 import type { BattleOpts } from '../battle/engine/battle';
@@ -69,25 +69,32 @@ export function battleStyleFree(d: Difficulty): boolean {
   return d === 'normal';
 }
 
-/** がくしゅうのわ で 戦っていない 仲間が もらう 割合 */
-export function expShareRate(d: Difficulty): number {
-  return d === 'extreme' ? 0.25 : 0.5;
+/**
+ * がくしゅうのわ で 戦っていない 仲間が もらう 割合（しんげき は へらす）。
+ * ミハテの しんげき は 0.4: 道の トレーナーと 野生が 多く、4 ぶんの 1 だと 終盤に チームが ボスより 7〜9 ひくく なる ため
+ * （0.4 で ボスの エースが ふつうの チームより 2〜4 上、自動の プレイヤーの 勝率 20〜60%。docs/v2/BALANCE.md §7）。体験版は 4 ぶんの 1 の まま
+ */
+export function expShareRate(d: Difficulty, campaign?: string): number {
+  if (d !== 'extreme') return 0.5;
+  return campaign === 'mihate' ? EXTREME_SHARE_MIHATE : 0.25;
 }
+/** ミハテの しんげき の がくしゅうのわ の 割合 */
+export const EXTREME_SHARE_MIHATE = 0.4;
 
-/** トレーナー戦の 設定（battleScene の 既定値を うわがき） */
-export function trainerBattleOpts(tr: Pick<TrainerDef, 'id' | 'ai'>, d: Difficulty, settings: Pick<Settings, 'battleStyle'>): Partial<BattleOpts> {
+/** トレーナー戦の 設定（battleScene の 既定値を うわがき。campaign は セーブの 地方） */
+export function trainerBattleOpts(tr: Pick<TrainerDef, 'id' | 'ai'>, d: Difficulty, settings: Pick<Settings, 'battleStyle'>, campaign?: string): Partial<BattleOpts> {
   const ai = tr.ai ?? 1;
   return {
     aiLevel: (d === 'extreme' ? Math.min(3, ai + 1) : ai) as 0 | 1 | 2 | 3,
     shift: battleStyleFree(d) && settings.battleStyle === 'shift',
     noItems: d === 'extreme' && (isBossTrainer(tr) || isTrialTrainer(tr)),
-    expShareRate: expShareRate(d),
+    expShareRate: expShareRate(d, campaign),
   };
 }
 
-/** 野生戦の 設定 */
-export function wildBattleOpts(d: Difficulty): Partial<BattleOpts> {
-  return { expShareRate: expShareRate(d) };
+/** 野生戦の 設定（campaign は セーブの 地方） */
+export function wildBattleOpts(d: Difficulty, campaign?: string): Partial<BattleOpts> {
+  return { expShareRate: expShareRate(d, campaign) };
 }
 
 /** 回復の くすり（しんげき で ねだんが 1.5 ばい） */

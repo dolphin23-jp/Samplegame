@@ -384,12 +384,12 @@ function objects(): MapObj[] {
 }
 
 const WATER = [
-  { species: 'hanegai', min: 44, max: 47, weight: 30 },
-  { species: 'tobiko', min: 44, max: 46, weight: 15 },
-  { species: 'namitobi', min: 46, max: 49, weight: 20, time: ['morning', 'day'] as const },
-  { species: 'fuuriri', min: 46, max: 49, weight: 10 },
-  { species: 'minawa', min: 47, max: 50, weight: 15, weather: ['fog'] as const },
-  { species: 'kiriga', min: 47, max: 50, weight: 12, time: ['night'] as const },
+  { species: 'hanegai', min: 54, max: 57, weight: 30 },
+  { species: 'namitobi', min: 54, max: 56, weight: 15 },
+  { species: 'namitobi', min: 56, max: 59, weight: 20, time: ['morning', 'day'] as const },
+  { species: 'fuuriri', min: 56, max: 59, weight: 10 },
+  { species: 'minawa', min: 57, max: 60, weight: 15, weather: ['fog'] as const },
+  { species: 'kiriga', min: 57, max: 60, weight: 12, time: ['night'] as const },
 ];
 
 export const MISHIRAZU: MapDef = {
@@ -404,32 +404,32 @@ export const MISHIRAZU: MapDef = {
   zones: [
     // きりの おび: もやむし（あさ）・キリガ（よる）・ミナワ（きり）
     { x: FOG_X, y: 0, w: FOG_W, h: H, encounters: { water: [
-      { species: 'hanegai', min: 45, max: 48, weight: 25 },
-      { species: 'moyamushi', min: 45, max: 48, weight: 25, time: ['morning'] },
-      { species: 'kiriga', min: 48, max: 51, weight: 25, time: ['evening', 'night'] },
-      { species: 'minawa', min: 48, max: 51, weight: 20 },
-      { species: 'fuuriri', min: 46, max: 49, weight: 10 },
+      { species: 'hanegai', min: 55, max: 58, weight: 25 },
+      { species: 'kiriga', min: 55, max: 58, weight: 25, time: ['morning'] },
+      { species: 'kiriga', min: 58, max: 61, weight: 25, time: ['evening', 'night'] },
+      { species: 'minawa', min: 58, max: 61, weight: 20 },
+      { species: 'fuuriri', min: 56, max: 59, weight: 10 },
     ] } },
     // あさの もんの いりえ
     { x: 84, y: 0, w: 20, h: 16, encounters: { grass: [
-      { species: 'moyamushi', min: 46, max: 49, weight: 40 },
-      { species: 'kokeshin', min: 46, max: 49, weight: 30 },
-      { species: 'fuuriri', min: 47, max: 50, weight: 20 },
-      { species: 'kiriga', min: 49, max: 51, weight: 10 },
+      { species: 'kiriga', min: 56, max: 59, weight: 40 },
+      { species: 'kokeshin', min: 56, max: 59, weight: 30 },
+      { species: 'fuuriri', min: 57, max: 60, weight: 20 },
+      { species: 'kiriga', min: 59, max: 61, weight: 10 },
     ] } },
     // ゆうべの もんの いりえ（テカゲ）
     { x: 38, y: 82, w: 18, h: 14, encounters: { grass: [
-      { species: 'tekage', min: 46, max: 49, weight: 45 },
-      { species: 'kokeshin', min: 46, max: 49, weight: 30 },
-      { species: 'kageegitsune', min: 50, max: 52, weight: 10 },
-      { species: 'kiriga', min: 48, max: 50, weight: 15 },
+      { species: 'tekage', min: 56, max: 59, weight: 45 },
+      { species: 'kokeshin', min: 56, max: 59, weight: 30 },
+      { species: 'kageegitsune', min: 60, max: 62, weight: 10 },
+      { species: 'kiriga', min: 58, max: 60, weight: 15 },
     ] } },
     // ミツケじまの くさむら
     { x: 14, y: 38, w: 23, h: 19, encounters: { grass: [
-      { species: 'kokeshin', min: 45, max: 48, weight: 40 },
-      { species: 'hanegai', min: 44, max: 46, weight: 20 },
-      { species: 'fuuriri', min: 46, max: 48, weight: 25 },
-      { species: 'moyamushi', min: 45, max: 47, weight: 15, time: ['morning', 'night'] },
+      { species: 'kokeshin', min: 55, max: 58, weight: 40 },
+      { species: 'hanegai', min: 54, max: 56, weight: 20 },
+      { species: 'fuuriri', min: 56, max: 58, weight: 25 },
+      { species: 'kiriga', min: 55, max: 57, weight: 15, time: ['morning', 'night'] },
     ] } },
   ],
   warps: [

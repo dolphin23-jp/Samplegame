@@ -2,7 +2,7 @@
  * ミシラズの うみ（第3幕 西）の トレーナー（手持ちの レベルは docs/v2/WORLD.md §5、置きかたは §7.1）。
  * - うみ・こじま・ときの しまの 8 人（しまびと・ふなのり・およぎて・つりびと。55〜61）と
  *   ふたりぐみ「しまびとの きょうだい」（ミツケじまの はま）
- * - ヨハク団: ぬりて 2 人（かがみじまの めいろ。段階 6 / 7 で 58〜60 / 63〜65）、幹部 ニジミ（エース 63 / 68）、
+ * - ヨハク団: ぬりて 2 人（かがみじまの めいろ。段階 6 / 7 で 58〜60 / 63〜65）、幹部 ニジミ（エース 66 / 71）、
  *   第3幕 2 つめの できごとの ときの タッグ（ニジミ と ぬりて。ハコベと くむ。mh_yohaku_inc == 7）
  * - 試練の 弟子 3 人（58〜60 / 64〜66）と しるべもり オトギ（5 匹 エース 64 / 6 匹 エース 70）
  * 段階は 証の 数（tiers の えらびかた。証 6 で ここに 来たら 段階 6）。
@@ -91,20 +91,20 @@ export const MISHIRAZU_TRAINERS: TrainerDef[] = [
     after: 'うつらない かがみ が\nある…… なんて いって ないよ？' },
   { id: 'mh_admin_nijimi_mi', cls: 'ヨハクだん かんぶ', name: 'ニジミ', sprite: CAST.nijimi.trainer, face: 'mh_nijimi_grin', ai: 2, prize: 80,
     bgm: 'mh_admin_battle', items: ['drop_max'],
-    party: bossParty([mon('dokugasa_mihate', 62), mon('kaitou', 62), mon('uwabami', 62), mon('kageegitsune', 63), mon('daikyou', 64)]),
+    party: bossParty([mon('dokugasa_mihate', 64), mon('kaitou', 64), mon('uwabami', 64), mon('kageegitsune', 65), mon('daikyou', 66)]),
     tiers: {
-      6: bossParty([mon('dokugasa_mihate', 62), mon('kaitou', 62), mon('uwabami', 62), mon('kageegitsune', 63), mon('daikyou', 64)]),
-      7: bossParty([mon('dokugasa_mihate', 67), mon('kaitou', 67), mon('uwabami', 67), mon('abekobe', 67), mon('kageegitsune', 68),
-        mon('daikyou', 69)]),
+      6: bossParty([mon('dokugasa_mihate', 64), mon('kaitou', 64), mon('uwabami', 64), mon('kageegitsune', 65), mon('daikyou', 66)]),
+      7: bossParty([mon('dokugasa_mihate', 69), mon('kaitou', 69), mon('uwabami', 69), mon('abekobe', 69), mon('kageegitsune', 70),
+        mon('daikyou', 71)]),
     },
     intro: 'さあさあ おたちあい！\nかがみの めいろの ショーの はじまり！', lose: 'あれれ？ かがみが\nわれちゃった？', after: '……' },
   // 第3幕 2 つめの 幹部の できごとの タッグ（ニジミと ぬりて。こちらは ハコベと。mh_yohaku_inc == 7）
   { id: 'mh_tag_mishirazu', cls: 'ヨハクだん', name: 'ニジミと ぬりて', sprite: CAST.nijimi.trainer, sprite2: CAST.yohaku_m.trainer, face: 'mh_nijimi_grin',
     format: 'double', ai: 2, prize: 80, bgm: 'mh_tag_battle',
-    party: bossParty([mon('dokugasa_mihate', 62), mon('kaitou', 61), mon('kageegitsune', 63), mon('daikyou', 64)]),
+    party: bossParty([mon('dokugasa_mihate', 64), mon('kaitou', 63), mon('kageegitsune', 65), mon('daikyou', 66)]),
     tiers: {
-      6: bossParty([mon('dokugasa_mihate', 62), mon('kaitou', 61), mon('kageegitsune', 63), mon('daikyou', 64)]),
-      7: bossParty([mon('dokugasa_mihate', 67), mon('kaitou', 66), mon('kageegitsune', 68), mon('daikyou', 69)]),
+      6: bossParty([mon('dokugasa_mihate', 64), mon('kaitou', 63), mon('kageegitsune', 65), mon('daikyou', 66)]),
+      7: bossParty([mon('dokugasa_mihate', 69), mon('kaitou', 68), mon('kageegitsune', 70), mon('daikyou', 71)]),
     },
     intro: 'ふたり と ふたり！\nかがみの なかでも にぎやか だねえ！', lose: 'ありゃりゃ、 うつって いたのは\nこっちの まけ すがた だったか！', after: '……' },
 
@@ -136,25 +136,25 @@ export const MISHIRAZU_TRAINERS: TrainerDef[] = [
     intro: 'オトギさまの まえの さいごの\nページ。 わたしが まもる！',
     lose: 'しおりを はさんで\nおきます……。',
     after: 'オトギさまは おくの いずみの\nそばで まって いるわ。' },
-  // しるべもり オトギ（フェアリー。段階 6: 5 匹 エース 64／段階 7: 6 匹 エース 70）
+  // しるべもり オトギ（フェアリー。段階 6: 5 匹 エース 67／段階 7: 6 匹 エース 73）
   { id: 'mh_leader_otogi', cls: 'しるべもり', name: 'オトギ', sprite: CAST.otogi.trainer, face: 'mh_otogi_stare', ai: 3, prize: 110,
     bgm: 'mh_leader_battle', items: ['drop_max', 'drop_max'],
-    party: bossParty([mon('kagamimori', 63), mon('sangohime', 63), mon('minawa', 64), mon('kiraboshi', 64), mon('ichimatsu', 65)], NO_BERRY),
+    party: bossParty([mon('kagamimori', 65), mon('sangohime', 65), mon('minawa', 66), mon('kiraboshi', 66), mon('ichimatsu', 67)], NO_BERRY),
     tiers: {
       6: bossParty([
-        mon('kagamimori', 63),
-        mon('sangohime', 63),
-        mon('minawa', 64, ['kiri_no_shizuku', 'asamoya_niwa', 'tsukiyo_iyashi']),
-        mon('kiraboshi', 64, ['yumeiro_hikari', 'tsukiakari_hou', 'uruuru_onegai']),
-        mon('ichimatsu', 65, ['obake_dama', 'tsukiakari_hou', 'yurikago_uta', 'asamoya_niwa']),
+        mon('kagamimori', 65),
+        mon('sangohime', 65),
+        mon('minawa', 66, ['kiri_no_shizuku', 'asamoya_niwa', 'tsukiyo_iyashi']),
+        mon('kiraboshi', 66, ['yumeiro_hikari', 'tsukiakari_hou', 'uruuru_onegai']),
+        mon('ichimatsu', 67, ['obake_dama', 'tsukiakari_hou', 'yurikago_uta', 'asamoya_niwa']),
       ], NO_BERRY),
       7: bossParty([
-        mon('kagamimori', 68),
-        mon('sangohime', 68),
-        mon('abekobe', 69),
-        mon('minawa', 69, ['kiri_no_shizuku', 'asamoya_niwa', 'tsukiyo_iyashi']),
-        mon('kiraboshi', 70, ['yumeiro_hikari', 'tsukiakari_hou', 'uruuru_onegai']),
-        mon('ichimatsu', 71, ['obake_dama', 'tsukiakari_hou', 'yurikago_uta', 'asamoya_niwa']),
+        mon('kagamimori', 70),
+        mon('sangohime', 70),
+        mon('abekobe', 71),
+        mon('minawa', 71, ['kiri_no_shizuku', 'asamoya_niwa', 'tsukiyo_iyashi']),
+        mon('kiraboshi', 72, ['yumeiro_hikari', 'tsukiakari_hou', 'uruuru_onegai']),
+        mon('ichimatsu', 73, ['obake_dama', 'tsukiakari_hou', 'yurikago_uta', 'asamoya_niwa']),
       ], NO_BERRY),
     },
     intro: 'むかし むかし…… と いっても、\nきのうの はなし だけどね。',

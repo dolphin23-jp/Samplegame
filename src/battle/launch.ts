@@ -99,7 +99,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
     weather: battleWeatherOf(field.weather),
     opts: {
-      ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}), ...(opts.noCatch ? { noCatch: true } : {}),
+      ...wildBattleOpts(difficultyOf(game.save.settings), game.save.campaign), ...(b?.aura ? { startBoosts: b.aura } : {}), ...(opts.noCatch ? { noCatch: true } : {}),
       ...(opts.wildFlee ? { wildFlee: true } : {}),
     },
   });
@@ -135,7 +135,7 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     place: field.map.def.theme === 'cave' ? 'cave' : 'other',
     weather: battleWeatherOf(field.weather),
     format: p ? 'double' : tr.format,
-    opts: trainerBattleOpts(tr, d, game.save.settings),
+    opts: trainerBattleOpts(tr, d, game.save.settings, game.save.campaign),
     ...(p ? { partner: { def: p, party: buildPartnerParty(p, game.save.badges.length) } } : {}),
   });
   if (p && r === 'win' && !partyAlive(game)) healParty(game.save);

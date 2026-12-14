@@ -251,6 +251,11 @@ export interface MapDef {
   rate?: number;
   /** 場所ごとの 出現表（広い マップ用。範囲の 中では encounters・rate の かわりに 使う。重なったら 後のもの） */
   zones?: EncounterZone[];
+  /**
+   * 証の 数で 野生の レベルを あげる（順番 自由の 幕の 区域。キーは 証の 数、値は たす レベル。証の 数 いかで いちばん 大きい キー）。
+   * 範囲（zones）の 表にも かかる。あげた ぶんで 進化の レベルを こえた 種族は 進化した すがたで 出る（world/encounters.ts の liftWild）
+   */
+  wildLift?: Readonly<Record<number, number>>;
   /** 戦闘背景（省略時は theme から） */
   battleBg?: string;
   /** かぜのはねで飛べる町（着く場所） */

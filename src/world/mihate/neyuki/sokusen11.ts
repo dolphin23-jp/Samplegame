@@ -105,12 +105,12 @@ export const SOKUSEN11: MapDef = {
   },
   encounters: {
     grass: [
-      { species: 'shimozaru', min: 40, max: 44, weight: 22 },
-      { species: 'mizoreko', min: 41, max: 45, weight: 20 },
-      { species: 'fukumochi', min: 40, max: 43, weight: 18 },
-      { species: 'soriko', min: 40, max: 44, weight: 15, time: ['morning', 'day'] },
-      { species: 'bonbori_mihate', min: 41, max: 45, weight: 15, time: ['evening', 'night'] },
-      { species: 'zazenbo', min: 42, max: 46, weight: 10, weather: ['snow', 'blizzard'] },
+      { species: 'fubukimashira', min: 51, max: 55, weight: 22 },
+      { species: 'mizoreko', min: 52, max: 56, weight: 20 },
+      { species: 'ginyoku', min: 51, max: 54, weight: 18 },
+      { species: 'yukiwatari', min: 51, max: 55, weight: 15, time: ['morning', 'day'] },
+      { species: 'bonbori_mihate', min: 52, max: 56, weight: 15, time: ['evening', 'night'] },
+      { species: 'gokousou', min: 53, max: 57, weight: 10, weather: ['snow', 'blizzard'] },
     ],
   },
 };

@@ -201,25 +201,25 @@ export const HITOSUJI: MapDef = {
   rate: 1 / 12,
   encounters: {
     grass: [
-      { species: 'numapyon', min: 22, max: 25, weight: 40 },
-      { species: 'hozumi', min: 22, max: 25, weight: 30 },
-      { species: 'karasuke', min: 22, max: 25, weight: 30, time: ['night', 'evening'] },
+      { species: 'numapyon', min: 25, max: 28, weight: 40 },
+      { species: 'hozumi', min: 25, max: 28, weight: 30 },
+      { species: 'karasuke', min: 25, max: 28, weight: 30, time: ['night', 'evening'] },
     ],
     water: [
-      { species: 'tobiko', min: 21, max: 25, weight: 30 },
-      { species: 'namitobi', min: 26, max: 26, weight: 5 },
-      { species: 'numapyon', min: 21, max: 24, weight: 25 },
-      { species: 'yadomochi', min: 22, max: 25, weight: 20 },
-      { species: 'mizusashi', min: 22, max: 26, weight: 15 },
-      { species: 'orifune', min: 23, max: 26, weight: 5, time: ['evening', 'night'] },
+      { species: 'tobiko', min: 24, max: 28, weight: 30 },
+      { species: 'namitobi', min: 29, max: 29, weight: 5 },
+      { species: 'numapyon', min: 24, max: 27, weight: 25 },
+      { species: 'yadomochi', min: 25, max: 28, weight: 20 },
+      { species: 'mizusashi', min: 25, max: 29, weight: 15 },
+      { species: 'orifune', min: 26, max: 29, weight: 5, time: ['evening', 'night'] },
     ],
   },
   zones: [
     // 霧の 中（霧の 間だけ。霧の 中にしか いない 子）
     { ...FOG, rate: 1 / 8, hideIf: F.midpointDone, encounters: { water: [
-      { species: 'hanegai', min: 22, max: 25, weight: 50 },
-      { species: sp('kiriga', 'hanegai'), min: 22, max: 25, weight: 30 },
-      { species: 'mizusashi', min: 22, max: 25, weight: 20 },
+      { species: 'hanegai', min: 25, max: 28, weight: 50 },
+      { species: sp('kiriga', 'hanegai'), min: 25, max: 28, weight: 30 },
+      { species: 'mizusashi', min: 25, max: 28, weight: 20 },
     ] } },
   ],
 };

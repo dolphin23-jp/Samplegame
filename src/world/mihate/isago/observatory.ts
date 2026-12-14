@@ -75,12 +75,12 @@ export const OBS_1F: MapDef = {
   },
   encounters: {
     cave: [
-      { species: 'kiraseki', min: 34, max: 37, weight: 25 },
-      { species: 'sunaoyogi', min: 34, max: 37, weight: 25 },
-      { species: 'kobuko', min: 34, max: 37, weight: 20 },
-      { species: 'sakigake', min: 35, max: 38, weight: 10 },
-      { species: 'torokkon', min: 36, max: 38, weight: 10 },
-      { species: 'meiseki', min: 36, max: 38, weight: 10 },
+      { species: 'kiraseki', min: 37, max: 40, weight: 25 },
+      { species: 'sunaoyogi', min: 37, max: 40, weight: 25 },
+      { species: 'kobuko', min: 37, max: 40, weight: 20 },
+      { species: 'sakigake', min: 38, max: 41, weight: 10 },
+      { species: 'torokkon', min: 39, max: 41, weight: 10 },
+      { species: 'meiseki', min: 39, max: 41, weight: 10 },
     ],
   },
 };
@@ -203,13 +203,13 @@ export const OBS_B1: MapDef = {
   entries: { from_1f: { x: 5, y: 4, facing: 'down' } },
   encounters: {
     cave: [
-      { species: 'kiraseki', min: 36, max: 39, weight: 20 },
-      { species: 'kobuko', min: 36, max: 39, weight: 20 },
-      { species: 'shinkirou', min: 37, max: 40, weight: 10 },
-      { species: 'kanatokage', min: 37, max: 40, weight: 10 },
-      { species: 'torokkon', min: 37, max: 40, weight: 15 },
-      { species: 'meiseki', min: 37, max: 40, weight: 15 },
-      { species: 'kujiko', min: 36, max: 38, weight: 10 },
+      { species: 'kiraseki', min: 39, max: 42, weight: 20 },
+      { species: 'kobuko', min: 39, max: 42, weight: 20 },
+      { species: 'shinkirou', min: 40, max: 43, weight: 10 },
+      { species: 'kanatokage', min: 40, max: 43, weight: 10 },
+      { species: 'torokkon', min: 40, max: 43, weight: 15 },
+      { species: 'meiseki', min: 40, max: 43, weight: 15 },
+      { species: 'kujiko', min: 39, max: 41, weight: 10 },
     ],
   },
 };

@@ -91,13 +91,13 @@ export const AMANOFUCHI_PEAK: MapDef = {
   entries: { from_amanofuchi: { x: PEAK_ENTRY.x, y: PEAK_ENTRY.y, facing: 'up' } },
   encounters: {
     grass: [
-      { species: 'mineoroshi', min: 49, max: 52, weight: 10, time: ['morning', 'evening'] },
-      { species: 'takaneko', min: 48, max: 50, weight: 20 },
-      { species: 'hakuunseki', min: 49, max: 52, weight: 20 },
-      { species: 'kanabou_mihate', min: 49, max: 52, weight: 10, time: ['morning'] },
-      { species: 'agehibari', min: 48, max: 51, weight: 20, time: ['morning', 'day'] },
-      { species: 'sorautai', min: 50, max: 52, weight: 5, time: ['day'] },
-      { species: 'kiraboshi', min: 50, max: 52, weight: 15, time: ['night'] },
+      { species: 'mineoroshi', min: 59, max: 62, weight: 10, time: ['morning', 'evening'] },
+      { species: 'mineoroshi', min: 58, max: 60, weight: 20 },
+      { species: 'hakuunseki', min: 59, max: 62, weight: 20 },
+      { species: 'kanabou_mihate', min: 59, max: 62, weight: 10, time: ['morning'] },
+      { species: 'sorautai', min: 58, max: 61, weight: 20, time: ['morning', 'day'] },
+      { species: 'sorautai', min: 60, max: 62, weight: 5, time: ['day'] },
+      { species: 'kiraboshi', min: 60, max: 62, weight: 15, time: ['night'] },
     ],
   },
 };

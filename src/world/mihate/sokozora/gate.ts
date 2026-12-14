@@ -143,16 +143,16 @@ export const SOKOZORA_GATE: MapDef = {
   rate: 1 / 12,
   encounters: {
     cave: [
-      { species: 'dokumi', min: 28, max: 31, weight: 25 },
-      { species: 'itoboshi', min: 28, max: 31, weight: 12 },
-      { species: 'itoboshi', min: 29, max: 32, weight: 18, time: ['evening', 'night'] },
-      { species: 'mowatake_mihate', min: 29, max: 31, weight: 15 },
-      { species: 'kiraseki', min: 29, max: 32, weight: 12 },
-      { species: 'kujiko', min: 29, max: 31, weight: 10, time: ['morning', 'day'] },
-      { species: 'koumorigasa', min: 30, max: 32, weight: 10, time: ['night'] },
-      { species: 'chikaboshi', min: 32, max: 33, weight: 3, time: ['night'] },
+      { species: 'dokumi', min: 31, max: 34, weight: 25 },
+      { species: 'itoboshi', min: 31, max: 34, weight: 12 },
+      { species: 'itoboshi', min: 32, max: 35, weight: 18, time: ['evening', 'night'] },
+      { species: 'mowatake_mihate', min: 32, max: 34, weight: 15 },
+      { species: 'kiraseki', min: 32, max: 35, weight: 12 },
+      { species: 'kujiko', min: 32, max: 34, weight: 10, time: ['morning', 'day'] },
+      { species: 'koumorigasa', min: 33, max: 35, weight: 10, time: ['night'] },
+      { species: 'chikaboshi', min: 35, max: 36, weight: 3, time: ['night'] },
       // まだ わかい カワホリ（進化 27 の まえ。ミハテ図鑑の たね。クリア後 B で 足した）
-      { species: 'kawahori', min: 25, max: 26, weight: 6 },
+      { species: 'kawahori', min: 28, max: 29, weight: 6 },
     ],
   },
 };

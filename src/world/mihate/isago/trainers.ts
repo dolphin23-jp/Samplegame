@@ -3,7 +3,7 @@
  * 第2幕の 3 区域は どの 順でも よいので、だれも 証の 数（3 / 4 / 5）で 段が かわる（tiers。1 段 +7）。
  *  - かれのみち・すなぞこみち: 3 人ずつ（28〜32）
  *  - イサゴの うみ: 7 人 ＋ ふたりぐみ「すなわたりの ふたり」（32〜35。道から すこし はずれた 所。よけて とおれる）
- *  - うもれた かんそくじょ: いせきほり 1 人・ヨハク団の ぬりて 2 人・幹部 ニジミ（エース 43 / 49 / 55）。
+ *  - うもれた かんそくじょ: いせきほり 1 人・ヨハク団の ぬりて 2 人・幹部 ニジミ（エース 43 / 50 / 57）。
  *    2 つめの 幹部の できごと（mh_yohaku_inc == 4）なら ニジミと ぬりての ダブルを ハコベと タッグで
  *  - はりの とけいだい: かじや 3 人（38〜40 / 44〜46 / 50〜52）と しるべもり ヤスリ（4 匹 46 / 5 匹 52 / 5 匹 58）
  */
@@ -108,24 +108,24 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
       [mon('uwabami', 51), mon('hauchiwa', 51), mon('kaitou', 52)],
     ]),
     intro: 'ほりだした くいは ぜーんぶ\nすなの そこへ ぽい！ じゃま しないで！', lose: 'はけが…… かすれた……。', after: '……' },
-  // 幹部 ニジミ（どく・エスパー・あく。エース ダイキョウ 43 / 49 / 55）
+  // 幹部 ニジミ（どく・エスパー・あく。エース ダイキョウ 43 / 50 / 57）
   { id: 'mh_admin_nijimi_isago', cls: 'ヨハクだん かんぶ', name: 'ニジミ', sprite: CAST.nijimi.trainer, face: 'mh_nijimi_grin', ai: 2, prize: 70,
     bgm: 'mh_admin_battle', items: ['drop_m'],
     party: bossParty([mon('dokugasa_mihate', 41), mon('kageegitsune', 42), mon('daikyou', 43)]),
     tiers: {
       3: bossParty([mon('dokugasa_mihate', 41), mon('kageegitsune', 42), mon('daikyou', 43)]),
-      4: bossParty([mon('dokugasa_mihate', 47), mon('kaitou', 47), mon('kageegitsune', 48), mon('daikyou', 49)]),
-      5: bossParty([mon('dokugasa_mihate', 53), mon('kaitou', 53), mon('uwabami', 53), mon('kageegitsune', 54), mon('daikyou', 55)]),
+      4: bossParty([mon('dokugasa_mihate', 48), mon('kaitou', 48), mon('kageegitsune', 49), mon('daikyou', 50)]),
+      5: bossParty([mon('dokugasa_mihate', 55), mon('kaitou', 55), mon('uwabami', 55), mon('kageegitsune', 56), mon('daikyou', 57)]),
     },
     intro: 'さあさあ おたちあい！\nまぼろしの ショーの はじまり！', lose: 'あれれ？ たねも しかけも\nばれちゃった？', after: '……' },
   // 2 つめの 幹部の できごとの タッグ（ニジミと ぬりて。こちらは ハコベと）
   { id: 'mh_tag_isago', cls: 'ヨハクだん', name: 'ニジミと ぬりて', sprite: CAST.nijimi.trainer, sprite2: CAST.yohaku_m.trainer, face: 'mh_nijimi_grin',
     format: 'double', ai: 2, prize: 70, bgm: 'mh_tag_battle',
-    party: bossParty([mon('dokugasa_mihate', 47), mon('kaitou', 46), mon('kageegitsune', 48), mon('daikyou', 49)]),
+    party: bossParty([mon('dokugasa_mihate', 48), mon('kaitou', 47), mon('kageegitsune', 49), mon('daikyou', 50)]),
     tiers: {
       3: bossParty([mon('dokugasa_mihate', 41), mon('kaitou', 40), mon('kageegitsune', 42), mon('daikyou', 43)]),
-      4: bossParty([mon('dokugasa_mihate', 47), mon('kaitou', 46), mon('kageegitsune', 48), mon('daikyou', 49)]),
-      5: bossParty([mon('dokugasa_mihate', 53), mon('kaitou', 52), mon('kageegitsune', 54), mon('daikyou', 55)]),
+      4: bossParty([mon('dokugasa_mihate', 48), mon('kaitou', 47), mon('kageegitsune', 49), mon('daikyou', 50)]),
+      5: bossParty([mon('dokugasa_mihate', 55), mon('kaitou', 54), mon('kageegitsune', 56), mon('daikyou', 57)]),
     },
     intro: 'ふたり と ふたり！\nにぎやかで いいねえ！', lose: 'ありゃりゃ、 ぬりつぶされたのは\nこっち だったか！', after: '……' },
 
@@ -156,7 +156,7 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
     after: 'ヤスリさんは しずかな ひと だけど\nしょうぶは だれより せいかく だよ。' },
 
   // ---- しるべもり ヤスリ（はがね）
-  // 3: かたい はがねの まもり（4 匹 46）／4: ばに まく わざと はやさの いれかえ（5 匹 52）／5: かべで まもり はがねの エース（5 匹 58）
+  // 3: かたい はがねの まもり（4 匹 46）／4: ばに まく わざと はやさの いれかえ（5 匹 53）／5: かべで まもり はがねの エース（5 匹 60）
   { id: 'mh_leader_yasuri', cls: 'しるべもり', name: 'ヤスリ', sprite: CAST.yasuri.trainer, face: 'mh_yasuri_glint', ai: 2, prize: 90, bgm: 'mh_leader_battle',
     items: ['drop_l', 'drop_l'],
     party: bossParty([mon('torokkon', 45), mon('kuwamogu', 45), mon('kagehakari', 45), mon('kanatokage', 46)]),
@@ -167,15 +167,15 @@ export const ISAGO_TRAINERS: TrainerDef[] = [
         mon('kanatokage', 46, ['satetsu_no_yoroi', 'yakeishi_nage', 'satetsu_arashi', 'kanazuchi_uchi']),
       ]),
       4: bossParty([
-        mon('torokkon', 51, ['ukiishi_wana', 'tetsukabuto_zutsuki', 'kiikii_oto']),
-        mon('kuwamogu', 51, ['igaiga_baramaki']), mon('fuusha', 51, ['shibire_nami']),
-        mon('kagehakari', 51, ['hikage_no_hari', 'kanazuchi_uchi']),
-        mon('kanatokage', 52, ['satetsu_no_yoroi', 'yakeishi_nage', 'satetsu_arashi', 'kanazuchi_uchi']),
+        mon('torokkon', 52, ['ukiishi_wana', 'tetsukabuto_zutsuki', 'kiikii_oto']),
+        mon('kuwamogu', 52, ['igaiga_baramaki']), mon('fuusha', 52, ['shibire_nami']),
+        mon('kagehakari', 52, ['hikage_no_hari', 'kanazuchi_uchi']),
+        mon('kanatokage', 53, ['satetsu_no_yoroi', 'yakeishi_nage', 'satetsu_arashi', 'kanazuchi_uchi']),
       ]),
       5: bossParty([
-        mon('fuusha', 57, ['satetsu_no_yoroi', 'shibire_nami']), mon('torokkon', 57, ['ukiishi_wana', 'tetsukabuto_zutsuki']),
-        mon('sakigake', 57), mon('kagehakari', 57, ['hikage_no_hari', 'kanazuchi_uchi', 'satetsu_no_yoroi']),
-        mon('kanatokage', 58, ['satetsu_no_yoroi', 'suna_kaminari', 'satetsu_arashi', 'kanazuchi_uchi']),
+        mon('fuusha', 59, ['satetsu_no_yoroi', 'shibire_nami']), mon('torokkon', 59, ['ukiishi_wana', 'tetsukabuto_zutsuki']),
+        mon('sakigake', 59), mon('kagehakari', 59, ['hikage_no_hari', 'kanazuchi_uchi', 'satetsu_no_yoroi']),
+        mon('kanatokage', 60, ['satetsu_no_yoroi', 'suna_kaminari', 'satetsu_arashi', 'kanazuchi_uchi']),
       ]),
     },
     intro: '…… はりは うそを つかない。\nしょうぶ、 おねがい します。',

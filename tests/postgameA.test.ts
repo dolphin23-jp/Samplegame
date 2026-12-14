@@ -184,10 +184,10 @@ describe('クリア後 A の 登録', () => {
     expect(KUMO_KAYOIJI.theme).toBe('sky');
   });
 
-  it('レベル: 野生 70〜78・トレーナー 72〜80', () => {
+  it('レベル: 野生 72〜80・トレーナー 72〜80', () => {
     const encs = [KUMO_KAYOIJI.encounters!, ...(KUMO_KAYOIJI.zones ?? []).map((z) => z.encounters)];
     for (const e of encs) for (const x of e.grass ?? []) {
-      expect(x.min >= 70 && x.max <= 78, `${x.species} ${x.min}〜${x.max}`).toBe(true);
+      expect(x.min >= 72 && x.max <= 80, `${x.species} ${x.min}〜${x.max}`).toBe(true);
     }
     const ids = new Set(KUMO_KAYOIJI.objects!.flatMap((o) => (o.kind === 'trainer' ? [o.trainer] : [])));
     expect(ids.size).toBeGreaterThanOrEqual(5);

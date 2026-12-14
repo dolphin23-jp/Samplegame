@@ -316,17 +316,17 @@ export const NOROSHI: MapDef = {
   fogs: [...HARBOR_FOGS, ...CAPE_FOGS],
   encounters: {
     grass: [
-      { species: 'kiriga', min: 42, max: 45, weight: 40 },
-      { species: 'moyamushi', min: 40, max: 43, weight: 30 },
-      { species: 'ichimatsu', min: 44, max: 46, weight: 5, weather: ['fog'] },
-      { species: 'hakuunseki', min: 41, max: 44, weight: 25 },
+      { species: 'kiriga', min: 53, max: 56, weight: 40 },
+      { species: 'kiriga', min: 51, max: 54, weight: 30 },
+      { species: 'ichimatsu', min: 55, max: 57, weight: 5, weather: ['fog'] },
+      { species: 'hakuunseki', min: 52, max: 55, weight: 25 },
     ],
     water: [
-      { species: 'tobiko', min: 40, max: 44, weight: 30 },
-      { species: 'hanegai', min: 41, max: 45, weight: 25 },
-      { species: 'namitobi', min: 42, max: 46, weight: 15, time: ['morning', 'day'] },
-      { species: 'orifune', min: 42, max: 46, weight: 12, time: ['evening', 'night'] },
-      { species: 'minawa', min: 42, max: 46, weight: 18, weather: ['fog'] },
+      { species: 'namitobi', min: 51, max: 55, weight: 30 },
+      { species: 'hanegai', min: 52, max: 56, weight: 25 },
+      { species: 'namitobi', min: 53, max: 57, weight: 15, time: ['morning', 'day'] },
+      { species: 'orifune', min: 53, max: 57, weight: 12, time: ['evening', 'night'] },
+      { species: 'minawa', min: 53, max: 57, weight: 18, weather: ['fog'] },
     ],
   },
 };

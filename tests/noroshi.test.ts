@@ -122,14 +122,14 @@ const nextTo = (def: MapDef, set: Set<number>, x: number, y: number) =>
   has(def, set, x, y) || DIRS.some(([dx, dy]) => has(def, set, x + dx, y + dy));
 
 describe('第2幕の おわり（ケイ 3・院長の 北の ゆるし）', () => {
-  it('ケイ 3 は 最初の 1 匹ごとに 3 とおり、証 5 で 51〜53・証 6 で 56〜58', () => {
+  it('ケイ 3 は 最初の 1 匹ごとに 3 とおり、証 5 で 52〜54・証 6 で 58〜60', () => {
     for (const s of ['a', 'b', 'c']) {
       const t = MIHATE_TRAINERS.find((x) => x.id === `mh_kei3_${s}`);
       expect(t, s).toBeTruthy();
       const lv = (n: number) => t!.tiers![n].map((p) => p.level);
-      expect(Math.min(...lv(5))).toBe(51);
-      expect(Math.max(...lv(5))).toBe(53);
-      expect(Math.max(...lv(6))).toBe(58);
+      expect(Math.min(...lv(5))).toBe(52);
+      expect(Math.max(...lv(5))).toBe(54);
+      expect(Math.max(...lv(6))).toBe(60);
     }
   });
 

@@ -95,15 +95,15 @@ export const SOKOZORA_LAKE: MapDef = {
   rate: 1 / 14,
   encounters: {
     cave: [
-      { species: 'dokumi', min: 30, max: 33, weight: 30 },
-      { species: 'itoboshi', min: 30, max: 33, weight: 25, time: ['evening', 'night'] },
-      { species: 'kiraseki', min: 31, max: 34, weight: 20 },
-      { species: 'mowatake_mihate', min: 30, max: 33, weight: 25 },
+      { species: 'dokumi', min: 33, max: 36, weight: 30 },
+      { species: 'itoboshi', min: 33, max: 36, weight: 25, time: ['evening', 'night'] },
+      { species: 'kiraseki', min: 34, max: 37, weight: 20 },
+      { species: 'mowatake_mihate', min: 33, max: 36, weight: 25 },
     ],
     water: [
-      { species: 'pirihige', min: 32, max: 35, weight: 60 },
-      { species: 'higeakari', min: 35, max: 37, weight: 15 },
-      { species: 'higeakari', min: 35, max: 38, weight: 25, time: ['evening', 'night'] },
+      { species: 'pirihige', min: 35, max: 38, weight: 60 },
+      { species: 'higeakari', min: 38, max: 40, weight: 15 },
+      { species: 'higeakari', min: 38, max: 41, weight: 25, time: ['evening', 'night'] },
     ],
   },
 };

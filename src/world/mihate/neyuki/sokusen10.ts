@@ -109,14 +109,14 @@ export const SOKUSEN10: MapDef = {
   glides: [{ x: 28, y: 41, facing: 'down', tx: 28, ty: 45 }],
   encounters: {
     grass: [
-      { species: 'yukimame', min: 24, max: 28, weight: 25, time: [...DAY] },
-      { species: 'soriko', min: 24, max: 28, weight: 25 },
-      { species: 'kororin_mihate', min: 24, max: 27, weight: 20 },
-      { species: 'fukumochi', min: 25, max: 28, weight: 12 },
-      { species: 'shimozaru', min: 26, max: 29, weight: 10 },
-      { species: 'bonbori_mihate', min: 26, max: 29, weight: 12, time: ['evening', 'night'] },
-      { species: 'zazenbo', min: 25, max: 28, weight: 8, time: ['morning', 'evening'] },
-      { species: 'mizoreko', min: 27, max: 30, weight: 5, weather: ['snow', 'blizzard'] },
+      { species: 'yukimame', min: 27, max: 31, weight: 25, time: [...DAY] },
+      { species: 'soriko', min: 27, max: 31, weight: 25 },
+      { species: 'kororin_mihate', min: 27, max: 30, weight: 20 },
+      { species: 'fukumochi', min: 28, max: 31, weight: 12 },
+      { species: 'shimozaru', min: 29, max: 32, weight: 10 },
+      { species: 'bonbori_mihate', min: 29, max: 32, weight: 12, time: ['evening', 'night'] },
+      { species: 'zazenbo', min: 28, max: 31, weight: 8, time: ['morning', 'evening'] },
+      { species: 'mizoreko', min: 30, max: 33, weight: 5, weather: ['snow', 'blizzard'] },
     ],
   },
 };

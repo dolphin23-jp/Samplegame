@@ -269,9 +269,9 @@ export const WATASHI: MapDef = {
   },
   encounters: {
     water: [
-      { species: 'tobiko', min: 20, max: 23, weight: 40 },
-      { species: 'numapyon', min: 20, max: 23, weight: 35 },
-      { species: 'yadomochi', min: 21, max: 23, weight: 25 },
+      { species: 'tobiko', min: 23, max: 26, weight: 40 },
+      { species: 'numapyon', min: 23, max: 26, weight: 35 },
+      { species: 'yadomochi', min: 24, max: 26, weight: 25 },
     ],
   },
 };

@@ -105,14 +105,14 @@ export const SORA_NO_MINATO: MapDef = {
   },
   encounters: {
     grass: [
-      { species: 'hitsujigumo', min: 66, max: 70, weight: 20 },
-      { species: 'sorautai', min: 66, max: 70, weight: 14, time: [...DAY] },
-      { species: 'hakuunseki', min: 66, max: 70, weight: 14 },
-      { species: 'kazebukuro_mihate', min: 66, max: 70, weight: 14 },
-      { species: 'hagoromo', min: 66, max: 69, weight: 12, time: [...DAY] },
-      { species: 'kiraboshi', min: 67, max: 70, weight: 12, time: ['evening', 'night'] },
-      { species: 'ayatori_mihate', min: 67, max: 70, weight: 8, weather: ['storm', 'cloudy'] },
-      { species: 'fuusha', min: 67, max: 71, weight: 6, weather: ['storm'] },
+      { species: 'hitsujigumo', min: 72, max: 76, weight: 20 },
+      { species: 'sorautai', min: 72, max: 76, weight: 14, time: [...DAY] },
+      { species: 'hakuunseki', min: 72, max: 76, weight: 14 },
+      { species: 'kazebukuro_mihate', min: 72, max: 76, weight: 14 },
+      { species: 'hagoromo', min: 72, max: 75, weight: 12, time: [...DAY] },
+      { species: 'kiraboshi', min: 73, max: 76, weight: 12, time: ['evening', 'night'] },
+      { species: 'ayatori_mihate', min: 73, max: 76, weight: 8, weather: ['storm', 'cloudy'] },
+      { species: 'fuusha', min: 73, max: 77, weight: 6, weather: ['storm'] },
     ],
   },
 };

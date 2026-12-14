@@ -27,6 +27,7 @@ import { MISHIRAZU_AREA } from './mishirazu';
 import { TENSOKU_AREA } from './tensoku';
 import { TOOMI_AREA } from './toomi';
 import { UTSUROI_AREA } from './utsuroi';
+import { applyWildLift } from './wildLift';
 
 export interface MihateArea {
   id: string;
@@ -78,6 +79,8 @@ export const MIHATE_AREAS: MihateArea[] = [
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);
+// 順番 自由の 幕の 区域は 証の 数で 野生の レベルが あがる（wildLift.ts）
+applyWildLift(MIHATE_AREAS);
 applyMapPatches(MIHATE_MAPS, MIHATE_AREAS.flatMap((a) => a.patches ?? []));
 export const MIHATE_TRAINERS: TrainerDef[] = MIHATE_AREAS.flatMap((a) => a.trainers ?? []);
 export const MIHATE_QUESTS: QuestDef[] = MIHATE_AREAS.flatMap((a) => a.quests ?? []);

@@ -3,7 +3,7 @@
  * - いりぐちどう 2 人（31〜33）・町の ほりびと 3 人（依頼 Q48。33〜35）
  * - ほしぞこの ほら 3 人 ＋ ふたりぐみ「ほしよみの ふたご」（35〜38。道から すこし はずれた 所。よけて とおれる）
  * - 地底湖 2 人（34〜37）
- * - ヨハク団: ぬりて 2 人（段階 3 / 4 / 5 で 39〜41 / 45〜47 / 51〜53）、幹部 ボカシ（エース 43 / 49 / 55）、
+ * - ヨハク団: ぬりて 2 人（段階 3 / 4 / 5 で 39〜41 / 45〜47 / 51〜53）、幹部 ボカシ（エース 43 / 50 / 57）、
  *   2 つめの できごとの ときの タッグ（ボカシ と ぬりて。ハコベと くむ）
  * - 試練の 弟子 3 人（38〜40 / 44〜46 / 50〜52）と しるべもり ユメジ（4 匹 46 / 5 匹 52 / 5 匹 58）
  * 段階は 証の 数（tiers の えらびかた。証 3 で ここに 来たら 段階 3）。
@@ -101,14 +101,14 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
     intro: 'きりしょうは わたさない！\nはけさばきを みせて やる！',
     lose: 'インクが…… かすれた……。',
     after: '……' },
-  // 幹部 ボカシ（ひとりで たたかう とき。エース キツネの かげ 43 / 49 / 55）
+  // 幹部 ボカシ（ひとりで たたかう とき。エース キツネの かげ 43 / 50 / 57）
   { id: 'mh_admin_bokashi_so', cls: 'ヨハクだん かんぶ', name: 'ボカシ', sprite: CAST.bokashi.trainer, face: 'mh_bokashi_mask_fight',
     ai: 3, prize: 90, bgm: 'mh_admin_battle',
     party: bossParty([mon('koumorigasa', 41), mon('dokugasa_mihate', 42), mon('kageegitsune', 43)]),
     tiers: {
       3: bossParty([mon('koumorigasa', 41), mon('dokugasa_mihate', 42), mon('kageegitsune', 43)]),
-      4: bossParty([mon('koumorigasa', 47), mon('dokugasa_mihate', 48), mon('kaitou', 47), mon('kageegitsune', 49)]),
-      5: bossParty([mon('koumorigasa', 53), mon('dokugasa_mihate', 54), mon('kaitou', 53), mon('raiun', 53), mon('kageegitsune', 55)]),
+      4: bossParty([mon('koumorigasa', 48), mon('dokugasa_mihate', 49), mon('kaitou', 48), mon('kageegitsune', 50)]),
+      5: bossParty([mon('koumorigasa', 55), mon('dokugasa_mihate', 56), mon('kaitou', 55), mon('raiun', 55), mon('kageegitsune', 57)]),
     },
     intro: '…… また あなた。\nここは もう ちずに ない ばしょ。',
     lose: '…… つよく なったのね。\nほんとうに。',
@@ -116,10 +116,10 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
   // 2 つめの できごとの ときの タッグ（ボカシ と ぬりて。こちらは ハコベと くむ。partners.ts の hakobe_tag2）
   { id: 'mh_admin_tag_sokozora', cls: 'ヨハクだん', name: 'ボカシと ぬりて', sprite: CAST.bokashi.trainer, sprite2: CAST.yohaku_m.trainer,
     face: 'mh_bokashi_mask_fight', format: 'double', ai: 3, prize: 90, bgm: 'mh_admin_battle',
-    party: bossParty([mon('koumorigasa', 47), mon('kaitou', 46), mon('dokugasa_mihate', 48), mon('kageegitsune', 49)]),
+    party: bossParty([mon('koumorigasa', 48), mon('kaitou', 47), mon('dokugasa_mihate', 49), mon('kageegitsune', 50)]),
     tiers: {
-      4: bossParty([mon('koumorigasa', 47), mon('kaitou', 46), mon('dokugasa_mihate', 48), mon('kageegitsune', 49)]),
-      5: bossParty([mon('koumorigasa', 53), mon('kaitou', 52), mon('dokugasa_mihate', 54), mon('kageegitsune', 55)]),
+      4: bossParty([mon('koumorigasa', 48), mon('kaitou', 47), mon('dokugasa_mihate', 49), mon('kageegitsune', 50)]),
+      5: bossParty([mon('koumorigasa', 55), mon('kaitou', 54), mon('dokugasa_mihate', 56), mon('kageegitsune', 57)]),
     },
     intro: '…… ふたり なら、\nこちらも ふたりで。',
     lose: '…… いい コンビね。',
@@ -157,7 +157,7 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
     lose: 'じかんぎれ……\nいや、 わたしの まけ。',
     after: 'ときの まどは そとの じかんで\nこたえが かわる。 よく みて。' },
 
-  // ---- しるべもり ユメジ（エスパー。段階 3: 4 匹 Lv46 / 4: 5 匹 Lv52 / 5: 5 匹 Lv58）
+  // ---- しるべもり ユメジ（エスパー。段階 3: 4 匹 Lv46 / 4: 5 匹 Lv53 / 5: 5 匹 Lv60）
   // 3: ねむらせる 技と エスパー。4: おそい ほうが 先に うごく 部屋（さかさまのへや）。5: エスパーの エース ＋ 先読みの 守り
   { id: 'mh_leader_yumeji', cls: 'しるべもり', name: 'ユメジ', sprite: CAST.yumeji.trainer, face: 'mh_yumeji_serious', ai: 2, prize: 100,
     bgm: 'mh_leader_battle', items: ['drop_l'],
@@ -170,18 +170,18 @@ export const SOKOZORA_TRAINERS: TrainerDef[] = [
         mon('fuuriri', 46, ['fushigina_katamari', 'kokoro_oonami', 'yumeutsutsu_niwa']),
       ]),
       4: bossParty([
-        mon('dokugasa_mihate', 51, ['yumeutsutsu_niwa', 'kokoro_oonami', 'doku_dango']),
-        mon('chikaboshi', 51, ['hoshizora_no_ito', 'kagami_tobari', 'yuragi_nenpa']),
-        mon('kagiwake', 51, ['sakasama_heya', 'hirameki_zutsuki']),
-        mon('daikichi', 51),
-        mon('meiseki', 52, ['sakasama_heya', 'kokoro_oonami', 'suishou_no_me']),
+        mon('dokugasa_mihate', 52, ['yumeutsutsu_niwa', 'kokoro_oonami', 'doku_dango']),
+        mon('chikaboshi', 52, ['hoshizora_no_ito', 'kagami_tobari', 'yuragi_nenpa']),
+        mon('kagiwake', 52, ['sakasama_heya', 'hirameki_zutsuki']),
+        mon('daikichi', 52),
+        mon('meiseki', 53, ['sakasama_heya', 'kokoro_oonami', 'suishou_no_me']),
       ]),
       5: bossParty([
-        mon('dokugasa_mihate', 57, ['yumeutsutsu_niwa', 'kokoro_oonami', 'doku_dango']),
-        mon('meiseki', 57, ['sakasama_heya', 'kokoro_oonami', 'suishou_no_me']),
-        mon('kagiwake', 57, ['sakasama_heya', 'hirameki_zutsuki']),
-        mon('chikaboshi', 57, ['hoshizora_no_ito', 'kagami_tobari', 'yuragi_nenpa']),
-        mon('kiraboshi', 58, ['kokoro_oonami', 'gacchiri_guard', 'tsukiakari_hou', 'yumeutsutsu_niwa']),
+        mon('dokugasa_mihate', 59, ['yumeutsutsu_niwa', 'kokoro_oonami', 'doku_dango']),
+        mon('meiseki', 59, ['sakasama_heya', 'kokoro_oonami', 'suishou_no_me']),
+        mon('kagiwake', 59, ['sakasama_heya', 'hirameki_zutsuki']),
+        mon('chikaboshi', 59, ['hoshizora_no_ito', 'kagami_tobari', 'yuragi_nenpa']),
+        mon('kiraboshi', 60, ['kokoro_oonami', 'gacchiri_guard', 'tsukiakari_hou', 'yumeutsutsu_niwa']),
       ]),
     },
     intro: 'ほしは した にも ある。\nみあげ かた しだい さ。',
