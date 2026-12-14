@@ -7,7 +7,8 @@
  *  しつげん（アシナミ）: reeds・reeds2 あしの しげみ（reed_bed・reed_bed2 は せの ひくい めいろの かべ） / tide_pillar しおみばしら / water_gate すいもん / heron_nest さぎの す /
  *  pond_handle いけの ハンドル / greenhouse おんしつ / aobi よるの あおび / herb_mud どろの くすりぐさ /
  *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
- *  あかい 谷（ベニガラ）は mihateArtCanyon.ts、雪の 森（ネユキ・シラカバ）は mihateArtSnow.ts、ノロシは mihateArtNoroshi.ts
+ *  あかい 谷（ベニガラ）は mihateArtCanyon.ts、雪の 森（ネユキ・シラカバ）は mihateArtSnow.ts、ノロシは mihateArtNoroshi.ts、
+ *  終章（トオミじま・天測の塔）は mihateArtToomi.ts
  */
 import { H, W } from '../engine/screen';
 import type { FieldScene } from './field';
@@ -17,6 +18,7 @@ import { canyonProp, drawCanyonFx } from './mihateArtCanyon';
 import { desertProp, drawDesertFx } from './mihateArtDesert';
 import { crystalProp } from './mihateArtCrystal';
 import { highlandProp } from './mihateArtHighland';
+import { toomiProp } from './mihateArtToomi';
 import { drawNoroshiFx, noroshiProp } from './mihateArtNoroshi';
 import { drawSnowFx, snowProp } from './mihateArtSnow';
 import { hash, TILE } from './tiles';
@@ -481,7 +483,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name);
+  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? toomiProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
