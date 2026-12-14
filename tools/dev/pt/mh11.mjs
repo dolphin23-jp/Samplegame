@@ -93,11 +93,18 @@ export default async function (pt) {
     await settle();
     await pt.expectFlag('mh_to_base_enter');
     await shot('base_1f_walls');
+    // オートの たたかいは 乱数で まける ことが ある → 回復して 3 かいまで やりなおす（流れを みる ため）
     await pt.go('toomi_base_2f');
-    await pt.heal();
-    await pt.walk(8, 16);
-    await step('up');
-    await settle();
+    for (let tries = 1; ; tries++) {
+      await pt.heal();
+      // まけると 島の みなみに もどされる → その場に もどる
+      if (tries > 1) await pt.setState({ map: 'toomi_base_2f', x: 8, y: 16, facing: 'up' });
+      else await pt.walk(8, 16);
+      await step('up');
+      await settle();
+      if ((await pt.flags()).mh_kasure_last || tries >= 3) break;
+      log(`  [retry] カスレ（${tries} かいめ まけ）`);
+    }
     await pt.expectFlag('mh_kasure_last');
     await shot('base_2f_after_kasure');
   });
