@@ -16,6 +16,7 @@ import type { QuestSave } from '../game/quests';
 import type { ResearchSave } from '../game/research';
 import type { DaycareSave } from '../game/daycare';
 import type { ChainSave } from '../game/chain';
+import type { UtsuroiSave } from '../game/utsuroi';
 import { CAMPAIGN_INFO, DEFAULT_CAMPAIGN, isCampaign, type Campaign } from '../world/campaign';
 import { indexedDbStore, type SaveStore } from './store';
 
@@ -103,6 +104,11 @@ export interface SaveData {
   visited?: string[];
   /** 見つけた 名所の id */
   landmarks?: string[];
+  /**
+   * うつろいの いせき（クリア後。game/utsuroi.ts の getUtsuroi で 読む。はじめて 入るまで 無い）。
+   * 探検の とちゅうは run に ほんものの 手持ち・ボックス・バッグを しまって いる（save.party などは 探検用）
+   */
+  utsuroi?: UtsuroiSave;
 }
 
 /** 環境音の 大きさの 既定（せっていに まだ 無い とき） */

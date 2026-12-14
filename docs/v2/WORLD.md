@@ -619,7 +619,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 | `mishirazu_asa`「あさの しま」・`mishirazu_yoru`「よるの しま」・`kagami_isle`「かがみじま」 | field 24×24 ほか | fog_sea | 時間の窓で現れる島 |
 | `kiri_no_ne`「きりの ね」 | dungeon 40×48 | fog_sea / `mh_kayoiji`（`mh_kiri` は まだ ないので かわりに） | 証 8 ＋ `mh_archive_open`（`mh_noroshi_fog`）。まよい霧の あさせ・ぬりて 2・タッグ・霧の主（`climax/kirinone.ts`） |
 | `trial_mitsuke`「おとぎの にわ」 | dungeon 28×28 | fog_sea / `mh_trial` | オトギ |
-| `utsuroi_isle`「うつろいじま」 | field 24×24 | fog_sea | クリア後：うつろいの遺跡の入口 |
+| `utsuroi_isle`「うつろいじま」 | field 24×24 | fog_sea | クリア後：うつろいの遺跡の入口（うけつけ・いせきもり・こうかんや・きろくの いた。`src/world/mihate/utsuroi/isle.ts`） |
 
 - **仕掛け：霧と時刻で開く扉**。島は時間の窓ごとに現れる（朝の島・昼の島・夕の島・夜の島）。海の上の **時の門**（アーチ）は決まった時間だけ開く。霧の帯は はりばこ で抜ける。
   - 必ず通る所（ミツケじま・しるべいし 3）は、**それぞれ 2 つ以上の時間の窓で行ける** ようにする。ノロシの のろしの光の道（夕〜夜）と、ブイの列（いつでも）の 2 本の道。
@@ -697,7 +697,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 | `kumo_kayoiji`「くもの かよいじ」 | field 48×96（雲の道） | sky / `mh_kayoiji` | 天測の塔の上から。空路の門番 |
 | `kayoiji_gate`「そらの もん」 | 24×24 | sky / `mh_legend_battle` | 【空路の門番】（幻。試しの勝負とつかまえる） |
 | ソラツギ地方（数年後） | 体験版のマップ ＋ 変化 | | アマツシマに「そらの みなと」を足し、`from_kayoiji` で着く。STORY.md §2.8 |
-| `utsuroi_*`「うつろいの いせき」 | 入るたびに形が変わる | ruins / 新曲 | うつろいじま から。VISION の最優先の長く遊べる要素 |
+| `utsuroi_*`「うつろいの いせき」 | 入るたびに形が変わる（26〜40 × 24〜34。5 階ごと 休みの 部屋・10 階ごと 主） | ruins / `mh_mystery`（新曲は まだ） | うつろいじま から。VISION の最優先の長く遊べる要素。マップは シードと 階から その場で 作る（`src/game/utsuroi.ts`・FEATURES.md §15） |
 
 ---
 

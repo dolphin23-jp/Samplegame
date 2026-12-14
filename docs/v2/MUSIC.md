@@ -135,7 +135,7 @@ Lyria（Gemini）は今月の枠を使い切ったので、9 曲とも ElevenLab
 | エンディング（スタッフロール） | `mh_ending` | — | 曲全体を くり返す（`loopMode: "whole"`）。ミハテでは `s.credits()` が `MihateCreditsScene`（`src/scenes/mihateCredits.ts`）を ひらき、`mh_ending` を 鳴らす（体験版の `credits.ts` は `ending` のまま） |
 | `kumo_kayoiji` | `mh_kayoiji` | — | |
 | `kayoiji_gate`（空路の門番） | `mh_kayoiji` | — | 門番との勝負は `mh_legend_battle`（WORLD.md は `bgm` に `mh_legend_battle` と書いているが、戦闘の曲なので 戦闘に渡す） |
-| `utsuroi_*`（うつろいの いせき） | （新曲は まだ） | — | 作るまでは `mh_mystery` |
+| `utsuroi_*`（うつろいの いせき） | `mh_mystery`（かわりの 曲。新曲は まだ） | — | 階の 曲（`src/world/mihate/utsuroi/floor.ts` の `FLOOR_BGM`）。しらべびとは `mh_trainer_battle`、主は `mh_legend_battle`。入口の `utsuroi_isle` は `mh_fogsea`（夜 `mh_fogsea_night`） |
 
 - 作らなかった曲（予算で 9 曲に しぼった）: `mh_route_c` `mh_mitsuke` `mh_itadaki` `mh_kiri` `mh_toomi` `mh_kizami` `mh_shiho_battle` と、あまのふちの夜・うつろいの いせき。上の表の かわりの曲で 鳴らせる。これらの id を そのまま マップに書くと、`bgmFallback` は 体験版の `route1`（戦闘は `wild_battle`）を 鳴らすので、作るまでは 書かない。
 

@@ -22,6 +22,7 @@ import { SOKOZORA_AREA } from './sokozora';
 import { MISHIRAZU_AREA } from './mishirazu';
 import { TENSOKU_AREA } from './tensoku';
 import { TOOMI_AREA } from './toomi';
+import { UTSUROI_AREA } from './utsuroi';
 
 export interface MihateArea {
   id: string;
@@ -31,6 +32,16 @@ export interface MihateArea {
   goals?: GoalDef[];
   /** 名所の id（踏破率） */
   landmarks?: string[];
+  /** 表に ない、id から 作る マップ（うつろいの いせきの 階。maps/index.ts の getMapDef が よぶ） */
+  dynamic?: DynamicMaps;
+}
+
+/**
+ * id から その場で 作る マップ（入るたびに 形が かわる 遺跡の 階など）。resolve は じぶんの id でなければ null。
+ * おなじ id なら いつも おなじ マップ（セーブの player.map から 作りなおせる こと）。trainers は TRAINERS に 足す
+ */
+export interface DynamicMaps {
+  resolve(id: string): { map: MapDef; trainers: TrainerDef[] } | null;
 }
 
 /** 物語の 順 */
@@ -51,6 +62,8 @@ export const MIHATE_AREAS: MihateArea[] = [
   CLIMAX_AREA,
   TOOMI_AREA,
   TENSOKU_AREA,
+  // クリア後: うつろいの いせき（階は id から 作る。入口の うつろいじまは ミシラズの 区域）
+  UTSUROI_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);
@@ -58,3 +71,4 @@ export const MIHATE_TRAINERS: TrainerDef[] = MIHATE_AREAS.flatMap((a) => a.train
 export const MIHATE_QUESTS: QuestDef[] = MIHATE_AREAS.flatMap((a) => a.quests ?? []);
 export const MIHATE_GOALS: GoalDef[] = MIHATE_AREAS.flatMap((a) => a.goals ?? []);
 export const MIHATE_LANDMARKS: string[] = MIHATE_AREAS.flatMap((a) => a.landmarks ?? []);
+export const MIHATE_DYNAMIC: DynamicMaps[] = MIHATE_AREAS.flatMap((a) => (a.dynamic ? [a.dynamic] : []));

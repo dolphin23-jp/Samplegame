@@ -140,6 +140,8 @@ export const DOUBLE_DECLINE = 'モンスターが 2ひき いないと しょう
 /** 全滅: お金を少し失って、最後に休んだ場所へ戻る */
 export async function whiteout(game: Game, field: FieldScene): Promise<void> {
   const s = game.save;
+  // うつろいの いせきの 探検中: お金は へらず、遺跡の 入口へ もどって 探検を おえる（world/mihate/utsuroi/flow.ts）
+  if (s.utsuroi?.run) { await (await import('../world/mihate/utsuroi/flow')).ruinsWhiteout(game, field); return; }
   const top = Math.max(1, ...s.party.map((m) => m.level));
   // 半分より 多くは おとさない・さいごの 500 リンは のこる（src/game/relief.ts）
   const lost = whiteoutLoss(s.money, top, s.badges.length);

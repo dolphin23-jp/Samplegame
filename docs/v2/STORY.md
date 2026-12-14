@@ -688,7 +688,7 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 | Z1 | くうろの ゆるしぶみ | `motoi_institute_2f` | `mh_game_clear` | `mh_kuuro_pass` |
 | Z2 | 雲の通い路・空路の門番 | `kumo_kayoiji` `kayoiji_gate` | Z1 | `mh_gatekeeper_done` |
 | Z3 | 数年後のソラツギ | `amatsushima`（新しい入口） | Z2 | `mh_soratsugi_arrived` |
-| Z4 | うつろいの いせき | `utsuroi_isle` | `mh_game_clear` | — |
+| Z4 | うつろいの いせき | `utsuroi_isle` | `mh_game_clear` | `mh_ut_first`（はじめて しまに ついた）。探検は `save.utsuroi` に（FEATURES.md §15） |
 
 ### 5.8 変数
 | 変数 | 中身 |
