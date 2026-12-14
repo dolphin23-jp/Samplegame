@@ -1,5 +1,5 @@
 /**
- * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの試練の証（バッジ）を見せる。
+ * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの証（バッジ。体験版は 試練の 証、ミハテは しるべ守の 証）を見せる。
  * バッジの絵はコードで描く（タイプの色の円盤に、ドットで描いた模様）。どこをタップしても閉じる。
  * バトル施設の あるじに かつと、主人公の絵の 右上に やかたの しるし（銀・金）が つく。シングルは 上、ダブルは その下（矢が 2 本の しるし）。
  * 称号（save.title。うつろいの いせきの 深さ・霧守の しごと）が あれば 記録の いちばん 下に 出す。
@@ -52,6 +52,19 @@ const MOTIF: Record<string, string[]> = {
     '...###...##', '..###...###', '..##....##.', '.##....##..', '.#.....#...',
   ],
 };
+
+/** ミハテ地方の 8 つの 証（STORY §3 の しるべ守の 順）。模様の ない タイプは 色の 円盤だけ */
+export const MIHATE_BADGES: { id: string; type: TypeId }[] = [
+  { id: 'mb_hishi', type: 'poison' }, { id: 'mb_wadachi', type: 'normal' }, { id: 'mb_beni', type: 'ground' },
+  { id: 'mb_hari', type: 'steel' }, { id: 'mb_kooriana', type: 'ice' }, { id: 'mb_hoshizoko', type: 'psychic' },
+  { id: 'mb_otogi', type: 'fairy' }, { id: 'mb_itadaki', type: 'fighting' },
+];
+
+/** カードに ならべる 証（地方ごと）。体験版は 試練の 証 b1〜b8 */
+export function cardBadges(s: SaveData): { id: string; type: TypeId; owned: boolean }[] {
+  const list = s.campaign === 'mihate' ? MIHATE_BADGES : BADGE_TYPES.map((type, i) => ({ id: `b${i + 1}`, type }));
+  return list.map((b) => ({ ...b, owned: hasBadge(s, b.id) }));
+}
 
 const CARD = { x: 36, y: 20, w: 568, h: 320 };
 
@@ -170,12 +183,13 @@ export class TrainerCardScene extends Scene {
     // 下: バッジ
     const by = y + 206;
     f.draw(ctx, 'バッジ', x + 26, by, '#604828');
-    f.drawRight(ctx, `${BADGE_TYPES.filter((_, i) => hasBadge(s, `b${i + 1}`)).length} / 8`, x + w - 26, by, '#604828');
+    const badges = cardBadges(s);
+    f.drawRight(ctx, `${badges.filter((b) => b.owned).length} / ${badges.length}`, x + w - 26, by, '#604828');
     ctx.fillStyle = 'rgba(96,64,32,0.18)';
     ctx.fillRect(x + 20, by + 22, w - 40, 72);
-    BADGE_TYPES.forEach((type, i) => {
+    badges.forEach((b, i) => {
       const cx = x + 54 + i * 66;
-      drawBadge(ctx, cx, by + 58, type, hasBadge(s, `b${i + 1}`), (this.t + i * 23) % 180);
+      drawBadge(ctx, cx, by + 58, b.type, b.owned, (this.t + i * 23) % 180);
     });
   }
 }
@@ -210,9 +224,9 @@ export function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number,
   disc(ctx, cx, cy, 20, shade(base, -0.25));
   disc(ctx, cx, cy - 1, 18, base);
   disc(ctx, cx - 5, cy - 7, 6, shade(base, 0.35));
-  const mask = MOTIF[type];
+  const mask = MOTIF[type] ?? [];
   const k = 2;
-  const ox = cx - Math.floor((mask[0].length * k) / 2);
+  const ox = cx - Math.floor(((mask[0]?.length ?? 0) * k) / 2);
   const oy = cy - Math.floor((mask.length * k) / 2);
   mask.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {

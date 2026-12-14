@@ -74,8 +74,9 @@ export default async function (pt) {
     await page.evaluate(async () => {
       const { createMonster, maxHp } = await import(/* @vite-ignore */ `${location.pathname}src/game/monster.ts`);
       const s = window.__game.save;
-      s.party.unshift(createMonster('unryu', 60, { shinyChance: 0 }));
-      s.party = s.party.slice(0, 6);
+      // えらぶのは 上から 3 匹（でられる もの）。しんかした ミハテの モンスターを 先に ならべる
+      const strong = ['raiun', 'shiokaze', 'raiseki'].map((sp) => createMonster(sp, 60, { shinyChance: 0 }));
+      s.party = [createMonster('unryu', 60, { shinyChance: 0 }), ...strong, ...s.party].slice(0, 6);
       const items = ['one_band', 'moss', 'power_orb', 'wide_lens', 'charm_rock', 'clear_berry'];
       s.party.forEach((m, i) => { m.item = items[i]; m.hp = maxHp(m); });
       s.flags.mh_soratsugi_arrived = true;

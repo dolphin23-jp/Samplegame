@@ -20,7 +20,16 @@ import { parseMap, present, staticBlocked } from '../src/overworld/map';
 import { newSave } from '../src/save/save';
 import { FAC_MAPS_MIHATE, facMaps } from '../src/script/facility';
 import { onFlyMap } from '../src/ui/fly';
-import { cardRows } from '../src/ui/trainerCard';
+import { cardBadges, cardRows } from '../src/ui/trainerCard';
+import { addBadge } from '../src/game/state';
+import { BADGE_HISHI } from '../src/world/mihate/ashinami/flags';
+import { BADGE_WADACHI } from '../src/world/mihate/hatenashi/flags';
+import { BADGE_BENI } from '../src/world/mihate/benigara/flags';
+import { BADGE_HARI } from '../src/world/mihate/isago/flags';
+import { BADGE_KOORI } from '../src/world/mihate/neyuki/flags';
+import { BADGE_HOSHIZOKO } from '../src/world/mihate/sokozora/flags';
+import { BADGE_OTOGI } from '../src/world/mihate/mishirazu/flags';
+import { BADGE_ITADAKI } from '../src/world/mihate/amanofuchi/flags';
 import { MAPS as TRIAL_FACILITY_MAPS } from '../src/world/maps/facility';
 import { allEncounters } from '../src/world/encounters';
 import { MIHATE_MAPS, MIHATE_TRAINERS } from '../src/world/mihate';
@@ -189,6 +198,22 @@ describe('トレーナーカード: 称号', () => {
     expect(cardRows(s).some(([k]) => k === 'しょうごう')).toBe(false);
     s.title = 'きりもりの いせきびと';
     expect(cardRows(s)).toContainEqual(['しょうごう', 'きりもりの いせきびと']);
+  });
+});
+
+describe('トレーナーカード: 証の ならび', () => {
+  it('ミハテの セーブは しるべ守の 8 つの 証を ならべる（体験版は 試練の 証 b1〜b8）', () => {
+    const all = [BADGE_HISHI, BADGE_WADACHI, BADGE_BENI, BADGE_HARI, BADGE_KOORI, BADGE_HOSHIZOKO, BADGE_OTOGI, BADGE_ITADAKI];
+    const s = newSave('mihate');
+    expect(cardBadges(s).map((b) => b.id)).toEqual(all);
+    expect(cardBadges(s).filter((b) => b.owned)).toHaveLength(0);
+    addBadge(s, BADGE_WADACHI);
+    addBadge(s, 'b1');
+    expect(cardBadges(s).filter((b) => b.owned).map((b) => b.id)).toEqual([BADGE_WADACHI]);
+    const t = newSave('soratsugi');
+    addBadge(t, 'b1');
+    expect(cardBadges(t).map((b) => b.id)).toEqual(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8']);
+    expect(cardBadges(t).filter((b) => b.owned).map((b) => b.id)).toEqual(['b1']);
   });
 });
 
