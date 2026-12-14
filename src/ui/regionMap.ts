@@ -6,15 +6,21 @@
  * - 下の 帯: えらんだ 場所の 名前・踏破率・「みちしるべ」の 切りかえ（A でも）・もどる
  * 十字キーで 場所を えらび、タップでも えらべる。
  * 図鑑の しらべ（ui/dex.ts）から ひらくと、その 種族の すみかに 色の 点を 出す（docs/v2/FEATURES.md §9）。
+ * ナガメの スケッチ（依頼 Q07）が あれば 帯に その 場所の 時間帯・天気も 出す（detail）。
+ * ハコベの いきものちず（依頼 Q35）が あれば、入った 場所の 帯に まだ つかまえて いない 種の 数を 出す。
  */
 import type { Rect } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
+import { TIME_NAME } from '../game/clock';
 import { isVisited } from '../game/explore';
+import { hasItem } from '../game/state';
+import { WEATHER_NAME } from '../game/weather';
 import { writeSettings } from '../save/save';
 import { goalsNow, goalText } from '../script/quests';
 import { CAMPAIGNS } from '../world';
 import type { HabitatEntry } from '../world/habitat';
+import { allEncounters } from '../world/encounters';
 import { discovery, type Place, type RegionLayout, regionLayout } from '../world/mapGraph';
 import { buildMap, MAP } from './fly';
 import { drawButton, fillRound, wrapText } from './summary';
@@ -31,7 +37,12 @@ const CLEAR_R = 30;
 export interface HabitatView {
   name: string;
   entries: HabitatEntry[];
+  /** 帯に 時間帯・天気も 出す（ナガメの スケッチ） */
+  detail?: boolean;
 }
+
+/** いきものちず（依頼 Q35 の ほうび） */
+const IKIMONO_CHIZU = 'ikimono_chizu';
 
 /** すみかの 点の 色（くさむら・どうくつ・みず） */
 const HABITAT_COLOR: Record<HabitatEntry['place'], string> = { grass: '#58d068', cave: '#d89048', water: '#58a8f8' };
@@ -353,6 +364,20 @@ export class MapScene extends Scene {
     });
   }
 
+  /** いきものちず: その 場所（まとめた マップ ぜんぶ）の 出現表で まだ つかまえて いない 種の 数 */
+  private uncaught(p: Place): number {
+    const s = this.game.save;
+    const maps = CAMPAIGNS[s.campaign].maps;
+    const species = new Set<string>();
+    for (const id of p.members) {
+      const def = maps.find((m) => m.id === id);
+      if (!def) continue;
+      for (const e of allEncounters(def)) for (const place of ['grass', 'cave', 'water'] as const) for (const sl of e[place] ?? []) species.add(sl.species);
+    }
+    const caught = new Set(s.caught);
+    return [...species].filter((sp) => !caught.has(sp)).length;
+  }
+
   /** 下の 帯: えらんだ 場所・踏破率・ボタン */
   private drawBar(ctx: CanvasRenderingContext2D, cur: Place | undefined): void {
     const g = this.game;
@@ -370,7 +395,21 @@ export class MapScene extends Scene {
       if (hab) {
         const min = Math.min(...hab.map((e) => e.min));
         const max = Math.max(...hab.map((e) => e.max));
-        chip(ctx, f, `Lv.${min}〜${max}`, x, BAR.y + 8, '#58d068', UI.text);
+        x = chip(ctx, f, `Lv.${min}〜${max}`, x, BAR.y + 8, '#58d068', UI.text) + 4;
+        if (this.habitat?.detail) {
+          // ナガメの スケッチ: その 場所の 時間帯・天気（はみ出す ものは 出さない）
+          const times = hab.some((e) => e.times === null) ? null : [...new Set(hab.flatMap((e) => e.times ?? []))];
+          const weathers = hab.some((e) => e.weathers === null) ? [] : [...new Set(hab.flatMap((e) => e.weathers ?? []))];
+          const words = [times === null || times.length === 4 ? 'いつでも' : times.map((t) => TIME_NAME[t]).join('・'), ...weathers.map((w) => WEATHER_NAME[w])];
+          for (const w of words) {
+            if (x + f.measure(w) + 12 > NAV_BTN.x - 4) break;
+            x = chip(ctx, f, w, x, BAR.y + 8, '#f0e0b0', UI.text) + 4;
+          }
+        }
+      } else if (!this.habitat && hasItem(s, IKIMONO_CHIZU) && this.visited.has(cur.id)) {
+        const n = this.uncaught(cur);
+        const t = n ? `まだの いきもの ${n}` : 'いきもの コンプリート';
+        if (x + f.measure(t) + 12 <= NAV_BTN.x - 4) chip(ctx, f, t, x, BAR.y + 8, n ? '#a8d8f8' : '#f8d040', UI.text);
       }
     }
     // 踏破率

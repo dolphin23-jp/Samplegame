@@ -13,6 +13,7 @@ import { BENIGARA_AREA } from './benigara';
 import { CLIMAX_AREA } from './climax';
 import { MIDPOINT_AREA, YOTSUTSUJI_AREA } from './chuuban';
 import { HATENASHI_AREA } from './hatenashi';
+import { IRAI_AREA } from './irai';
 import { ISAGO_AREA } from './isago';
 import { MOTOI_AREA } from './motoi';
 import { NEYUKI_AREA } from './neyuki';
@@ -72,6 +73,8 @@ export const MIHATE_AREAS: MihateArea[] = [
   UTSUROI_AREA,
   // クリア後 B: しるべ守・四方守の 再戦、ケイの 毎週、ウスズミ・ニジミ、ホシヨミ、手合わせ所の でし頭（マップは パッチで 足す）
   POSTGAME2_AREA,
+  // 依頼の のこり（STORY §7。ほかの 区域の 人を パッチで つつむので さいご）
+  IRAI_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);

@@ -14,6 +14,7 @@ import { TIME_NAME } from '../game/clock';
 import {
   pointsToNext, RESEARCH_MAX, RESEARCH_REVEAL, researchLevel, researchOf, type ResearchKey,
 } from '../game/research';
+import { hasItem } from '../game/state';
 import { WEATHER_NAME } from '../game/weather';
 import { wildItemOf } from '../game/wildItems';
 import { CAMPAIGNS } from '../world';
@@ -50,6 +51,9 @@ const STUDY_ROWS: [ResearchKey, string][] = [
 const DETAIL_BTN_Y = 222;
 /** しらべの ページの「ちずで みる」 */
 const MAP_BTN = { x: 264, y: DETAIL_BTN_Y, w: 112, h: 36 };
+
+/** ナガメの スケッチ（依頼 Q07 の ほうび）: しらべの 段階 0 でも すみかが わかり、ちずに 時間帯・天気も 出る */
+const NAGAME_SKETCH = 'nagame_sketch';
 
 /** 前に見ていた位置（次に開いたとき、そこから） */
 let lastIndex = 0;
@@ -311,9 +315,10 @@ export class DexScene extends Scene {
     const sp = this.entries[this.cursor]!;
     const lv = researchLevel(researchOf(g.save, sp.id));
     const entries = this.habitat(sp);
-    if (lv < RESEARCH_REVEAL.habitat || !entries.length) { g.audio.sfx('bump'); return; }
+    const sketch = hasItem(g.save, NAGAME_SKETCH);
+    if ((lv < RESEARCH_REVEAL.habitat && !sketch) || !entries.length) { g.audio.sfx('bump'); return; }
     g.audio.sfx('confirm');
-    g.scenes.push(new MapScene(g, undefined, { name: sp.name, entries }));
+    g.scenes.push(new MapScene(g, undefined, { name: sp.name, entries, detail: sketch }));
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -491,7 +496,9 @@ export class DexScene extends Scene {
     };
     const mapNames = [...new Set(entries.map((e) => (hasMap(e.map) ? getMapDef(e.map).name : e.map)))];
     const placeText = mapNames.length ? mapNames.slice(0, 3).join('・') + (mapNames.length > 3 ? ` ほか${mapNames.length - 3}` : '') : 'のやまでは みかけない';
-    line('ばしょ', placeText, lv >= RESEARCH_REVEAL.habitat);
+    // ナガメの スケッチ（依頼 Q07）が あれば しらべの 段階 0 でも ばしょと ちずが わかる
+    const sketch = hasItem(g.save, NAGAME_SKETCH);
+    line('ばしょ', placeText, lv >= RESEARCH_REVEAL.habitat || sketch);
     const timeText = !entries.length ? 'ー' : sum.times === null || sum.times.length === 4 ? 'いつでも' : sum.times.map((t) => TIME_NAME[t]).join('・');
     line('じかん', timeText, lv >= RESEARCH_REVEAL.time);
     const weatherText = !entries.length ? 'ー' : sum.weathers.length ? `${sum.weathers.map((w) => WEATHER_NAME[w]).join('・')}に よく でる` : 'てんきに かかわらず';
@@ -499,7 +506,7 @@ export class DexScene extends Scene {
     const item = ITEMS[wildItemOf(sp)]?.name ?? 'ー';
     line('もちもの', `${item}を もつ ことが ある`, lv >= RESEARCH_REVEAL.items);
     // ちずで みる（段階 1 から）
-    const can = lv >= RESEARCH_REVEAL.habitat && entries.length > 0;
+    const can = (lv >= RESEARCH_REVEAL.habitat || sketch) && entries.length > 0;
     button(ctx, g, 'ちずで みる', MAP_BTN.x, MAP_BTN.y, MAP_BTN.w, MAP_BTN.h, can);
   }
 }

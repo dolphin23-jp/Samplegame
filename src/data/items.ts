@@ -189,6 +189,19 @@ const BASE: ItemData[] = [
   // ---- 本編 クリア後 B（霧守の 依頼。docs/v2/STORY.md §5.7）
   I({ id: 'kirimori_fumi', name: 'きりもりのふみ', pocket: 'key', price: 0, desc: 'きりもりに なった ウスズミが かいた ふみ。 ニイハリの イトへ とどける。' }),
   I({ id: 'kiri_lantern', name: 'きりのランタン', pocket: 'key', price: 0, desc: 'きりもりが よぎりで つかう ランタン。 ガラスに うすく すみの あとが ある。' }),
+  // ---- 本編の 依頼の のこり（docs/v2/STORY.md §7。world/mihate/irai/）
+  I({ id: 'nagame_sketch', name: 'ナガメのスケッチ', pocket: 'key', price: 0, desc: 'ナガメが かいた いきものの すみかの スケッチ。 ずかんの すみかの ちずが こまかく なる。' }),
+  I({ id: 'tm_water', name: 'まきもの しおどきのなみ', pocket: 'tm', price: 0, tmMove: 'shiodoki_no_nami', desc: 'しおどきのなみを おぼえさせる まきもの。 みずの なかまが おぼえられる。 なんどでも つかえる。' }),
+  I({ id: 'maigo_tegami', name: 'まいごのてがみ', pocket: 'key', price: 0, desc: 'あてなの きえた ふるい てがみ。 けしいんを たよりに だしぬしを たどる。' }),
+  I({ id: 'soratsugi_medal', name: 'ふたつぞらのメダル', pocket: 'key', price: 0, desc: 'ツクモはかせが くれた きねんの メダル。 ふたつの そらを つなぐ みちが きざまれている。' }),
+  I({ id: 'kei_bento', name: 'ケイのべんとう', pocket: 'key', price: 0, desc: 'ケイの おかあさんが つくった べんとう。 まだ あたたかい。' }),
+  I({ id: 'kei_tegami', name: 'ケイのてがみ', pocket: 'key', price: 0, desc: 'ケイが おかあさんに かいた てがみ。 じが すこし ゆれている。' }),
+  I({ id: 'suminawa_rashin', name: 'スミナワのらしん', pocket: 'held', price: 0, held: 'wide_lens', desc: 'スミナワけに つたわる ふるい らしん。 もたせると わざの めいちゅうが すこし あがる。' }),
+  I({ id: 'nushi_tategami', name: 'ぬしのたてがみ', pocket: 'held', price: 0, held: 'type_boost', heldType: 'normal', desc: 'はらの ぬしの たてがみ。 もたせると ノーマルタイプの わざが すこし つよくなる。' }),
+  I({ id: 'fune_nafuda', name: 'ふねのなふだ', pocket: 'key', price: 0, desc: 'かわぞこに しずんでいた わたしぶねの なふだ。 せんどうが さがしている。' }),
+  I({ id: 'ikimono_chizu', name: 'いきものちず', pocket: 'key', price: 0, desc: 'ハコベが かいた いきものの ちず。 ちずで えらんだ ばしょに まだ つかまえて いない こが どれだけ いるか わかる。' }),
+  I({ id: 'fuuji_utsushi', name: 'ふうじきろくのうつし', pocket: 'key', price: 0, desc: 'ふうじ しょこの きろくの うつし。 ヨツツジの ぶんしょと ノロシの ぜんせんじょへ とどける。' }),
+  I({ id: 'kuga_sao', name: 'いんちょうのはかりざお', pocket: 'held', price: 0, held: 'scope_lens', desc: 'クガいんちょうが つかった はかりざお。 もたせると わざが きゅうしょに あたりやすく なる。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

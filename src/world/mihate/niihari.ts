@@ -576,7 +576,8 @@ export const NIIHARI_MAPS: MapDef[] = [
       { kind: 'building', x: 19, y: 12, sprite: 'harbor', to: 'niihari_hall', tx: 7, ty: 8 },
       { kind: 'building', x: 4, y: 11, sprite: 'lighthouse', to: 'niihari_lamp', tx: 3, ty: 4 },
       { kind: 'building', x: 39, y: 11, sprite: 'cabin', locked: 'あみごや。 あみが どっさり\nつみあげて ある。' },
-      { kind: 'building', x: 22, y: 36, sprite: 'cave_mouth', locked: 'しおあなの いりぐち。 なかは\nまっくらで、 いまは はいれない。' },
+      // しおあな（依頼 Q02。なかは irai/furusato.ts）
+      { kind: 'building', x: 22, y: 36, sprite: 'cave_mouth', to: 'niihari_shioana', tx: 7, ty: 12 },
       // たてふだ・しらべるもの
       { kind: 'sign', x: 21, y: 3, style: 'post', text: 'ニイハリむら\nしおと ともに いきる ひらきの むら' },
       { kind: 'sign', x: 21, y: 21, style: 'post', text: 'この さき ひがた\nしおの じかんに きを つけよう' },
@@ -626,7 +627,7 @@ export const NIIHARI_MAPS: MapDef[] = [
         script: async (s) => talk(s, 'hakobe', 'にかっ', 'しるべぐいは にしと ひがしと……\nもう 1ぽんは こじまの ちかく かな？') },
       { kind: 'npc', id: 'hakobe_exit', x: 24, y: 3, sprite: CAST.hakobe.char, facing: 'left', move: 'still', showIf: F.prologueSurvey, hideIf: F.leftVillage,
         script: async (s) => talk(s, 'hakobe', 'にかっ', 'おばあちゃんに あいさつ した？\nわたしは ここで まってるね！') },
-      { kind: 'npc', x: 36, y: 19, sprite: 'fisher', facing: 'left', move: 'look', script: tatsuzo },
+      { kind: 'npc', id: 'tatsuzo', x: 36, y: 19, sprite: 'fisher', facing: 'left', move: 'look', script: tatsuzo },
       { kind: 'npc', x: 37, y: 15, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
         await s.say('ニイハリは まだ 20ねんの むら。\nみんな よそから きた ひとばかりさ。', 'おばさん');
         await s.say('だから この あたりには まだ\nなまえの ない ばしょが たくさん あるの。', 'おばさん');

@@ -5,8 +5,9 @@
  *  - wrap: 人（npc の id）の 台本を つつむ。つつむ 関数は もとの 台本（text だけの 人は それを いう 台本）を うけとる
  *  - hideIf: 人（npc の id）を この フラグで かくす（もとに hideIf が ある 人には つかえない。クリア後に 町を うつる 人）
  *  - onEnter: もとの 入った ときの イベントの あとに うごかす
+ *  - cells: 地形の 文字を 1 マスずつ かえる（もぐれる ふち W を 足す など）。dives・entries は 足す（依頼の のこり。irai/）
  */
-import type { MapDef, MapObj, NpcObj, Script } from '../../types';
+import type { DiveDef, MapDef, MapObj, NpcObj, Script } from '../../types';
 
 export interface MapPatch {
   map: string;
@@ -14,6 +15,9 @@ export interface MapPatch {
   wrap?: Record<string, (orig: Script, obj: NpcObj) => Script>;
   hideIf?: Record<string, string>;
   onEnter?: Script;
+  cells?: { x: number; y: number; ch: string }[];
+  dives?: DiveDef[];
+  entries?: MapDef['entries'];
 }
 
 /** 人の もとの 台本（script が なければ text を いう。どちらも なければ なにも しない） */
@@ -45,6 +49,13 @@ export function applyMapPatches(maps: readonly MapDef[], patches: readonly MapPa
     }
     if (p.objects?.length) objects = [...objects, ...p.objects];
     def.objects = objects;
+    for (const c of p.cells ?? []) {
+      const row = def.rows[c.y];
+      if (row === undefined || c.x < 0 || c.x >= row.length || c.ch.length !== 1) throw new Error(`パッチの マス ${p.map} (${c.x},${c.y}) が ない`);
+      def.rows = def.rows.map((r, y) => (y === c.y ? r.slice(0, c.x) + c.ch + r.slice(c.x + 1) : r));
+    }
+    if (p.dives?.length) def.dives = [...(def.dives ?? []), ...p.dives];
+    if (p.entries) def.entries = { ...(def.entries ?? {}), ...p.entries };
     if (p.onEnter) {
       const before = def.onEnter;
       const after = p.onEnter;
