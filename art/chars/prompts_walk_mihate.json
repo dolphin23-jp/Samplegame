@@ -132,6 +132,30 @@
    "reference": "1ccbd00c-ca60-4c88-835c-f11c4b38d35b",
    "job": "268876e6-35fc-415d-ba2d-45ecc4a757a6",
    "pixelize": "regrid 3x4 → sheet.py --fit-h 37 --colors 24 --dark-bias 1.15"
+  },
+  "mh_kochi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A bright energetic 20-year-old young woman, keeper of an observatory tower's morning lamps, with short spiky golden-blonde hair, a high-collared knee-length sky-blue coat with brass lightning-bolt clasps, white gloves, dark blue trousers, brown boots, a small brass signal lantern hanging at her hip, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "6f630c44-5a9a-4503-9343-81662b45f6ec",
+   "job": "bf35cead-c078-47c4-a4af-b3b285045e60",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 45 --colors 24 --dark-bias 1.15"
+  },
+  "mh_hizakari": {
+   "prompt": "Pixel art RPG walking sprite sheet. A burly 46-year-old man, the cook of an observatory tower, with a big bushy dark-brown beard and short cropped hair, a cream work shirt with rolled-up sleeves, a wide flame-orange sash, brown trousers, heavy boots, a giant wooden ladle strapped diagonally on his back, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "3da7db2d-490f-4a26-8d5c-61917004d44f",
+   "job": "0db321fc-d8e0-46e5-94ae-09206757c53f",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 47 --colors 24 --dark-bias 1.15"
+  },
+  "mh_irihi": {
+   "prompt": "Pixel art RPG walking sprite sheet. A slender 71-year-old woman with silver-white hair in a long low ponytail, a long deep violet robe reaching her ankles with orange and gold sunset embroidery on the collar, sleeves and hem, soft dark slippers, holding a small brass memorial hand bell, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "5ecd9623-f00c-49ec-b66d-e3151c936092",
+   "job": "35c47826-a6c7-4b74-b970-84ef8c3a26d0",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 44 --colors 24 --dark-bias 1.15"
+  },
+  "mh_hokushin": {
+   "prompt": "Pixel art RPG walking sprite sheet. A cool 28-year-old man with long straight black hair tied back in a low ponytail, a dark navy high-collared cloak reaching his knees with a pale star-chart lining, a silver north-star earring, dark trousers, tall black boots, cute chibi proportions with a large head, crisp pixels, clean dark outlines, soft shading. The reference image shows this character's face and outfit as dialogue portraits: keep the same hairstyle, outfit and colors. Exactly 4 rows and 3 columns of frames on an even grid with equal spacing: row 1 facing down toward the viewer, row 2 facing left, row 3 facing right, row 4 facing up away from the viewer; column 1 left-foot step, column 2 standing, column 3 right-foot step. Identical character design, size and colors in every frame. Transparent background. No text, no labels, no grid lines.",
+   "reference": "d78139ca-2915-435e-a285-55eb53554193",
+   "job": "ff67f2bc-716c-44cf-a7a8-3e51b8052b54",
+   "pixelize": "regrid 3x4 → sheet.py --fit-h 47 --colors 24 --dark-bias 1.15"
   }
  }
 }

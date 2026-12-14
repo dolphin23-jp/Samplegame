@@ -30,7 +30,11 @@ mh_bokashi_bare:sadsmile,determined,tears,relieved,surprised,serious
 mh_kasure:cold,angry,sneer,grief,shocked,grim
 mh_usuzumi:calm,sad,stern,smile,pained,resolved
 mh_tabi:smile,laugh,surprised,worried,determined,sheepish
-mh_koma:normal,smile,teary,surprised,determined,laugh"
+mh_koma:normal,smile,teary,surprised,determined,laugh
+mh_kochi:grin,excited,fired,teary,surprised,laugh
+mh_hizakari:smile,proud,fired,wistful,surprised,laugh
+mh_irihi:calm,smile,sad,sharp,surprised,serious
+mh_hokushin:cool,smirk,serious,acknowledge,surprised,laugh"
 mkdir -p "$O"
 while IFS=: read -r id names opts; do
   # shellcheck disable=SC2086

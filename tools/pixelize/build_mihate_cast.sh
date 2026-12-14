@@ -16,7 +16,8 @@ F=public/sprites/field
 # mh_yohaku_m は 刷毛と ランタンが となりの コマに とどくので ふくらましを 2 に
 CHARS="mh_kei:44 mh_nagame:46 mh_hakobe:41 mh_ito:41 mh_abumi:47 mh_kuga:48 mh_fusen:45 mh_nijimi:47 mh_yohaku_m:45:2 mh_yohaku_f:45
 mh_hishi:46 mh_hani:44 mh_yasuri:46 mh_zarame:40 mh_yumeji:48 mh_otogi:40 mh_touge:46
-mh_bokashi:45 mh_kasure:48 mh_usuzumi:48 mh_tabi:43 mh_koma:37"
+mh_bokashi:45 mh_kasure:48 mh_usuzumi:48 mh_tabi:43 mh_koma:37
+mh_kochi:45 mh_hizakari:47 mh_irihi:44 mh_hokushin:47"
 if want chars; then
   for e in $CHARS; do
     IFS=: read -r n h dil <<< "$e"
@@ -33,12 +34,14 @@ fi
 # トレーナー（戦闘の 全身。いちばん 背の 高い 人が 156 ドット。1 枚に 3 人、パレットは 1 人ずつ 28 色）
 TRAINERS="mh1:mh_kei,mh_abumi,mh_nijimi mh2:mh_hakobe,mh_nagame,mh_ito mh3:mh_yohaku_m,mh_yohaku_f,mh_kuga
 mh4:mh_hishi,mh_hani,mh_yasuri mh5:mh_zarame,mh_yumeji,mh_otogi mh6:mh_touge,mh_tabi,mh_koma
-mh7:mh_bokashi,mh_kasure,mh_usuzumi"
+mh7:mh_bokashi,mh_kasure,mh_usuzumi mh8:mh_kochi,mh_hizakari,mh_irihi"
 if want trainers; then
   for e in $TRAINERS; do
     s=${e%%:*}; names=${e#*:}
     python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_${s}.webp public/sprites/trainers/ --names "$names" --fit-h 156 --colors 28 --gap 3
   done
+  # 四方守の ホクシン（1 人だけの 絵。ほかの 3 人と おなじ 高さ）
+  python3 tools/pixelize/cutfit.py art/trainers/raw/sheet_mh9.webp public/sprites/trainers/ --names mh_hokushin --fit-h 156 --colors 28 --gap 3
   # ミハテの 主人公の 背中（膝から 上。体験版の player_back と 同じ 高さ）
   python3 tools/pixelize/cutfit.py art/trainers/raw/mh_player_back.webp public/sprites/trainers/ --names mh_player_back --fit-h 156 --colors 28 --gap 3
 fi

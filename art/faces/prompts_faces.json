@@ -248,6 +248,50 @@
         "aecd3062-97a4-44b8-95d5-6afde215fbed",
         "7e0664af-8e0f-4479-abe7-b355a85bbbb2"
       ]
+    },
+    "mh_kochi": {
+      "d": "a bright energetic 20-year-old young woman who keeps the morning-light lamps of an old sky observatory tower: short spiky golden-blonde hair, sparkling sky-blue eyes, a high-collared sky-blue coat with brass lightning-bolt-shaped clasps down the front, a small brass signal lantern on a strap, white gloves, sunrise energy",
+      "e": [
+        "grin: big cheerful grin",
+        "excited: overjoyed and bouncing, both fists up, sparkling eyes",
+        "fired: fierce battle shout, eyes blazing, gloved fist raised with a tiny spark",
+        "teary: moved to tears, wobbly happy smile, tears streaming",
+        "surprised: startled wide eyes, mouth open",
+        "laugh: laughing out loud, eyes squeezed shut"
+      ]
+    },
+    "mh_hizakari": {
+      "d": "a burly warm-hearted 46-year-old man who is the cook of an old sky observatory tower: big bushy dark-brown beard, short cropped hair, kind crinkled eyes, tanned skin, a cream work shirt with rolled-up sleeves showing thick forearms, a wide flame-orange sash, the handle of a giant wooden ladle over his shoulder like a weapon",
+      "e": [
+        "smile: jolly warm smile",
+        "proud: proud chest out, thumb pointing at himself",
+        "fired: fierce battle shout, eyes blazing, fist clenched",
+        "wistful: quiet wistful look, eyes lowered, soft sad smile",
+        "surprised: startled wide eyes, eyebrows up, mouth open",
+        "laugh: booming belly laugh, head back, eyes closed"
+      ]
+    },
+    "mh_irihi": {
+      "d": "a slender serene 71-year-old woman who tends the memorial of an old sky observatory tower: silver-white hair in a long low ponytail, gentle narrow violet eyes, a deep violet solid opaque robe with orange and gold sunset-colored embroidery on the collar and sleeves, holding a small brass memorial hand bell, kind but slightly eerie",
+      "e": [
+        "calm: calm composed face, eyes half closed",
+        "smile: gentle kind smile",
+        "sad: sorrowful look, eyes lowered, holding the bell close",
+        "sharp: piercing sharp gaze, one eyebrow raised",
+        "surprised: mildly startled, eyes wide",
+        "serious: serious stern look, lips pressed"
+      ]
+    },
+    "mh_hokushin": {
+      "d": "a cool handsome 28-year-old man who reads the north star at an old sky observatory tower: long straight black hair tied back in a low ponytail, sharp calm dark-blue eyes, a dark navy high-collared cloak whose inner lining is printed with pale star charts, a small silver north-star-shaped earring, quiet and composed",
+      "e": [
+        "cool: cool calm expressionless face",
+        "smirk: confident little smirk, one corner of the mouth up",
+        "serious: serious focused stare",
+        "acknowledge: approving nod with a faint respectful smile, eyes closed",
+        "surprised: startled, eyes wide",
+        "laugh: rare soft laugh, eyes closed"
+      ]
     }
   },
   "jobs": {
@@ -272,7 +316,11 @@
     "mh_usuzumi": "89978cd9-8d43-4526-8f03-8f79b158f409",
     "mh_tabi": "2cea1bcd-5a6b-4d0a-b58e-b774c1e64403",
     "mh_koma": "1ccbd00c-ca60-4c88-835c-f11c4b38d35b",
-    "mh_bokashi_bare": "dcf603a4-5e1a-43b9-875d-b6917c559b06"
+    "mh_bokashi_bare": "dcf603a4-5e1a-43b9-875d-b6917c559b06",
+    "mh_kochi": "6f630c44-5a9a-4503-9343-81662b45f6ec",
+    "mh_hizakari": "3da7db2d-490f-4a26-8d5c-61917004d44f",
+    "mh_irihi": "5ecd9623-f00c-49ec-b66d-e3151c936092",
+    "mh_hokushin": "d78139ca-2915-435e-a285-55eb53554193"
   },
   "rejected": {
     "mh_usuzumi": "9f21568f-1d1f-471a-a730-f927a49ec3b0 (sheer veil and pale robes came out semi-transparent and washed out at 96 px; raw kept as art/faces/raw/mh_usuzumi_v1.webp; the redraw adds a dark inner robe and an opaque shawl)"

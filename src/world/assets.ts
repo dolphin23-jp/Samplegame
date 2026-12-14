@@ -23,6 +23,8 @@ export const NPC_SPRITES = [
   'mh_player', 'mh_kei', 'mh_nagame', 'mh_hakobe', 'mh_ito', 'mh_abumi', 'mh_kuga', 'mh_fusen', 'mh_nijimi', 'mh_yohaku_m', 'mh_yohaku_f',
   'mh_hishi', 'mh_hani', 'mh_yasuri', 'mh_zarame', 'mh_yumeji', 'mh_otogi', 'mh_touge',
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
+  // 四方守（天測の塔）
+  'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -38,6 +40,7 @@ export const TRAINER_SPRITES = [
   'mh_player_back', 'mh_kei', 'mh_abumi', 'mh_nijimi', 'mh_hakobe', 'mh_nagame', 'mh_ito', 'mh_yohaku_m', 'mh_yohaku_f', 'mh_kuga',
   'mh_hishi', 'mh_hani', 'mh_yasuri', 'mh_zarame', 'mh_yumeji', 'mh_otogi', 'mh_touge',
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
+  'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
 ] as const;
 
 /** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */

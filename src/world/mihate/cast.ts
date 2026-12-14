@@ -83,6 +83,15 @@ export const CAST = {
     expr: { つめたい: 'cold', いかり: 'angry', あざける: 'sneer', なげき: 'grief', がくぜん: 'shocked', にらむ: 'grim' } },
   usuzumi: { name: 'ウスズミ', char: 'mh_usuzumi', trainer: 'mh_usuzumi', face: 'mh_usuzumi',
     expr: { しずか: 'calm', かなしい: 'sad', きびしい: 'stern', ほほえむ: 'smile', くるしむ: 'pained', きめたかお: 'resolved' } },
+  // 四方守（STORY.md §3.10。天測の塔。表情は §3.10 の 4 つ ＋ 2 つ）
+  kochi: { name: 'コチ', char: 'mh_kochi', trainer: 'mh_kochi', face: 'mh_kochi',
+    expr: { わらう: 'grin', はしゃぐ: 'excited', きあい: 'fired', なみだ: 'teary', びっくり: 'surprised', おおわらい: 'laugh' } },
+  hizakari: { name: 'ヒザカリ', char: 'mh_hizakari', trainer: 'mh_hizakari', face: 'mh_hizakari',
+    expr: { にこにこ: 'smile', ほこらしげ: 'proud', きあい: 'fired', しんみり: 'wistful', びっくり: 'surprised', わらう: 'laugh' } },
+  irihi: { name: 'イリヒ', char: 'mh_irihi', trainer: 'mh_irihi', face: 'mh_irihi',
+    expr: { しずか: 'calm', ほほえむ: 'smile', かなしむ: 'sad', するどい: 'sharp', びっくり: 'surprised', まじめ: 'serious' } },
+  hokushin: { name: 'ホクシン', char: 'mh_hokushin', trainer: 'mh_hokushin', face: 'mh_hokushin',
+    expr: { クール: 'cool', にやり: 'smirk', まじめ: 'serious', みとめる: 'acknowledge', びっくり: 'surprised', わらう: 'laugh' } },
 } satisfies Record<string, CastMember>;
 
 export type CastId = keyof typeof CAST;
