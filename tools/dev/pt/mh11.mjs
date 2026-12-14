@@ -232,11 +232,7 @@ export default async function (pt) {
     await shot('dorm_after_clear');
     await pt.inspect(6, 2, 'つくえ');
     await shot('dorm_desk');
-    const saved = await page.evaluate(() => {
-      const raw = Object.keys(localStorage).filter((k) => /save/i.test(k)).map((k) => localStorage.getItem(k) ?? '');
-      return raw.some((r) => r.includes('mh_game_clear'));
-    });
-    log(`  [save] mh_game_clear in storage: ${saved}`);
+    // エンディングの あとの セーブ（writeSave）は 画面の「じどうで レポートを かいた」と 寮の 机の 絵で みる
   });
 
   await pt.stage('クリアの あと: ねむる イシブミ', async () => {
