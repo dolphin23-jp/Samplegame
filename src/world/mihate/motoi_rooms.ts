@@ -3,10 +3,22 @@
  * そくずいん 1かい（うけつけ・いきもの はん）と 2かい（いんちょうしつ・にゅういんしき）、みならい りょう、
  * いこいのいえ・よろずや・スミナワ ちずてん・みなとの じむしょ・いちば・てあわせじょ・いえ 1。
  */
+import { INST_1F_ARCHIVE_OBJECTS, INST_1F_ARCHIVE_WARP } from './climax/archive';
+import { MIHATE_DEX } from '../../data/dexMihate';
+import { ITEMS } from '../../data/items';
+import { SPECIES } from '../../data/species';
 import { restUntil } from '../../game/clock';
+import { LEGENDS } from '../../game/daycare';
+import {
+  nextResearchReward, pendingResearchRewards, RESEARCH_REWARD_VAR, RESEARCH_REWARDS, totalResearchLevel,
+} from '../../game/research';
+import { SHINY_CHARM } from '../../game/chain';
 import { HEAL_ENTRY, healHouse, pcScript, reliefScript, restScript, SHOP_ENTRY, shopHouse, smallHouse } from '../maps/common';
 import type { MapDef, MapObj, Script, ScriptCtx, TrainerDef, TrainerMon } from '../types';
 import { CAST, talk } from './cast';
+import { act1Report, hishoAct1 } from './chuuban/act1end';
+import { kugaPostgameHint, kuuroPassScript } from './postgame/events';
+import { dojoRun } from './postgame2/dojo';
 import { MH_FLAGS as F, MH_VARS } from './story';
 
 export { HEAL_ENTRY, SHOP_ENTRY };
@@ -52,10 +64,45 @@ const nagame1f: Script = async (s) => {
     await talk(s, 'nagame', 'にっこり', 'ハコベから きいたよ。 きりの\nなかでしか みない こが いたって。');
     await talk(s, 'nagame', 'かんがえる', '…… きりは ちずの てき。\nそう おそわって きたけど……。');
     await talk(s, 'nagame', 'まじめ', 'いきもの には、 そうとも\nかぎらない のかもね。');
+    await researchDesk(s, true);
     return;
   }
   await talk(s, 'nagame', 'にっこり', 'ずかん、 どんどん うめてね。\nよるも ゆうがたも、 ちがう こが でるよ！');
+  await researchDesk(s);
 };
+
+/** ミハテ図鑑の 種族（データの ある もの） */
+const dexSpecies = (): string[] => MIHATE_DEX.filter((id) => SPECIES[id]);
+
+/**
+ * いきもの はんの しらべの ごほうび（docs/v2/FEATURES.md §9）。
+ * 図鑑の 種族の しらべの 段階（0〜5）を たした 数で、RESEARCH_REWARDS の 段を じゅんに わたす。
+ */
+async function researchDesk(s: ScriptCtx, quiet = false): Promise<void> {
+  const total = await s.ext(({ game }) => totalResearchLevel(game.save, dexSpecies()));
+  const claimed = s.getVar(RESEARCH_REWARD_VAR);
+  const pending = pendingResearchRewards(total, claimed);
+  if (!pending.length) {
+    if (quiet) return;
+    const left = nextResearchReward(total, claimed);
+    if (claimed === 0 && total === 0) {
+      await talk(s, 'nagame', 'わくわく', 'おなじ こに なんども あったり\nつかまえたり すると しらべが すすむの。');
+      await talk(s, 'nagame', 'にっこり', 'ずかんの「しらべ」で ★が ふえるよ。\nたくさん たまったら おれいを するね！');
+    } else if (left !== null) {
+      await talk(s, 'nagame', 'にっこり', `いまの しらべは ぜんぶで ★${total}こ。\nあと ★${left}こで つぎの おれいだよ。`);
+    } else {
+      await talk(s, 'nagame', 'てれわらい', `しらべ ★${total}こ！\nもう わたしより くわしいかも。`);
+    }
+    return;
+  }
+  await talk(s, 'nagame', 'わくわく', `わあ、 しらべが ★${total}こ！\nいきもの はんからの おれいだよ。`);
+  for (const i of pending) {
+    for (const [item, n] of RESEARCH_REWARDS[i]!.items) if (ITEMS[item]) await s.give(item, n);
+    s.setVar(RESEARCH_REWARD_VAR, i + 1);
+  }
+  const left = nextResearchReward(total, s.getVar(RESEARCH_REWARD_VAR));
+  if (left !== null) await talk(s, 'nagame', 'にっこり', `あと ★${left}こ あつまったら\nまた きてね！`);
+}
 
 const exhibit: Script = async (s) => {
   await s.say('『そらの おおあれ』の きろく。');
@@ -81,7 +128,7 @@ const INST_1F: MapDef = {
     '|tttttttKKKKKKttttttt|',
     '|tttttttttttttttttttt|',
     '|tttttttttttttttttttt|',
-    '|tttttttttttttttttttt|',
+    '^tttttttttttttttttttt|',
     '|tttttttttttttttttttt|',
     '|tttttttttttttttttttt|',
     '|tttttttttmtttttttttt|',
@@ -127,10 +174,13 @@ const INST_1F: MapDef = {
     { kind: 'decor', x: 13, y: 11, sprite: 'plant', solid: true },
     { kind: 'decor', x: 19, y: 2, sprite: 'clock', solid: true },
     { kind: 'decor', x: 9, y: 9, sprite: 'rug' },
+    // にしの かいだん → ふうじ しょこ（C7。ばんにんは mh_archive_called で どく。climax/archive.ts）
+    ...INST_1F_ARCHIVE_OBJECTS,
   ],
   warps: [
     { x: 21, y: 2, to: 'motoi_institute_2f', tx: 20, ty: 2, facing: 'left' },
     { x: 10, y: 12, to: 'motoi', tx: 17, ty: 16, facing: 'down' },
+    INST_1F_ARCHIVE_WARP,
   ],
 };
 
@@ -218,7 +268,34 @@ const initiation: Script = async (s) => {
   await s.fadeIn(12);
 };
 
+/** ひかりの おまもりを わたした しるし */
+const SHINY_CHARM_FLAG = 'mh_shiny_charm';
+
 const kugaAfter: Script = async (s) => {
+  // クリア後: くうろの ゆるしぶみ（docs/v2/STORY.md §5.7 Z1）
+  if (await kuuroPassScript(s)) return;
+  // ミハテ図鑑（伝説を のぞく）を ぜんぶ つかまえたら ひかりの おまもり（docs/v2/FEATURES.md §8）
+  if (!s.flag(SHINY_CHARM_FLAG)) {
+    const done = await s.ext(({ game }) => {
+      const caught = new Set(game.save.caught);
+      return dexSpecies().filter((id) => !LEGENDS.has(id)).every((id) => caught.has(id));
+    });
+    if (done) {
+      await talk(s, 'kuga', 'きびしい', '…… ずかんを みせてみろ。');
+      await talk(s, 'kuga', 'きびしい', '…… ミハテの いきものを\nひとつ のこらず かきとめたか。');
+      s.set(SHINY_CHARM_FLAG);
+      // ナガメの ずかん 120（Q53）で もう もらって いれば ふたつめは わたさない
+      if (s.has(SHINY_CHARM)) {
+        await talk(s, 'kuga', 'みとめる', '…… ナガメの おまもりを もって いるか。\nならば わしからは ことばだけ だ。 ようやった。');
+        await s.give('grow_candy', 3);
+        return;
+      }
+      await talk(s, 'kuga', 'みとめる', 'これを もっていけ。\nめずらしい いろの こに であいやすく なる。');
+      await s.give(SHINY_CHARM);
+      return;
+    }
+  }
+  if (await kugaPostgameHint(s)) return;
   await talk(s, 'kuga', 'きびしい', '…… まだ いたのか。\nちずは へやの なかでは かけんぞ。');
 };
 
@@ -247,6 +324,7 @@ const INST_2F: MapDef = {
     { kind: 'npc', id: 'kei', x: 12, y: 5, sprite: CAST.kei.char, facing: 'up', move: 'still', hideIf: F.initiated },
     { kind: 'npc', id: 'hakobe', x: 20, y: 2, sprite: CAST.hakobe.char, facing: 'down', move: 'still', showIf: 'mh_never' },
     { kind: 'npc', id: 'hisho', x: 16, y: 4, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
+      if (await hishoAct1(s)) return;
       await s.say('いんちょうは きびしい けど\nみならいの ことを いつも きに かけて いるのよ。', 'ひしょ');
     } },
     { kind: 'decor', x: 15, y: 3, sprite: 'desk', solid: true },
@@ -264,7 +342,8 @@ const INST_2F: MapDef = {
     { kind: 'sign', x: 10, y: 1, style: 'none', text: 'がくに いれた ちず。\n『ミハテ そくず だい1ばん スミナワ ハジメ』' },
   ],
   warps: [{ x: 21, y: 2, to: 'motoi_institute_1f', tx: 20, ty: 2, facing: 'left' }],
-  onEnter: initiation,
+  // 入院式（§11.14）と、証 3 の ほうこくかい（chuuban/act1end.ts）
+  onEnter: async (s) => { await initiation(s); await act1Report(s); },
 };
 
 // ------------------------------------------------------------ みならい りょう（§11.16）
@@ -312,7 +391,10 @@ const DORM: MapDef = {
     } },
     { kind: 'decor', x: 9, y: 2, sprite: 'bed', solid: true, script: bedScript },
     { kind: 'decor', x: 9, y: 3, sprite: 'bed', solid: true, script: bedScript },
-    { kind: 'decor', x: 6, y: 2, sprite: 'desk', solid: true, text: 'しろい かみが ひろげてある。\nここに じぶんの ちずを かいていこう。' },
+    { kind: 'decor', x: 6, y: 2, sprite: 'desk', solid: true, hideIf: 'mh_game_clear', text: 'しろい かみが ひろげてある。\nここに じぶんの ちずを かいていこう。' },
+    // クリアの あと（エンディングの さいごの 場面。tensoku/events.ts）: よはくの ある ちず
+    { kind: 'decor', x: 6, y: 2, sprite: 'desk', solid: true, showIf: 'mh_game_clear',
+      text: 'よはくの ある ちずが ひろげてある。\nよはくは まだ みぬ もの の ため。' },
     { kind: 'decor', x: 7, y: 2, sprite: 'pc', solid: true, script: pcScript },
     { kind: 'decor', x: 4, y: 2, sprite: 'window', text: 'まどから ヒトスジがわが みえる。\nきたへ ずっと つづいている。' },
     { kind: 'decor', x: 1, y: 2, sprite: 'bookshelf', solid: true, text: 'みならいの せんぱいたちが\nのこして いった ほんが ならぶ。' },
@@ -340,7 +422,7 @@ const SUMINAWA: MapDef = {
     '||||||||||||||',
   ],
   objects: [
-    { kind: 'npc', x: 2, y: 2, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
+    { kind: 'npc', id: 'kei_mama', x: 2, y: 2, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
       const n = 'ケイの おかあさん';
       await s.say('いらっしゃい。 ケイの ともだち？\nあの こ、 しっかり やってるかしら。', n);
       await s.say('…… ケイには あねが いるの。\n3ねんまえに いえを でた きり。', n);
@@ -383,7 +465,7 @@ const MARKET: MapDef = {
     } },
     { kind: 'decor', x: 2, y: 2, sprite: 'barrel', solid: true },
     { kind: 'decor', x: 5, y: 2, sprite: 'crate', solid: true, text: 'あさどれの さかなが\nならんでいる。' },
-    { kind: 'npc', x: 12, y: 2, sprite: 'man', facing: 'down', move: 'still', when: { time: ['evening', 'night'] }, script: async (s) => {
+    { kind: 'npc', id: 'yoichi', x: 12, y: 2, sprite: 'man', facing: 'down', move: 'still', when: { time: ['evening', 'night'] }, script: async (s) => {
       await s.say('よるだけの しなが あるよ！\nみて いって！', 'よいちの おやじ');
       await s.shop(['dusk_capsule', 'repel_s', 'pp_drop', 'cure_slp']);
     } },
@@ -407,9 +489,9 @@ const tm = (species: string, level: number): TrainerMon => ({ species, level });
 
 /** てあわせじょの あいて（証の 数で 手持ちが かわる。docs/v2/WORLD.md §5 の 試練の弟子の 高さ） */
 export const DOJO_TRAINERS: TrainerDef[] = [
-  ['mh_dojo_1', 'みならい そくずし', 'ユズ', 'ace_f', ['kayane', 'hanekoma']],
+  ['mh_dojo_1', 'みならい そくずし', 'ユズ', 'mh_apprentice_f', ['kayane', 'hanekoma']],
   ['mh_dojo_2', 'やまあるき', 'ゴロウ', 'hiker', ['horewan', 'zazenbo']],
-  ['mh_dojo_3', 'しおひがり', 'ナミ', 'swimmer_f', ['shiomachi', 'tobiko']],
+  ['mh_dojo_3', 'しおひがり', 'ナミ', 'mh_clamdigger', ['shiomachi', 'tobiko']],
   ['mh_dojo_4', 'むしあつめ', 'セミ', 'bugkid', ['itomaki_mihate', 'komai']],
   ['mh_dojo_5', 'おしゃまさん', 'リン', 'lass', ['watabo', 'hitsujigumo']],
   ['mh_dojo_6', 'りょうし', 'カツオ', 'fisher', ['mizugomori', 'umimou']],
@@ -440,26 +522,13 @@ export function dojoLineup(week: number): string[] {
 }
 
 const dojoMaster: Script = async (s) => {
-  const n = 'しはん';
-  if (s.badges() < 1) { await s.say('あかしを ひとつ もって から\nおいで。 まって いるぞ。', n); return; }
-  const week = Math.floor(s.clock().day / 7) + 1;
-  if (s.getVar(MH_VARS.dojoWeek) === week) {
-    await s.say('こんしゅうの 5にんは もう ぬいたな。\nらいしゅう また おいで。', n);
-    return;
-  }
-  await s.say('ここは てあわせじょ。 まいしゅう\nちがう 5にんが まっている。', n);
-  await s.say('5にん ぬいたら しるしを あげよう。\nさあ、 てあわせ ねがおう！', n);
-  if (!(await s.yesno('てあわせ しますか？'))) { await s.say('いつでも まって いるぞ。', n); return; }
-  const lineup = dojoLineup(week);
-  for (let i = 0; i < lineup.length; i++) {
-    await s.say(`${i + 1}にんめ！`, n);
-    const won = await s.battle(lineup[i], { canLose: true });
-    if (!won) { await s.say('おしい！ からだを やすめて\nまた いどみなさい。', n); return; }
-    if (i < lineup.length - 1) await s.heal();
-  }
-  s.setVar(MH_VARS.dojoWeek, week);
-  await s.say('みごと！ 5にん ぬきだ！\nこれは しるしの しな。', n);
-  await s.give('good_capsule', 3);
+  if (s.badges() < 1) { await s.say('あかしを ひとつ もって から\nおいで。 まって いるぞ。', 'しはん'); return; }
+  await dojoRun(s, {
+    master: 'しはん', weekVar: MH_VARS.dojoWeek, lineup: dojoLineup, headOffset: 0,
+    welcome: ['ここは てあわせじょ。 まいしゅう\nちがう 5にんが まっている。', '5にん ぬいたら しるしを あげよう。\nさあ、 てあわせ ねがおう！'],
+    clear: 'みごと！ 5にん ぬきだ！\nこれは しるしの しな。', reward: ['good_capsule', 3],
+    lose: 'おしい！ からだを やすめて\nまた いどみなさい。', quest: 'mh_q12',
+  });
 };
 
 const DOJO: MapDef = {
@@ -481,7 +550,7 @@ const DOJO: MapDef = {
     '||||||||||||||||',
   ],
   objects: [
-    { kind: 'npc', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
+    { kind: 'npc', id: 'dojo_master', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
     { kind: 'sign', x: 7, y: 1, style: 'none', text: 'かけじく。\n『あるいた ぶんだけ つよく なる』' },
     { kind: 'decor', x: 1, y: 2, sprite: 'vase', solid: true },
     { kind: 'decor', x: 14, y: 2, sprite: 'vase', solid: true },

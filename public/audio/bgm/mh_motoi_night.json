@@ -1,0 +1,14 @@
+{
+  "loopStart": 27.678186,
+  "loopEnd": 75.678231,
+  "sampleRate": 44100,
+  "loopStartSample": 1220608,
+  "loopEndSample": 3337410,
+  "matchScore": 0.9921,
+  "waveCorr": 0.5806,
+  "source": "mh_motoi_night.mp3",
+  "tailMs": 500.0,
+  "model": "stem-remix",
+  "loudnessTarget": -16.0,
+  "remixOf": "mh_motoi"
+}

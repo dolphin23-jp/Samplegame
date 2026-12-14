@@ -193,8 +193,22 @@ export function propImage(art: FieldArt, name: string): Img {
   return propCache.get(name)!;
 }
 
-/** 建物の絵（家の赤・青は既存の絵。ほかは仮の絵 → 絵ができたら差し替わる） */
-export function buildingImage(name: string, w: number, h: number): Img {
+const variantCache = new Map<string, { src: Img; out: HTMLCanvasElement }>();
+
+/**
+ * 建物の絵（家の赤・青は既存の絵。ほかは仮の絵 → 絵ができたら差し替わる）。
+ * variant を わたすと 色を かえた 絵（MapDef.look.buildings。もとの 絵が かわったら 作りなおす）
+ */
+export function buildingImage(name: string, w: number, h: number, variant?: 'weathered'): Img {
+  if (variant) {
+    const src = buildingImage(name, w, h);
+    const key = name + '@' + variant;
+    const v = variantCache.get(key);
+    if (v && v.src === src) return v.out;
+    const out = tint(src, variant);
+    variantCache.set(key, { src, out });
+    return out;
+  }
   const hit = bldCache.get(name);
   if (hit) return hit;
   if (!bldLoading.has(name)) {
@@ -229,8 +243,19 @@ export function themeArt(art: FieldArt, theme: Theme): { trees: Record<string, I
     tall = art.tall.map((t) => tint(t, 'ash'));
   } else if (theme === 'beach' || theme === 'sea') {
     tall = art.tall.map((t) => tint(t, 'dry'));
+  } else if (theme === 'fog_sea') {
+    // きりの うみ: しおかぜと 霧で あおみがかった 木と 草
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, tint(v, 'teal')]));
+    tall = art.tall.map((t) => tint(t, 'teal'));
+  } else if (theme === 'canyon' || theme === 'desert') {
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, tint(v, 'dry')]));
+    tall = art.tall.map((t) => tint(t, 'dry'));
   } else if (theme === 'sky') {
     tall = art.tall.map((t) => tint(t, 'teal'));
+  } else if (theme === 'highland') {
+    // 雲より 上の 高原: 草むらは かぜに さらされた 金いろ、木は すこし 青みの ある みどり
+    trees = Object.fromEntries(Object.entries(art.trees).map(([k, v]) => [k, tint(v, 'teal')]));
+    tall = art.tall.map((t) => tint(t, 'dry'));
   }
   const out = { trees, tall };
   themeCache.set(theme, out);

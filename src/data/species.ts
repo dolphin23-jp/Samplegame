@@ -110,6 +110,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'watabo', num: 15, name: 'ワタボウシ', types: ['grass'], base: [55, 40, 50, 60, 60, 25],
+    eggMoves: ['hohoemi_kaze', 'yurikago_uta', 'hane_tatamu'],
     abilities: ['chlorophyll', 'overcoat'], hidden: 'misty_surge', catchRate: 235, expYield: 56, growth: 'medium_fast', evYield: { spd: 1 },
     evo: [{ to: 'watagumo', level: 18 }], style: 'special', coverage: ['fairy'], habitat: ['field', 'village'], rarity: 'common',
     dex: { category: 'わたげモンスター', height: 0.3, weight: 0.8, text: 'あたまの はっぱで ひなたぼっこを すると からだの わたげが ふわふわに ふくらむ。' },
@@ -132,7 +133,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'horewan', num: 18, name: 'ホレワン', types: ['ground'], base: [55, 60, 50, 35, 40, 50],
     abilities: ['pickup', 'run_away'], hidden: 'sand_rush', catchRate: 220, expYield: 56, growth: 'medium_fast', evYield: { atk: 1 },
-    evo: [{ to: 'hanasakainu', friendship: 220 }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['village', 'field'], rarity: 'common',
+    evo: [{ to: 'kagiwake', levelUp: true, heldItem: 'dowsing_pendulum', campaign: 'mihate' }, { to: 'hanasakainu', friendship: 220 }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['village', 'field'], rarity: 'common',
     dex: { category: 'ほりほりモンスター', height: 0.4, weight: 6.5, text: 'ここ ほれと ほえて あなを ほる。 ほりあてた どうぐを とくいげに もってきて くれる。' },
     art: 'A cheerful shiba-style puppy with tan and white fur, a curly tail, dirt-smudged front paws and a little green scarf. Big happy eyes; cute.',
   },
@@ -145,6 +146,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'pettan', num: 20, name: 'ペッタン', types: ['normal'], base: [60, 60, 50, 35, 45, 50],
+    eggMoves: ['bikkuri_pachin', 'nobizakari_punch', 'pokapoka_punch'],
     abilities: ['guts', 'iron_fist'], hidden: 'scrappy', catchRate: 200, expYield: 58, growth: 'fast', evYield: { atk: 1 },
     evo: [{ to: 'kineusa', item: 'moon_stone' }], style: 'physical', coverage: ['fighting', 'fairy'], habitat: ['field', 'village'], rarity: 'common',
     dex: { category: 'もちつきモンスター', height: 0.4, weight: 3.5, text: 'みみで きねを にぎり おもちを ぺったん ぺったん つく。 つきの よるは ひときわ はりきる。' },
@@ -174,7 +176,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'numapyon', num: 24, name: 'ヌマピョン', types: ['water'], base: [55, 55, 50, 45, 40, 45],
     abilities: ['swift_swim', 'water_absorb'], hidden: 'guts', catchRate: 200, expYield: 56, growth: 'medium_slow', evYield: { hp: 1 },
-    evo: [{ to: 'sumougaeru', level: 24 }], style: 'physical', coverage: ['fighting', 'normal'], habitat: ['village', 'river'], rarity: 'common',
+    evo: [{ to: 'samidare', level: 24, weather: ['rain', 'storm'], campaign: 'mihate' }, { to: 'sumougaeru', level: 24 }], style: 'physical', coverage: ['fighting', 'normal'], habitat: ['village', 'river'], rarity: 'common',
     dex: { category: 'たんぼガエルモンスター', height: 0.3, weight: 2.4, text: 'あめあがりの たんぼで ぴょんぴょん はねる。 おなかの ふくろに みずを ためて あるく。' },
     art: 'A small round green frog with a pale belly, a lotus-leaf hat, big bubbly eyes and springy legs. Cute rice-paddy vibe.',
   },
@@ -210,7 +212,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'yakkodako', num: 29, name: 'ヤッコダコ', types: ['flying', 'fighting'], base: [70, 100, 65, 55, 65, 115],
     abilities: ['inner_focus', 'limber'], hidden: 'aerilate', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { spe: 2 },
-    style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
+    evo: [{ to: 'kenkadako', levelUp: true, area: ['hatenashi'], campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'dark'], habitat: ['city', 'field', 'sky'], rarity: 'uncommon',
     dex: { category: 'たこあげモンスター', height: 1.2, weight: 3.0, text: 'かぜの つよい ひに そらへ あがり りょううでを ひろげて おおきく みえを きる。' },
     art: 'A traditional paper kite creature shaped like a little samurai servant with outstretched sleeve-arms, a bold painted face, a long trailing string tail and tassels. Red, indigo and paper-white; dynamic anime-cool pose.',
   },
@@ -350,6 +352,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'urinbo', num: 49, name: 'ウリンボ', types: ['normal'], base: [55, 65, 50, 30, 40, 60],
+    eggMoves: ['doronko_tackle', 'ishikoro_nage', 'oiharai_koe'],
     abilities: ['reckless', 'thick_fat'], hidden: 'rock_head', catchRate: 190, expYield: 58, growth: 'medium_fast', evYield: { atk: 1 },
     evo: [{ to: 'moushishi', level: 28 }], style: 'physical', coverage: ['ground', 'rock'], habitat: ['forest', 'mountain'], rarity: 'common',
     dex: { category: 'うりぼうモンスター', height: 0.4, weight: 8.0, text: 'せなかに うりの ような しまもようが ある。 まっすぐ はしりだすと なかなか とまれない。' },
@@ -387,7 +390,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kiraseki', num: 54, name: 'キラセキ', types: ['rock'], base: [65, 85, 100, 50, 60, 50],
     abilities: ['sturdy', 'rock_head'], hidden: 'sand_force', catchRate: 120, expYield: 135, growth: 'medium_slow', evYield: { def: 2 },
-    evo: [{ to: 'raiseki', level: 38 }], prevo: 'jariko', style: 'physical', coverage: ['ground', 'electric'], habitat: ['cave'], rarity: 'uncommon',
+    evo: [{ to: 'meiseki', level: 38, area: ['undercity'], campaign: 'mihate' }, { to: 'raiseki', level: 38 }], prevo: 'jariko', style: 'physical', coverage: ['ground', 'electric'], habitat: ['cave'], rarity: 'uncommon',
     dex: { category: 'すいしょうモンスター', height: 0.9, weight: 120.0, text: 'からだから はえた すいしょうを こすりあわせると ぱちぱちと ひばなが とぶ。' },
     art: 'A sturdy rock body with clusters of clear quartz crystals growing from its back and shoulders, small sparks between them and determined eyes. Grey stone with pale cyan crystals; same palette as its pebble form.',
   },
@@ -672,7 +675,8 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'mizoreko', num: 94, name: 'ミゾレコ', types: ['ice'], base: [50, 40, 45, 65, 55, 45],
     abilities: ['ice_body', 'own_tempo'], hidden: 'refrigerate', catchRate: 190, expYield: 58, growth: 'fast', evYield: { spa: 1 },
-    evo: [{ to: 'furappe', item: 'ice_stone' }], style: 'special', coverage: ['fairy', 'water'], habitat: ['snow'], rarity: 'common',
+    // 本編（ミハテ）: 雪の森で 夜に レベルアップ → キョッコウ（体験版には 雪の森が ないので 進化しない。docs/v2/MONSTERS.md §2.5）
+    evo: [{ to: 'kyokkou', levelUp: true, time: ['night'], area: ['snowforest'] }, { to: 'furappe', item: 'ice_stone' }], style: 'special', coverage: ['fairy', 'water'], habitat: ['snow'], rarity: 'common',
     dex: { category: 'かきごおりモンスター', height: 0.3, weight: 1.0, text: 'ふわふわの こおりの からだに あまい シロップを かけて もらうと うれしそうに ゆれる。' },
     art: 'A small mound of fluffy shaved ice in a little glass cup, with melon-green syrup drizzled on top, a tiny face and spoon-like arms. Cute dessert vibe.',
   },
@@ -729,6 +733,9 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kokeshin', num: 102, name: 'コケシン', types: ['ghost', 'fairy'], base: [65, 60, 85, 95, 95, 70],
     abilities: ['own_tempo', 'natural_cure'], hidden: 'magic_guard', catchRate: 60, expYield: 175, growth: 'fast', evYield: { spd: 2 },
+    // 本編（ミハテ）: なつき度 220 以上で 霧の群島で レベルアップ → イチマツ（ミハテの 冒険の なかだけ。体験版では 進化しない。
+    // docs/v2/MONSTERS.md §2.5）
+    evo: [{ to: 'ichimatsu', friendship: 220, area: ['isles'], campaign: 'mihate' }],
     style: 'support', coverage: ['psychic', 'grass'], habitat: ['ruins', 'village'], rarity: 'uncommon',
     dex: { category: 'こけしモンスター', height: 0.5, weight: 2.0, text: 'たいせつに された こけしに こころが やどった。 よなかに ことこと あるいて いえの ひとを みまもる。' },
     art: 'A wooden kokeshi doll spirit with a round head, painted black bob hair, rosy cheeks, a cylindrical body painted with red and yellow flowers and a faint ghostly glow. Cute and slightly spooky.',
@@ -743,7 +750,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kujiko', num: 104, name: 'クジコ', types: ['psychic'], base: [50, 35, 45, 70, 60, 40],
     abilities: ['super_luck', 'serene_grace'], hidden: 'psychic_surge', catchRate: 190, expYield: 58, growth: 'fast', evYield: { spa: 1 },
-    evo: [{ to: 'daikichi', item: 'shiny_stone' }], style: 'special', coverage: ['fairy', 'normal'], habitat: ['ruins', 'city'], rarity: 'common',
+    evo: [{ to: 'daikichi', item: 'shiny_stone' }, { to: 'daikyou', item: 'dusk_stone', campaign: 'mihate' }], style: 'special', coverage: ['fairy', 'normal'], habitat: ['ruins', 'city'], rarity: 'common',
     dex: { category: 'おみくじモンスター', height: 0.3, weight: 0.2, text: 'からだの かみに その ひの うんせいが うかびあがる。 わるい ひは しょんぼり して かくれて しまう。' },
     art: 'A small folded paper fortune creature with a white slip body tied with a red string bow, a little round face and stubby paper arms. Cute.',
   },
@@ -935,7 +942,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'mokumoku', num: 131, name: 'モクモク', types: ['electric'], base: [50, 40, 45, 70, 55, 40],
     abilities: ['static', 'levitate'], hidden: 'drizzle', catchRate: 150, expYield: 58, growth: 'medium_fast', evYield: { spa: 1 },
-    evo: [{ to: 'raiun', level: 36 }], style: 'special', coverage: ['water', 'flying'], habitat: ['sky'], rarity: 'common',
+    evo: [{ to: 'sunagumo', level: 36, weather: ['sand'], campaign: 'mihate' }, { to: 'raiun', level: 36 }], style: 'special', coverage: ['water', 'flying'], habitat: ['sky'], rarity: 'common',
     dex: { category: 'あまぐもモンスター', height: 0.4, weight: 0.6, text: 'もくもく ふくらんで ちいさな かみなりを ごろごろ ならす。 きげんが わるいと あめを ふらせる。' },
     art: 'A small puffy grey storm-cloud creature with a round fluffy body, tiny raindrop feet, a little lightning-bolt tuft on top and grumpy-cute eyes. Grey, white and electric yellow.',
   },
@@ -971,7 +978,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'oriko', num: 136, name: 'オリコ', types: ['fairy'], base: [45, 40, 50, 60, 65, 40],
     abilities: ['natural_cure', 'keen_eye'], hidden: 'serene_grace', catchRate: 150, expYield: 58, growth: 'fast', evYield: { spd: 1 },
-    evo: [{ to: 'senbazuru', friendship: 220 }], style: 'special', coverage: ['flying', 'psychic'], habitat: ['sky', 'city'], rarity: 'uncommon',
+    evo: [{ to: 'orifune', item: 'water_stone', campaign: 'mihate' }, { to: 'senbazuru', friendship: 220 }], style: 'special', coverage: ['flying', 'psychic'], habitat: ['sky', 'city'], rarity: 'uncommon',
     dex: { category: 'おりがみモンスター', height: 0.3, weight: 0.1, text: 'いちまいの かみから うまれた。 かぜに ふかれると ぱたぱたと はねて どこまでも とんでいく。' },
     art: 'A tiny origami paper crane creature folded from pink and white washi, with crisp paper wings, a little folded beak and two dot eyes. Delicate and cute.',
   },
@@ -1020,6 +1027,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 準伝説（島と遺跡と空の守り手）─────────
   {
     id: 'shimakujira', num: 143, name: 'シマクジラ', types: ['water', 'grass'], base: [110, 85, 100, 100, 100, 85],
+    eggGroups: ['none'],
     abilities: ['tide_heart'], hidden: 'regenerator', catchRate: 3, expYield: 300, growth: 'slow', evYield: { hp: 3 },
     style: 'special', coverage: ['ice', 'ground'], habitat: ['special'], rarity: 'special',
     dex: { category: 'しまくじらモンスター', height: 12.0, weight: 2400.0, text: 'せなかに サンゴしょうと やしの きを のせて うみを ただよう。 シオサイ島は この せなかから はじまったと いう。' },
@@ -1027,6 +1035,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'enzan', num: 144, name: 'エンザン', types: ['fire', 'ground'], base: [100, 120, 105, 90, 80, 85],
+    eggGroups: ['none'],
     abilities: ['drought'], hidden: 'pressure', catchRate: 3, expYield: 300, growth: 'slow', evYield: { atk: 3 },
     style: 'physical', coverage: ['rock', 'fighting'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'かざんモンスター', height: 3.2, weight: 950.0, text: 'せなかの かこうから ようがんを ふきあげる。 ホムラ島の かざんは この モンスターが しずめていると いう。' },
@@ -1034,6 +1043,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'ginsetsu', num: 145, name: 'ギンセツ', types: ['ice', 'psychic'], base: [90, 75, 90, 120, 115, 90],
+    eggGroups: ['none'],
     abilities: ['snow_warning'], hidden: 'ice_body', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 2, spd: 1 },
     style: 'special', coverage: ['fairy', 'water'], habitat: ['special'], rarity: 'special', ride: true,
     dex: { category: 'ぎんせつモンスター', height: 2.0, weight: 180.0, text: 'オーロラの つのを もつ ぎんいろの しか。 その あしあとには こおりの はなが さき ユキミ島に ゆきを よぶ。' },
@@ -1041,6 +1051,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kagamimori', num: 146, name: 'カガミモリ', types: ['steel', 'fairy'], base: [95, 110, 120, 70, 100, 80],
+    eggGroups: ['none'],
     abilities: ['clear_body'], hidden: 'justified', catchRate: 3, expYield: 300, growth: 'slow', evYield: { def: 3 },
     style: 'physical', coverage: ['psychic', 'rock'], habitat: ['special'], rarity: 'special',
     dex: { category: 'かがみもりモンスター', height: 2.8, weight: 520.0, text: 'だいいせきの おくを まもる ばんにん。 むねの かがみに うつった わるい こころを はねかえすと いう。' },
@@ -1048,6 +1059,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kumoei', num: 147, name: 'クモエイ', types: ['flying', 'psychic'], base: [100, 80, 90, 110, 110, 90],
+    eggGroups: ['none'],
     abilities: ['pressure'], hidden: 'magic_guard', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 1, spd: 2 },
     style: 'special', coverage: ['electric', 'water'], habitat: ['special'], rarity: 'special',
     dex: { category: 'うんかいモンスター', height: 6.0, weight: 300.0, text: 'うんかいを ゆったりと およぐ そらの まもりて。 つばさを ひろげると アマツシマに やさしい かぜが ふく。' },
@@ -1056,6 +1068,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 伝説・幻 ─────────
   {
     id: 'amakakeru', num: 148, name: 'アマカケル', types: ['dragon', 'flying'], base: [105, 140, 100, 130, 100, 105],
+    eggGroups: ['none'],
     abilities: ['sky_sovereign'], hidden: 'multiscale', catchRate: 3, expYield: 340, growth: 'slow', evYield: { atk: 3 },
     style: 'mixed', coverage: ['fire', 'electric'], habitat: ['special'], rarity: 'special',
     dex: { category: 'そらのおうモンスター', height: 7.0, weight: 400.0, text: 'そらを おさめる りゅうの おう。 はばたくと くもが さけて にじが かかる。 アマツシマを うかべていると いう。' },
@@ -1063,6 +1076,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'tsuchinomiya', num: 149, name: 'ツチノミヤ', types: ['ground', 'rock'], base: [120, 140, 130, 90, 100, 100],
+    eggGroups: ['none'],
     abilities: ['sand_stream'], hidden: 'solid_rock', catchRate: 3, expYield: 340, growth: 'slow', evYield: { atk: 1, def: 2 },
     style: 'physical', coverage: ['fighting', 'steel'], habitat: ['special'], rarity: 'special',
     dex: { category: 'だいちのおうモンスター', height: 6.5, weight: 2200.0, text: 'だいちを おさめる おう。 ながい ねむりの あいだに からだの うえに やまや もりが できると いう。' },
@@ -1070,6 +1084,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'kakehashi', num: 150, name: 'カケハシ', types: ['psychic', 'steel'], base: [100, 100, 100, 100, 100, 100],
+    eggGroups: ['none'],
     abilities: ['rune_ward'], hidden: 'serene_grace', catchRate: 3, expYield: 300, growth: 'slow', evYield: { hp: 1, def: 1, spd: 1 },
     style: 'mixed', coverage: ['fairy', 'electric'], habitat: ['special'], rarity: 'special',
     dex: { category: 'はしもりモンスター', height: 1.2, weight: 60.0, text: 'てんの はしを まもる ふしぎな モンスター。 ルーンの ひかりで そらと だいちを つなぎなおす ちからを もつ。' },

@@ -6,6 +6,7 @@ import type { BoostKey, MajorStatus, MoveData, Terrain, Weather } from '../../da
 import { isFainted, type Monster } from '../../game/monster';
 import type { Battle } from './battle';
 import { grounded, ignoresAbility, terrainBlocks } from './calc';
+import { noConfusion } from './mihateAct3';
 import { TERRAIN_NAMES, type Combatant, type Side } from './state';
 
 const STAT_NAMES: Record<BoostKey, string> = {
@@ -17,12 +18,14 @@ const STATUS_TEXT: Record<MajorStatus, string> = {
 };
 const WEATHER_START: Record<Weather, string> = {
   sun: 'ひざしが つよく なった！', rain: 'あめが ふりはじめた！', sand: 'すなあらしが ふきはじめた！', snow: 'ゆきが ふりはじめた！',
+  fog: 'きりが たちこめた！',
 };
 export const WEATHER_END: Record<Weather, string> = {
   sun: 'ひざしが もとに もどった。', rain: 'あめが やんだ。', sand: 'すなあらしが おさまった。', snow: 'ゆきが やんだ。',
+  fog: 'きりが はれた。',
 };
-/** 天気を 8 ターンに のばす 持ち物（道具が あれば） */
-const WEATHER_ROCK: Record<Weather, string> = { sun: 'heat_rock', rain: 'damp_rock', sand: 'smooth_rock', snow: 'icy_rock' };
+/** 天気を 8 ターンに のばす 持ち物（道具が あれば。きり（本編）には ない） */
+const WEATHER_ROCK: Partial<Record<Weather, string>> = { sun: 'heat_rock', rain: 'damp_rock', sand: 'smooth_rock', snow: 'icy_rock' };
 const TERRAIN_START: Record<Terrain, string> = {
   electric: 'あしもとを でんきが かけめぐった！', grassy: 'あしもとに わかばが しげった！',
   psychic: 'あしもとが ふしぎな ちからに つつまれた！', misty: 'あしもとに あさもやが たちこめた！',
@@ -142,6 +145,7 @@ export function confuse(b: Battle, t: Combatant): boolean {
   if (t.v.confusion > 0 || isFainted(t.mon)) return false;
   if (t.ability === 'own_tempo') { b.reveal(t); return false; }
   if (b.field.terrain?.id === 'misty' && grounded(t)) return false;
+  if (noConfusion(b, t)) return false; // 本編: ぎょうじゃ・まもりのしめなわ
   t.v.confusion = 2 + Math.floor(b.rng() * 4);
   b.msg(`${b.nameOf(t)}は こんらんした！`);
   return true;
@@ -155,9 +159,9 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
     if (!d) continue;
     if (d < 0 && !self && src && src.side !== c.side) {
       const ign = ignoresAbility(src, c);
-      if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward')) { b.reveal(c); b.msg(`${b.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
+      if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward' || c.ability === 'ishizue')) { b.reveal(c); b.msg(`${b.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
       if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { b.reveal(c); b.msg(`${b.nameOf(c)}の こうげきは さがらなかった！`); continue; }
-      if (!ign && c.ability === 'keen_eye' && k === 'acc') { b.reveal(c); b.msg(`${b.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
+      if (!ign && (c.ability === 'keen_eye' || c.ability === 'tensoku') && k === 'acc') { b.reveal(c); b.msg(`${b.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
     }
     const cur = c.boosts[k];
     const next = Math.max(-6, Math.min(6, cur + d));
@@ -179,7 +183,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
 /** 天気を変える（5 ターン。天気を のばす 持ち物なら 8 ターン）。fromMove は 技（失敗の言葉を出す） */
 export function setWeather(b: Battle, w: Weather, by: Combatant | null, fromMove: boolean): void {
   if (b.field.weather === w) { if (fromMove) b.msg('しかし うまく きまらなかった！'); return; }
-  const rock = !!by?.mon.item && ITEMS[by.mon.item]?.held === WEATHER_ROCK[w];
+  const rock = !!by?.mon.item && !!WEATHER_ROCK[w] && ITEMS[by.mon.item]?.held === WEATHER_ROCK[w];
   b.field.weather = w;
   b.field.weatherTurns = rock ? 8 : 5;
   b.ev.push({ t: 'weather', weather: w });

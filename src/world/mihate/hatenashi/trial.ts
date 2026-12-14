@@ -190,9 +190,9 @@ export const TRIAL_WADACHI: MapDef = {
       script: async (s) => talk(s, 'koma', null, 'こどもの まうしろから あるく！\nこまったら かね！') },
     { kind: 'trigger', x: 14, y: 23, w: 1, h: 1, showIf: HF.wadachiReunion, hideIf: HF.trialKoma, script: komaGuide },
     // しるべの でし（各区画の 出口の よこ）
-    { kind: 'trainer', x: 12, y: 14, trainer: 'mh_tr_wadachi_1', sprite: 'ace_m', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 12, y: 8, trainer: 'mh_tr_wadachi_2', sprite: 'hiker', facing: 'right', sight: 2 },
-    { kind: 'trainer', x: 12, y: 4, trainer: 'mh_tr_wadachi_3', sprite: 'ace_f', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 12, y: 14, trainer: 'mh_tr_wadachi_1', sprite: 'mh_herder', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 12, y: 8, trainer: 'mh_tr_wadachi_2', sprite: 'mh_herder', facing: 'right', sight: 2 },
+    { kind: 'trainer', x: 12, y: 4, trainer: 'mh_tr_wadachi_3', sprite: 'mh_herder', facing: 'right', sight: 2 },
     { kind: 'npc', x: 16, y: 8, sprite: 'lass', facing: 'left', move: 'still', script: async (s) => {
       await s.say('まきばの かぜの ゆかは\nひると よるで むきが かわる。', 'しるべの でし');
       await s.say('でも どっちの じかんでも\nちゃんと とける ように なってるよ。', 'しるべの でし');

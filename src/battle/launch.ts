@@ -2,7 +2,7 @@
  * フィールドから戦闘を始める入口（野生・トレーナー）と、全滅したときの処理。
  */
 import type { Game } from '../engine/scene';
-import { createMonster, isFainted, maxHp } from '../game/monster';
+import { createMonster, isFainted, maxHp, type Monster } from '../game/monster';
 import { healParty, markSeen } from '../game/state';
 import type { FieldScene } from '../overworld/field';
 import { MessageScene } from '../ui/message';
@@ -18,6 +18,8 @@ import { whiteoutLoss } from '../game/relief';
 import { applyForm, refreshForms } from '../game/forms';
 import { fieldFormEnv } from '../overworld/fieldTime';
 import { trainerCutIn } from '../ui/cutIn';
+import { bumpResearch, noteSeen } from '../game/research';
+import { worldEnv } from '../game/weather';
 
 export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResult> {
   return new Promise((resolve) => {
@@ -25,9 +27,17 @@ export function startBattle(game: Game, setup: BattleSetup): Promise<BattleResul
     game.audio.sfx(setup.legend || setup.symbol ? 'strongEncounter' : 'encounter');
     game.scenes.push(new BattleScene(game, setup, (r) => {
       void game.audio.popBgm();
+      // 図鑑の 調査: 倒した 相手（バトル施設は 数えない。docs/v2/FEATURES.md §9）
+      if (!setup.facility) for (const m of setup.enemy) if (m.hp <= 0) bumpResearch(game.save, m.species, 'defeated');
       resolve(r);
     }));
   });
+}
+
+/** 図鑑の 調査: 見た（いまの 時間帯・天気も） */
+function researchSeen(game: Game, species: string): void {
+  const env = worldEnv();
+  noteSeen(game.save, species, { time: env.time, weather: env.weather });
 }
 
 /** マップのテーマと場所から戦闘背景を決める */
@@ -45,9 +55,27 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
 }
 
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
-  opts: { place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild } = {}): Promise<BattleResult> {
+  opts: {
+    place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild;
+    /** カプセルを つかえない（伝説の 試しの 戦い） */
+    noCatch?: boolean;
+    /** 戦いの 曲（省略は legend なら legend_battle、ほかは wild_battle） */
+    bgm?: string;
+    /** 色ちがいの 確率（連鎖・おまもり。game/chain.ts）と 持っている 道具（game/wildItems.ts）。草むらなどの 野生が わたす */
+    shinyChance?: number; item?: string | null;
+    /** うろつく 野生（にげる。BattleOpts.wildFlee） */
+    wildFlee?: boolean;
+    /**
+     * 戦いの まえに 相手を ととのえる（うろつく 野生の のこりの HP・状態。world/mihate/postgame2/hoshiyomi.ts）。
+     * うけとった モンスターは 戦いの あとも おなじ もの なので、 よびだした がわで のこりを よめる
+     */
+    setup?: (mon: Monster) => void;
+  } = {}): Promise<BattleResult> {
   const b = opts.build;
-  const mon = createMonster(species, level, { hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? null });
+  const mon = createMonster(species, level, {
+    hidden: opts.symbol, moves: b?.moves ?? opts.moves, metMap: field.map.id, nature: b?.nature, item: b?.item ?? opts.item ?? null,
+    shinyChance: opts.shinyChance,
+  });
   // 姿（天気・潮）は 出会った ときに きまる。手持ちも 戦闘の はじめに きめなおす（game/forms.ts）
   const env = fieldFormEnv(field);
   applyForm(mon, env);
@@ -57,18 +85,23 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
   if (b?.evs) Object.assign(mon.evs, b.evs);
   if (b?.ability) mon.ability = b.ability;
   mon.hp = maxHp(mon);
+  opts.setup?.(mon);
   markSeen(game.save, species);
+  researchSeen(game, species);
   const r = await startBattle(game, {
     kind: 'wild',
     enemy: [mon],
     bg: opts.bg ?? battleBgFor(field.map.def, opts.place ?? 'grass'),
-    bgm: opts.legend ? 'legend_battle' : 'wild_battle',
+    bgm: opts.bgm ?? (opts.legend ? 'legend_battle' : 'wild_battle'),
     noRun: opts.noRun,
     legend: opts.legend,
     symbol: opts.symbol,
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
     weather: battleWeatherOf(field.weather),
-    opts: { ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}) },
+    opts: {
+      ...wildBattleOpts(difficultyOf(game.save.settings), game.save.campaign), ...(b?.aura ? { startBoosts: b.aura } : {}), ...(opts.noCatch ? { noCatch: true } : {}),
+      ...(opts.wildFlee ? { wildFlee: true } : {}),
+    },
   });
   if (r === 'lose') await whiteout(game, field);
   return r;
@@ -87,7 +120,7 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
   // 証の 数で 手持ちの 段を えらんでから むずかしさの 補正（docs/v2/FEATURES.md §11）
   const enemy = buildTrainerParty(tr, d, game.save.badges.length);
   refreshForms([...enemy, ...game.save.party], fieldFormEnv(field));
-  for (const m of enemy) markSeen(game.save, m.species);
+  for (const m of enemy) { markSeen(game.save, m.species); researchSeen(game, m.species); }
   // 顔絵の ある トレーナー（ライバル・試練の主・幹部）は 名前の 帯と 顔絵の カットイン（ui/cutIn.ts）
   await trainerCutIn(game, tr);
   const p = opts.partner;
@@ -98,10 +131,11 @@ export async function startTrainerBattle(game: Game, field: FieldScene, tr: Trai
     bg: BOSS_CLASS.test(tr.cls) ? (field.map.def.battleBg ?? 'trial') : battleBgFor(field.map.def),
     bgm: tr.bgm ?? 'trainer_battle',
     canLose: opts.canLose,
-    place: 'other',
+    // 洞窟の 中の トレーナー戦も cave（ほしあかり。カプセルは トレーナー戦では つかわない）
+    place: field.map.def.theme === 'cave' ? 'cave' : 'other',
     weather: battleWeatherOf(field.weather),
     format: p ? 'double' : tr.format,
-    opts: trainerBattleOpts(tr, d, game.save.settings),
+    opts: trainerBattleOpts(tr, d, game.save.settings, game.save.campaign),
     ...(p ? { partner: { def: p, party: buildPartnerParty(p, game.save.badges.length) } } : {}),
   });
   if (p && r === 'win' && !partyAlive(game)) healParty(game.save);
@@ -119,6 +153,8 @@ export const DOUBLE_DECLINE = 'モンスターが 2ひき いないと しょう
 /** 全滅: お金を少し失って、最後に休んだ場所へ戻る */
 export async function whiteout(game: Game, field: FieldScene): Promise<void> {
   const s = game.save;
+  // うつろいの いせきの 探検中: お金は へらず、遺跡の 入口へ もどって 探検を おえる（world/mihate/utsuroi/flow.ts）
+  if (s.utsuroi?.run) { await (await import('../world/mihate/utsuroi/flow')).ruinsWhiteout(game, field); return; }
   const top = Math.max(1, ...s.party.map((m) => m.level));
   // 半分より 多くは おとさない・さいごの 500 リンは のこる（src/game/relief.ts）
   const lost = whiteoutLoss(s.money, top, s.badges.length);

@@ -36,6 +36,11 @@ export interface Monster {
   metLevel: number;
   /** 姿（SpeciesData.forms の key。省略は ふだんの 姿。きめかたは game/forms.ts） */
   formKey?: string;
+  /**
+   * タマゴ（docs/v2/FEATURES.md §7。steps は かえるまでの 歩数）。タマゴの あいだは 戦えない・連れ歩かない・経験値を もらわない
+   * （isFainted が true を かえすので 戦闘・先頭・全滅の 判定から はずれる）。かえったら 消す
+   */
+  egg?: { steps: number };
   /** 進化しない（進化をキャンセルした・とどまりのいし）ときの記録は持たない。毎回たずねる */
 }
 
@@ -57,7 +62,13 @@ export function speciesOf(m: Monster): SpeciesData {
 }
 
 export function displayName(m: Monster): string {
+  if (m.egg) return 'タマゴ';
   return m.nickname || speciesOf(m).name;
+}
+
+/** タマゴか */
+export function isEgg(m: Pick<Monster, 'egg'>): boolean {
+  return !!m.egg;
 }
 
 export function calcStat(s: SpeciesData, key: StatKeyHp, level: number, ev: number, natureId: string): number {
@@ -132,8 +143,9 @@ export function createMonster(speciesId: string, level: number, opts: CreateOpts
   return m;
 }
 
+/** たたかえない（ひんし、または タマゴ）。戦闘・先頭・つれあるき・経験値・全滅の 判定は みな これを 見る */
 export function isFainted(m: Monster): boolean {
-  return m.hp <= 0;
+  return m.hp <= 0 || !!m.egg;
 }
 
 /** 全回復（いこいのいえ） */
@@ -224,11 +236,15 @@ export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: s
   for (const e of s.evo ?? []) {
     if (!SPECIES[e.to]) continue;
     if (!envMatches(e, env)) continue;
+    // 地方・持ち物・場所の 条件（本編。docs/v2/MONSTERS.md §8.3）
+    if (e.campaign && env.campaign !== e.campaign) continue;
+    if (e.heldItem && m.item !== e.heldItem) continue;
     if (trigger.item) { if ('item' in e && e.item === trigger.item) return e.to; continue; }
     if (!trigger.level) continue;
     if ('level' in e && m.level >= e.level) return e.to;
     if ('friendship' in e && m.friendship >= e.friendship) return e.to;
     if ('levelMove' in e && m.moves.some((x) => x.id === e.levelMove)) return e.to;
+    if ('levelUp' in e) return e.to; // どの レベルでも（time・weather・area は 上の envMatches で みた）
   }
   return null;
 }
@@ -237,6 +253,8 @@ export function evolutionTarget(m: Monster, trigger: { level?: boolean; item?: s
 export function evolve(m: Monster, to: string): string[] {
   const oldMax = maxHp(m);
   const oldSpecies = speciesOf(m);
+  // 持ち物を 持たせて 進化したら その 持ち物は なくなる
+  if (oldSpecies.evo?.some((e) => e.to === to && e.heldItem && e.heldItem === m.item)) m.item = null;
   m.species = to;
   delete m.formKey; // 姿は 進化先で きめなおす（game/forms.ts）
   const s = speciesOf(m);

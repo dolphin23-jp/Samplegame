@@ -10,6 +10,7 @@ import { ignoresAbility, other, selfTargeted, terrainBlocks } from './calc';
 import { boost, confuse, damage, heal, pos, rememberItem, setHp, setStatus, setTerrain, setWeather, tryStatus } from './effects';
 import { finish } from './faint';
 import { boostsOf, keepsItem, restSleep, statusMoveV2 } from './mihate';
+import { anchored, clearFog } from './mihateAct3';
 import { freshBoosts, type Combatant, type Side } from './state';
 import { switchTo } from './switching';
 
@@ -30,7 +31,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   }
   if (mv.weather) { setWeather(b, mv.weather, c, true); return; }
   if (mv.terrain) { setTerrain(b, mv.terrain, c, true); return; }
-  if (statusMoveV2(b, c, mv)) return;
+  if (statusMoveV2(b, c, mv, t)) return;
   switch (mv.special) {
     case 'protect':
     case 'endure': {
@@ -75,6 +76,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       b.msg(`${b.nameOf(c)}は ぐっすり ねむって げんきに なった！`);
       return;
     case 'roar': {
+      if (anchored(b, t)) return; // 本編: いしずえ
       if (b.isWild) {
         if (b.opts.noRun && c.side === 0) return fail();
         b.msg(c.side === 0 ? `${b.nameOf(t)}は おどろいて にげだした！` : `${b.nameOf(t)}は おいはらわれて しまった！`);
@@ -191,10 +193,11 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     }
     case 'defog': {
       for (const s of [0, 1] as Side[]) {
-        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0;
+        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false;
         b.sides[s].reflect = 0; b.sides[s].lightScreen = 0;
       }
       b.msg('きりを はらって ばを きれいに した！');
+      clearFog(b); // 本編: 戦闘の 天気の きりも はらう
       boost(b, t, { eva: -1 }, false, c);
       return;
     }

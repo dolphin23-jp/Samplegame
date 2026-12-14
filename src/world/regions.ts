@@ -168,6 +168,15 @@ const MIHATE_BGM = [
   'mh_title', 'mh_home', 'mh_niihari', 'mh_route_a', 'mh_motoi', 'mh_institute', 'mh_plains', 'mh_plains_night', 'mh_wadachi',
   'mh_trial', 'mh_yohaku', 'mh_wild_battle', 'mh_trainer_battle', 'mh_rival_battle', 'mh_leader_battle', 'mh_yohaku_battle',
   'mh_tag_battle',
+  // 2 回目の 15 曲（docs/v2/MUSIC.md §2。マップが まだ 無い 場所の 曲も 先に 入れておく）
+  'mh_marsh', 'mh_takayuka', 'mh_canyon', 'mh_benigara', 'mh_cavern', 'mh_mystery', 'mh_dojo', 'mh_watashi', 'mh_river',
+  'mh_route_b', 'mh_yotsutsuji', 'mh_admin_battle', 'mh_sad', 'mh_niihari_night', 'mh_motoi_night',
+  // 第2幕の 5 曲と 夜 4 曲（docs/v2/MUSIC.md §2。砂漠・雪の森・ソコゾラの マップは まだ 無い）
+  'mh_desert', 'mh_fuigo', 'mh_taiga', 'mh_shirakaba', 'mh_sokozora', 'mh_desert_night', 'mh_taiga_night',
+  'mh_yotsutsuji_night', 'mh_wadachi_night',
+  // 第3幕・終章・クリア後の 9 曲と 夜 2 曲（docs/v2/MUSIC.md §2。ノロシ・霧の海・あまのふち・塔などの マップは まだ 無い）
+  'mh_noroshi', 'mh_fogsea', 'mh_highland', 'mh_tower', 'mh_kayoiji', 'mh_usuzumi_battle', 'mh_legend_battle',
+  'mh_kuga_battle', 'mh_ending', 'mh_noroshi_night', 'mh_fogsea_night',
 ];
 /** 環境音（public/audio/amb。docs/v2/MUSIC.md §6）。マップの ambience からも 拾うが、マップが そろうまでは ぜんぶ 入れる */
 const MIHATE_AMB = AMBIENCE_IDS;
@@ -191,12 +200,14 @@ export const REGIONS: readonly RegionDef[] = [
     name: 'ミハテ',
     maps: MIHATE_MAPS,
     trainers: MIHATE_TRAINERS,
-    extraBgm: MIHATE_BGM,
+    // バトル施設の 写し（「ミハテの ルール」）の あるじの 曲は 体験版と おなじ
+    extraBgm: [...MIHATE_BGM, 'leader_battle', 'champion_battle'],
     // マップが まだ 無いので 本編の 種族（姿ちがいも）は ぜんぶ ここに 書く
     extraSpecies: MIHATE_SPECIES_LIST.map((s) => s.id),
     // 主な 人物の 絵（マップが まだ 少ないので CAST から。world/mihate/cast.ts）と 会話の 顔絵
-    extraChars: Object.values(CAST).map((c) => c.char),
-    extraTrainerSprites: Object.values(CAST).map((c) => c.trainer),
+    // バトル施設の 写し（クリア後の アマツシマ。「ミハテの ルール」）の あるじ・あいての 絵も
+    extraChars: [...Object.values(CAST).map((c) => c.char), FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],
+    extraTrainerSprites: [...Object.values(CAST).map((c) => c.trainer), FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],
     extraFaces: castFaceIds(),
     extraFiles: MIHATE_AMB.flatMap((id) => [`audio/amb/${id}.m4a`, `audio/amb/${id}.json`]),
   },

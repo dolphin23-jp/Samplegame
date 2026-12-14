@@ -82,6 +82,8 @@ const BASE: ItemData[] = [
   I({ id: 'learn_egg', name: 'ひらめきのたまご', pocket: 'held', price: 0, held: 'lucky_egg', desc: 'もたせると もらえる けいけんちが 1.5ばいに なる。' }),
   I({ id: 'luck_coin', name: 'きんうんのこばん', pocket: 'held', price: 0, held: 'amulet_coin', desc: 'もたせると たたかいで もらえる おかねが 2ばいに なる。' }),
   I({ id: 'stay_stone', name: 'とどまりのいし', pocket: 'held', price: 3000, held: 'everstone', desc: 'もたせると しんかしなくなる。' }),
+  // あずかりや（docs/v2/FEATURES.md §7）: もたせた ほうの 性格が タマゴに うけつがれる（戦闘では 効かない）
+  I({ id: 'kawarazu_omamori', name: 'かわらずのおまもり', pocket: 'held', price: 0, held: 'inherit_nature', desc: 'もたせて あずかりやに あずけると おなじ せいかくの タマゴが うまれる。' }),
   I({ id: 'long_clay', name: 'ながもちのねんど', pocket: 'held', price: 0, held: 'light_clay', desc: 'ひかりの かべなどが 8ターン つづくように なる。' }),
   I({ id: 'ember_orb', name: 'ひだねのたま', pocket: 'held', price: 0, held: 'flame_orb', desc: 'ターンの おわりに もちぬしを やけどに する。' }),
   I({ id: 'poison_orb', name: 'どくのたま', pocket: 'held', price: 0, held: 'toxic_orb', desc: 'ターンの おわりに もちぬしを もうどくに する。' }),
@@ -103,9 +105,12 @@ const BASE: ItemData[] = [
   I({ id: 'dawn_stone', name: 'あけぼのいし', pocket: 'evolution', price: 0, evolve: true, desc: 'よあけの そらの いろの いし。ある モンスターを しんかさせる。' }),
   I({ id: 'shiny_stone', name: 'きらめきいし', pocket: 'evolution', price: 0, evolve: true, desc: 'まぶしく かがやく いし。ある モンスターを しんかさせる。' }),
   I({ id: 'rune_stone', name: 'ルーンいし', pocket: 'evolution', price: 0, evolve: true, desc: 'いにしえの もじが きざまれた いし。ある モンスターを しんかさせる。' }),
+  // 本編（ミハテ）: ホレワンに もたせて レベルアップ → カギワケ（docs/v2/MONSTERS.md §8.7。進化すると なくなる）
+  I({ id: 'dowsing_pendulum', name: 'さぐりのふりこ', pocket: 'evolution', price: 0, desc: 'ちかの みずを さがす しんちゅうの ふりこ。もたせて レベルが あがると しんかする モンスターが いる。' }),
 
   // ---- 大事なもの
   I({ id: 'dex', name: 'モンスターずかん', pocket: 'key', price: 0, desc: 'であった モンスターを きろくする ずかん。' }),
+  I({ id: 'hikari_omamori', name: 'ひかりのおまもり', pocket: 'key', price: 0, desc: 'ずかんを うめた あかし。 もっていると いろちがいの モンスターに であいやすく なる。' }),
   I({ id: 'learn_ring', name: 'がくしゅうのわ', pocket: 'key', price: 0, desc: 'たたかって いない なかまも けいけんちを もらえる。つかうと オンと オフが きりかわる。' }),
   I({ id: 'tide_board', name: 'うしおボード', pocket: 'key', price: 0, desc: 'みずの うえを わたれる ボード。みずべで つかう。' }),
   I({ id: 'wind_feather', name: 'かぜのはね', pocket: 'key', price: 0, desc: 'いちど いった まちへ かぜに のって とんで いける。' }),
@@ -115,6 +120,9 @@ const BASE: ItemData[] = [
   I({ id: 'old_shell', name: 'うずまきのかせき', pocket: 'key', price: 0, desc: 'うずまきの かたちを した かせき。' }),
   I({ id: 'old_wing', name: 'ひれのかせき', pocket: 'key', price: 0, desc: 'おおきな せびれの あとが のこる かせき。' }),
   I({ id: 'old_bone', name: 'くびながのかせき', pocket: 'key', price: 0, desc: 'とても ながい くびの ほねの かせき。' }),
+  // 本編（ミハテ）の うつろいの遺跡の かせき（speciesMihateAct3.ts の MIHATE_FOSSILS。よみがえらせる 場所は まだ ない）
+  I({ id: 'fang_fossil', name: 'きばのかせき', pocket: 'key', price: 0, desc: 'ながく するどい きばの かせき。うつろいの いせきで みつかる。' }),
+  I({ id: 'antler_fossil', name: 'おおつののかせき', pocket: 'key', price: 0, desc: 'てのひらの ような おおきな つのの かせき。うつろいの いせきで みつかる。' }),
   I({ id: 'parcel', name: 'おとどけもの', pocket: 'key', price: 0, desc: 'いらいで あずかった にもつ。 とどけさきの ひとに わたそう。' }),
   I({ id: 'sky_key', name: 'てんのかぎ', pocket: 'key', price: 0, desc: 'てんの はしを ひらく かぎ。ルーンが あおく ひかっている。' }),
 
@@ -126,6 +134,7 @@ const BASE: ItemData[] = [
   I({ id: 'yojinobori', name: 'よじのぼりづな', pocket: 'key', price: 0, desc: 'つたの はった がけを のぼる つな。がけに むかって うえへ あるくと のぼれる。' }),
   I({ id: 'mogurimen', name: 'もぐりめん', pocket: 'key', price: 0, desc: 'ふかい ふちに もぐれる めん。ふちの うえで しらべると みずの そこへ いける。' }),
   I({ id: 'kazauke', name: 'かざうけのほ', pocket: 'key', price: 0, desc: 'かぜを うける ちいさな ほ。とびだしだいの うえで しらべると ひくい ところへ すべるように とべる。' }),
+  I({ id: 'shirube_bell', name: 'しるべのすず', pocket: 'key', price: 0, desc: 'そくずいんの すず。ならすと いちど いった まちの しるべへ わたって いける。' }),
   I({ id: 'harikobako', name: 'おばあちゃんのはりばこ', pocket: 'key', price: 0, desc: 'おばあちゃんから もらった ふるい はりばこ。きりの なかで まよったら この はりを みなさい と いわれた。' }),
   // ---- 本編 第1幕 東（ハテナシ・ワダチ。docs/v2/STORY.md §11.31）
   I({ id: 'caravan_lantern', name: 'きゃらばんランタン', pocket: 'key', price: 0, desc: 'ワダチの きゃらばんの ランタン。 よるの のえいちに いる なかまに とどけよう。' }),
@@ -133,12 +142,66 @@ const BASE: ItemData[] = [
   I({ id: 'herd_fluff', name: 'ふわふわのけ', pocket: 'key', price: 0, desc: 'むれの こが おとした やわらかい け。 くらやの じいさんが あつめている。' }),
   I({ id: 'watabou_seed', name: 'わたぼうしのたね', pocket: 'held', price: 0, held: 'type_boost', heldType: 'flying', desc: 'かぜみちで ひろった わたげの たね。 もたせると ひこうタイプの わざが すこし つよくなる。' }),
   I({ id: 'tm_normal', name: 'まきもの のかけ', pocket: 'tm', price: 0, tmMove: 'nokake', desc: 'のかけを おぼえさせる まきもの。 だれでも おぼえられる まいにちの わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第1幕 西（アシナミ・タカユカ）
+  I({ id: 'bitter_grass', name: 'にがくさ', pocket: 'key', price: 0, desc: 'ひきしおの どろに だけ はえる にがい くさ。 くすりやの こが あつめている。' }),
+  I({ id: 'herb_mud', name: 'どろの くすりぐさ', pocket: 'key', price: 0, desc: 'ひきしおの どろに はえる くすりぐさ。 ねつさましの もとに なる。' }),
+  I({ id: 'reed_flower', name: 'あしの はな', pocket: 'key', price: 0, desc: 'みちしおの ときだけ ひらく うきあしの はな。' }),
+  I({ id: 'glow_moss', name: 'ひかりごけ', pocket: 'key', price: 0, desc: 'よるに あおく ひかる こけ。 くすりの しあげに つかう。' }),
+  I({ id: 'fever_medicine', name: 'ねつさましの くすり', pocket: 'key', price: 0, desc: 'ヒシが つくった ねつさましの くすり。 とても にがい。' }),
+  I({ id: 'tower_journal', name: 'たいいんの にっし', pocket: 'key', price: 0, desc: 'しずみ みはりとうで みつけた ふるい にっし。 りょうしの おかみさんに とどけよう。' }),
+  I({ id: 'tm_poison', name: 'まきもの どくのぬめり', pocket: 'tm', price: 0, tmMove: 'doku_no_numeri', desc: 'どくのぬめりを おぼえさせる まきもの。 どくの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 第1幕 南（ベニガラだに・ベニガラまち）
+  I({ id: 'beni_shirube', name: 'ベニガラのしるべいし', pocket: 'key', price: 0, desc: 'ヨハクだんが うえの ふちから ぬいた しるべいし。 もとの あなに もどそう。' }),
+  I({ id: 'beni_kakera', name: 'あかいいしのかけら', pocket: 'key', price: 0, desc: 'だんの いきどまりで ひろった あかい いしの かけら。 えのぐやが あつめている。' }),
+  I({ id: 'hani_enogu', name: 'ハニのえのぐ', pocket: 'key', price: 0, desc: 'ハニが ねった あかい えのぐ。 にもつに ぬると すこし あかく みえる……かも しれない。' }),
+  I({ id: 'tm_ground', name: 'まきもの どしんどしん', pocket: 'tm', price: 0, tmMove: 'doshin_doshin', desc: 'どしんどしんを おぼえさせる まきもの。 じめんを ふみならす ちからの わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第2幕 西（イサゴの うみ・フイゴ）
+  I({ id: 'satetsu', name: 'さてつ', pocket: 'key', price: 0, desc: 'よるの すなてつの すじで ひろった くろい すな。 じしゃくに くっつく。 かじやの でしが あつめている。' }),
+  I({ id: 'kita_jishaku', name: 'きたさしいし', pocket: 'key', price: 0, desc: 'うもれた かんそくじょの おくに あった じしゃくの いし。 ほんとうの きたを さす という。' }),
+  I({ id: 'tm_steel', name: 'まきもの かなづちうち', pocket: 'tm', price: 0, tmMove: 'kanazuchi_uchi', desc: 'かなづちうちを おぼえさせる まきもの。 はがねの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 第2幕 東（ネユキの もり・シラカバむら）
+  I({ id: 'yuki_kinomi', name: 'ゆきのしたのきのみ', pocket: 'key', price: 0, desc: 'ふかい ゆきの したで あまく なった あかい きのみ。 シラカバの きこりが あつめている。' }),
+  I({ id: 'tm_ice', name: 'まきもの れいきビーム', pocket: 'tm', price: 0, tmMove: 'reiki_beam', desc: 'れいきビームを おぼえさせる まきもの。 つめたい ひかりを うつ こおりの わざ。 なんどでも つかえる。' }),
   // ---- 本編（ミハテ）の 物語の だいじなもの（docs/v2/STORY.md §11.31）
   I({ id: 'sokuzucho', name: 'そくずちょう', pocket: 'key', price: 0, desc: 'あるいた ところが ちずに なる ふしぎな ちょうめん。めじるしを しらべると かきこまれる。' }),
   I({ id: 'wansho', name: 'みならいのわんしょう', pocket: 'key', price: 0, desc: 'そくずいんの みならいの しるし。これが あれば ミハテの どこでも はかる ことが できる。' }),
   I({ id: 'hakarizao', name: 'はかりざお', pocket: 'key', price: 0, desc: 'めもりの ついた ながい さお。みなとの じむしょへ とどける。' }),
   I({ id: 'in_letter', name: 'いんちょうのてがみ', pocket: 'key', price: 0, desc: 'クガいんちょうの てがみ。ワダチむらの くらやさんへ とどける。なかみは ないしょ。' }),
+  I({ id: 'fune_ita', name: 'わたしぶねのいた', pocket: 'key', price: 0, desc: 'きりに のまれた わたしぶねの いた。 せんどうが あつめている。' }),
+  I({ id: 'fune_kaji', name: 'ふるいかじ', pocket: 'key', price: 0, desc: 'わたしの ふるい くらに あった かじ。 むかしの わたしぶねの もの らしい。' }),
+  I({ id: 'ichiba_tsutsumi', name: 'いちばのつつみ', pocket: 'key', price: 0, desc: 'ヨツツジの いちばの おばさんに たのまれた ひがわりの しな。 まちの ひとへ とどける。' }),
   I({ id: 'nao_ruler', name: 'かすれたものさし', pocket: 'key', price: 0, desc: 'めもりの かすれた ものさし。みならいの ナオの もの。' }),
+  // ---- 本編 第2幕 南（ソコゾラ）
+  I({ id: 'so_shirube', name: 'ソコゾラのしるべいし', pocket: 'key', price: 0, desc: 'ヨハクだんが ほしぞこの ほらから ぬいた しるべいし。 もとの だいに もどそう。' }),
+  I({ id: 'hoshidane', name: 'ほしのたね', pocket: 'key', price: 0, desc: 'きりしょうの ねもとで みつかった ちいさな けっしょう。 なかで ほしが ゆれている。' }),
+  I({ id: 'tm_psychic', name: 'まきもの ひらめきずつき', pocket: 'tm', price: 0, tmMove: 'hirameki_zutsuki', desc: 'ひらめきずつきを おぼえさせる まきもの。 ひらめきの ちからで ぶつかる わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第3幕 西（ミシラズの うみ・ミツケじま）
+  I({ id: 'tm_fairy', name: 'まきもの ゆめいろのひかり', pocket: 'tm', price: 0, tmMove: 'yumeiro_hikari', desc: 'ゆめいろのひかりを おぼえさせる まきもの。 フェアリーの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 第3幕 東（あまのふち・イタダキむら）
+  I({ id: 'tm_fighting', name: 'まきもの いきつぎパンチ', pocket: 'tm', price: 0, tmMove: 'ikitsugi_punch', desc: 'いきつぎパンチを おぼえさせる まきもの。 かくとうの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 第3幕の おわり（ツヅリの 寝返り・きりの ね。docs/v2/STORY.md §2.5・§5.5 C5〜C10）
+  I({ id: 'ura_nisshi', name: 'うらにっしのうつし', pocket: 'key', price: 0, desc: 'ツヅリが うつした スミナワ ハジメの うら にっし。 「わたしは そらが ほしかった」と かいてある。' }),
+  I({ id: 'kiribue_kakera', name: 'きりぶえのかけら', pocket: 'key', price: 0, desc: 'ツヅリが こわした きりぶえの かけら。 ふいても もう なにも ならない。' }),
+  I({ id: 'tsuzuri_letter', name: 'ツヅリのてがみ', pocket: 'key', price: 0, desc: 'ツヅリが はじめて いえに かいた てがみ。 モトイの スミナワ ちずてんへ とどける。' }),
+  I({ id: 'suminawa_fuda', name: 'スミナワのふだ', pocket: 'key', price: 0, desc: 'すみなわと おもりの もんが はいった ふだ。 スミナワけの ともだちの しるし。' }),
+  // ---- 本編 クリア後（雲の通い路。docs/v2/STORY.md §5.7）
+  I({ id: 'kuuro_pass', name: 'くうろのゆるしぶみ', pocket: 'key', price: 0, desc: 'そくずいんの いんちょうが かいた ゆるしの ふみ。 てんそくの とうの うえから くもの かよいじへ ふみだせる。' }),
+  // ---- 本編 クリア後 B（霧守の 依頼。docs/v2/STORY.md §5.7）
+  I({ id: 'kirimori_fumi', name: 'きりもりのふみ', pocket: 'key', price: 0, desc: 'きりもりに なった ウスズミが かいた ふみ。 ニイハリの イトへ とどける。' }),
+  I({ id: 'kiri_lantern', name: 'きりのランタン', pocket: 'key', price: 0, desc: 'きりもりが よぎりで つかう ランタン。 ガラスに うすく すみの あとが ある。' }),
+  // ---- 本編の 依頼の のこり（docs/v2/STORY.md §7。world/mihate/irai/）
+  I({ id: 'nagame_sketch', name: 'ナガメのスケッチ', pocket: 'key', price: 0, desc: 'ナガメが かいた いきものの すみかの スケッチ。 ずかんの すみかの ちずが こまかく なる。' }),
+  I({ id: 'tm_water', name: 'まきもの しおどきのなみ', pocket: 'tm', price: 0, tmMove: 'shiodoki_no_nami', desc: 'しおどきのなみを おぼえさせる まきもの。 みずの なかまが おぼえられる。 なんどでも つかえる。' }),
+  I({ id: 'maigo_tegami', name: 'まいごのてがみ', pocket: 'key', price: 0, desc: 'あてなの きえた ふるい てがみ。 けしいんを たよりに だしぬしを たどる。' }),
+  I({ id: 'soratsugi_medal', name: 'ふたつぞらのメダル', pocket: 'key', price: 0, desc: 'ツクモはかせが くれた きねんの メダル。 ふたつの そらを つなぐ みちが きざまれている。' }),
+  I({ id: 'kei_bento', name: 'ケイのべんとう', pocket: 'key', price: 0, desc: 'ケイの おかあさんが つくった べんとう。 まだ あたたかい。' }),
+  I({ id: 'kei_tegami', name: 'ケイのてがみ', pocket: 'key', price: 0, desc: 'ケイが おかあさんに かいた てがみ。 じが すこし ゆれている。' }),
+  I({ id: 'suminawa_rashin', name: 'スミナワのらしん', pocket: 'held', price: 0, held: 'wide_lens', desc: 'スミナワけに つたわる ふるい らしん。 もたせると わざの めいちゅうが すこし あがる。' }),
+  I({ id: 'nushi_tategami', name: 'ぬしのたてがみ', pocket: 'held', price: 0, held: 'type_boost', heldType: 'normal', desc: 'はらの ぬしの たてがみ。 もたせると ノーマルタイプの わざが すこし つよくなる。' }),
+  I({ id: 'fune_nafuda', name: 'ふねのなふだ', pocket: 'key', price: 0, desc: 'かわぞこに しずんでいた わたしぶねの なふだ。 せんどうが さがしている。' }),
+  I({ id: 'ikimono_chizu', name: 'いきものちず', pocket: 'key', price: 0, desc: 'ハコベが かいた いきものの ちず。 ちずで えらんだ ばしょに まだ つかまえて いない こが どれだけ いるか わかる。' }),
+  I({ id: 'fuuji_utsushi', name: 'ふうじきろくのうつし', pocket: 'key', price: 0, desc: 'ふうじ しょこの きろくの うつし。 ヨツツジの ぶんしょと ノロシの ぜんせんじょへ とどける。' }),
+  I({ id: 'kuga_sao', name: 'いんちょうのはかりざお', pocket: 'held', price: 0, held: 'scope_lens', desc: 'クガいんちょうが つかった はかりざお。 もたせると わざが きゅうしょに あたりやすく なる。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

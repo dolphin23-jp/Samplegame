@@ -151,6 +151,12 @@ p9 note: the first p9 request (swimsuits, three references) was blocked by the p
 | tower | 6×8 (3,7) | 192×285 | sheet_b9_gpt.webp | a stout sacred temple tower that is only a little taller than wide (height about 1.4… |
 | cave_mouth | 3×3 (1,2) | 96×78 | sheet_b7_gpt.webp | a cave entrance, about as wide as tall: a rounded mound of grey-brown boulders and rock… |
 | kazashirube | 8×6 (4,5) | 247×248 | sheet_b10_gpt.webp | another design of the same kind of hall (a grand hall for monster battles on a windy sky island): pale cream walls with teal pillars, deep blue roof with upturned eaves, round lookout tower with a golden wind-vane arrow and a pinwheel, blue feather banners… |
+| market | 8×4 (4,3) | 256×162 | sheet_b11_gpt.webp | a covered market hall of a highland stone town: a huge striped saffron-and-cream canvas roof on timber posts, a fieldstone base, produce stalls, paper lanterns (Mihate, Yotsutsuji; the hole behind the open entrance is filled by `fillholes.py`) |
+| cave_house_a | 5×5 (2,4) | 158×168 | sheet_b12.webp | a small cozy cave dwelling of dark blue-grey rock, round lit windows, teal crystals on top (Mihate, Sokozora) |
+| cave_house_b | 5×5 (2,4) | 158×164 | sheet_b12.webp | the same kind of dwelling in slate-violet stone blocks, lilac crystals, round door, clay pots (Mihate, Sokozora) |
+| star_hall | 7×6 (3,5) | 228×196 | sheet_b12.webp | a star-reading observatory hall carved into rock: big round star window, carved constellations, brass telescope (Mihate, Sokozora trial) |
+
+b12 came back with an opaque dark background → background removed with the remove-background tool (job 93798b8d-2a35-4e04-bc83-0dcf89326f30), alpha thresholded, then the sheet was upscaled ×2 before `cutfit.py` (at a scale under ~2 the block coverage test leaves a grid of holes).
 
 b10 (postgame battle facility) used `house_red.png`, `trial.png` and `heal.png` side by side on magenta as the style reference (media 948919fe-966d-4b29-8d13-991ac283198e) and asked for two designs; only the right one is used — the left design's winged round emblem and white stone looked too close to the trial hall (`kazashirube_a`, not exported). The tower overhang uses the full 56 px allowance, so standing right at the door the camera cuts the vane; the whole building shows from the island's upper half.
 
@@ -253,6 +259,7 @@ Gemini `gemini-nano-banana-2.1` 16:9 (1376×768) → centre crop 16:9 → 1280×
 | tower | tower_gnb21.webp | the top of a tall white-and-gold sky tower, open bright sky with clouds far below, a low… |
 | night | night_gnb21.webp | a grassy meadow at night, a starry sky with a large bright moon, dark blue hills in the… |
 | facility | facility_hnb21.webp | (Higgsfield `nano_banana_2_1`, 1.5 credits) inside a grand open-air battle hall on a floating island, white pillars with teal and gold trim, weathervane ornaments, blank sky-blue banners… |
+| desert | desert_hnb21.webp | (Higgsfield `nano_banana_2_1`, 1.5 credits) a vast golden sand desert, rippled dunes, a far-off slender clock tower and oasis palms, a half-buried stone pillar… |
 
 ## Battle effects → `public/sprites/fx/<family>.png` + `public/sprites/fx/manifest.json`
 
@@ -374,7 +381,7 @@ tools/pixelize/build_follow.sh [id,id,...]   # ≈35 s for all 150; also redraws
 
 ## Mihate cast: portraits, walk sheets, trainers
 
-Main-campaign (Mihate) characters. All designs are original and described only by their own looks (see the prompt files); prompts never name existing games or characters. Generated with the Higgsfield image tools (one image model for everything below; model names are kept out of this log on purpose). Raw images are lossless WebP under `art/faces/raw/`, `art/chars/raw/mh_*.webp`, `art/trainers/raw/sheet_mh*.webp`; contact sheets: `art/preview/mihate_{faces,chars_walk,trainers}.png`.
+Main-campaign (Mihate) characters. All designs are original and described only by their own looks (see the prompt files); prompts never name existing games or characters. Generated with the Higgsfield image tools (one image model for everything below; model names are kept out of this log on purpose). Raw images are lossless WebP under `art/faces/raw/`, `art/chars/raw/mh_*.webp`, `art/trainers/raw/sheet_mh*.webp`; contact sheets: `art/preview/mihate_{faces,chars_walk,trainers}.png` (first pass) and `art/preview/mihate2_{faces,chars_walk,trainers}.png` (second pass, drawn with `tools/pixelize/mihate_contact.py`).
 
 | What | Settings | Jobs | Cost |
 |---|---|---|---|
@@ -383,7 +390,15 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | Walk sheets, 10 characters (each with its portrait sheet as reference; townsfolk `mh_yohaku_m/f` without) | 1:1, 1k, medium, transparent | 10 | 10 credits |
 | Battle trainer sprites, 3 sheets × 3 (walk + portrait jobs of the three as references) | 3:2, 1k, medium, transparent | 3 | 3 credits |
 | Mihate protagonist: walk sheet `mh_player` (ref = portrait sheet) + battle back `mh_player_back` (refs = walk + portrait) | 1:1 / 2:3, 1k, medium, transparent | 2 | 2 credits |
-| **Total** | | **25** | **27.25 credits** |
+| **First pass total** | | **25** | **27.25 credits** |
+| Second pass: portrait sheets, 12 characters + ボカシ unmasked (refs: her masked sheet + Kei's sheet, for the family look) + 1 redraw (ウスズミ v1: sheer veil and pale robes came out semi-transparent and washed out at 96 px) | 3:2, 1k, quality high, transparent | 14 | 17.5 credits |
+| Second pass: walk sheets, 12 characters (ref = own portrait sheet) + 1 redraw (カスレ v1 came with a fog backdrop) | 1:1, 1k, medium, transparent | 13 | 13 credits |
+| Second pass: battle sprites, 4 sheets × 3 (refs = walk + portrait jobs of the three) | 3:2, 1k, medium, transparent | 4 | 4 credits |
+| **Second pass total** (balance 313.23 → 278.73) | | **31** | **34.5 credits** |
+| Midpoint branch (separate, before the second pass): a first `mh_bokashi` portrait / walk / battle set, superseded by the second-pass sheets above and not shipped | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
+| Midpoint branch: Yotsutsuji market hall `market` (sheet b11, 2 designs, left used; style ref = the b10 reference) | 3:2, 1k, medium, transparent | 1 | 1 credit |
+| Sokozora branch: cave houses `cave_house_a/b` + observatory `star_hall` (sheet b12; style ref = the b10 reference) + 1 background removal | 3:2, 1k, medium, transparent | 1 | about 1.5 credits |
+| Finale branch: the four tower wardens 四方守 (コチ・ヒザカリ・イリヒ・ホクシン): 4 portrait sheets, 4 walk sheets (ref = own portrait sheet), 2 battle sheets (`mh8` = kochi, hizakari, irihi; `mh9` = hokushin) | 3:2 high / 1:1 medium / 3:2 medium, 1k, transparent | 10 | 11 credits |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 
@@ -402,26 +417,110 @@ One 3×2 expression sheet per character (same bust, only the face changes). `too
 | `mh_kuga` | stern, smile, pained, angry, regret, proud |
 | `mh_fusen` | normal, smile, surprised, worried, serious, laugh |
 | `mh_nijimi` | grin, laugh, bored, surprised, wink, serious |
+| `mh_hishi` | sleepy, smirk, exasperated, serious, surprised, worried (semi-transparent grey background: `--alpha 240 --min-area 3000`) |
+| `mh_hani` | grin, sulk, surprised, bashful, fierce, laugh |
+| `mh_yasuri` | serious, flustered, relieved, glint, surprised, smile |
+| `mh_zarame` | blank, happy, anxious, sweets, surprised, determined |
+| `mh_yumeji` | sleepy, smirk, serious, surprised, laugh, thinking |
+| `mh_otogi` | grin, secret, sad, stare, laugh, surprised |
+| `mh_touge` | grin, laugh, fired, grumpy, teary, surprised |
+| `mh_bokashi` | mask, mask_fight, mask_cold, mask_surprised, mask_touch, mask_sad (hood up, half-mask) |
+| `mh_bokashi_bare` | sadsmile, determined, tears, relieved, surprised, serious (unmasked, hood down; files `mh_bokashi_bare_<expr>`, used through `CAST.bokashi` / `CAST.tsuzuri` as `face: 'mh_bokashi'` + `bare_*`) |
+| `mh_kasure` | cold, angry, sneer, grief, shocked, grim |
+| `mh_usuzumi` | calm, sad, stern, smile, pained, resolved (raw `mh_usuzumi.webp` is the redraw; v1 kept as `mh_usuzumi_v1.webp`) |
+| `mh_tabi` | smile, laugh, surprised, worried, determined, sheepish |
+| `mh_koma` | normal, smile, teary, surprised, determined, laugh |
+| `mh_kochi` | grin, excited, fired, teary, surprised, laugh |
+| `mh_hizakari` | smile, proud, fired, wistful, surprised, laugh |
+| `mh_irihi` | calm, smile, sad, sharp, surprised, serious |
+| `mh_hokushin` | cool, smirk, serious, acknowledge, surprised, laugh |
 
 The Japanese expression names used in scripts (`talk(s, 'kei', 'きりっ', …)`) map to these suffixes in `CAST[*].expr` (`src/world/mihate/cast.ts`).
 
 ### Walk sheets → `public/sprites/field/chars/mh_*.png` and trainers → `public/sprites/trainers/mh_*.png`
 
-Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45. Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga. `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
+Same pipeline and numbers as the pilot (`regrid.py` → `sheet.py --grid 3x4 --frame 32x48 --colors 24 --dark-bias 1.15`; trainers `cutfit.py --fit-h 156 --colors 28 --gap 3`). Field heights: player 44 (with `--dark-bias 1.0 --gain 1.2 --sat 1.15 --colors 28`: the hat brim shades the face), kei 44, nagame 46, hakobe 41, ito 41, abumi 47, kuga 48, fusen 45, nijimi 47, yohaku_m 45, yohaku_f 45; second pass: hishi 46, hani 44, yasuri 46, zarame 40, yumeji 48, otogi 40, touge 46, bokashi 45, kasure 48, usuzumi 48, tabi 43, koma 37 (`mh_kasure_v1.webp` is the rejected fog-backdrop sheet). Trainer sheets: `mh1` = kei, abumi, nijimi; `mh2` = hakobe, nagame, ito; `mh3` = yohaku_m, yohaku_f, kuga; `mh4` = hishi, hani, yasuri; `mh5` = zarame, yumeji, otogi; `mh6` = touge, tabi, koma; `mh7` = bokashi, kasure, usuzumi (one scale per sheet, so the children and the tiny storyteller stay smaller than the adults). `mh_player_back` is a single figure (from behind, cropped at the knees, same 156 px height as the pilot `player_back`).
 
 ```
-tools/pixelize/build_faces.sh                       # portraits (54 PNGs)
+tools/pixelize/build_faces.sh                       # portraits (132 PNGs)
 tools/pixelize/build_mihate_cast.sh [chars|trainers|all]
 ```
 
-(verified: both scripts rebuild every committed PNG byte-for-byte.) In-game check: `node tools/dev/faceshot.mjs` (a dialogue with each portrait, a no-portrait dialogue, three cut-ins, the three settings pages).
+(verified: both scripts rebuild every committed PNG byte-for-byte.) In-game check: `node tools/dev/faceshot.mjs` (a dialogue with each portrait, a no-portrait dialogue, six cut-ins, the three settings pages). The second pass was also checked in a real leader battle (ヒシ and ハニ intros with their battle sprites and cut-in faces).
 
 ### Notes / gaps
 
 - The protagonist's look depends on the save's campaign (`src/game/playerLook.ts`): the pilot (ソラツギ) keeps `player` / `player_back` (red cap), Mihate uses `mh_player` / `mh_player_back`. Field walking, riding, gliding, battle and tag-battle intros and the trainer card all go through it; check with `node tools/dev/playershot.mjs`.
 - `mh_nijimi` (trainer): the juggling balls float apart from the body and are dropped by `cutfit` (a larger gap merges the three figures).
 - `mh_abumi` (field): the red bandana is only a few pixels at 32×48.
-- `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` still use pilot stand-ins and have no portraits.
+- Second pass prompt notes: each character is described only by age, role, hair, face, clothes and props taken from docs/v2/STORY.md §3.8–§3.10 and §4 (e.g. ヒシ: black single braid, reed hat on her back, green apron with potion vials; ハニ: short high ponytail, red pigment on the cheeks, chalky bare hands; ボカシ: ash-grey hooded cloak and a white paper half-mask with a blurred ink-wash gradient, unmasked with Kei's dark-blue hair in a long ponytail). Full prompts and job ids are in the three prompt files.
+- `mh_zarame` (field): white hat and coat are very light; the outline keeps her readable on snow.
+- `mh_bokashi` (battle): at 1× the half-mask is a pale band over the eyes; it reads better in the portrait.
+- `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` now have their own portraits, walk sheets and battle sprites (they do not battle yet).
+
+### Road-trainer classes (walk + battle, no portraits)
+
+Ten Mihate trainer classes from docs/v2/WORLD.md §7.2 that had been borrowing pilot sprites (`ace_m/f`, `worker`, `mystic`, `swimmer_f`, `lass`, `hiker`) now have their own walk sheet and battle sprite, drawn as the same person so the field NPC and the battle intro agree (`tests/mihateMaps.test.ts` checks every map trainer against its battle sprite). Designs are original and described only by age, job, hair, clothes and props (prompts and job ids in `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`, sheets `m10`–`m12`).
+
+| id | class (cls) | used by |
+|---|---|---|
+| `mh_apprentice_m` / `mh_apprentice_f` | みならい そくずし | road trainers in Acts 1–3, the dojos |
+| `mh_merchant` | たびの しょうにん・よみせの あるじ | roads, Yotsutsuji dojo |
+| `mh_miner` | べにほり・ほりびと・いせきほり | Benigara, Sokozora, Isago ruins |
+| `mh_farmer` | のうふ・はたけの ふうふ | あぜみち |
+| `mh_rider` | のりて・のりての なかま | Hatenashi plain, postgame |
+| `mh_reedcutter` | あしかり・はたけの ふうふ（2 人め） | Ashinami marsh, あぜみち |
+| `mh_clamdigger` | しおひがり・しおひがりの ふたご | tidal flats, Motoi dojo |
+| `mh_starreader` | ほしよみ・ほしよみの でし・ほしよみの ふたご | Isago observatory, Sokozora |
+| `mh_glider` | かざうけ | Act 3 cliffs, Amanofuchi, Noroshi dojo |
+
+| What | Settings | Jobs | Cost |
+|---|---|---|---|
+| Walk sheets, 10 classes (no reference) + 1 redraw (`mh_merchant` v1: the backpack frame was wider than a 32-px frame) | 1:1, 1k, medium, transparent | 11 | 11 credits |
+| Battle sprites: `mh10` (4 figures, 16:9), `mh11`, `mh12` (3 figures, 3:2); references = the walk-sheet jobs | 1k, medium, transparent | 3 | 3 credits |
+| **Total** (balance 72.44 → 58.44) | | **14** | **14 credits** |
+
+Pixelized with the same numbers as the cast (`tools/pixelize/build_mihate_cast.sh road`), plus `sheet.py --fit-frame`: hats, packs and tools that would stick out of the 32-px frame are kept whole instead of being cut (side-facing rows may shift up to 2 px; whatever still sticks out is squeezed horizontally outside a 7-px body core; every frame keeps its left and right column empty, which `tests/mihateMaps.test.ts` checks). With that the adults are back to cast height: field heights apprentice_m 43, apprentice_f 44, merchant 46, miner 46, farmer 46, clamdigger 40 (regrid dilate 2: the rake is thin), starreader 45, glider 44, rider 44, reedcutter 45 (the first pass had merchant, miner, farmer and reed-cutter at 42–43 and still clipped a few pixels of hat, pack or pickaxe in some side frames); battle `cutfit --fit-h 156 --colors 28 --gap 3`, except `mh12`, which uses per-figure heights so the child clam-digger stays smaller (`--sizes mh_clamdigger=h132,mh_starreader=h154,mh_glider=h156`). Contact sheets: `art/preview/mihate_road_{chars_walk,trainers}.png`.
+
+#### Wave 2 (the classes that were still on pilot art)
+
+| id | class (cls) | used by |
+|---|---|---|
+| `mh_climber` | がけのぼり・しるべの でし（ベニガラの 試練） | Benigara canyon, Hani's trial |
+| `mh_nomad` | すなわたり・すなわたりの ふたり | Isago roads and sand sea |
+| `mh_herder` | むれかい・しるべの でし（わだちの 試練） | Hatenashi plain, Abumi's trial |
+| `mh_islander` | しまびと（the two men; アサギ and ヨイ keep `lass` / `mystic`） | Mishirazu isles |
+| `mh_apothecary` | くすりし | Takayuka trial (Hishi's disciples) |
+| `mh_smith` | かじや | Fuigo trial (Yasuri's disciples) |
+| `mh_flowergirl` | くさばなずき | Hatenashi, Ashinami, かわぞいみち |
+| `mh_runner` | いわはしり | Amanofuchi |
+| `mh_musician` | がくし・たびの がくだん（タイコ） | Yotsutsuji dojo, だんだんざか |
+| `mh_glider_m` | かざうけ（ハヤセ） | Amanofuchi |
+| `mh_boatman` | せんどう | ヒトスジがわ |
+
+| What | Settings | Jobs | Cost |
+|---|---|---|---|
+| Walk sheets, 11 classes (no reference; one batch) | 1:1, 1k, medium, transparent | 11 | 11 credits |
+| Battle sprites: `mh13`, `mh14` (4 figures, 16:9), `mh15` (3 figures, 3:2); references = the walk-sheet jobs | 1k, medium, transparent | 3 | 3 credits |
+| **Total** (balance 58.44 → 44.44) | | **14** | **14 credits** |
+
+Field heights climber 44, nomad 45, herder 45, islander 46, apothecary 44, smith 45, flowergirl 43, runner 46, musician 42 (14-year-old), glider_m 45, boatman 46, all with `--fit-frame`. `mh_flowergirl` and `mh_runner` came back with an opaque off-white backdrop despite the transparent setting; `tools/pixelize/keybg.py` removes it (flood fill from the border, stopped by the dark outline) before regrid. Battle `mh15` uses per-figure heights (`--sizes mh_musician=h140,mh_glider_m=h156,mh_boatman=h154`). Prompts and job ids: `art/chars/prompts_walk_mihate.json`, `art/trainers/prompts_trainers_mihate.json` (sheets `m13`–`m15`). Contact sheets: `art/preview/mihate_road2_{chars_walk,trainers}.png`.
+
+Text changes so the speakers match the art: the female nomad replaced ジン（すなわたり, renamed ヒサゴ）and カザ, and the female smith replaced カナメ, so their lines no longer use おれ. The trial disciples (しるべの でし) borrow the class of their trial's land (WORLD.md §7.2: わだち → むれかい, ベニガラ → がけのぼり); the しらかば disciples (ice fishing, ski, ice cave) are still on pilot art. Also `mh_am_race_3`（かざうけの こ ナギ）used the adult `ace_m` and is now `girl`. Still on pilot art on purpose: the generic pilot classes (やまあるき, むしあつめ, げんきっこ, おしゃまさん, つりびと, ふなのり, エリートトレーナー …).
+
+### Finale: drawn in code (no image generation)
+
+The finale maps (`toomi`, `toomi_base_*`, `tensoku_*`) use no generated images apart from the four wardens above:
+
+- Buildings `public/sprites/field/buildings/toomidai.png` (192×300, the old survey watch-house that is the Yohaku base) and `tensoku_tower.png` (192×492, the observation tower; 6×8 tiles, door at the bottom centre) are painted by `tools/pixelize/toomi_buildings.py` (pure Python + Pillow; rerun to rebuild them byte-for-byte).
+- Tower floor textures `public/sprites/field/tex_tower_{dawn,sun,dusk,star,brass,wall}.png` (256×256, seamless; dawn light, sunlit, sunset stained-glass, star chart, brass and the wall) come from `tools/pixelize/tower_tex.py`.
+- Props (banner, telescope, tent, signal lanterns, iron shutter, sun baskets, big pot, memorial bells, floor light patches, star chart, astrolabe, the last waystone and the cloud road) are drawn at run time by `src/overworld/mihateArtToomi.ts`.
+- The ending (`src/scenes/mihateCredits.ts`) draws its vignettes from the existing walk sheets and code-drawn backdrops.
+
+### Postgame part A (cloud road and Soratsugi years later)
+
+- Props `cloud_veil` (the cloud curtain on the tower top), `sky_gate` (the gate pillars and arch) and `sky_ship` (the balloon airship at the sky port) are drawn at run time by `src/overworld/mihateArtPostgame.ts`. The maps reuse the existing tilesets, walk sheets and battle backgrounds.
+- One battle sprite was generated: `public/sprites/trainers/sora_ouja.png` (87×156), the "sky champion", i.e. the pilot's hero a few years older (red cap, blue zip jacket, a pale sky-blue cape). Higgsfield image tool, 2:3, 1k, medium, **1 credit**; job `02696fcd-c85c-4341-a65f-2b7b85d82c5c`. A first try that passed the old player walk sheet as a reference was safety-blocked (no image), so the kept one uses the text prompt only. Raw image `art/trainers/raw/sora_ouja_gpt.webp`; prompt in `art/trainers/prompts_trainers.json` (`sora_ouja`); pixelized with `cutfit --names sora_ouja --fit-h 156 --colors 28 --gap 3` (the `trainers` step of `tools/pixelize/build_more_assets.sh`).
 
 ## Quality notes
 

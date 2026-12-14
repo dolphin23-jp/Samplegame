@@ -56,7 +56,7 @@ export default async function (pt) {
   };
   if (fromArg && RESUME[fromArg]) {
     await pt.devMihate(TEAM);
-    await pt.boost(22);
+    await pt.boost(23);
     await pt.setState({ facing: 'up', ...RESUME[fromArg] });
   }
 
@@ -70,7 +70,7 @@ export default async function (pt) {
       await pt.go('sokusen4');
     } else await pt.devMihate(TEAM);
     await pt.time(10);
-    await pt.boost(22);
+    await pt.boost(23);
     await sleep(400);
     await shot('sokusen4_start');
     await pt.walk(20, 37);
@@ -216,8 +216,7 @@ export default async function (pt) {
     await step('down');
     await settle();
     await pt.expectFlag('mh_tw_pen3');
-    await pt.talk('abumi_tr');
-    await pt.expectFlag('mh_trial_wadachi_done');
+    await pt.winWithRetry('アブミ', 'mh_trial_wadachi_done', () => pt.talk('abumi_tr'));
     await shot('trial_badge');
     await pt.weather(null);
   });
@@ -263,8 +262,8 @@ export default async function (pt) {
     await pt.walk(20, 47);
     await shot('sokusen5_landslide');
     await pt.talk('landslide_worker');
-    await pt.expectFlag('mh_slice_end');
-    await shot('slice_end');
+    await pt.expectFlag('mh_be_slide_open');
+    await shot('slide_open');
     await pt.summary();
   });
 }

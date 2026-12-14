@@ -1,7 +1,8 @@
 /**
  * ハテナシの まえと あとの 道（docs/v2/WORLD.md §4.5・STORY.md §11.18・§11.26）。
  *  - あぜみち（`sokusen4`。40×56）: モトイの 東。田んぼと すいしゃごや。西 → モトイ、北東 → ハテナシ。
- *  - すすきみち（`sokusen5`。40×56）: ハテナシの 南。すすきの 海と かれた かわどこ。南の はしは がけくずれ［たいけんばん］。
+ *  - すすきみち（`sokusen5`。40×56）: ハテナシの 南。すすきの 海と かれた かわどこ。南の はしの がけくずれは どけられて、
+ *    ベニガラだにの 上の ふち（entry from_sokusen5）へ ぬける。
  */
 import type { MapDef, Script } from '../../types';
 import { restUntil } from '../../../game/clock';
@@ -62,12 +63,12 @@ export const SOKUSEN4: MapDef = {
       await s.say('なにか あったのかしら……。', 'おばさん');
     } }),
     person(9, 20, 'boy', { move: 'wander', text: 'あぜの くさむらには むしが いっぱい！\nよるは ちがう むしが でるよ！' }),
-    { kind: 'trainer', x: 18, y: 28, trainer: 'mh_s4_mameta', sprite: 'worker', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 18, y: 28, trainer: 'mh_s4_mameta', sprite: 'mh_farmer', facing: 'down', sight: 2 },
     { kind: 'trainer', x: 6, y: 24, trainer: 'mh_s4_kichi', sprite: 'bugkid', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 15, y: 40, trainer: 'mh_s4_rui', sprite: 'lass', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 29, y: 16, trainer: 'mh_s4_saya', sprite: 'ace_f', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 20, y: 51, trainer: 'mh_s4_pair', sprite: 'worker', facing: 'up', sight: 2 },
-    { kind: 'trainer', x: 21, y: 51, trainer: 'mh_s4_pair', id: 'mh_s4_pair_2', sprite: 'lass', facing: 'up', sight: 2 },
+    { kind: 'trainer', x: 29, y: 16, trainer: 'mh_s4_saya', sprite: 'mh_apprentice_f', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 20, y: 51, trainer: 'mh_s4_pair', sprite: 'mh_farmer', facing: 'up', sight: 2 },
+    { kind: 'trainer', x: 21, y: 51, trainer: 'mh_s4_pair', id: 'mh_s4_pair_2', sprite: 'mh_reedcutter', facing: 'up', sight: 2 },
   ],
   warps: [
     { x: 0, y: 46, to: 'motoi', tx: 1, ty: 1, entry: 'from_sokusen4' },
@@ -110,11 +111,13 @@ function susukiTerrain(): string[] {
   // やわらかい すなの ぬけみち（のりくら）
   g.ellipse(8, 42, 4, 3, 'd');
   // 道
-  g.path([[20, 0], [20, 10], [14, 18], [14, 30], [24, 38], [24, 46], [20, 48], [20, 50]], '=', 1);
+  g.path([[20, 0], [20, 10], [14, 18], [14, 30], [24, 38], [24, 46], [20, 48], [20, 55]], '=', 1);
   g.rect(19, 0, 3, 2, '.').rect(20, 0, 1, 2, '=');
-  // がけくずれ（南の はし。たいけんばん では ここで とじる）
+  // がけくずれ（南の はし）。まんなかを どけて ベニガラだにへの みちが ひらいた
   g.rect(2, 51, 36, 5, 'o');
   g.paint('T', (x, y) => y >= 51 && noise(x, y, 75) > 0.6, 'o');
+  g.rect(18, 51, 5, 5, 'g').rect(20, 51, 1, 5, '=');
+  g.rect(17, 52, 1, 3, '.').rect(23, 52, 1, 3, '.');
   return g.rows();
 }
 
@@ -145,25 +148,31 @@ export const SOKUSEN5: MapDef = {
     prop('bench', 30, 14, { script: benchScript }),
     prop('boulder', 26, 29, { text: 'むかしの かわの あと。\nいしが まるく けずれている。', landmark: LM.kawadoko }),
     person(9, 26, 'oldwoman', { text: 'すすきが ぎんいろに なる ゆうがたが\nいちばん きれい なのよ。' }),
-    person(20, 50, 'worker', { id: 'landslide_worker', move: 'still', facing: 'up', script: async (s) => {
-      await s.say('がけくずれ だ。\nベニガラへは まだ いけないよ。', 'はたらく ひと');
-      await s.say('いま いしを どけてる ところ。\nしばらく まってて くれ。', 'はたらく ひと');
-      // 縦切りの おわり［たいけんばん］。いちどだけ 知らせる（つぎの 目あても ここで おわる）
-      if (s.flag(HF.sliceEnd)) return;
-      s.set(HF.sliceEnd);
-      await s.say('―― ミハテの たびは\nいまは ここまで です。');
-      await s.say('のりくらで はらを はしったり\nいらいばんや しるべいしを まわったり、\nこのまま じゆうに あそべます。');
-      await s.say('つづきの ちほうは\nこれから とどきます。 おたのしみに！');
+    // がけくずれを どけた はたらく ひと（ハニが てつだって みちが ひらいた）
+    person(18, 50, 'worker', { id: 'landslide_worker', move: 'still', facing: 'right', script: async (s) => {
+      if (!s.flag('mh_be_slide_open')) {
+        s.set('mh_be_slide_open');
+        await s.say('おう、 みならいさん！\nがけくずれは やっと どけたぞ。', 'はたらく ひと');
+        await s.say('ベニガラの ハニって こが\nおおいわを すでで どけて くれてな。', 'はたらく ひと');
+        await s.say('…… たにの こうどうも おなじ\nがけくずれで うまったらしい。', 'はたらく ひと');
+      }
+      await s.say('この さきは ベニガラだにの\nうえの ふち。 だんさに きを つけな！', 'はたらく ひと');
     } }),
     prop('crate', 18, 49), prop('pickaxe_rack', 22, 49),
-    { kind: 'trainer', x: 26, y: 20, trainer: 'mh_s5_otane', sprite: 'worker', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 26, y: 20, trainer: 'mh_s5_otane', sprite: 'mh_merchant', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 22, y: 44, trainer: 'mh_s5_iwao', sprite: 'hiker', facing: 'right', sight: 2 },
     item(S5, 1, 8, 42, 'good_capsule', { count: 2 }),
     item(S5, 2, 33, 31, 'drop_m', { hidden: true }),
     item(S5, 3, 5, 30, 'repel_s'),
   ],
-  warps: [{ x: 20, y: 0, to: 'hatenashi', tx: 60, ty: 78, entry: 'from_sokusen5' }],
-  entries: { from_hatenashi: { x: 20, y: 1, facing: 'down' } },
+  warps: [
+    { x: 20, y: 0, to: 'hatenashi', tx: 60, ty: 78, entry: 'from_sokusen5' },
+    { x: 20, y: 55, to: 'benigara_dani', tx: 31, ty: 1, entry: 'from_sokusen5' },
+  ],
+  entries: {
+    from_hatenashi: { x: 20, y: 1, facing: 'down' },
+    from_benigara_dani: { x: 20, y: 54, facing: 'up' },
+  },
   townMap: { x: 0.66, y: 0.62 },
   encounters: {
     grass: [

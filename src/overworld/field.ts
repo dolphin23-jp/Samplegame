@@ -20,6 +20,7 @@
  * - fieldFog.ts       まよい霧（はずれると もどされる・霧の 絵・はりばこ）
  * - fieldPush.ts      モンスターの 人（群れ・押して 運ぶ 子・囲い）
  */
+import { breakChain } from '../game/chain';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { getMapDef } from '../world/maps';
@@ -29,6 +30,7 @@ import { type MapData, parseMap, present, tileAt } from './map';
 import { SURF } from './tiles';
 import { loadFieldArt, type FieldArt } from './art';
 import { buildGround, disposeGround, type Ground } from './ground';
+import { landOnTide, syncTide } from './fieldTide';
 import { fillText, ScriptRunner } from '../script/runner';
 import { checkQuests, flushQuestScripts, questMapEnter } from '../script/quests';
 import type { Monster } from '../game/monster';
@@ -69,7 +71,8 @@ export class FieldScene extends Scene {
   turnTimer = 0;
   bumpCooldown = 0;
   encounterGrace = 2;
-  private loading = true;
+  /** マップを 読んで いる あいだ（潮の 層は loadMap が あわせる） */
+  loading = true;
   /** 0 = 明るい、1 = まっくら */
   fade = 1;
   private fadeTarget = 0;
@@ -77,6 +80,8 @@ export class FieldScene extends Scene {
   private fadeWaiters: (() => void)[] = [];
   shakeFrames = 0;
   banner: { text: string; t: number } | null = null;
+  /** 証を もらった ときに 上に 出す 証（id と 出してからの コマ数。スクリプトの つぎの 言葉が おわると 消える） */
+  badgeShow: { id: string; t: number } | null = null;
   surfing = false;
   runner: ScriptRunner;
   /** イベント中（プレイヤーは動かせない） */
@@ -112,6 +117,8 @@ export class FieldScene extends Scene {
   terrain: TerrainField = newTerrainField();
   /** かぜみちで 運ばれている（fieldWind.ts） */
   windRide = false;
+  /** こおりの 床で すべって いる（fieldIce.ts） */
+  iceRide = false;
   /** 囲いに 入った 押して 運ぶ 子（人の id。fieldPush.ts。マップを 読みなおすと からっぽ） */
   penned = new Set<string>();
 
@@ -151,6 +158,8 @@ export class FieldScene extends Scene {
     try {
       if (!first) await this.fadeOutAsync(8);
       const def = getMapDef(id);
+      // マップを 出ると 色ちがいの 連鎖が きれる（game/chain.ts）
+      if (this.map && this.map.id !== id) breakChain(this.game.save);
       const m = parseMap(def);
       this.art = await loadFieldArt();
       const oldGround = this.ground;
@@ -163,9 +172,15 @@ export class FieldScene extends Scene {
       this.player.facing = facing;
       this.player.progress = 0;
       this.player.path = [];
+      // 潮の 層（天気と 時刻を 先に あわせる）
+      this.weatherOverride = undefined;
+      syncFieldTime(this);
+      syncTide(this, true);
       this.surfing = SURF.has(tileAt(m, x, y));
+      landOnTide(this);
       resetTerrain(this);
       this.windRide = false;
+      this.iceRide = false;
       this.penned.clear();
       rideOnEnter(this, first);
       warmFieldGround(this);
@@ -306,6 +321,7 @@ export class FieldScene extends Scene {
     if (this.shakeFrames > 0) this.shakeFrames--;
     if (this.bumpCooldown > 0) this.bumpCooldown--;
     if (this.banner && ++this.banner.t > 170) this.banner = null;
+    if (this.badgeShow) this.badgeShow.t++;
     for (const [k, v] of this.shaking) { if (v <= 1) this.shaking.delete(k); else this.shaking.set(k, v - 1); }
     updateWeather(this.particles, this.weather, this.game.frame, this.time.fx);
     for (const a of this.actors) updateActor(this, a);

@@ -10,6 +10,23 @@
  *   export default async function (pt) { await pt.stage('なまえ', async () => { await pt.go('route1'); ... }); }
  * 先頭に指定した章は start の状態から（start が無ければ タイトルから）、続く章は 前の章の続きから あそぶ。
  *
+ * ミハテ: mh0（プロローグ）・mh1（ハテナシ）・mh3（ベニガラだに。すすきみち 南から → しれん → しおかぜみち）・
+ *   mh4（第1幕の おわり と 中盤。ケイ 2 → ほうこくかい → ヒトスジの わたし → 霧の かわ → ヨツツジ）・
+ *   mh5（第2幕 西 イサゴの うみ。かれのみち → ひる・よるの すなの うみ → フイゴ → かんそくじょ → はりの とけいだい → すなぞこみち）・
+ *   mh6（第2幕 東 ネユキの もり。しらかばみち → うすい こおりの かわ（ひる・よる）→ シラカバむら → こおった おがわ → みずうみの カスレ
+ *   → オーロラ → こおりあなの しれん → 届け → きたのねみち の みはり）・
+ *   mh7（第2幕 南 ソコゾラ。だんだんざかの ほらあな → いりぐちどう（暗やみ・結晶の灯）→ 町（ひる・よる）→ ほしぞこの ほら
+ *   （光の すじ・ボカシ・くずれ）→ 大結晶 → ちていこ → ほしよみの まど → 届け → 湖の そこの 壁画）・
+ *   mh8（第2幕の おわり → ハブ3 ノロシ。ヨツツジの ケイ 3 → 院長の 北の ゆるし → きりの とうげ（まよい霧）→ ノロシ → よるの のろし台
+ *   （ひかりの みち・ぬりて）→ みなと（はれ・霧の 日）→ さんばし・ひがしの はし・きたの みさき → きたのねみち）。
+ *   mh9（第3幕 西 ミシラズの うみ。ブイの みち（あさ）→ ミツケ → ときの しま（あさ・ひる・ゆうがた・よる）→ ニジミの まぼろしの めいろ
+ *   → よりあい → おとぎの にわ → 届け → みちあかりの みち（よる）・うみの そこの ちかみち）。
+ *   mh11c（第3幕の おわり C5〜C10。よるの のろし台 ボカシ 2 → ツヅリ → ケイ 4 → ふうじ しょこ → 霧の ノロシ → きりの ね
+ *   （まよい霧・ぬりて・ハコベと タッグ・霧の主）→ 霧が はれる → きたの みさき → トオミじま）。
+ *   mh12（クリア後 A。くもの かべ → いんちょうしつで くうろの ゆるしぶみ → 雲の通い路（滑空）→ 空路の門の 門番（ためし・にげる・つかまえる）
+ *   → そらの みなと → アマツシマ（何年も あと）の けんきゅうじょ・しれんの やかた・そらの おうじゃ → ユウナギ → そらの ふねで モトイへ）。
+ *   mh14（クリア後 B。しるべ守の 本気 → ケイ（毎週）→ 手合わせ所 → ニジミの なぞなぞ → ウスズミの 依頼 → ホシヨミ（にげる → つかまえる））。
+ *   mhquests（依頼の のこり。ヨツツジの よっつの ふしぎ → いきものの ちず → きゃらばん 3 戦 → よいち → あめの すいろ）。
  * 使い方: node tools/dev/playthrough.mjs ch0 [ch1 ...] [--out DIR] [--starter 0|1|2] [--from STAGE] [--headed] [--ipad]
  *   出力: DIR/NNN_*.png（マップに入ったとき・戦闘・大事な場面）と DIR/log.txt（せりふと できごと）
  *   --ipad: iPad Pro 11 の よこむき（タッチ）を まねた ブラウザで あそび、ページ全体を 撮る
@@ -90,7 +107,7 @@ function installHelpers(base) {
       const f = field();
       if (!f || !f.map) return null;
       const p = f.player;
-      return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
+      return { map: f.map.def.id, x: p.x, y: p.y, facing: p.facing, moving: p.progress > 0 || p.path.length > 0 || !!f.iceRide, busy: !!(f.busy || f.runner.running), surfing: f.surfing };
     },
     flags() { return g.save.flags; },
     /** タイトル・スロット・地方の 画面の ようす（スロットの 中身は save/save.ts の slotUsed で みる） */
@@ -136,6 +153,51 @@ function installHelpers(base) {
       });
       t.moveCursor = best;
       return best;
+    },
+    /**
+     * シングルの トレーナー戦・シンボル戦で、戦いの AI（battle/engine/ai.ts の chooseAction。レベル 3）に つぎの 行動を きく。
+     * { kind: 'move', slot } か { kind: 'switch', to }（ダブル・野生・えらべない ときは null）。
+     * AI は 戦いの 乱数を つかわない ように、きく あいだだけ Math.random に かえる。
+     * 入れかえは 2 ターンに 1 かいまで・1 戦で 4 かいまで（いったり きたりを さける）。
+     */
+    async aiPlan() {
+      const t = g.scenes.top;
+      const b = t?.b;
+      if (!b || b.isDouble || b.isWild) return null;
+      const me = b.sides[0].active;
+      if (!me || b.isForced?.(0)) return null;
+      const { chooseAction } = await mod('battle/engine/ai.ts');
+      const own = Object.prototype.hasOwnProperty.call(b, 'random');
+      const prev = b.random;
+      b.random = () => Math.random();
+      let act;
+      try { act = chooseAction(b, 0, { level: 3 }); } catch { act = null; } finally { if (own) b.random = prev; else delete b.random; }
+      if (!act) return null;
+      const st = (this._sw ??= new WeakMap()).get(b) ?? { n: 0, turn: -9 };
+      if (act.kind === 'switch') {
+        if (st.n >= 4 || b.field.turn - st.turn < 2 || !b.canSwitchTo?.(act.to)) return null;
+        st.n++; st.turn = b.field.turn; this._sw.set(b, st);
+        return { kind: 'switch', to: act.to };
+      }
+      if (act.kind === 'move' && act.slot >= 0 && b.canUseMove(me, act.slot)) return { kind: 'move', slot: act.slot };
+      return null;
+    },
+    /** 入れかえの 画面で えらぶ 子（たのんだ 入れかえ か、たおれた あとの いちばん 相性の よい 子。わからなければ -1） */
+    async aiReplacement(want) {
+      const bs = g.scenes.stack.find((s) => s.constructor.name === 'BattleScene');
+      const b = bs?.b;
+      if (!b) return -1;
+      if (want !== null && want !== undefined && want >= 0) return want;
+      if (b.isDouble) return -1;
+      const { chooseReplacement } = await mod('battle/engine/ai.ts');
+      try { return chooseReplacement(b, 0, b.phase === 'pivot', 3); } catch { return -1; }
+    },
+    /** 入れかえの 画面の カーソルを i に */
+    partyCursor(i) {
+      const t = g.scenes.top;
+      if (t?.constructor.name !== 'PartyScene' || i < 0 || i >= g.save.party.length) return false;
+      t.cursor = i;
+      return true;
     },
     /** ダブルの ねらい: いちばん 効く 相手に カーソルを あわせる（えらべる 技のとき） */
     async bestTarget() {
@@ -199,7 +261,10 @@ function installHelpers(base) {
       }
       // 霧（MapDef.fogs）の 中で 道から はずれる マスは ふまない（入口へ もどされる。霧の 道は 章の ファイルで 1 マスずつ 歩く）
       const lost = new Set();
-      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf]));
+      // when（時間帯・天気。ノロシの したの だんは 霧の 日だけ）も みる
+      const env = window.__game.debug?.info?.() ?? null;
+      const envOk = (c) => !c || !env || ((!c.time?.length || c.time.includes(env.time)) && (!c.weather?.length || c.weather.includes(env.weather)));
+      const fogOn = (fg) => !((fg.hideIf && flags[fg.hideIf]) || (fg.showIf && !flags[fg.showIf])) && envOk(fg.when);
       const inR = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
       for (const fg of m.def.fogs ?? []) {
         if (!fogOn(fg)) continue;
@@ -217,6 +282,26 @@ function installHelpers(base) {
         for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (f.windDir(x, y) && !goal.has(key(x, y)) && !(x === p.x && y === p.y)) wind.add(key(x, y));
       }
       const LEDGE = 25;
+      const CLIMB = 40;
+      // いまの タイル（うすい こおりなど 潮の 層の 上書きを 見る）
+      const tileOf = (x, y) => m.over?.get(key(x, y)) ?? m.tiles[key(x, y)];
+      // こおりの 床（src/game/ice.ts）: こおりの 上は とまる マスまで すべる。出入口・踏むと 動く マス・段差で とまる
+      const ICE = 32;
+      const STOPS = new Set();
+      for (const o of m.def.objects ?? []) {
+        if (o.kind !== 'trigger' || (o.hideIf && flags[o.hideIf]) || (o.showIf && !flags[o.showIf])) continue;
+        for (let y = o.y; y < o.y + (o.h ?? 1); y++) for (let x = o.x; x < o.x + (o.w ?? 1); x++) STOPS.add(key(x, y));
+      }
+      const slide = (x, y, dx, dy) => {
+        for (let i = 0; i < 400; i++) {
+          if (tileOf(x, y) !== ICE || STOPS.has(key(x, y)) || f.warpAt(x, y)) break;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || f.blocked(nx, ny, p) || tileOf(nx, ny) === LEDGE) break;
+          x = nx; y = ny;
+        }
+        return [x, y];
+      };
       const bfs = (avoid, avoidWind = true) => {
       const prev = new Map([[key(p.x, p.y), null]]);
       const q = [[p.x, p.y]];
@@ -230,19 +315,25 @@ function installHelpers(base) {
           return { dirs, last: goal.get(k), end: [x, y] };
         }
         for (const [d, [dx, dy]] of Object.entries(DIRS)) {
-          const nx = x + dx;
+          let nx = x + dx;
           let ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) continue;
-          const t = m.tiles[ny * m.w + nx];
+          const t = tileOf(nx, ny);
           if (t === LEDGE) {
             if (d !== 'down') continue;
             ny += 1;
             if (ny >= m.h || f.blocked(nx, ny, p)) continue;
+          } else if (t === CLIMB) {
+            // のぼり場: 上へ のぼる・下へ とびおりる（どちらも 2 マス。src/overworld/pathfind.ts と おなじ）
+            if (d !== 'down' && d !== 'up') continue;
+            ny += dy;
+            if (ny < 0 || ny >= m.h || f.blocked(nx, ny, p)) continue;
           } else if (f.blocked(nx, ny, p) && !through.has(key(nx, ny))) continue;
+          else if (t === ICE && !surfing) [nx, ny] = slide(nx, ny, dx, dy);
           const nk = key(nx, ny);
           if (prev.has(nk) || warp.has(nk) || lost.has(nk) || (avoid && trig.has(nk)) || (avoidWind && wind.has(nk))) continue;
           // 水から 陸へは 上がれる（なみのりが おわる）が、陸から 水へは もどれない
-          if (surfing && SURF_T.has(t) && !SURF_T.has(m.tiles[y * m.w + x])) continue;
+          if (surfing && SURF_T.has(t) && !SURF_T.has(tileOf(x, y))) continue;
           prev.set(nk, [k, d]);
           q.push([nx, ny]);
         }
@@ -353,6 +444,52 @@ function pickChoice(q, options) {
   return 0;
 }
 
+/** たのんだ 技・入れかえ（aiPlan の けっか。つぎの 画面で つかう） */
+let planMove = null;
+let planSwitch = null;
+/**
+ * 戦う 1 歩（コマンド → 技 → ねらい）。シングルは 戦いの AI（レベル 3）に きいて 技か 入れかえを えらび、
+ * ダブルと きけない ときは いちばん 効く 技（bestMove・bestTarget）。章の ファイルの 戦いの 手順からも pt.fight で よぶ。
+ */
+async function fightStep(t) {
+  if (t.mode === 'command') {
+    const plan = await page.evaluate(() => window.__pt.aiPlan());
+    planMove = plan?.kind === 'move' ? plan.slot : null;
+    planSwitch = plan?.kind === 'switch' ? plan.to : null;
+    if (planSwitch !== null) {
+      // 2 ばんめの コマンド（いれかえ）は ひだり した
+      await page.evaluate(() => { window.__game.scenes.top.cursor = 2; });
+      await press('z', 150);
+      return;
+    }
+    await press('ArrowUp', 30); await press('ArrowLeft', 30);
+    await press('z', 120);
+  } else if (t.mode === 'moves') {
+    const ok = planMove !== null && await page.evaluate((i) => {
+      const s = window.__game.scenes.top;
+      const me = s.b.isDouble ? s.chooserMon() : s.b.player;
+      if (!s.b.canUseMove(me, i)) return false;
+      s.moveCursor = i;
+      return true;
+    }, planMove);
+    planMove = null;
+    if (!ok) await page.evaluate(() => window.__pt.bestMove());
+    await press('z', 120);
+  } else if (t.mode === 'target') {
+    await page.evaluate(() => window.__pt.bestTarget());
+    await press('z', 120);
+  } else await press('z', 70);
+}
+
+/** 戦いの 入れかえの 画面: たのんだ 子 か、たおれた あとは 相性の よい 子（わからなければ いまの カーソル） */
+async function partyPick() {
+  const want = planSwitch;
+  planSwitch = null;
+  const i = await page.evaluate((w) => window.__pt.aiReplacement(w), want);
+  if (i >= 0) await page.evaluate((k) => window.__pt.partyCursor(k), i);
+  await press('z', 200); await press('z', 250);
+}
+
 /** フィールドで ひまになるまで、会話・選択肢・戦闘を こなす */
 async function settle(limit = 3000) {
   let lastBattle = null;
@@ -401,21 +538,14 @@ async function settle(limit = 3000) {
           await sleep(1200);
           await shot(`battle_${t.kind}${t.symbol ? '_symbol' : ''}`);
         }
-        if (t.mode === 'command') {
-          await press('ArrowUp', 30); await press('ArrowLeft', 30);
-          if (t.kind === 'wild' && !t.symbol) { await press('ArrowDown', 30); await press('ArrowRight', 30); }
+        if (t.mode === 'command' && t.kind === 'wild' && !t.symbol) {
+          await press('ArrowUp', 30); await press('ArrowLeft', 30); await press('ArrowDown', 30); await press('ArrowRight', 30);
           await press('z', 120);
-        } else if (t.mode === 'moves') {
-          await page.evaluate(() => window.__pt.bestMove());
-          await press('z', 120);
-        } else if (t.mode === 'target') {
-          await page.evaluate(() => window.__pt.bestTarget());
-          await press('z', 120);
-        } else await press('z', 70);
+        } else await fightStep(t);
         break;
       }
       case 'PartyScene':
-        if (t.partyMode === 'battle') { await press('z', 200); await press('z', 250); } else await press('x', 150);
+        if (t.partyMode === 'battle') await partyPick(); else await press('x', 150);
         break;
       case 'LearnMoveScene': case 'RelearnScene': await press('x', 200); break;
       case 'NameInputScene': await press('Enter', 150); await press('z', 300); break;
@@ -546,6 +676,8 @@ const pt = {
   handle(sceneName, fn) { sceneHandlers.set(sceneName, fn); },
   /** 問いが re に 合う 選択肢を、はじめて 出たときに 撮る */
   shotChoice(re, name) { choiceShots.push({ re, name, done: false }); },
+  /** 戦う 1 歩（章の ファイルの 戦いの 手順から。fightStep） */
+  fight: (t) => fightStep(t),
   /** 戦闘画面に いる たびに fn(top) を よぶ（すすめかたは ふだんの まま） */
   beforeBattle(fn) { battleHooks.push(fn); },
   /** となりのマップへ（出入口・端）。そのマップに入ったら撮る */
@@ -610,6 +742,21 @@ const pt = {
   /** 手持ちを lv 以上にして 全回復（バランスではなく 流れを見るため） */
   async boost(lv) { await page.evaluate((l) => window.__pt.boost(l), lv); log(`  [boost] Lv${lv}`); },
   async heal() { await page.evaluate(() => window.__pt.heal()); },
+  /**
+   * ボス戦（fight で はじまり flag が たつ）を まけたら 回復して tries かいまで やりなおす（乱数で まける ことが あるので。流れを みる ため）。
+   * まけると 回復場所へ もどされるので、はじめの 場所（その マップ）へ もどして から もう いちど
+   */
+  async winWithRetry(label, flag, fight, tries = 3) {
+    const at = await pos();
+    for (let i = 1; ; i++) {
+      await pt.heal();
+      if (i > 1) await pt.setState({ map: at.map, x: at.x, y: at.y, facing: at.facing });
+      await fight(i);
+      if ((await pt.flags())[flag] || i >= tries) break;
+      log(`  [retry] ${label}（${i} かいめ まけ）`);
+    }
+    await pt.expectFlag(flag);
+  },
   /** ゲームの とけい（h 時）・天気（null で もとに もどす） */
   async time(h, m = 0) { await page.evaluate(([a, b]) => window.__game.debug.setTime(a, b), [h, m]); await sleep(300); log(`  [time] ${h}:${String(m).padStart(2, '0')}`); },
   async weather(w) { await page.evaluate((x) => window.__game.debug.setWeather(x), w); await sleep(300); log(`  [weather] ${w}`); },

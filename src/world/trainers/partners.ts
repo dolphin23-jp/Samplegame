@@ -21,6 +21,72 @@ export const PARTNER_LIST: PartnerDef[] = [
       2: [{ species: 'yadomochi', level: 26 }, { species: 'tsumujidori', level: 25 }],
     },
   },
+  // 第2幕の タッグ（2 つめの 幹部の できごと。mh_yohaku_inc == 4。相手は 幹部と ぬりて：証 3 / 4 / 5 で エース 36 / 43 / 50）
+  {
+    id: 'hakobe_tag2', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'mh_hakobe', ai: 2,
+    party: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+    tiers: {
+      3: [{ species: 'yadomochi', level: 35 }, { species: 'kazamidori', level: 34 }],
+      4: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+      5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
+    },
+  },
+  // 第2幕の タッグ（2 つめの できごと。ネユキの みずうみ: カスレと ぬりての 2 人組。段階 3 / 4 / 5）。
+  // ハコベの 相棒は ここで 大きく なる（ツムジドリ → カザミドリ）。
+  {
+    id: 'hakobe_tag2_ne', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
+    party: [{ species: 'yadomochi', level: 38 }, { species: 'kazamidori', level: 37 }],
+    tiers: {
+      3: [{ species: 'yadomochi', level: 35 }, { species: 'kazamidori', level: 34 }],
+      4: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+      5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
+    },
+  },
+  // 第2幕の タッグ（ソコゾラが 2 つめの できごとの とき。ほしぞこの ほら: ボカシと ぬりて。段階 3 / 4 / 5）。
+  // ハコベの ツムジドリが カザミドリに しんか した（ヤドモチは しんか しない。姿の かわる 持ち物の 絵が できたら もたせる）
+  {
+    id: 'hakobe_tag2', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
+    party: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+    tiers: {
+      3: [{ species: 'yadomochi', level: 35 }, { species: 'kazamidori', level: 34 }],
+      4: [{ species: 'yadomochi', level: 42 }, { species: 'kazamidori', level: 41 }],
+      5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
+    },
+  },
+  // 第3幕の タッグ（2 つめの できごと。mh_yohaku_inc == 7。ミシラズの かがみじま: ニジミと ぬりて。段階 6 / 7 で エース 57 / 62）
+  {
+    id: 'hakobe_tag3', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'mh_hakobe', ai: 2,
+    party: [{ species: 'yadomochi', level: 55 }, { species: 'kazamidori', level: 54 }],
+    tiers: {
+      6: [{ species: 'yadomochi', level: 55 }, { species: 'kazamidori', level: 54 }],
+      7: [{ species: 'yadomochi', level: 60 }, { species: 'kazamidori', level: 59 }],
+    },
+  },
+  // 第3幕の タッグ（2 つめの できごと。mh_yohaku_inc == 7。あまのふちの きりぶえの やぐら: カスレと ぬりて。段階 6 / 7）
+  {
+    id: 'hakobe_tag3_am', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,
+    party: [{ species: 'yadomochi', level: 60 }, { species: 'kazamidori', level: 60 }],
+    tiers: {
+      6: [{ species: 'yadomochi', level: 56 }, { species: 'kazamidori', level: 56 }],
+      7: [{ species: 'yadomochi', level: 61 }, { species: 'kazamidori', level: 61 }],
+    },
+  },
+  // 第3幕の おわり（きりの ね: カスレと ニジミ。証 7 / 8。エース 66）。いちばん つよい ハコベ。
+  // みなとの 霧で みつけた ミナワも つれて くる（world/mihate/climax/kirinone.ts）
+  {
+    id: 'hakobe_tag4', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'mh_hakobe', ai: 2,
+    party: [{ species: 'yadomochi', level: 66 }, { species: 'kazamidori', level: 66 }, { species: 'minawa', level: 65 }],
+    tiers: {
+      7: [{ species: 'yadomochi', level: 64 }, { species: 'kazamidori', level: 64 }, { species: 'minawa', level: 63 }],
+      8: [{ species: 'yadomochi', level: 66 }, { species: 'kazamidori', level: 66 }, { species: 'minawa', level: 65 }],
+    },
+  },
+  // 中盤（ヒトスジの わたし）で 組む ケイ。ケイの 1 匹めの 2 だんめ（Lv 33）と ソラウタイ。
+  // _a: 主人公 くさ → ケイ ほのお、_b: ほのお → みず、_c: みず → くさ（mihate/story.ts の keiTrainerId）
+  ...(['susurou', 'namibari', 'shidabaku'] as const).map((m, i): PartnerDef => ({
+    id: `kei_tag_mid_${'abc'[i]}`, cls: 'みならい', name: 'ケイ', sprite: 'mh_kei', ai: 2,
+    party: [{ species: m, level: 33 }, { species: 'sorautai', level: 32 }],
+  })),
 ];
 
 export const PARTNERS: Record<string, PartnerDef> = {};

@@ -16,6 +16,7 @@ import type { QuestSave } from '../game/quests';
 import type { ResearchSave } from '../game/research';
 import type { DaycareSave } from '../game/daycare';
 import type { ChainSave } from '../game/chain';
+import type { UtsuroiSave } from '../game/utsuroi';
 import { CAMPAIGN_INFO, DEFAULT_CAMPAIGN, isCampaign, type Campaign } from '../world/campaign';
 import { indexedDbStore, type SaveStore } from './store';
 
@@ -103,6 +104,11 @@ export interface SaveData {
   visited?: string[];
   /** 見つけた 名所の id */
   landmarks?: string[];
+  /**
+   * うつろいの いせき（クリア後。game/utsuroi.ts の getUtsuroi で 読む。はじめて 入るまで 無い）。
+   * 探検の とちゅうは run に ほんものの 手持ち・ボックス・バッグを しまって いる（save.party などは 探検用）
+   */
+  utsuroi?: UtsuroiSave;
 }
 
 /** 環境音の 大きさの 既定（せっていに まだ 無い とき） */
@@ -157,7 +163,7 @@ export function migrate(raw: unknown): SaveData {
   const campaign = isCampaign(r.campaign) ? r.campaign : DEFAULT_CAMPAIGN;
   const base = newSave(campaign);
   const boxes = Array.from({ length: BOX_COUNT }, (_, i) => [...(r.boxes?.[i] ?? [])]);
-  return {
+  const out: SaveData = {
     ...base,
     ...r,
     version: SAVE_VERSION,
@@ -174,6 +180,23 @@ export function migrate(raw: unknown): SaveData {
     vars: { ...(r.vars ?? {}) },
     settings,
   };
+  grantLateRewards(out);
+  return out;
+}
+
+/**
+ * 依頼の ごほうびに あとから 足した 大事な もの。足す まえに もう ほうこく（claimed）して いた セーブにも わたす。
+ * 何度 読んでも 1 つだけ（もって いれば なにも しない。大事な ものは 捨てられない・ほかの 依頼で とられない）
+ */
+export const LATE_QUEST_REWARDS: readonly { quest: string; item: string }[] = [
+  // Q07 ずかん 40（ナガメの スケッチは 依頼の のこりの とき 足した。図鑑の すみかの ちずが こまかく なる）
+  { quest: 'mh_q07', item: 'nagame_sketch' },
+];
+
+export function grantLateRewards(s: SaveData): void {
+  for (const { quest, item } of LATE_QUEST_REWARDS) {
+    if (s.quests?.[quest]?.state === 'claimed' && !((s.bag[item] ?? 0) > 0)) s.bag[item] = 1;
+  }
 }
 
 /** 古い 項目を けして、足りない 項目を 既定の 値で おぎなう */

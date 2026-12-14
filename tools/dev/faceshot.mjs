@@ -52,6 +52,19 @@ const LINES = [
   ['kuga', null, '……白い ところは 白い ままで いい。'],
   ['fusen', null, 'しおりの 番号は ここに 書いて おきますね。'],
   ['nijimi', null, 'ほらほら、目を はなすと ボールが ふえるよ？'],
+  ['tabi', 'わらう', 'かぜみちに のれば あっと いうまさ！'],
+  ['koma', 'なきそう', '…… かあちゃん……。'],
+  ['hishi', null, 'あら、 にがかった？ よく きく しょうこ よ'],
+  ['hani', 'にっ', 'てっぺんまで のぼった もん が かち！'],
+  ['yasuri', 'めがね', '……すこし、 ずれて います ね'],
+  ['zarame', 'あまいもの', '……さむいの、 へいき'],
+  ['yumeji', null, 'ほしは した にも ある。'],
+  ['otogi', 'ないしょ', 'むかし むかし…… と いっても、 きのうの はなし だけどね'],
+  ['touge', 'きあい', 'はしって、 とんで、 なぐる！ それで ぜんぶ！'],
+  ['bokashi', null, '…… ここから さきへは いかせない。'],
+  ['tsuzuri', null, '…… おおきく なったね、 ケイ。'],
+  ['kasure', 'つめたい', 'ちずなど、 ぜんぶ きりに しずめて やる。'],
+  ['usuzumi', null, 'うばわれる まえに、 かくすの。'],
 ];
 
 try {
@@ -112,7 +125,8 @@ try {
   }
 
   // ---------------- カットイン
-  const CUTS = [['ライバル', 'ケイ', 'mh_kei_determined'], ['とうだいもり', 'アブミ', 'mh_abumi_serious'], ['？？？', 'クガ', 'mh_kuga_stern']];
+  const CUTS = [['ライバル', 'ケイ', 'mh_kei_determined'], ['とうだいもり', 'アブミ', 'mh_abumi_serious'], ['？？？', 'クガ', 'mh_kuga_stern'],
+    ['しるべもり', 'ヒシ', 'mh_hishi_serious'], ['しるべもり', 'ハニ', 'mh_hani_fierce'], ['ヨハクだん かんぶ', 'ボカシ', 'mh_bokashi_mask_fight']];
   for (const [cls, name, face] of CUTS) {
     await page.evaluate(async ([cls, name, face]) => {
       const base = new URL(document.baseURI).pathname;

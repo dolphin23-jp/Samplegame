@@ -4,10 +4,9 @@
  */
 import { ITEMS } from '../../data/items';
 import type { MajorStatus, MoveData, StatKey, Terrain } from '../../data/schema';
-import { SPECIES } from '../../data/species';
 import { effectiveness, type TypeId } from '../../data/types';
 import type { Battle } from './battle';
-import { abilityPowerMod, condBasePower, condPriority, floating, moveTypeV2 } from './mihate';
+import { abilityPowerMod, accMultV2, canEvolveHere, condBasePower, condPriority, critStageV2, defenseModV2, floating, ignoresEvasion, lockedOn, moveTypeV2, speedModV2, statMultV2 } from './mihate';
 import type { Combatant, Side } from './state';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
@@ -43,7 +42,7 @@ const FIELD_SPECIALS = new Set([
 ]);
 
 export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
-  const v2 = moveTypeV2(c, mv);
+  const v2 = moveTypeV2(c, mv, b);
   if (v2) return v2;
   if (mv.special === 'terrain_pulse') {
     const tr = b.field.terrain?.id;
@@ -51,7 +50,7 @@ export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
   }
   if (mv.special === 'weather_ball') {
     const w = b.field.weather;
-    return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : 'normal';
+    return w === 'sun' ? 'fire' : w === 'rain' ? 'water' : w === 'sand' ? 'rock' : w === 'snow' ? 'ice' : w === 'fog' ? 'fairy' : 'normal';
   }
   if (mv.type === 'normal' && mv.special !== 'struggle') {
     if (c.ability === 'pixilate') return 'fairy';
@@ -117,7 +116,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
       break;
     }
   }
-  return condBasePower(b, c, mv, p);
+  return condBasePower(b, c, mv, p, t);
 }
 
 /** spread: まとめて あたる 技が 2 体以上に あたる（ダブル。0.75 倍） */
@@ -141,7 +140,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (ab === 'analytic' && t.v.moved) power *= 1.3;
   if (ab === 'sky_sovereign' && type === 'flying') power *= 1.3;
   if (ab === 'tide_heart' && type === 'water') power *= 1.3;
-  power *= abilityPowerMod(c, t, mv);
+  power *= abilityPowerMod(c, t, mv, b, type);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
@@ -182,13 +181,15 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     if (!phys && ab === 'solar_power' && b.field.weather === 'sun') A = Math.floor(A * 1.5);
     if (item?.held === 'choice_band' && phys) A = Math.floor(A * 1.5);
     if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
+    A = Math.floor(A * statMultV2(b, c, atkKey));
   }
   const tItem = t.mon.item ? ITEMS[t.mon.item] : undefined;
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
-  if (tItem?.held === 'eviolite' && SPECIES[t.mon.species]?.evo?.length) D = Math.floor(D * 1.5);
+  if (tItem?.held === 'eviolite' && canEvolveHere(t.mon.species)) D = Math.floor(D * 1.5);
   if (defKey === 'spd' && tItem?.held === 'assault_vest') D = Math.floor(D * 1.5);
   if (defKey === 'spd' && b.field.weather === 'sand' && t.types.includes('rock')) D = Math.floor(D * 1.5);
   if (defKey === 'def' && b.field.weather === 'snow' && t.types.includes('ice')) D = Math.floor(D * 1.5);
+  if (!ignoresAbility(c, t)) D = Math.floor(D * statMultV2(b, t, defKey));
   D = Math.max(1, D);
 
   let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
@@ -211,6 +212,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (!ignoresAbility(c, t)) {
     if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
+    other *= defenseModV2(b, t, eff);
   }
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
@@ -225,6 +227,7 @@ export function rollCrit(b: Battle, c: Combatant, t: Combatant, mv: MoveData): b
   if (c.v.focusEnergy) stage += 2;
   if (c.ability === 'super_luck') stage += 1;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'scope_lens') stage += 1;
+  stage += critStageV2(b, c);
   const p = stage <= 0 ? 1 / 24 : stage === 1 ? 1 / 8 : stage === 2 ? 1 / 2 : 1;
   return b.rng() < p;
 }
@@ -269,7 +272,7 @@ export function accuracyOf(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
 
 /** 命中（% の数。'always' は 判定なしで 当たる） */
 function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number | 'always' {
-  if (c.ability === 'no_guard' || t.ability === 'no_guard') return 'always';
+  if (c.ability === 'no_guard' || t.ability === 'no_guard' || lockedOn(c)) return 'always';
   // どくタイプが つかう もうどくの技は 必ず 当たる
   if (mv.cat === 'status' && mv.status === 'tox' && c.types.includes('poison')) return 'always';
   if (t.v.semi) return 0;
@@ -279,12 +282,13 @@ function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): numbe
   if (!base) return 'always';
   if (mv.cat === 'status' && t.side === c.side) return 'always';
   let acc = base;
-  const ignoreEva = c.ability === 'keen_eye';
+  const ignoreEva = c.ability === 'keen_eye' || ignoresEvasion(mv);
   const stage = c.boosts.acc - (ignoreEva || c.ability === 'unaware' ? 0 : t.boosts.eva);
   acc *= accMult(stage);
   if (c.ability === 'compound_eyes') acc *= 1.3;
   if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
+  acc *= accMultV2(b, c, moveType(b, c, mv));
   return acc;
 }
 
@@ -293,6 +297,7 @@ export function speedOf(b: Battle, c: Combatant): number {
   const w = b.field.weather;
   if ((c.ability === 'swift_swim' && w === 'rain') || (c.ability === 'chlorophyll' && w === 'sun')
     || (c.ability === 'sand_rush' && w === 'sand') || (c.ability === 'slush_rush' && w === 'snow')) s *= 2;
+  s *= speedModV2(b, c);
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'choice_scarf') s = Math.floor(s * 1.5);
   if (b.sides[c.side].tailwind > 0) s *= 2;
   if (c.mon.status === 'par') s = Math.floor(s / 2);

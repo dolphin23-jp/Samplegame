@@ -23,13 +23,14 @@ export const WEATHER_NAME: Record<WeatherKind, string> = {
 /** エリアの 天気表の 1 行（weight の 重みで えらぶ） */
 export interface WeatherRoll { w: WeatherKind; weight: number }
 
-/** 戦闘の 天気（あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし。ほかは なし） */
+/** 戦闘の 天気（あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし、きり。ほかは なし。体験版の マップに きりは ない） */
 export function battleWeatherOf(w: WeatherKind | null | undefined): Weather | null {
   switch (w) {
     case 'rain': case 'storm': return 'rain';
     case 'snow': case 'blizzard': return 'snow';
     case 'sand': return 'sand';
     case 'sun': return 'sun';
+    case 'fog': return 'fog';
     default: return null;
   }
 }
@@ -68,17 +69,31 @@ export function rollWeather(table: readonly WeatherRoll[] | undefined, day: numb
 }
 
 // ------------------------------------------------------------ 条件
-/** いまの ようす（時間帯と 天気） */
-export interface WorldEnv { time: TimeOfDay; weather: WeatherKind }
+/**
+ * いまの ようす（時間帯と 天気）。area・map は いまの マップの エリアの id と マップの id、campaign は いまの 冒険の 地方
+ * （進化の 条件 EvoCond で みる。フィールドに 出る まえは なし＝体験版と おなじ）
+ */
+export interface WorldEnv {
+  time: TimeOfDay;
+  weather: WeatherKind;
+  /** いる エリアの id（MapDef.area。エリアの ない マップ・わからない ときは null か 省略） */
+  area?: string | null;
+  /** いる マップの id */
+  map?: string;
+  /** いまの 冒険の 地方（save.campaign） */
+  campaign?: string;
+}
 
-/** 時間帯・天気の 条件（省略した ものは いつでも） */
-export interface EnvCond { time?: readonly TimeOfDay[]; weather?: readonly WeatherKind[] }
+/** 時間帯・天気・エリアの 条件（省略した ものは いつでも） */
+export interface EnvCond { time?: readonly TimeOfDay[]; weather?: readonly WeatherKind[]; area?: readonly string[] }
 
 /** 条件に あうか（cond が 無い・空の 配列なら あう） */
 export function envMatches(cond: EnvCond | undefined, env: WorldEnv): boolean {
   if (!cond) return true;
   if (cond.time?.length && !cond.time.includes(env.time)) return false;
   if (cond.weather?.length && !cond.weather.includes(env.weather)) return false;
+  // 地域は 地域の id（env.area）か マップの id（env.map）の どちらかで あう
+  if (cond.area?.length && !cond.area.some((a) => a === env.area || a === env.map)) return false;
   return true;
 }
 
@@ -98,5 +113,9 @@ export function worldEnv(): WorldEnv {
 
 /** いまの ようすを 書く（フィールドの 毎フレーム・テスト） */
 export function setWorldEnv(env: WorldEnv | null): void {
-  current = env ? { time: env.time, weather: env.weather } : DEFAULT_ENV;
+  if (!env) { current = DEFAULT_ENV; return; }
+  current = { time: env.time, weather: env.weather };
+  if (env.area) current.area = env.area;
+  if (env.map) current.map = env.map;
+  if (env.campaign) current.campaign = env.campaign;
 }

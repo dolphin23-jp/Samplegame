@@ -12,6 +12,7 @@ import { ChoiceScene } from '../ui/choice';
 import { BoxScene, NameInputScene, PartyScene, RelearnScene, ShopScene } from '../ui/menus';
 import { StarterScene } from '../scenes/starter';
 import { CreditsScene } from '../scenes/credits';
+import { MihateCreditsScene } from '../scenes/mihateCredits';
 import { dismount } from '../overworld/fieldRide';
 import { resetPushables } from '../overworld/fieldPush';
 import { addLandmark } from '../game/explore';
@@ -60,6 +61,7 @@ export class ScriptRunner {
   private afterScripts(): void {
     const { save, remind } = this.after;
     this.after = { save: false, remind: false };
+    this.field.badgeShow = null;
     if (save) void autosave(this.game);
     if (remind) remindExport(this.game);
     // 依頼の 段が おわった ときの イベント（あれば）
@@ -79,8 +81,12 @@ export class ScriptRunner {
     const g = this.game;
     const f = this.field;
     const save = g.save;
-    const say = (text: string, name?: string, opts?: SayOpts) =>
-      this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined, opts?.face || undefined));
+    const say = async (text: string, name?: string, opts?: SayOpts): Promise<void> => {
+      // 証を もらった あとの 1 つめの 言葉（「○○の あかしを もらった！」）が おわるまで 証の 絵を 出して おく
+      const shown = f.badgeShow;
+      await this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined, opts?.face || undefined));
+      if (shown && f.badgeShow === shown) f.badgeShow = null;
+    };
     /** 道具を 手に いれた ことを 知らせる（ジングルと「○○を てにいれた！」。add なら バッグにも 入れる） */
     const gotItem = async (item: string, count: number, add: boolean, verb = 'てにいれた') => {
       const it = ITEMS[item];
@@ -131,6 +137,7 @@ export class ScriptRunner {
       moneyNow: () => save.money,
       badge: async (id) => {
         addBadge(save, id);
+        f.badgeShow = { id, t: 0 };
         await g.audio.jingle('badge');
         this.after.remind = true;
       },
@@ -151,7 +158,9 @@ export class ScriptRunner {
       },
       wild: async (species, level, opts = {}) => {
         markSeen(save, species);
-        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build });
+        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build, bgm: opts.bgm,
+          noCatch: opts.noCatch,
+        });
         checkQuests(g);
         return r === 'flee' ? 'run' : r;
       },
@@ -205,7 +214,8 @@ export class ScriptRunner {
       pos: () => ({ x: f.player.x, y: f.player.y, facing: f.player.facing as Facing, map: f.map.id }),
       partyCount: () => save.party.length,
       caughtCount: () => save.caught.length,
-      credits: () => this.push<void>((done) => new CreditsScene(g, () => done())),
+      // 本編（ミハテ）は 場面の ある エンディング（scenes/mihateCredits.ts）
+      credits: () => this.push<void>((done) => (save.campaign === 'mihate' ? new MihateCreditsScene(g, () => done()) : new CreditsScene(g, () => done()))),
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
       weather: (w) => { f.setWeather(w); syncFieldTime(f); },
       time: () => timeOfDay(currentClock(save).minute),
@@ -274,7 +284,9 @@ export class ScriptRunner {
 /** {player} {rival} {sp:種族id} {item:道具id} を名前に置きかえる（{sp:lead} は 手持ちの 先頭） */
 export function fillText(game: Game, text: string): string {
   const s = game.save;
-  const lead = s.party[0] ? (s.party[0].nickname ?? SPECIES[s.party[0].species]?.name ?? '') : '';
+  // 先頭（タマゴは とばす）
+  const m0 = s.party.find((m) => !m.egg);
+  const lead = m0 ? (m0.nickname ?? SPECIES[m0.species]?.name ?? '') : '';
   return text.replace(/\{player\}/g, s.name).replace(/\{rival\}/g, s.rival).replace(/\{sp:lead\}/g, lead)
     .replace(/\{sp:([a-z0-9_]+)\}/g, (_m, id: string) => SPECIES[id]?.name ?? id)
     .replace(/\{item:([a-z0-9_]+)\}/g, (_m, id: string) => ITEMS[id]?.name ?? id);

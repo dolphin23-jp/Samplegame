@@ -1,7 +1,7 @@
 /**
  * 1ばん そくせん しおかぜみち（docs/v2/WORLD.md §4.1、台本は docs/v2/STORY.md §11.11）。
  * ニイハリむら（みなみ）→ モトイ（きた）。にしは うみの がけ、ひがしは あかい いわやま。
- * だんさは みなみへ とびおりる ちかみち（かえりみち）。ひがしの ベニガラだにへの もんは がけくずれで しまっている。
+ * だんさは みなみへ とびおりる ちかみち（かえりみち）。ひがしの もんの むこうは ベニガラだにの 谷底（わんしょうが いる）。
  */
 import type { MapDef, Script, TrainerDef, TrainerMon } from '../types';
 import { CAST } from './cast';
@@ -23,7 +23,7 @@ export const PROLOGUE_TRAINERS: TrainerDef[] = [
   { id: keiTrainerId('mh_kei1', 1), ...KEI1, party: [m(MH_STARTERS[2], 5)] },
   { id: keiTrainerId('mh_kei1', 2), ...KEI1, party: [m(MH_STARTERS[0], 5)] },
   {
-    id: 'mh_s1_hama', cls: 'しおひがり', name: 'ハマ', sprite: 'swimmer_f', prize: 20, ai: 0, bgm: 'mh_trainer_battle',
+    id: 'mh_s1_hama', cls: 'しおひがり', name: 'ハマ', sprite: 'mh_clamdigger', prize: 20, ai: 0, bgm: 'mh_trainer_battle',
     party: [m('kayane', 5)],
     intro: 'しおが ひいてる うちに かいを\nとるの！ じゃまするなら しょうぶ！',
     lose: 'あらら…… かいより さきに\nわたしが ほられちゃった。',
@@ -37,7 +37,7 @@ export const PROLOGUE_TRAINERS: TrainerDef[] = [
     after: 'がけの だんさは とびおりると\nちかみち なんだぜ！',
   },
   {
-    id: 'mh_s1_tomo', cls: 'みならい そくずし', name: 'トモ', sprite: 'ace_m', prize: 30, ai: 1, bgm: 'mh_trainer_battle',
+    id: 'mh_s1_tomo', cls: 'みならい そくずし', name: 'トモ', sprite: 'mh_apprentice_m', prize: 30, ai: 1, bgm: 'mh_trainer_battle',
     party: [m('piichiku', 6), m('horewan', 7)],
     intro: 'きみも みならい？ どっちの ちずが\nただしいか しょうぶで きめよう！',
     lose: 'ぼくの ちず…… ここの\nまがりかど まちがえてた。',
@@ -63,10 +63,33 @@ const whiteSign: Script = async (s) => {
   await landmark(s, 'sokusen1_whitesign');
 };
 
+/** いりえの こじまの 古地図①（伝承 #2。STORY §8）を よんだ */
+export const COVE_MAP_FLAG = 'mh_lore_cove_map';
+
+/** がけの うえの みはらし。うきぐが あれば いりえの こじまへ おりて 古地図①を よむ（がけで かこまれて いるので スクリプトで はこぶ） */
 const coveView: Script = async (s) => {
+  if (s.flag(COVE_MAP_FLAG)) {
+    await s.say('がけの したの ちいさな いりえ。\nこじまで ふるい ちずを みつけた。');
+    await landmark(s, 'sokusen1_cove');
+    return;
+  }
   await s.say('がけの したに ちいさな いりえ。\nこじまに なにか ひっかかって いる。');
-  await s.say('うきぐが あれば\nわたれそう だけど……。');
+  if (!s.has('ukigu')) {
+    await s.say('うきぐが あれば\nわたれそう だけど……。');
+    await landmark(s, 'sokusen1_cove');
+    return;
+  }
+  if (!(await s.yesno('うきぐで いりえの こじまへ おりますか？'))) { await landmark(s, 'sokusen1_cove'); return; }
+  await s.fadeOut(10);
+  await s.fadeIn(10);
+  await s.say('こじまの いわに ふるい かみが\nひっかかって いる。');
+  await s.say('…… ふるい ちずの きれはし だ。\nいまより しまが ずっと おおい。');
+  await s.say('きたの うみに しまの てんが\nたくさん うたれて いる……。');
+  s.set(COVE_MAP_FLAG);
   await landmark(s, 'sokusen1_cove');
+  await s.fadeOut(10);
+  await s.fadeIn(10);
+  await s.say('{player}は がけの うえに もどった。');
 };
 
 const fisher: Script = async (s) => {
@@ -97,7 +120,7 @@ const nao: Script = async (s) => {
 
 const gateGuard: Script = async (s) => {
   if (!s.flag(F.initiated)) await s.say('この さきは ベニガラだに。\nわんしょうの ない ひとは とおせないよ。', 'もんばん');
-  else await s.say('ごめんね、 いま がけくずれの\nしらべちゅう なんだ。 とおれないよ。', 'もんばん');
+  else await s.say('わんしょう、 たしかに！\nがけの だんさには きを つけてね。', 'もんばん');
 };
 
 const gateStop: Script = async (s) => {
@@ -143,8 +166,8 @@ export const SOKUSEN1: MapDef = {
       'www~X.....==...........TTTTTTTTT',
       'www~X.....============.....TTTTT',
       'www~XTTT..============.....TTTTT',
-      'www~XTTT............======oTTTTT',
-      'www~XTTT............======oTTTTT',
+      'www~XTTT............============',
+      'www~XTTT............============',
       'www~XTTT....TTTTT...==,....TTTTT',
       'www~X..o....TTTTT...==...*.TTTTT',
       'www~X...............==.....TTTTT',
@@ -200,9 +223,9 @@ export const SOKUSEN1: MapDef = {
     { kind: 'npc', x: 9, y: 45, sprite: 'fisher', facing: 'left', move: 'still', script: fisher },
     { kind: 'npc', id: 'kusuri', x: 16, y: 60, sprite: 'lass', facing: 'left', move: 'look', script: medicineGirl },
     { kind: 'npc', id: 'nao_s1', x: 12, y: 49, sprite: 'scientist', facing: 'up', move: 'look', hideIf: F.initiated, script: nao },
-    { kind: 'trainer', x: 12, y: 9, trainer: 'mh_s1_tomo', sprite: 'ace_m', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 12, y: 9, trainer: 'mh_s1_tomo', sprite: 'mh_apprentice_m', facing: 'right', sight: 3 },
     { kind: 'trainer', x: 13, y: 22, trainer: 'mh_s1_riki', sprite: 'boy', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 12, y: 68, trainer: 'mh_s1_hama', sprite: 'swimmer_f', facing: 'right', sight: 3 },
+    { kind: 'trainer', x: 12, y: 68, trainer: 'mh_s1_hama', sprite: 'mh_clamdigger', facing: 'right', sight: 3 },
     // 道具
     { kind: 'item', x: 20, y: 26, item: 'capsule', count: 2, flag: 'item_s1_1', hidden: true },
     { kind: 'item', x: 6, y: 36, item: 'capsule', flag: 'item_s1_2' },
@@ -213,10 +236,16 @@ export const SOKUSEN1: MapDef = {
     { kind: 'item', x: 6, y: 56, item: 'nao_ruler', flag: 'item_s1_ruler', hidden: true, showIf: F.initiated },
     // できごと
     { kind: 'trigger', x: 5, y: 5, w: 22, h: 1, hideIf: F.sawMotoi, script: hillView },
-    { kind: 'trigger', x: 24, y: 33, w: 1, h: 2, script: gateStop },
+    { kind: 'trigger', x: 24, y: 33, w: 1, h: 2, hideIf: F.initiated, script: gateStop },
   ],
   edges: { n: { to: 'motoi', offset: 3 }, s: { to: 'niihari', offset: 8 } },
+  // ひがしの もん → ベニガラだにの 谷底
+  warps: [
+    { x: 31, y: 33, to: 'benigara_dani', tx: 1, ty: 66, entry: 'from_sokusen1' },
+    { x: 31, y: 34, to: 'benigara_dani', tx: 1, ty: 67, entry: 'from_sokusen1' },
+  ],
   entries: {
+    from_benigara_dani: { x: 30, y: 33, facing: 'left' },
     from_niihari: { x: 14, y: 70, facing: 'up' },
     from_motoi: { x: 14, y: 1, facing: 'down' },
   },

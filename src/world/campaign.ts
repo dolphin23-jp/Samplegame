@@ -2,7 +2,7 @@
  * 地方（campaign）の 名前と はじめの 場所。セーブ（save/save.ts）からも よむので、ここは かるく たもつ
  * （マップ・トレーナーなど 重い ものの 登録は world/index.ts の CAMPAIGNS）。
  *  - soratsugi: 体験版（ソラツギ地方）。いまの マップ・トレーナーを そのまま つかう
- *  - mihate: 本編（ミハテ地方）。いまは 縦切り（ハテナシの はらまで）。区域が そろうまでは「とちゅうまで」と 出す
+ *  - mihate: 本編（ミハテ地方）。序章から クリア後まで ぜんぶ そろった（MIHATE_COMPLETE）
  */
 export type Campaign = 'soratsugi' | 'mihate';
 
@@ -14,8 +14,8 @@ export const DEFAULT_CAMPAIGN: Campaign = 'soratsugi';
 /** ミハテの 旅を タイトルの「はじめから」で えらべるか（縦切りから えらべる） */
 export const MIHATE_READY = true;
 
-/** ミハテの 区域が ぜんぶ そろったら true（図鑑の 出現しらべなど。縦切りの あいだは false） */
-export const MIHATE_COMPLETE = false;
+/** ミハテの 区域が ぜんぶ そろった（図鑑の 出現しらべ tests/coverage.test.ts が ミハテの マップで しらべる） */
+export const MIHATE_COMPLETE = true;
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -48,8 +48,8 @@ export const CAMPAIGN_INFO: Record<Campaign, CampaignInfo> = {
   mihate: {
     id: 'mihate',
     short: 'ミハテ',
-    label: 'ミハテの たび（とちゅうまで）',
-    help: 'ちずに ない しまじまへ。 いまは ハテナシの はらまで',
+    label: 'ミハテの たび',
+    help: 'ちずに ない しまじまへ。 そくずしの みならいの ぼうけん',
     ready: MIHATE_READY,
     // ニイハリむらの じぶんの へや（src/world/mihate/niihari.ts）。たおれたら 1かいの おばあちゃんの そば
     start: { map: 'niihari_home_2f', x: 4, y: 4, facing: 'down' },

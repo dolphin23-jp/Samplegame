@@ -12,6 +12,7 @@ import { herdMon, item, person, prop, sign } from './common';
 import { fogEntryScript, guardScript, nushiNearScript, rockScript, stoneScript, tabiIntroScript, yohakuScript, youngNScript, youngSwScript, shirubeScript, stormTreeScript } from './events';
 import { HF, LM } from './flags';
 import { Grid, noise, smooth } from './grid';
+import { sp } from '../planned';
 
 export const HA_W = 96;
 export const HA_H = 80;
@@ -277,15 +278,15 @@ function objects(): MapObj[] {
 
   // ---- トレーナー
   o.push(
-    { kind: 'trainer', x: 18, y: 34, trainer: 'mh_ha_soyo', sprite: 'ace_f', facing: 'left', sight: 2 },
-    { kind: 'trainer', x: 34, y: 31, trainer: 'mh_ha_nobu', sprite: 'hiker', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 18, y: 34, trainer: 'mh_ha_soyo', sprite: 'mh_rider', facing: 'left', sight: 2 },
+    { kind: 'trainer', x: 34, y: 31, trainer: 'mh_ha_nobu', sprite: 'mh_herder', facing: 'left', sight: 3 },
     { kind: 'trainer', x: 26, y: 62, trainer: 'mh_ha_take', sprite: 'boy', facing: 'up', sight: 3 },
-    { kind: 'trainer', x: 44, y: 60, trainer: 'mh_ha_yuri', sprite: 'lass', facing: 'left', sight: 3 },
-    { kind: 'trainer', x: 56, y: 51, trainer: 'mh_ha_kurumi', sprite: 'ace_f', facing: 'down', sight: 2 },
-    { kind: 'trainer', x: 7, y: 53, trainer: 'mh_ha_kanematsu', sprite: 'worker', facing: 'down', sight: 0 },
-    { kind: 'trainer', x: 79, y: 20, trainer: 'mh_ha_asa', sprite: 'ace_m', facing: 'left', sight: 3 },
-    { kind: 'trainer', x: 64, y: 28, trainer: 'mh_ha_pair', sprite: 'ace_f', facing: 'down', sight: 3 },
-    { kind: 'trainer', x: 65, y: 28, trainer: 'mh_ha_pair', id: 'mh_ha_pair_2', sprite: 'ace_m', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 44, y: 60, trainer: 'mh_ha_yuri', sprite: 'mh_flowergirl', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 56, y: 51, trainer: 'mh_ha_kurumi', sprite: 'mh_apprentice_f', facing: 'down', sight: 2 },
+    { kind: 'trainer', x: 7, y: 53, trainer: 'mh_ha_kanematsu', sprite: 'mh_merchant', facing: 'down', sight: 0 },
+    { kind: 'trainer', x: 79, y: 20, trainer: 'mh_ha_asa', sprite: 'mh_rider', facing: 'left', sight: 3 },
+    { kind: 'trainer', x: 64, y: 28, trainer: 'mh_ha_pair', sprite: 'mh_rider', facing: 'down', sight: 3 },
+    { kind: 'trainer', x: 65, y: 28, trainer: 'mh_ha_pair', id: 'mh_ha_pair_2', sprite: 'mh_rider', facing: 'down', sight: 3 },
   );
 
   // ---- 道具（草むらに 5・ふわふわの け 6・ほか）
@@ -425,7 +426,7 @@ export const HATENASHI: MapDef = {
     ] } },
     // 霧の 中（霧の できごとの 間だけ。霧の 中にしか いない 子 ＝ 仮に モクモク）
     { x: FOG_RECT.x, y: FOG_RECT.y, w: FOG_RECT.w, h: FOG_RECT.h, rate: 1 / 8, hideIf: HF.inc, encounters: { grass: [
-      { species: 'mokumoku', min: 12, max: 14, weight: 60 },
+      { species: sp('hanegai', 'mokumoku'), min: 12, max: 14, weight: 60 },
       { species: 'hanekoma', min: 11, max: 13, weight: 40 },
     ] } },
   ],

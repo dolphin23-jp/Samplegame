@@ -6,6 +6,7 @@
  */
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
+import { CAMPAIGNS } from '../world';
 import { getMapDef, MAP_IDS } from '../world/maps';
 import type { MapDef } from '../world/types';
 import { MessageScene } from './message';
@@ -181,6 +182,11 @@ export function buildMap(defs: MapDef[], roads = true): HTMLCanvasElement {
   return out;
 }
 
+/** そらとぶ 地図に のる マップか（外の マップで townMap が あり、mapIf の フラグが 立っている） */
+export function onFlyMap(d: MapDef, flags: Record<string, boolean>): boolean {
+  return !!d.townMap && !d.indoor && (!d.mapIf || !!flags[d.mapIf]);
+}
+
 export class FlyScene extends Scene {
   private defs: MapDef[] = [];
   private dests: Dest[] = [];
@@ -190,19 +196,23 @@ export class FlyScene extends Scene {
   private cursor = 0;
   private bg: HTMLCanvasElement | null = null;
 
-  constructor(game: Game, private onPick: (mapId: string | null) => void) {
+  /** title: うえの 見出し（しるべの すずは「どの まちへ わたりますか？」） */
+  constructor(game: Game, private onPick: (mapId: string | null) => void, private title = 'どこへ とびますか？') {
     super(game);
     const s = game.save;
     const fill = (t: string) => t.replace(/\{player\}/g, s.name).replace(/\{rival\}/g, s.rival);
-    for (const id of MAP_IDS) {
+    // 体験版は MAP_IDS、ほかの 地方は その 地方の マップ（world/index.ts の CAMPAIGNS）
+    if (s.campaign !== 'soratsugi') this.defs = [...CAMPAIGNS[s.campaign].maps];
+    else for (const id of MAP_IDS) {
       try {
         const d = getMapDef(id);
         if (d.id === id) this.defs.push(d);
       } catch { /* 読めないマップは のせない */ }
     }
     for (const d of this.defs) {
-      if (!d.townMap || d.indoor) continue;
-      const dest = { id: d.id, name: fill(d.name), x: MAP.x + d.townMap.x * MAP.w, y: MAP.y + d.townMap.y * MAP.h };
+      if (!onFlyMap(d, s.flags)) continue;
+      const tm = d.townMap!;
+      const dest = { id: d.id, name: fill(d.name), x: MAP.x + tm.x * MAP.w, y: MAP.y + tm.y * MAP.h };
       if (d.id === s.player.map) this.here = dest;
       if (!d.fly) continue;
       if (s.flags[`visited_${d.id}`]) this.dests.push(dest);
@@ -283,7 +293,7 @@ export class FlyScene extends Scene {
     const f = g.font;
     ctx.fillStyle = '#203050';
     ctx.fillRect(0, 0, W, H);
-    this.bg ??= buildMap(this.defs);
+    this.bg ??= buildMap(this.defs, this.game.save.campaign === 'soratsugi');
     ctx.fillStyle = UI.frameOuter;
     ctx.fillRect(MAP.x - 2, MAP.y - 2, MAP.w + 4, MAP.h + 4);
     ctx.drawImage(this.bg, MAP.x, MAP.y);
@@ -314,8 +324,8 @@ export class FlyScene extends Scene {
       ctx.strokeRect(Math.round(cur.x) - s, Math.round(cur.y) - s, s * 2, s * 2);
     }
 
-    drawWindow(ctx, 14, 14, 228, 38);
-    f.draw(ctx, 'どこへ とびますか？', 30, 25, UI.text, UI.shadow);
+    drawWindow(ctx, 14, 14, Math.max(228, f.measure(this.title) + 34), 38);
+    f.draw(ctx, this.title, 30, 25, UI.text, UI.shadow);
     drawWindow(ctx, BAR.x, BAR.y, BAR.w, BAR.h);
     f.draw(ctx, cur ? cur.name : '', BAR.x + 20, BAR.y + 19, UI.text, UI.shadow);
     this.button(ctx, 'とぶ', FLY_BTN, !!cur);

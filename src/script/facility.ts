@@ -2,6 +2,8 @@
  * バトル施設「かざしるべの やかた」の イベントの ながれ（うけつけ → シングル／ダブル → 3 匹／4 匹 えらぶ → バトルルームで 連戦 → ロビー）。
  * マップ（src/world/maps/facility.ts）からは 動的 import で よぶ（マップの データを かるく たもつ）。
  * ゲーム本体に さわる ところ（画面を 積む・戦闘・セーブ）は ScriptCtx.ext を とおす。
+ * 本編（ミハテ）の クリア後は 何年も あとの アマツシマの にしの こじま（sg_ の マップ。src/world/maps/facility.ts の facilityMaps）。
+ * そこの ロビーには「ミハテの ルール」の うけつけ（deskScript(s, 'mihate')。ミハテ図鑑の 種族だけ）が ふえる。
  *
  * セーブの きまり:
  *  - はじめる とき・かった あと・やすむ ときに セーブする。いつも 主人公は ロビーの うけつけの まえ と して 書く
@@ -12,8 +14,8 @@ import type { Game } from '../engine/scene';
 import { FACILITY_MASTER, FACILITY_NAME } from '../data/facility';
 import { startFacilityBattle } from '../battle/facilityLaunch';
 import {
-  endChallenge, FACILITY_RULES, FORMAT_NAME, getFacility, hasValidTeam, nextBattleNo, opponentFor, recordWin, roundOf, startChallenge,
-  type FacilityChallenge, type FacilityFormat, type FacilityRules, type MasterKind,
+  challengeRules, endChallenge, FACILITY_RULES, FACILITY_RULES_MIHATE, FORMAT_NAME, getFacility, hasValidTeam, nextBattleNo, opponentFor, recordWin, roundOf,
+  RULESET_NAME, rulesFor, rulesName, startChallenge, type FacilityChallenge, type FacilityFormat, type FacilityRuleset, type MasterKind,
 } from '../game/facility';
 import type { Monster } from '../game/monster';
 import { writeSave } from '../save/save';
@@ -21,6 +23,12 @@ import { ExchangeScene, RecordScene, TeamSelectScene } from '../ui/facilityMenu'
 import type { ScriptCtx } from '../world/types';
 
 export const FAC_MAPS = { islet: 'kazashirube', lobby: 'kazashirube_lobby', hall: 'kazashirube_hall' } as const;
+/** 本編（ミハテ）の クリア後の やかた（何年も あとの アマツシマ。マップの id は sg_ が 頭） */
+export const FAC_MAPS_MIHATE = { islet: 'sg_kazashirube', lobby: 'sg_kazashirube_lobby', hall: 'sg_kazashirube_hall' } as const;
+/** その セーブの 地方の やかたの マップ */
+export function facMaps(campaign: string): { islet: string; lobby: string; hall: string } {
+  return campaign === 'mihate' ? FAC_MAPS_MIHATE : FAC_MAPS;
+}
 /** ロビーの うけつけの まえ（セーブに 書く 場所） */
 export const LOBBY_SPOT = { x: 4, y: 4, facing: 'up' as const };
 /** バトルルームの 立ち位置（主人公・あいて） */
@@ -45,7 +53,7 @@ const gameOf = (s: ScriptCtx): Promise<Game> => s.ext(({ game }) => game);
 async function saveAtLobby(game: Game): Promise<boolean> {
   const s = game.save;
   const keep = { ...s.player };
-  s.player = { map: FAC_MAPS.lobby, ...LOBBY_SPOT };
+  s.player = { map: facMaps(s.campaign).lobby, ...LOBBY_SPOT };
   try {
     await writeSave(s, game.slot);
     return true;
@@ -58,7 +66,16 @@ async function saveAtLobby(game: Game): Promise<boolean> {
 }
 
 /** その ちょうせんの ルール */
-const rulesOf = (ch: FacilityChallenge): FacilityRules => FACILITY_RULES[ch.format] ?? FACILITY_RULES.single;
+const rulesOf = challengeRules;
+
+/** 「ミハテの ルール」の せつめい */
+async function explainMihate(s: ScriptCtx): Promise<void> {
+  const { single, double } = FACILITY_RULES_MIHATE;
+  await s.say('こちらは「ミハテの ルール」の へや。\nくもの みちの むこう、 ミハテの モンスター だけで たたかいます。', DESK);
+  await s.say(`シングルは ${single.teamSize}ひき、 ダブルは ${double.teamSize}ひき。\nレベルは ${single.level}に そろえます。 あいても ミハテの モンスター です。`, DESK);
+  await s.say('{sp:hitoyojima}・{sp:ishibumi}・{sp:amanoseki}は\nちからが つよすぎるので でられません。', DESK);
+  await s.say('れんしょうの きろくは かざしるべの ルールと べつ。\nBPは おなじように たまります。', DESK);
+}
 
 async function explain(s: ScriptCtx): Promise<void> {
   const { single, double } = FACILITY_RULES;
@@ -73,26 +90,31 @@ async function explain(s: ScriptCtx): Promise<void> {
   await s.say('れんしょうを かさねると……\nやかたの あるじが まって いる かも しれません。', DESK);
 }
 
-/** うけつけ（はじめる・せつめい） */
-export async function deskScript(s: ScriptCtx): Promise<void> {
+/** うけつけ（はじめる・せつめい）。ruleset 'mihate' は「ミハテの ルール」の うけつけ */
+export async function deskScript(s: ScriptCtx, ruleset: FacilityRuleset = 'open'): Promise<void> {
   const game = await gameOf(s);
   const fac = getFacility(game.save);
   if (fac.challenge) { await resumeOrEnd(s, game, fac.challenge); return; }
-  await s.say(`${FACILITY_NAME}へ ようこそ！\nえらんだ モンスターで かちぬく しょうぶの やかたです。`, DESK);
+  const mh = ruleset === 'mihate';
+  await s.say(mh
+    ? `「${RULESET_NAME.mihate}」の へやへ ようこそ！\nミハテの モンスター だけで かちぬく しょうぶです。`
+    : `${FACILITY_NAME}へ ようこそ！\nえらんだ モンスターで かちぬく しょうぶの やかたです。`, DESK);
   for (;;) {
     const c = await s.choose('どうなさいますか？', ['ちょうせんする', 'せつめいを きく', 'やめる']);
-    if (c === 1) { await explain(s); continue; }
+    if (c === 1) { await (mh ? explainMihate(s) : explain(s)); continue; }
     if (c !== 0) break;
     const format = await chooseFormat(s);
     if (!format) continue;
-    const rules = FACILITY_RULES[format];
+    const rules = rulesFor(format, ruleset);
     if (!hasValidTeam(game.save.party, rules)) {
-      await s.say(`てもちに でられる モンスターが たりません。\nしゅるいも もちものも ちがう ${rules.teamSize}ひきが ひつようです。`, DESK);
+      await s.say(mh
+        ? `てもちに でられる ミハテの モンスターが たりません。\nしゅるいも もちものも ちがう ${rules.teamSize}ひきが ひつようです。`
+        : `てもちに でられる モンスターが たりません。\nしゅるいも もちものも ちがう ${rules.teamSize}ひきが ひつようです。`, DESK);
       continue;
     }
     const picked = await s.ext(({ game: g }) => new Promise<Monster[] | null>((res) => g.scenes.push(new TeamSelectScene(g, res, rules))));
     if (!picked) continue;
-    if (!(await s.yesno(`この ${rules.teamSize}ひきで ${FORMAT_NAME[format]}に ちょうせん しますか？\nはじめる まえに レポートを かきます。`))) continue;
+    if (!(await s.yesno(`この ${rules.teamSize}ひきで ${rulesName(rules)}に ちょうせん しますか？\nはじめる まえに レポートを かきます。`))) continue;
     startChallenge(game.save, picked, rules, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
     const ok = await saveAtLobby(game);
     await s.jingle('save');
@@ -113,13 +135,14 @@ async function chooseFormat(s: ScriptCtx): Promise<FacilityFormat | null> {
 
 /** やすんで いた・とちゅうで おわった ちょうせん（ロビーに 入ったとき・うけつけに はなしかけたとき） */
 async function resumeOrEnd(s: ScriptCtx, game: Game, ch: FacilityChallenge): Promise<void> {
+  const name = rulesName(rulesOf(ch));
   if (ch.status === 'active') {
-    await s.say(`{player}さま、 まえの ${FORMAT_NAME[ch.format]}の ちょうせんは\nしょうぶの とちゅうで おわって しまいました。\n${ch.wins}れんしょう までの きろくと なります。`, DESK);
+    await s.say(`{player}さま、 まえの ${name}の ちょうせんは\nしょうぶの とちゅうで おわって しまいました。\n${ch.wins}れんしょう までの きろくと なります。`, DESK);
     endChallenge(game.save);
     await saveAtLobby(game);
     return;
   }
-  await s.say(`おかえりなさいませ！\n${FORMAT_NAME[ch.format]}の ${ch.wins}れんしょう ちゅうの ちょうせんが のこって います。`, DESK);
+  await s.say(`おかえりなさいませ！\n${name}の ${ch.wins}れんしょう ちゅうの ちょうせんが のこって います。`, DESK);
   for (;;) {
     const c = await s.choose('どうなさいますか？', ['つづける', 'リタイア'], false);
     if (c === 0) {
@@ -150,15 +173,17 @@ export async function lobbyEnter(s: ScriptCtx): Promise<void> {
 /** バトルルームに 連戦の 外から 入って しまったら ロビーへ（ふつうは おきない） */
 export async function hallEnter(s: ScriptCtx): Promise<void> {
   if (live) return;
-  await s.warp(FAC_MAPS.lobby, LOBBY_SPOT.x, LOBBY_SPOT.y, LOBBY_SPOT.facing);
+  const game = await gameOf(s);
+  await s.warp(facMaps(game.save.campaign).lobby, LOBBY_SPOT.x, LOBBY_SPOT.y, LOBBY_SPOT.facing);
 }
 
 /** 連戦（バトルルームへ いって、まけ・リタイア・やすむ まで） */
 async function runChallenge(s: ScriptCtx, game: Game): Promise<void> {
   live = true;
+  const maps = facMaps(game.save.campaign);
   try {
     await s.say('それでは バトルルームへ ごあんない します。', DESK);
-    await s.warp(FAC_MAPS.hall, HALL_PLAYER.x, HALL_PLAYER.y, 'up');
+    await s.warp(maps.hall, HALL_PLAYER.x, HALL_PLAYER.y, 'up');
     for (;;) {
       const ch = getFacility(game.save).challenge;
       if (!ch) break;
@@ -168,7 +193,7 @@ async function runChallenge(s: ScriptCtx, game: Game): Promise<void> {
       if (next === 'rest') return;
       if (next === 'retire') break;
     }
-    await s.warp(FAC_MAPS.lobby, LOBBY_SPOT.x, LOBBY_SPOT.y, LOBBY_SPOT.facing);
+    await s.warp(maps.lobby, LOBBY_SPOT.x, LOBBY_SPOT.y, LOBBY_SPOT.facing);
     await s.say('おつかれさまでした。\nまた いつでも ちょうせん してくださいね。', DESK);
     await saveAtLobby(game);
   } finally {
@@ -183,7 +208,7 @@ async function fightOne(s: ScriptCtx, game: Game, ch: FacilityChallenge): Promis
   const opp = opponentFor(ch.seed, battleNo, rules);
   const round = roundOf(battleNo, rules);
   const k = (battleNo - 1) % rules.roundLength + 1;
-  await s.say(`${FORMAT_NAME[rules.format]} ラウンド${round + 1}の ${k}せんめ！\n（つうさん ${battleNo}せんめ）`, JUDGE);
+  await s.say(`${rulesName(rules)} ラウンド${round + 1}の ${k}せんめ！\n（つうさん ${battleNo}せんめ）`, JUDGE);
   if (opp.master) await s.say('なんと！ やかたの あるじが\nみずから あいてを する そうです！', JUDGE);
   await s.ext(({ field }) => { const a = field.actor(FOE_ID); if (a) a.sprite = opp.trainer.sprite; });
   s.show(FOE_ID, HALL_FOE.x, HALL_FOE.y - 1);
@@ -198,7 +223,7 @@ async function fightOne(s: ScriptCtx, game: Game, ch: FacilityChallenge): Promis
       .filter(Boolean).join('、 ');
     await s.say(`${w.battleNo}れんしょう！\n${w.total}BP もらった！${extra ? `（${extra}）` : ''}`, JUDGE);
     if (w.newBest && w.battleNo > 1) await s.say(`さいこう きろく こうしん！ ${w.battleNo}れんしょう！`, JUDGE);
-    if (w.masterKind) await masterWon(s, w.masterKind, w.firstMasterWin, rules.format);
+    if (w.masterKind) await masterWon(s, w.masterKind, w.firstMasterWin, rules.format, rules.ruleset);
     await s.move(FOE_ID, 'u');
     s.hide(FOE_ID);
     await saveAtLobby(game);
@@ -214,7 +239,7 @@ async function fightOne(s: ScriptCtx, game: Game, ch: FacilityChallenge): Promis
   return 'lose';
 }
 
-async function masterWon(s: ScriptCtx, kind: MasterKind, first: boolean, format: FacilityFormat): Promise<void> {
+async function masterWon(s: ScriptCtx, kind: MasterKind, first: boolean, format: FacilityFormat, ruleset: FacilityRuleset = 'open'): Promise<void> {
   if (!first) {
     await s.say('また きみの かぜに まけて しまったね。\nさあ、 つぎの しょうぶへ！', MASTER_NAME);
     return;
@@ -223,7 +248,10 @@ async function masterWon(s: ScriptCtx, kind: MasterKind, first: boolean, format:
     ? 'はじめて わたしに かったね。 おめでとう。\nこの ひの かぜを わすれないで おくれ。'
     : 'ふたたび わたしを こえて いった。\nきみの なは この やかたの かべに きざまれる。', MASTER_NAME);
   await s.jingle('badge');
-  await s.say(`トレーナーカードに ${FORMAT_NAME[format]}の\n${kind === 'silver' ? 'ぎん' : 'きん'}の やかたの しるしが きざまれた！`);
+  const metal = kind === 'silver' ? 'ぎん' : 'きん';
+  // ミハテの ルールの しるしは きろくの いたに だけ のこる（トレーナーカードは かざしるべの ルールの しるし）
+  if (ruleset === 'mihate') await s.say(`「${RULESET_NAME.mihate}」の きろくに ${FORMAT_NAME[format]}の\n${metal}の しるしが きざまれた！`);
+  else await s.say(`トレーナーカードに ${FORMAT_NAME[format]}の\n${metal}の やかたの しるしが きざまれた！`);
 }
 
 /** かった あと: つづける・やすむ・リタイア */
@@ -260,7 +288,7 @@ async function rest(s: ScriptCtx, game: Game): Promise<boolean> {
   await s.fadeOut(30);
   live = false;
   await s.ext(async ({ game: g }) => {
-    g.save.player = { map: FAC_MAPS.lobby, ...LOBBY_SPOT };
+    g.save.player = { map: facMaps(g.save.campaign).lobby, ...LOBBY_SPOT };
     g.audio.stopBgm(0.5);
     const { TitleScene } = await import('../scenes/title');
     g.scenes.reset(new TitleScene(g));
@@ -275,7 +303,7 @@ export async function clerkScript(s: ScriptCtx): Promise<void> {
   await s.say('また おこしくださいませ。', CLERK);
 }
 
-/** きろくの いた */
-export async function boardScript(s: ScriptCtx): Promise<void> {
-  await s.ext(({ game }) => new Promise<void>((res) => game.scenes.push(new RecordScene(game, res))));
+/** きろくの いた（ruleset 'mihate' は「ミハテの ルール」の きろく） */
+export async function boardScript(s: ScriptCtx, ruleset: FacilityRuleset = 'open'): Promise<void> {
+  await s.ext(({ game }) => new Promise<void>((res) => game.scenes.push(new RecordScene(game, res, ruleset))));
 }

@@ -81,8 +81,13 @@ describe('顔絵: talk() と CAST', () => {
     expect(castFace('nagame', 'ないかお')).toBe('mh_nagame_smile');
     expect(castFace('ito', null)).toBe('mh_ito_smile');
     expect(castFace('fusen', null)).toBe('mh_fusen_normal');
+    expect(castFace('tabi', 'にっこり')).toBe('mh_tabi_smile');
+    expect(castFace('hishi', null)).toBe('mh_hishi_sleepy');
+    // ボカシは 面と 素顔を 同じ 顔絵の id で（素顔は bare_*）。ツヅリは 素顔だけ
+    expect(castFace('bokashi', null)).toBe('mh_bokashi_mask');
+    expect(castFace('bokashi', 'なみだ')).toBe('mh_bokashi_bare_tears');
+    expect(castFace('tsuzuri', null)).toBe('mh_bokashi_bare_sadsmile');
     // 顔絵の ない 人
-    expect(castFace('tabi', 'にっこり')).toBeUndefined();
     expect(castFace('yohaku_m', null)).toBeUndefined();
   });
 
@@ -92,10 +97,12 @@ describe('顔絵: talk() と CAST', () => {
     await talk(s, 'hakobe', 'きらきら', 'みて！');
     await talk(s, 'player', 'しんぱい', '……');
     await talk(s, 'tabi', null, 'かぜが かわった。');
+    await talk(s, 'yohaku_m', null, 'ぬりつぶせ！');
     expect(calls).toEqual([
       ['みて！', 'ハコベ', { face: 'mh_hakobe_sparkle' }],
       ['……', undefined, { face: 'mh_player_worried' }],
-      ['かぜが かわった。', 'タビ', undefined],
+      ['かぜが かわった。', 'タビ', { face: 'mh_tabi_smile' }],
+      ['ぬりつぶせ！', 'ヨハクだん', undefined],
     ]);
   });
 
@@ -114,7 +121,8 @@ describe('顔絵: talk() と CAST', () => {
       expect(pub(`sprites/trainers/${c.trainer}.png`), c.trainer).toBe(true);
     }
     // 専用の 絵が できた 人は 体験版の 代わりを もう 使わない
-    for (const id of ['nagame', 'kei', 'hakobe', 'ito', 'abumi', 'kuga', 'nijimi', 'yohaku_m', 'yohaku_f'] as CastId[]) {
+    for (const id of ['nagame', 'kei', 'hakobe', 'ito', 'abumi', 'kuga', 'nijimi', 'yohaku_m', 'yohaku_f',
+      'hishi', 'hani', 'yasuri', 'zarame', 'yumeji', 'otogi', 'touge', 'bokashi', 'tsuzuri', 'kasure', 'usuzumi', 'tabi', 'koma'] as CastId[]) {
       expect(CAST[id].char.startsWith('mh_'), id).toBe(true);
       expect(CAST[id].trainer.startsWith('mh_'), id).toBe(true);
     }

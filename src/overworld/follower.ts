@@ -130,7 +130,7 @@ export interface MoodInput {
   hp: number;
   maxHp: number;
   status: MajorStatus | null;
-  weather: 'rain' | 'snow' | 'sand' | 'sun' | null;
+  weather: 'rain' | 'snow' | 'sand' | 'sun' | 'fog' | null;
   theme: Theme;
   indoor: boolean;
   dark: boolean;
@@ -187,11 +187,13 @@ function placeLine(i: MoodInput): Line | null {
   }
   if (i.weather === 'sand') return ['{name}は すなぼこりに めを ほそめている。', 'dots'];
   if (i.weather === 'sun') return ['{name}は ひざしを あびて ぽかぽか きもちよさそう。', 'note'];
+  if (i.weather === 'fog') return ['{name}は きりの なかで はぐれないように よりそっている。', 'dots'];
   if (i.dark) return ['{name}は くらやみの なかで ぴったり よりそっている。', 'dots'];
   if (i.indoor) return ['{name}は へやの なかを きょろきょろ みまわしている。', 'exclaim'];
   switch (i.theme) {
     case 'cave': return ['{name}は どうくつの おくを じっと みつめている。', 'exclaim'];
     case 'beach': case 'sea': return ['{name}は しおかぜの においを くんくん かいでいる。', 'note'];
+    case 'fog_sea': return ['{name}は きりの むこうを じっと みつめている。', 'dots'];
     case 'forest': return ['{name}は こかげで きもちよさそうに している。', 'note'];
     case 'volcano':
       return has('fire') ? ['{name}は あつさで げんき いっぱいだ！', 'exclaim'] : ['{name}は あつさで すこし ぐったりしている。', 'sweat'];
@@ -224,4 +226,10 @@ export const HOVER: ReadonlySet<string> = new Set([
   'oriko', 'senbazuru', 'houkiboshi', 'kumoei', 'amakakeru',
   // 本編（ミハテ）
   'yuukage', 'hitsujigumo', 'tonboryu_mihate', 'agehibari',
+  // 本編 第 2 幕
+  'itoboshi', 'chikaboshi', 'bonbori_mihate', 'yomiakari_mihate',
+  // 第 1 幕と なかほど（speciesMihateAct1.ts）
+  'kazebukuro_mihate', 'taniwatari', 'minawa', 'kenkadako', 'daikyou', 'sunagumo',
+  // 第 3 幕と クリア後（speciesMihateAct3.ts）
+  'kiriga', 'fuwaishi', 'hakuunseki', 'hakeko', 'nuritsubushi', 'utsushimi', 'hitoyojima',
 ]);

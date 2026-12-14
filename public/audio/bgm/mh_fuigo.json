@@ -1,0 +1,13 @@
+{
+  "loopStart": 30.998639,
+  "loopEnd": 65.292608,
+  "sampleRate": 44100,
+  "loopStartSample": 1367040,
+  "loopEndSample": 2879404,
+  "matchScore": 0.9888,
+  "waveCorr": 0.6294,
+  "source": "mh_fuigo.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

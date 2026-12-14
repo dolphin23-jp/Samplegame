@@ -12,7 +12,7 @@ import type { Battle } from './battle';
 import { calcDamage, ignoresAbility, moveEffectiveness, moveType, rollCrit } from './calc';
 import { boost, confuse, damage, faintUser, heal, pos, recoil, rememberItem, setStatus, tryStatus } from './effects';
 import { checkFaints } from './faint';
-import { beforeAttack, hitRange, keepsItem, onHit } from './mihate';
+import { beforeAttack, chanceOf, hitRange, keepsItem, onHit } from './mihate';
 import type { Combatant } from './state';
 import { switchTo } from './switching';
 
@@ -141,6 +141,7 @@ function absorbs(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: Type
   };
   if (type === 'grass' && ab === 'sap_sipper') return catchIt({ atk: 1 });
   if (type === 'electric' && ab === 'lightning_rod') return catchIt({ spa: 1 });
+  if (type === 'poison' && ab === 'dokumi') return catchIt({ spa: 1 });
   if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
   if (mv.flags?.includes('sound') && ab === 'soundproof') { b.reveal(t); b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return true; }
   return false;
@@ -213,8 +214,8 @@ function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
     case 'rapid_spin':
       if (!isFainted(c.mon)) {
         const h = b.sides[c.side].hazards;
-        if (h.rocks || h.spikes || h.tspikes || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
-        h.rocks = false; h.spikes = 0; h.tspikes = 0; c.v.leechSeed = false;
+        if (h.rocks || h.spikes || h.tspikes || h.crack || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
+        h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; c.v.leechSeed = false;
         boost(b, c, { spe: 1 }, true);
       }
       break;
@@ -291,11 +292,12 @@ function secondary(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
   const shield = t.ability === 'shield_dust' && !ignoresAbility(c, t);
   const mult = c.ability === 'serene_grace' ? 2 : 1;
   const roll = (p: number) => b.rng() * 100 < p * mult;
-  if (mv.status && mv.statusChance && !shield && !isFainted(t.mon) && roll(mv.statusChance)) tryStatus(b, c, t, mv.status, false);
+  if (mv.status && mv.statusChance && !shield && !isFainted(t.mon) && roll(chanceOf(b, c, mv, mv.statusChance))) tryStatus(b, c, t, mv.status, false);
   if (mv.flinch && !shield && !isFainted(t.mon) && !t.v.moved && t.ability !== 'inner_focus' && roll(mv.flinch)) t.v.flinch = true;
   if (mv.confuse && !shield && !isFainted(t.mon) && roll(mv.confuse)) confuse(b, t);
   if (mv.boosts) {
-    if (mv.boostSelf) { if (!isFainted(c.mon) && roll(mv.boostChance ?? 100)) boost(b, c, mv.boosts, true); }
-    else if (!shield && !isFainted(t.mon) && roll(mv.boostChance ?? 100)) boost(b, t, mv.boosts, false, c);
+    const p = chanceOf(b, c, mv, mv.boostChance ?? 100);
+    if (mv.boostSelf) { if (!isFainted(c.mon) && roll(p)) boost(b, c, mv.boosts, true); }
+    else if (!shield && !isFainted(t.mon) && roll(p)) boost(b, t, mv.boosts, false, c);
   }
 }

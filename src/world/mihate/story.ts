@@ -50,6 +50,33 @@ export const MH_FLAGS = {
   incHatenashi: 'mh_inc_hatenashi',
   /** ワダチの しるべ守が もどった（ほかの 区域の ファイルが 立てる） */
   abumiBack: 'mh_abumi_back',
+  // ---- 第1幕の おわり（§5.2 A11・A12。モトイ）
+  /** おおはしで ケイと 勝負 2（勝っても 負けても） */
+  kei2Done: 'mh_kei2_done',
+  /** ほうこくかい（院長から しるべの すず） */
+  act1Report: 'mh_act1_report',
+  /** しるべの すずを もらった */
+  toolBell: 'mh_tool_bell',
+  // ---- 中盤（§5.3。ヒトスジの わたし）
+  /** むこうぎしが きりに きえた */
+  watashiVanish: 'mh_watashi_vanish',
+  /** ケイと 組んで ボカシ・ニジミに 勝った */
+  vsBokashi1: 'mh_vs_bokashi1',
+  /** むこうぎしの しるべいしを なおした（わたしが もどった） */
+  midpointDone: 'mh_midpoint_done',
+  // ---- 第2幕（§5.4）
+  /** ヨツツジに 着いた */
+  hub2Arrived: 'mh_hub2_arrived',
+  // ---- 第2幕の おわり（§5.4 B6・B7。chuuban/act2end.ts）
+  /** ヨツツジの ひろばで ケイ 3（姉の はなし） */
+  kei3Done: 'mh_kei3_done',
+  /** 院長が ヨツツジの ぶんしょで 北の とうげを ゆるした（きたの もん・きたのねみちの みはりが ひらく） */
+  act2Report: 'mh_act2_report',
+  /** もぐりめん・かざうけの ほ を うけとった ことを 院長の まえで たしかめた（道具は 6 つめの 届けで とどく） */
+  toolDiveGlide: 'mh_tool_dive_glide',
+  // ---- 第3幕（§5.5。noroshi/）
+  /** ノロシに 着いた（C1） */
+  hub3Arrived: 'mh_hub3_arrived',
 } as const;
 
 /** 変数（§5.8） */

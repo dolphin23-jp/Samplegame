@@ -4,6 +4,7 @@
 1. 種族データを JSON にする:   node tools/dev/tsrun.mjs src/data/species.ts SPECIES_LIST tmp/species.json
 2. 生成ジョブを作る:           monster_art.py plan tmp/species.json tmp/monster_jobs.json [--only a,b] [--skip-existing]
 3. 生成する:                   gemini_image.py tmp/monster_jobs.json art/monsters/raw --budget 30 --per-job-max 0.3 --parallel 4
+   （Higgsfield で 作ったときは、結果の URL を monster_art.py fetch results.json art/monsters/raw で 取りこむ）
 4. 切り分けてドット化する:      monster_art.py slice tmp/species.json art/monsters/raw public/sprites/monsters --sizes tmp/sizes.json [--only ...]
    （大きさは src/data/sizes.ts のサイズクラス。node tools/dev/tsrun.mjs src/data/sizes.ts MONSTER_SIZES tmp/sizes.json）
    （確認用の一覧 art/monsters/contact_*.png は tools/pixelize/monster_contact.py で作る）
@@ -49,7 +50,8 @@ def lines_of(species: list[dict]) -> list[list[dict]]:
             t = e.get("to") or e.get("into") or e.get("species")
             if t in by_id:
                 targets.setdefault(s["id"], []).append(t)
-    has_parent = {t for ts in targets.values() for t in ts} | {s["id"] for s in species if s.get("prevo")}
+    # 進化前が この 一覧に ない 種族（体験版の 系統の 新しい 進化など）は たねとして あつかう
+    has_parent = {t for ts in targets.values() for t in ts} | {s["id"] for s in species if s.get("prevo") in by_id}
     roots = [s for s in species if s["id"] not in has_parent]
     out: list[list[dict]] = []
 
@@ -136,6 +138,11 @@ def prompt_for(line: list[dict]) -> str:
     for i, s in enumerate(line):
         types = "/".join(s["types"])
         desc.append(f"{i + 1}) {words[i]}, {types} type, about {s['dex']['height']} m tall: {s['art'].strip()}")
+    # 体験版の 種族から 進化する 1 枚（prevoArt）: 進化前の 色と 特徴を 引きつぐ（参照の 絵を そえる ことも ある）
+    if n == 1 and line[0].get("prevoArt"):
+        desc[0] += (" It is the evolved form of this smaller creature (shown in the reference image when one is given): "
+                    + line[0]["prevoArt"].strip() + " Keep that creature's colour scheme and signature features so they "
+                    "are clearly related, but make this form bigger, stronger and more detailed. Draw only the evolved form.")
     if n == 1:
         return ("Original creature design for a cute 2D monster-collecting RPG. " + STYLE + " "
                 "Two views of the SAME creature side by side, both whole and the same size, with wide magenta space "
@@ -244,6 +251,37 @@ def cmd_slice(a: argparse.Namespace) -> None:
     print(f"{len(made)} 種族 -> {a.outdir}")
 
 
+def cmd_fetch(a: argparse.Namespace) -> None:
+    """生成サービス（Higgsfield など）の 結果の URL を 元画像（art/monsters/raw/<job>.webp）に 取りこむ。
+    results は {"mon_<ids>": {"url": "...", "job_id": "..."}}。jobs_log.json にも 記録する。"""
+    from io import BytesIO
+    from urllib.request import urlopen
+
+    from PIL import Image
+
+    res = load(a.results)
+    log_path = a.rawdir / "jobs_log.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else {}
+    for name, r in res.items():
+        data = urlopen(r["url"], timeout=120).read()  # noqa: S310
+        im = Image.open(BytesIO(data)).convert("RGB")
+        out = a.rawdir / f"{name}.webp"
+        for old in a.rawdir.glob(f"{name}.*"):
+            if old != out:
+                old.unlink()
+        im.save(out, "WEBP", lossless=True)
+        prev = log.get(name, {})
+        entry = {"job_id": r["job_id"], "source": a.source}
+        if prev.get("job_id") and prev["job_id"] != r["job_id"]:
+            entry["previous"] = [*prev.get("previous", []), prev["job_id"]]
+            entry["regenerated"] = True
+        if r.get("note"):
+            entry["note"] = r["note"]
+        log[name] = entry
+        print(f"{name}: {im.size[0]}x{im.size[1]} -> {out}")
+    log_path.write_text(json.dumps(log, ensure_ascii=False, indent=1) + "\n")  # 並びは そのまま（あとから 足した ものは 末尾）
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -260,8 +298,12 @@ def main() -> None:
     s.add_argument("--sizes", type=pathlib.Path, required=True, help="種族ごとの格子（src/data/sizes.ts の MONSTER_SIZES を JSON にしたもの）")
     s.add_argument("--only")
     s.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2)), help="並列に切り出す数")
+    f = sub.add_parser("fetch", help="生成サービスの 結果（URL）を 元画像に 取りこむ")
+    f.add_argument("results", type=pathlib.Path)
+    f.add_argument("rawdir", type=pathlib.Path)
+    f.add_argument("--source", default="higgsfield")
     a = ap.parse_args()
-    {"plan": cmd_plan, "slice": cmd_slice}[a.cmd](a)
+    {"plan": cmd_plan, "slice": cmd_slice, "fetch": cmd_fetch}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,8 @@ import { MAPS as CH1 } from './ch1';
 import { MAPS as CH2 } from './ch2';
 import { MAPS as CH3 } from './ch3';
 import { DEV_MAPS } from './dev';
-import { MIHATE_MAPS } from '../mihate';
+import { MIHATE_DYNAMIC, MIHATE_MAPS } from '../mihate';
+import { TRAINERS } from '../trainers';
 
 export const ALL_MAPS: MapDef[] = [...CH0, ...CH1, ...CH2, ...CH3];
 const BY_ID = new Map<string, MapDef>();
@@ -24,12 +25,23 @@ for (const m of MIHATE_MAPS) {
 for (const m of DEV_MAPS) if (!BY_ID.has(m.id)) BY_ID.set(m.id, m);
 export const MAP_IDS: string[] = ALL_MAPS.map((m) => m.id);
 
+/** 表に ない id から 作る マップ（うつろいの いせきの 階。mihate/index.ts の DynamicMaps）。トレーナーも 足す */
+function dynamicMap(id: string): MapDef | null {
+  for (const d of MIHATE_DYNAMIC) {
+    const r = d.resolve(id);
+    if (!r) continue;
+    for (const t of r.trainers) TRAINERS[t.id] = t;
+    return r.map;
+  }
+  return null;
+}
+
 export function hasMap(id: string): boolean {
-  return BY_ID.has(id);
+  return BY_ID.has(id) || !!dynamicMap(id);
 }
 
 export function getMapDef(id: string): MapDef {
-  const m = BY_ID.get(id);
+  const m = BY_ID.get(id) ?? dynamicMap(id);
   if (m) return m;
   console.error(`マップ ${id} が ありません。さとやまの村に もどります`);
   return BY_ID.get('satoyama') ?? ALL_MAPS[0];

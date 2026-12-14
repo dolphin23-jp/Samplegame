@@ -338,6 +338,9 @@
 | **ホクシン**（北） | あく | 28 歳の男性。北の星で道を読む。真実にうすうす気づいていた | 星図の床と北の星 | 急所と相手の道具を落とす技、速さ | クール／にやり／まじめ／みとめる | A cool 28-year-old with long black hair tied back, a dark navy cloak lined with star charts, a polestar-shaped earring. Sharp, quiet, handsome. |
 | **院長クガ** | じめん・ドラゴン中心 | §3.4 | いんちょうの ま | つりあいのとれた 6 匹。エースは大地を測る大きな生き物 | §3.4 | §3.4 |
 
+- 実装（`src/world/mihate/tensoku/trainers.ts`）：コチ（エース `raiun` 72）・ヒザカリ（`okibi` 73）・イリヒ（`ichimatsu` 74）・ホクシン（`taniwatari` 75）。曲は `mh_leader_battle`（`mh_shiho_battle` は まだ）。院長 `mh_kuga_final`（エース `chisouryuu` 76、`mh_kuga_battle`）。顔・歩く絵・戦いの絵は `cast.ts` の `kochi` `hizakari` `irihi` `hokushin`。
+- 4 人の しけん（しかけ）は WORLD.md §4.15。どれも 入った ところから とどき、まちがえても やりなおせる。
+
 ---
 
 ## 4. ヨハク団
@@ -421,6 +424,28 @@
 | A10 | 道具の届け（証 1：のりくら、証 2：うきぐ） | 証をもらった町 | 証の数 | `mh_tool_norikura` `mh_tool_ukigu` |
 | A11 | ケイ 2 | `motoi` おおはし | 証 2 で モトイに入る | `mh_kei2_done` |
 | A12 | 第1幕の報告会（しるべの すず、北の許し） | `motoi_institute_2f` | 証 3 | `mh_act1_report`、`mh_tool_bell` |
+| A-西1 | （アシナミ）霧の 中州の 子を つれもどす | `ashinami` 霧の 中州 | — （はりばこ） | `mh_as_child` |
+| A-西2 | （アシナミ）水門を 内側から あける（ちかみち） | `ashinami` すいもん | — | `mh_as_suimon` |
+| A-西3 | （アシナミ）試練の あと・道具の届け | `trial_takayuka` → `takayuka` 北の さく | 証 `mb_hishi` | `mh_trial_takayuka_done` → `mh_ty_delivered` |
+| A-西4 | （アシナミ）ひがたみちを ぬけて ニイハリへ（よりみち。目あては とどけで おわり） | `sokusen3` 東の はし | — | `mh_as_south` |
+
+ベニガラ（第1幕 南）の くわしい フラグ（`src/world/mihate/benigara/flags.ts`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| すすきみちの がけくずれが ひらく | `sokusen5` 南の はし（作業員） | — | `mh_be_slide_open` |
+| 崖を素手で登るハニ | `benigara_dani` 上のふち／西の入口 | はじめて | `mh_be_hani_seen` |
+| べにじいの頼み（依頼 Q25） | `benigara`（ほしば） | — | `mh_benigara_asked` |
+| 赤い つみいし 5 つ | 谷の 段 | — | `mh_be_cairn1`〜`5` → `mh_be_cairns_done`（めじるし） |
+| 坑道の声 | `benigara_mine_1f` | — | `mh_be_mine_heard` |
+| ぬりて（B1。ヨハク団 0 件目ならハコベとタッグ） | `benigara_mine_b1` | — | `mh_be_grunts_beaten` `mh_inc_benigara`（`mh_be_hakobe_mine` `mh_tag1_done`）、しるべいしを取り返す |
+| がけくずれ（ハニと鉱夫を助ける） | `benigara_mine_b1` | `mh_be_grunts_beaten` | `mh_be_miners_saved` `mh_hani_back` |
+| しるべいし 3 つ | 上のふち／谷底／いわだな | 1 は取り返した石 | `mh_st_benigara_1`〜`3` → `mh_be_survey` |
+| 試練が ひらく | `benigara`（べにじい） | つみいし ＋ `mh_hani_back` ＋ `mh_st_benigara_1` | `mh_be_trial_open` |
+| 試練 | `trial_benigara` | `mh_be_trial_open` ＋ `mh_be_survey` | `mh_be_trial_guide`、証 `mb_beni`、`mh_trial_benigara_done` |
+| 道具の届け | `benigara` 試練の前の かいだん | `mh_trial_benigara_done` | `mh_be_delivered`（証の数で `mh_tool_norikura`／`mh_tool_ukigu`／`mh_act1_called`） |
+| 雨の日の川床 | `benigara_dani`（入ったとき） | 雨・あらし | `mh_be_flood`（晴れて入りなおすと消える） |
+| よじのぼりの す（依頼 Q27） | `benigara_dani` | Q27 受けている | `mh_be_nest_seen` |
 
 ### 5.3 中盤
 | # | できごと | 場所 | 条件 | 立つフラグ |
@@ -428,7 +453,24 @@
 | M1 | 渡し場に着く。夕方、向こう岸が消える | `watashi` | `mh_act1_report` | `mh_watashi_vanish` |
 | M2 | ケイと組んで ボカシ・ニジミ | `watashi` 船着き場 | M1 | `mh_vs_bokashi1` |
 | M3 | 霧の川を渡り、しるべいしを立て直す | `hitosuji` 北岸 | M2 ＋ うきぐ | `mh_midpoint_done` |
-| M4 | 高原のふちで院の伝令（北の区域の説明） | `sokusen7` | M3 | — |
+| M4 | 高原のふちで院の伝令（北の区域の説明） | `sokusen7` | M3 | `mh_md_courier` |
+
+中盤・ヨツツジの くわしい フラグ（`src/world/mihate/chuuban/flags.ts`。中盤は `mh_md_`、ヨツツジは `mh_yo_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| ケイ 2（おおはしの 両はしで はじまる） | `motoi` | 証 2 | `mh_kei2_done` |
+| 報告会（しるべの すず）・ハコベの 霧の 子の 話 | `motoi_institute_2f`（入ったとき） | `mh_act1_called`（または 証 3）＋ `mh_kei2_done` | `mh_act1_report` `mh_tool_bell` `mh_md_hakobe_fog` |
+| かわぞいみちで ハコベが みおくる | `sokusen6` 南の 入口 | `mh_act1_report` | `mh_md_sendoff` |
+| わたしに 着く（夕方に する） | `watashi` 南の 入口 | — | `mh_md_arrive` → `mh_watashi_vanish` |
+| ダブル（負けても また いどめる） | `watashi` 船着き場 | `mh_watashi_vanish` | `mh_vs_bokashi1` |
+| 霧で はじめて もどされる／はやせに はじめて 流される | `hitosuji` | — | `mh_md_fog_lost` `mh_md_current` |
+| しるべいしを 立てなおす・わたしぶねが もどる | `hitosuji` 北岸 | `mh_vs_bokashi1` | `mh_midpoint_done` `mh_md_crossed` `mh_md_ferry_back` |
+| ほらあなを のぞく（ソコゾラは まだ） | `sokusen7` 東の 段 | — | `mh_md_cave_seen` |
+| ヨツツジに 着く（ハコベ） | `yotsutsuji` 南門 | — | `mh_hub2_arrived` `mh_yo_welcome` |
+| もんの いしぶみ 4 つ（依頼 Q33） | 北・西・東の もん、ふるい もんの 裏（つち） | — | `mh_yo_tablet1`〜`4` |
+| いちばの ちょうめん（伝承 #13） | `yotsutsuji_market` | — | `mh_yo_ledger` |
+| あずかりやを はじめて たずねる（かわらずのおまもり。あずける・タマゴ。FEATURES.md §7） | `yotsutsuji_daycare` | — | `mh_yo_daycare` |
 
 ### 5.4 第2幕
 | # | できごと | 場所 | 条件 | 立つフラグ |
@@ -438,14 +480,77 @@
 | B3 | 第2幕のタッグ戦 | B2 のうち 2 つめ | `mh_yohaku_inc == 4` | `mh_tag2_done`（ハコベの相棒が進化） |
 | B4 | （区域ごと）試練・証 | 試練の場 | B2 ＋ あらまし図 | `mb_hari` `mb_kooriana` `mb_hoshizoko` |
 | B5 | 道具の届け（証 4：つち・つな） | 証をもらった町 | 証 4 | `mh_tool_tsuchi` |
-| B6 | ケイ 3（姉のことを話す） | `yotsutsuji` | 証 5 で ヨツツジに入る | `mh_kei3_done` |
-| B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ） | `yotsutsuji_branch` | 証 6 | `mh_act2_report` `mh_tool_dive_glide` |
+| B6 | ケイ 3（姉のことを話す） | `yotsutsuji` ひろば | 証 5 の 届け（`mh_kei3_called`）のあと ひろばに入る | `mh_kei3_done`（`chuuban/act2end.ts`） |
+| B7 | 第2幕の報告（北の峠の許し）、道具の届け（証 6：もぐりめん・かざうけの ほ。届けで もらって いれば わたさない） | `yotsutsuji_branch` | 証 6 の 届け（`mh_act2_called`）のあと ぶんしょに入る | `mh_act2_report` `mh_tool_dive_glide`（北の もん・きたのねみちの みはりが とおす） |
+
+イサゴ（第2幕 西）の くわしい フラグ（`src/world/mihate/isago/flags.ts`。頭は `mh_is_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| かれのみちの すなわたり（ながれずなの はなし） | `sokusen8` | — | `mh_is_route_talk` |
+| すなの うみに 着く／ながれずなで はじめて のまれる | `isago` 東の 入口／ながれずな | — | `mh_is_arrive`／`mh_is_sank` |
+| しんきろうに さわる（入りなおすと もどる） | `isago`（あさ・ひる） | — | `mh_is_mirage1`〜`6` |
+| フイゴに 着く・ヤスリの たのみ（依頼 Q40） | `fuigo` | — | `mh_is_fuigo_arrive` `mh_is_asked` |
+| ニジミ（できごとの 数 4 なら ハコベと タッグ） | `isago_obs_b1` ほりば | — | `mh_is_nijimi_beaten` `mh_inc_isago`、`mh_yohaku_inc` +1（`mh_tag2_done`） |
+| きたさしいし／ふるい にっし（伝承 #14） | `isago_obs_b1` おくの へや | `mh_is_nijimi_beaten` | `mh_is_lodestone`／`mh_is_journal` |
+| しるべいし 3 つ | `isago` 東・南西・北 | — | `mh_st_isago_1`〜`3` → `mh_is_survey` |
+| おおばりの わ を そろえる | `fuigo` ひろば | `mh_is_lodestone` | `mh_is_ring{1-3}_{n,e,s,w}`（わの 向き）→ `mh_is_compass_fixed` |
+| とけいだいの はり・おひさま | `trial_fuigo_1f`／`_2f` | `mh_is_compass_fixed` ＋ `mh_is_survey` | `mh_is_trial_guide`、`mh_is_hour_*` `mh_is_min_*` `mh_is_sun_*`（しかけの 向き） |
+| 試練 | `trial_fuigo_2f` ヤスリ | — | 証 `mb_hari`、`tm_steel`、`mh_trial_isago_done` |
+| 道具の届け | `fuigo` 試練の 前の かいだん | `mh_trial_isago_done` | `mh_is_delivered`（証の数で つち・つな／ケイ 3 の よびだし／もぐりめん） |
+| さてつ（依頼 Q38。よるだけ） | `isago` ながれずなの そば | — | `mh_is_satetsu1`〜`5` |
+| ほんものの いずみ（依頼 Q39） | `isago` 南東 | ひる | `mh_is_spring_found` |
+| すなあらしの 中を あるく → うもれた くら（依頼 Q41） | `isago` → `isago_buried` | 天気 砂 → 晴れ | `mh_is_storm_seen` → `mh_is_buried_visited` |
+
+ネユキの くわしい フラグ（`src/world/mihate/neyuki/flags.ts`。区域の 中だけの ものは `mh_ne_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| シラカバむらで ザラメに あう | `shirakaba` 西の 入口 | — | `mh_ne_zarame_met` |
+| おじいさんの たのみ（依頼 Q42） | `shirakaba_zarame` | — | `mh_ne_asked` |
+| うすい こおりを はじめて みる | `neyuki` かわの 両岸 | — | `mh_ne_thin_seen` |
+| こおった おがわの めもり 3 つ → ザラメ「みずうみが へん」 | `neyuki` 東 | `mh_ne_asked` | `mh_ne_gauge1`〜`3` → `mh_ne_ice_checked` |
+| カスレの きりぶえ（オーロラが きえる）・たたかい | `neyuki_lake` 北の きし | `mh_ne_ice_checked` | `mh_ne_kasure_beaten`（inc 4 なら `mh_tag2_done` も） |
+| みずうみの しるべいしを もどす | `neyuki_lake` | `mh_ne_kasure_beaten` | `mh_st_neyuki_1` `mh_inc_neyuki`、`mh_yohaku_inc` +1 |
+| 先代の こや（よるまで まつ・オーロラの はなし） | `neyuki_cabin` | `mh_st_neyuki_1` | `mh_ne_aurora_talk` |
+| しるべいし 2・3（もりの まんなか・きたの みち）→ あらまし図 | `neyuki` | — | `mh_st_neyuki_2` `mh_st_neyuki_3` → `mh_ne_survey` |
+| ザラメが 試練を ひらく | `shirakaba` 試練の 前 | `mh_ne_aurora_talk` ＋ `mh_ne_survey` | `mh_ne_trial_open` |
+| 試練・証・まきもの（れいきビーム） | `trial_shirakaba` | `mh_ne_trial_open` | `mh_trial_shirakaba_done` `mb_kooriana` `mh_ne_trial_guide` |
+| 道具の 届け | `shirakaba` 試練の 前の みち | 試練の あと | `mh_ne_delivered` |
+| オーロラの よるに みずうみの しま（依頼 Q44） | `neyuki_lake` | — | `mh_ne_aurora_island` |
+| りょうしの こや（依頼 Q45） | `neyuki_hut` | よじのぼり | `mh_ne_hut_seen` |
+| きたのねみちの みはり（院長の ゆるしの あとは とおす） | `sokusen11` 北の はし | — | `mh_ne_north_guard` |
+
+ソコゾラ（第2幕 南）の くわしい フラグ（`src/world/mihate/sokozora/flags.ts`。頭は `mh_so_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| ほらあなが ひらく | `sokusen7` 東の 段 | B1 | （`mh_hub2_arrived` で 入口が かわる） |
+| いりぐちどうに 入る（暗やみの 説明） | `sokozora_gate` | — | `mh_so_arrive` |
+| 結晶の灯を ともす | いりぐちどう 4・町 5・ほら 2・湖 2 | — | `mh_so_lamp_g1`〜`g4` `mh_so_lamp_t1`〜`t5` `mh_so_lamp_d1` `d2` `mh_so_lamp_l1` `l2` |
+| 西口の すなの やま（すなぞこみちへ） | `sokozora_gate` 西 | — | `mh_so_sand_seen` |
+| 町に 着く: そこの そらが くもる・ユメジ（依頼 Q47） | `sokozora` 南 | — | `mh_so_town_arrive` `mh_so_asked` |
+| 町の 灯 5 つ | `sokozora` | — | `mh_so_lamps_done` |
+| ねむれない 人の 夢 3 つ | `sokozora_house1`〜`3` | — | `mh_so_dream1`〜`3` `mh_so_dreams_done` |
+| ユメジが ほしぞこの ほらを ゆるす | `sokozora` ひろば | 夢 3 つ | `mh_so_deep_open` |
+| かがみの 結晶（6） | `sokozora_deep` ひかりの 間 | — | `mh_so_mirror1`〜`6`（`\` の とき） |
+| 光が とびらに とどく | `sokozora_deep` | — | `mh_so_door_open` |
+| ボカシの 霧晶ほり（B2。inc 4 なら ハコベと タッグ） | `sokozora_deep` ほりの 広間 | とびら | `mh_so_bokashi_beaten` `mh_inc_sokozora`（`mh_tag2_done`）、`mh_yohaku_inc` +1、道具 `so_shirube` |
+| くずれ: ボカシと 2 人で ルリを たすける（めんが はずれる） | `sokozora_deep` | 同上 | `mh_so_child_saved`、道具 `hoshidane` |
+| ふるい 地図（伝承 #19） | `sokozora_deep` きたの へや | とびら | `mh_so_old_map` |
+| 大結晶が よみがえる・試練を ひらく | `sokozora` ひろば | `hoshidane` | `mh_so_crystal_revived` `mh_so_trial_open` |
+| しるべいし 3（いりぐちどう・ほら・湖）→ あらまし図 | | — | `mh_st_sokozora_1`〜`3` `mh_so_survey` |
+| 試練の 案内・星の いし・3 つの 間 | `trial_sokozora` | — | `mh_so_trial_guide` `mh_so_star{1〜3}_{0〜3}` `mh_so_room1`〜`3` |
+| ユメジに 勝つ（B4） | `trial_sokozora` | あらまし図 | `mh_trial_sokozora_done`、証 `mb_hoshizoko`、`tm_psychic` |
+| 道具の 届け | 試練の 前の みち（下へ） | B4 | `mh_so_delivered`（証の 数で toolDelivery） |
+| うわさ（めんの むすめ）・湖の そこの 壁画（伝承 #18） | 町・`sokozora_lake_bottom` | 壁画は もぐりめん | `mh_so_rumor` `mh_so_mural` |
 
 ### 5.5 第3幕
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|
 | C1 | ノロシに着く | `noroshi` | B7 | `mh_hub3_arrived` |
-| C2 | （区域ごと）困りごと・しるべいし・幹部 | ミシラズ（ニジミ）／あまのふち（カスレ） | C1 | `mh_inc_mishirazu` `mh_inc_amanofuchi` |
+| C2 | （区域ごと）困りごと・しるべいし・幹部 | ミシラズ（ニジミ）／あまのふち（カスレ） | C1 | `mh_inc_mishirazu` `mh_inc_amanofuchi`、`mh_yohaku_inc` +1 |
+| C2a | 第3幕のタッグ戦 | C2 のうち 2 つめ | `mh_yohaku_inc == 7`（`ACT3_TAG_INC`） | ミシラズなら `mh_mi_tag_done`（味方 `hakobe_tag3`）、あまのふちなら `mh_am_tag_done`（味方 `hakobe_tag3_am`） |
 | C3 | ミツケじまの描きかたを選ぶ | `mitsuke` | オトギの話 | 変数 `mh_mitsuke_choice`（0 ぜんぶ／1 てんせん／2 よはく） |
 | C4 | （区域ごと）試練・証 | 試練の場 | — | `mb_otogi` `mb_itadaki` |
 | C5 | ツヅリの寝返り（ボカシ 2） | `noroshi_beacon`（夜） | 証 7 で ノロシに入る（夜でなければ のろし台の人が「よるに また」） | `mh_tsuzuri_defect`（裏日誌の写し） |
@@ -454,6 +559,83 @@
 | C8 | 霧の主の暴走、ノロシが霧に | `noroshi` | C7 のあとノロシへ | `mh_noroshi_fog` |
 | C9 | きりの ね：タッグ（カスレ・ニジミ）、霧の主 | `kiri_no_ne` | C8 | `mh_tag3_done` `mh_kiri_calmed`（つかまえたら `mh_kiri_caught`） |
 | C10 | トオミじまが現れる | `noroshi` 北の岬 | C9 | `mh_toomi_revealed` |
+
+第3幕の できごとの 数（`mh_yohaku_inc`）の きまり：数は できごとの まえに よみ、おわってから +1 する。第1幕の 3 つは 0・1・2（タッグは 0）、
+第2幕の 3 つは 3・4・5（タッグは 4）。第3幕の 区域の できごと（C2）は 2 つで 6・7。**さきに すませた ほう（`inc == 6`）は 幹部 ひとり、
+あとの ほう（`inc == 7`、`amanofuchi/flags.ts` の `ACT3_TAG_INC`。ミシラズも これを つかう）で ハコベと タッグ**。どちらも すんだら 8。
+タッグを した 区域の フラグは ミシラズ `mh_mi_tag_done`／あまのふち `mh_am_tag_done`（どちらか 1 つだけ 立つ）。
+C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`（べつの フラグ。味方は `hakobe_tag4`）。
+証 7 の 道具の 届け（`toolDelivery`）は もう 道具が ないので、ハコベが「のろしだいの ひとが よるに きて」と つたえる（`mh_act3_beacon_called`。C5 の まえぶれ）。
+
+第3幕の おわり（C5〜C10。**できた**。`src/world/mihate/climax/`。フラグ表は `climax/flags.ts` の `CL`、できごとの 中だけの ものは 頭が `mh_cl_`）：
+
+| # | できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|---|
+| C5 | ボカシ 2（`mh_admin_bokashi_no`。証 7 で 61〜63・証 8 で 64〜66）→ めんを はずす → ツヅリ。うらにっしの うつし（`ura_nisshi`。伝承 #27 と おなじ 文）。カスレの きりぶえの はなし。ケイが かいだんで きいて しまう | `noroshi_beacon_3f` に 入った とき | よる・証 7・まだ（よる でなければ 1 かいの のろしもりが「よるに また」）。まけたら たたない | `mh_tsuzuri_defect` |
+| Q52 | ツヅリの てがみ（やどの ツヅリ → モトイの スミナワ ちずてんの ケイの おかあさん。`tsuzuri_letter` → `suminawa_fuda`） | `noroshi_inn` → `motoi_suminawa` | C5 | 依頼 `mh_q52` |
+| C6 | ケイ 4（`mh_kei4_{a,b,c}`。ケイ 3 の 4 匹 ＋ うつしみ。証 7 で 62〜64・証 8 で 64〜66。まけても すすむ）「あたまを ひやしたい。 しょうぶ しろ」→ モトイへ | `noroshi` に 入った とき | C5 | `mh_kei4_done`（勝てば 変数 `mh_kei_wins` +1） |
+| C7 まえ | ハコベ「いんちょうが よんでる」（ケイ 4 の すぐ あと か、ノロシに 入った とき）。院 1 かいの ばんにんに 話しても とおれる | `noroshi`／`motoi_institute_1f` | 証 8 ＋ C6 | `mh_archive_called` |
+| C7 | ふうじ しょこ: 院長が 封を あける（封印記録 伝承 #29・本当の 報告）。院長が 頭を さげる。ナガメ「きりは きずを ふさぐ ほうたい だったんだ」 | `motoi_archive`（院 1 かいの にしの かいだん） | `mh_archive_called` | `mh_archive_open`（封の はこを しらべる と `mh_cl_seal_record`・名所 `mh_lm_fuuji_shoko`） |
+| C8 | フセンの しらせ（カスレが きりぶえを ふいた）。ノロシは 霧の主が しずまる まで 天気 霧（入る たびに `s.weather('fog')`。みなとの まよい霧も ひらく）、のろしの 火と ひかりの みちが きえ、まちの 人は まちの なまえを わすれる。やど・いこいのいえ・さんばし・ワープは そのまま | `motoi_archive` → `noroshi` | C7 | `mh_noroshi_fog`、ノロシに もどると ハコベ・ツヅリ「ぬしは まもる もの」`mh_cl_fog_arrive` |
+| C9 | きりの ね: はじめて 入ると ハコベ・ツヅリ（`mh_cl_kiri_enter`）→ まよい霧の あさせ（はりばこ。`mh_cl_kiri_fog`）→ ぬりて 2 人 → きたの しまの まえで ハコベ（`hakobe_tag4`）と タッグ（`mh_admin_kasure_nijimi_kn`。エース 66）→ ニジミ「こんなの が みたかった わけじゃ ない」→ ツヅリが きりぶえを こわす → 霧の主 ヒトヨジマ Lv65（`mh_legend_battle`。にげても まけても また いどめる） | `kiri_no_ne` | C8（ミシラズの きたの かべ） | `mh_tag3_done` `mh_cl_flute_broken` → たおす か つかまえる と `mh_kiri_calmed`（つかまえたら `mh_kiri_caught`。たおした ときは つかまえる まで また いどめる）。`kiribue_kakera` |
+| 霧が はれる | 霧の主が トオミじまの 霧を ほどく。ノロシは 霧が はれ、のろしに 火（霧の ノロシを 見て いれば のろしもりの はなし） | `kiri_no_ne` → `noroshi` | C9 | `mh_cl_fog_lifted` |
+| C10 | きたの みさきの 霧が はれ、トオミじまへの どてみちが あらわれる | `noroshi` 北の 岬（29〜31, 5 の トリガー） | `mh_kiri_calmed` | `mh_toomi_revealed`（岬の 霧が きえ、`toomi` の `from_noroshi` へ） |
+| — | きりの ね の いしぶみ（伝承 #23） | `kiri_no_ne` きたの しま | — | `mh_cl_kiri_stone`・名所 `mh_lm_kiri_ishibumi` |
+
+ミシラズ（第3幕 西）の くわしい フラグ（`src/world/mihate/mishirazu/flags.ts`。頭は `mh_mi_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| ふなつきに 着く（せんどうが ふたつの みちを はなす） | `mishirazu` ひがし | — | `mh_mi_arrive` |
+| ブイの みちで はじめて まよう | `mishirazu` きりの おび | — | `mh_mi_fog_lost` |
+| みちあかりの みちを はじめて とおる | `mishirazu` まんなか | ゆうがた・よる | `mh_mi_lane` |
+| まいごの こ（ふえで かえりみちを わすれた こ） | `mishirazu` きりの こじま | — | `mh_mi_kid_found` → `mitsuke` で `mh_mi_kid_home` |
+| ミツケじまの 「みつけないで」・オトギ（依頼 Q55） | `mitsuke` ひがしの 入口 | — | `mh_mi_found` `mh_mi_asked` |
+| ながろうの うた（伝承 #22） | `mitsuke` | — | `mh_mi_song` |
+| うたの いし（あさの しま・よるの しま・かがみじま） | ときの しま | 時間の 窓 | `mh_mi_song_asa` `mh_mi_song_yoru` `mh_mi_song_kagami` → `mh_mi_songs_done` |
+| ふるい てちょう（伝承 #21） | `mishirazu_yoru` | ゆうがた・よる | `mh_mi_journal` |
+| まぼろしの かがみ 2 つ → ニジミ（C2。inc 6 ひとり・7 ハコベと タッグ） | `kagami_isle` | ひる・ゆうがた・あめ | `mh_mi_fake1` `mh_mi_fake2` → `mh_mi_nijimi_beaten` `mh_inc_mishirazu`、`mh_yohaku_inc` +1（inc 7 なら `mh_mi_tag_done`） |
+| しるべいし 3 つ（ブイの こじま・ミツケ・みなみの くろいわ） | | — | `mh_st_mishirazu_1`〜`3` → `mh_mi_survey` |
+| よりあい：ミツケじまを どう かくか（C3） | `mitsuke_yoriai` | `mh_mi_songs_done` | 変数 `mh_mitsuke_choice`、`mh_mi_meeting` `mh_mi_trial_open` |
+| おとぎの にわ（3 つの にわ） | `trial_mitsuke` | `mh_mi_trial_open` ＋ `mh_mi_survey` | `mh_mi_trial_guide` `mh_mi_garden1`〜`3` |
+| オトギ（C4） | `trial_mitsuke` | — | 証 `mb_otogi`、`tm_fairy`、`mh_trial_mitsuke_done` |
+| 道具の 届け | `mitsuke` 試練の まえ（下へ） | C4 | `mh_mi_delivered`（証 7 なら `mh_act3_beacon_called`） |
+| しずんだ ふね（もぐりめん） | `mishirazu_umizoko` | — | `mh_mi_wreck` |
+| きたの きりの かべ | `mishirazu` きたの はて | C8 まで とおれない | `mh_mi_kiri_seen` |
+
+ノロシ・きりの とうげ の くわしい フラグ（`src/world/mihate/noroshi/flags.ts`。頭は `mh_no_`。C5・C6・C10 は 下の「第3幕の おわり」の 表）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| きりの とうげの まよい霧で はじめて もどされる | `sokusen12` うえの くさはら | — | `mh_no_pass_fog` |
+| とうげの みはらしで 霧の うみを みる | `sokusen12` いただき | — | `mh_no_pass_view` |
+| ノロシに 着く（のろしもり: 10 年 霧が こく なった・トオミじまが きえた） | `noroshi` | B7 | `mh_hub3_arrived` |
+| ぜんせんじょで ナガメ・ハコベ（第3幕の 2 区域） | `noroshi_outpost` | C1 | `mh_no_outpost_talk` |
+| のろしだいの 土台の いしぶみ（伝承 #20） | `noroshi` のろし台の まえ | — | `mh_no_beacon_stone` |
+| のろしの 火を はじめて みる | `noroshi_beacon_3f` | ゆうがた〜よる | `mh_no_beacon_lit` |
+| みなとの まよい霧で はじめて もどされる | `noroshi` したの だん | 天気 霧 | `mh_no_harbor_fog` |
+| きたの みさきの 霧に もどされる | `noroshi` きたの みさき | `mh_toomi_revealed` の まえ | `mh_no_cape_fog` |
+| のろしの ばん（依頼 Q50）: ぬりて 2 人 | `noroshi_beacon_2f`・`_3f` | ゆうがた〜よる | `trainer_mh_grunt_no_a` `trainer_mh_grunt_no_b` |
+
+あまのふち（第3幕 東）の くわしい フラグ（`src/world/mihate/amanofuchi/flags.ts`。頭は `mh_am_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| あまのふちに 着く（くもの うみ）／はじめて とびだし台に のる | `amanofuchi` 西の 入口／かぜみの おかの 台 | — | `mh_am_arrive`／`mh_am_pad_seen` |
+| うきいわの 乗り場の くい | `amanofuchi` | — | `mh_am_rock_talk` |
+| むらで トウゲに あう・たのみ（依頼 Q57） | `itadaki` 西の 入口 | — | `mh_am_touge_met` `mh_am_asked` |
+| れんしゅうの コース（まとの はた） | `amanofuchi` まとの 島 | `mh_am_asked` | `mh_am_course_done` |
+| ながされた うきいわの ソヨ → トウゲが たすけに くる（そのあと 霧） | `amanofuchi` 雲の 上の 島 | 見つける／`mh_am_asked` | `mh_am_child_found` → `mh_am_child_saved` |
+| やぐら 3F の カスレ（inc 6 ひとり・7 ハコベと タッグ）→ トウゲが やぐらを こわす | `kiribue_tower_3f` | `mh_am_child_saved` | `mh_am_kasure_beaten` `mh_am_tower_broken` |
+| やぐらの したの しるべいし 1 を もどす（霧が はれる） | `amanofuchi` | `mh_am_kasure_beaten` | `mh_st_amanofuchi_1` `mh_inc_amanofuchi`、`mh_yohaku_inc` +1（inc 7 なら `mh_am_tag_done`） |
+| しるべいし 2・3 → あらまし図 | かぜみの おか・`amanofuchi_peak` | — | `mh_st_amanofuchi_2` `mh_st_amanofuchi_3` → `mh_am_survey` |
+| いただきの はしで 塔の 影を みる | `amanofuchi_peak` | `mh_am_kasure_beaten` | `mh_am_peak_view` |
+| ふるい 地図（伝承 #24）／のりての にっし（伝承 #25） | `amanofuchi_peak`／`itadaki_elder` | — | `mh_am_old_map`／`mh_am_rider_journal` |
+| トウゲが どうじょうを ひらく | `itadaki` どうじょうの 前 | `mh_am_survey` ＋ `mh_am_peak_view` | `mh_am_trial_open` |
+| 試練（弟子に かつと のぼりかぜ）・証・まきもの（いきつぎパンチ） | `trial_itadaki` | `mh_am_trial_open` | `mh_am_trial_guide`、`mh_trial_itadaki_done`、証 `mb_itadaki`、`tm_fighting` |
+| 道具の 届け | `itadaki` どうじょうの 前の みち（下へ） | 試練の あと | `mh_am_delivered` |
+| かっくう きょうそう（依頼 Q56）: あおい はた 3 つ・のりて 3 人 | `amanofuchi` 雲の 上の 島 | Q56 | `mh_am_race_flag1`〜`3`、ほうびで `mh_am_sail_blue`（ほの しまが あおい） |
+| ソヨの おれい | `itadaki` | `mh_am_child_saved` | `mh_am_soyo_thanks` |
 
 ### 5.6 終章
 | # | できごと | 場所 | 条件 | 立つフラグ |
@@ -467,13 +649,93 @@
 | F7 | 刻みの主、よはくの しるべ | `tensoku_top` | F6 | `mh_kizami_done`（つかまえたら `mh_kizami_caught`） |
 | F8 | エンディング | — | F7 | `mh_game_clear` |
 
+トオミじま・本拠の くわしい フラグ（`src/world/mihate/toomi/flags.ts`。頭は `mh_to_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| トオミじまに 着く（南の 土手道） | `toomi` 南 | C10 | `mh_to_arrive` |
+| 院の 野営で ナガメ（回復）・ハコベ | `toomi` 南の 野営 | — | `mh_to_camp_talk` |
+| 南の 門の ぬりて 2 人が「ひとが まよう の は いやだった」と よける | `toomi` 石垣の 門 | — | `mh_to_grunt_pass` |
+| 遠見台の したの ウスズミの メモ（伝承 #26）／旧測図隊の 野営の あと | `toomi` | — | `mh_to_lore26`／`mh_to_camp_ruin` |
+| 北の はなの 霧（しろい まるの ランタン） | `toomi` 北の はな | F3 の まえ | `mh_to_north_fog` |
+| 本拠に 入る（しろい まるの かべ） | `toomi_base_1f` | `mh_to_grunt_pass` | `mh_to_base_enter` |
+| F1 カスレ最後（2F の かべの すきま。負けたら また 列で） | `toomi_base_2f` | — | `mh_kasure_last` |
+| ウスズミの うら にっし（伝承 #27） | `toomi_base_3f` | — | `mh_to_lore27` |
+| F2 ウスズミ（§2.6。そくずばりが ひかる → 勝負 → 「よい ちずは まだ みぬ ものの ため」）→ F3 北の 霧を とく | `toomi_base_3f` | — | `mh_to_needle_glow` → `mh_usuzumi_defeated` → `mh_tensoku_open` |
+
+天測の塔の くわしい フラグ（`src/world/mihate/tensoku/flags.ts`。頭は `mh_te_`。四方守は 立つ 位置で 上り階段を ふさぎ、勝つと よける）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| F4 ケイ 5（入口の 列。負けても すすむ）→ 院長が くる | `tensoku_1f` | F3 | `mh_kei5_done` `mh_te_kuga_arrive` |
+| のろしの あかり 3 つ（どの じゅんでも）→ てつの しゃったー | `tensoku_1f` | — | `mh_te_lamp1`〜`3` → `mh_te_shutter_e` |
+| F5 東 コチ | `tensoku_1f` | `mh_te_shutter_e` | `mh_shiho_e` |
+| ほしかご 3 つの ほしくさ → ヒザカリの なべ | `tensoku_2f` | — | `mh_te_herb1`〜`3` → `mh_te_pot` |
+| F5 南 ヒザカリ（なべの あと） | `tensoku_2f` | `mh_te_pot` | `mh_shiho_s` |
+| 碑の かね（きいろ → だいだい → むらさき。まちがえると 変数 `mh_te_bell` が 0 に） | `tensoku_3f` | — | `mh_te_bells` |
+| F5 西 イリヒ | `tensoku_3f` | `mh_te_bells` | `mh_shiho_w` |
+| 星の いし 4 つ（どの じゅんでも）→ 北の 星／ほしよみの ノート（伝承 #28） | `tensoku_4f` | — | `mh_te_star1`〜`4` → `mh_te_stars`／`mh_te_lore28` |
+| F5 北 ホクシン | `tensoku_4f` | `mh_te_stars` | `mh_shiho_n` |
+| F6 院長クガ（主人公は そくずし に。ハコベが 回復） | `tensoku_5f` | — | `mh_kuga_defeated` |
+| 天測儀（伝承 #30） | `tensoku_top` | — | `mh_te_lore30` |
+| F7 刻みの主 イシブミ（にげた・まけた ときは なにも 立たず、また 列で）→ よはくの しるべ・雲の 道 | `tensoku_top` | — | （`mh_kizami_caught`）`mh_kizami_done` |
+| F8 エンディング（§2.7）→ 見習い寮の 机 → セーブ | `motoi_dorm` | F7 | `mh_game_clear` |
+| クリアの あと、たおした イシブミに もう 1 ど いどむ | `tensoku_top` | `mh_game_clear`、つかまえて いない | `mh_kizami_caught` |
+
 ### 5.7 クリア後
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|
 | Z1 | くうろの ゆるしぶみ | `motoi_institute_2f` | `mh_game_clear` | `mh_kuuro_pass` |
-| Z2 | 雲の通い路・空路の門番 | `kumo_kayoiji` `kayoiji_gate` | Z1 | `mh_gatekeeper_done` |
-| Z3 | 数年後のソラツギ | `amatsushima`（新しい入口） | Z2 | `mh_soratsugi_arrived` |
-| Z4 | うつろいの いせき | `utsuroi_isle` | `mh_game_clear` | — |
+| Z2 | 雲の通い路・空路の門番 | `kumo_kayoiji` `kayoiji_gate` | Z1 | `mh_gatekeeper_done`（つかまえたら `mh_amanoseki_caught`） |
+| Z3 | 数年後のソラツギ | `sora_no_minato`（アマツシマの 東の 新しい みなと） | Z2 | `mh_soratsugi_arrived` |
+| Z4 | うつろいの いせき | `utsuroi_isle` | `mh_game_clear` | `mh_ut_first`（はじめて しまに ついた）。探検は `save.utsuroi` に（FEATURES.md §15） |
+
+クリア後 Z1〜Z3 の くわしい フラグ（`src/world/mihate/postgame/flags.ts`。頭は `mh_pg_`。大きな 区切りは 上の 4 つ）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| Z1 院長クガが「くうろの ゆるしぶみ」（だいじな もの `kuuro_pass`）を くれる。そのあと クガは 雲の 道の ヒント | `motoi_institute_2f` | `mh_game_clear` | `mh_kuuro_pass` |
+| 天測の塔の うえの 雲の まく（ゆるしぶみ が ないと「くもが あつくて すすめない」）が きえる | `tensoku_top` 北 | `mh_kuuro_pass` | — |
+| 雲の通い路に 着く（ひとこと） | `kumo_kayoiji` 南の はし | — | `mh_pg_road_arrive` |
+| 道の なかほどの たてふだ（目じるし） | `kumo_kayoiji` | — | （目じるし `mh_lm_pg_kayoiji`） |
+| Z2 試しの 勝負：アマノセキ Lv80（カプセルは はじかれる・にげられない。負けたら また 列で） | `kayoiji_gate` | — | `mh_pg_gate_trial` |
+| Z2 つかまえる 勝負（にげたら 1 歩 さがって また 列で。負けても なにも 立たない） | `kayoiji_gate` | `mh_pg_gate_trial` | `mh_gatekeeper_done`（`mh_amanoseki_caught`） |
+| たおした ときは もんの そばで やすむ アマノセキに もう 1 ど いどめる | `kayoiji_gate` | `mh_gatekeeper_done`、つかまえて いない | `mh_amanoseki_caught` |
+| Z3 そらの みなとに 着く（にもつ はこびが おどろく） | `sora_no_minato` | — | `mh_soratsugi_arrived`（目じるし `mh_lm_pg_minato`） |
+| 飛空船（みなとの 船／`tensoku_top` の 船乗り）で モトイ・天測の塔へ いつでも 行き来 | `sora_no_minato` `tensoku_top` | `mh_soratsugi_arrived` | — |
+| ツクモ博士に あう（きょうどう けんきゅうじょ）→ 体験版の 最初の 3 びきから 1 ぴき（Lv30。あとでも よい） | `sg_amatsushima_lab` | — | `mh_pg_tsukumo_met` → `mh_pg_tsukumo_gift` |
+| しれんの ぬし（幼なじみ。体験版の ライバルの 名前・手持ち ＋3 レベル） | `sg_trial_hall` | — | `mh_pg_friend_won` |
+| そらの おうじゃ（体験版の セーブを よむ。ない ときは 用意の 手持ち）。勝つまで 何度でも | `sg_sky_tower_top` | — | `mh_pg_ouja_won` |
+| ユウナギが 案内（ミハテの 話・ほかの 場所の ヒント） | `sg_ruins_3f` | — | `mh_pg_yunagi_guide` |
+
+つかう ところ と 書きかたの メモ：
+- **つぎの 目あて**：ゆるしぶみ → 門番 → みなと → ツクモ博士 → おうじゃ の じゅん（`POSTGAME_GOALS`）。
+- **ソラツギ側の マップ**は 体験版の マップを うつして `sg_` を 頭に つける（もとの マップの スクリプト・フラグは 持ちこまない）。曲は 体験版の 曲を そのまま。ミハテ側から ソラツギ側へは `kayoiji_gate` の 北だけ で つながる。
+- **そらの おうじゃ**（`src/world/mihate/postgame/trialSave.ts`）：体験版（`soratsugi`）の セーブ枠を よむだけ（書かない）。えらぶ じゅんは クリア済み → 証の 数 → セーブした 日時。手持ちの 種・レベル（＋12、82〜90）・持ち物・技を うつす（タマゴ・知らない 種は とばす）。名前は セーブの 主人公の 名前、ない ときは「ソラ」。しれんの ぬしは セーブの ライバルの 名前（ない ときは「カイ」）と 最初の 3 びきから きまる。
+- **「ミハテの ルール」の 部屋**：アマツシマの 西の かざしるべの やかた（`sg_kazashirube`。体験版の やかたの 写し）の ロビーの 左の うけつけ。ミハテ図鑑の 種族だけ・Lv50・シングル／ダブル（FEATURES.md §17）。
+- **ツヅリの いばしょ**：C5 の あと クリアまでは ノロシの やど（`tsuzuri_inn`）、クリアの あとは モトイの スミナワ ちずてん（`pg2_tsuzuri`）だけ。てがみ（Q52）を まだ うけて いなければ いえで たのむ（とどけ先の おかあさんは おなじ へや）。
+- **つぎの 目あて**（クリア後 B。`postgame2/index.ts` の `POSTGAME2_GOALS`）：おうじゃの あと、ウスズミの きりもりの しごと（`mh_pg_kirimori_done` まで）と うつろいの いせき（`mh_ut_first` まで）を 組で ならべる。ぜんぶ おわると 目あては なし。`tests/mihateAudit.test.ts` が はじめから ここまで 目あてが とぎれない ことを たどる。
+- **うつろいじまの そらとぶ**：クリアの あと 地図に のる（`MapDef.mapIf`）。
+- **やらない もの（クリア後 A の 外）**：`utsuroi_isle`（Z4）、再戦、ほしよみの うろつき、週ごとの 手合わせ。
+
+クリア後 B（`src/world/mihate/postgame2/`。頭は `mh_pg_`（フラグ）・`mh_pg2_`（変数）。あたらしい マップは なく、ほかの 区域の マップに パッチ（`patch.ts`）で 人と 台本を 足す。週は 手合わせ所と おなじ `Math.floor(日 / 7) + 1`）：
+
+| できごと | 場所 | 条件 | 立つ フラグ・変数 |
+|---|---|---|---|
+| しるべ守の 本気（8 人。6 匹・Lv 75〜80。週に 1 回。はじめて 勝つと せいちょうキャンディ 3、つぎの 週から 1。ことわる・その 週に 勝った ときは もとの 会話） | 試練の 場の しるべ守（`hishi_tr` など 8 人） | `mh_game_clear` | `mh_pg_leader_<id>`（変数 `mh_pg2_lw_<id>` に 勝った 週） |
+| 四方守の 再戦（6 匹・Lv 82〜86。週に 1 回。はじめて 勝つと 能力の エキス 3。つぎの 週から よみがえりのはね） | `tensoku_1f`〜`4f` の よけて たつ 四方守（`kochi_side` など） | `mh_game_clear` | `mh_pg_rematch_<id>`（`mh_pg2_sw_<id>`） |
+| 院長クガの 再戦（6 匹・Lv 85〜88。はじめて 勝つと ひめたるしずく） | `motoi_institute_2f` の `kuga` | `mh_kuuro_pass` | `mh_pg_rematch_kuga` |
+| 5 人 れんせん（その 週に 5 人 ぜんぶに 勝つと クガが もうしでる。あいだで 回復 なし。週に 1 回） | `motoi_institute_2f` | その 週に 5 人に 勝った | `mh_pg_gauntlet`（`mh_pg2_gauntlet_week`） |
+| ケイの 毎週の 勝負（6 匹・Lv 80〜85。手持ちは 週で 3 とおり × ケイの 1 匹め）。ツヅリも 家に もどって いる | `motoi_suminawa`（`pg2_kei`・`pg2_tsuzuri`） | `mh_game_clear` | `mh_pg_kei_weekly`、`mh_kei_wins` ＋1（`mh_pg2_kei_week`） |
+| 霧守ウスズミ（本拠の ウスズミは かくれ、ノロシの ひろばへ）。依頼 Q59 を 4 つに：Q59a ぬりての けじめ（測線11の ヨハク団 ヌリコメと 勝負）→ Q59b イトへの ふみ（`kirimori_fumi` を ニイハリの イトへ）→ Q59c きりの ランタン（測線12 南西の はしの かくれた `kiri_lantern`）→ Q59d よはくの しるべ（トオミじま・きりの ね・うつろいじまの くずれた いしづみを しらべる） | `noroshi`（`pg2_usuzumi`） | `mh_game_clear` → 前の 依頼 | `mh_pg_usuzumi_met`、依頼 `mh_q59a`〜`d`、`mh_pg_lantern_found`、`mh_pg_yohaku_toomi`・`_kirinone`・`_utsuroi`、さいごに `mh_pg_kirimori_done` |
+| ニジミの なぞなぞ（1 日 1 もん。日で えらぶ 12 もん。3 たく。あたると ちいさな ほうび、5 もん あたると きまぐれミント 2） | `yotsutsuji_market`（`pg2_nijimi`） | `mh_game_clear` | `mh_pg_nijimi_met`、`mh_pg2_riddle_day`（日 ＋1）・`mh_pg2_riddle_wins` |
+| うろつく ホシヨミ Lv75（はれた 夜だけ。10 か所の どこか。さいしょの ターンに にげる。HP・状態が のこる。たおすと その 日は でない） | 各 エリアの 1 か所（`HOSHI_SPOTS`） | `mh_game_clear` | `mh_pg_hoshiyomi_met`、`mh_hoshiyomi_caught`（変数 `mh_pg2_hoshi_n`・`_hp`・`_st`・`_slp`・`_rest`、場所の しるし `mh_pg2_hoshi_at_<n>`） |
+| 手合わせ所の でし頭（モトイ・ヨツツジ・ノロシ。5 人の あとに その 週の しるべ守の でし頭。クリア後は みな Lv 70〜76 で、ほうびに せいちょうキャンディ 1 を 足す） | `motoi_dojo`・`yotsutsuji_dojo`・`noroshi_dojo` | — | `mh_dojo_week`・`mh_yo_dojo_week`・`mh_no_dojo_week` |
+
+つかう ところ と 書きかたの メモ（クリア後 B）：
+- **ホシヨミの 場所**：その 日 はれ・ひざし・オーロラ の エリアの 場所から、`(日の まぜ ＋ にげた 回数) % 数` で 1 つ。はれた エリアが ない 日は どこにも いない。場所の マップに 入った とき（`onEnter`）に 場所の しるしを たて、人の `when`（夜・はれ）で 出し入れ。どの 場所も まわり 3×3 が あいた マス（いても 道を ふさがない。`tests/postgameB.test.ts`）。
+- **ヒント**：モトイ・ヨツツジ・ノロシの けいじばん（`news.ts`）に「よぞらの うわさ」（きょうの 場所の なまえ）。
+- **にげる**：`BattleOpts.wildFlee`。相手の にげるは 優先度 0（すばやさ くらべ）で、カプセル・道具は いつも さきに うごく。ねむり・こおり の あいだは にげない。
 
 ### 5.8 変数
 | 変数 | 中身 |
@@ -567,6 +829,28 @@
 | Q60 | どこでも | ニジミ | つづき | **ニジミの なぞなぞ**（クリア後 3 段）：各ハブの立て札に残された なぞなぞ を解く | `mh_game_clear` | ニジミの帽子（見た目） |
 
 - 第1幕で受けられる依頼：Q01〜Q28 のうち条件の合うもの。縦切り（P2）には ★ と Q04・Q05・Q06・Q08 を入れる（台本 §11.28）。
+- **作った ようす**（`tests/mihateAudit.test.ts` が この 2 つに わけて たしかめる。設計まちは もう ない）：
+  - 登録ずみ（59。Q59 は Q59a〜d の 4 つ）：Q01〜Q59。
+    - Q07 の ほうびに ナガメの スケッチ（`nagame_sketch`）。もって いると 図鑑の しらべで 段階 0 でも「ばしょ」と「ちずで みる」が つかえ、ちずの 帯に その 場所の 時間帯・天気も 出る（`ui/dex.ts`・`ui/regionMap.ts`）。
+    - Q12・Q36 は 手合わせ所の しはんが その 週の 5 にんを みせる ときに うけ、5 にんと でし頭を ぬくと ほうこく（物語の 依頼。ほうびは せいちょうキャンディ 1。しるしの しなは 手合わせ所の ふだんの ほうび）。
+    - Q29 の 3 段め：わたしの 北の ふち（8,3。もぐれる ふかい 水）から もぐりめんで わたしの かわぞこ（`watashi_kawazoko`）へ。ふねの なふだ（`fune_nafuda`）を ひろって せんどうへ。
+    - Q31 は あずかりやの じいさん（タマゴを はじめて かえすと おわり。おれいは クジコの タマゴ）。
+    - Q51 は ノロシの みなとの ていきせんの ふなのり。よるに のせて もらうと ミシラズの よるの しまへ（きりの あいだは でない）。ついたら おわり、ほうこくで よるカプセル ×3。
+    - のこりの 12（`src/world/mihate/irai/`。区域の ファイルは ほぼ なおさず、`postgame2/patch.ts` の パッチで 人・置き物・台本を 足す。区域 `irai` は MIHATE_AREAS の さいご）：
+      - Q02 しおあなの おく（ニイハリ・タツゾウ。うきぐ）：こじまの ほらあな `niihari_shioana`（16×14。まんなかの みおすじは 潮で 水に なる）。ひきしおの ときだけ おくの はこを しらべられる。ほうび まきもの しおどきのなみ（`tm_water`）。
+      - Q03 はりばこの なぞ（物語の 依頼。おばあちゃん）：第1幕の ヨハク団の できごとの あと うけて ①霧の 中の 針の むき ②中盤（`mh_midpoint_done`）の あと 川の 霧の はなし ③ノロシの のろしだい 3 かいに 入る ④クリア後の ウスズミ（ノロシ）に みせる。ほうび よみがえりのはね と `mh_haribako_hikari`（霧の マップ・霧の 天気で かくれた 道具が ひかる。`overworld/fieldRender.ts`）。
+      - Q09 まいごの てがみ（モトイ・ゆうびんや。入院）：タカユカの ろうじん → ヨツツジの ふるい あきんど → ノロシの としよりの ふなのり → トオミじまの もと ぬりて（ウスズミの じ）→ クリア後 アマツシマの ツクモ博士（ナガメの さいしょの てがみ）。段ごとに 道具、さいごに ふたつぞらのメダル と 5000 円。
+      - Q10 あめの ひの うたごえ（モトイ・うんがの こ）：雨・あらしの 日だけ すいろの あしの かげ（33,33）で ヌマピョンが うたう（しらべると 野生の 勝負）。ほうび あまおとのいわ。
+      - Q11 よるの ひかりの さき（物語の 依頼。とうだいもり。うきぐ）：よるだけ とうだいの 光が さす 海の こいわ（52,44）で 古地図の 切れはし。ほうび ハイカプセル ×3。
+      - Q13 ケイの わすれもの（物語の 依頼。ケイの おかあさん。証 1）：①おおはしの ケイ（モトイ 36,20。うけた あと 出る。ケイ 2 の まえ・あとで）に べんとう ②ヨツツジの やどの おかみから ケイの てがみ ③おかあさんへ ④クリア後に ツヅリの へやを あける。ほうび スミナワのらしん（めいちゅうが すこし あがる）。
+      - Q14 よいちの まぼろしの しな（物語の 依頼。よいちの おやじ）：ゆうがた・よるの よいちで ひと晩に ひとつ、ちがう 晩に 3 つ 買う（1000・1200・1500 円）。ほうび きんうんのこばん。
+      - Q24 むれの ぬし（物語の 依頼。アブミ。証 2 と ワダチの 試練の あと）：ハテナシ 北の おかの ぬし（`mh_ha_nushi`）。ほうび ぬしのたてがみ（ノーマルの わざが つよく なる）。クリア後の 本気の 勝負は うけて いる あいだも できる。
+      - Q34 きゃらばんの たび（ヨツツジに 来た アブミ。証 1・ヨツツジ 到着）：ワダチ・ヨツツジ・ノロシの 隊商の 人と じゅんに 1 戦（証の 数で 段。`mh_qi_caravan_*`）。ほうび グッドカプセル ×5 と 3000 円、ノロシの みなとに 隊商の 店（`mh_caravan_noroshi`。天気の いわ・いっぽんの 持ち物 など）。
+      - Q35 いきものの ちず（ヨツツジ・ハコベ。到着）：①ハネガイ ②キリガ・ミナワ・イチマツを つかまえる ③霧の主が しずまる（`mh_kiri_calmed`）。段ごとに カプセル、③ で いきものちず（ちずの 帯に 入った 場所の まだ つかまえて いない 種の 数）。
+      - Q37 よっつの ふしぎ（ヨツツジ・さがしもの ずき。到着）：4 つの 区の なぞなぞ（北西の いど・北東の かね・南西の ぞう・南東の かかし。どの 順でも よい）。ほうび きゅうしょレンズ。
+      - Q58 ふうじ しょこの そのあと（物語の 依頼。院長クガ。クリア後・くうろの ゆるしぶみ）：きろくの うつしを ヨツツジの ぶんしょちょう・ノロシの ぜんせんじょちょうへ、さいごに モトイの げんてんせきの ろうがくしゃ。ほうび いんちょうのはかりざお（きゅうしょに あたりやすい）と せいちょうキャンディ ×2。
+    - 通しプレイ `tools/dev/pt/mhquests.mjs`（Q37・Q35・Q34・Q14・Q10）、点検 `tests/iraiQuests.test.ts`。
+  - しくみで できて いる：Q60（ニジミの なぞなぞ。1 日 1 もん。依頼の きろくには のせない）。
 - 連続の話（つづき）：Q03（はりばこ）、Q09（まいごの手紙・地方をまたぐ）、Q13（ケイの家）、Q16/Q19/Q25/Q40/Q42/Q47/Q55/Q57（しるべ守ごとの寄り道の話）、Q29（渡し舟）、Q34（隊商）、Q35（いきものの ちず）、Q58〜Q60（クリア後）。
 
 ---
@@ -610,6 +894,7 @@
 | 31 | いしぶみ | 雲の通い路（クリア後） | 「ふたつの そらの あいだに みち あり。 あるく もの が いる かぎり」 |
 
 - わらべうたの 3〜4 行目は #17（とめすぎ たらば そらが さけ）と #20（かくしすぎ たらば ひとが まよう）の近くの石に分けて刻む（読むと 1.2 のうたが完成する）。
+- **とどく ところ**（`tests/mihateAudit.test.ts` が 31 の きめ手の ことばを たしかめる）：#2 は しおかぜみちの がけの うえの みはらし（8,44）から うきぐで いりえの こじまへ おりて よむ（がけで かこまれて いるので スクリプトで はこぶ。`mh_lore_cove_map`）。#6 は 依頼 Q18 で にっしを とどけた ときの おかみさんの ことば。#31 は くもの かよいじの いしぶみ（39,47）。
 - 裏日誌の写し（ツヅリが渡す）は #27 と同じ文（本物を本拠で読む）。
 
 ---
@@ -2282,6 +2567,10 @@
 | `mh_trial_wadachi_done` | フラグ | 試練の場を出たとき 道具の届けを呼ぶ |
 | `mh_kei_cameo1` | フラグ | 証 1 の道具の届けのあとの ケイ（どの町でも 1 回） |
 | `mh_act1_called` | フラグ | 証 3 で院長に呼ばれる（つぎの めあて） |
+| `mh_trial_takayuka_done` `mh_ty_delivered` | フラグ | アシナミの 試練の あと（池が 干上がる）・タカユカの 北の さくで 道具の届け |
+| `mh_as_*` `mh_tt_*` | フラグ | アシナミの 区域の 中だけ（`src/world/mihate/ashinami/flags.ts`。試練の 池は `mh_tt_pond1`〜`3`） |
+| `bitter_grass` `herb_mud` `reed_flower` `glow_moss` `fever_medicine` `tower_journal` | だいじなもの | Q15・Q16・Q18 の 集め物・届け物 |
+| `tm_poison` | わざの まきもの | ヒシの証のほうび（どくの ぬめり） |
 | `wansho` | だいじなもの | みならいの わんしょう（入院式） |
 | `hakarizao` | だいじなもの | Q04 の届け物 |
 | `in_letter` | だいじなもの | Q08 いんちょうの てがみ |

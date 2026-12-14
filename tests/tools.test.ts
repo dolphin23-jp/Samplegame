@@ -186,7 +186,7 @@ describe('つたの かべ・とびだし台', () => {
 
   it('とびだし台は 向きが あうときだけ', () => {
     const def = { glides: [{ x: 3, y: 2, facing: 'down', tx: 3, ty: 8 }] } as unknown as MapDef;
-    expect(glideFrom(def, 3, 2, 'down')).toEqual({ tx: 3, ty: 8, dist: 6 });
+    expect(glideFrom(def, 3, 2, 'down')).toEqual({ tx: 3, ty: 8, dist: 6, lifts: 0 });
     expect(glideFrom(def, 3, 2, 'left')).toBeNull();
     expect(glideFrom(def, 4, 2, 'down')).toBeNull();
   });

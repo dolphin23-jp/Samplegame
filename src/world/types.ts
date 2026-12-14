@@ -12,8 +12,8 @@ import type { QuestStatus } from '../game/quests';
 
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
-  | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow'
-  | 'ruins' | 'sky' | 'shrine' | 'indoor';
+  | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow' | 'canyon'
+  | 'ruins' | 'sky' | 'shrine' | 'indoor' | 'desert' | 'highland' | 'fog_sea';
 
 /** 出現表の 1 行。time・weather を 書くと その 時間帯・天気の ときだけ 出る（ほかの 行だけで 抽選。のこらなければ 出ない） */
 export interface EncSlot {
@@ -251,6 +251,11 @@ export interface MapDef {
   rate?: number;
   /** 場所ごとの 出現表（広い マップ用。範囲の 中では encounters・rate の かわりに 使う。重なったら 後のもの） */
   zones?: EncounterZone[];
+  /**
+   * 証の 数で 野生の レベルを あげる（順番 自由の 幕の 区域。キーは 証の 数、値は たす レベル。証の 数 いかで いちばん 大きい キー）。
+   * 範囲（zones）の 表にも かかる。あげた ぶんで 進化の レベルを こえた 種族は 進化した すがたで 出る（world/encounters.ts の liftWild）
+   */
+  wildLift?: Readonly<Record<number, number>>;
   /** 戦闘背景（省略時は theme から） */
   battleBg?: string;
   /** かぜのはねで飛べる町（着く場所） */
@@ -265,12 +270,25 @@ export interface MapDef {
   area?: string;
   /** 暗い（洞窟の奥など。視界がせまくなる） */
   dark?: boolean;
+  /** くわしい 暗さ（結晶の灯・時間で かわる 暗さ・光の すじ。game/darkness.ts）。dark より 先 */
+  darkness?: DarkDef;
+  /**
+   * 地面の 絵を かえる（地面の 種類 → public/sprites/field/tex_<名前>.png。例 { cave: 'crystalcave' }）。
+   * 草地の まだらは grassDark、道は path。soil を 書くと 水の きしと 雲の 上の 島の 断面を その 絵に する（省略は いままで どおり）
+   */
+  groundTex?: Record<string, string>;
+  /** 区域の 見た目の こまかい えらび（省略は theme の まま。overworld/look.ts） */
+  look?: MapLook;
+  /** 見るだけの 置き物（当たり判定・しらべる ことは ない。overworld/look.ts） */
+  scenery?: SceneryDef[];
   /** 天井の ある 所（基地・神殿の 中など。indoor では ないが 時間帯の 色を かけない。overworld/fieldLight.ts） */
   roofed?: boolean;
   /** マップに入るたびに動くイベント（フラグで分岐して人を出し入れするなど） */
   onEnter?: Script;
   /** 町の地図の上での位置（0〜1）。省略時は地図に出ない */
   townMap?: { x: number; y: number };
+  /** この フラグが 立つまで かぜのはね（とべる 町）と メニューの ちずに 出さない（クリア後に 行ける 島など） */
+  mapIf?: string;
   /** 名前つきの着く場所（ほかのマップの warps.entry から使う） */
   entries?: Record<string, { x: number; y: number; facing?: Facing }>;
   /** のりくらで 乗れない（せまい 所。屋内・洞窟（theme cave）・水の底は 書かなくても 乗れない） */
@@ -291,6 +309,167 @@ export interface MapDef {
   fogs?: FogDef[];
   /** 押して 運ぶ 子（NpcObj.push）を 入れる 囲い。入ると flag が 立ち、script が 動く */
   pens?: PenDef[];
+  /** 潮と 水位で 道が 出たり 沈んだり する マス（ひがた・みおすじ・うきあし。game/tide.ts） */
+  tides?: TideDef;
+  /** 上昇気流（とびだし台からの 滑空が 上を とおると 遠くまで のびる。game/tools.ts の glideFrom） */
+  updrafts?: UpdraftDef[];
+  /** うきいわ（決まった 横の 線を 時間帯で 行き来する 浮いた 岩。乗ると 向こうの 乗り場まで 運ばれる。game/ukiiwa.ts） */
+  ukiiwa?: UkiiwaDef[];
+}
+
+/**
+ * 区域の 見た目の こまかい えらび（どれも 省略できる。当たり判定は かわらない）。
+ * 置き物の 名前は コードで 描く 絵（overworld/mihateArtLook.ts ほか）。
+ */
+export interface MapLook {
+  /** 木（T）の 絵（この 中から マスごとに えらぶ。省略は theme の 木） */
+  trees?: string[];
+  /** theme の 木の 色を さらに かえる: fog 霧の しまの あおみどり / sea しおかぜの はいみどり */
+  treeTint?: 'fog' | 'sea';
+  /** 岩（o）の 絵（この 中から マスごとに えらぶ） */
+  rocks?: string[];
+  /** 遺跡の 柱（R）の 絵。'masonry' は くずれた 石垣（よこに ならぶと つながる） */
+  ruin?: 'masonry';
+  /** 草むら（"）の 色: sea しおかぜの はいみどり / alpine 高原の かれ草いろ / cloud 雲の 上の しろっぽい ぎんみどり */
+  tall?: 'sea' | 'alpine' | 'cloud';
+  /** 道（=）の 上に 描く もの: boardwalk 板の みち */
+  path?: 'boardwalk';
+  /** 石だたみ（p）の 上に 描く もの: pier 板の さんばし（道の boardwalk と おなじ 板） */
+  pave?: 'pier';
+  /** 草地の 小さな 花の 色（省略は いろいろ。[] で 描かない） */
+  flowers?: [string, string][];
+  /** 建物の 絵の 色: weathered しおかぜで 色あせた こけらぶきの やね */
+  buildings?: 'weathered';
+  /** 画面に うすく ながれる もや（色と こさ 0〜1） */
+  haze?: { color: string; alpha: number };
+  /**
+   * 置き物（decor）の 絵の さしかえ（もとの 絵の 名前 → この マップで 描く 絵の 名前）。絵だけ かわり、
+   * 当たり判定・しらべる こと・出る 条件は もとの まま（例 { campfire: 'beacon_brazier' }）
+   */
+  props?: Record<string, string>;
+}
+
+/**
+ * 見るだけの 置き物（MapDef.scenery）。objects の 置き物と 同じ ように 描くが、当たり判定も しらべる ことも ない。
+ * 立つ 絵は もともと 歩けない マス（木・岩・かべ・水・建物）に だけ 置く。flat の 絵（床の もよう）は どこでも よい。
+ * cover なら その マスの 木・岩・柱を 描かない（かわりに この 絵）。tests/scenery.test.ts が たしかめる。
+ */
+export interface SceneryDef {
+  sprite: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  flat?: boolean;
+  cover?: boolean;
+  /** ずらす（ドット） */
+  dx?: number;
+  dy?: number;
+}
+
+/**
+ * 上昇気流（あまのふち。docs/v2/WORLD.md §4.14）。とびだし台からの 滑空が この 四角の マスを とおると、
+ * そこから lift マス ぶん 先まで のびる（四角ごとに 1 回。いくつも つづけて のれる）。when の ときだけ ふく。
+ * flag を わたすと その フラグが たって いる ときだけ ふく（試練の でしが かぜを おこす など）。
+ */
+export interface UpdraftDef {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  lift: number;
+  when?: EnvCond;
+  flag?: string;
+}
+
+/**
+ * うきいわ（docs/v2/WORLD.md §0.4・§4.14）。y の 行の x0 と x1 が 乗り場（歩ける 地面）で、あいだ（雲）を 岩が 流れる。
+ * 流れの 向きは 時間帯で きまる（省略は あさ ひがしへ・ゆう にしへ。ひる・よるは とまる）。
+ * 流れて くる がわの 乗り場から 流れの 向きへ 歩くと、岩に 乗って 向こうの 乗り場まで 運ばれる。
+ */
+export interface UkiiwaDef {
+  y: number;
+  x0: number;
+  x1: number;
+  flow?: Partial<Record<TimeOfDay, 'east' | 'west'>>;
+}
+
+/**
+ * 暗さの 仕掛け（docs/v2/WORLD.md §4.11 ソコゾラ）。見える ところは 主人公の まわりと、ともった 灯りの まわりだけ。
+ *  - 灯り（lamps）: flag の ない 灯りは いつも ともる（入口の 外の 光など）。flag の ある 灯り（結晶の灯）は
+ *    その フラグが 立つと ともり、ずっと のこる。ともった 灯り 1 つ ごとに 主人公の 見える 半径も grow だけ ひろがる
+ *  - depth: 暗さの こさ（0〜1）。時間帯ごとに かえられる（地上の 時間を うつす 天井の 町）。dim の フラグで 足す
+ *  - stars: 岩の かべ（X）の 結晶が 星の ように またたく（暗い ほど よく 見える）
+ *  - beams: 光の すじ（向きを かえる 結晶で はねかえる。game/beam.ts）
+ */
+export interface DarkDef {
+  /** 主人公の まわりの 見える 半径（ドット。省略 64） */
+  radius?: number;
+  /** ともった 灯り 1 つ ごとに 広がる 半径（ドット。省略 10） */
+  grow?: number;
+  /** 半径の 上限（省略 150） */
+  max?: number;
+  lamps?: DarkLamp[];
+  depth?: number | Partial<Record<TimeOfDay, number>>;
+  /** この フラグが 立っている（showIf）／立っていない（hideIf）あいだ 暗さを add だけ 足す */
+  dim?: { add: number; showIf?: string; hideIf?: string }[];
+  stars?: boolean;
+  beams?: BeamDef[];
+}
+
+export interface DarkLamp {
+  x: number;
+  y: number;
+  /** この フラグが 立つと ともる（省略は いつも） */
+  flag?: string;
+  /** 灯りの まわりの 見える 半径（ドット。省略 72） */
+  r?: number;
+  /** 灯りの 色（省略 '#a8e0ff'） */
+  color?: string;
+  /** 主人公の 見える 半径を ひろげない（星の いしなど 小さな 灯り） */
+  small?: boolean;
+}
+
+/**
+ * 光の すじ: from から dir へ まっすぐ 進み、かがみの 結晶（mirrors）で 90 度 まがる。
+ * かがみは flag が 立っていれば '\\'、立っていなければ '/'（fixed なら いつも その 向き）。
+ * 通れない マス（かべ・置き物）で とまる。target に とどくと target.flag を 立てる（台本が game/beam.ts の traceBeam で しらべる）
+ */
+export interface BeamDef {
+  from: { x: number; y: number; dir: Facing };
+  mirrors: { x: number; y: number; flag?: string; fixed?: '/' | '\\' }[];
+  target: { x: number; y: number; flag: string };
+  color?: string;
+  showIf?: string;
+  hideIf?: string;
+}
+
+/**
+ * 潮と 水位の 層（docs/v2/WORLD.md §0.4・§4.4）。layer は rows と おなじ 大きさの 文字の 図:
+ *   f ひがた   … ひきしおで 歩ける（地面は rows の まま）／みちしおで 浅い 水（うきぐで わたる）
+ *   c みおすじ … ひきしおで ふかい どろ（通れない）／みちしおで 水
+ *   r うきあし … ひきしおで どろに しずむ（通れない）／みちしおで 浮いて 橋に なる
+ *   ほかの 文字は 潮に かかわらない。水が ひいた（dry）所は f・c・r とも 歩ける
+ * 水位は 海の 潮（時計。雨・あらしの 日は 一日中 みちしお）。basins（後に 書いた ものが 先）で 四角ごとに きめられる
+ * （水門で ひあがった みおすじ、試練の 池の ハンドルなど。flag が 立つと flagLevel）。
+ */
+export interface TideDef {
+  layer: string[];
+  basins?: TideBasin[];
+}
+
+export type WaterLevel = 'low' | 'high' | 'dry';
+
+export interface TideBasin {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** ふだんの 水位（'tide' は 海の 潮の まま。省略も おなじ。ただし flag の ある 四角で 省略すると フラグが 立つ まで きかない） */
+  level?: WaterLevel | 'tide';
+  /** この フラグが 立つと flagLevel */
+  flag?: string;
+  flagLevel?: WaterLevel | 'tide';
 }
 
 /**
@@ -305,6 +484,8 @@ export interface WindDef {
   h: number;
   dir: Partial<Record<TimeOfDay, Facing>>;
   stops?: { x: number; y: number; w?: number; h?: number }[];
+  /** 水の 上の はやせ（川の 流れ）。絵が 風の すじ でなく 水の すじに なる（草の なびきも かかない） */
+  water?: boolean;
   hideIf?: string;
   showIf?: string;
 }
@@ -324,12 +505,21 @@ export interface FogDef {
   slack?: number;
   clear?: { x: number; y: number; w: number; h: number };
   back: { x: number; y: number; facing?: Facing };
+  /** 道の 後ろ半分で まよった ときの もどり先（省略は back。両はしから 入れる 道の 出口がわ） */
+  back2?: { x: number; y: number; facing?: Facing };
   needle?: string;
   /** もどされた ときの ことば（first は はじめて の ときだけ つづけて 出す。flag で 1 回） */
   lost: string[];
   first?: { flag: string; text: string[] };
   hideIf?: string;
   showIf?: string;
+  /** この 時間帯・天気の ときだけ ある 霧（ノロシの したの だんは 霧の 日だけ、ミシラズの みちあかりの 道は ゆうがた〜よる。省略は いつでも） */
+  when?: EnvCond;
+  /**
+   * 見た目（省略は 白い 霧）。'sand' は ながれずな: 霧の もやは 出さず、道を はずれた マスに うずまく すなを 描く。
+   * 道は 時間帯で 見える（あさ〜ゆうがたは 道の 上に 長い かげ、ゆうがた〜よるは 道の すなてつが ひかる。game/desert.ts）
+   */
+  look?: 'sand';
 }
 
 /** 押して 運ぶ 子の 囲い */
@@ -496,8 +686,12 @@ export interface ScriptCtx {
    * heal: 勝ったあと 手持ちを 全回復（タッグの あとの ねぎらい など）。
    */
   battle(trainerId: string, opts?: { canLose?: boolean; partner?: string; heal?: boolean }): Promise<boolean>;
-  /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
-  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild }): Promise<'win' | 'caught' | 'run' | 'lose'>;
+  /**
+   * 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose'。
+   * bgm: 戦いの 曲（省略は legend なら 'legend_battle'、ほかは 'wild_battle'。本編の 伝説は 'mh_legend_battle'）
+   * noCatch: カプセルを つかえない（伝説の 試しの 戦い。docs/v2/FEATURES.md §19）
+   */
+  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild; bgm?: string; noCatch?: boolean }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
   move(id: string, path: string, opts?: { speed?: 1 | 2 }): Promise<void>;
   face(id: string, dir: Facing): void;
@@ -543,7 +737,7 @@ export interface ScriptCtx {
   partyCount(): number;
   /** 図鑑でつかまえた数 */
   caughtCount(): number;
-  /** エンディング（スタッフロール） */
+  /** エンディング（スタッフロール。本編（ミハテ）は 場面の ある エンディング scenes/mihateCredits.ts） */
   credits(): Promise<void>;
   /** 技の思い出し */
   relearn(): Promise<void>;

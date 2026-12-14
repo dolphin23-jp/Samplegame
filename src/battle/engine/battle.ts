@@ -82,6 +82,8 @@ export interface BattleOpts {
   prizeBase?: number;
   /** にげられない（伝説など） */
   noRun?: boolean;
+  /** 野生でも カプセルを つかえない（伝説の 試しの 戦い。docs/v2/FEATURES.md §19） */
+  noCatch?: boolean;
   /** シンボル個体（メッセージが変わる） */
   symbol?: boolean;
   /** 相手トレーナーが使う回復の道具（AI レベル 2 以上） */
@@ -102,6 +104,8 @@ export interface BattleOpts {
   noPrize?: boolean;
   /** タッグバトル（2 対 2。こちらの 2 枠めは 味方トレーナー）。format は いつも 'double' に なる */
   partner?: PartnerOpts;
+  /** 野生が にげる（うろつく 準伝説。ねむり・こおり で なければ さいしょの ターンに にげだす。shingle だけ） */
+  wildFlee?: boolean;
 }
 
 export { accMult, pokeRound, stageMult } from './calc';

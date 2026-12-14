@@ -80,6 +80,13 @@ const OVERRIDE: Record<string, SizeClass> = {
   hanzaki: 'L', // 1.6m は全長。M だと サンショと ほとんど同じ高さ
   // ── 本編（ミハテ）。地方の姿は 元の 種族と おなじ クラス（下の classOf）
   kitaboshi: 'L', // 3.4m は 全長（よこに 長い いっかく）。最初の 3 匹の 最後は L に そろえる
+  // 第 1 幕と なかほど（speciesMihateAct1.ts）
+  taniwatari: 'L', // 大きな つばさを 広げた はげわし。M だと 体が 小さく 見える
+  // 第 3 幕と クリア後（speciesMihateAct3.ts）の 伝説・幻
+  hitoyojima: 'XXL', // 島を かかえる 霧の 主
+  ishibumi: 'XXL', // 石碑を せおう 大がめ
+  amanoseki: 'XL', // 天の 関の 守り獣（2.4m でも 格を 上げる）
+  hoshiyomi: 'L', // 星を よむ 鳥。小さな 幻
 };
 
 /** 種族の クラス（地方の姿は 元の 種族の クラス） */
@@ -104,6 +111,8 @@ export const BIG_FRONT: readonly string[] = [
   'shimakujira', 'enzan', 'ginsetsu', 'kagamimori', 'kumoei', 'amakakeru', 'tsuchinomiya', 'kakehashi',
   // 本編（ミハテ）: 大草原の 群れの 長（MONSTERS.md §8.8）
   'ashinami',
+  // 本編 第 3 幕と クリア後の 伝説・幻（speciesMihateAct3.ts）
+  'hitoyojima', 'ishibumi', 'hoshiyomi', 'amanoseki',
 ];
 
 function stepGrid(c: SizeClass, step: number): number {

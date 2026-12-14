@@ -25,6 +25,7 @@ const PALETTES: Record<string, Palette> = {
   trial: { sky: ['#5868a8', '#b8c4e8'], far: '#7884b8', near: '#8c98c4', ground: '#b0b8d4', line: '#a0a8c8', plat: ['#8890b8', '#98a0c4', '#b8c0dc'], deco: 'pillars' },
   tower: { sky: ['#3c78d8', '#c4e0ff'], far: '#e8f0fc', near: '#f4f8ff', ground: '#e4e8f0', line: '#d4d8e4', plat: ['#c8ccd8', '#d8dce8', '#f0f4fa'], deco: 'clouds' },
   facility: { sky: ['#5ca8ec', '#dcefff'], far: '#f0f6ff', near: '#e2ecf8', ground: '#e8ecf2', line: '#d4dce6', plat: ['#b8c8d4', '#ccd8e2', '#eef3f8'], deco: 'pillars' },
+  desert: { sky: ['#7cb0e4', '#f4e4c0'], far: '#d4b07c', near: '#e0c08a', ground: '#ecd4a0', line: '#dcc08c', plat: ['#c49c6c', '#d4ac7a', '#ecc896'], deco: 'rocks' },
   night: { sky: ['#182040', '#3c4874'], far: '#2c3858', near: '#344264', ground: '#3c5060', line: '#344858', plat: ['#2c4048', '#344c54', '#446068'], deco: 'stars' },
   strong: { sky: ['#4a5a98', '#a8b8e0'], far: '#5a6a94', near: '#6a7aa0', ground: '#8a9a78', line: '#7e8e6c', plat: ['#5e6e4e', '#6a7a58', '#7e8e6a'], deco: 'trees' },
 };

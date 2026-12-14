@@ -5,14 +5,22 @@
  * - いま いる 場所（黄色の しるし）と つぎの 目あて（赤い はた）。左上に 目あての 文
  * - 下の 帯: えらんだ 場所の 名前・踏破率・「みちしるべ」の 切りかえ（A でも）・もどる
  * 十字キーで 場所を えらび、タップでも えらべる。
+ * 図鑑の しらべ（ui/dex.ts）から ひらくと、その 種族の すみかに 色の 点を 出す（docs/v2/FEATURES.md §9）。
+ * ナガメの スケッチ（依頼 Q07）が あれば 帯に その 場所の 時間帯・天気も 出す（detail）。
+ * ハコベの いきものちず（依頼 Q35）が あれば、入った 場所の 帯に まだ つかまえて いない 種の 数を 出す。
  */
 import type { Rect } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
+import { TIME_NAME } from '../game/clock';
 import { isVisited } from '../game/explore';
+import { hasItem } from '../game/state';
+import { WEATHER_NAME } from '../game/weather';
 import { writeSettings } from '../save/save';
 import { goalsNow, goalText } from '../script/quests';
 import { CAMPAIGNS } from '../world';
+import type { HabitatEntry } from '../world/habitat';
+import { allEncounters } from '../world/encounters';
 import { discovery, type Place, type RegionLayout, regionLayout } from '../world/mapGraph';
 import { buildMap, MAP } from './fly';
 import { drawButton, fillRound, wrapText } from './summary';
@@ -24,6 +32,21 @@ const NAV_BTN: Rect = { x: BACK_BTN.x - 8 - 148, y: 306, w: 148, h: 44 };
 const GOAL_W = 244;
 /** きりを はらう 半径（地図の ドット） */
 const CLEAR_R = 30;
+
+/** 図鑑から ひらいた とき: この 種族の すみか */
+export interface HabitatView {
+  name: string;
+  entries: HabitatEntry[];
+  /** 帯に 時間帯・天気も 出す（ナガメの スケッチ） */
+  detail?: boolean;
+}
+
+/** いきものちず（依頼 Q35 の ほうび） */
+const IKIMONO_CHIZU = 'ikimono_chizu';
+
+/** すみかの 点の 色（くさむら・どうくつ・みず） */
+const HABITAT_COLOR: Record<HabitatEntry['place'], string> = { grass: '#58d068', cave: '#d89048', water: '#58a8f8' };
+const HABITAT_LABEL: Record<HabitatEntry['place'], string> = { grass: 'くさむら', cave: 'どうくつ', water: 'みず' };
 
 /** 1 枚の 地図の 絵を 地方ごとに おぼえておく（作るのに すこし 時間が かかる） */
 const BG = new Map<string, HTMLCanvasElement>();
@@ -39,15 +62,20 @@ export class MapScene extends Scene {
   private goals: string[] = [];
   private disc: { visited: number; total: number; pct: number };
   private overlay2: HTMLCanvasElement | null = null;
+  /** すみかの 場所（場所の id → 出る ところ） */
+  private habitatAt = new Map<string, HabitatEntry[]>();
 
-  constructor(game: Game, private onClose?: () => void) {
+  constructor(game: Game, private onClose?: () => void, private habitat?: HabitatView) {
     super(game);
     const s = game.save;
     const camp = CAMPAIGNS[s.campaign];
     this.layout = regionLayout(camp.maps);
     this.disc = discovery(this.layout, s, camp.landmarks);
     for (const p of this.layout.places) if (p.members.some((m) => isVisited(s, m))) this.visited.add(p.id);
-    this.shown = this.layout.places.filter((p) => this.visited.has(p.id) || p.town || p.links.some((l) => this.visited.has(l)));
+    // mapIf の フラグが まだの 場所（クリア後の 島など）は 出さない
+    const hidden = new Set(camp.maps.filter((d) => d.mapIf && !s.flags[d.mapIf]).map((d) => d.id));
+    this.shown = this.layout.places.filter((p) => !hidden.has(p.id)
+      && (this.visited.has(p.id) || p.town || p.links.some((l) => this.visited.has(l))));
     const hereId = this.layout.placeOf.get(s.player.map);
     this.here = this.shown.find((p) => p.id === hereId) ?? null;
     for (const goal of goalsNow(game)) {
@@ -59,6 +87,22 @@ export class MapScene extends Scene {
     // 目あての 場所は まだ 行っていなくても 出す
     for (const p of this.goalPlaces) if (!this.shown.includes(p)) this.shown.push(p);
     this.cursor = Math.max(0, this.here ? this.shown.indexOf(this.here) : 0);
+    if (habitat) {
+      for (const e of habitat.entries) {
+        const pid = this.layout.placeOf.get(e.map);
+        if (!pid) continue;
+        const list = this.habitatAt.get(pid) ?? [];
+        list.push(e);
+        this.habitatAt.set(pid, list);
+      }
+      // すみかは まだ 行っていなくても 出す。さいしょは すみかの 1 つを えらぶ
+      for (const pid of this.habitatAt.keys()) {
+        const p = this.layout.byId.get(pid);
+        if (p && !this.shown.includes(p)) this.shown.push(p);
+      }
+      const first = this.shown.findIndex((p) => this.habitatAt.has(p.id));
+      if (first >= 0) this.cursor = first;
+    }
   }
 
   private sx(p: Place): number {
@@ -163,7 +207,7 @@ export class MapScene extends Scene {
         const va = this.visited.has(a.id);
         const vb = this.visited.has(b.id);
         if (!va && !vb) continue;
-        const sea = a.theme === 'sea' || b.theme === 'sea';
+        const sea = a.theme === 'sea' || b.theme === 'sea' || a.theme === 'fog_sea' || b.theme === 'fog_sea';
         const x0 = a.x * MAP.w;
         const y0 = a.y * MAP.h;
         const x1 = b.x * MAP.w;
@@ -201,6 +245,24 @@ export class MapScene extends Scene {
     // 場所
     const cur = this.shown[this.cursor];
     for (const p of this.shown) if (p !== cur) this.marker(ctx, p, false);
+    // すみかの 点（ゆっくり ふくらむ）
+    if (this.habitat) {
+      const pulse = Math.floor(g.frame / 16) % 2;
+      for (const [pid, list] of this.habitatAt) {
+        const p = this.layout.byId.get(pid);
+        if (!p) continue;
+        const places = [...new Set(list.map((e) => e.place))];
+        places.forEach((pl, i) => {
+          const x = Math.round(this.sx(p)) + (i - (places.length - 1) / 2) * 9;
+          const y = Math.round(this.sy(p)) + 9;
+          const r = 3 + pulse;
+          ctx.fillStyle = UI.frameOuter;
+          ctx.fillRect(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2);
+          ctx.fillStyle = HABITAT_COLOR[pl];
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        });
+      }
+    }
     // いま いる 場所
     if (this.here) {
       const bob = Math.floor(g.frame / 20) % 2;
@@ -227,7 +289,8 @@ export class MapScene extends Scene {
     // 地図の 上の はしでは はたが はみでないように 下げる
     for (const p of this.goalPlaces) this.flag(ctx, this.sx(p) + 3, Math.max(MAP.y + 20, this.sy(p) - 4), wave);
 
-    this.drawGoal(ctx);
+    if (this.habitat) this.drawHabitat(ctx);
+    else this.drawGoal(ctx);
     this.drawBar(ctx, cur);
   }
 
@@ -285,6 +348,36 @@ export class MapScene extends Scene {
     lines.forEach((l, i) => f.draw(ctx, l, 28, 46 + i * 20, UI.text, UI.shadow));
   }
 
+  /** 左上（図鑑から）: どの 種族の すみかか と 点の 色 */
+  private drawHabitat(ctx: CanvasRenderingContext2D): void {
+    const f = this.game.font;
+    const hv = this.habitat!;
+    const kinds = [...new Set(hv.entries.map((e) => e.place))];
+    drawWindow(ctx, 14, 14, GOAL_W, 34 + kinds.length * 20 + 6);
+    f.draw(ctx, `${hv.name}の すみか`, 28, 24, UI.accent, UI.shadow);
+    kinds.forEach((k, i) => {
+      ctx.fillStyle = UI.frameOuter;
+      ctx.fillRect(28, 50 + i * 20, 10, 10);
+      ctx.fillStyle = HABITAT_COLOR[k];
+      ctx.fillRect(29, 51 + i * 20, 8, 8);
+      f.draw(ctx, HABITAT_LABEL[k], 46, 46 + i * 20, UI.text, UI.shadow);
+    });
+  }
+
+  /** いきものちず: その 場所（まとめた マップ ぜんぶ）の 出現表で まだ つかまえて いない 種の 数 */
+  private uncaught(p: Place): number {
+    const s = this.game.save;
+    const maps = CAMPAIGNS[s.campaign].maps;
+    const species = new Set<string>();
+    for (const id of p.members) {
+      const def = maps.find((m) => m.id === id);
+      if (!def) continue;
+      for (const e of allEncounters(def)) for (const place of ['grass', 'cave', 'water'] as const) for (const sl of e[place] ?? []) species.add(sl.species);
+    }
+    const caught = new Set(s.caught);
+    return [...species].filter((sp) => !caught.has(sp)).length;
+  }
+
   /** 下の 帯: えらんだ 場所・踏破率・ボタン */
   private drawBar(ctx: CanvasRenderingContext2D, cur: Place | undefined): void {
     const g = this.game;
@@ -297,7 +390,27 @@ export class MapScene extends Scene {
       f.draw(ctx, name, x, BAR.y + 9, UI.text, UI.shadow);
       x += f.measure(name) + 8;
       if (cur === this.here) x = chip(ctx, f, 'いま ここ', x, BAR.y + 8, '#f8d040', UI.text) + 4;
-      if (this.goalPlaces.includes(cur)) chip(ctx, f, 'もくてき', x, BAR.y + 8, '#e84838', UI.textLight);
+      if (this.goalPlaces.includes(cur)) x = chip(ctx, f, 'もくてき', x, BAR.y + 8, '#e84838', UI.textLight) + 4;
+      const hab = this.habitatAt.get(cur.id);
+      if (hab) {
+        const min = Math.min(...hab.map((e) => e.min));
+        const max = Math.max(...hab.map((e) => e.max));
+        x = chip(ctx, f, `Lv.${min}〜${max}`, x, BAR.y + 8, '#58d068', UI.text) + 4;
+        if (this.habitat?.detail) {
+          // ナガメの スケッチ: その 場所の 時間帯・天気（はみ出す ものは 出さない）
+          const times = hab.some((e) => e.times === null) ? null : [...new Set(hab.flatMap((e) => e.times ?? []))];
+          const weathers = hab.some((e) => e.weathers === null) ? [] : [...new Set(hab.flatMap((e) => e.weathers ?? []))];
+          const words = [times === null || times.length === 4 ? 'いつでも' : times.map((t) => TIME_NAME[t]).join('・'), ...weathers.map((w) => WEATHER_NAME[w])];
+          for (const w of words) {
+            if (x + f.measure(w) + 12 > NAV_BTN.x - 4) break;
+            x = chip(ctx, f, w, x, BAR.y + 8, '#f0e0b0', UI.text) + 4;
+          }
+        }
+      } else if (!this.habitat && hasItem(s, IKIMONO_CHIZU) && this.visited.has(cur.id)) {
+        const n = this.uncaught(cur);
+        const t = n ? `まだの いきもの ${n}` : 'いきもの コンプリート';
+        if (x + f.measure(t) + 12 <= NAV_BTN.x - 4) chip(ctx, f, t, x, BAR.y + 8, n ? '#a8d8f8' : '#f8d040', UI.text);
+      }
     }
     // 踏破率
     const y2 = BAR.y + 31;
@@ -337,11 +450,15 @@ function chip(ctx: CanvasRenderingContext2D, f: Game['font'], text: string, x: n
 function themeColor(t: Place['theme']): string {
   switch (t) {
     case 'cave': case 'mountain': case 'volcano': return '#d89858';
+    case 'canyon': return '#e08868';
+    case 'desert': return '#e8c878';
     case 'forest': return '#68c068';
     case 'sea': case 'beach': return '#88c8f8';
+    case 'fog_sea': return '#a8c0c8';
     case 'snow': return '#e8f0ff';
     case 'ruins': case 'shrine': return '#c8a8e8';
     case 'sky': return '#f8f8c8';
+    case 'highland': return '#b8e0a0';
     default: return '#f8e8a0';
   }
 }

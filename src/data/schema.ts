@@ -12,7 +12,8 @@ export type StatKeyHp = 'hp' | StatKey;
 export type BoostKey = StatKey | 'acc' | 'eva';
 export type Stats = Record<StatKeyHp, number>;
 export type MajorStatus = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
-export type Weather = 'sun' | 'rain' | 'sand' | 'snow';
+/** 戦闘の 天気。fog（霧）は 本編（ミハテ）の 天気（命中 0.9 倍など。battle/engine/mihateAct3.ts）。体験版には 出てこない */
+export type Weather = 'sun' | 'rain' | 'sand' | 'snow' | 'fog';
 /** フィールド（地面に はたらく 5 ターンの 効果。浮いている モンスターには きかない） */
 export type Terrain = 'electric' | 'grassy' | 'psychic' | 'misty';
 export type MoveCategory = 'phys' | 'spec' | 'status';
@@ -102,6 +103,23 @@ export type SpecialEffect =
   | 'moss_heal' // HP を 1/2 回復（あめ 2/3、はれ 1/4）
   | 'float' // 3 ターン 浮く（じめんの 技・しかけを うけない）
   | 'clear_grassy' // わかばのにわを 消す（消せる ときは cond・condPower で 威力が あがる）
+  // 第 1 幕と なかほど（data/movesMihateAct1.ts）
+  | 'random_power' // 威力が でたらめ（40/70/100/130/160。出やすさ 20/30/25/15/10%）
+  | 'ignore_evasion' // 相手の 回避の 上がりを 無視する
+  | 'lock_on' // 相手の 持ち物を 知り、次の ターン 自分の 技が 必ず 当たる
+  | 'crack' // 相手の 場に ひびわれ（出てきた 相手に じめんの 相性で 最大 HP の 1/8。浮いている者・ひこうは うけない）
+  | 'survey' // 5 ターン 味方の 場の 技の 命中 1.3 倍
+  | 'guidepost' // 5 ターン 交代で 出てきた 味方の すばやさ +1
+  | 'tidepool' // 5 ターン 味方 全員の HP を 毎ターン 1/16 回復
+  // ここから 第 2 幕（砂の海・雪の森・地底の洞窟都市）の 技（data/movesMihateAct2.ts。処理は battle/engine/mihateAct2.ts）
+  | 'bloom_type' // 朝・昼は くさ、夕方・夜は フェアリーの 技になる（よいまちのはな）
+  | 'end_snow' // 当てたあと ゆきが やむ（ゆきおろし）
+  // ここから 第 3 幕と クリア後の 技（data/movesMihateAct3.ts。処理は battle/engine/mihateAct3.ts）
+  | 'cleanse' // 自分の どく・やけど・まひを 治す（boosts と いっしょに。たきうたれ）
+  | 'erase_map' // 当てたあと 両方の 場の しかけと かべを 消す（ちずけし）
+  | 'carve' // 相手の 場の かべと おいかぜを 壊してから 攻撃する（ちずきざみ）
+  | 'shimenawa' // 5 ターン 味方は ひるまず こんらんしない（まもりのしめなわ）
+  | 'mind_map' // 5 ターン 味方の 場の 急所ランク +1（こころのちず）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**
@@ -169,23 +187,34 @@ export interface MoveData {
   condPrio?: number;
   condHits?: [number, number];
   condBoosts?: Partial<Record<BoostKey, number>>;
+  /** 条件を みたすと 追加効果の 確率（boostChance・statusChance の かわり。うきしまのかげ: 霧で 60%） */
+  condChance?: number;
   /** もう 1 つの タイプの 相性も かける（ゆうれいぶね: ゴースト＋みず） */
   dualType?: TypeId;
   /** 専用技（覚える技の 自動生成に 入れない。learnsets.ts の EXTRA_V2 で 覚えさせる） */
   exclusive?: boolean;
+  /**
+   * 覚える技の 自動生成に 入れない（専用技では ない が、あとから 足した 技で 本編の ほかの 種族の 覚える技が
+   * ずれないように。learnsets.ts の EXTRA_V2 で 覚えさせる。movesMihateAct1.ts）
+   */
+  extraOnly?: boolean;
   /** 説明文（オリジナル。全角 40 文字程度） */
   desc: string;
 }
 
 /** 本編の 技の 条件（省略した ものは いつでも） */
 export interface MoveCond {
-  /** 戦闘の 天気（fog は 霧を 戦闘の 天気に 入れるまで みたさない） */
-  weather?: (Weather | 'fog')[];
+  /** 戦闘の 天気（fog は 本編の 霧） */
+  weather?: Weather[];
   /** 時間帯（フィールドの いまの 時間帯。BattleOpts.time か game/weather.ts の worldEnv） */
   time?: TimeOfDay[];
   terrain?: Terrain;
   /** 自分の 場に おいかぜ（そよかぜマーチ）が ふいている */
   sideBreeze?: boolean;
+  /** 相手が この タイプを もつ（たかねおとし: ひこう） */
+  targetType?: TypeId;
+  /** 相手が この ターンに 交代で 場に 出てきた（かんもんらいめい。戦闘の はじめの 1 体目は ふくまない） */
+  foeSwitchedIn?: boolean;
 }
 
 export interface AbilityData {
@@ -237,6 +266,7 @@ export type EvoMethod = (
   | { to: string; item: string }
   | { to: string; friendship: number } // なつき度（0〜255）がこの値以上でレベルアップ
   | { to: string; levelMove: string } // この技を覚えた状態でレベルアップ
+  | { to: string; levelUp: true } // どの レベルでも レベルアップ したとき（time・weather・area と くみあわせる）
   | { to: string; trade: true } // 使わない（交換進化はレベルや道具に置き換える）
 ) & EvoCond;
 
@@ -244,6 +274,18 @@ export type EvoMethod = (
 export interface EvoCond {
   time?: TimeOfDay[];
   weather?: WeatherKind[];
+  /**
+   * エリアの id（MapDef.area。例: 雪の森 snowforest）か マップの id。その エリア・マップで レベルアップ したとき
+   * （大草原の 風の道のような エリアの なかの 場所は マップの id で 書く。game/weather.ts の envMatches）
+   */
+  area?: string[];
+  /** この 持ち物を 持たせて レベルアップ（進化すると 持ち物は なくなる。levelUp: true と くみあわせて どの レベルでも） */
+  heldItem?: string;
+  /**
+   * この 地方の 冒険の なかだけ（体験版の 種族から 本編の 種族への 分岐。体験版では はたらかず、体験版の 進化は かわらない）。
+   * いまの 地方は game/weather.ts の worldEnv().campaign（フィールドが セーブから 書く）
+   */
+  campaign?: 'mihate';
 }
 
 /** 生息地。出現表と図鑑の分布表示に使う */
@@ -259,12 +301,13 @@ export interface SpeciesForm {
   ability?: string;
   /**
    * ここから 本編（ミハテ）の 姿変化（game/forms.ts）。key は 姿の id（Monster.formKey に 入る）。
-   * trigger: fieldWeather はフィールドの 天気・tide は 潮で きまる（出会った とき・戦闘の はじめに きめなおす）
+   * trigger: fieldWeather はフィールドの 天気・tide は 潮・time は 時間帯で きまる（出会った とき・戦闘の はじめに きめなおす）
    */
   key?: string;
-  trigger?: 'fieldWeather' | 'tide';
+  trigger?: 'fieldWeather' | 'tide' | 'time';
   weather?: WeatherKind[];
   tide?: Tide;
+  time?: TimeOfDay[];
   /** 姿の 画像の id（省略で 種族の id の 画像） */
   sprite?: string;
   /** 姿の 絵の ちがい（英語。種族の art に たして 絵を 作る） */
@@ -326,4 +369,11 @@ export interface SpeciesData {
    * 手持ちの 先頭が これを もたないときは かしだしの モンスター（game/ride.ts の LOANER_MOUNT）に 乗る
    */
   ride?: boolean;
+  /**
+   * タマゴグループ（docs/v2/FEATURES.md §7）。2 匹が 1 つでも 同じなら タマゴが できる。'none' は できない（伝説・幻）。
+   * 省略は タイプから きめる（game/daycare.ts の eggGroupsOf）
+   */
+  eggGroups?: string[];
+  /** タマゴ技（親の どちらかが 覚えていれば 子が 生まれつき 覚える。省略は なし） */
+  eggMoves?: string[];
 }

@@ -8,6 +8,7 @@ import { H, W } from '../engine/screen';
 import { playCry } from '../audio/cry';
 import { displayName, evolve, speciesOf, type Monster } from '../game/monster';
 import { markCaught } from '../game/state';
+import { bumpResearch } from '../game/research';
 import { monsterSprite, spriteBounds, type Img } from '../game/sprites';
 import { LearnMoveScene } from '../ui/learnMove';
 import { MessageBox } from '../ui/message';
@@ -79,6 +80,7 @@ export class EvolutionScene extends Scene {
     await this.until(() => this.phase === 'after');
     const pending = evolve(this.mon, this.to);
     markCaught(g.save, this.to);
+    bumpResearch(g.save, this.to, 'evolved');
     void playCry(g, this.to);
     const jingle = g.audio.jingle('evolve');
     await Promise.all([

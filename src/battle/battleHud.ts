@@ -26,6 +26,7 @@ export const BOOST_LONG: Record<BoostKey, string> = {
 };
 const WEATHER_NAMES: Record<string, [string, string]> = {
   sun: ['はれ', '#e88838'], rain: ['あめ', '#4878d8'], sand: ['すなあらし', '#b89858'], snow: ['ゆき', '#78b8d8'],
+  fog: ['きり', '#98a8b8'],
 };
 /** フィールド（場の地面の ちから）。エンジンに無ければ出さない */
 const TERRAIN_NAMES: Record<string, [string, string]> = {
@@ -39,7 +40,11 @@ const zero = (): Stages => ({ atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, ev
 export interface Chip { text: string; color: string }
 
 /** 片側の 場の ようす */
-interface SideSnap { reflect: number; lightScreen: number; tailwind: number; rocks: boolean; spikes: number; tspikes: number }
+interface SideSnap {
+  reflect: number; lightScreen: number; tailwind: number; rocks: boolean; spikes: number; tspikes: number;
+  /** 本編（ひびわれのち・ちずをひろげる・しるべいし・しおだまり） */
+  crack?: boolean; survey?: number; guidepost?: number; tidepool?: number;
+}
 interface FieldSnap {
   weather: string | null;
   weatherTurns: number;
@@ -53,6 +58,7 @@ function sideSnap(b: Battle, s: Side): SideSnap {
   return {
     reflect: st.reflect, lightScreen: st.lightScreen, tailwind: st.tailwind,
     rocks: st.hazards.rocks, spikes: st.hazards.spikes, tspikes: st.hazards.tspikes,
+    crack: st.hazards.crack, survey: st.survey, guidepost: st.guidepost, tidepool: st.tidepool,
   };
 }
 
@@ -71,7 +77,7 @@ export function revealsAbility(text: string, foeName: string, abilityId: string)
   return abilityId === 'pressure' && text.includes('おもくるしい');
 }
 
-const WEATHER_ABILITIES = new Set(['drought', 'drizzle', 'sand_stream', 'snow_warning']);
+const WEATHER_ABILITIES = new Set(['drought', 'drizzle', 'sand_stream', 'snow_warning', 'atokata_nashi']);
 
 export class BattleHud {
   /** 表示している 能力ランク（表示の 番号ごと。シングルは [みかた, あいて]） */
@@ -147,6 +153,10 @@ export class BattleHud {
     if (s.rocks) out.push({ text: 'いし', color: '#a08858' });
     if (s.spikes > 0) out.push({ text: `いが×${s.spikes}`, color: '#987048' });
     if (s.tspikes > 0) out.push({ text: `どく×${s.tspikes}`, color: '#9050a8' });
+    if (s.crack) out.push({ text: 'ひびわれ', color: '#b07840' });
+    if (s.survey) out.push({ text: `ちず${s.survey}`, color: '#6a9a58' });
+    if (s.guidepost) out.push({ text: `しるべ${s.guidepost}`, color: '#8a8a70' });
+    if (s.tidepool) out.push({ text: `しおだまり${s.tidepool}`, color: '#4890c0' });
     return out;
   }
 

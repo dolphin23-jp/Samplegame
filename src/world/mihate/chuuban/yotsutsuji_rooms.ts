@@ -1,0 +1,221 @@
+/**
+ * ヨツツジの へや（docs/v2/WORLD.md §4.8）。
+ * いこいのいえ・よろずや・いちば（ひがわりの しな）・てあわせじょ（まいしゅう ちがう 5 にん）・院の ぶんしょ・やどや・
+ * あずかりや（あずける・ひきとる・タマゴ。chuuban/daycare.ts）・いえ 3 つ。
+ */
+import type { MapDef, Script, ScriptCtx } from '../../types';
+import { restScript } from '../../maps/common';
+import { talk } from '../cast';
+import { person } from '../hatenashi/common';
+import { MH_FLAGS as F } from '../story';
+import { mhHeal, mhHouse, mhShop } from './common';
+import { QY, YO } from './flags';
+import { yotsuDojoLineup } from './trainers';
+import { dojoRun } from '../postgame2/dojo';
+import { daycareKeeper } from './daycare';
+import { BRANCH_ACT2_OBJECTS, branchChief, branchEnter } from './act2end';
+
+const M = 'yotsutsuji';
+
+// ------------------------------------------------------------ いちば（ひがわりの しな）
+/** 日ごとに かわる 品（day と 店の 番号から きまる。おなじ 日は おなじ 品） */
+export function dailyPick(pool: readonly string[], n: number, day: number, seed: number): string[] {
+  const out: string[] = [];
+  let h = (day * 2654435761 + seed * 40503) >>> 0;
+  const rest = [...pool];
+  while (out.length < n && rest.length) {
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    out.push(rest.splice(h % rest.length, 1)[0]);
+  }
+  return out;
+}
+
+const STALLS: { name: string; base: string[]; pool: string[]; n: number }[] = [
+  { name: 'くすりの みせ', base: ['drop_m', 'cure_all'], pool: ['cure_brn', 'cure_slp', 'cure_frz', 'repel_m', 'repel_l', 'return_thread', 'pp_drop'], n: 3 },
+  { name: 'カプセルの みせ', base: ['good_capsule', 'high_capsule'], pool: ['quick_capsule', 'dusk_capsule', 'net_capsule', 'repeat_capsule', 'timer_capsule', 'heal_capsule'], n: 2 },
+  { name: 'めずらしい しなの みせ', base: [], pool: ['bite_berry', 'full_berry', 'clear_berry', 'fire_stone', 'water_stone', 'thunder_stone', 'leaf_stone', 'stay_stone', 'x_atk', 'x_def', 'x_spe'], n: 3 },
+];
+
+function stall(i: number): Script {
+  return async (s) => {
+    const st = STALLS[i];
+    const day = s.clock().day;
+    await s.say(`いらっしゃい！ ${st.name}だよ。\nきょうの しなは これ！`, st.name);
+    await s.shop([...st.base, ...dailyPick(st.pool, st.n, day, i + 1)]);
+    await s.say('まいど！ あしたは また\nちがう しなが ならぶよ。', st.name);
+  };
+}
+
+const ledger: Script = async (s) => {
+  await s.say('いちばの ふるい ちょうめん。\nかすれた もじが ならんでいる。');
+  await s.say('『そくずたい と しまの いしを\nうる やくそく』…… ？');
+  await s.say('その さきは ページが\nやぶりとられている。');
+  s.set(YO.ledger);
+};
+
+const MARKET: MapDef = {
+  id: 'yotsutsuji_market', name: 'ヨツツジ いちば', theme: 'indoor', bgm: 'mh_yotsutsuji', indoor: true,
+  rows: [
+    '||||||||||||||||',
+    '||||||||||||||||',
+    '|tttttttttttttt|',
+    '|tKKKttKKKttKKK|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|ttttttmttttttt|',
+    '||||||||||||||||',
+  ],
+  objects: [
+    { kind: 'npc', x: 3, y: 2, sprite: 'clerk', facing: 'down', move: 'still', script: stall(0) },
+    { kind: 'npc', x: 8, y: 2, sprite: 'man', facing: 'down', move: 'still', script: stall(1) },
+    { kind: 'npc', x: 13, y: 2, sprite: 'oldwoman', facing: 'down', move: 'still', script: stall(2) },
+    { kind: 'decor', x: 5, y: 2, sprite: 'shelf_goods', solid: true },
+    { kind: 'decor', x: 10, y: 2, sprite: 'shelf_goods', solid: true },
+    { kind: 'decor', x: 1, y: 2, sprite: 'shelf_goods', solid: true },
+    { kind: 'decor', x: 1, y: 6, sprite: 'desk', solid: true, script: ledger },
+    { kind: 'decor', x: 14, y: 7, sprite: 'crate', solid: true },
+    { kind: 'decor', x: 14, y: 8, sprite: 'barrel', solid: true },
+    { kind: 'npc', id: 'ichiba_lady', x: 5, y: 6, sprite: 'woman', facing: 'right', move: 'still', script: async (s) => {
+      await s.say('いちばは まいにち しなが かわるの。\nたのしいでしょ？', 'いちばの おばさん');
+    } },
+    person(11, 6, 'boy', { move: 'wander', text: 'きょうの めずらしい しな、\nなにかな！' }),
+  ],
+  warps: [{ x: 7, y: 9, to: M, tx: 44, ty: 18, facing: 'down' }],
+};
+
+// ------------------------------------------------------------ てあわせじょ
+const DOJO_WEEK = 'mh_yo_dojo_week';
+
+const dojoMaster: Script = (s) => dojoRun(s, {
+  master: 'つじの しはん', weekVar: DOJO_WEEK, lineup: yotsuDojoLineup, headOffset: 3,
+  welcome: ['ここは つじの てあわせじょ。\nよっつの みちの つわものが あつまる。', 'まいしゅう ちがう 5にん。\nぬいたら しるしを やろう。'],
+  clear: 'みごと！ つじの 5にん ぬき！\nこれは しるしの しな。', reward: ['high_capsule', 3], quest: QY.q36,
+});
+
+const DOJO: MapDef = {
+  id: 'yotsutsuji_dojo', name: 'つじの てあわせじょ', theme: 'indoor', bgm: 'mh_dojo', indoor: true,
+  rows: [
+    '||||||||||||||||',
+    '||||||||||||||||',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|ttfffffffffftt|',
+    '|ttfffffffffftt|',
+    '|ttfffffffffftt|',
+    '|ttfffffffffftt|',
+    '|ttfffffffffftt|',
+    '|ttfffffffffftt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|ttttttmttttttt|',
+    '||||||||||||||||',
+  ],
+  objects: [
+    { kind: 'npc', id: 'dojo_master', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
+    { kind: 'sign', x: 7, y: 1, style: 'none', text: 'かけじく。\n『よっつの みち いずれも つよし』' },
+    { kind: 'decor', x: 1, y: 2, sprite: 'vase', solid: true },
+    { kind: 'decor', x: 14, y: 2, sprite: 'vase', solid: true },
+    { kind: 'decor', x: 1, y: 11, sprite: 'plant', solid: true },
+    { kind: 'decor', x: 14, y: 11, sprite: 'plant', solid: true },
+    person(12, 9, 'girl', { facing: 'left', text: 'こんしゅうの 5にん、\nみんな たびの ひと なんだって！' }),
+  ],
+  warps: [{ x: 7, y: 12, to: M, tx: 10, ty: 40, facing: 'down' }],
+};
+
+// ------------------------------------------------------------ 院の ぶんしょ
+const BRANCH: MapDef = {
+  id: 'yotsutsuji_branch', name: 'そくずいん ヨツツジ ぶんしょ', theme: 'indoor', bgm: 'mh_institute', indoor: true,
+  rows: [
+    '||||||||||||||||',
+    '||||||||||||||||',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|tttttttttttttt|',
+    '|ttttttmttttttt|',
+    '||||||||||||||||',
+  ],
+  objects: [
+    { kind: 'npc', id: 'branch_chief', x: 7, y: 3, sprite: 'scientist', facing: 'down', move: 'still', script: branchChief },
+    // 院長の 北の ゆるし（証 6 の あと。act2end.ts）
+    ...BRANCH_ACT2_OBJECTS,
+    { kind: 'decor', x: 6, y: 4, sprite: 'desk', solid: true },
+    { kind: 'decor', x: 7, y: 4, sprite: 'desk', solid: true },
+    { kind: 'decor', x: 8, y: 4, sprite: 'desk', solid: true },
+    { kind: 'decor', x: 1, y: 2, sprite: 'bookshelf', solid: true, text: '『ヨツツジ ぶんしょ にっし』\nいちばの ねだんまで かいてある。' },
+    { kind: 'decor', x: 2, y: 2, sprite: 'bookshelf', solid: true },
+    { kind: 'decor', x: 13, y: 2, sprite: 'machine', solid: true, text: 'ミハテの ちほうぎ。 ヨツツジの\nまわりが すこし かきこまれている。' },
+    { kind: 'decor', x: 14, y: 8, sprite: 'plant', solid: true },
+    { kind: 'npc', id: 'nagame_yo', x: 11, y: 6, sprite: 'mh_nagame', facing: 'left', move: 'still', showIf: F.hub2Arrived, script: async (s) => {
+      await talk(s, 'nagame', 'にっこり', '{player}、 よく きたね！\nたかはらの いきもの、 たのしいよ。');
+      await talk(s, 'nagame', 'かんがえる', 'きりの なかで きえた こ……\nハコベと いっしょに しらべてるの。');
+    } },
+    person(3, 7, 'ace_f', { facing: 'right', script: async (s) => {
+      await s.say('しるべの すずで モトイへも\nひとっとび。 べんり よね。', 'みならい');
+    } }),
+  ],
+  warps: [{ x: 7, y: 9, to: M, tx: 10, ty: 14, facing: 'down' }],
+  onEnter: branchEnter,
+};
+
+// ------------------------------------------------------------ やどや・あずかりや・いえ
+const innkeeper: Script = async (s) => {
+  const n = 'やどの おかみ';
+  await s.say('たびの おかた、 ようこそ\nつじの やどへ。', n);
+  if (!(await s.yesno('やどで やすみますか？'))) { await s.say('また どうぞ。', n); return; }
+  await s.fadeOut(16);
+  await s.heal();
+  await s.fadeIn(16);
+  await s.say('ゆっくり おやすみに なれましたか？\nモンスターたちも げんきですよ。', n);
+  await restScript(s);
+};
+
+const INN: MapDef = mhHouse('yotsutsuji_inn', 'つじの やど', { to: M, x: 19, y: 14 }, [
+  { kind: 'npc', id: 'innkeeper', x: 4, y: 2, sprite: 'woman', facing: 'down', move: 'still', script: innkeeper },
+  { kind: 'decor', x: 6, y: 2, sprite: 'bed', solid: true },
+  { kind: 'decor', x: 8, y: 2, sprite: 'bed', solid: true },
+  person(2, 5, 'hiker', { facing: 'right', text: 'にしの かれのみちを ぬけたいんだが\nまだ ひらかないって。 まいったな。' }),
+], 'b');
+
+
+const DAYCARE: MapDef = mhHouse('yotsutsuji_daycare', 'あずかりや', { to: M, x: 42, y: 39 }, [
+  { kind: 'npc', id: 'azukari', x: 4, y: 3, sprite: 'oldman', facing: 'down', move: 'still', script: daycareKeeper },
+  { kind: 'npc', x: 6, y: 5, sprite: 'oldwoman', facing: 'left', move: 'look', text: 'あずけた こは あるいた ぶんだけ\nすこしずつ つよく なるのよ。' },
+  { kind: 'npc', x: 2, y: 4, sprite: 'mon:pettan', facing: 'right', move: 'wander', roam: 1, text: 'ペッタンが のんびり ねころんでいる。' },
+]);
+
+async function deliveryNote(s: ScriptCtx, text: string, who: string): Promise<void> {
+  await s.say(text, who);
+}
+
+const HOUSE1 = mhHouse('yotsutsuji_house1', 'ヨツツジの いえ', { to: M, x: 6, y: 22 }, [
+  person(3, 3, 'man', { id: 'yo_carpenter', script: (s) => deliveryNote(s, 'まちの もんは どれも むかしの\nそくずたいが たてた らしいぞ。', 'だいく') }),
+  person(6, 5, 'girl', { move: 'wander', text: 'みはりだいから いちばに\nとびおりた ひとが いるって！' }),
+]);
+
+const HOUSE2 = mhHouse('yotsutsuji_house2', 'ヨツツジの いえ', { to: M, x: 18, y: 39 }, [
+  person(3, 3, 'woman', { id: 'yo_cook', script: (s) => deliveryNote(s, 'たかはらの まめを にると\nほっぺが おちるのよ。', 'りょうりにん') }),
+  person(6, 4, 'oldman', { facing: 'left', text: 'てあわせじょの しはんは\nむかし ノロシの ほうから きたそうな。' }),
+], 'b');
+
+const HOUSE3 = mhHouse('yotsutsuji_house3', 'ヨツツジの いえ', { to: M, x: 42, y: 50 }, [
+  person(3, 3, 'oldwoman', { id: 'yo_weaver', script: (s) => deliveryNote(s, 'ぬのを おるのが しごとでね。\nいちばの テントも わたしが おったの。', 'はたおり') }),
+  person(6, 5, 'boy', { move: 'wander', text: 'あずかりやに ぼくの こを あずけたんだ！\nタマゴ、 みつからないかなあ。' }),
+]);
+
+const HEAL = mhHeal('yotsutsuji_heal', 'ヨツツジの いこいのいえ', { to: M, x: 25, y: 53 }, [
+  person(9, 6, 'ace_m', { facing: 'left', text: 'だんだんざかで くたくた……。\nここの ソファは さいこう だよ。' }),
+]);
+
+const SHOP = mhShop('yotsutsuji_shop', 'ヨツツジの よろずや', { to: M, x: 34, y: 52 },
+  ['good_capsule', 'high_capsule', 'drop_m', 'drop_l', 'cure_all', 'revive', 'repel_m', 'return_thread'],
+  [{ badges: 5, items: ['drop_max', 'repel_l'] }],
+);
+
+export const YOTSUTSUJI_ROOMS: MapDef[] = [HEAL, SHOP, MARKET, DOJO, BRANCH, INN, DAYCARE, HOUSE1, HOUSE2, HOUSE3];

@@ -67,14 +67,15 @@ describe('エリアの 天気（日ごと）', () => {
     }
   });
 
-  it('戦闘の 天気: あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし。ほかは なし', () => {
+  it('戦闘の 天気: あめ・あらし → あめ、ゆき・ふぶき → ゆき、すなあらし、ひざし、きり。ほかは なし', () => {
     expect(battleWeatherOf('rain')).toBe('rain');
     expect(battleWeatherOf('storm')).toBe('rain');
     expect(battleWeatherOf('snow')).toBe('snow');
     expect(battleWeatherOf('blizzard')).toBe('snow');
     expect(battleWeatherOf('sand')).toBe('sand');
     expect(battleWeatherOf('sun')).toBe('sun');
-    for (const w of ['clear', 'cloudy', 'fog', 'aurora'] as const) expect(battleWeatherOf(w)).toBeNull();
+    expect(battleWeatherOf('fog')).toBe('fog'); // 本編 第 3 幕（engine/mihateAct3.ts）
+    for (const w of ['clear', 'cloudy', 'aurora'] as const) expect(battleWeatherOf(w)).toBeNull();
     expect(battleWeatherOf(null)).toBeNull();
   });
 });
@@ -168,7 +169,12 @@ describe('進化の 条件（時間帯・天気）', () => {
 
   it('体験版の 進化は 条件を もたない（いつでも 今までどおり）', () => {
     for (const sp of SPECIES_LIST) {
-      for (const e of sp.evo ?? []) expect('time' in e || 'weather' in e, `${sp.id} → ${e.to}`).toBe(false);
+      // 本編で 足した 進化（docs/v2/MONSTERS.md §2.5）は 本編の エリア（area）か 本編の 冒険（campaign: 'mihate'）に しばられる。
+      // 体験版の マップには area が なく、体験版の 冒険では campaign が ちがうので、体験版では いままでどおり 起きない。
+      for (const e of sp.evo ?? []) {
+        if (('area' in e && e.area?.length) || e.campaign) continue;
+        expect('time' in e || 'weather' in e, `${sp.id} → ${e.to}`).toBe(false);
+      }
     }
     const m = createMonster('ponha', 16);
     for (const time of TIMES_OF_DAY) {

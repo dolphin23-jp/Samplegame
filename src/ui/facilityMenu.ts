@@ -13,7 +13,8 @@ import { FACILITY_EXCHANGE, FACILITY_NAME } from '../data/facility';
 import { ITEMS } from '../data/items';
 import { spriteOf } from '../data/forms';
 import {
-  canAdd, FACILITY_FORMATS, FACILITY_RULES, facilitySymbol, FORMAT_NAME, getFacility, spendPoints, type FacilityRules, type TeamIssue,
+  canAdd, FACILITY_FORMATS, FACILITY_RULES, facilitySymbol, FORMAT_NAME, getFacility, recordOf, RULESET_NAME, rulesName, spendPoints,
+  type FacilityRules, type FacilityRuleset, type TeamIssue,
 } from '../game/facility';
 import { displayName, type Monster } from '../game/monster';
 import { addItem, ITEM_MAX, itemCount } from '../game/state';
@@ -26,11 +27,12 @@ import { drawCursor, drawWindow, MENU_ROW, selectOrConfirm, UI } from './window'
 // ============================================================ 3 匹（ダブルは 4 匹）を えらぶ
 
 const ISSUE_TEXT: Record<Exclude<TeamIssue, 'size'>, string> = {
-  fainted: 'ひんし', banned: 'でられない', dupSpecies: 'おなじ しゅるい', dupItem: 'おなじ もちもの',
+  fainted: 'ひんし', banned: 'でられない', outside: 'でられない', dupSpecies: 'おなじ しゅるい', dupItem: 'おなじ もちもの',
 };
 const ISSUE_NOTE = (why: TeamIssue, n: number): string => ({
   fainted: 'ひんしの モンスターは でられません。',
   banned: 'この モンスターは ちからが つよすぎて やかたの しょうぶには でられません。',
+  outside: 'この ルールに でられるのは ミハテの モンスター だけです。',
   dupSpecies: 'おなじ しゅるいの モンスターは 1ぴき までです。',
   dupItem: 'おなじ もちものを もった モンスターは 1ぴき までです。',
   size: `えらべるのは ${n}ひき までです。 はずす ときは もう いちど タップ。`,
@@ -155,7 +157,7 @@ export class TeamSelectScene extends Scene {
     for (let i = 0; i < 6; i++) this.drawCard(ctx, i);
     drawWindow(ctx, TS_BOTTOM.x, TS_BOTTOM.y, TS_BOTTOM.w, TS_BOTTOM.h);
     const n = this.rules.teamSize;
-    const text = this.note || `${FORMAT_NAME[this.rules.format]}：${n}ひき えらんでください（${this.picked.length}/${n}）\nレベルは ${this.rules.level}に そろいます。 ながおしで つよさ。`;
+    const text = this.note || `${rulesName(this.rules)}：${n}ひき えらんでください（${this.picked.length}/${n}）\nレベルは ${this.rules.level}に そろいます。 ながおしで つよさ。`;
     f.wrap(text, TS_OK.x - TS_BOTTOM.x - 28).slice(0, 2).forEach((l, k) => f.draw(ctx, l, TS_BOTTOM.x + 14, TS_BOTTOM.y + 12 + k * 24, UI.text, UI.shadow));
     drawButton(ctx, f, 'けってい', TS_OK, this.ready() && (this.cursor === 6 || Math.floor(this.t / 30) % 2 === 0));
     drawButton(ctx, f, 'もどる', TS_BACK, this.cursor === 7);
@@ -491,7 +493,7 @@ const REC_COL = [372, 536];
 export class RecordScene extends Scene {
   private t = 0;
 
-  constructor(game: Game, private onClose?: () => void) {
+  constructor(game: Game, private onClose?: () => void, private ruleset: FacilityRuleset = 'open') {
     super(game);
     this.overlay = true;
   }
@@ -516,7 +518,8 @@ export class RecordScene extends Scene {
     const fac = getFacility(g.save);
     const { x, y, w, h } = REC_WIN;
     drawWindow(ctx, x, y, w, h);
-    f.drawCenter(ctx, `${FACILITY_NAME}  きろく`, x + w / 2, y + 14, UI.accent, UI.shadow);
+    const mh = this.ruleset === 'mihate';
+    f.drawCenter(ctx, mh ? `「${RULESET_NAME.mihate}」  きろく` : `${FACILITY_NAME}  きろく`, x + w / 2, y + 14, UI.accent, UI.shadow);
     const ch = fac.challenge;
     // 見出し（シングル・ダブル）と しるし
     const hy = y + 44;
@@ -526,11 +529,11 @@ export class RecordScene extends Scene {
       const right = x + REC_COL[c];
       const label = FORMAT_NAME[fm];
       f.drawRight(ctx, label, right, hy, UI.accent, UI.shadow);
-      const sym = facilitySymbol(g.save, fm);
+      const sym = mh ? null : facilitySymbol(g.save, fm);
       if (sym) drawFacilitySymbol(ctx, right - f.measure(label) - 16, hy + 8, sym, 9, fm);
     });
     const rows: [string, (r: typeof fac.records.single, fm: (typeof FACILITY_FORMATS)[number]) => string][] = [
-      ['いまの ちょうせん', (_, fm) => (ch && ch.format === fm ? `${ch.wins}れんしょう ちゅう` : '−')],
+      ['いまの ちょうせん', (_, fm) => (ch && ch.format === fm && (ch.ruleset ?? 'open') === this.ruleset ? `${ch.wins}れんしょう ちゅう` : '−')],
       ['さいこう れんしょう', (r) => `${r.best}れんしょう`],
       ['まえの ちょうせん', (r) => `${r.last}れんしょう`],
       ['あるじ（ぎん）', (r) => `${r.master.silver.wins}しょう ${r.master.silver.losses}はい`],
@@ -539,7 +542,7 @@ export class RecordScene extends Scene {
     rows.forEach(([k, v], i) => {
       const ry = hy + 30 + i * 26;
       f.draw(ctx, k, x + 24, ry, UI.text, UI.shadow);
-      FACILITY_FORMATS.forEach((fm, c) => f.drawRight(ctx, v(fac.records[fm], fm), x + REC_COL[c], ry, UI.text, UI.shadow));
+      FACILITY_FORMATS.forEach((fm, c) => f.drawRight(ctx, v(recordOf(fac, fm, this.ruleset), fm), x + REC_COL[c], ry, UI.text, UI.shadow));
     });
     // BP は ふたつで ひとつ
     const by = hy + 30 + rows.length * 26 + 6;

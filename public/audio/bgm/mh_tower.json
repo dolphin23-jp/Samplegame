@@ -1,0 +1,13 @@
+{
+  "loopStart": 19.945918,
+  "loopEnd": 67.954558,
+  "sampleRate": 44100,
+  "loopStartSample": 879615,
+  "loopEndSample": 2996796,
+  "matchScore": 0.9889,
+  "waveCorr": 0.7159,
+  "source": "mh_tower.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

@@ -26,6 +26,7 @@ import { areaWeatherOn, TIDE_AREAS } from '../world/weather';
 import type { FieldScene } from './field';
 import { present } from './map';
 import { newWeatherFx, type FieldWeather, type WeatherFx } from './fieldWeather';
+import { syncTide } from './fieldTide';
 
 /** フィールドの 時計と 天気の ようす（FieldScene.time） */
 export interface FieldTime {
@@ -80,25 +81,32 @@ export function syncFieldTime(s: FieldScene): void {
     t.areaKey = key;
     t.areaWeather = areaWeatherOn(area, t.day);
   }
-  const env: WorldEnv = { time: timeOfDay(t.minute), weather: s.weather ?? 'clear' };
+  const env: WorldEnv = { time: timeOfDay(t.minute), weather: s.weather ?? 'clear', ...(area ? { area } : {}), map: s.map?.def.id, campaign: save.campaign };
   const cur = worldEnv();
-  if (env.time !== cur.time || env.weather !== cur.weather) {
+  // マップ・地方だけ かわった ときは 書くだけ（進化の 条件 EvoCond.area・campaign で みる）
+  if ((env.map !== cur.map || env.campaign !== cur.campaign) && env.time === cur.time && env.weather === cur.weather
+    && (env.area ?? null) === (cur.area ?? null)) setWorldEnv(env);
+  else if (env.time !== cur.time || env.weather !== cur.weather || (env.area ?? null) !== (cur.area ?? null)) {
     setWorldEnv(env);
     refreshWhen(s);
     // くもがわり: 手持ちは フィールドの 天気の 姿に（潮の 姿は 戦闘の はじめだけ）
     refreshForms(save.party, fieldFormEnv(s, false));
   }
+  // 潮と 水位（潮の 層の ある マップ。マップを 読んで いる あいだは loadMap が よぶ）
+  if (!s.loading) syncTide(s);
 }
 
 /**
  * 姿を きめる ための いまの ようす（game/forms.ts）。天気は 天気の ある マップ（エリア・マップの 天気・上書き）だけ、
- * 潮は 潮の ある エリア（TIDE_AREAS）だけ。ない ものは null（前の 姿の まま）
+ * 潮は 潮の ある エリア（TIDE_AREAS）だけ、時間帯は 出会い・戦闘の はじめ（withTide）だけ。ない ものは null（前の 姿の まま）
  */
 export function fieldFormEnv(s: FieldScene, withTide = true): FormEnv {
   const area = s.map?.def.area;
   return {
     weather: s.weather ?? (area ? 'clear' : null),
     tide: withTide && area && TIDE_AREAS.includes(area) ? tideAt(s.time.minute) : null,
+    // よいまち（ヨイマチ）: 出会った とき・戦闘の はじめの 時間帯（フィールドを 歩いている あいだは かえない）
+    time: withTide ? timeOfDay(s.time.minute) : null,
   };
 }
 

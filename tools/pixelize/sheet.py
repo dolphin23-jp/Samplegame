@@ -9,6 +9,7 @@
 コマモード（--grid 3x4）
   歩行グラフィックのように等間隔に並んだコマを切り出し、--frame 32x48 の枠に置く。
   横位置は頭まわり（上 45%）の中心、縦位置は足元をそろえるので、歩きでガタつかない。
+  --fit-frame を つけると、枠から はみだす 部分を 切らずに おさめる（段ごとに ずらす・芯の 外だけ ちぢめる）。
 
 縮尺
   --scale S   元画像の S ピクセルを 1 ドットにする（シート全体で共通）
@@ -157,7 +158,7 @@ def cut_object(idx: np.ndarray, pal: np.ndarray, sl, own: np.ndarray, scale: flo
 # ---------------------------------------------------------------- コマモード
 def cut_grid(idx: np.ndarray, pal: np.ndarray, mask: np.ndarray, cols: int, rows: int, fw: int, fh: int,
              fit_h: int | None, scale: float | None, coverage: float, dark_bias: float,
-             foot: int) -> tuple[list[np.ndarray], float]:
+             foot: int, fit_frame: bool = False, core: float = 7.0) -> tuple[list[np.ndarray], float]:
     H, W = mask.shape
     cw, ch = W / cols, H / rows
     cells = []
@@ -180,13 +181,36 @@ def cut_grid(idx: np.ndarray, pal: np.ndarray, mask: np.ndarray, cols: int, rows
             cells.append(dict(y0=y0, x0=x0, m=m, top=top, bottom=bottom, cx=cx))
     tallest = max(c["bottom"] - c["top"] for c in cells if c)
     s = scale or tallest / fit_h
+    # 横の 置きかた（段ごと。同じ 段の コマは 同じ ずらしと ちぢめで、歩きが ガタつかない）
+    place = [(0.0, 1.0, 1.0)] * rows  # (ずらし, 左の ちぢめ, 右の ちぢめ)
+    if fit_frame:
+        half = fw / 2 - 1  # はしの 1 列は あけて おく（切れて いない ことが 見て わかる）
+        for r in range(rows):
+            row = [c for c in cells[r * cols:(r + 1) * cols] if c]
+            if not row:
+                continue
+            ext_l = max(c["cx"] - np.nonzero(c["m"].any(0))[0].min() for c in row) / s  # 頭の 中心から 左はし（ドット）
+            ext_r = max(np.nonzero(c["m"].any(0))[0].max() + 1 - c["cx"] for c in row) / s
+            # 1) 横むきの 段（2・3 段め）は 2 ドットまで ずらして 枠に おさめる（荷物や 道具が うしろに 出る 向き）
+            d = 0.0
+            if r in (1, 2):
+                lo, hi = ext_l - half, half - ext_r  # d >= lo かつ d <= hi なら おさまる
+                d = min(max(0.0, lo), hi) if lo <= hi else (lo + hi) / 2
+                d = max(-2.0, min(2.0, d))
+            # 2) まだ はみだす ぶんは、体の 芯（頭の 中心から core ドット）より 外だけを ちぢめる
+            kl = min(1.0, (half + d - core) / (ext_l - core)) if ext_l > half + d else 1.0
+            kr = min(1.0, (half - d - core) / (ext_r - core)) if ext_r > half - d else 1.0
+            place[r] = (d, kl, kr)
     frames = []
-    for c in cells:
+    for i, c in enumerate(cells):
         if c is None:
             frames.append(np.full((fh, fw), -1, dtype=np.int32))
             continue
         sub = np.where(c["m"], idx[c["y0"]:c["y0"] + c["m"].shape[0], c["x0"]:c["x0"] + c["m"].shape[1]], -1)
-        xs = c["cx"] + (np.arange(fw + 1) - fw / 2) * s
+        d, kl, kr = place[i // cols]
+        v = np.arange(fw + 1) - fw / 2 - d  # 枠の 区切りの 位置（頭の 中心から、ドット）
+        u = np.where(v < -core, -core + (v + core) / kl, np.where(v > core, core + (v - core) / kr, v))
+        xs = c["cx"] + u * s
         ys = c["bottom"] - (fh - foot - np.arange(fh + 1)) * s
         frames.append(block_mode(sub, pal, xs, ys, coverage, dark_bias))
     return frames, s
@@ -227,6 +251,10 @@ def main() -> None:
     ap.add_argument("--frame", default="32x48", help="コマモードの枠の大きさ")
     ap.add_argument("--foot", type=int, default=1, help="コマモード: 足元の下に空ける行数")
     ap.add_argument("--strip", action="store_true", help="コマモード: 全コマを 1 枚の横長画像にまとめる")
+    ap.add_argument("--fit-frame", action="store_true",
+                    help="コマモード: 枠から はみだす 帽子・荷物・道具を 切らずに、左右 1 列 あけて おさめる（横むきの 段は 2 ドットまで ずらし、"
+                         "それでも はみだす ぶんは 体の 芯より 外だけ 横に ちぢめる。段ごとに 同じ 値）")
+    ap.add_argument("--core", type=float, default=7.0, help="--fit-frame で ちぢめない 体の 芯の 半はば（ドット）")
     ap.add_argument("--sat", type=float, default=1.0, help="彩度の倍率")
     ap.add_argument("--gain", type=float, default=1.0, help="明るさの倍率")
     a = ap.parse_args()
@@ -245,7 +273,7 @@ def main() -> None:
         cols, rows = map(int, a.grid.lower().split("x"))
         fw, fh = map(int, a.frame.lower().split("x"))
         frames, s = cut_grid(idx, pal, mask, cols, rows, fw, fh, a.fit_h, a.scale,
-                             a.coverage, a.dark_bias, a.foot)
+                             a.coverage, a.dark_bias, a.foot, a.fit_frame, a.core)
         # すべてのコマで同じ輪郭色を使うため、横に並べてから輪郭を引く
         strip = np.concatenate(frames, axis=1)
         strip = tidy(strip)

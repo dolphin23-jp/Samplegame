@@ -2,15 +2,17 @@
  * モトイ（ちずの はじまる かわぐちの まち。docs/v2/WORLD.md §4.2、台本は docs/v2/STORY.md §11.12〜§11.17・§11.28）。
  * まんなかを ヒトスジがわが ながれ、おおはしで にしと ひがしが つながる。にしに そくずいん・りょう・げんてんせき、
  * ひがしに いちば・てあわせじょ・みなと・とうだい。
- * もん: みなみ → しおかぜみち（sokusen1）、ひがし → あぜみち（sokusen4。にゅういん まで しまっている）、
- * にし（つつみみち）・きた（かわぞいみち）は いまは とおれない。
+ * もん: みなみ → しおかぜみち（sokusen1）、ひがし → あぜみち（sokusen4）・にし → つつみみち（sokusen2。どちらも にゅういん まで しまっている）、
+ * きた → かわぞいみち（sokusen6。ほうこくかいの あと ひらく。chuuban/act1end.ts）。
  */
 import type { GoalDef, QuestDef } from '../../game/quests';
 import { HOUSE_ENTRY } from '../maps/common';
 import type { MapDef, Script } from '../types';
 import type { MihateArea } from './index';
+import { KEI2_GOAL, motoiEnter, MOTOI_ACT1_OBJECTS, MOTOI_NORTH_WARPS, northGuard } from './chuuban/act1end';
 import { DOJO_TRAINERS, HEAL_ENTRY, MOTOI_ROOMS, SHOP_ENTRY } from './motoi_rooms';
 import { landmark, MH_FLAGS as F } from './story';
+import { newsBoard } from './news';
 
 // ------------------------------------------------------------ もんばん
 const southArrive: Script = async (s) => {
@@ -23,17 +25,12 @@ const southArrive: Script = async (s) => {
   s.set(F.arrivedMotoi);
 };
 
-const northGuard: Script = async (s) => {
-  const n = 'もんばん';
-  await s.say('きたの そくせんは ヒトスジの わたしへ\nつづく。 けど いまは とおせない。', n);
-  await s.say('みならいは みなみの 3くいきが\nおわってから。 いんの きまり なんだ。', n);
-};
-const northStop: Script = async (s) => { s.face('player', 'right'); await northGuard(s); await s.move('player', 'd'); };
+// きたの もん（ほうこくかいの あと ひらく）は chuuban/act1end.ts
 
 const westGuard: Script = async (s) => {
   const n = 'もんばん';
   if (!s.flag(F.initiated)) await s.say('わんしょうが ないと そとの\nくいきには いけないよ。', n);
-  else await s.say('つつみが こわれて なおしてる\nところ。 しつげんへは まだ むりだよ。', n);
+  else await s.say('にしは つつみみち。 その さきは\nアシナミしつげん。 しおの みちひに きを つけて！', n);
 };
 const westStop: Script = async (s) => { s.face('player', 'left'); await westGuard(s); await s.move('player', 'r'); };
 
@@ -104,7 +101,7 @@ const naoMotoi: Script = async (s) => {
 };
 
 export const MOTOI: MapDef = {
-  id: 'motoi', name: 'モトイ', theme: 'city', bgm: 'mh_motoi', area: 'hub1',
+  id: 'motoi', name: 'モトイ', theme: 'city', bgm: 'mh_motoi', bgmNight: 'mh_motoi_night', area: 'hub1',
   fly: { x: 6, y: 28 }, townMap: { x: 0.36, y: 0.72 },
   rows: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTppTTT~~~~TTTTTTTTTTTTTTTTTT',
@@ -178,6 +175,8 @@ export const MOTOI: MapDef = {
     { kind: 'sign', x: 52, y: 22, style: 'post', text: 'ひがし あぜみち\nハテナシの はら ・ ワダチむら ゆき' },
     { kind: 'sign', x: 31, y: 4, style: 'post', text: 'きた かわぞいみち\nヒトスジの わたし ゆき' },
     { kind: 'decor', x: 29, y: 27, sprite: 'sign_board', solid: true, script: suminawaSign },
+    // けいじばん（きょうの 大量発生。news.ts）
+    { kind: 'decor', x: 18, y: 15, sprite: 'sign_board', solid: true, script: newsBoard('モトイ') },
     { kind: 'decor', x: 21, y: 15, sprite: 'sign_board', solid: true, script: compass },
     // げんてんせきの ひろば
     { kind: 'decor', x: 14, y: 25, sprite: 'rune_stone', solid: true, script: genten },
@@ -222,7 +221,7 @@ export const MOTOI: MapDef = {
     { kind: 'npc', x: 2, y: 19, sprite: 'guard', facing: 'down', move: 'still', script: westGuard },
     { kind: 'npc', x: 53, y: 19, sprite: 'guard', facing: 'down', move: 'still', script: eastGuard },
     // まちの ひと
-    { kind: 'npc', x: 16, y: 27, sprite: 'oldman', facing: 'left', move: 'still', script: async (s) => {
+    { kind: 'npc', id: 'rougakusha', x: 16, y: 27, sprite: 'oldman', facing: 'left', move: 'still', script: async (s) => {
       const n = 'ろうがくしゃ';
       await s.say('この げんてんせきから はかって\nミハテの ちずは かかれて おる。', n);
       await s.say('100ねんまえ、 「そらの おおあれ」\nと よばれる おおあらしが あった。', n);
@@ -238,7 +237,7 @@ export const MOTOI: MapDef = {
       await s.say('さいきん うみの きりが こくてな。\nきのうまで みえた こじまが ない。', n);
       await s.say('…… きりの なかに きえちまった\nって うわさだ。 こわい ねえ。', n);
     } },
-    { kind: 'npc', x: 24, y: 35, sprite: 'boy', facing: 'down', move: 'look', script: canalKid },
+    { kind: 'npc', id: 'canal_kid', x: 24, y: 35, sprite: 'boy', facing: 'down', move: 'look', script: canalKid },
     { kind: 'npc', x: 32, y: 22, sprite: 'woman', facing: 'right', move: 'look', script: bridgeLady },
     { kind: 'npc', x: 47, y: 19, sprite: 'man', facing: 'down', move: 'look', script: async (s) => {
       const n = 'おとこ';
@@ -246,7 +245,7 @@ export const MOTOI: MapDef = {
       await s.say('あかしを 1つ もってる ひとから\nうけつけ だってさ。', n);
     } },
     { kind: 'npc', x: 50, y: 22, sprite: 'hiker', facing: 'left', move: 'look', script: merchant },
-    { kind: 'npc', x: 49, y: 35, sprite: 'oldman', facing: 'right', move: 'still', script: lighthouseKeeper },
+    { kind: 'npc', id: 'lighthouse_keeper', x: 49, y: 35, sprite: 'oldman', facing: 'right', move: 'still', script: lighthouseKeeper },
     { kind: 'npc', x: 8, y: 25, sprite: 'lass', move: 'wander', script: async (s) => {
       const n = 'さがしもの ずき';
       await s.say('さがしもの ずきの わたし。\nヒントを ひとつ あげよう。', n);
@@ -266,19 +265,26 @@ export const MOTOI: MapDef = {
     { kind: 'item', x: 22, y: 41, item: 'pp_drop', flag: 'item_motoi_4' },
     // できごと・もん
     { kind: 'trigger', x: 16, y: 45, w: 4, h: 1, hideIf: F.arrivedMotoi, script: southArrive },
-    { kind: 'trigger', x: 29, y: 3, w: 2, h: 1, script: northStop },
-    { kind: 'trigger', x: 1, y: 20, w: 1, h: 2, script: westStop },
+    // 第1幕の おわり（おおはしの ケイ 2・きたの もん）
+    ...MOTOI_ACT1_OBJECTS,
+    { kind: 'trigger', x: 1, y: 20, w: 1, h: 2, hideIf: F.initiated, script: westStop },
     { kind: 'trigger', x: 54, y: 20, w: 1, h: 2, hideIf: F.initiated, script: eastStop },
   ],
   warps: [
+    { x: 0, y: 20, to: 'sokusen2', tx: 38, ty: 40, entry: 'from_motoi' },
+    { x: 0, y: 21, to: 'sokusen2', tx: 38, ty: 41, entry: 'from_motoi' },
     { x: 55, y: 20, to: 'sokusen4', tx: 1, ty: 20, entry: 'from_motoi' },
     { x: 55, y: 21, to: 'sokusen4', tx: 1, ty: 21, entry: 'from_motoi' },
+    ...MOTOI_NORTH_WARPS,
   ],
   edges: { s: { to: 'sokusen1', offset: -3 } },
   entries: {
     from_sokusen1: { x: 17, y: 46, facing: 'up' },
     from_sokusen4: { x: 53, y: 20, facing: 'left' },
+    from_sokusen2: { x: 1, y: 20, facing: 'right' },
+    from_sokusen6: { x: 29, y: 1, facing: 'down' },
   },
+  onEnter: motoiEnter,
 };
 
 // ------------------------------------------------------------ 依頼（§11.28）
@@ -343,6 +349,32 @@ export const MOTOI_QUESTS: QuestDef[] = [
     },
   },
   {
+    // Q07（STORY §7）。Q06 の つづき。ナガメの スケッチ（nagame_sketch）で 図鑑の すみかの 地図が こまかく なる（ui/dex.ts・ui/regionMap.ts）
+    id: 'mh_q07', title: 'ずかん 40', kind: 'catch',
+    giver: { map: 'motoi_institute_1f', npc: 'nagame', name: 'ナガメ' },
+    summary: 'ナガメはかせに たのまれて、 モンスターを 40しゅるい つかまえる。',
+    unlock: { quest: 'mh_q06' },
+    steps: [{ text: 'モンスターを 40しゅるい つかまえる', done: { dex: 40 } }],
+    reward: { items: [['good_capsule', 5], ['nagame_sketch', 1]] },
+    lines: {
+      offer: ['10しゅるいの つぎは 40しゅるい！\nみなみの しまじまを ぜんぶ まわる くらいね。'],
+      accept: '40しゅるいに なったら\nまた みせに きてね！',
+      decline: 'そっか。 いつでも\nこえ かけてね。',
+      remind: 'つかまえた かずが 40に なったら\nおいで。 よる だけ でる こも いるよ。',
+      thanks: ['40しゅるい！ ずかんが\nにぎやかに なって きたね！', 'はい、 グッドカプセル。\nそれと わたしの スケッチ も！', 'ずかんの すみかの ちずが\nこまかく なるよ。 じかんも てんきも ね！'],
+    },
+  },
+  {
+    // Q12（STORY §7）。てあわせじょの しはんが その 週の 5 にんを みせる ときに うける（postgame2/dojo.ts の dojoRun）
+    id: 'mh_q12', title: 'てあわせ いっしゅう', kind: 'battle',
+    giver: { map: 'motoi_dojo', npc: 'dojo_master', name: 'しはん' },
+    summary: 'モトイの てあわせじょで、 その しゅうの 5にんと でしがしらに つづけて かつ。',
+    unlock: { badges: 1 },
+    steps: [{ text: 'てあわせじょで 5にんと でしがしらに かちぬく', done: { flag: 'mh_q12_won' }, where: 'motoi_dojo' }],
+    reward: { items: [['grow_candy', 1]] },
+    story: true,
+  },
+  {
     id: 'mh_q08', title: 'いんちょうの おつかい', kind: 'deliver',
     giver: { map: 'motoi_institute_2f', npc: 'hisho', name: 'ひしょ' },
     summary: 'いんちょうの てがみを ワダチむらの くらやへ とどける。',
@@ -376,6 +408,8 @@ export const MOTOI_QUESTS: QuestDef[] = [
 export const MOTOI_GOALS: GoalDef[] = [
   { until: { flag: F.initiated }, text: 'モトイの そくずいん 2かいの いんちょうしつへ', target: 'motoi_institute_2f' },
   { until: { flag: F.questTutorial }, text: 'そくずいん 1かいの フセンに はなしかけよう', target: 'motoi_institute_1f' },
+  // 証 2 で おおはしの ケイ（chuuban/act1end.ts）
+  KEI2_GOAL,
 ];
 
 export const MOTOI_AREA: MihateArea = {

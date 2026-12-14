@@ -46,6 +46,14 @@ export function timeOfDay(minute: number): TimeOfDay {
 }
 
 /**
+ * その 時刻が 入る「ばん（ひとばん）」の 番号。ゆうがた・よる（17:00〜つぎの 日の 4:59）を ひとつに かぞえる:
+ * 0:00〜4:59 は まえの 日の ばん（日付が かわっても おなじ よる）。あさ・ひるは その 日の ばん（つぎに くる よる）
+ */
+export function nightOf(c: { day: number; minute: number }): number {
+  return wrapMinute(c.minute) < 5 * 60 ? c.day - 1 : c.day;
+}
+
+/**
  * 潮（みちしお high・ひきしお low）。1 日に 2 回ずつ（docs/v2/FEATURES.md §2）:
  * みちしお 0:00〜5:59 と 12:00〜17:59、ひきしお 6:00〜11:59 と 18:00〜23:59。
  * 潮の ある エリア（world/weather.ts の TIDE_AREAS）で シオマチの 姿を きめる。

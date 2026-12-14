@@ -3,6 +3,7 @@
  * 左右（またはタブ）でページ、上下（または ▲▼）で手持ちの切りかえ、B（もどる）で閉じる。
  * 手持ち・バッグ・技を覚える画面で使う共通の部品（タイプの札・HP バーなど）もここに置く。
  */
+import { eggStageText } from '../game/daycare';
 import { Scene, type Game } from '../engine/scene';
 import type { BitmapFont } from '../engine/font';
 import { H, W } from '../engine/screen';
@@ -267,7 +268,7 @@ export class SummaryScene extends Scene {
 
   private cry(): void {
     const m = this.mon;
-    if (m) void playCry(this.game, m.species, isFainted(m) ? 0.75 : 1);
+    if (m && !m.egg) void playCry(this.game, m.species, isFainted(m) ? 0.75 : 1);
   }
 
   private close(): void {
@@ -307,6 +308,12 @@ export class SummaryScene extends Scene {
       return;
     }
     if (this.touch(m)) return;
+    // タマゴは ページを かえない（ようすの ページ だけ）
+    if (m.egg) {
+      if (inp.repeat('up')) this.switchMon(-1);
+      else if (inp.repeat('down')) this.switchMon(1);
+      return;
+    }
     if (inp.repeat('left')) { this.setPage((this.page + TABS.length - 1) % TABS.length); return; }
     if (inp.repeat('right')) { this.setPage((this.page + 1) % TABS.length); return; }
     if (this.page === 2) {
@@ -334,8 +341,8 @@ export class SummaryScene extends Scene {
     hits.add('sum:up', BTN_UP, { tap: act(() => this.switchMon(-1)) });
     hits.add('sum:down', BTN_DOWN, { tap: act(() => this.switchMon(1)) });
     hits.add('sum:sprite', SPRITE_AREA, { tap: act(() => this.cry()), highlight: false });
-    for (let i = 0; i < TABS.length; i++) hits.add(`sum:tab:${i}`, tabRect(i), { tap: act(() => this.setPage(i)) });
-    if (this.page === 2) {
+    if (!m.egg) for (let i = 0; i < TABS.length; i++) hits.add(`sum:tab:${i}`, tabRect(i), { tap: act(() => this.setPage(i)) });
+    if (this.page === 2 && !m.egg) {
       for (let k = 0; k < m.moves.length; k++) {
         hits.add(`sum:move:${k}`, moveRow(k), {
           tap: act(() => { this.moveSel = this.moveSel === k ? -1 : k; this.game.audio.sfx('cursor'); }),
@@ -354,6 +361,7 @@ export class SummaryScene extends Scene {
     drawMenuBg(ctx, this.game.frame, '#88b8d8', '#d4e8f0');
     const m = this.mon;
     if (!m) return;
+    if (m.egg) { this.drawEgg(ctx, m); return; }
     this.drawLeft(ctx, m);
     this.drawTabs(ctx);
     drawWindow(ctx, PAGE.x, PAGE.y, PAGE.w, PAGE.h);
@@ -401,6 +409,26 @@ export class SummaryScene extends Scene {
       ctx.fillRect(BTN_UP.x, BTN_UP.y, BTN_DOWN.x + BTN_DOWN.w - BTN_UP.x, BTN_UP.h);
     }
     drawButton(ctx, f, 'もどる', BTN_BACK, false);
+  }
+
+  /** タマゴ: 絵と、かえるまでの ようす（能力・わざは 見せない。docs/v2/FEATURES.md §7） */
+  private drawEgg(ctx: CanvasRenderingContext2D, m: Monster): void {
+    const f = this.game.font;
+    const { x, y, w } = LEFT;
+    drawWindow(ctx, x, y, w, LEFT.h);
+    f.draw(ctx, 'タマゴ', x + 16, y + 12, UI.text, UI.shadow);
+    const bob = this.t % 60 < 30 ? 0 : 1;
+    drawMonSprite(ctx, spriteOf(m), false, SPRITE_AREA.x + SPRITE_AREA.w / 2, SPRITE_AREA.y + SPRITE_AREA.h + bob, 160);
+    drawButton(ctx, f, '▲', BTN_UP, false);
+    drawButton(ctx, f, '▼', BTN_DOWN, false);
+    drawButton(ctx, f, 'もどる', BTN_BACK, false);
+    drawWindow(ctx, PAGE.x, PAGE.y, PAGE.w, PAGE.h);
+    f.draw(ctx, 'タマゴの ようす', X0, PAGE.y + 12, LABEL, UI.shadow);
+    wrapText(f, eggStageText(m), XR - X0).forEach((line, i) => f.draw(ctx, line, X0, PAGE.y + 44 + i * 24, UI.text, UI.shadow));
+    ctx.fillStyle = UI.fillShade;
+    ctx.fillRect(X0, PAGE.y + 160, XR - X0, 1);
+    wrapText(f, 'てもちに いれて あるくと そのうち うまれる。 あたたかい からだの なかまが いると はやく うまれるよ。', XR - X0)
+      .forEach((line, i) => f.draw(ctx, line, X0, PAGE.y + 172 + i * 24, UI.dim));
   }
 
   private drawTabs(ctx: CanvasRenderingContext2D): void {

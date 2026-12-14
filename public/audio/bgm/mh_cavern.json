@@ -1,0 +1,13 @@
+{
+  "loopStart": 25.42585,
+  "loopEnd": 61.95737,
+  "sampleRate": 44100,
+  "loopStartSample": 1121280,
+  "loopEndSample": 2732320,
+  "matchScore": 0.9833,
+  "waveCorr": 0.7954,
+  "source": "mh_cavern.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -16.0
+}

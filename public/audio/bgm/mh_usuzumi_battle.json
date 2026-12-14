@@ -1,0 +1,18 @@
+{
+  "loopStart": 20.3639,
+  "loopEnd": 67.19619,
+  "sampleRate": 44100,
+  "loopStartSample": 898048,
+  "loopEndSample": 2963352,
+  "matchScore": 0.9873,
+  "waveCorr": 0.3346,
+  "source": "mh_usuzumi_battle.mp3",
+  "tailMs": 500.0,
+  "model": "elevenlabs_music_v2_5",
+  "loudnessTarget": -15.0,
+  "gainRamp": {
+    "from": 20.36,
+    "to": 67.2,
+    "db": -2.2
+  }
+}

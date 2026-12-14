@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  addMinutes, clockMode, currentClock, ensureClock, formatClock, FRAMES_PER_MINUTE, localDayNumber, MINUTES_PER_DAY,
+  addMinutes, clockMode, nightOf, currentClock, ensureClock, formatClock, FRAMES_PER_MINUTE, localDayNumber, MINUTES_PER_DAY,
   NEW_GAME_CLOCK, normalizeClock, OLD_SAVE_CLOCK, realClock, restUntil, tickClock, timeBlend, timeOfDay, TIMES_OF_DAY,
 } from '../src/game/clock';
 import { migrate, newSave } from '../src/save/save';
@@ -188,5 +188,18 @@ describe('いこいのいえで やすむ', () => {
       expect(log.some((l) => l.startsWith('set:'))).toBe(false);
       if (real) expect(log).toEqual([]);
     }
+  });
+});
+
+describe('ひとばん（nightOf）', () => {
+  it('ゆうがた・よるは その 日、0:00〜4:59 は まえの 日の ばん', () => {
+    const at = (h: number, m = 0) => h * 60 + m;
+    expect(nightOf({ day: 3, minute: at(17) })).toBe(3);
+    expect(nightOf({ day: 3, minute: at(23, 59) })).toBe(3);
+    expect(nightOf({ day: 4, minute: at(0) })).toBe(3);
+    expect(nightOf({ day: 4, minute: at(4, 59) })).toBe(3);
+    expect(nightOf({ day: 4, minute: at(5) })).toBe(4);
+    expect(nightOf({ day: 4, minute: at(12) })).toBe(4);
+    expect(nightOf({ day: 4, minute: at(19, 30) })).toBe(4);
   });
 });

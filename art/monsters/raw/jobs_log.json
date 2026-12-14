@@ -538,5 +538,114 @@
    "8621370a-e226-412a-91d4-bbd772980d98"
   ],
   "regenerated": true
+ },
+ "mon_akatsuchi_sougan_chisouryuu": {
+  "job_id": "290f6872-749a-4ee3-ace3-7ffd4b186e00",
+  "source": "higgsfield"
+ },
+ "mon_daikyou": {
+  "job_id": "e9da1b88-a737-4508-bd89-22d6205dd27d",
+  "source": "higgsfield"
+ },
+ "mon_dokumi_dokumidori": {
+  "job_id": "0c250759-0c03-4d2d-b39a-1b7af277e452",
+  "source": "higgsfield",
+  "previous": [
+   "c3220291-dd9c-48a6-81b6-8d429a582b04"
+  ],
+  "regenerated": true,
+  "note": "first sheet drew two poses per creature"
+ },
+ "mon_gakeko_zeppeki": {
+  "job_id": "c50d122d-c7bd-4adc-8e94-5fab8a159777",
+  "source": "higgsfield"
+ },
+ "mon_hanegai_minawa": {
+  "job_id": "1237fd77-189c-46da-8ac3-1f9e62074817",
+  "source": "higgsfield"
+ },
+ "mon_kagiwake": {
+  "job_id": "746ecfdd-3f56-4da4-95be-fbfcd43c69f9",
+  "source": "higgsfield"
+ },
+ "mon_kazebukuro_mihate": {
+  "job_id": "a09e81db-0440-4c83-b361-7fe42a06b77e",
+  "source": "higgsfield"
+ },
+ "mon_kenkadako": {
+  "job_id": "2b68d3bb-0151-4541-a32f-7f84663f655f",
+  "source": "higgsfield"
+ },
+ "mon_meiseki": {
+  "job_id": "d81bb946-ad3e-4580-9657-89ce1904a16d",
+  "source": "higgsfield"
+ },
+ "mon_orifune": {
+  "job_id": "6f8e4527-37c4-438b-9714-af018dfcdddd",
+  "source": "higgsfield"
+ },
+ "mon_samidare": {
+  "job_id": "bbf8f34a-fbbe-4d68-a48a-3582b8e06cfc",
+  "source": "higgsfield"
+ },
+ "mon_sunagumo": {
+  "job_id": "8f49776c-5264-46ed-b5e3-79615008261c",
+  "source": "higgsfield"
+ },
+ "mon_taniwatari": {
+  "job_id": "d1546e08-2d8b-48b4-a67d-d9d387a028e5",
+  "source": "higgsfield"
+ },
+ "mon_onikko_mihate_kanabou_mihate": {
+  "job_id": "3c8755ad-008f-43ce-b1d3-ab8e7a4fbb66",
+  "source": "higgsfield"
+ },
+ "mon_moyamushi_kiriga": {
+  "job_id": "9a15a30c-dc0a-4994-ade9-4f4d58ef0294",
+  "source": "higgsfield"
+ },
+ "mon_takaneko_mineoroshi": {
+  "job_id": "eba95e7d-2980-47a9-910b-19e313c5957d",
+  "source": "higgsfield"
+ },
+ "mon_fuwaishi_hakuunseki": {
+  "job_id": "9b826a71-8bb6-4617-b97b-939a277c3576",
+  "source": "higgsfield"
+ },
+ "mon_hakeko_nuritsubushi": {
+  "job_id": "4609df16-0935-4ebe-9d18-f8997f587040",
+  "source": "higgsfield"
+ },
+ "mon_ichimatsu": {
+  "job_id": "8883d305-e5ce-4924-8c80-8a2cec3a2a2a",
+  "source": "higgsfield"
+ },
+ "mon_kokiba_nagakiba": {
+  "job_id": "5793f7f4-5733-4a84-ae78-9eb8cca55fa9",
+  "source": "higgsfield"
+ },
+ "mon_utsushimi": {
+  "job_id": "041a3bec-86b6-4c73-970a-bcf57cbf0913",
+  "source": "higgsfield"
+ },
+ "mon_ishibumi": {
+  "job_id": "1cf60765-8eff-4d99-9a7d-b83fbdff63a4",
+  "source": "higgsfield"
+ },
+ "mon_hoshiyomi": {
+  "job_id": "a75a3c4b-6d0c-4b8b-ae1b-d1bed4ec656a",
+  "source": "higgsfield"
+ },
+ "mon_amanoseki": {
+  "job_id": "2469d6c8-917e-430c-bb9b-5a213915c198",
+  "source": "higgsfield"
+ },
+ "mon_hiratsuno_hyougajika": {
+  "job_id": "122ea074-8e8c-4c6d-8bd2-9aa378c57cfb",
+  "source": "higgsfield"
+ },
+ "mon_hitoyojima": {
+  "job_id": "39c3f25a-8ece-4cce-a0af-475e8d41e3ed",
+  "source": "higgsfield"
  }
 }
