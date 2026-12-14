@@ -467,6 +467,11 @@ The finale maps (`toomi`, `toomi_base_*`, `tensoku_*`) use no generated images a
 - Props (banner, telescope, tent, signal lanterns, iron shutter, sun baskets, big pot, memorial bells, floor light patches, star chart, astrolabe, the last waystone and the cloud road) are drawn at run time by `src/overworld/mihateArtToomi.ts`.
 - The ending (`src/scenes/mihateCredits.ts`) draws its vignettes from the existing walk sheets and code-drawn backdrops.
 
+### Postgame part A (cloud road and Soratsugi years later)
+
+- Props `cloud_veil` (the cloud curtain on the tower top), `sky_gate` (the gate pillars and arch) and `sky_ship` (the balloon airship at the sky port) are drawn at run time by `src/overworld/mihateArtPostgame.ts`. The maps reuse the existing tilesets, walk sheets and battle backgrounds.
+- One battle sprite was generated: `public/sprites/trainers/sora_ouja.png` (87×156), the "sky champion", i.e. the pilot's hero a few years older (red cap, blue zip jacket, a pale sky-blue cape). Higgsfield image tool, 2:3, 1k, medium, **1 credit**; job `02696fcd-c85c-4341-a65f-2b7b85d82c5c`. A first try that passed the old player walk sheet as a reference was safety-blocked (no image), so the kept one uses the text prompt only. Raw image `art/trainers/raw/sora_ouja_gpt.webp`; prompt in `art/trainers/prompts_trainers.json` (`sora_ouja`); pixelized with `cutfit --names sora_ouja --fit-h 156 --colors 28 --gap 3` (the `trainers` step of `tools/pixelize/build_more_assets.sh`).
+
 ## Quality notes
 
 - Walk sheets: a few wide poses (ryuzen's cape, raika's twin tails) touch the 32 px frame edge in side views; frames are aligned by head and feet so walking does not jitter.

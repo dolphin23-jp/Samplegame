@@ -222,6 +222,12 @@ function useBag(s: BattleScene, p: BagPick | null): void {
   if (!p) { openCommand(s); return; }
   const it = ITEMS[p.item];
   if (!it) { openCommand(s); return; }
+  // つかまえられない 戦い（伝説の 試し）: カプセルは へらさない
+  if (it.pocket === 'balls' && s.b.opts.noCatch) {
+    s.mode = 'steps';
+    s.queue(s.say('この たたかいでは\nカプセルは つかえない！'), s.call(() => openCommand(s)));
+    return;
+  }
   removeItem(s.game.save, p.item, 1);
   if (it.pocket === 'balls') commit(s, { kind: 'ball', item: p.item });
   else commit(s, { kind: 'item', item: p.item, target: p.target, moveSlot: p.moveSlot });

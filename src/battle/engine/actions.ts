@@ -37,6 +37,10 @@ export function throwBall(b: Battle, itemId: string): void {
     b.msg('ひとの モンスターは つかまえられない！');
     return;
   }
+  if (b.opts.noCatch) {
+    b.msg(`${displayName(t.mon)}は カプセルを はじきかえした！\nいまは ちからを しめす ときだ！`);
+    return;
+  }
   const s = speciesOf(t.mon);
   let ball = it?.ball ?? 1;
   const turn = b.turnsElapsed;

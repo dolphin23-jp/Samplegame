@@ -179,6 +179,8 @@ const BASE: ItemData[] = [
   I({ id: 'tm_fairy', name: 'まきもの ゆめいろのひかり', pocket: 'tm', price: 0, tmMove: 'yumeiro_hikari', desc: 'ゆめいろのひかりを おぼえさせる まきもの。 フェアリーの なかまが おぼえられる。 なんどでも つかえる。' }),
   // ---- 本編 第3幕 東（あまのふち・イタダキむら）
   I({ id: 'tm_fighting', name: 'まきもの いきつぎパンチ', pocket: 'tm', price: 0, tmMove: 'ikitsugi_punch', desc: 'いきつぎパンチを おぼえさせる まきもの。 かくとうの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 クリア後（雲の通い路。docs/v2/STORY.md §5.7）
+  I({ id: 'kuuro_pass', name: 'くうろのゆるしぶみ', pocket: 'key', price: 0, desc: 'そくずいんの いんちょうが かいた ゆるしの ふみ。 てんそくの とうの うえから くもの かよいじへ ふみだせる。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

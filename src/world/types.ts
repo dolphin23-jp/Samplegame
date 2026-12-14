@@ -625,8 +625,9 @@ export interface ScriptCtx {
   /**
    * 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose'。
    * bgm: 戦いの 曲（省略は legend なら 'legend_battle'、ほかは 'wild_battle'。本編の 伝説は 'mh_legend_battle'）
+   * noCatch: カプセルを つかえない（伝説の 試しの 戦い。docs/v2/FEATURES.md §19）
    */
-  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild; bgm?: string }): Promise<'win' | 'caught' | 'run' | 'lose'>;
+  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild; bgm?: string; noCatch?: boolean }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
   move(id: string, path: string, opts?: { speed?: 1 | 2 }): Promise<void>;
   face(id: string, dir: Facing): void;

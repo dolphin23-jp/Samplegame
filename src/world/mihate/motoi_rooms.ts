@@ -16,6 +16,7 @@ import { HEAL_ENTRY, healHouse, pcScript, reliefScript, restScript, SHOP_ENTRY, 
 import type { MapDef, MapObj, Script, ScriptCtx, TrainerDef, TrainerMon } from '../types';
 import { CAST, talk } from './cast';
 import { act1Report, hishoAct1 } from './chuuban/act1end';
+import { kugaPostgameHint, kuuroPassScript } from './postgame/events';
 import { MH_FLAGS as F, MH_VARS } from './story';
 
 export { HEAL_ENTRY, SHOP_ENTRY };
@@ -266,6 +267,8 @@ const initiation: Script = async (s) => {
 const SHINY_CHARM_FLAG = 'mh_shiny_charm';
 
 const kugaAfter: Script = async (s) => {
+  // クリア後: くうろの ゆるしぶみ（docs/v2/STORY.md §5.7 Z1）
+  if (await kuuroPassScript(s)) return;
   // ミハテ図鑑（伝説を のぞく）を ぜんぶ つかまえたら ひかりの おまもり（docs/v2/FEATURES.md §8）
   if (!s.flag(SHINY_CHARM_FLAG)) {
     const done = await s.ext(({ game }) => {
@@ -281,6 +284,7 @@ const kugaAfter: Script = async (s) => {
       return;
     }
   }
+  if (await kugaPostgameHint(s)) return;
   await talk(s, 'kuga', 'きびしい', '…… まだ いたのか。\nちずは へやの なかでは かけんぞ。');
 };
 

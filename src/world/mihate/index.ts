@@ -16,6 +16,7 @@ import { ISAGO_AREA } from './isago';
 import { MOTOI_AREA } from './motoi';
 import { NEYUKI_AREA } from './neyuki';
 import { NOROSHI_AREA } from './noroshi';
+import { POSTGAME_AREA } from './postgame';
 import { PROLOGUE_AREA } from './prologue';
 import { SOKOZORA_AREA } from './sokozora';
 import { MISHIRAZU_AREA } from './mishirazu';
@@ -49,6 +50,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   AMANOFUCHI_AREA,
   TOOMI_AREA,
   TENSOKU_AREA,
+  POSTGAME_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);

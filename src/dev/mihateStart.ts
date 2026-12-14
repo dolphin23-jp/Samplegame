@@ -14,7 +14,8 @@
  * 第3幕の 区域（amanofuchi・mishirazu）は badges: 7 で もう ひとつの 区域の 証も もつ（できごと 7。ACT3_BADGES）。
  * area: 'toomi' なら 第3幕を おえた セーブ（証 8 こ・できごと 8・C10 mh_toomi_revealed まで。mh_mitsuke_choice は 1）で、
  *   ノロシの きたの みさき（トオミじまへの ワープの てまえ）から。area: 'tensoku' なら その うえ 本拠（F1〜F3）も おえて、
- *   天測の塔 1 かいの 入口から（tools/dev/pt/mh11.mjs）。
+ *   天測の塔 1 かいの 入口から（tools/dev/pt/mh11.mjs）。area: 'postgame' なら 塔も おえて クリアした セーブで、
+ *   モトイの いんちょうしつ（クガの まえ）から（クリア後 A。tools/dev/pt/mh12.mjs）。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
  * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
@@ -45,7 +46,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'amanofuchi' | 'mishirazu' | 'toomi' | 'tensoku';
+  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'amanofuchi' | 'mishirazu' | 'toomi' | 'tensoku' | 'postgame';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -80,6 +81,8 @@ const AREA_START = {
   // 終章（第3幕を おえた ところ。証 8 こ）: ノロシの きたの みさき・天測の塔の 入口
   toomi: { map: 'noroshi', x: 29, y: 2, facing: 'up', badge: '' },
   tensoku: { map: 'tensoku_1f', x: 12, y: 21, facing: 'up', badge: '' },
+  // クリア後（エンディングの あと。モトイの いんちょうしつ、クガの まえ）
+  postgame: { map: 'motoi_institute_2f', x: 12, y: 5, facing: 'up', badge: '' },
 } as const;
 
 /** 第3幕（C2〜C10）を おえた ところの フラグ（証 7・8 は mb_otogi・mb_itadaki） */
@@ -89,6 +92,10 @@ const ACT3_END_FLAGS = [
   'mh_no_outpost_talk', 'mh_no_cape_fog',
 ];
 /** 終章の 本拠（F1〜F3）を おえた ところ */
+/** 天測の塔（F4〜F8）を おえて クリアした ところ */
+const CLEAR_FLAGS = [
+  'mh_te_kuga_arrive', 'mh_kei5_done', 'mh_shiho_e', 'mh_shiho_s', 'mh_shiho_w', 'mh_shiho_n', 'mh_kuga_defeated', 'mh_kizami_done', 'mh_game_clear',
+];
 const FINALE_BASE_FLAGS = ['mh_to_arrive', 'mh_to_grunt_pass', 'mh_to_camp_talk', 'mh_to_base_enter', 'mh_kasure_last', 'mh_usuzumi_defeated', 'mh_tensoku_open', 'visited_toomi'];
 
 /** 第2幕の おわり（ケイ 3・北の 峠の 許し・もぐりめん と かざうけの ほ）と ノロシに 着いた ところの フラグ */
@@ -167,7 +174,8 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
   // 第2幕の 3 区域を おえた（ノロシは ヨツツジの ぶんしょの まえ、あまのふちは ノロシに 着いた あと）
-  const finale = opts.area === 'toomi' || opts.area === 'tensoku';
+  const postgame = opts.area === 'postgame';
+  const finale = opts.area === 'toomi' || opts.area === 'tensoku' || postgame;
   const act2done = opts.area === 'noroshi' || opts.area === 'amanofuchi' || opts.area === 'mishirazu' || finale;
   const act3 = opts.area === 'amanofuchi' || opts.area === 'mishirazu' || finale;
   const act2 = act2done || opts.area === 'isago' || opts.area === 'neyuki' || opts.area === 'sokozora' || opts.area === 'yotsutsuji';
@@ -220,7 +228,12 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
     for (const f of ACT3_END_FLAGS) s.flags[f] = true;
     s.vars.mh_yohaku_inc = 8;
     s.vars.mh_mitsuke_choice = 1;
-    if (opts.area === 'tensoku') for (const f of FINALE_BASE_FLAGS) s.flags[f] = true;
+    if (opts.area === 'tensoku' || postgame) for (const f of FINALE_BASE_FLAGS) s.flags[f] = true;
+    if (postgame) {
+      for (const f of CLEAR_FLAGS) s.flags[f] = true;
+      Object.assign(s.bag, { high_capsule: 20, drop_max: 10, revive_max: 5 });
+      s.money = 120000;
+    }
     Object.assign(s.bag, { drop_l: 20, revive: 10, cure_all: 10 });
     s.money = 80000;
   }
@@ -228,7 +241,7 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   for (const [it, k] of Object.entries(opts.items ?? {})) s.bag[it] = k;
   // 全滅したら 区域の 入口へ（いこいの いえ・テントで やすむと そこに かわる）。証 3 なら モトイの いこいのいえの まえ
   // 第2幕は ヨツツジ（イサゴは みなみもん の そば の いこいのいえ の まえ、ネユキは ひがしもん）
-  s.respawn = act3 ? { map: at.map, x: at.x, y: at.y } : opts.area === 'isago' ? { map: 'yotsutsuji', x: 30, y: 46 } : act2 ? { map: at.map, x: at.x, y: at.y } : n >= 3 ? { map: 'motoi', x: 6, y: 28 } : { map: at.map, x: at.x, y: at.y };
+  s.respawn = postgame ? { map: 'motoi', x: 6, y: 28 } : act3 ? { map: at.map, x: at.x, y: at.y } : opts.area === 'isago' ? { map: 'yotsutsuji', x: 30, y: 46 } : act2 ? { map: at.map, x: at.x, y: at.y } : n >= 3 ? { map: 'motoi', x: 6, y: 28 } : { map: at.map, x: at.x, y: at.y };
   s.player = { map: opts.map ?? at.map, x: opts.x ?? at.x, y: opts.y ?? at.y, facing: opts.facing ?? at.facing };
   game.save = s;
   const f = new FieldScene(game);
