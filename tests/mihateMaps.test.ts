@@ -32,6 +32,8 @@ import { NF } from '../src/world/mihate/neyuki/flags';
 import { MI } from '../src/world/mihate/mishirazu/flags';
 import { GARDENS } from '../src/world/mihate/mishirazu/trial';
 import { NO } from '../src/world/mihate/noroshi/flags';
+import { PG } from '../src/world/mihate/postgame/flags';
+import { SORATSUGI_SIDE_MAPS } from '../src/world/mihate/postgame/soratsugi';
 import { TE } from '../src/world/mihate/tensoku/flags';
 import { TO } from '../src/world/mihate/toomi/flags';
 import { TOOL_FLAGS } from '../src/world/mihate/toolDelivery';
@@ -105,6 +107,8 @@ const setFlags = new Set<string>([
   // 終章（toomi/flags.ts の TO・tensoku/flags.ts の TE）: s.set(TO.xxx)・s.set(TE.xxx)
   ...[...source.matchAll(/\.set\(TO\.([a-zA-Z0-9]+)/g)].map((m) => TO[m[1] as keyof typeof TO]),
   ...[...source.matchAll(/\.set\(TE\.([a-zA-Z0-9]+)/g)].map((m) => TE[m[1] as keyof typeof TE]),
+  // クリア後（postgame/flags.ts の PG）: s.set(PG.xxx)
+  ...[...source.matchAll(/\.set\(PG\.([a-zA-Z0-9]+)/g)].map((m) => PG[m[1] as keyof typeof PG]),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);
@@ -150,7 +154,9 @@ describe('ミハテの マップ', () => {
         const widths = new Set(def.rows.map((r) => [...r].length));
         expect([...widths], `${def.id} の 行の 長さ`).toHaveLength(1);
         expect(() => parseMap(def)).not.toThrow();
-        expect(def.bgm.startsWith('mh_') || ['heal', 'shop'].includes(def.bgm), `${def.id}: 曲 ${def.bgm}`).toBe(true);
+        // クリア後の ソラツギ（何年も あと）は 体験版の 曲（postgame/soratsugi.ts）
+        const trialSide = (SORATSUGI_SIDE_MAPS as readonly string[]).includes(def.id);
+        expect(def.bgm.startsWith('mh_') || ['heal', 'shop'].includes(def.bgm) || trialSide, `${def.id}: 曲 ${def.bgm}`).toBe(true);
       });
 
       it('オブジェクトの 名前と 置き場所', () => {

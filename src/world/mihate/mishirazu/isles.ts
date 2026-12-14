@@ -3,7 +3,7 @@
  *  - mishirazu_umizoko「うみの そこ」: きりの おびの 下を くぐる ちかみち（もぐりめん）。しずんだ そくずたいの ふね
  *  - mishirazu_asa「あさの しま」（あさ・ひる）・mishirazu_yoru「よるの しま」（ゆうがた・よる）: うたの いし。
  *    よるの しまには そくずたいの ねぐらと 隊員 3 の にっし（伝承 21）
- *  - utsuroi_isle「うつろいじま」: クリア後（いまは はまだけ。いせきの とびらは とじて いる）
+ *  - utsuroi_isle「うつろいじま」: クリア後。うつろいの いせきの 入口（../utsuroi/isle.ts）
  *  - kiri_no_ne「きりの ね」（C9）は ../climax/kirinone.ts
  * ときの しまは 出口（ふなつき）に 時間の 条件が ない（窓が とじても かえれる）。
  */
@@ -169,28 +169,8 @@ export const MISHIRAZU_YORU: MapDef = {
   entries: { from_sea: { x: 12, y: 21, facing: 'up' } },
 };
 
-// ------------------------------------------------------------ うつろいじま（クリア後。いまは はまだけ）
-const utsuroiRows = (() => {
-  const g = new Grid(24, 24, '~');
-  g.ellipse(12, 12, 10, 10, 's');
-  g.ellipse(12, 10, 7, 6, 'g');
-  g.rect(9, 2, 7, 5, 'X');
-  g.rect(12, 21, 1, 3, 'b');
-  return g.rows();
-})();
-
-export const UTSUROI_ISLE: MapDef = {
-  id: MAP.utsuroi, name: 'うつろいじま', theme: 'fog_sea', bgm: 'mh_mystery', area: AREA, battleBg: 'beach',
-  ambience: AMB,
-  groundTex: BLACK_SAND,
-  rows: utsuroiRows,
-  objects: [
-    prop('rock_arch', 12, 7, { text: 'ふるい いしの もん。 おくは\nきりで とじて いて すすめない。' }),
-    sign(14, 18, 'うつろいじま\nうつろいの いせき（まだ ひらかない）', { style: 'post' }),
-    prop('stone_tablet', 9, 9, { text: '「ときが うつろう ところ」と\nだけ よめる。' }),
-  ],
-  warps: [{ x: 12, y: 23, to: MAP.sea, tx: 0, ty: 0, entry: 'from_utsuroi' }],
-  entries: { from_sea: { x: 12, y: 21, facing: 'up' } },
-};
+// ------------------------------------------------------------ うつろいじま（クリア後。うつろいの いせきの 入口）
+// 形と できごとは ../utsuroi/isle.ts（いせきの 作りと いっしょに おく）。ミシラズの 区域の マップと して ここから 出す
+export { UTSUROI_ISLE } from '../utsuroi/isle';
 
 // きりの ね（C9）は ../climax/kirinone.ts（ミシラズの 区域に 入れる。index.ts）

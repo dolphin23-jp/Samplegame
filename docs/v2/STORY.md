@@ -686,9 +686,34 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 | # | できごと | 場所 | 条件 | 立つフラグ |
 |---|---|---|---|---|
 | Z1 | くうろの ゆるしぶみ | `motoi_institute_2f` | `mh_game_clear` | `mh_kuuro_pass` |
-| Z2 | 雲の通い路・空路の門番 | `kumo_kayoiji` `kayoiji_gate` | Z1 | `mh_gatekeeper_done` |
-| Z3 | 数年後のソラツギ | `amatsushima`（新しい入口） | Z2 | `mh_soratsugi_arrived` |
-| Z4 | うつろいの いせき | `utsuroi_isle` | `mh_game_clear` | — |
+| Z2 | 雲の通い路・空路の門番 | `kumo_kayoiji` `kayoiji_gate` | Z1 | `mh_gatekeeper_done`（つかまえたら `mh_amanoseki_caught`） |
+| Z3 | 数年後のソラツギ | `sora_no_minato`（アマツシマの 東の 新しい みなと） | Z2 | `mh_soratsugi_arrived` |
+| Z4 | うつろいの いせき | `utsuroi_isle` | `mh_game_clear` | `mh_ut_first`（はじめて しまに ついた）。探検は `save.utsuroi` に（FEATURES.md §15） |
+
+クリア後 Z1〜Z3 の くわしい フラグ（`src/world/mihate/postgame/flags.ts`。頭は `mh_pg_`。大きな 区切りは 上の 4 つ）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| Z1 院長クガが「くうろの ゆるしぶみ」（だいじな もの `kuuro_pass`）を くれる。そのあと クガは 雲の 道の ヒント | `motoi_institute_2f` | `mh_game_clear` | `mh_kuuro_pass` |
+| 天測の塔の うえの 雲の まく（ゆるしぶみ が ないと「くもが あつくて すすめない」）が きえる | `tensoku_top` 北 | `mh_kuuro_pass` | — |
+| 雲の通い路に 着く（ひとこと） | `kumo_kayoiji` 南の はし | — | `mh_pg_road_arrive` |
+| 道の なかほどの たてふだ（目じるし） | `kumo_kayoiji` | — | （目じるし `mh_lm_pg_kayoiji`） |
+| Z2 試しの 勝負：アマノセキ Lv80（カプセルは はじかれる・にげられない。負けたら また 列で） | `kayoiji_gate` | — | `mh_pg_gate_trial` |
+| Z2 つかまえる 勝負（にげたら 1 歩 さがって また 列で。負けても なにも 立たない） | `kayoiji_gate` | `mh_pg_gate_trial` | `mh_gatekeeper_done`（`mh_amanoseki_caught`） |
+| たおした ときは もんの そばで やすむ アマノセキに もう 1 ど いどめる | `kayoiji_gate` | `mh_gatekeeper_done`、つかまえて いない | `mh_amanoseki_caught` |
+| Z3 そらの みなとに 着く（にもつ はこびが おどろく） | `sora_no_minato` | — | `mh_soratsugi_arrived`（目じるし `mh_lm_pg_minato`） |
+| 飛空船（みなとの 船／`tensoku_top` の 船乗り）で モトイ・天測の塔へ いつでも 行き来 | `sora_no_minato` `tensoku_top` | `mh_soratsugi_arrived` | — |
+| ツクモ博士に あう（きょうどう けんきゅうじょ）→ 体験版の 最初の 3 びきから 1 ぴき（Lv30。あとでも よい） | `sg_amatsushima_lab` | — | `mh_pg_tsukumo_met` → `mh_pg_tsukumo_gift` |
+| しれんの ぬし（幼なじみ。体験版の ライバルの 名前・手持ち ＋3 レベル） | `sg_trial_hall` | — | `mh_pg_friend_won` |
+| そらの おうじゃ（体験版の セーブを よむ。ない ときは 用意の 手持ち）。勝つまで 何度でも | `sg_sky_tower_top` | — | `mh_pg_ouja_won` |
+| ユウナギが 案内（ミハテの 話・ほかの 場所の ヒント） | `sg_ruins_3f` | — | `mh_pg_yunagi_guide` |
+
+つかう ところ と 書きかたの メモ：
+- **つぎの 目あて**：ゆるしぶみ → 門番 → みなと → ツクモ博士 → おうじゃ の じゅん（`POSTGAME_GOALS`）。
+- **ソラツギ側の マップ**は 体験版の マップを うつして `sg_` を 頭に つける（もとの マップの スクリプト・フラグは 持ちこまない）。曲は 体験版の 曲を そのまま。ミハテ側から ソラツギ側へは `kayoiji_gate` の 北だけ で つながる。
+- **そらの おうじゃ**（`src/world/mihate/postgame/trialSave.ts`）：体験版（`soratsugi`）の セーブ枠を よむだけ（書かない）。えらぶ じゅんは クリア済み → 証の 数 → セーブした 日時。手持ちの 種・レベル（＋12、82〜90）・持ち物・技を うつす（タマゴ・知らない 種は とばす）。名前は セーブの 主人公の 名前、ない ときは「ソラ」。しれんの ぬしは セーブの ライバルの 名前（ない ときは「カイ」）と 最初の 3 びきから きまる。
+- **「ミハテの ルール」の 部屋**：まだ 作って いない（TODO）。アマツシマの 西の 番人が「じゅんびちゅう」と いう だけ。
+- **やらない もの（クリア後 A の 外）**：`utsuroi_isle`（Z4）、再戦、ほしよみの うろつき、週ごとの 手合わせ。
 
 ### 5.8 変数
 | 変数 | 中身 |

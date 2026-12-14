@@ -57,6 +57,8 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
   opts: {
     place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild;
+    /** カプセルを つかえない（伝説の 試しの 戦い） */
+    noCatch?: boolean;
     /** 戦いの 曲（省略は legend なら legend_battle、ほかは wild_battle） */
     bgm?: string;
     /** 色ちがいの 確率（連鎖・おまもり。game/chain.ts）と 持っている 道具（game/wildItems.ts）。草むらなどの 野生が わたす */
@@ -88,7 +90,9 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     symbol: opts.symbol,
     place: field.map.def.theme === 'cave' ? 'cave' : opts.place === 'water' ? 'water' : 'grass',
     weather: battleWeatherOf(field.weather),
-    opts: { ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}) },
+    opts: {
+      ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}), ...(opts.noCatch ? { noCatch: true } : {}),
+    },
   });
   if (r === 'lose') await whiteout(game, field);
   return r;
@@ -140,6 +144,8 @@ export const DOUBLE_DECLINE = 'モンスターが 2ひき いないと しょう
 /** 全滅: お金を少し失って、最後に休んだ場所へ戻る */
 export async function whiteout(game: Game, field: FieldScene): Promise<void> {
   const s = game.save;
+  // うつろいの いせきの 探検中: お金は へらず、遺跡の 入口へ もどって 探検を おえる（world/mihate/utsuroi/flow.ts）
+  if (s.utsuroi?.run) { await (await import('../world/mihate/utsuroi/flow')).ruinsWhiteout(game, field); return; }
   const top = Math.max(1, ...s.party.map((m) => m.level));
   // 半分より 多くは おとさない・さいごの 500 リンは のこる（src/game/relief.ts）
   const lost = whiteoutLoss(s.money, top, s.badges.length);

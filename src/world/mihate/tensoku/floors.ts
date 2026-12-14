@@ -21,6 +21,8 @@ import {
   starScript,
 } from './events';
 import { LM, TE } from './flags';
+import { towerShipScript, veilText } from '../postgame/events';
+import { PG } from '../postgame/flags';
 
 const S = 24;
 const MID = 12;
@@ -245,6 +247,8 @@ export const TENSOKU_5F: MapDef = {
 
 // ------------------------------------------------------------ てっぺん（てんそくぎの ま）
 export const TOP_DOWN = { x: MID, y: S - 3 };
+/** 雲の通い路への 出口（まるい 台の いちばん 北） */
+export const KAYOIJI_EXIT = { x: MID, y: 3 };
 const ROWS_TOP = (() => {
   const g = new Grid(S, S, 'C');
   g.ellipse(MID, 12, 9, 9, 'p');
@@ -262,6 +266,9 @@ const OBJ_TOP: MapObj[] = [
   { kind: 'npc', id: 'hakobe_top', x: MID, y: TOP_DOWN.y - 1, sprite: CAST.hakobe.char, facing: 'up', move: 'still', showIf: 'mh_te_never' },
   { kind: 'npc', id: 'kei_top', x: MID - 1, y: TOP_DOWN.y - 1, sprite: CAST.kei.char, facing: 'up', move: 'still', showIf: 'mh_te_never' },
   { kind: 'npc', id: 'kuga_top', x: MID + 1, y: TOP_DOWN.y - 1, sprite: CAST.kuga.char, facing: 'up', move: 'still', showIf: 'mh_te_never' },
+  // クリア後（postgame/。STORY.md §5.7 Z1・Z2）: くうろの ゆるしぶみ までは くもの かべ。そのあと 北の はしから 雲の通い路へ
+  prop('cloud_veil', MID, KAYOIJI_EXIT.y, { hideIf: PG.kuuroPass, text: veilText }),
+  { kind: 'npc', x: MID + 3, y: 7, sprite: 'sailor', facing: 'left', move: 'look', showIf: PG.soratsugiArrived, script: towerShipScript },
 ];
 export const TENSOKU_TOP: MapDef = {
   id: 'tensoku_top', name: 'てんそくぎの ま', theme: 'highland', bgm: 'mh_tower', battleBg: 'sky', noRide: true,
@@ -269,8 +276,14 @@ export const TENSOKU_TOP: MapDef = {
   groundTex: { pave: 'tower_brass' },
   rows: ROWS_TOP,
   objects: OBJ_TOP,
-  warps: [{ x: TOP_DOWN.x, y: TOP_DOWN.y, to: 'tensoku_5f', tx: UP.x, ty: UP.y + 1, entry: 'from_top' }],
-  entries: { from_5f: { x: TOP_DOWN.x, y: TOP_DOWN.y - 1, facing: 'up' } },
+  warps: [
+    { x: TOP_DOWN.x, y: TOP_DOWN.y, to: 'tensoku_5f', tx: UP.x, ty: UP.y + 1, entry: 'from_top' },
+    { x: KAYOIJI_EXIT.x, y: KAYOIJI_EXIT.y, to: 'kumo_kayoiji', tx: 24, ty: 94, entry: 'from_tower' },
+  ],
+  entries: {
+    from_5f: { x: TOP_DOWN.x, y: TOP_DOWN.y - 1, facing: 'up' },
+    from_kayoiji: { x: KAYOIJI_EXIT.x, y: KAYOIJI_EXIT.y + 1, facing: 'down' },
+  },
 };
 
 export const TENSOKU_MAPS: MapDef[] = [TENSOKU_1F, TENSOKU_2F, TENSOKU_3F, TENSOKU_4F, TENSOKU_5F, TENSOKU_TOP];

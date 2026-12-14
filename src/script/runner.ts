@@ -152,7 +152,9 @@ export class ScriptRunner {
       },
       wild: async (species, level, opts = {}) => {
         markSeen(save, species);
-        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build, bgm: opts.bgm });
+        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build, bgm: opts.bgm,
+          noCatch: opts.noCatch,
+        });
         checkQuests(g);
         return r === 'flee' ? 'run' : r;
       },

@@ -241,6 +241,8 @@ if want trainers; then
   python3 "$TMP/cutfit.py" art/trainers/raw/player_back_gpt.webp public/sprites/trainers/ --names player_back --fit-h 156 --colors 28 --gap 3
   # バトル施設の あるじ（1 人だけの 絵）
   python3 "$TMP/cutfit.py" art/trainers/raw/mikaze_gpt.webp public/sprites/trainers/ --names mikaze --fit-h 156 --colors 28 --gap 3
+  # クリア後の「そらの おうじゃ」（数年後の 体験版の 主人公）
+  python3 "$TMP/cutfit.py" art/trainers/raw/sora_ouja_gpt.webp public/sprites/trainers/ --names sora_ouja --fit-h 156 --colors 28 --gap 3
 fi
 
 # ------------------------------------------------------------------ 建物（正面・少し上から。幅 ≒ タイル数×32、高さ ≦ タイル数×32+56）

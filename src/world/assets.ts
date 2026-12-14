@@ -41,6 +41,8 @@ export const TRAINER_SPRITES = [
   'mh_hishi', 'mh_hani', 'mh_yasuri', 'mh_zarame', 'mh_yumeji', 'mh_otogi', 'mh_touge',
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
   'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
+  // クリア後: そらの おうじゃ（体験版の 主人公の 何年も あと）
+  'sora_ouja',
 ] as const;
 
 /** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */
@@ -120,6 +122,8 @@ export const DECOR = [
   'yohaku_banner', 'old_telescope', 'survey_tent', 'signal_lantern_off', 'signal_lantern_on', 'iron_shutter', 'sun_basket', 'big_pot',
   'memorial_bell_y', 'memorial_bell_o', 'memorial_bell_p', 'glass_light_y', 'glass_light_o', 'glass_light_p', 'star_chart',
   'astrolabe', 'yohaku_shirube', 'cloud_road',
+  // 本編（ミハテ）の クリア後（雲の通い路・空路の門・そらの みなと）
+  'cloud_veil', 'sky_gate', 'sky_ship',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',

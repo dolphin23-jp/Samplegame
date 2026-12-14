@@ -184,6 +184,8 @@ const BASE: ItemData[] = [
   I({ id: 'kiribue_kakera', name: 'きりぶえのかけら', pocket: 'key', price: 0, desc: 'ツヅリが こわした きりぶえの かけら。 ふいても もう なにも ならない。' }),
   I({ id: 'tsuzuri_letter', name: 'ツヅリのてがみ', pocket: 'key', price: 0, desc: 'ツヅリが はじめて いえに かいた てがみ。 モトイの スミナワ ちずてんへ とどける。' }),
   I({ id: 'suminawa_fuda', name: 'スミナワのふだ', pocket: 'key', price: 0, desc: 'すみなわと おもりの もんが はいった ふだ。 スミナワけの ともだちの しるし。' }),
+  // ---- 本編 クリア後（雲の通い路。docs/v2/STORY.md §5.7）
+  I({ id: 'kuuro_pass', name: 'くうろのゆるしぶみ', pocket: 'key', price: 0, desc: 'そくずいんの いんちょうが かいた ゆるしの ふみ。 てんそくの とうの うえから くもの かよいじへ ふみだせる。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

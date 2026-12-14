@@ -21,6 +21,7 @@ import { crystalProp } from './mihateArtCrystal';
 import { highlandProp } from './mihateArtHighland';
 import { toomiProp } from './mihateArtToomi';
 import { lookProp } from './mihateArtLook';
+import { postgameProp } from './mihateArtPostgame';
 import { drawNoroshiFx, noroshiProp } from './mihateArtNoroshi';
 import { drawSnowFx, snowProp } from './mihateArtSnow';
 import { drawFogSeaFx, fogSeaProp } from './mihateArtFog';
@@ -486,7 +487,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name) ?? toomiProp(name) ?? lookProp(name);
+  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name) ?? toomiProp(name) ?? postgameProp(name) ?? lookProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
