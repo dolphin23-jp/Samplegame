@@ -57,11 +57,12 @@ const abumiWrap = (orig: Script): Script => async (s) => {
 const mon = (species: string, level: number): TrainerMon => ({ species, level });
 /** 隊商の 人（証の 数で 段。中盤の 道の トレーナーと おなじ くらい） */
 function caravanTrainer(id: string, cls: string, name: string, sprite: string, sp: [string, string, string], intro: string): TrainerDef {
+  // 証の 数ごとの ふつうの チームより 2〜4 ひくい（docs/v2/BALANCE.md）
   const party = (lv: number): TrainerMon[] => [mon(sp[0], lv), mon(sp[1], lv + 1), mon(sp[2], lv + 2)];
   return {
     id, cls, name, sprite, prize: 40, ai: 2, bgm: 'mh_trainer_battle',
-    party: party(26),
-    tiers: { 1: party(20), 3: party(26), 4: party(32), 5: party(38), 6: party(46), 7: party(54), 8: party(58) },
+    party: party(30),
+    tiers: { 1: party(20), 3: party(30), 4: party(42), 5: party(48), 6: party(55), 7: party(62), 8: party(68) },
     intro, lose: 'まいった！ にもつは\nまかせたよ。', after: 'たびの ぶじを いのってるよ。',
   };
 }
