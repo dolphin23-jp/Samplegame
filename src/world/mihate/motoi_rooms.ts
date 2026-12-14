@@ -3,6 +3,7 @@
  * そくずいん 1かい（うけつけ・いきもの はん）と 2かい（いんちょうしつ・にゅういんしき）、みならい りょう、
  * いこいのいえ・よろずや・スミナワ ちずてん・みなとの じむしょ・いちば・てあわせじょ・いえ 1。
  */
+import { INST_1F_ARCHIVE_OBJECTS, INST_1F_ARCHIVE_WARP } from './climax/archive';
 import { MIHATE_DEX } from '../../data/dexMihate';
 import { ITEMS } from '../../data/items';
 import { SPECIES } from '../../data/species';
@@ -126,7 +127,7 @@ const INST_1F: MapDef = {
     '|tttttttKKKKKKttttttt|',
     '|tttttttttttttttttttt|',
     '|tttttttttttttttttttt|',
-    '|tttttttttttttttttttt|',
+    '^tttttttttttttttttttt|',
     '|tttttttttttttttttttt|',
     '|tttttttttttttttttttt|',
     '|tttttttttmtttttttttt|',
@@ -172,10 +173,13 @@ const INST_1F: MapDef = {
     { kind: 'decor', x: 13, y: 11, sprite: 'plant', solid: true },
     { kind: 'decor', x: 19, y: 2, sprite: 'clock', solid: true },
     { kind: 'decor', x: 9, y: 9, sprite: 'rug' },
+    // にしの かいだん → ふうじ しょこ（C7。ばんにんは mh_archive_called で どく。climax/archive.ts）
+    ...INST_1F_ARCHIVE_OBJECTS,
   ],
   warps: [
     { x: 21, y: 2, to: 'motoi_institute_2f', tx: 20, ty: 2, facing: 'left' },
     { x: 10, y: 12, to: 'motoi', tx: 17, ty: 16, facing: 'down' },
+    INST_1F_ARCHIVE_WARP,
   ],
 };
 
@@ -411,7 +415,7 @@ const SUMINAWA: MapDef = {
     '||||||||||||||',
   ],
   objects: [
-    { kind: 'npc', x: 2, y: 2, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
+    { kind: 'npc', id: 'kei_mama', x: 2, y: 2, sprite: 'woman', facing: 'down', move: 'still', script: async (s) => {
       const n = 'ケイの おかあさん';
       await s.say('いらっしゃい。 ケイの ともだち？\nあの こ、 しっかり やってるかしら。', n);
       await s.say('…… ケイには あねが いるの。\n3ねんまえに いえを でた きり。', n);

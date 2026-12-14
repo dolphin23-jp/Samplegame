@@ -2,6 +2,7 @@
  * ハブ3 ノロシ と きりの とうげ（第3幕の 入口）の フラグ・依頼・名所の id（docs/v2/STORY.md §2.5・§5.5、WORLD.md §4.12）。
  * 物語の 大きな フラグ（mh_hub3_arrived など）は story.ts の MH_FLAGS。区域の 中だけで つかう ものは mh_no_ の 頭。
  */
+import { CL } from '../climax/flags';
 
 /** ノロシ・きりの とうげ */
 export const NO = {
@@ -22,16 +23,15 @@ export const NO = {
 } as const;
 
 /**
- * あとの 波で つくる 物語の フラグ（STORY.md §5.5。いまは どこでも 立たない。noroshi/events.ts の フックが 読むだけ）。
- * MH_FLAGS に 入れると「どこかで 立つ」テストに ひっかかるので、ここに おく。
+ * 第3幕の おわりの 物語の フラグ（STORY.md §5.5 C5・C6・C10）。立てるのは ../climax/（CL）。ノロシの マップは ここから 読む
  */
 export const LATER = {
   /** C5 ツヅリの 寝返り（のろし台・よる・証 7） */
-  tsuzuriDefect: 'mh_tsuzuri_defect',
+  tsuzuriDefect: CL.tsuzuriDefect,
   /** C6 ケイ 4 */
-  kei4Done: 'mh_kei4_done',
+  kei4Done: CL.kei4Done,
   /** C10 トオミじまが あらわれる（北の 岬の 霧が はれる） */
-  toomiRevealed: 'mh_toomi_revealed',
+  toomiRevealed: CL.toomiRevealed,
 } as const;
 
 /** 依頼の id（STORY.md §7） */

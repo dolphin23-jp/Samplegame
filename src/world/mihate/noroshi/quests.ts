@@ -1,7 +1,7 @@
 /**
  * ノロシの 依頼（docs/v2/STORY.md §7 の Q50・Q53）と つぎの 目あて。
- * Q51（ときの しま。よるの ていきせんで ミシラズの よるの しまへ）と Q52（ツヅリの てがみ。C5 の あと）は
- * ミシラズの うみ・C5 が とどいてから（TODO。town.ts の ていきせんの ふなのり・rooms.ts の C5 フック）。
+ * Q51（ときの しま。よるの ていきせんで ミシラズの よるの しまへ）は ミシラズの うみが とどいてから（TODO。town.ts の ていきせんの ふなのり）。
+ * Q52（ツヅリの てがみ。C5 の あと）は ../climax/letter.ts。
  */
 import type { GoalDef, QuestDef } from '../../../game/quests';
 import { MH_FLAGS as F } from '../story';

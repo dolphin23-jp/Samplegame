@@ -9,6 +9,8 @@
  *  - みなとの さんばし（0, 30・31）→ ミシラズの うみ（mishirazu の from_noroshi）
  *  - ひがしの みち（47, 24・25）→ あまのふち（amanofuchi の from_noroshi）
  *  - きたの みさき（29・30, 0）→ トオミじま（toomi の from_noroshi。mh_toomi_revealed まで 霧で もどされる）
+ * 第3幕の おわり（C6・C8・C10。../climax/noroshi.ts）: 霧の あいだ（mh_noroshi_fog 〜 mh_kiri_calmed）は 天気が ずっと 霧で、
+ * のろしの 火（ひかりの みち）が きえ、まちの 人は まちの なまえを おもいだせない。みなと・やど・いこいのいえ・さんばしは そのまま つかえる
  */
 import type { FogDef, MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
@@ -16,6 +18,8 @@ import { approach, item, person, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { newsBoard } from '../news';
 import { MH_FLAGS as F } from '../story';
+import { CL, fogNow } from '../climax/flags';
+import { NOROSHI_CLIMAX_OBJECTS, noroshiClimaxEnter } from '../climax/noroshi';
 import { LATER, LMN, NO } from './flags';
 
 const W = 48;
@@ -95,13 +99,20 @@ const arrive = async (s: ScriptCtx): Promise<void> => {
   await s.fadeIn(12);
 };
 
-/** マップに 入った とき（C1・あとの 波の フック） */
+/** マップに 入った とき（C1。第3幕の おわりの できごと C6・C7 の よびだし・C8 の 霧は ../climax/noroshi.ts） */
 const onEnter: Script = async (s) => {
   if (!s.flag(F.hub3Arrived)) { await arrive(s); return; }
-  if (s.flag(LATER.tsuzuriDefect) && !s.flag(LATER.kei4Done)) {
-    // TODO(C6): ケイ 4（STORY.md §5.5。ツヅリの 寝返りの あと、ノロシで ケイと しょうぶ。mh_kei4_done）
-  }
+  await noroshiClimaxEnter(s);
 };
+
+/** 霧の あいだは まちの なまえを おもいだせない（C8） */
+function forgetful(name: string, foggy: string[], normal: Script): Script {
+  return async (s) => {
+    if (!fogNow(s)) { await normal(s); return; }
+    for (const t of foggy) await s.say(t, name);
+  };
+}
+const said = (name: string, text: string): Script => async (s) => { await s.say(text, name); };
 
 // ------------------------------------------------------------ めじるし
 const beaconStone: Script = async (s) => {
@@ -123,6 +134,10 @@ const cape: Script = async (s) => {
 };
 const lightRoad: Script = async (s) => {
   await s.say('のろしだいの みはらし。\nにしに きりの うみが ひろがる。');
+  if (fogNow(s)) {
+    await s.say('のろしの ひは きえて いる。\nきりの うみに みちは みえない。');
+    return;
+  }
   if (s.time() !== 'evening' && s.time() !== 'night') {
     await s.say('ゆうがたに なると のろしに\nひが はいる らしい。');
     return;
@@ -135,6 +150,11 @@ const lightRoad: Script = async (s) => {
 // ------------------------------------------------------------ まちの 人
 const capeWatcher: Script = async (s) => {
   const n = 'みさきの おじいさん';
+  if (fogNow(s)) {
+    await s.say('わしは まいにち ここで……\nなにを まって おったんじゃったか。', n);
+    await s.say('この まちの なまえも\nきりの むこうに いって しもうた。', n);
+    return;
+  }
   if (s.flag(LATER.toomiRevealed)) {
     await s.say('みえる…… トオミじまが みえる！\nいきて いる うちに また みられた。', n);
     return;
@@ -144,6 +164,11 @@ const capeWatcher: Script = async (s) => {
 };
 const fisherWife: Script = async (s) => {
   const n = 'あみを つくろう ひと';
+  if (fogNow(s)) {
+    await s.say('ここは …… どこ だったかしら。\nあみの つくろいかたは わかるのに。', n);
+    await s.say('したの みなとは きりで まよう わ。\nはりばこが あれば ぬけられる はず。', n);
+    return;
+  }
   if (s.areaWeather() === 'fog') {
     await s.say('きょうは きりの ひ。 したの みなとは\nまよいやすいから きを つけて。', n);
     await s.say('はりばこを もってるなら\nはりの さす ほうへ あるくのよ。', n);
@@ -153,7 +178,8 @@ const fisherWife: Script = async (s) => {
 };
 
 const CAPE_FOGS: FogDef[] = [{
-  // TODO(C10): トオミじま（toomi/field.ts の from_noroshi。マップは できた）。mh_toomi_revealed で 霧が はれて 北の はしの ワープへ 行ける
+  // トオミじま（toomi/field.ts の from_noroshi）。C10 で mh_toomi_revealed が 立つと 霧が はれて 北の はしの ワープへ 行ける
+  // （霧の主が しずまった あと、てまえの トリガーで はれる。../climax/noroshi.ts の capeClear）
   ...CAPE_FOG, start: { x: 29, y: 4 }, route: '', slack: 0, back: { x: 29, y: 5, facing: 'down' },
   hideIf: LATER.toomiRevealed,
   lost: ['…… きりの かべに ふみこむと、\nぐるりと まわって もどされた。'],
@@ -194,8 +220,9 @@ function objects(): MapObj[] {
     prop('sign_board', 25, 10, { script: lightRoad }),
     // けいじばん（きょうの 大量発生）
     prop('sign_board', 30, 26, { script: newsBoard('ノロシ') }),
-    // ひかりの みち（ゆうがた〜よる。のろしの 火が 霧の うみに ひく）
-    ...Array.from({ length: 17 }, (_, i) => prop('light_road', i, 10, { solid: false, when: night, light: { r: 30, color: '#ffd27a' } })),
+    // ひかりの みち（ゆうがた〜よる。のろしの 火が 霧の うみに ひく）。霧の あいだ（C8）は きえ、霧の主が しずまると もどる
+    ...Array.from({ length: 17 }, (_, i) => prop('light_road', i, 10, { solid: false, when: night, hideIf: CL.noroshiFog, light: { r: 30, color: '#ffd27a' } })),
+    ...Array.from({ length: 17 }, (_, i) => prop('light_road', i, 10, { solid: false, when: night, showIf: CL.kiriCalmed, light: { r: 30, color: '#ffd27a' } })),
     // まちの あかり・にぎわい
     prop('lamp', 27, 18), prop('lamp', 30, 22), prop('lamp', 27, 32), prop('lamp', 30, 44),
     prop('bench', 22, 18), prop('bench', 24, 18),
@@ -212,6 +239,8 @@ function objects(): MapObj[] {
     // C1 の 人（ふだんは いない）
     { kind: 'npc', id: 'hakobe_no', x: 28, y: 45, sprite: CAST.hakobe.char, facing: 'down', move: 'still', showIf: 'mh_no_never' },
     { kind: 'npc', id: 'keeper_no', x: 29, y: 45, sprite: 'oldman', facing: 'down', move: 'still', showIf: 'mh_no_never' },
+    // 第3幕の おわり（C6 の ケイ・C8 の ツヅリ・C10 の 岬の トリガー）
+    ...NOROSHI_CLIMAX_OBJECTS,
     // まちの 人
     person(30, 4, 'oldman', { facing: 'up', script: capeWatcher }),
     person(14, 38, 'woman', { facing: 'down', script: fisherWife }),
@@ -224,17 +253,29 @@ function objects(): MapObj[] {
       }
       await s.say('ていきせんは よるに でる。\nのろしの ひが はいって からだ。', n);
     } }),
-    person(23, 20, 'girl', { move: 'wander', text: 'よるの のろしだい、 きれい なんだよ！\nうみに ひかりの みちが できるの！' }),
+    person(23, 20, 'girl', { move: 'wander', script: forgetful('おんなのこ', ['ねえ、 ここ なんて まち だっけ？\nずっと すんでる のに……。'],
+      said('おんなのこ', 'よるの のろしだい、 きれい なんだよ！\nうみに ひかりの みちが できるの！')) }),
     person(36, 23, 'man', { facing: 'down', script: async (s) => {
+      if (fogNow(s)) {
+        await s.say('かんばんの もじが よめない。\nうちの みせの なまえ…… なんだっけ。', 'さかなや');
+        return;
+      }
       await s.say('この きり、 10ねん まえから\nどんどん こく なって いる。', 'さかなや');
       await s.say('おきの さかなも へった。\nきりの せい だと みんな いうがね。', 'さかなや');
     } }),
-    person(44, 31, 'boy', { move: 'wander', text: 'トオミじまって ほんとに あったの？\nぼく いちども みた こと ない。' }),
+    person(44, 31, 'boy', { move: 'wander', script: forgetful('おとこのこ', ['まっしろ で なにも みえない。\nぼくの いえ、 どっち だっけ……。'],
+      said('おとこのこ', 'トオミじまって ほんとに あったの？\nぼく いちども みた こと ない。')) }),
     person(24, 36, 'oldwoman', { facing: 'right', script: async (s) => {
+      if (fogNow(s)) {
+        await s.say('この きりは むかしの きりと ちがう。\nおこった きり じゃ。', 'おばあさん');
+        await s.say('なまえを ひとつずつ\nもって いかれる きが するよ。', 'おばあさん');
+        return;
+      }
       await s.say('むかしの そくずたいは ここから\nトオミじまへ わたったんだよ。', 'おばあさん');
       await s.say('かえって こなかった ひとも\nいたって はなし さ。', 'おばあさん');
     } }),
-    person(20, 41, 'hiker', { facing: 'left', text: 'かざうけの ほが あれば この だいから\nしたの みなとへ ひとっとび！' }),
+    person(20, 41, 'hiker', { facing: 'left', script: forgetful('やまおとこ', ['かざうけの ほで とべば みなとへ\nおりられる。 …… みなと？ どこの だっけ。'],
+      said('やまおとこ', 'かざうけの ほが あれば この だいから\nしたの みなとへ ひとっとび！')) }),
     // トレーナー（みなとの ふなのりの ふうふ）
     { kind: 'trainer', x: 13, y: 44, trainer: 'mh_no_pair', sprite: 'sailor', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 14, y: 44, trainer: 'mh_no_pair', id: 'mh_no_pair_2', sprite: 'lass', facing: 'left', sight: 2 },
@@ -267,7 +308,7 @@ export const NOROSHI: MapDef = {
     // 第3幕 東: あまのふち
     { x: W - 1, y: 24, to: 'amanofuchi', tx: 1, ty: 44, entry: 'from_noroshi' },
     { x: W - 1, y: 25, to: 'amanofuchi', tx: 1, ty: 45, entry: 'from_noroshi' },
-    // 終章: トオミじま（toomi/field.ts。TODO(C10)。みさきの 霧が はれる まで とどかない）
+    // 終章: トオミじま（toomi/field.ts。C10 で みさきの 霧が はれる まで とどかない）
     { x: 29, y: 0, to: 'toomi', tx: 31, ty: 62, entry: 'from_noroshi' },
     { x: 30, y: 0, to: 'toomi', tx: 32, ty: 62, entry: 'from_noroshi' },
   ],

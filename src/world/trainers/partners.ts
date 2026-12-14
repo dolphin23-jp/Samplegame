@@ -71,6 +71,16 @@ export const PARTNER_LIST: PartnerDef[] = [
       7: [{ species: 'yadomochi', level: 61 }, { species: 'kazamidori', level: 61 }],
     },
   },
+  // 第3幕の おわり（きりの ね: カスレと ニジミ。証 7 / 8。エース 66）。いちばん つよい ハコベ。
+  // みなとの 霧で みつけた ミナワも つれて くる（world/mihate/climax/kirinone.ts）
+  {
+    id: 'hakobe_tag4', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'mh_hakobe', ai: 2,
+    party: [{ species: 'yadomochi', level: 66 }, { species: 'kazamidori', level: 66 }, { species: 'minawa', level: 65 }],
+    tiers: {
+      7: [{ species: 'yadomochi', level: 64 }, { species: 'kazamidori', level: 64 }, { species: 'minawa', level: 63 }],
+      8: [{ species: 'yadomochi', level: 66 }, { species: 'kazamidori', level: 66 }, { species: 'minawa', level: 65 }],
+    },
+  },
   // 中盤（ヒトスジの わたし）で 組む ケイ。ケイの 1 匹めの 2 だんめ（Lv 33）と ソラウタイ。
   // _a: 主人公 くさ → ケイ ほのお、_b: ほのお → みず、_c: みず → くさ（mihate/story.ts の keiTrainerId）
   ...(['susurou', 'namibari', 'shidabaku'] as const).map((m, i): PartnerDef => ({

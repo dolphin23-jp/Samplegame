@@ -313,7 +313,7 @@ Tssssssssssssssssssss T  ← 浜（s）
 | `motoi`「モトイ」 | town 56×48 | city / `mh_motoi`（夜 `_night`） | 南 `from_sokusen1`、西 `from_sokusen2`、東 `from_sokusen4`、北 `from_sokusen6`。fly：測図院の前 |
 | `motoi_institute_1f`「そくずいん」 | interior 22×14 | indoor / `mh_institute` | 受付（フセン）、依頼板、大地図、展示（伝承 4） |
 | `motoi_institute_2f`「いんちょうしつ」 | interior 22×12 | indoor / `mh_institute` | 入院式、院長 |
-| `motoi_archive`「ふうじ しょこ」 | interior 18×14 | indoor / `mh_mystery` | 第3幕で開く（`mh_archive_open`） |
+| `motoi_archive`「ふうじ しょこ」 | interior 18×14 | indoor / `mh_mystery` | 第3幕で開く（院 1 かいの にしの かいだん（0,9）。ばんにんは `mh_archive_called` で どく。C7 で `mh_archive_open`。`climax/archive.ts`） |
 | `motoi_dorm`「みならい りょう」 | interior 12×10 | indoor / `mh_home` | 主人公の部屋（ベッドで やすむ・パソコン） |
 | `motoi_heal`「モトイ いこいのいえ」／`motoi_shop`「モトイ よろずや」 | interior（ひな形） | | |
 | `motoi_dojo`「モトイ てあわせじょ」 | interior 16×14 | indoor / `mh_dojo` | 毎週かわる 5 人（証 1 から） |
@@ -617,7 +617,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
 | `mishirazu`「ミシラズの うみ」 | field（水の上）112×96 | fog_sea / `mh_fogsea` | 東 `from_noroshi`、島々 |
 | `mitsuke`「ミツケじま」 | town 40×40 | fog_sea / `mh_mitsuke` | fly（霧が晴れてから） |
 | `mishirazu_asa`「あさの しま」・`mishirazu_yoru`「よるの しま」・`kagami_isle`「かがみじま」 | field 24×24 ほか | fog_sea | 時間の窓で現れる島 |
-| `kiri_no_ne`「きりの ね」 | dungeon 40×48 | fog_sea / `mh_kiri` | 証 8 ＋ `mh_archive_open`。霧の主 |
+| `kiri_no_ne`「きりの ね」 | dungeon 40×48 | fog_sea / `mh_kayoiji`（`mh_kiri` は まだ ないので かわりに） | 証 8 ＋ `mh_archive_open`（`mh_noroshi_fog`）。まよい霧の あさせ・ぬりて 2・タッグ・霧の主（`climax/kirinone.ts`） |
 | `trial_mitsuke`「おとぎの にわ」 | dungeon 28×28 | fog_sea / `mh_trial` | オトギ |
 | `utsuroi_isle`「うつろいじま」 | field 24×24 | fog_sea | クリア後：うつろいの遺跡の入口 |
 
@@ -626,7 +626,7 @@ TTTTTTTTTTTTTTT↓TTTTTTTT    南：すすきみちへ
   - もぐりめん：もぐれる ふちから海の底の道で、霧の帯の下をくぐる近道。
 - できごと：ニジミの幻の迷路／島の人の「見つけないで」／霧の中で道を忘れる子ども。
 - **実装のきまり**（`src/world/mihate/mishirazu/`。area `isles`。フラグの 頭は `mh_mi_`）：
-  - マップ：`mishirazu`（112×96）・`mishirazu_umizoko`（うみの そこ 40×14、`underwater`・テーマは `cave`（いわの かべ））・`mitsuke`（40×40 と 室内 6）・`mishirazu_asa`／`mishirazu_yoru`（24×24）・`kagami_isle`（32×28）・`trial_mitsuke`（28×28）・`utsuroi_isle`（24×24。クリア後まで しめた から）・`kiri_no_ne`（40×48。C8 まで しめた から。いしぶみ だけ）。ミツケの 曲 `mh_mitsuke` は まだ ないので `mh_fogsea_night` で かわりに。
+  - マップ：`mishirazu`（112×96）・`mishirazu_umizoko`（うみの そこ 40×14、`underwater`・テーマは `cave`（いわの かべ））・`mitsuke`（40×40 と 室内 6）・`mishirazu_asa`／`mishirazu_yoru`（24×24）・`kagami_isle`（32×28）・`trial_mitsuke`（28×28）・`utsuroi_isle`（24×24。クリア後まで しめた から）・`kiri_no_ne`（40×48。C8 まで しめた から。ミシラズの 区域に 入れるが ファイルは `climax/kirinone.ts`。みなみの ふなつき → まよい霧の あさせ（y 24〜39 の よこ いっぱい。はりばこ。うきぐでも まわりこめない。霧の主が しずまると きえる）→ なかの こじま（ぬりて 2）→ はし → いわの わで かこんだ きたの しま（きりぶえ・霧の主・いしぶみ 伝承 #23）。霧の主が しずまる まで 天気は 霧）。ミツケの 曲 `mh_mitsuke` は まだ ないので `mh_fogsea_night` で かわりに。
   - 霧の 帯は x 56〜79（`FogDef` 4 つ ＋ みなみの くろいわの わ）。きた（y 0〜39）は **ブイの みち**（いつでも。あかりの ブイと はりばこの はり、slack 1）。まんなか（y 40〜55）は `FogDef.when` で 2 まい：あさ・ひるは どこでも まよう、ゆうがた・よるは のろしの **みちあかりの みち**（y 47 を まっすぐ。ブイも その ときだけ）。みなみ（y 56〜）は とおれない → もぐりめんで ひがしの ふち（84,70）から うみの そこを くぐって にしの ふち（51,70）へ。
   - ときの しま（ワープの `when`）：あさの しま（14,12）あさ・ひる／かがみじま（36,8）ひる・ゆうがた、あめの 日は（37,8）から いつでも／よるの しま（8,84）ゆうがた・よる。とじている ときは しまかげの 霧（`isle_mist`）と `closedText`。
   - ときの もん：あさの もん（93,15。あさだけ）・ゆうべの もん（47,82。ゆうがただけ）。とじた ときは `kiri_wall`（`when` が その ほかの 時間）。中で 時間が すぎても きりの まくを しらべれば そとへ でられる（とじこめない）。

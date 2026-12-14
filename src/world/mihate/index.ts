@@ -10,6 +10,7 @@ import type { MapDef, TrainerDef } from '../types';
 import { AMANOFUCHI_AREA } from './amanofuchi';
 import { ASHINAMI_AREA } from './ashinami';
 import { BENIGARA_AREA } from './benigara';
+import { CLIMAX_AREA } from './climax';
 import { MIDPOINT_AREA, YOTSUTSUJI_AREA } from './chuuban';
 import { HATENASHI_AREA } from './hatenashi';
 import { ISAGO_AREA } from './isago';
@@ -48,6 +49,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   NOROSHI_AREA,
   MISHIRAZU_AREA,
   AMANOFUCHI_AREA,
+  CLIMAX_AREA,
   TOOMI_AREA,
   TENSOKU_AREA,
   POSTGAME_AREA,
