@@ -1,7 +1,7 @@
 /**
- * 終章 トオミじま と ヨハク団の 本拠の トレーナー（レベルは docs/v2/WORLD.md §5「トオミじま・本拠」: 道 65〜69、カスレ 76、ウスズミ 79）。
+ * 終章 トオミじま と ヨハク団の 本拠の トレーナー（レベルは docs/v2/WORLD.md §5「トオミじま・本拠」: 道 65〜69、カスレ 78、ウスズミ 79）。
  * - トオミじま: 道の トレーナー 5 人（65〜68）
- * - 本拠: ぬりて 4 人（65〜69）・カスレ さいごの 勝負（F1。エース 76）・団長 ウスズミ（F2。エース 79）
+ * - 本拠: ぬりて 4 人（65〜69）・カスレ さいごの 勝負（F1。エース 78）・団長 ウスズミ（F2。エース 79）
  * 終章は 証 8 こ そろって から なので、段（tiers）は つけない。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
@@ -62,10 +62,10 @@ export const TOOMI_TRAINERS: TrainerDef[] = [
     intro: 'さいごの いっぽ てまえ。\nここが わたしの もちば！',
     lose: 'もちば、\nとられた……。',
     after: '……' },
-  // カスレ（幹部・強硬派。さいごの 勝負。みず・あく。エース 73）
+  // カスレ（幹部・強硬派。さいごの 勝負。みず・あく。エース 78。団長の 79 の すぐ した）
   { id: 'mh_admin_kasure_to', cls: 'ヨハクだん かんぶ', name: 'カスレ', sprite: CAST.kasure.trainer, face: 'mh_kasure_grim', ai: 3, prize: 120,
     bgm: 'mh_admin_battle', items: ['drop_l', 'drop_l'],
-    party: bossParty([mon('hauchiwa', 73), mon('samidare', 73), mon('kageegitsune', 74), mon('kitaboshi', 74), mon('tsurugiuo', 75), mon('shiokaze', 76)]),
+    party: bossParty([mon('hauchiwa', 75), mon('samidare', 75), mon('kageegitsune', 76), mon('kitaboshi', 76), mon('tsurugiuo', 77), mon('shiokaze', 78)]),
     intro: 'ふえも ない。 きりも ない。\n…… それでも、 おれは ゆずらん。',
     lose: '…… これで、\nおわりか。',
     after: '……' },

@@ -1,5 +1,5 @@
 /**
- * 第3幕の おわりの トレーナー（レベルは docs/v2/WORLD.md §5。きりの ね は 65〜71、タッグの エース 73（証 7 なら 71））。
+ * 第3幕の おわりの トレーナー（レベルは docs/v2/WORLD.md §5。きりの ね は 65〜71、タッグの エース 76（証 7 なら 74。BALANCE.md §4 で +3））。
  * - ボカシ 2（のろし台 3 かい。C5）: 第2幕の ソコゾラ（エース 43〜57）より ずっと つよい 5 匹
  * - ケイ 4（ノロシ。C6）: ケイ 3 の 4 匹に うつしみ を 足して 5 匹。主人公の 最初の 1 匹で 3 とおり（_a/_b/_c）
  * - カスレと ニジミ（きりの ね。C9。ハコベと タッグ。ダブル）
@@ -50,10 +50,10 @@ export const CLIMAX_TRAINERS: TrainerDef[] = [
   // ---- C9 カスレと ニジミ（きりの ね。ハコベと タッグ）
   { id: 'mh_admin_kasure_nijimi_kn', cls: 'ヨハクだん かんぶ', name: 'カスレと ニジミ', sprite: CAST.kasure.trainer, sprite2: CAST.nijimi.trainer,
     face: 'mh_kasure_angry', format: 'double', ai: 3, prize: 120, bgm: 'mh_tag_battle', items: ['drop_max'],
-    party: bossParty([mon('hauchiwa', 71), mon('abekobe', 71), mon('samidare', 71), mon('daikyou', 72), mon('tsurugiuo', 72), mon('shiokaze', 73)]),
+    party: bossParty([mon('hauchiwa', 74), mon('abekobe', 74), mon('samidare', 74), mon('daikyou', 75), mon('tsurugiuo', 75), mon('shiokaze', 76)]),
     tiers: {
-      7: bossParty([mon('hauchiwa', 69), mon('abekobe', 69), mon('samidare', 69), mon('daikyou', 70), mon('tsurugiuo', 70), mon('shiokaze', 71)]),
-      8: bossParty([mon('hauchiwa', 71), mon('abekobe', 71), mon('samidare', 71), mon('daikyou', 72), mon('tsurugiuo', 72), mon('shiokaze', 73)]),
+      7: bossParty([mon('hauchiwa', 72), mon('abekobe', 72), mon('samidare', 72), mon('daikyou', 73), mon('tsurugiuo', 73), mon('shiokaze', 74)]),
+      8: bossParty([mon('hauchiwa', 74), mon('abekobe', 74), mon('samidare', 74), mon('daikyou', 75), mon('tsurugiuo', 75), mon('shiokaze', 76)]),
     },
     intro: 'ぬしは もう めざめた。\n…… じゃまを するな！',
     lose: '…… ばかな。\nふえは まだ ないて いる のに。',
