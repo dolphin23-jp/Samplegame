@@ -283,9 +283,15 @@ const kugaAfter: Script = async (s) => {
     if (done) {
       await talk(s, 'kuga', 'きびしい', '…… ずかんを みせてみろ。');
       await talk(s, 'kuga', 'きびしい', '…… ミハテの いきものを\nひとつ のこらず かきとめたか。');
+      s.set(SHINY_CHARM_FLAG);
+      // ナガメの ずかん 120（Q53）で もう もらって いれば ふたつめは わたさない
+      if (s.has(SHINY_CHARM)) {
+        await talk(s, 'kuga', 'みとめる', '…… ナガメの おまもりを もって いるか。\nならば わしからは ことばだけ だ。 ようやった。');
+        await s.give('grow_candy', 3);
+        return;
+      }
       await talk(s, 'kuga', 'みとめる', 'これを もっていけ。\nめずらしい いろの こに であいやすく なる。');
       await s.give(SHINY_CHARM);
-      s.set(SHINY_CHARM_FLAG);
       return;
     }
   }

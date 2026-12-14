@@ -45,8 +45,8 @@ import { YOHAKU_SPOTS } from '../src/world/mihate/postgame2/usuzumi';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
 
-/** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す） */
-const LATER_MAPS = new Set<string>(['sokozora_gate']);
+/** まだ この ブランチに ない となりの 区域（ほかの 区域の ファイルが 足す）。本編が そろったので いまは ない */
+const LATER_MAPS = new Set<string>([]);
 
 const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
 const npcSprites = new Set<string>(NPC_SPRITES);

@@ -50,7 +50,7 @@ const inArea = (flag: string) => ({ all: [{ flag: 'mh_hub3_arrived' }, { flag }]
 export const MISHIRAZU_GOALS: GoalDef[] = [
   { group: G, when: { flag: 'mh_hub3_arrived' }, until: { flag: MI.found }, text: 'ミシラズの うみの きりの なかの しまを さがす（きたの ブイの みち）', target: MAP.sea },
   { group: G, when: inArea(MI.asked), until: { all: [{ flag: MI.songAsa }, { flag: MI.songYoru }] }, text: 'ときの しまの うたの いしを きく（あさの しま・よるの しま）', target: MAP.sea },
-  { group: G, when: inArea(MI.asked), until: { flag: MI.nijimiBeaten }, text: 'かがみじまで きえた うたを さがす（ひる・ゆうがた・あめの ひ）', target: MAP.kagami },
+  { group: G, when: inArea(MI.asked), until: { flag: MI.songKagami }, text: 'かがみじまで きえた うたを さがす（ひる・ゆうがた・あめの ひ）', target: MAP.kagami },
   { group: G, when: inArea(MI.songsDone), until: { flag: MI.meeting }, text: 'ミツケじまの よりあいじょで オトギと はなす', target: MAP.village },
   { group: G, when: inArea(MI.meeting), until: { flag: MI.survey }, text: 'ミシラズの しるべいし 3つに さわる（ブイの こじま・ミツケじまの ひろば・みなみの くろいわ）', target: MAP.sea },
   { group: G, when: inArea(MI.survey), until: { flag: MI.trialDone }, text: 'おとぎの にわで オトギに いどむ', target: MAP.trial },

@@ -273,7 +273,6 @@ function objects(): MapObj[] {
     // トレーナー（みなとの ふなのりの ふうふ）
     { kind: 'trainer', x: 13, y: 44, trainer: 'mh_no_pair', sprite: 'sailor', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 14, y: 44, trainer: 'mh_no_pair', id: 'mh_no_pair_2', sprite: 'lass', facing: 'left', sight: 2 },
-    // となりの 区域の 手前（まだ ない ときだけ とめる）
     // 道具
     item(M, 1, 9, 49, 'revive_max', { hidden: true }),
     item(M, 2, 16, 45, 'high_capsule', { count: 3 }),

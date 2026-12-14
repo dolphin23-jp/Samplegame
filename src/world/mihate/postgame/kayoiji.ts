@@ -9,7 +9,7 @@
  * 物語で かならず 通る 道は 歩きと 滑空だけ（うきいわは 寄り道）。tests/postgameA.test.ts で どの 時間でも とじこめられない ことを たしかめる。
  * 空路の門: 門番アマノセキ（events.ts の gateScript）が 北の 門を ふさぐ。みとめられると 北の 出口から そらの みなとへ。
  */
-import type { GlideDef, MapDef, MapObj, UkiiwaDef, UpdraftDef } from '../../types';
+import type { GlideDef, MapDef, MapObj, Script, UkiiwaDef, UpdraftDef } from '../../types';
 import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { amanosekiRestScript, gateHealer, gateScript, roadArriveScript } from './events';
@@ -128,6 +128,12 @@ function clearUnder(rows: string[], objs: readonly MapObj[]): string[] {
   return g.map((r) => r.join(''));
 }
 
+/** 伝承 #31 の いしぶみ */
+const tabletScript: Script = async (s) => {
+  await s.say('くもに うもれた ふるい いしぶみ。');
+  await s.say('「ふたつの そらの あいだに みち あり。\nあるく もの が いる かぎり」');
+};
+
 function objects(): MapObj[] {
   return [
     sign(SOUTH.x + 2, 91, 'くもの かよいじ\n↑ くうろの もん ／ ↓ てんそくぎの ま'),
@@ -137,6 +143,8 @@ function objects(): MapObj[] {
     sign(PAD_S5.x + 1, PAD_S5.y - 2, 'とびだしだい\nみなみの くもはらへ。', { style: 'post' }),
     sign(PAD_M.x + 1, PAD_M.y, 'とびだしだい\nみなみの くもじまへ。', { style: 'post' }),
     sign(38, 50, 'くもの かよいじ\nふるい そくずいんの ことばで そらの みち。', { style: 'post', landmark: LM.kayoiji }),
+    // 伝承 #31（いしぶみ。STORY §8）
+    prop('stone_tablet', 39, 47, { script: tabletScript }),
     prop('windsock', 15, 84, { text: 'ふきながし。\nきたへ むかって ちぎれそうに なびく。' }),
     prop('rock_post', LAND.S3.x + 1, 44, { text: 'うきいわの のりば。\nあさは ひがしへ、 ゆうは にしへ ながれる。' }),
     prop('drift_rock', 12, 43, { text: 'くもに ういた いわの かけら。' }),

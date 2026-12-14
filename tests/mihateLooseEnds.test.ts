@@ -29,7 +29,10 @@ import { CL } from '../src/world/mihate/climax/flags';
 import { GAME_CLEAR } from '../src/world/mihate/postgame2/flags';
 import { ISLE_FLY } from '../src/world/mihate/utsuroi/isle';
 import { motikomiRules } from '../src/world/mihate/utsuroi/flow';
-import type { MapDef, NpcObj } from '../src/world/types';
+import type { DecorObj, MapDef, NpcObj, ScriptCtx } from '../src/world/types';
+import { MIHATE_QUESTS as MIHATE_QUESTS_ALL } from '../src/world/mihate';
+import { dojoQuestFlag } from '../src/world/mihate/postgame2/dojo';
+import { COVE_MAP_FLAG } from '../src/world/mihate/sokusen1';
 
 const byId = new Map(MIHATE_MAPS.map((m) => [m.id, m]));
 const map = (id: string): MapDef => byId.get(id)!;
@@ -219,5 +222,86 @@ describe('planned.ts の かわり（sp）', () => {
     const standIns = new Set(calls.map((c) => c.standIn));
     const dexed = new Set(MIHATE_DEX);
     for (const s of standIns) if (!dexed.has(s)) expect(used.has(s), `${s} は かわり だった 種族（ミハテ図鑑に ない）`).toBe(false);
+  });
+});
+
+// ------------------------------------------------------------ 足した 依頼の 台本（にせの ScriptCtx）
+interface Fake { s: ScriptCtx; flags: Record<string, boolean>; log: string[]; quests: Record<string, string> }
+function fake(o: { flags?: Record<string, boolean>; quests?: Record<string, string>; time?: string; yes?: boolean; has?: string[] } = {}): Fake {
+  const flags: Record<string, boolean> = { ...(o.flags ?? {}) };
+  const quests: Record<string, string> = { ...(o.quests ?? {}) };
+  const log: string[] = [];
+  const impl: Partial<Record<keyof ScriptCtx, unknown>> = {
+    flag: (f: string) => !!flags[f],
+    set: (f: string, v = true) => { flags[f] = v; },
+    say: async (t: string) => { log.push(`say:${t}`); },
+    yesno: async () => o.yes ?? true,
+    time: () => o.time ?? 'day',
+    clock: () => ({ day: 0, minute: 0, real: false }),
+    has: (it: string) => (o.has ?? []).includes(it),
+    quest: (id: string) => quests[id] ?? 'locked',
+    questStart: async (id: string) => { log.push(`start:${id}`); quests[id] = 'active'; return true; },
+    questClaim: async (id: string) => { log.push(`claim:${id}`); quests[id] = 'claimed'; return true; },
+    warp: async (m: string, x: number, y: number) => { log.push(`warp:${m}:${x}:${y}`); },
+    give: async (it: string, n = 1) => { log.push(`give:${it}:${n}`); },
+  };
+  const s = new Proxy(impl, { get: (t, k: string) => (k in t ? t[k as keyof ScriptCtx] : (..._a: unknown[]) => Promise.resolve(undefined)) }) as unknown as ScriptCtx;
+  return { s, flags, log, quests };
+}
+
+describe('Q51 ときの しま（ノロシの ていきせん）', () => {
+  const sailor = () => npc('noroshi', 'ferry_sailor');
+  it('ひるは のせない。よるに のると 依頼を うけて よるの しまへ。ついたら ほうこくで おれい', async () => {
+    const day = fake({ quests: { mh_q51: 'available' }, time: 'day' });
+    await sailor().script!(day.s);
+    expect(day.log.some((l) => l.startsWith('warp:'))).toBe(false);
+    const night = fake({ quests: { mh_q51: 'available' }, time: 'night' });
+    await sailor().script!(night.s);
+    expect(night.log).toContain('start:mh_q51');
+    const warp = night.log.find((l) => l.startsWith('warp:'))!;
+    const [, to, x, y] = warp.split(':');
+    expect(to).toBe('mishirazu_yoru');
+    expect(staticBlocked(parseMap(map(to)), Number(x), Number(y), {})).toBe(false);
+    const q = MIHATE_QUESTS_ALL.find((d) => d.id === 'mh_q51')!;
+    expect(q.steps[0].done).toEqual({ visited: 'mishirazu_yoru' });
+    const done = fake({ quests: { mh_q51: 'done' }, time: 'day' });
+    await sailor().script!(done.s);
+    expect(done.log).toContain('claim:mh_q51');
+  });
+
+  it('きりの あいだは ふねを ださない', async () => {
+    const f = fake({ quests: { mh_q51: 'available' }, time: 'night', flags: { [CL.noroshiFog]: true } });
+    await sailor().script!(f.s);
+    expect(f.log.some((l) => l.startsWith('warp:'))).toBe(false);
+  });
+});
+
+describe('Q12・Q36 手合わせ所の 5 にん ぬき', () => {
+  it('しはんに はなすと うけて、5 にんと でし頭に かつと ほうこく', async () => {
+    for (const [m, id] of [['motoi_dojo', 'mh_q12'], ['yotsutsuji_dojo', 'mh_q36']] as const) {
+      const f = fake({ quests: { [id]: 'available' } });
+      const base = f.s;
+      // 勝負は ぜんぶ かつ・証は 8
+      const s = new Proxy(base as object, {
+        get: (t, k: string) => (k === 'battle' ? async () => true : k === 'badges' ? () => 8 : k === 'getVar' ? () => 0 : (t as Record<string, unknown>)[k]),
+      }) as ScriptCtx;
+      await npc(m, 'dojo_master').script!(s);
+      expect(f.log, m).toContain(`start:${id}`);
+      expect(f.flags[dojoQuestFlag(id)], m).toBe(true);
+      expect(f.log, m).toContain(`claim:${id}`);
+    }
+  });
+});
+
+describe('いりえの 古地図①（伝承 #2）', () => {
+  it('うきぐが あれば がけの うえから こじまへ おりて よめる。なければ よめない', async () => {
+    const sign = (map('sokusen1').objects ?? []).find((o) => o.kind === 'decor' && o.x === 8 && o.y === 44) as DecorObj;
+    const no = fake();
+    await sign.script!(no.s);
+    expect(no.flags[COVE_MAP_FLAG]).toBeFalsy();
+    const yes = fake({ has: ['ukigu'] });
+    await sign.script!(yes.s);
+    expect(yes.flags[COVE_MAP_FLAG]).toBe(true);
+    expect(yes.log.join('')).toContain('しまの てんが');
   });
 });
