@@ -376,7 +376,10 @@ const DORM: MapDef = {
     } },
     { kind: 'decor', x: 9, y: 2, sprite: 'bed', solid: true, script: bedScript },
     { kind: 'decor', x: 9, y: 3, sprite: 'bed', solid: true, script: bedScript },
-    { kind: 'decor', x: 6, y: 2, sprite: 'desk', solid: true, text: 'しろい かみが ひろげてある。\nここに じぶんの ちずを かいていこう。' },
+    { kind: 'decor', x: 6, y: 2, sprite: 'desk', solid: true, hideIf: 'mh_game_clear', text: 'しろい かみが ひろげてある。\nここに じぶんの ちずを かいていこう。' },
+    // クリアの あと（エンディングの さいごの 場面。tensoku/events.ts）: よはくの ある ちず
+    { kind: 'decor', x: 6, y: 2, sprite: 'desk', solid: true, showIf: 'mh_game_clear',
+      text: 'よはくの ある ちずが ひろげてある。\nよはくは まだ みぬ もの の ため。' },
     { kind: 'decor', x: 7, y: 2, sprite: 'pc', solid: true, script: pcScript },
     { kind: 'decor', x: 4, y: 2, sprite: 'window', text: 'まどから ヒトスジがわが みえる。\nきたへ ずっと つづいている。' },
     { kind: 'decor', x: 1, y: 2, sprite: 'bookshelf', solid: true, text: 'みならいの せんぱいたちが\nのこして いった ほんが ならぶ。' },
