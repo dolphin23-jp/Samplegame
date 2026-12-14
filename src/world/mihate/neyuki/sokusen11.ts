@@ -10,6 +10,7 @@ import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { auroraGone, northGuardScript } from './events';
 import { clearUnder } from './clear';
+import { SNOW_GROUND } from './look';
 
 const W = 40;
 const H = 64;
@@ -88,6 +89,7 @@ export const SOKUSEN11: MapDef = {
   bgm: 'mh_route_b',
   ambience: [{ id: 'wind_plains', weather: ['blizzard'] }, { id: 'wind_plains', volume: 0.6 }],
   rows: clearUnder(terrain(), OBJS),
+  groundTex: SNOW_GROUND,
   objects: OBJS,
   onEnter: auroraGone,
   warps: [

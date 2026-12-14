@@ -15,6 +15,7 @@ import { Grid, noise, smooth } from '../hatenashi/grid';
 import { LM, NF } from './flags';
 import { auroraGone, gaugeScript, shirubeScript, thinIceScript, zarameCreekScript } from './events';
 import { clearUnder } from './clear';
+import { SNOW_GROUND } from './look';
 
 const W = 88;
 const H = 88;
@@ -214,6 +215,7 @@ export const NEYUKI: MapDef = {
     { id: 'wind_plains', volume: 0.5 },
   ],
   rows: clearUnder(TER.rows, OBJS),
+  groundTex: SNOW_GROUND,
   tides: { layer: TER.layer },
   objects: OBJS,
   onEnter: auroraGone,

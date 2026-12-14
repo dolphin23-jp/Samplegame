@@ -16,6 +16,7 @@ import { CAST } from '../cast';
 import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { AM, LM } from './flags';
+import { HIGHLAND_GROUND, HIGHLAND_LOOK, highlandScenery } from './look';
 import {
   arriveScript, childScript, courseFlagScript, fogUntilKasure, padSeenScript, raceFlagScript, rockTalkScript, shirubeScript,
   towerDoorScript, towerStoneScript, viewScript,
@@ -304,6 +305,7 @@ function objects(): MapObj[] {
 }
 
 const OBJS = objects();
+const ROWS = clearUnder(terrain(), OBJS);
 const DAY = ['morning', 'day'] as const;
 export const AMANOFUCHI: MapDef = {
   id: M, name: 'あまのふち', theme: 'highland', area: 'highland', battleBg: 'mountain',
@@ -312,8 +314,11 @@ export const AMANOFUCHI: MapDef = {
     { id: 'wind_plains', weather: ['storm'] },
     { id: 'wind_plains', volume: 0.55 },
   ],
-  rows: clearUnder(terrain(), OBJS),
+  rows: ROWS,
   objects: OBJS,
+  groundTex: HIGHLAND_GROUND,
+  look: HIGHLAND_LOOK,
+  scenery: highlandScenery(ROWS, 2701),
   glides: GLIDES,
   updrafts: UPDRAFTS,
   ukiiwa: LANES,

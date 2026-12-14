@@ -9,7 +9,7 @@
  *  - 試練の あと 試練の 前の みちを 下へ 歩くと 道具の 届け（../toolDelivery.ts）
  */
 import { pcScript, reliefScript, restScript } from '../../maps/common';
-import type { MapDef, MapObj, Script, ScriptCtx } from '../../types';
+import type { MapDef, MapObj, SceneryDef, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
 import { approach, item, lines, person, prop, sign } from '../hatenashi/common';
 import { Grid } from '../hatenashi/grid';
@@ -285,12 +285,41 @@ function objects(): MapObj[] {
   ];
 }
 
+/**
+ * 見るだけの 置き物（霧の しまの りょうしの むら）: もりの ふちの 木の かわりに さかなの ほしだなと うきの やま
+ * （もともと 木で 歩けない マス。cover で 木は 描かない）、はまと 草に ほした あみと まいた なわ（地面に はりつく）
+ */
+const SCENERY: SceneryDef[] = [
+  { sprite: 'fish_rack', x: 4, y: 17, w: 2, cover: true },
+  { sprite: 'fish_rack', x: 33, y: 24, w: 2, cover: true },
+  { sprite: 'fish_rack', x: 14, y: 33, w: 2, cover: true },
+  { sprite: 'fish_rack', x: 22, y: 33, w: 2, cover: true },
+  { sprite: 'fish_rack', x: 15, y: 7, w: 2, cover: true },
+  ...([[12, 33], [19, 35], [6, 28], [31, 29], [26, 33], [27, 9], [4, 15]] as [number, number][]).map(([x, y]) => ({ sprite: 'float_heap', x, y, cover: true })),
+  { sprite: 'net_spread', x: 14, y: 36, w: 2, flat: true },
+  { sprite: 'net_spread', x: 23, y: 35, w: 2, flat: true },
+  { sprite: 'net_spread', x: 25, y: 26, w: 2, flat: true },
+  { sprite: 'net_spread', x: 9, y: 9, w: 2, flat: true },
+  { sprite: 'rope_coil', x: 18, y: 37, flat: true },
+  { sprite: 'rope_coil', x: 35, y: 22, flat: true },
+  { sprite: 'rope_coil', x: 6, y: 13, flat: true },
+];
+
 export const MITSUKE: MapDef = {
   id: M, name: 'ミツケじま', theme: 'fog_sea', bgm: BGM_MITSUKE, area: AREA, battleBg: 'beach',
   ambience: AMB,
   townMap: { x: 0.19, y: 0.14 },
   rows: rows(),
   objects: objects(),
+  // 霧の しまの りょうしの むら: あおみどりの はまくさ・砂に はった 板の みち・色あせた こけらぶきの やね
+  groundTex: { grass: 'dunegrass', grassDark: 'dunegrass_dark', path: 'sand' },
+  look: {
+    path: 'boardwalk',
+    buildings: 'weathered',
+    treeTint: 'fog',
+    flowers: [['#eef4f2', '#b8c8c8'], ['#f0e8c8', '#c8b890']],
+  },
+  scenery: SCENERY,
   warps: [
     { x: VILLAGE_EAST.x, y: VILLAGE_EAST.y - 1, to: MAP.sea, tx: 0, ty: 0, entry: 'from_mitsuke' },
     { x: VILLAGE_EAST.x, y: VILLAGE_EAST.y, to: MAP.sea, tx: 0, ty: 0, entry: 'from_mitsuke' },
@@ -319,6 +348,8 @@ function room(id: string, name: string, door: { x: number; y: number }, objs: Ma
       '||||||||||',
     ],
     objects: [prop('rug', 3, 3, { solid: false }), ...objs],
+    // かべの あみと ガラスの うき・かい（見るだけ。かべの マス）
+    scenery: [{ sprite: 'wall_net', x: 5, y: 1, w: 2 }, { sprite: 'wall_oars', x: 8, y: 1 }],
     warps: [{ x: 4, y: 6, to: M, tx: door.x, ty: door.y + 1, facing: 'down' }],
   };
 }

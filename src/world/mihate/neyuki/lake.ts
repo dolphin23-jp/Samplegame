@@ -14,6 +14,7 @@ import { Grid, noise, smooth } from '../hatenashi/grid';
 import { LM, NF } from './flags';
 import { auroraGone, auroraStoneScript, islandScript, kasureScript, lakeStoneScript } from './events';
 import { clearUnder } from './clear';
+import { SNOW_GROUND } from './look';
 
 const W = 40;
 const H = 40;
@@ -127,6 +128,7 @@ export const NEYUKI_LAKE: MapDef = {
   bgm: 'mh_taiga', bgmNight: 'mh_taiga_night',
   ambience: [{ id: 'wind_plains', weather: ['blizzard'] }, { id: 'wind_plains', volume: 0.6 }],
   rows: clearUnder(TER.rows, OBJS),
+  groundTex: SNOW_GROUND,
   tides: { layer: TER.layer },
   objects: OBJS,
   onEnter: auroraGone,

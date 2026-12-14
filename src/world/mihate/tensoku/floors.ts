@@ -10,7 +10,7 @@
  *  てっぺん（てんそくぎの ま。雲の 上の まるい 台）: 刻みの主 → よはくの しるべ → 雲の通い路 → エンディング
  * 四方守の 曲は mh_leader_battle（専用の 曲が できるまで。docs/v2/MUSIC.md §2）、てっぺんも mh_tower。
  */
-import type { DecorObj, MapDef, MapObj, Script } from '../../types';
+import type { DecorObj, MapDef, MapObj, SceneryDef, Script } from '../../types';
 import { CAST } from '../cast';
 import { item, prop, sign } from '../hatenashi/common';
 import { Grid } from '../hatenashi/grid';
@@ -218,10 +218,27 @@ const OBJ_5F: MapObj[] = [
   sign(18, 1, 'まどの そとに くもの うみ。\nこの うえが てんそくぎの ま。', { style: 'none' }),
   item('tensoku_5f', 1, 21, 20, 'revive', { count: 2 }),
 ];
+/**
+ * 5F の かざり（見るだけ）: 4 本の はしらの 上に 天球儀、きたの かべに 星の たれまくと 星図と 雲の うみの まど、
+ * 床の まんなかに 方位と 星の 象嵌と 小さな 星。はしらと かべ（もともと 歩けない マス）と 床の もようだけ
+ */
+const PILLARS_5F: [number, number][] = [[6, 5], [17, 5], [6, 13], [17, 13]];
+const SCENERY_5F: SceneryDef[] = [
+  ...PILLARS_5F.map(([x, y]) => ({ sprite: 'brass_orrery', x, y })),
+  ...[4, 9, 14, 19].map((x) => ({ sprite: 'star_banner', x, y: 1 })),
+  { sprite: 'wall_starmap', x: 6, y: 1, w: 3 },
+  ...[15, 16, 17].map((x) => ({ sprite: 'sky_window', x, y: 1 })),
+  ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 19, 20, 21].map((y) => ({ sprite: 'carpet_runner', x: MID, y, flat: true })),
+  { sprite: 'brass_inlay', x: MID - 2, y: 13, w: 5, h: 5, flat: true },
+  { sprite: 'const_inlay', x: 2, y: 18, w: 3, h: 3, flat: true },
+  { sprite: 'const_inlay', x: 19, y: 18, w: 3, h: 3, flat: true },
+  ...([[8, 11], [15, 11], [8, 19], [15, 19], [3, 14], [20, 14], [3, 8], [20, 8]] as [number, number][]).map(([x, y]) => ({ sprite: 'star_inlay', x, y, flat: true })),
+];
 export const TENSOKU_5F: MapDef = {
   id: 'tensoku_5f', name: 'いんちょうの ま', ...COMMON, groundTex: tex('tower_brass'),
   rows: ROWS_5F,
   objects: OBJ_5F,
+  scenery: SCENERY_5F,
   warps: stairs(5, true),
   entries: { ...fromBelow(5), ...fromAbove(5, true) },
 };

@@ -193,8 +193,22 @@ export function propImage(art: FieldArt, name: string): Img {
   return propCache.get(name)!;
 }
 
-/** 建物の絵（家の赤・青は既存の絵。ほかは仮の絵 → 絵ができたら差し替わる） */
-export function buildingImage(name: string, w: number, h: number): Img {
+const variantCache = new Map<string, { src: Img; out: HTMLCanvasElement }>();
+
+/**
+ * 建物の絵（家の赤・青は既存の絵。ほかは仮の絵 → 絵ができたら差し替わる）。
+ * variant を わたすと 色を かえた 絵（MapDef.look.buildings。もとの 絵が かわったら 作りなおす）
+ */
+export function buildingImage(name: string, w: number, h: number, variant?: 'weathered'): Img {
+  if (variant) {
+    const src = buildingImage(name, w, h);
+    const key = name + '@' + variant;
+    const v = variantCache.get(key);
+    if (v && v.src === src) return v.out;
+    const out = tint(src, variant);
+    variantCache.set(key, { src, out });
+    return out;
+  }
   const hit = bldCache.get(name);
   if (hit) return hit;
   if (!bldLoading.has(name)) {

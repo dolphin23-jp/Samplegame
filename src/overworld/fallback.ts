@@ -242,10 +242,29 @@ export function snowify(img: CanvasImageSource & { width: number; height: number
 }
 
 /** 色調を変える */
-export function tint(img: CanvasImageSource & { width: number; height: number }, mode: 'green' | 'yellow' | 'ash' | 'dry' | 'teal'): HTMLCanvasElement {
-  return mapPixels(img, (r, g, b) => {
+export function tint(
+  img: CanvasImageSource & { width: number; height: number },
+  mode: 'green' | 'yellow' | 'ash' | 'dry' | 'teal' | 'sea' | 'fog' | 'alpine' | 'weathered',
+): HTMLCanvasElement {
+  const ih = img.height;
+  return mapPixels(img, (r, g, b, x, y) => {
     const [h, s, l] = rgbToHsl(r, g, b);
     switch (mode) {
+      // しおかぜの はいみどり（草むら）
+      case 'sea': if (h > 0.12 && h < 0.5) return hslToRgb(0.34 + (h - 0.12) * 0.2, s * 0.2, l * 0.98); return null;
+      // 霧の しまの あおみどり（木）
+      case 'fog': if (h > 0.12 && h < 0.55) return hslToRgb(0.43 + (h - 0.3) * 0.25, s * 0.5, l * 0.97); return null;
+      // 高原の かれ草いろ
+      case 'alpine': if (h > 0.12 && h < 0.45) return hslToRgb(0.14 + (h - 0.12) * 0.3, s * 0.6, l * 1.04); return null;
+      // しおかぜで 色あせた 建物: 上の 半分の 色の こい ところ（やね）は はいいろの こけらぶき、ほかは 色を うすく
+      case 'weathered': {
+        const wood = h > 0.03 && h < 0.13 && l < 0.42;
+        if (y < ih * 0.5 && s > 0.3 && l > 0.16 && l < 0.86 && !wood) {
+          const k = hashI(x >> 2, y >> 1, 9);
+          return hslToRgb(0.07 + k * 0.05, 0.08 + k * 0.07, Math.min(0.8, l * 0.78 + 0.08));
+        }
+        return hslToRgb(h, s * 0.62, l * 0.97);
+      }
       case 'green': case 'yellow':
         // 赤い屋根だけ色を変える
         if ((h < 0.05 || h > 0.93) && s > 0.3) return hslToRgb(mode === 'green' ? 0.36 : 0.13, s * 0.9, l);

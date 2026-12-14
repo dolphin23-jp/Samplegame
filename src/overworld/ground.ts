@@ -390,6 +390,8 @@ export function groundTextures(m: MapData): string[] {
   if (kinds.has('wall')) texNames.add('rock');
   if (kinds.has('cloud')) texNames.add('cloud');
   if (kinds.has('iwall')) texNames.add('floor');
+  // 水の きしと 雲の 上の 島の 断面の 絵（書いた マップだけ）
+  if (m.def.groundTex?.soil) texNames.add('soil');
   return [...texNames];
 }
 
@@ -403,7 +405,7 @@ export function makePlan(m: MapData, tex: Record<string, Uint8ClampedArray>): Gr
   const liquids: LiquidPlan[] = [];
   const waterTiles = new Set<number>([T.WATER, T.DEEP, T.BRIDGE]);
   if (m.tiles.some((t) => t === T.WATER || t === T.DEEP)) {
-    liquids.push({ kind: 'water', test: (t) => waterTiles.has(t), bank: shoreTex(theme, tex, pa, dfTex) });
+    liquids.push({ kind: 'water', test: (t) => waterTiles.has(t), bank: tex.soil ?? shoreTex(theme, tex, pa, dfTex) });
   }
   if (m.tiles.includes(T.LAVA)) liquids.push({ kind: 'lava', test: (t) => t === T.LAVA, bank: tex.ash ?? dfTex });
   return {
@@ -557,7 +559,7 @@ export function* bakePixels(p: GroundPlan, rect: Rect): Generator<void, ChunkPix
     if ((y - rect.y) % BAND === BAND - 1) yield;
   }
   // 浮島のふち（雲の上の地面の下側に、土の断面）
-  if (p.hasCloud) islandUnderside(o, p, rect, pa ?? dfTex);
+  if (p.hasCloud) islandUnderside(o, p, rect, tex.soil ?? pa ?? dfTex);
 
   const pathF = p.layerKinds.includes('path') ? fields[p.layerKinds.indexOf('path')] : null;
   for (const f of fields) if (f !== pathF) drop(f);
@@ -838,6 +840,62 @@ function drawBridges(m: MapData, rect: Rect): { x: number; y: number; c: HTMLCan
   return { x: bx0, y: by0, c };
 }
 
+/** 草地の 小さな 花の 色（MapDef.look.flowers で かえられる） */
+const FLOWERS: [string, string][] = [['#fbf8ee', '#d8d4c4'], ['#f8d850', '#c8a030'], ['#f49ab8', '#c86a88'], ['#a8c0ff', '#7088d0']];
+
+/**
+ * 板の みち（MapDef.look.path 'boardwalk'。道の マスに 板を はる）。
+ * 道が よこに つづく マスは たての 板（あるく 向きに よこぎる）、ほかは よこの 板。となりの 道へは すきま なく つなぐ
+ */
+function boardwalk(g: CanvasRenderingContext2D, m: MapData, tx: number, ty: number): void {
+  const isP = (x: number, y: number) => tileAt(m, x, y) === T.PATH;
+  const l = isP(tx - 1, ty), r = isP(tx + 1, ty), u = isP(tx, ty - 1), d = isP(tx, ty + 1);
+  const across = (l || r) && !(u || d);
+  const x0 = tx * TILE + (l ? 0 : 3);
+  const x1 = tx * TILE + TILE - (r ? 0 : 3);
+  const y0 = ty * TILE + (u ? 0 : 3);
+  const y1 = ty * TILE + TILE - (d ? 0 : 3);
+  // した の 影
+  g.fillStyle = 'rgba(30,36,34,0.45)';
+  g.fillRect(x0 + 1, y0 + 2, x1 - x0, y1 - y0);
+  const plank = (i: number) => {
+    const k = hash(tx * 7 + i, ty, 81);
+    return k < 0.33 ? ['#9a8266', '#b89e7e', '#5a4636'] : k < 0.66 ? ['#8a7460', '#a68e74', '#4e3e32'] : ['#a68e70', '#c4aa88', '#604c3a'];
+  };
+  const N = 4;
+  for (let i = 0; i < N; i++) {
+    const [mid, hi, lo] = plank(i);
+    if (across) {
+      // たての 板（よこに ならべる）。8 ドット はば
+      const px = tx * TILE + i * 8;
+      const a = Math.max(x0, px), b = Math.min(x1, px + 8);
+      if (b - a < 2) continue;
+      g.fillStyle = mid; g.fillRect(a, y0, b - a - 1, y1 - y0);
+      g.fillStyle = hi; g.fillRect(a, y0, 1, y1 - y0);
+      g.fillStyle = lo; g.fillRect(b - 2, y0, 1, y1 - y0);
+      g.fillStyle = '#2e241c'; g.fillRect(b - 1, y0, 1, y1 - y0);
+      g.fillStyle = 'rgba(40,32,26,0.8)'; g.fillRect(a + 3, y0 + 3, 1, 1); g.fillRect(a + 3, y1 - 4, 1, 1);
+    } else {
+      const py = ty * TILE + i * 8;
+      const a = Math.max(y0, py), b = Math.min(y1, py + 8);
+      if (b - a < 2) continue;
+      g.fillStyle = mid; g.fillRect(x0, a, x1 - x0, b - a - 1);
+      g.fillStyle = hi; g.fillRect(x0, a, x1 - x0, 1);
+      g.fillStyle = lo; g.fillRect(x0, b - 2, x1 - x0, 1);
+      g.fillStyle = '#2e241c'; g.fillRect(x0, b - 1, x1 - x0, 1);
+      g.fillStyle = 'rgba(40,32,26,0.8)'; g.fillRect(x0 + 3, a + 3, 1, 1); g.fillRect(x1 - 4, a + 3, 1, 1);
+    }
+  }
+  // 板の すりきれと しみ
+  if (hash(tx, ty, 82) < 0.4) { g.fillStyle = 'rgba(60,80,70,0.35)'; g.fillRect(x0 + 4 + Math.floor(hash(tx, ty, 83) * 16), y0 + 6 + Math.floor(hash(tx, ty, 84) * 14), 5, 3); }
+  // ふちの はしら・ふちどり（となりが 道で ない がわ）
+  g.fillStyle = '#3e342c';
+  if (!u) g.fillRect(x0, y0, x1 - x0, 1);
+  if (!d) g.fillRect(x0, y1 - 1, x1 - x0, 1);
+  if (!l) g.fillRect(x0, y0, 1, y1 - y0);
+  if (!r) g.fillRect(x1 - 1, y0, 1, y1 - y0);
+}
+
 /**
  * 影・草の株・花・小石・段差・階段・カウンター・マットなどを焼き込む（g は マップの ドットで 描ける ように ずらしてある）。
  * 飾りは となりの マスへ 少し はみ出すので、rect の まわり 1 マスも 描く（はみ出した ぶんだけ 絵に のこる）。
@@ -848,6 +906,8 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
   const art = gr.art;
   const pf = (x: number, y: number) => pathF!.d[(y - pathF!.y0) * pathF!.w + x - pathF!.x0];
   const open = (x: number, y: number) => !pathF || pf(x, y) < 0.4;
+  const look = m.def.look;
+  const flowers = look?.flowers ?? FLOWERS;
   const shadow = theme === 'snow' ? 'rgba(40,60,100,0.22)' : theme === 'canyon' ? 'rgba(60,20,8,0.3)' : theme === 'cave' || theme === 'volcano' ? 'rgba(0,0,0,0.35)' : 'rgba(8,28,12,0.26)';
   const tx0 = Math.max(0, rect.x / TILE - 1);
   const ty0 = Math.max(0, rect.y / TILE - 1);
@@ -866,13 +926,13 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
         const f = art.props.tufts;
         g.drawImage(f, x + Math.floor(hash(tx, ty, 8) * 4) - 1, y + 4 + Math.floor(hash(tx, ty, 9) * 4));
       }
-      if (t === T.GRASS || t === T.GRASS2) {
+      if ((t === T.GRASS || t === T.GRASS2) && flowers.length) {
         const n = hr < 0.1 ? 2 : hr < 0.3 ? 1 : 0;
         for (let k = 0; k < n; k++) {
           const fx = x + 4 + Math.floor(hash(tx, ty, 20 + k) * 24);
           const fy = y + 4 + Math.floor(hash(tx, ty, 30 + k) * 24);
           if (!open(fx, fy)) continue;
-          const pal = [['#fbf8ee', '#d8d4c4'], ['#f8d850', '#c8a030'], ['#f49ab8', '#c86a88'], ['#a8c0ff', '#7088d0']][Math.floor(hash(tx, ty, 40 + k) * 4)];
+          const pal = flowers[Math.floor(hash(tx, ty, 40 + k) * flowers.length)];
           g.fillStyle = pal[0];
           g.fillRect(fx, fy - 1, 1, 3);
           g.fillRect(fx - 1, fy, 3, 1);
@@ -882,7 +942,7 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
           g.fillRect(fx, fy + 2, 1, 1);
         }
       }
-      if (t === T.PATH || t === T.DIRT || t === T.CAVE || t === T.SAND || t === T.ASH) {
+      if ((t === T.PATH && !look?.path) || t === T.DIRT || t === T.CAVE || t === T.SAND || t === T.ASH) {
         const pebble = t === T.SAND ? ['#f0e0c8', '#fff8e8'] : t === T.CAVE || t === T.ASH ? ['#80746c', '#a09488'] : ['#c8b090', '#e8d8b8'];
         for (let k = 0; k < 3; k++) {
           if (hash(tx, ty, 50 + k) > 0.55) continue;
@@ -897,6 +957,7 @@ function decorate(g: CanvasRenderingContext2D, gr: Ground, rect: Rect, pathF: Fi
           g.fillRect(sx, sy + 1, 2, 1);
         }
       }
+      if (t === T.PATH && look?.path === 'boardwalk') boardwalk(g, m, tx, ty);
       if (t === T.SNOW && hr < 0.08) { g.fillStyle = '#ffffff'; g.fillRect(x + Math.floor(hash(tx, ty, 9) * 30), y + Math.floor(hash(tx, ty, 10) * 30), 1, 1); }
       // 段差（下向き。下の段へ飛び降りられる）
       if (t === T.LEDGE) {

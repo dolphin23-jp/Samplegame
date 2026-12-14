@@ -9,7 +9,7 @@
  *    F3 の あとは 塔（tensoku_tower。tensoku_1f へ）が あらわれ、ナガメ・ハコベが たもとへ うつる（塔の 前の 回復）
  * 島の ふちは 岩（うきぐで まわりこめない）。tests/toomi.test.ts で とどく・とじこめ なしを たしかめる。
  */
-import type { FogDef, MapDef, MapObj } from '../../types';
+import type { FogDef, MapDef, MapObj, SceneryDef } from '../../types';
 import { CAST } from '../cast';
 import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
@@ -184,14 +184,50 @@ const NORTH_FOGS: FogDef[] = [{
   first: { flag: TO.northFog, text: ['きりの おくで しろい まるの ランタンが\nゆれている。 だれかが たもつ きりだ。'] },
 }];
 
+/**
+ * 見るだけの 置き物: 草に うもれた 旧測図隊の 土台（2×2）と かけた しきいし。どれも 地面に はりつく（歩ける まま）。
+ * 草地（. ,）の 上だけに、道から はなして おく
+ */
+function scenery(rows: string[]): SceneryDef[] {
+  const out: SceneryDef[] = [];
+  const grass = (x: number, y: number) => '.,'.includes(rows[y]?.[x] ?? '~');
+  const used = new Set<string>();
+  for (let y = 2; y < H - 2; y++) {
+    for (let x = 2; x < W - 2; x++) {
+      const h = noise(x, y, 1531);
+      if (h < 0.022 && grass(x, y) && grass(x + 1, y) && grass(x, y + 1) && grass(x + 1, y + 1)
+        && ![[0, 0], [1, 0], [0, 1], [1, 1]].some(([dx, dy]) => used.has(`${x + dx},${y + dy}`))) {
+        out.push({ sprite: 'old_foundation', x, y, w: 2, h: 2, flat: true });
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) used.add(`${x + dx},${y + dy}`);
+      } else if (h > 0.955 && grass(x, y) && !used.has(`${x},${y}`)) {
+        out.push({ sprite: 'moss_slab', x, y, flat: true });
+        used.add(`${x},${y}`);
+      }
+    }
+  }
+  return out;
+}
+
 const OBJS = objects();
+const ROWS = clearUnder(terrain(), OBJS);
 const DAY = ['morning', 'day'] as const;
 export const TOOMI: MapDef = {
   id: M, name: 'トオミじま', theme: 'ruins', battleBg: 'ruins', bgm: 'mh_mystery',
   ambience: [{ id: 'rain_light', weather: ['rain', 'storm'] }, { id: 'waves_shore', volume: 0.6 }, { id: 'wind_plains', volume: 0.35 }],
-  rows: clearUnder(terrain(), OBJS),
+  rows: ROWS,
   objects: OBJS,
   fogs: NORTH_FOGS,
+  // 10 年 霧に きえていた 遺跡の 島: はいみどりの しおくさ・すりへった しきいし・しおかぜに まがった 木・くずれた 石垣・うすい もや
+  groundTex: { grass: 'seagrass', grassDark: 'seagrass_dark', ruinfloor: 'seagrass_dark', path: 'flagstone', sand: 'shingle', soil: 'shingle' },
+  look: {
+    trees: ['tree_windbent', 'tree_windbent', 'tree_windbent_s', 'tree_bare'],
+    rocks: ['rock', 'rock', 'rock', 'ruin_rubble'],
+    ruin: 'masonry',
+    tall: 'sea',
+    flowers: [['#eef0ee', '#b8c0c0'], ['#d8c8d8', '#a090a8']],
+    haze: { color: '#dfe8ea', alpha: 0.14 },
+  },
+  scenery: scenery(ROWS),
   warps: [
     { x: CAUSE_X, y: H - 1, to: 'noroshi', tx: 29, ty: 1, entry: 'from_toomi' },
     { x: CAUSE_X + 1, y: H - 1, to: 'noroshi', tx: 30, ty: 1, entry: 'from_toomi' },

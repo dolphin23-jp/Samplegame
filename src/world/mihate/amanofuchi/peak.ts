@@ -10,6 +10,7 @@ import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { fogUntilKasure, oldMapScript, peakViewScript, shirubeScript } from './events';
 import { AM } from './flags';
+import { HIGHLAND_GROUND, HIGHLAND_LOOK, highlandScenery } from './look';
 
 const W = 32;
 const H = 48;
@@ -67,16 +68,20 @@ function objects(): MapObj[] {
 }
 
 const OBJS = objects();
+const ROWS = (() => {
+  const g = terrain().map((r) => [...r]);
+  for (const o of OBJS) if (o.kind !== 'trigger' && !(o.kind === 'item' && o.hidden) && !(o.kind === 'decor' && !o.solid) && 'o"'.includes(g[o.y]?.[o.x] ?? '')) g[o.y][o.x] = '.';
+  return g.map((r) => r.join(''));
+})();
 export const AMANOFUCHI_PEAK: MapDef = {
   id: M, name: 'てんの いただき', theme: 'highland', area: 'highland', battleBg: 'mountain',
   bgm: 'mh_highland',
   ambience: { id: 'wind_plains', volume: 0.7 },
-  rows: (() => {
-    const g = terrain().map((r) => [...r]);
-    for (const o of OBJS) if (o.kind !== 'trigger' && !(o.kind === 'item' && o.hidden) && !(o.kind === 'decor' && !o.solid) && 'o"'.includes(g[o.y]?.[o.x] ?? '')) g[o.y][o.x] = '.';
-    return g.map((r) => r.join(''));
-  })(),
+  rows: ROWS,
   objects: OBJS,
+  groundTex: HIGHLAND_GROUND,
+  look: HIGHLAND_LOOK,
+  scenery: highlandScenery(ROWS, 2721),
   glides: PEAK_GLIDES,
   onEnter: fogUntilKasure,
   warps: [

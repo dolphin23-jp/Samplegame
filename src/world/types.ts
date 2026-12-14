@@ -267,8 +267,15 @@ export interface MapDef {
   dark?: boolean;
   /** くわしい 暗さ（結晶の灯・時間で かわる 暗さ・光の すじ。game/darkness.ts）。dark より 先 */
   darkness?: DarkDef;
-  /** 地面の 絵を かえる（地面の 種類 → public/sprites/field/tex_<名前>.png。例 { cave: 'crystalcave' }） */
+  /**
+   * 地面の 絵を かえる（地面の 種類 → public/sprites/field/tex_<名前>.png。例 { cave: 'crystalcave' }）。
+   * 草地の まだらは grassDark、道は path。soil を 書くと 水の きしと 雲の 上の 島の 断面を その 絵に する（省略は いままで どおり）
+   */
   groundTex?: Record<string, string>;
+  /** 区域の 見た目の こまかい えらび（省略は theme の まま。overworld/look.ts） */
+  look?: MapLook;
+  /** 見るだけの 置き物（当たり判定・しらべる ことは ない。overworld/look.ts） */
+  scenery?: SceneryDef[];
   /** 天井の ある 所（基地・神殿の 中など。indoor では ないが 時間帯の 色を かけない。overworld/fieldLight.ts） */
   roofed?: boolean;
   /** マップに入るたびに動くイベント（フラグで分岐して人を出し入れするなど） */
@@ -301,6 +308,49 @@ export interface MapDef {
   updrafts?: UpdraftDef[];
   /** うきいわ（決まった 横の 線を 時間帯で 行き来する 浮いた 岩。乗ると 向こうの 乗り場まで 運ばれる。game/ukiiwa.ts） */
   ukiiwa?: UkiiwaDef[];
+}
+
+/**
+ * 区域の 見た目の こまかい えらび（どれも 省略できる。当たり判定は かわらない）。
+ * 置き物の 名前は コードで 描く 絵（overworld/mihateArtLook.ts ほか）。
+ */
+export interface MapLook {
+  /** 木（T）の 絵（この 中から マスごとに えらぶ。省略は theme の 木） */
+  trees?: string[];
+  /** theme の 木の 色を さらに かえる: fog 霧の しまの あおみどり / sea しおかぜの はいみどり */
+  treeTint?: 'fog' | 'sea';
+  /** 岩（o）の 絵（この 中から マスごとに えらぶ） */
+  rocks?: string[];
+  /** 遺跡の 柱（R）の 絵。'masonry' は くずれた 石垣（よこに ならぶと つながる） */
+  ruin?: 'masonry';
+  /** 草むら（"）の 色: sea しおかぜの はいみどり / alpine 高原の かれ草いろ */
+  tall?: 'sea' | 'alpine';
+  /** 道（=）の 上に 描く もの: boardwalk 板の みち */
+  path?: 'boardwalk';
+  /** 草地の 小さな 花の 色（省略は いろいろ。[] で 描かない） */
+  flowers?: [string, string][];
+  /** 建物の 絵の 色: weathered しおかぜで 色あせた こけらぶきの やね */
+  buildings?: 'weathered';
+  /** 画面に うすく ながれる もや（色と こさ 0〜1） */
+  haze?: { color: string; alpha: number };
+}
+
+/**
+ * 見るだけの 置き物（MapDef.scenery）。objects の 置き物と 同じ ように 描くが、当たり判定も しらべる ことも ない。
+ * 立つ 絵は もともと 歩けない マス（木・岩・かべ・水・建物）に だけ 置く。flat の 絵（床の もよう）は どこでも よい。
+ * cover なら その マスの 木・岩・柱を 描かない（かわりに この 絵）。tests/scenery.test.ts が たしかめる。
+ */
+export interface SceneryDef {
+  sprite: string;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  flat?: boolean;
+  cover?: boolean;
+  /** ずらす（ドット） */
+  dx?: number;
+  dy?: number;
 }
 
 /**

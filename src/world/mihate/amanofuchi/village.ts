@@ -13,6 +13,7 @@ import { Grid, noise, smooth } from '../hatenashi/grid';
 import { toolDelivery } from '../toolDelivery';
 import { fogUntilKasure } from './events';
 import { AM, LM, Q } from './flags';
+import { HIGHLAND_GROUND, HIGHLAND_LOOK, highlandScenery } from './look';
 
 const W = 40;
 const H = 40;
@@ -242,17 +243,26 @@ function objects(): MapObj[] {
 }
 
 const OBJS = objects();
+const ROWS = (() => {
+  // 人・看板・置き物の 下の 木と 草を どける
+  const g = terrain().map((r) => [...r]);
+  for (const o of OBJS) if (o.kind !== 'building' && o.kind !== 'trigger' && 'T"'.includes(g[o.y]?.[o.x] ?? '')) g[o.y][o.x] = '.';
+  return g.map((r) => r.join(''));
+})();
 export const ITADAKI: MapDef = {
   id: M, name: 'イタダキむら', theme: 'highland', area: 'highland',
   bgm: 'mh_highland',
   ambience: [{ id: 'wind_plains', weather: ['storm'] }, { id: 'wind_plains', volume: 0.35 }],
-  rows: (() => {
-    // 人・看板・置き物の 下の 木と 草を どける
-    const g = terrain().map((r) => [...r]);
-    for (const o of OBJS) if (o.kind !== 'building' && o.kind !== 'trigger' && 'T"'.includes(g[o.y]?.[o.x] ?? '')) g[o.y][o.x] = '.';
-    return g.map((r) => r.join(''));
-  })(),
+  rows: ROWS,
   objects: OBJS,
+  groundTex: HIGHLAND_GROUND,
+  look: HIGHLAND_LOOK,
+  // むらの ふちの もりに かざぬのの さおと いしづみ（木の マス。見るだけ）
+  scenery: [
+    ...highlandScenery(ROWS, 2711, 0.5),
+    ...([[1, 4], [1, 18], [1, 31], [4, 2], [24, 2], [34, 2]] as [number, number][]).map(([x, y]) => ({ sprite: 'streamer_pole', x, y, cover: true })),
+    ...([[1, 8], [1, 25], [9, 2], [29, 2]] as [number, number][]).map(([x, y]) => ({ sprite: 'cairn_grey', x, y, cover: true })),
+  ],
   onEnter: fogUntilKasure,
   warps: [
     { x: 0, y: 20, to: 'amanofuchi', tx: 94, ty: 10, entry: 'from_itadaki' },

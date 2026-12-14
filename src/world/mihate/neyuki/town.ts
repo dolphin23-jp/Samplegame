@@ -13,6 +13,7 @@ import { toolDelivery } from '../toolDelivery';
 import { auroraGone, cabinJournalScript, hutScript, zarameCabinScript } from './events';
 import { NF, Q } from './flags';
 import { clearUnder } from './clear';
+import { SNOW_GROUND } from './look';
 
 const W = 40;
 const H = 40;
@@ -216,6 +217,7 @@ export const SHIRAKABA: MapDef = {
   bgm: 'mh_shirakaba',
   ambience: [{ id: 'wind_plains', weather: ['blizzard'] }, { id: 'campfire', time: ['evening', 'night'], volume: 0.5 }, { id: 'wind_plains', volume: 0.3 }],
   rows: clearUnder(terrain(), OBJS),
+  groundTex: SNOW_GROUND,
   objects: OBJS,
   onEnter: auroraGone,
   warps: [

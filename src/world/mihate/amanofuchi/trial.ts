@@ -11,6 +11,7 @@ import { CAST, talk } from '../cast';
 import { prop, sign } from '../hatenashi/common';
 import { Grid } from '../hatenashi/grid';
 import { AM, BADGE_ITADAKI } from './flags';
+import { HIGHLAND_GROUND, HIGHLAND_LOOK } from './look';
 
 const TW = 28;
 const TH = 32;
@@ -137,6 +138,8 @@ export const TRIAL_ITADAKI: MapDef = {
   ambience: { id: 'wind_plains', volume: 0.5 },
   rows: terrain(),
   objects: objects(),
+  groundTex: HIGHLAND_GROUND,
+  look: HIGHLAND_LOOK,
   glides: TRIAL_GLIDES,
   updrafts: TRIAL_UPDRAFTS,
   warps: [
