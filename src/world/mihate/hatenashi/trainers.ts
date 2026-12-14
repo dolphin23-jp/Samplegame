@@ -35,7 +35,7 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     intro: 'あぜの かどを ぜんぶ はかってるの！\nじゃまするなら しょうぶ！',
     lose: 'あーあ、 なんかい はかったか\nわすれちゃった……。',
     after: 'しげみは ナタで きりひらけるよ。\nもらった でしょ？' },
-  { id: 'mh_s4_pair', cls: 'はたけの ふうふ', name: 'イネと ムギ', sprite: 'mh_farmer', sprite2: 'lass', format: 'double', ...ROUTE,
+  { id: 'mh_s4_pair', cls: 'はたけの ふうふ', name: 'イネと ムギ', sprite: 'mh_farmer', sprite2: 'mh_reedcutter', format: 'double', ...ROUTE,
     party: [mon('kayane', 10), mon('pettan', 10), mon('horewan', 9)],
     intro: 'ふうふで そだてた こたち です！\nふたり いっしょに どうぞ！',
     lose: 'まいった まいった。\nことしは ふさく だなあ。',

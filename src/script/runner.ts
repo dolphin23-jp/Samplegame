@@ -61,6 +61,7 @@ export class ScriptRunner {
   private afterScripts(): void {
     const { save, remind } = this.after;
     this.after = { save: false, remind: false };
+    this.field.badgeShow = null;
     if (save) void autosave(this.game);
     if (remind) remindExport(this.game);
     // 依頼の 段が おわった ときの イベント（あれば）
@@ -80,8 +81,12 @@ export class ScriptRunner {
     const g = this.game;
     const f = this.field;
     const save = g.save;
-    const say = (text: string, name?: string, opts?: SayOpts) =>
-      this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined, opts?.face || undefined));
+    const say = async (text: string, name?: string, opts?: SayOpts): Promise<void> => {
+      // 証を もらった あとの 1 つめの 言葉（「○○の あかしを もらった！」）が おわるまで 証の 絵を 出して おく
+      const shown = f.badgeShow;
+      await this.push<void>((done) => new MessageScene(g, this.fill(text), () => done(), name ? this.fill(name) : undefined, opts?.face || undefined));
+      if (shown && f.badgeShow === shown) f.badgeShow = null;
+    };
     /** 道具を 手に いれた ことを 知らせる（ジングルと「○○を てにいれた！」。add なら バッグにも 入れる） */
     const gotItem = async (item: string, count: number, add: boolean, verb = 'てにいれた') => {
       const it = ITEMS[item];
@@ -132,6 +137,7 @@ export class ScriptRunner {
       moneyNow: () => save.money,
       badge: async (id) => {
         addBadge(save, id);
+        f.badgeShow = { id, t: 0 };
         await g.audio.jingle('badge');
         this.after.remind = true;
       },

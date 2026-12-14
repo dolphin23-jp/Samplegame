@@ -68,7 +68,7 @@ export const SOKUSEN4: MapDef = {
     { kind: 'trainer', x: 15, y: 40, trainer: 'mh_s4_rui', sprite: 'lass', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 29, y: 16, trainer: 'mh_s4_saya', sprite: 'mh_apprentice_f', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 20, y: 51, trainer: 'mh_s4_pair', sprite: 'mh_farmer', facing: 'up', sight: 2 },
-    { kind: 'trainer', x: 21, y: 51, trainer: 'mh_s4_pair', id: 'mh_s4_pair_2', sprite: 'lass', facing: 'up', sight: 2 },
+    { kind: 'trainer', x: 21, y: 51, trainer: 'mh_s4_pair', id: 'mh_s4_pair_2', sprite: 'mh_reedcutter', facing: 'up', sight: 2 },
   ],
   warps: [
     { x: 0, y: 46, to: 'motoi', tx: 1, ty: 1, entry: 'from_sokusen4' },

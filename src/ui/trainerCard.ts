@@ -1,6 +1,8 @@
 /**
  * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの証（バッジ。体験版は 試練の 証、ミハテは しるべ守の 証）を見せる。
  * バッジの絵はコードで描く（タイプの色の円盤に、ドットで描いた模様）。どこをタップしても閉じる。
+ * ミハテの 証は 試練ごとの 模様（ひし形の しずく・車輪・手形・はり・ゆきの けっしょう・ほしの みなそこ・ひらいた 本・旗の 山）と、
+ * そくず（測図）の 地方らしく 真鍮の ふちに 東西南北の めもり。証を もらった ときにも 同じ 絵が 出る（drawBadgeGet）。
  * バトル施設の あるじに かつと、主人公の絵の 右上に やかたの しるし（銀・金）が つく。シングルは 上、ダブルは その下（矢が 2 本の しるし）。
  * 称号（save.title。うつろいの いせきの 深さ・霧守の しごと）が あれば 記録の いちばん 下に 出す。
  */
@@ -12,6 +14,7 @@ import { facilitySymbol, type FacilityFormat, type MasterKind } from '../game/fa
 import { hasBadge, hasItem, playTime } from '../game/state';
 import { TYPE_COLORS, type TypeId } from '../data/types';
 import type { SaveData } from '../save/save';
+import type { BitmapFont } from '../engine/font';
 import { UI } from './window';
 
 /** 試練の順（b1〜b8）とタイプ */
@@ -51,19 +54,75 @@ const MOTIF: Record<string, string[]> = {
     '.#.....#...', '.##....##..', '..##....##.', '..###...###', '...###...##', '...###...##',
     '...###...##', '..###...###', '..##....##.', '.##....##..', '.#.....#...',
   ],
+  // ---- ミハテの 証（試練ごとの 模様。キーは 証の id）
+  // ひし（どく。ヒシの しっち）: ひし形の わくに どくの しずく
+  mb_hishi: [
+    '.....#.....', '....###....', '...##.##...', '..##.#.##..', '.##..#..##.', '##..###..##',
+    '.##.###.##.', '..##.#.##..', '...##.##...', '....###....', '.....#.....',
+  ],
+  // わだち（ノーマル。隊商の 道）: 車輪
+  mb_wadachi: [
+    '...#####...', '.##+.#.+##.', '.#.+.#.+.#.', '#+..+#+..+#', '#...###...#', '#####+#####',
+    '#...###...#', '#+..+#+..+#', '.#.+.#.+.#.', '.##+.#.+##.', '...#####...',
+  ],
+  // べに（じめん。べにの がけ）: 顔料で おした 手形
+  mb_beni: [
+    '....#.#....', '..#.#.#.#..', '..#.#.#.#..', '..#.#.#.#..', '#.#######..', '##########.',
+    '.#####+###.', '..###+++##.', '..####+###.', '...######..', '....####...',
+  ],
+  // はり（はがね。ヤスリの 工房）: 方位の はり（北が 明るく、南が 暗い）
+  mb_hari: [
+    '.....#.....', '....###....', '....###....', '...#####...', '...#####...', '##..#+#..##',
+    '...+++++...', '...+++++...', '....+++....', '....+++....', '.....+.....',
+  ],
+  // こおりあな（こおり。こおりの ほらあな）: ゆきの けっしょう
+  mb_kooriana: [
+    '.....#.....', '.#..###..#.', '..#..#..#..', '.#.#.#.#.#.', '....###....', '####+++####',
+    '....###....', '.#.#.#.#.#.', '..#..#..#..', '.#..###..#.', '.....#.....',
+  ],
+  // ほしぞこ（エスパー。地の 底の 星空）: 星と、みなそこに うつる 星
+  mb_hoshizoko: [
+    '.....#.....', '....###....', '.#########.', '...#####...', '..##...##..', '...........',
+    '..#######..', '.#+++#+++#.', '#++#####++#', '.#+++#+++#.', '..#######..',
+  ],
+  // おとぎ（フェアリー。かたりべの しま）: ひらいた 本と きらめき
+  mb_otogi: [
+    '.....#.....', '....#+#....', '.....#.....', '...........', '.###...###.', '#####.#####',
+    '#+++#.#+++#', '#####.#####', '#+++#.#+++#', '#####+#####', '..#######..',
+  ],
+  // いただき（かくとう。トウゲの やま）: 旗を たてた 山の いただき
+  mb_itadaki: [
+    '.....####..', '.....###...', '.....#.....', '.....#.....', '....###....', '...##+##...',
+    '..##+++##..', '..#+++++#..', '.##+++++##.', '##+++++++##', '###########',
+  ],
 };
 
-/** ミハテ地方の 8 つの 証（STORY §3 の しるべ守の 順）。模様の ない タイプは 色の 円盤だけ */
-export const MIHATE_BADGES: { id: string; type: TypeId }[] = [
-  { id: 'mb_hishi', type: 'poison' }, { id: 'mb_wadachi', type: 'normal' }, { id: 'mb_beni', type: 'ground' },
-  { id: 'mb_hari', type: 'steel' }, { id: 'mb_kooriana', type: 'ice' }, { id: 'mb_hoshizoko', type: 'psychic' },
-  { id: 'mb_otogi', type: 'fairy' }, { id: 'mb_itadaki', type: 'fighting' },
+/** ミハテ地方の 8 つの 証（STORY §3 の しるべ守の 順）。模様は MOTIF[id]（試練ごと） */
+export const MIHATE_BADGES: { id: string; type: TypeId; name: string }[] = [
+  { id: 'mb_hishi', type: 'poison', name: 'ひしの あかし' }, { id: 'mb_wadachi', type: 'normal', name: 'わだちの あかし' },
+  { id: 'mb_beni', type: 'ground', name: 'べにの あかし' }, { id: 'mb_hari', type: 'steel', name: 'はりの あかし' },
+  { id: 'mb_kooriana', type: 'ice', name: 'こおりあなの あかし' }, { id: 'mb_hoshizoko', type: 'psychic', name: 'ほしぞこの あかし' },
+  { id: 'mb_otogi', type: 'fairy', name: 'おとぎの あかし' }, { id: 'mb_itadaki', type: 'fighting', name: 'いただきの あかし' },
 ];
 
+/** 証 1 つの 絵の もと（タイプの 色・模様の キー）。体験版の b1〜b8 は タイプの 模様、ミハテの mb_* は 証ごとの 模様 */
+export function badgeLook(id: string): { type: TypeId; motif: string } | null {
+  const mb = MIHATE_BADGES.find((b) => b.id === id);
+  if (mb) return { type: mb.type, motif: mb.id };
+  const m = /^b([1-8])$/.exec(id);
+  if (m) { const type = BADGE_TYPES[Number(m[1]) - 1]; return { type, motif: type }; }
+  return null;
+}
+
 /** カードに ならべる 証（地方ごと）。体験版は 試練の 証 b1〜b8 */
-export function cardBadges(s: SaveData): { id: string; type: TypeId; owned: boolean }[] {
-  const list = s.campaign === 'mihate' ? MIHATE_BADGES : BADGE_TYPES.map((type, i) => ({ id: `b${i + 1}`, type }));
-  return list.map((b) => ({ ...b, owned: hasBadge(s, b.id) }));
+export function cardBadges(s: SaveData): { id: string; type: TypeId; motif: string; owned: boolean }[] {
+  const ids = s.campaign === 'mihate' ? MIHATE_BADGES.map((b) => b.id) : BADGE_TYPES.map((_, i) => `b${i + 1}`);
+  return ids.map((id) => ({ id, ...badgeLook(id)!, owned: hasBadge(s, id) }));
+}
+
+/** 模様の 形（テスト用。どれも 11×11、'#'・'+'・'.' だけ） */
+export function badgeMotif(key: string): string[] | undefined {
+  return MOTIF[key];
 }
 
 const CARD = { x: 36, y: 20, w: 568, h: 320 };
@@ -189,7 +248,7 @@ export class TrainerCardScene extends Scene {
     ctx.fillRect(x + 20, by + 22, w - 40, 72);
     badges.forEach((b, i) => {
       const cx = x + 54 + i * 66;
-      drawBadge(ctx, cx, by + 58, b.type, b.owned, (this.t + i * 23) % 180);
+      drawBadge(ctx, cx, by + 58, b.type, b.owned, (this.t + i * 23) % 180, b.motif);
     });
   }
 }
@@ -210,8 +269,11 @@ function shade(hex: string, k: number): string {
   return `rgb(${ch((n >> 16) & 255)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
 }
 
-/** 試練の証 1 つ。持っていなければ、はめこむ くぼみだけ */
-export function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number, type: TypeId, owned: boolean, t = 0): void {
+/**
+ * 試練の証 1 つ。持っていなければ、はめこむ くぼみだけ。
+ * motif は 模様の キー（省略時は タイプの 模様）。ミハテの 証（mb_*）は 真鍮の ふちに 東西南北の めもりが つく
+ */
+export function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number, type: TypeId, owned: boolean, t = 0, motif?: string): void {
   if (!owned) {
     disc(ctx, cx, cy, 22, 'rgba(96,64,32,0.30)');
     disc(ctx, cx, cy + 1, 20, 'rgba(255,248,232,0.35)');
@@ -219,12 +281,23 @@ export function drawBadge(ctx: CanvasRenderingContext2D, cx: number, cy: number,
     return;
   }
   const base = TYPE_COLORS[type];
+  const mihate = motif?.startsWith('mb_') ?? false;
   disc(ctx, cx + 1, cy + 2, 22, 'rgba(40,32,24,0.35)');
-  disc(ctx, cx, cy, 22, '#283048');
-  disc(ctx, cx, cy, 20, shade(base, -0.25));
+  disc(ctx, cx, cy, 22, mihate ? '#5a3c18' : '#283048');
+  if (mihate) {
+    // 真鍮の ふち（2 ドット）と、東西南北の めもり（そくずの 地方の しるし）
+    disc(ctx, cx, cy, 21, '#c89838');
+    disc(ctx, cx, cy, 20, '#5a3c18');
+    ctx.fillStyle = '#ffe9a0';
+    ctx.fillRect(cx - 1, cy - 22, 3, 3);
+    ctx.fillRect(cx - 1, cy + 20, 3, 3);
+    ctx.fillRect(cx - 22, cy - 1, 3, 3);
+    ctx.fillRect(cx + 20, cy - 1, 3, 3);
+  }
+  disc(ctx, cx, cy, mihate ? 19 : 20, shade(base, -0.25));
   disc(ctx, cx, cy - 1, 18, base);
   disc(ctx, cx - 5, cy - 7, 6, shade(base, 0.35));
-  const mask = MOTIF[type] ?? [];
+  const mask = MOTIF[motif ?? type] ?? MOTIF[type] ?? [];
   const k = 2;
   const ox = cx - Math.floor(((mask[0]?.length ?? 0) * k) / 2);
   const oy = cy - Math.floor((mask.length * k) / 2);
@@ -277,4 +350,41 @@ export function drawFacilitySymbol(ctx: CanvasRenderingContext2D, cx: number, cy
   ctx.fillRect(-L, -5, 6, 2);
   ctx.fillRect(-L, 3, 6, 2);
   ctx.restore();
+}
+
+/**
+ * 証を もらった ときの 絵（フィールドの 上の まんなかに 出す。「○○の あかしを もらった！」の あいだ）。
+ * 証の 絵を 2 倍で、うしろに 光の わ。ミハテは 証の 名前も 出す
+ */
+export function drawBadgeGet(ctx: CanvasRenderingContext2D, font: BitmapFont, id: string, t: number): void {
+  const look = badgeLook(id);
+  if (!look) return;
+  const name = MIHATE_BADGES.find((b) => b.id === id)?.name;
+  const cx = W / 2;
+  const cy = 92;
+  const pw = 132;
+  const ph = name ? 146 : 124;
+  const x0 = cx - pw / 2;
+  const y0 = cy - 62;
+  ctx.fillStyle = '#283048';
+  ctx.fillRect(x0 + 2, y0, pw - 4, ph);
+  ctx.fillRect(x0, y0 + 2, pw, ph - 4);
+  ctx.fillStyle = '#fff4d8';
+  ctx.fillRect(x0 + 3, y0 + 3, pw - 6, ph - 6);
+  // 光の わ（ゆっくり まわる 8 本の すじ）
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((t % 360) * (Math.PI / 180) * 0.5);
+  ctx.fillStyle = 'rgba(248,200,88,0.35)';
+  for (let k = 0; k < 8; k++) {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-3, 30, 6, 22);
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(2, 2);
+  drawBadge(ctx, 0, 0, look.type, true, t % 120, look.motif);
+  ctx.restore();
+  if (name) font.drawCenter(ctx, name, cx, y0 + ph - 26, '#604828');
 }
