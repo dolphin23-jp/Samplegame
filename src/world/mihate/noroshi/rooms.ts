@@ -6,10 +6,13 @@
  */
 import type { MapDef, Script } from '../../types';
 import { restScript } from '../../maps/common';
-import { talk } from '../cast';
+import { CAST, talk } from '../cast';
 import { person } from '../hatenashi/common';
 import { mhHeal, mhHouse, mhShop } from '../chuuban/common';
 import { MH_FLAGS as F } from '../story';
+import { CL, fogNow } from '../climax/flags';
+import { BEACON3_CLIMAX_OBJECTS, defectReady, defectScene } from '../climax/noroshi';
+import { tsuzuriInn } from '../climax/letter';
 import { LATER, LMN, NO } from './flags';
 import { noroshiDojoLineup } from './trainers';
 
@@ -27,6 +30,11 @@ const beacon1Enter: Script = async (s) => {
 
 const keeper: Script = async (s) => {
   const n = 'のろしもり';
+  if (fogNow(s)) {
+    await s.say('ひが…… きえて しもうた。\nなんど つけても すぐ きりに けされる。', n);
+    await s.say('この まちの なまえも\nのどまで でて おるのに……。', n);
+    return;
+  }
   if (s.time() === 'evening' || s.time() === 'night') {
     await s.say('ひは うえで もえて おる。\nきりの うみに みちが できて おろう。', n);
     await s.say('あの ひかりの みちを たどれば\nふねは まよわん。', n);
@@ -38,18 +46,21 @@ const keeper: Script = async (s) => {
 
 /** 3 かい（のろしの 火）。ゆうがた〜よる はじめて 来たら 火の はなし。C5 の フック */
 const beacon3Enter: Script = async (s) => {
-  const lit = s.time() === 'evening' || s.time() === 'night';
+  const lit = (s.time() === 'evening' || s.time() === 'night') && !fogNow(s);
   if (lit && !s.flag(NO.beaconLit)) {
     s.set(NO.beaconLit);
     await s.say('―― のろしの ひが あかあかと\nもえている。');
     await s.say('ひかりが きりの うみに\nまっすぐ のびて いく。');
   }
-  if (s.badges() >= 7 && !s.flag(LATER.tsuzuriDefect) && s.time() === 'night') {
-    // TODO(C5): ツヅリの 寝返り（STORY.md §5.5。よる・証 7。ボカシ 2 → めんを はずし、うら にっしの うつしを わたす。mh_tsuzuri_defect）
-  }
+  // C5 ツヅリの 寝返り（STORY.md §5.5。よる・証 7。ボカシ 2 → めんを はずし、うら にっしの うつしを わたす。../climax/noroshi.ts）
+  if (defectReady(s)) await defectScene(s);
 };
 
 const fireView: Script = async (s) => {
+  if (fogNow(s)) {
+    await s.say('まどの そとは まっしろ。\nのろしの ひも きえて いる。');
+    return;
+  }
   if (s.time() !== 'evening' && s.time() !== 'night') {
     await s.say('まどの そとは しろい きりの うみ。\nひるの のろしは まだ ともって いない。');
     return;
@@ -124,11 +135,15 @@ const BEACON_3F: MapDef = {
     '||||||||||||',
   ],
   objects: [
-    { kind: 'decor', x: 5, y: 4, sprite: 'campfire', solid: true, when: NIGHT, text: 'のろしの ひ。\nあつくて ちかよれない。' },
+    // のろしの 火（C8 の 霧の あいだは きえて、霧の主が しずまると もどる）
+    { kind: 'decor', x: 5, y: 4, sprite: 'campfire', solid: true, when: NIGHT, hideIf: CL.noroshiFog, text: 'のろしの ひ。\nあつくて ちかよれない。' },
+    { kind: 'decor', x: 5, y: 4, sprite: 'campfire', solid: true, when: NIGHT, showIf: CL.kiriCalmed, text: 'のろしの ひ。\nふたたび あかあかと もえて いる。' },
+    { kind: 'decor', x: 5, y: 4, sprite: 'firewood', solid: true, when: NIGHT, showIf: CL.noroshiFog, hideIf: CL.kiriCalmed, text: 'きえた のろしの ろ。\nまきが しめって つめたい。' },
     { kind: 'decor', x: 5, y: 4, sprite: 'firewood', solid: true, when: { time: ['morning', 'day'] }, text: 'のろしの ろ。\nまきが くまれて いる。' },
     { kind: 'decor', x: 5, y: 2, sprite: 'window', solid: true, script: fireView },
     { kind: 'decor', x: 8, y: 2, sprite: 'window', solid: true, script: fireView },
     { kind: 'trainer', x: 8, y: 5, trainer: 'mh_grunt_no_b', sprite: 'mh_yohaku_f', facing: 'left', sight: 3, when: NIGHT },
+    ...BEACON3_CLIMAX_OBJECTS,
   ],
   warps: [{ x: 0, y: 2, to: 'noroshi_beacon_2f', tx: 1, ty: 2, facing: 'right' }],
   onEnter: beacon3Enter,
@@ -253,7 +268,8 @@ const DOJO: MapDef = {
 // ------------------------------------------------------------ やどや・いえ・いこいのいえ・よろずや
 const innkeeper: Script = async (s) => {
   const n = 'やどの あるじ';
-  await s.say('きりの うみの やど へ ようこそ。\nまどから のろしが みえますよ。', n);
+  if (fogNow(s)) await s.say('いらっしゃい。 ここは…… ええと、\nやど です。 まちの なまえが でて こなくて。', n);
+  else await s.say('きりの うみの やど へ ようこそ。\nまどから のろしが みえますよ。', n);
   if (!(await s.yesno('やどで やすみますか？'))) { await s.say('また どうぞ。', n); return; }
   await s.fadeOut(16);
   await s.heal();
@@ -268,6 +284,8 @@ const INN: MapDef = {
     { kind: 'decor', x: 6, y: 2, sprite: 'bed', solid: true },
     { kind: 'decor', x: 8, y: 2, sprite: 'bed', solid: true },
     person(2, 5, 'sailor', { facing: 'right', text: 'きりで ふねが でない ひは\nここで ひと やすみ さ。' }),
+    // C5 の あとの ツヅリ（依頼 Q52 ツヅリの てがみ。../climax/letter.ts）
+    { kind: 'npc', id: 'tsuzuri_inn', x: 7, y: 4, sprite: CAST.tsuzuri.char, facing: 'left', move: 'still', showIf: CL.tsuzuriDefect, script: tsuzuriInn },
   ], 'b'),
   bgm: 'mh_noroshi',
 };

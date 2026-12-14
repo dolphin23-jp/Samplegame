@@ -179,6 +179,11 @@ const BASE: ItemData[] = [
   I({ id: 'tm_fairy', name: 'まきもの ゆめいろのひかり', pocket: 'tm', price: 0, tmMove: 'yumeiro_hikari', desc: 'ゆめいろのひかりを おぼえさせる まきもの。 フェアリーの なかまが おぼえられる。 なんどでも つかえる。' }),
   // ---- 本編 第3幕 東（あまのふち・イタダキむら）
   I({ id: 'tm_fighting', name: 'まきもの いきつぎパンチ', pocket: 'tm', price: 0, tmMove: 'ikitsugi_punch', desc: 'いきつぎパンチを おぼえさせる まきもの。 かくとうの なかまが おぼえられる。 なんどでも つかえる。' }),
+  // ---- 本編 第3幕の おわり（ツヅリの 寝返り・きりの ね。docs/v2/STORY.md §2.5・§5.5 C5〜C10）
+  I({ id: 'ura_nisshi', name: 'うらにっしのうつし', pocket: 'key', price: 0, desc: 'ツヅリが うつした スミナワ ハジメの うら にっし。 「わたしは そらが ほしかった」と かいてある。' }),
+  I({ id: 'kiribue_kakera', name: 'きりぶえのかけら', pocket: 'key', price: 0, desc: 'ツヅリが こわした きりぶえの かけら。 ふいても もう なにも ならない。' }),
+  I({ id: 'tsuzuri_letter', name: 'ツヅリのてがみ', pocket: 'key', price: 0, desc: 'ツヅリが はじめて いえに かいた てがみ。 モトイの スミナワ ちずてんへ とどける。' }),
+  I({ id: 'suminawa_fuda', name: 'スミナワのふだ', pocket: 'key', price: 0, desc: 'すみなわと おもりの もんが はいった ふだ。 スミナワけの ともだちの しるし。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

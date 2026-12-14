@@ -4,11 +4,11 @@
  *  - mishirazu_asa「あさの しま」（あさ・ひる）・mishirazu_yoru「よるの しま」（ゆうがた・よる）: うたの いし。
  *    よるの しまには そくずたいの ねぐらと 隊員 3 の にっし（伝承 21）
  *  - utsuroi_isle「うつろいじま」: クリア後（いまは はまだけ。いせきの とびらは とじて いる）
- *  - kiri_no_ne「きりの ね」: C9 の 場所（いまは かたち だけ。STORY.md §5.5）
+ *  - kiri_no_ne「きりの ね」（C9）は ../climax/kirinone.ts
  * ときの しまは 出口（ふなつき）に 時間の 条件が ない（窓が とじても かえれる）。
  */
 import type { MapDef, Script } from '../../types';
-import { item, person, prop, sign } from '../hatenashi/common';
+import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise } from '../hatenashi/grid';
 import { AMB, AREA, BGM, BGM_NIGHT, BLACK_SAND, MAP } from './common';
 import { LM, MI } from './flags';
@@ -193,37 +193,4 @@ export const UTSUROI_ISLE: MapDef = {
   entries: { from_sea: { x: 12, y: 21, facing: 'up' } },
 };
 
-// ------------------------------------------------------------ きりの ね（C9。いまは かたち だけ）
-const kiriRows = (() => {
-  const g = new Grid(40, 48, 'X');
-  g.ellipse(20, 26, 17, 21, '~');
-  g.paint('o', (x, y) => noise(x, y, 7341) > 0.93, '~');
-  g.rect(19, 40, 3, 8, 's');
-  g.ellipse(20, 10, 7, 4, 's');
-  g.path([[20, 40], [20, 14]], '~', 3);
-  return g.rows();
-})();
-
-/** いしぶみ（伝承 23。C9 で ひらく） */
-const tabletScript: Script = async (s) => {
-  await s.say('おおきな いしぶみ。 きりに ぬれて\nもじが ひかって いる。');
-  await s.say('「やぶれた そらを つつむ もの、\nここに ねむる」');
-};
-
-export const KIRI_NO_NE: MapDef = {
-  id: MAP.kiri, name: 'きりの ね', theme: 'fog_sea', bgm: BGM_NIGHT, area: AREA, battleBg: 'sea', weather: 'fog',
-  ambience: AMB,
-  groundTex: BLACK_SAND,
-  rows: kiriRows,
-  objects: [
-    prop('stone_tablet', 20, 8, { script: tabletScript }),
-    prop('kiri_wall', 17, 9, { solid: false }), prop('kiri_wall', 23, 9, { solid: false }),
-    person(19, 43, 'sailor', { text: 'ここから さきは きりの ぬしの ねどこ。\nいまは しずかに ねむって いる……。' }),
-  ],
-  warps: [
-    { x: 20, y: 47, to: MAP.sea, tx: 0, ty: 0, entry: 'from_kiri_no_ne' },
-    { x: 19, y: 47, to: MAP.sea, tx: 0, ty: 0, entry: 'from_kiri_no_ne' },
-    { x: 21, y: 47, to: MAP.sea, tx: 0, ty: 0, entry: 'from_kiri_no_ne' },
-  ],
-  entries: { from_mishirazu: { x: 20, y: 45, facing: 'up' } },
-};
+// きりの ね（C9）は ../climax/kirinone.ts（ミシラズの 区域に 入れる。index.ts）
