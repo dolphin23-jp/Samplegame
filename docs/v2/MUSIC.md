@@ -115,7 +115,7 @@ Lyria（Gemini）は今月の枠を使い切ったので、9 曲とも ElevenLab
 | `mh_fogsea_night` | ミシラズの うみ（夜）。`mishirazu` の `bgmNight` | 昼の曲の混ぜ直し（§5.2） | 80.0 秒 | 26.47 → 66.47 秒 | 40.0 秒（昼と同じ） | 96（昼と同じ） | 0.977 | 0 ms | -16.0 / -3.1 | 1.09 MB |
 
 - 4 回目は **11 曲・11.7 MB**（合計 52 曲・57.7 MB）。元の音は `art/bgm_raw/` に 11 こ（生成 9 こ＋混ぜ直した mp3 2 こ、14.4 MB）。指示は `art/bgm_raw/jobs_mihate_higgsfield.json`（job id つき。不採用の fogsea 1 回目も残した）。
-- **マップを作る人へ**（どのマップも まだ無い。`bgm` / `bgmNight` に書く）:
+- **マップを作る人へ**（`bgm` / `bgmNight` に書く。終章の マップは できた）:
 
 | マップ（WORLD.md §4.12〜4.16） | `bgm` | `bgmNight` | メモ |
 |---|---|---|---|
@@ -128,11 +128,11 @@ Lyria（Gemini）は今月の枠を使い切ったので、9 曲とも ElevenLab
 | `amanofuchi`、`amanofuchi_peak` | `mh_highland` | （まだ。`night_remix.py` で費用なしで作れる） | |
 | `itadaki`（イタダキむら） | （`mh_itadaki` は まだ） | — | 作るまでは `mh_highland` |
 | `sokusen12`「きりの とうげ」・`sokusen11`「きたのねみち」 | （`mh_route_c` は まだ） | — | `sokusen11` は いまの `mh_route_b` のまま。`sokusen12`（theme highland）は `mh_highland` でもよい |
-| `kiribue_tower`、`toomi_base_1f`〜`3f`（ヨハク団の本拠） | `mh_yohaku` | — | 本拠も `mh_yohaku` で足りる（WORLD.md のとおり）。カスレ最後は `mh_admin_battle`、ウスズミは `mh_usuzumi_battle` |
-| `toomi`（トオミじま） | （`mh_toomi` は まだ） | — | 作るまでは `mh_mystery`（旧測図隊の遺跡の島）か `mh_fogsea` |
-| `tensoku_1f`〜`5f` | `mh_tower` | — | ケイ 5 は `mh_rival_battle`、四方守は `mh_leader_battle`（`mh_shiho_battle` は作っていない。`mh_kuga_battle` でもよい）、院長は `mh_kuga_battle` |
-| `tensoku_top`（てんそくぎの ま） | `mh_tower`（`mh_kizami` は作っていない） | — | 刻みの主との戦いは `mh_legend_battle`。そのあと エンディング |
-| エンディング（スタッフロール） | `mh_ending` | — | 曲全体を くり返す（`loopMode: "whole"`。いまの `credits.ts` は `ending` を鳴らすので、ミハテの スタッフロールでは `mh_ending` を渡す） |
+| `kiribue_tower`、`toomi_base_1f`〜`3f`（ヨハク団の本拠） | `mh_yohaku` | — | 本拠も `mh_yohaku`（終章で つかった）。カスレ最後は `mh_admin_battle`、ウスズミは `mh_usuzumi_battle` |
+| `toomi`（トオミじま） | `mh_mystery`（`mh_toomi` は まだ。終章で つかった） | — | 旧測図隊の遺跡の島。ぬりては `mh_yohaku_battle` |
+| `tensoku_1f`〜`5f` | `mh_tower` | — | 終章で つかった。ケイ 5 は `mh_rival_battle`、四方守は `mh_leader_battle`（`mh_shiho_battle` は作っていない）、院長は `mh_kuga_battle` |
+| `tensoku_top`（てんそくぎの ま） | `mh_tower`（`mh_kizami` は作っていない） | — | 刻みの主との戦いは `mh_legend_battle`（`s.wild(..., { legend: true, bgm })` で わたす）。そのあと エンディング |
+| エンディング（スタッフロール） | `mh_ending` | — | 曲全体を くり返す（`loopMode: "whole"`）。ミハテでは `s.credits()` が `MihateCreditsScene`（`src/scenes/mihateCredits.ts`）を ひらき、`mh_ending` を 鳴らす（体験版の `credits.ts` は `ending` のまま） |
 | `kumo_kayoiji` | `mh_kayoiji` | — | |
 | `kayoiji_gate`（空路の門番） | `mh_kayoiji` | — | 門番との勝負は `mh_legend_battle`（WORLD.md は `bgm` に `mh_legend_battle` と書いているが、戦闘の曲なので 戦闘に渡す） |
 | `utsuroi_*`（うつろいの いせき） | （新曲は まだ） | — | 作るまでは `mh_mystery` |

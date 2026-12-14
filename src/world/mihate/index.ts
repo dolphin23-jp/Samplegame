@@ -19,6 +19,8 @@ import { NOROSHI_AREA } from './noroshi';
 import { PROLOGUE_AREA } from './prologue';
 import { SOKOZORA_AREA } from './sokozora';
 import { MISHIRAZU_AREA } from './mishirazu';
+import { TENSOKU_AREA } from './tensoku';
+import { TOOMI_AREA } from './toomi';
 
 export interface MihateArea {
   id: string;
@@ -45,6 +47,8 @@ export const MIHATE_AREAS: MihateArea[] = [
   NOROSHI_AREA,
   MISHIRAZU_AREA,
   AMANOFUCHI_AREA,
+  TOOMI_AREA,
+  TENSOKU_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);

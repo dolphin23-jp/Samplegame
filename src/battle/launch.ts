@@ -57,6 +57,8 @@ export function battleBgFor(def: MapDef, place: 'grass' | 'cave' | 'water' | 'ot
 export async function startWildBattle(game: Game, field: FieldScene, species: string, level: number,
   opts: {
     place?: 'grass' | 'cave' | 'water'; bg?: string; legend?: boolean; moves?: string[]; noRun?: boolean; symbol?: boolean; build?: SymbolBuild;
+    /** 戦いの 曲（省略は legend なら legend_battle、ほかは wild_battle） */
+    bgm?: string;
     /** 色ちがいの 確率（連鎖・おまもり。game/chain.ts）と 持っている 道具（game/wildItems.ts）。草むらなどの 野生が わたす */
     shinyChance?: number; item?: string | null;
   } = {}): Promise<BattleResult> {
@@ -80,7 +82,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     kind: 'wild',
     enemy: [mon],
     bg: opts.bg ?? battleBgFor(field.map.def, opts.place ?? 'grass'),
-    bgm: opts.legend ? 'legend_battle' : 'wild_battle',
+    bgm: opts.bgm ?? (opts.legend ? 'legend_battle' : 'wild_battle'),
     noRun: opts.noRun,
     legend: opts.legend,
     symbol: opts.symbol,

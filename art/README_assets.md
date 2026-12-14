@@ -398,6 +398,7 @@ Main-campaign (Mihate) characters. All designs are original and described only b
 | Midpoint branch (separate, before the second pass): a first `mh_bokashi` portrait / walk / battle set, superseded by the second-pass sheets above and not shipped | 3:2 high / 1:1 medium / 2:3 medium, 1k, transparent | 3 | 3.25 credits |
 | Midpoint branch: Yotsutsuji market hall `market` (sheet b11, 2 designs, left used; style ref = the b10 reference) | 3:2, 1k, medium, transparent | 1 | 1 credit |
 | Sokozora branch: cave houses `cave_house_a/b` + observatory `star_hall` (sheet b12; style ref = the b10 reference) + 1 background removal | 3:2, 1k, medium, transparent | 1 | about 1.5 credits |
+| Finale branch: the four tower wardens 四方守 (コチ・ヒザカリ・イリヒ・ホクシン): 4 portrait sheets, 4 walk sheets (ref = own portrait sheet), 2 battle sheets (`mh8` = kochi, hizakari, irihi; `mh9` = hokushin) | 3:2 high / 1:1 medium / 3:2 medium, 1k, transparent | 10 | 11 credits |
 
 Job ids are stored next to each prompt in `art/faces/prompts_faces.json` (`jobs`), `art/chars/prompts_walk_mihate.json` and `art/trainers/prompts_trainers_mihate.json`.
 
@@ -429,6 +430,10 @@ One 3×2 expression sheet per character (same bust, only the face changes). `too
 | `mh_usuzumi` | calm, sad, stern, smile, pained, resolved (raw `mh_usuzumi.webp` is the redraw; v1 kept as `mh_usuzumi_v1.webp`) |
 | `mh_tabi` | smile, laugh, surprised, worried, determined, sheepish |
 | `mh_koma` | normal, smile, teary, surprised, determined, laugh |
+| `mh_kochi` | grin, excited, fired, teary, surprised, laugh |
+| `mh_hizakari` | smile, proud, fired, wistful, surprised, laugh |
+| `mh_irihi` | calm, smile, sad, sharp, surprised, serious |
+| `mh_hokushin` | cool, smirk, serious, acknowledge, surprised, laugh |
 
 The Japanese expression names used in scripts (`talk(s, 'kei', 'きりっ', …)`) map to these suffixes in `CAST[*].expr` (`src/world/mihate/cast.ts`).
 
@@ -452,6 +457,15 @@ tools/pixelize/build_mihate_cast.sh [chars|trainers|all]
 - `mh_zarame` (field): white hat and coat are very light; the outline keeps her readable on snow.
 - `mh_bokashi` (battle): at 1× the half-mask is a pale band over the eyes; it reads better in the portrait.
 - `fusen` has no battle sprite (she does not battle; `CAST.fusen.trainer` is a stand-in). `tabi` and `koma` now have their own portraits, walk sheets and battle sprites (they do not battle yet).
+
+### Finale: drawn in code (no image generation)
+
+The finale maps (`toomi`, `toomi_base_*`, `tensoku_*`) use no generated images apart from the four wardens above:
+
+- Buildings `public/sprites/field/buildings/toomidai.png` (192×300, the old survey watch-house that is the Yohaku base) and `tensoku_tower.png` (192×492, the observation tower; 6×8 tiles, door at the bottom centre) are painted by `tools/pixelize/toomi_buildings.py` (pure Python + Pillow; rerun to rebuild them byte-for-byte).
+- Tower floor textures `public/sprites/field/tex_tower_{dawn,sun,dusk,star,brass,wall}.png` (256×256, seamless; dawn light, sunlit, sunset stained-glass, star chart, brass and the wall) come from `tools/pixelize/tower_tex.py`.
+- Props (banner, telescope, tent, signal lanterns, iron shutter, sun baskets, big pot, memorial bells, floor light patches, star chart, astrolabe, the last waystone and the cloud road) are drawn at run time by `src/overworld/mihateArtToomi.ts`.
+- The ending (`src/scenes/mihateCredits.ts`) draws its vignettes from the existing walk sheets and code-drawn backdrops.
 
 ## Quality notes
 

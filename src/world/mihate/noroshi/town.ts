@@ -153,7 +153,7 @@ const fisherWife: Script = async (s) => {
 };
 
 const CAPE_FOGS: FogDef[] = [{
-  // TODO(C10): トオミじま（toomi の from_noroshi）。mh_toomi_revealed で 霧が はれて 北の はしの ワープへ 行ける
+  // TODO(C10): トオミじま（toomi/field.ts の from_noroshi。マップは できた）。mh_toomi_revealed で 霧が はれて 北の はしの ワープへ 行ける
   ...CAPE_FOG, start: { x: 29, y: 4 }, route: '', slack: 0, back: { x: 29, y: 5, facing: 'down' },
   hideIf: LATER.toomiRevealed,
   lost: ['…… きりの かべに ふみこむと、\nぐるりと まわって もどされた。'],
@@ -267,7 +267,7 @@ export const NOROSHI: MapDef = {
     // 第3幕 東: あまのふち
     { x: W - 1, y: 24, to: 'amanofuchi', tx: 1, ty: 44, entry: 'from_noroshi' },
     { x: W - 1, y: 25, to: 'amanofuchi', tx: 1, ty: 45, entry: 'from_noroshi' },
-    // 終章: トオミじま（TODO(C10)。みさきの 霧が はれる まで とどかない）
+    // 終章: トオミじま（toomi/field.ts。TODO(C10)。みさきの 霧が はれる まで とどかない）
     { x: 29, y: 0, to: 'toomi', tx: 31, ty: 62, entry: 'from_noroshi' },
     { x: 30, y: 0, to: 'toomi', tx: 32, ty: 62, entry: 'from_noroshi' },
   ],

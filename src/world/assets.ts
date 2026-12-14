@@ -23,6 +23,8 @@ export const NPC_SPRITES = [
   'mh_player', 'mh_kei', 'mh_nagame', 'mh_hakobe', 'mh_ito', 'mh_abumi', 'mh_kuga', 'mh_fusen', 'mh_nijimi', 'mh_yohaku_m', 'mh_yohaku_f',
   'mh_hishi', 'mh_hani', 'mh_yasuri', 'mh_zarame', 'mh_yumeji', 'mh_otogi', 'mh_touge',
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
+  // 四方守（天測の塔）
+  'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
 ] as const;
 export type NpcSprite = (typeof NPC_SPRITES)[number];
 
@@ -38,6 +40,7 @@ export const TRAINER_SPRITES = [
   'mh_player_back', 'mh_kei', 'mh_abumi', 'mh_nijimi', 'mh_hakobe', 'mh_nagame', 'mh_ito', 'mh_yohaku_m', 'mh_yohaku_f', 'mh_kuga',
   'mh_hishi', 'mh_hani', 'mh_yasuri', 'mh_zarame', 'mh_yumeji', 'mh_otogi', 'mh_touge',
   'mh_bokashi', 'mh_kasure', 'mh_usuzumi', 'mh_tabi', 'mh_koma',
+  'mh_kochi', 'mh_hizakari', 'mh_irihi', 'mh_hokushin',
 ] as const;
 
 /** 建物（大きさはタイル数。door はその建物の左上からの扉の位置） */
@@ -74,6 +77,9 @@ export const BUILDINGS: Record<string, { w: number; h: number; door: [number, nu
   // ミハテ あまのふちの きりぶえの やぐら（木の やぐらに ふえの つつ）と、上の 半分が くずれた あと
   kiribue_tower: { w: 6, h: 8, door: [3, 7] },
   kiribue_tower_broken: { w: 6, h: 8, door: [3, 7] },
+  // ミハテ 終章: 旧測図隊の 遠見台（ヨハク団の 本拠）と 天測の塔（絵は tools/pixelize/toomi_buildings.py）
+  toomidai: { w: 6, h: 8, door: [3, 7] },
+  tensoku_tower: { w: 6, h: 8, door: [3, 7] },
 };
 
 /** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */
@@ -110,13 +116,20 @@ export const DECOR = [
   // 本編（ミハテ）の きりの うみ（ミシラズの うみ・ミツケじま・ときの しま）
   'toki_mon', 'kiri_wall', 'phantom_isle', 'isle_mist', 'song_stone', 'mirror_wall', 'ink_drip', 'lamp_buoy', 'wreck',
   'tale_board',
+  // 本編（ミハテ）の 終章（トオミじま・ヨハク団の 本拠・天測の塔）
+  'yohaku_banner', 'old_telescope', 'survey_tent', 'signal_lantern_off', 'signal_lantern_on', 'iron_shutter', 'sun_basket', 'big_pot',
+  'memorial_bell_y', 'memorial_bell_o', 'memorial_bell_p', 'glass_light_y', 'glass_light_o', 'glass_light_p', 'star_chart',
+  'astrolabe', 'yohaku_shirube', 'cloud_road',
   // 屋内
   'bed', 'table', 'chair', 'bookshelf', 'tv', 'plant', 'stove', 'fridge', 'sofa', 'desk', 'pc', 'heal_machine',
   'shelf_goods', 'counter_top', 'rug', 'window', 'clock', 'vase', 'machine', 'cushion', 'kotatsu', 'altar', 'sacred_tree',
 ] as const;
 
 /** 地面に はりつく 置き物（足もとの y で ならべず、人の 下に 描く） */
-export const FLAT_DECOR: ReadonlySet<string> = new Set(['sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road', 'ink_drip']);
+export const FLAT_DECOR: ReadonlySet<string> = new Set([
+  'sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road', 'ink_drip',
+  'glass_light_y', 'glass_light_o', 'glass_light_p', 'star_chart', 'cloud_road',
+]);
 
 /** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */
 export const BATTLE_BGS = [

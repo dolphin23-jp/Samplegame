@@ -338,6 +338,9 @@
 | **ホクシン**（北） | あく | 28 歳の男性。北の星で道を読む。真実にうすうす気づいていた | 星図の床と北の星 | 急所と相手の道具を落とす技、速さ | クール／にやり／まじめ／みとめる | A cool 28-year-old with long black hair tied back, a dark navy cloak lined with star charts, a polestar-shaped earring. Sharp, quiet, handsome. |
 | **院長クガ** | じめん・ドラゴン中心 | §3.4 | いんちょうの ま | つりあいのとれた 6 匹。エースは大地を測る大きな生き物 | §3.4 | §3.4 |
 
+- 実装（`src/world/mihate/tensoku/trainers.ts`）：コチ（エース `raiun` 72）・ヒザカリ（`okibi` 73）・イリヒ（`ichimatsu` 74）・ホクシン（`taniwatari` 75）。曲は `mh_leader_battle`（`mh_shiho_battle` は まだ）。院長 `mh_kuga_final`（エース `chisouryuu` 76、`mh_kuga_battle`）。顔・歩く絵・戦いの絵は `cast.ts` の `kochi` `hizakari` `irihi` `hokushin`。
+- 4 人の しけん（しかけ）は WORLD.md §4.15。どれも 入った ところから とどき、まちがえても やりなおせる。
+
 ---
 
 ## 4. ヨハク団
@@ -630,6 +633,39 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 | F6 | 院長クガ | `tensoku_5f` | F5 | `mh_kuga_defeated` |
 | F7 | 刻みの主、よはくの しるべ | `tensoku_top` | F6 | `mh_kizami_done`（つかまえたら `mh_kizami_caught`） |
 | F8 | エンディング | — | F7 | `mh_game_clear` |
+
+トオミじま・本拠の くわしい フラグ（`src/world/mihate/toomi/flags.ts`。頭は `mh_to_`）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| トオミじまに 着く（南の 土手道） | `toomi` 南 | C10 | `mh_to_arrive` |
+| 院の 野営で ナガメ（回復）・ハコベ | `toomi` 南の 野営 | — | `mh_to_camp_talk` |
+| 南の 門の ぬりて 2 人が「ひとが まよう の は いやだった」と よける | `toomi` 石垣の 門 | — | `mh_to_grunt_pass` |
+| 遠見台の したの ウスズミの メモ（伝承 #26）／旧測図隊の 野営の あと | `toomi` | — | `mh_to_lore26`／`mh_to_camp_ruin` |
+| 北の はなの 霧（しろい まるの ランタン） | `toomi` 北の はな | F3 の まえ | `mh_to_north_fog` |
+| 本拠に 入る（しろい まるの かべ） | `toomi_base_1f` | `mh_to_grunt_pass` | `mh_to_base_enter` |
+| F1 カスレ最後（2F の かべの すきま。負けたら また 列で） | `toomi_base_2f` | — | `mh_kasure_last` |
+| ウスズミの うら にっし（伝承 #27） | `toomi_base_3f` | — | `mh_to_lore27` |
+| F2 ウスズミ（§2.6。そくずばりが ひかる → 勝負 → 「よい ちずは まだ みぬ ものの ため」）→ F3 北の 霧を とく | `toomi_base_3f` | — | `mh_to_needle_glow` → `mh_usuzumi_defeated` → `mh_tensoku_open` |
+
+天測の塔の くわしい フラグ（`src/world/mihate/tensoku/flags.ts`。頭は `mh_te_`。四方守は 立つ 位置で 上り階段を ふさぎ、勝つと よける）：
+
+| できごと | 場所 | 条件 | 立つフラグ |
+|---|---|---|---|
+| F4 ケイ 5（入口の 列。負けても すすむ）→ 院長が くる | `tensoku_1f` | F3 | `mh_kei5_done` `mh_te_kuga_arrive` |
+| のろしの あかり 3 つ（どの じゅんでも）→ てつの しゃったー | `tensoku_1f` | — | `mh_te_lamp1`〜`3` → `mh_te_shutter_e` |
+| F5 東 コチ | `tensoku_1f` | `mh_te_shutter_e` | `mh_shiho_e` |
+| ほしかご 3 つの ほしくさ → ヒザカリの なべ | `tensoku_2f` | — | `mh_te_herb1`〜`3` → `mh_te_pot` |
+| F5 南 ヒザカリ（なべの あと） | `tensoku_2f` | `mh_te_pot` | `mh_shiho_s` |
+| 碑の かね（きいろ → だいだい → むらさき。まちがえると 変数 `mh_te_bell` が 0 に） | `tensoku_3f` | — | `mh_te_bells` |
+| F5 西 イリヒ | `tensoku_3f` | `mh_te_bells` | `mh_shiho_w` |
+| 星の いし 4 つ（どの じゅんでも）→ 北の 星／ほしよみの ノート（伝承 #28） | `tensoku_4f` | — | `mh_te_star1`〜`4` → `mh_te_stars`／`mh_te_lore28` |
+| F5 北 ホクシン | `tensoku_4f` | `mh_te_stars` | `mh_shiho_n` |
+| F6 院長クガ（主人公は そくずし に。ハコベが 回復） | `tensoku_5f` | — | `mh_kuga_defeated` |
+| 天測儀（伝承 #30） | `tensoku_top` | — | `mh_te_lore30` |
+| F7 刻みの主 イシブミ（にげた・まけた ときは なにも 立たず、また 列で）→ よはくの しるべ・雲の 道 | `tensoku_top` | — | （`mh_kizami_caught`）`mh_kizami_done` |
+| F8 エンディング（§2.7）→ 見習い寮の 机 → セーブ | `motoi_dorm` | F7 | `mh_game_clear` |
+| クリアの あと、たおした イシブミに もう 1 ど いどむ | `tensoku_top` | `mh_game_clear`、つかまえて いない | `mh_kizami_caught` |
 
 ### 5.7 クリア後
 | # | できごと | 場所 | 条件 | 立つフラグ |

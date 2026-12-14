@@ -12,6 +12,9 @@
  *   （ノロシの 東の 出口 from_noroshi の さき。tools/dev/pt/mh10.mjs）。
  * area: 'mishirazu' なら おなじ セーブで ミシラズの うみの ノロシの ふなつき（from_noroshi）から（tools/dev/pt/mh9.mjs）。
  * 第3幕の 区域（amanofuchi・mishirazu）は badges: 7 で もう ひとつの 区域の 証も もつ（できごと 7。ACT3_BADGES）。
+ * area: 'toomi' なら 第3幕を おえた セーブ（証 8 こ・できごと 8・C10 mh_toomi_revealed まで。mh_mitsuke_choice は 1）で、
+ *   ノロシの きたの みさき（トオミじまへの ワープの てまえ）から。area: 'tensoku' なら その うえ 本拠（F1〜F3）も おえて、
+ *   天測の塔 1 かいの 入口から（tools/dev/pt/mh11.mjs）。
  * opts.badges で 第1幕の ほかの 区域を おえた ことに できる（証と 道具。証の 数で 1 こ のりくら・2 こ うきぐ。
  * ../world/mihate/toolDelivery.ts と おなじ。tools/dev/pt/mh3.mjs が ベニガラで、mh4.mjs が 中盤で つかう）。
  * 開発サーバーの ときだけ main.ts が window.__devMihate() を 出す（tools/dev/pt/mh1.mjs も これを 使う）。
@@ -42,7 +45,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'amanofuchi' | 'mishirazu';
+  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'amanofuchi' | 'mishirazu' | 'toomi' | 'tensoku';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -74,7 +77,19 @@ const AREA_START = {
   amanofuchi: { map: 'amanofuchi', x: 1, y: 64, facing: 'right', badge: 'mb_itadaki' },
   // 第3幕 西: ミシラズの うみの ノロシの ふなつき
   mishirazu: { map: 'mishirazu', x: 109, y: 47, facing: 'left', badge: 'mb_otogi' },
+  // 終章（第3幕を おえた ところ。証 8 こ）: ノロシの きたの みさき・天測の塔の 入口
+  toomi: { map: 'noroshi', x: 29, y: 2, facing: 'up', badge: '' },
+  tensoku: { map: 'tensoku_1f', x: 12, y: 21, facing: 'up', badge: '' },
 } as const;
+
+/** 第3幕（C2〜C10）を おえた ところの フラグ（証 7・8 は mb_otogi・mb_itadaki） */
+const ACT3_END_FLAGS = [
+  'mh_inc_mishirazu', 'mh_inc_amanofuchi', 'mh_trial_itadaki_done', 'mh_am_survey', 'mh_am_kasure_beaten', 'mh_am_tower_broken',
+  'mh_tsuzuri_defect', 'mh_kei4_done', 'mh_archive_open', 'mh_noroshi_fog', 'mh_tag3_done', 'mh_kiri_calmed', 'mh_toomi_revealed',
+  'mh_no_outpost_talk', 'mh_no_cape_fog',
+];
+/** 終章の 本拠（F1〜F3）を おえた ところ */
+const FINALE_BASE_FLAGS = ['mh_to_arrive', 'mh_to_grunt_pass', 'mh_to_camp_talk', 'mh_to_base_enter', 'mh_kasure_last', 'mh_usuzumi_defeated', 'mh_tensoku_open', 'visited_toomi'];
 
 /** 第2幕の おわり（ケイ 3・北の 峠の 許し・もぐりめん と かざうけの ほ）と ノロシに 着いた ところの フラグ */
 const ACT2_END_FLAGS = [
@@ -152,8 +167,9 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   s.money = 3000;
   const at = AREA_START[opts.area ?? 'hatenashi'];
   // 第2幕の 3 区域を おえた（ノロシは ヨツツジの ぶんしょの まえ、あまのふちは ノロシに 着いた あと）
-  const act2done = opts.area === 'noroshi' || opts.area === 'amanofuchi' || opts.area === 'mishirazu';
-  const act3 = opts.area === 'amanofuchi' || opts.area === 'mishirazu';
+  const finale = opts.area === 'toomi' || opts.area === 'tensoku';
+  const act2done = opts.area === 'noroshi' || opts.area === 'amanofuchi' || opts.area === 'mishirazu' || finale;
+  const act3 = opts.area === 'amanofuchi' || opts.area === 'mishirazu' || finale;
   const act2 = act2done || opts.area === 'isago' || opts.area === 'neyuki' || opts.area === 'sokozora' || opts.area === 'yotsutsuji';
   const n = act2 ? 3 : Math.max(0, Math.min(3, opts.badges ?? 0));
   const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
@@ -190,7 +206,7 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
     Object.assign(s.bag, { mogurimen: 1, kazauke: 1, high_capsule: 10, drop_l: 10, revive: 3 });
     s.money = 40000;
   }
-  if (act3 && (opts.badges ?? 6) >= 7) {
+  if (act3 && (finale || (opts.badges ?? 6) >= 7)) {
     // 証 7: 第3幕の もう ひとつの 区域も おえた（できごと 7・証 7 の 届けも すんだ）
     for (const b of ACT3_BADGES.filter((x) => x.badge !== at.badge)) {
       s.badges.push(b.badge);
@@ -198,6 +214,15 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
       s.vars.mh_yohaku_inc = (s.vars.mh_yohaku_inc ?? 0) + 1;
     }
     s.flags.mh_act3_beacon_called = true;
+  }
+  if (finale) {
+    // 終章: 第3幕の 2 区域（証 7・8）と C5〜C10 を おえた ところ（ミツケじまは てんせんで かいた ことに する）
+    for (const f of ACT3_END_FLAGS) s.flags[f] = true;
+    s.vars.mh_yohaku_inc = 8;
+    s.vars.mh_mitsuke_choice = 1;
+    if (opts.area === 'tensoku') for (const f of FINALE_BASE_FLAGS) s.flags[f] = true;
+    Object.assign(s.bag, { drop_l: 20, revive: 10, cure_all: 10 });
+    s.money = 80000;
   }
   for (const f of opts.flags ?? []) s.flags[f] = true;
   for (const [it, k] of Object.entries(opts.items ?? {})) s.bag[it] = k;

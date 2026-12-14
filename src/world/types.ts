@@ -622,8 +622,11 @@ export interface ScriptCtx {
    * heal: 勝ったあと 手持ちを 全回復（タッグの あとの ねぎらい など）。
    */
   battle(trainerId: string, opts?: { canLose?: boolean; partner?: string; heal?: boolean }): Promise<boolean>;
-  /** 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose' */
-  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild }): Promise<'win' | 'caught' | 'run' | 'lose'>;
+  /**
+   * 野生のモンスターとの戦い（イベント戦）。倒した・捕まえた: 'win' | 'caught'、逃げた: 'run'、負けた: 'lose'。
+   * bgm: 戦いの 曲（省略は legend なら 'legend_battle'、ほかは 'wild_battle'。本編の 伝説は 'mh_legend_battle'）
+   */
+  wild(species: string, level: number, opts?: { legend?: boolean; moves?: string[]; noRun?: boolean; build?: SymbolBuild; bgm?: string }): Promise<'win' | 'caught' | 'run' | 'lose'>;
   /** 人を動かす（'u' 'd' 'l' 'r' の並び。例 'uull'）。id は NpcObj の id、'player' で主人公 */
   move(id: string, path: string, opts?: { speed?: 1 | 2 }): Promise<void>;
   face(id: string, dir: Facing): void;
@@ -669,7 +672,7 @@ export interface ScriptCtx {
   partyCount(): number;
   /** 図鑑でつかまえた数 */
   caughtCount(): number;
-  /** エンディング（スタッフロール） */
+  /** エンディング（スタッフロール。本編（ミハテ）は 場面の ある エンディング scenes/mihateCredits.ts） */
   credits(): Promise<void>;
   /** 技の思い出し */
   relearn(): Promise<void>;

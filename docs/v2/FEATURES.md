@@ -347,6 +347,9 @@ interface QuestSave { state: 'active' | 'done' | 'claimed'; step: number; day?: 
 - **暗い ほら（`MapDef.darkness`。できた。ソコゾラで 使う）**：画面を 暗さで おおい、主人公と 灯りの まわりだけ 見える。`radius`・`grow`（ともった 結晶の灯 1 つごとに 見える 半径が ひろがる）・`max`、`depth`（数 か 時間帯ごと。そとの 時間を うつす 町）、`dim`（フラグで 足す 暗さ）、`lamps`（`flag` で ともる 灯り。`small` は 半径を ひろげない かざりの 灯り）、`stars`（かべの 結晶が またたく）、`beams`（光の すじ。かがみで まがり、的に とどくと フラグ。`src/game/beam.ts`）。計算は `src/game/darkness.ts`、描くのは `src/overworld/fieldDark.ts`。昔の `dark: true` は そのまま 使える。
 - **theme `fog_sea`（霧の うみ。ミシラズ）**：地面は 砂、木は はい色の 松と まるい 木、草むらは あおみどり、かべは あおじろい。ゆっくり 流れる 霧の すじを コードで 描く。霧の うみの 置き物（`toki_mon` ときの もん・`kiri_wall` きりの まく・`phantom_isle` まぼろしの しま・`isle_mist` しまかげの 霧・`song_stone` うたの いし・`mirror_wall` かがみの かべ・`ink_drip` すみの したたり・`lamp_buoy` あかりの ブイ・`net_rack` あみほし・`wreck` しずんだ ふね・`tale_board` おはなしの いた）は 絵を 使わず `src/overworld/mihateArtFog.ts` が 描く（ブイは ゆうがた・よる・霧の 日に ひかる）。
 - **地面の 絵の さしかえ（`MapDef.groundTex`）**：theme は そのまま、地形の 種類ごとに 地面の 絵（`public/sprites/field/tex_<name>.png`）を かえる（例 `{ cave: 'crystalcave', rock: 'crystalrock' }`）。
+- **主たちの 戦いの 曲（`s.wild(species, level, { legend: true, bgm })`）**：`bgm` を わたすと その 曲で たたかう（`startWildBattle` の `bgm`。省略は いままでどおり legend なら `legend_battle`、ほかは `wild_battle`）。ミハテの 刻みの主は `mh_legend_battle`。けっかは `'win' | 'caught' | 'run' | 'lose'`（`'lose'` は もう 回復の 場所へ もどって いる）。
+- **ミハテの エンディング（`MihateCreditsScene`、`src/scenes/mihateCredits.ts`）**：`s.credits()` は セーブの campaign が `mihate` の とき こちらを ひらく（ソラツギは いままでの `CreditsScene`）。STORY.md §2.7 の 7 場面（1 場面 7 秒・フェード。A・B を おしつづけると 4 ばい）と クレジット、ミツケじまの 地図は 変数 `mh_mitsuke_choice`（0 ぜんぶ／1 てんせん／2 よはく）で かきわける。さいごは 見習い寮の 机（余白の ある 地図）と「おわり」、A かタップで とじる。曲は `mh_ending`。絵は 歩く 絵と コードで 描く 背景だけ。
+- **塔の 床（`groundTex` の `iwall`）**：天測の塔は `{ floor: 'tower_dawn', iwall: 'tower_wall' }` の ように かべの 絵も かえる（`tex_tower_*`）。
 
 ## 20. テストと道具
 

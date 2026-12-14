@@ -9,6 +9,7 @@
  *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
  *  あかい 谷（ベニガラ）は mihateArtCanyon.ts、雪の 森（ネユキ・シラカバ）は mihateArtSnow.ts、ノロシは mihateArtNoroshi.ts、
  *  きりの うみ（ミシラズ）は mihateArtFog.ts
+ *  終章（トオミじま・天測の塔）は mihateArtToomi.ts
  */
 import { H, W } from '../engine/screen';
 import type { FieldScene } from './field';
@@ -18,6 +19,7 @@ import { canyonProp, drawCanyonFx } from './mihateArtCanyon';
 import { desertProp, drawDesertFx } from './mihateArtDesert';
 import { crystalProp } from './mihateArtCrystal';
 import { highlandProp } from './mihateArtHighland';
+import { toomiProp } from './mihateArtToomi';
 import { drawNoroshiFx, noroshiProp } from './mihateArtNoroshi';
 import { drawSnowFx, snowProp } from './mihateArtSnow';
 import { drawFogSeaFx, fogSeaProp } from './mihateArtFog';
@@ -483,7 +485,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name);
+  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name) ?? toomiProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
