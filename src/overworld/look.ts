@@ -4,9 +4,10 @@
  *  - look.trees・rocks: 木（T）・岩（o）の 絵を 名前の 中から マスごとに えらぶ（'round' などは theme の 木）
  *  - look.ruin 'masonry': 遺跡の 柱（R）を くずれた 石垣に（よこに ならぶと つながる）
  *  - look.tall: 草むらの 色 / look.buildings: 建物の 色（art.ts の buildingImage）
+ *  - look.props: 置き物の 絵の さしかえ（lookSprite。当たり判定・しらべる ことは もとの まま）
  *  - look.haze: 画面に うすく ながれる もや
  *  - scenery: 立つ 絵は 足もとの y で ならべ、flat は 地面に はりつく。cover なら その マスの 木・岩・柱は 描かない
- * 地面の 絵（groundTex の soil・look.path・look.flowers）は ground.ts。
+ * 地面の 絵（groundTex の soil・look.path・look.pave・look.flowers）は ground.ts。
  */
 import { H, W } from '../engine/screen';
 import type { MapDef } from '../world/types';
@@ -16,6 +17,11 @@ import type { MapData } from './map';
 import { masonryTile } from './mihateArtLook';
 import type { Drawable } from './fieldSprites';
 import { hash, T, TILE } from './tiles';
+
+/** この マップで 描く 置き物の 絵の 名前（look.props の さしかえ。なければ もとの 名前） */
+export function lookSprite(def: MapDef, sprite: string): string {
+  return def.look?.props?.[sprite] ?? sprite;
+}
 
 const tallCache = new Map<string, Img[]>();
 

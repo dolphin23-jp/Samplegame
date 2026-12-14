@@ -82,6 +82,8 @@ export const BUILDINGS: Record<string, { w: number; h: number; door: [number, nu
   // ミハテ 終章: 旧測図隊の 遠見台（ヨハク団の 本拠）と 天測の塔（絵は tools/pixelize/toomi_buildings.py）
   toomidai: { w: 6, h: 8, door: [3, 7] },
   tensoku_tower: { w: 6, h: 8, door: [3, 7] },
+  // ミハテ ノロシの そくずいん ぜんせんじょ（石と 板の 見はりの いえ。みはり台と あいずの はた。絵は tools/pixelize/noroshi_buildings.py）
+  survey_post: { w: 6, h: 6, door: [2, 5] },
 };
 
 /** 置き物（public/sprites/field/props/<name>.png。無ければ仮の絵） */
@@ -133,6 +135,8 @@ export const DECOR = [
 export const FLAT_DECOR: ReadonlySet<string> = new Set([
   'sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road', 'ink_drip',
   'glass_light_y', 'glass_light_o', 'glass_light_p', 'star_chart', 'cloud_road',
+  // MapDef.look.props で さしかえる 絵（のろし台の まど・しょこの じゅうたん）
+  'beacon_window', 'vault_rug', 'seal_circle',
 ]);
 
 /** 戦闘背景（public/sprites/battle/<name>.png。無ければ描いた背景） */

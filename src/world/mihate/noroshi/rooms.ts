@@ -15,6 +15,7 @@ import { BEACON3_CLIMAX_OBJECTS, defectReady, defectScene } from '../climax/noro
 import { tsuzuriInn } from '../climax/letter';
 import { LATER, LMN, NO } from './flags';
 import { noroshiDojoLineup } from './trainers';
+import { BEACON_1F_SCENERY, BEACON_2F_SCENERY, BEACON_3F_SCENERY, BEACON_GROUND, BEACON_TOP_LOOK } from './look';
 
 const M = 'noroshi';
 const NIGHT = { time: ['evening', 'night'] } as const;
@@ -71,6 +72,7 @@ const fireView: Script = async (s) => {
 
 const BEACON_1F: MapDef = {
   id: 'noroshi_beacon', name: 'のろしだい', theme: 'indoor', bgm: 'mh_noroshi', indoor: true,
+  groundTex: BEACON_GROUND, scenery: BEACON_1F_SCENERY,
   rows: [
     '||||||||||||',
     '||||||||||||',
@@ -100,6 +102,7 @@ const BEACON_1F: MapDef = {
 
 const BEACON_2F: MapDef = {
   id: 'noroshi_beacon_2f', name: 'のろしだい 2かい', theme: 'indoor', bgm: 'mh_noroshi', indoor: true,
+  groundTex: BEACON_GROUND, scenery: BEACON_2F_SCENERY,
   rows: [
     '||||||||||||',
     '||||||||||||',
@@ -124,6 +127,7 @@ const BEACON_2F: MapDef = {
 
 const BEACON_3F: MapDef = {
   id: 'noroshi_beacon_3f', name: 'のろしだい てっぺん', theme: 'indoor', bgm: 'mh_noroshi', indoor: true,
+  groundTex: BEACON_GROUND, look: BEACON_TOP_LOOK, scenery: BEACON_3F_SCENERY,
   rows: [
     '||||||||||||',
     '||||||||||||',

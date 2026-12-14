@@ -33,7 +33,7 @@ import { drawMonActor, monSprite } from './fieldPush';
 import { drawPropFx } from './mihateArt';
 import { drawDarkness } from './fieldDark';
 import { SNOW_FLAT_PROPS } from './mihateArtSnow';
-import { coveredTiles, drawHaze, lookRock, lookRuin, lookTall, lookTree, lookTrees, sceneryDrawables } from './look';
+import { coveredTiles, drawHaze, lookRock, lookRuin, lookSprite, lookTall, lookTree, lookTrees, sceneryDrawables } from './look';
 
 /** カメラ: off は マップが 画面より 小さいときの 寄せ（画面の ドット）、c は 画面の 左上に 来る マップの ドット */
 interface Camera { offX: number; offY: number; cx: number; cy: number }
@@ -199,8 +199,9 @@ function objectDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Dra
       // 絵の扉は絵の真ん中にあるので、扉のマスの真ん中にそろえる（幅が偶数の建物は半マス右へ）
       list.push({ y: foot, draw: () => ctx.drawImage(img, sx + b.door[0] * TILE + (TILE >> 1) - (img.width >> 1), sy + b.h * TILE + 3 - img.height) });
     } else if (o.kind === 'decor') {
-      const img = propImage(art, o.sprite);
-      const flat = o.sprite === 'rug' || o.sprite === 'window' || FLAT_DECOR.has(o.sprite) || SNOW_FLAT_PROPS.has(o.sprite);
+      const spr = lookSprite(m.def, o.sprite);
+      const img = propImage(art, spr);
+      const flat = spr === 'rug' || spr === 'window' || FLAT_DECOR.has(spr) || SNOW_FLAT_PROPS.has(spr);
       const fw = o.w ?? 1;
       const fh = o.h ?? 1;
       const y = flat ? o.y * TILE : (o.y + fh) * TILE - 1;

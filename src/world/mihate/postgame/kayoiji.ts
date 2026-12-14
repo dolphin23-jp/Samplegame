@@ -14,6 +14,7 @@ import { item, prop, sign } from '../hatenashi/common';
 import { Grid, noise, smooth } from '../hatenashi/grid';
 import { amanosekiRestScript, gateHealer, gateScript, roadArriveScript } from './events';
 import { LM, PG } from './flags';
+import { gateScenery, kayoijiScenery, SKY_GROUND, SKY_LOOK } from './look';
 
 export const W = 48;
 export const H = 96;
@@ -163,12 +164,16 @@ function objects(): MapObj[] {
 }
 
 const OBJS = objects();
+const ROAD_ROWS = clearUnder(terrain(), OBJS);
 const DAY = ['morning', 'day'] as const;
 export const KUMO_KAYOIJI: MapDef = {
   id: M, name: 'くもの かよいじ', theme: 'sky', area: 'highland', battleBg: 'sky', bgm: 'mh_kayoiji',
   ambience: [{ id: 'wind_plains', weather: ['storm'] }, { id: 'wind_plains', volume: 0.5 }],
-  rows: clearUnder(terrain(), OBJS),
+  rows: ROAD_ROWS,
   objects: OBJS,
+  groundTex: SKY_GROUND,
+  look: SKY_LOOK,
+  scenery: kayoijiScenery(ROAD_ROWS, BRIDGES),
   glides: GLIDES,
   updrafts: UPDRAFTS,
   ukiiwa: LANES,
@@ -246,6 +251,9 @@ export const KAYOIJI_GATE: MapDef = {
   ambience: { id: 'wind_plains', volume: 0.5 },
   rows: ROWS_GATE,
   objects: OBJ_GATE,
+  groundTex: SKY_GROUND,
+  look: SKY_LOOK,
+  scenery: gateScenery(ROWS_GATE, GM, 14),
   warps: [
     { x: GM, y: GS - 1, to: M, tx: NORTH.x, ty: NORTH.y + 1, entry: 'from_gate' },
     { x: GATE_EXIT.x, y: GATE_EXIT.y - 1, to: 'sora_no_minato', tx: 14, ty: 1, entry: 'from_road' },

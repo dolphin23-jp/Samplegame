@@ -9,6 +9,7 @@ import type { MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
 import { prop } from '../hatenashi/common';
 import { CL, LMC } from './flags';
+import { ARCHIVE_DARK, ARCHIVE_GROUND, ARCHIVE_LOOK, ARCHIVE_SCENERY } from './look';
 
 const M = 'motoi_archive';
 const NEVER = 'mh_cl_never';
@@ -125,6 +126,7 @@ const keiReader: Script = async (s) => {
 
 export const MOTOI_ARCHIVE: MapDef = {
   id: M, name: 'ふうじ しょこ', theme: 'indoor', bgm: 'mh_mystery', indoor: true,
+  groundTex: ARCHIVE_GROUND, look: ARCHIVE_LOOK, scenery: ARCHIVE_SCENERY, darkness: ARCHIVE_DARK,
   rows: [
     '||||||||||||||||||',
     '||||||||||||||||||',

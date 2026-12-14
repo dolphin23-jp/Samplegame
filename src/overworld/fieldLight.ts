@@ -19,6 +19,7 @@ import type { FieldScene } from './field';
 import type { Drawable } from './fieldSprites';
 import { drawWeather, drawWeatherAfter } from './fieldWeather';
 import { drawSandVeil } from './fieldDesert';
+import { lookSprite } from './look';
 import { present } from './map';
 import { TILE } from './tiles';
 
@@ -60,6 +61,7 @@ const DECOR_LIGHTS: Record<string, LampSpot[]> = {
   altar: [{ dx: -19, y: 27, r: 34, color: '#ffa850', k: 0.7 }, { dx: 19, y: 27, r: 34, color: '#ffa850', k: 0.7 }],
   rune_stone: [{ y: 14, r: 40, color: '#70b8ff', k: 0.45 }],
   campfire: [{ y: 14, r: 96, color: '#ff9a40', k: 1 }],
+  harbor_lamp: [{ y: 10, r: 84, color: '#ffc878', k: 1 }],
 };
 
 /**
@@ -87,6 +89,8 @@ const BUILDING_WINDOWS: Record<string, WindowSet> = {
     size: [192, 228],
     rects: [[30, 79, 23, 17], [86, 79, 23, 17], [142, 79, 23, 17], [30, 121, 23, 16], [86, 121, 23, 16], [142, 121, 23, 16], [30, 165, 23, 9], [142, 165, 23, 9]],
   },
+  // ノロシの ぜんせんじょ（tools/pixelize/noroshi_buildings.py）: 2 かいの まど 3・1 かいの まど 2・みはり台の まど 3
+  survey_post: { size: [224, 280], rects: [[52, 148, 16, 20], [108, 148, 16, 20], [172, 148, 16, 20], [62, 210, 16, 18], [168, 210, 16, 18], [156, 42, 13, 13], [174, 42, 13, 13], [192, 42, 13, 13]] },
   city_b: { size: [192, 245], rects: [[20, 85, 64, 24], [108, 85, 65, 24], [42, 126, 66, 26], [130, 126, 43, 26], [20, 169, 42, 27], [131, 169, 42, 27], [67, 198, 61, 30]] },
   tower: { size: [192, 285], rects: [[58, 88, 18, 26], [124, 88, 18, 26], [82, 80, 36, 50], [38, 198, 22, 42], [146, 198, 22, 42]] },
   kazashirube: { size: [247, 248], rects: [[30, 168, 32, 42], [196, 168, 32, 42], [98, 84, 62, 24]] },
@@ -176,7 +180,7 @@ function collectLights(s: FieldScene, ox: number, oy: number): Light[] {
     const sx = o.x * TILE + ox;
     const sy = o.y * TILE + oy;
     if (sx < -400 || sx > W + 200 || sy < -200 || sy > H + 400) continue;
-    if (o.kind === 'decor') decorLights(art, o, sx, sy, add);
+    if (o.kind === 'decor') decorLights(art, o, lookSprite(s.map.def, o.sprite), sx, sy, add);
     else buildingLights(o, sx, sy, add);
   }
   return out;
@@ -184,10 +188,11 @@ function collectLights(s: FieldScene, ox: number, oy: number): Light[] {
 
 type AddLight = (x: number, y: number, r: number, color: string, k: number) => void;
 
-function decorLights(art: FieldArt, o: DecorObj, sx: number, sy: number, add: AddLight): void {
-  const spots = o.light ? null : DECOR_LIGHTS[o.sprite];
+/** spr は この マップで 描く 絵の 名前（MapDef.look.props の さしかえ。灯りの 表は その 名前 → もとの 名前の 順に みる） */
+function decorLights(art: FieldArt, o: DecorObj, spr: string, sx: number, sy: number, add: AddLight): void {
+  const spots = o.light ? null : DECOR_LIGHTS[spr] ?? DECOR_LIGHTS[o.sprite];
   if (!o.light && !spots) return;
-  const img = propImage(art, o.sprite);
+  const img = propImage(art, spr);
   const fw = o.w ?? 1;
   const fh = o.h ?? 1;
   const cx = sx + ((fw * TILE) >> 1);
