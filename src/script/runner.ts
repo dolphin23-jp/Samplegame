@@ -12,6 +12,7 @@ import { ChoiceScene } from '../ui/choice';
 import { BoxScene, NameInputScene, PartyScene, RelearnScene, ShopScene } from '../ui/menus';
 import { StarterScene } from '../scenes/starter';
 import { CreditsScene } from '../scenes/credits';
+import { MihateCreditsScene } from '../scenes/mihateCredits';
 import { dismount } from '../overworld/fieldRide';
 import { resetPushables } from '../overworld/fieldPush';
 import { addLandmark } from '../game/explore';
@@ -151,7 +152,7 @@ export class ScriptRunner {
       },
       wild: async (species, level, opts = {}) => {
         markSeen(save, species);
-        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build });
+        const r = await startWildBattle(g, f, species, level, { legend: opts.legend, moves: opts.moves, noRun: opts.noRun, symbol: true, build: opts.build, bgm: opts.bgm });
         checkQuests(g);
         return r === 'flee' ? 'run' : r;
       },
@@ -205,7 +206,8 @@ export class ScriptRunner {
       pos: () => ({ x: f.player.x, y: f.player.y, facing: f.player.facing as Facing, map: f.map.id }),
       partyCount: () => save.party.length,
       caughtCount: () => save.caught.length,
-      credits: () => this.push<void>((done) => new CreditsScene(g, () => done())),
+      // 本編（ミハテ）は 場面の ある エンディング（scenes/mihateCredits.ts）
+      credits: () => this.push<void>((done) => (save.campaign === 'mihate' ? new MihateCreditsScene(g, () => done()) : new CreditsScene(g, () => done()))),
       relearn: () => this.push<void>((done) => new RelearnScene(g, () => done())),
       weather: (w) => { f.setWeather(w); syncFieldTime(f); },
       time: () => timeOfDay(currentClock(save).minute),
