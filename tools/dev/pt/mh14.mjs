@@ -50,8 +50,8 @@ export default async function (pt) {
     await pt.boost(88);
     await pt.heal();
     await shot('leader_hani_before');
-    await pt.talk('hani_tr');
-    await pt.expectFlag('mh_pg_leader_hani');
+    // しるべ守の 本気（AI 3・型つき）は 乱数で まける ことが ある → 3 かいまで やりなおす
+    await pt.winWithRetry('ハニ（本気）', 'mh_pg_leader_hani', () => pt.talk('hani_tr'));
     await expectVar('mh_pg2_lw_hani', (v) => v > 0);
     await shot('leader_hani_after');
     // おなじ 週は もう いちど できない（ことばだけ）
