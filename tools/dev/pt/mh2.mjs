@@ -155,28 +155,41 @@ export default async function (pt) {
     await pt.go('trial_takayuka');
     await step('up');
     await settle();
+    const entry = await pos();
     await shot('trial_start');
-    // 池 1: どろの みちで 島へ → みずを あげる → うきあしで 北へ
-    await pt.inspect(10, 15, 'いけ 1 の ハンドル');
-    await pt.expectFlag('mh_tt_pond1');
-    await sleep(800);
-    await shot('trial_pond1_up');
-    // 池 2: 岸の ハンドルで あげる → うきあしで 島 → 島の ハンドルで さげる → どろの みちで 北へ
-    await pt.inspect(3, 13, 'いけ 2 の きしの ハンドル');
-    await pt.expectFlag('mh_tt_pond2');
-    await pt.inspect(8, 10, 'いけ 2 の しまの ハンドル');
-    await pt.expectFlag('mh_tt_pond2', false);
-    await sleep(800);
-    await shot('trial_pond2_down');
-    // 池 3: どろの みちで 島へ → みずを あげる → うきあしで おんしつへ
-    await pt.inspect(22, 6, 'いけ 3 の ハンドル');
-    await pt.expectFlag('mh_tt_pond3');
-    await sleep(800);
-    await shot('trial_pond3_up');
-    await pt.winWithRetry('ヒシ', 'mh_trial_takayuka_done', () => pt.talk('hishi_tr'));
-    if ((await page.evaluate(() => window.__game.save.bag.fever_medicine ?? 0)) > 0) {
-      log('  ねつさましの くすりを うけとった');
+    /** 池の しかけ（ぬまぞのに 入りなおすと 池は もとに もどる。やりなおしの ときも これを くりかえす） */
+    const ponds = async (first) => {
+      // 池 1: どろの みちで 島へ → みずを あげる → うきあしで 北へ
+      await pt.inspect(10, 15, 'いけ 1 の ハンドル');
+      await pt.expectFlag('mh_tt_pond1');
+      await sleep(800);
+      if (first) await shot('trial_pond1_up');
+      // 池 2: 岸の ハンドルで あげる → うきあしで 島 → 島の ハンドルで さげる → どろの みちで 北へ
+      await pt.inspect(3, 13, 'いけ 2 の きしの ハンドル');
+      await pt.expectFlag('mh_tt_pond2');
+      await pt.inspect(8, 10, 'いけ 2 の しまの ハンドル');
+      await pt.expectFlag('mh_tt_pond2', false);
+      await sleep(800);
+      if (first) await shot('trial_pond2_down');
+      // 池 3: どろの みちで 島へ → みずを あげる → うきあしで おんしつへ
+      await pt.inspect(22, 6, 'いけ 3 の ハンドル');
+      await pt.expectFlag('mh_tt_pond3');
+      await sleep(800);
+      if (first) await shot('trial_pond3_up');
+    };
+    await ponds(true);
+    // くすりぐさが そろって いれば 先に くすりを つくって くれる（たたかいは その つぎ）
+    const herbs = await page.evaluate(() => ['herb_mud', 'reed_flower', 'glow_moss'].every((k) => (window.__game.save.bag[k] ?? 0) > 0));
+    if (herbs) {
       await pt.talk('hishi_tr');
+      if ((await page.evaluate(() => window.__game.save.bag.fever_medicine ?? 0)) > 0) log('  ねつさましの くすりを うけとった');
+    }
+    if (!(await pt.flags()).mh_trial_takayuka_done) {
+      // まけたら ぬまぞのの 入口から 池を やりなおして もう いちど
+      await pt.winWithRetry('ヒシ', 'mh_trial_takayuka_done', async (i) => {
+        if (i > 1) { await pt.setState(entry); await ponds(false); }
+        await pt.talk('hishi_tr');
+      });
     }
     await pt.expectFlag('mh_trial_takayuka_done');
     await shot('trial_badge');
