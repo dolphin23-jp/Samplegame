@@ -474,11 +474,12 @@ describe('第3幕の おわりの トレーナーと タッグの 味方', () =>
     expect(best('hakobe_tag4')).toBe(66);
   });
 
-  it('カスレと ニジミは ダブル・エース 66。ボカシ 2 は ソコゾラより つよい', () => {
+  it('カスレと ニジミは ダブル・エース 71（証 7 なら 69）。ボカシ 2 は ソコゾラより つよい', () => {
     const t = tr('mh_admin_kasure_nijimi_kn');
     expect(t.format).toBe('double');
     expect(t.sprite2).toBeTruthy();
-    expect(Math.max(...t.party.map((m) => m.level))).toBe(66);
+    expect(Math.max(...t.party.map((m) => m.level))).toBe(71);
+    expect(Math.max(...t.tiers![7].map((m) => m.level))).toBe(69);
     const b = tr('mh_admin_bokashi_no');
     const so = tr('mh_admin_bokashi_so');
     expect(Math.min(...b.tiers![7].map((m) => m.level))).toBeGreaterThan(Math.max(...so.party.map((m) => m.level)));

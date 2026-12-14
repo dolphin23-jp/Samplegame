@@ -153,6 +153,51 @@ function installHelpers(base) {
       t.moveCursor = best;
       return best;
     },
+    /**
+     * シングルの トレーナー戦・シンボル戦で、戦いの AI（battle/engine/ai.ts の chooseAction。レベル 3）に つぎの 行動を きく。
+     * { kind: 'move', slot } か { kind: 'switch', to }（ダブル・野生・えらべない ときは null）。
+     * AI は 戦いの 乱数を つかわない ように、きく あいだだけ Math.random に かえる。
+     * 入れかえは 2 ターンに 1 かいまで・1 戦で 4 かいまで（いったり きたりを さける）。
+     */
+    async aiPlan() {
+      const t = g.scenes.top;
+      const b = t?.b;
+      if (!b || b.isDouble || b.isWild) return null;
+      const me = b.sides[0].active;
+      if (!me || b.isForced?.(0)) return null;
+      const { chooseAction } = await mod('battle/engine/ai.ts');
+      const own = Object.prototype.hasOwnProperty.call(b, 'random');
+      const prev = b.random;
+      b.random = () => Math.random();
+      let act;
+      try { act = chooseAction(b, 0, { level: 3 }); } catch { act = null; } finally { if (own) b.random = prev; else delete b.random; }
+      if (!act) return null;
+      const st = (this._sw ??= new WeakMap()).get(b) ?? { n: 0, turn: -9 };
+      if (act.kind === 'switch') {
+        if (st.n >= 4 || b.field.turn - st.turn < 2 || !b.canSwitchTo?.(act.to)) return null;
+        st.n++; st.turn = b.field.turn; this._sw.set(b, st);
+        return { kind: 'switch', to: act.to };
+      }
+      if (act.kind === 'move' && act.slot >= 0 && b.canUseMove(me, act.slot)) return { kind: 'move', slot: act.slot };
+      return null;
+    },
+    /** 入れかえの 画面で えらぶ 子（たのんだ 入れかえ か、たおれた あとの いちばん 相性の よい 子。わからなければ -1） */
+    async aiReplacement(want) {
+      const bs = g.scenes.stack.find((s) => s.constructor.name === 'BattleScene');
+      const b = bs?.b;
+      if (!b) return -1;
+      if (want !== null && want !== undefined && want >= 0) return want;
+      if (b.isDouble) return -1;
+      const { chooseReplacement } = await mod('battle/engine/ai.ts');
+      try { return chooseReplacement(b, 0, b.phase === 'pivot', 3); } catch { return -1; }
+    },
+    /** 入れかえの 画面の カーソルを i に */
+    partyCursor(i) {
+      const t = g.scenes.top;
+      if (t?.constructor.name !== 'PartyScene' || i < 0 || i >= g.save.party.length) return false;
+      t.cursor = i;
+      return true;
+    },
     /** ダブルの ねらい: いちばん 効く 相手に カーソルを あわせる（えらべる 技のとき） */
     async bestTarget() {
       const t = g.scenes.top;
@@ -398,6 +443,52 @@ function pickChoice(q, options) {
   return 0;
 }
 
+/** たのんだ 技・入れかえ（aiPlan の けっか。つぎの 画面で つかう） */
+let planMove = null;
+let planSwitch = null;
+/**
+ * 戦う 1 歩（コマンド → 技 → ねらい）。シングルは 戦いの AI（レベル 3）に きいて 技か 入れかえを えらび、
+ * ダブルと きけない ときは いちばん 効く 技（bestMove・bestTarget）。章の ファイルの 戦いの 手順からも pt.fight で よぶ。
+ */
+async function fightStep(t) {
+  if (t.mode === 'command') {
+    const plan = await page.evaluate(() => window.__pt.aiPlan());
+    planMove = plan?.kind === 'move' ? plan.slot : null;
+    planSwitch = plan?.kind === 'switch' ? plan.to : null;
+    if (planSwitch !== null) {
+      // 2 ばんめの コマンド（いれかえ）は ひだり した
+      await page.evaluate(() => { window.__game.scenes.top.cursor = 2; });
+      await press('z', 150);
+      return;
+    }
+    await press('ArrowUp', 30); await press('ArrowLeft', 30);
+    await press('z', 120);
+  } else if (t.mode === 'moves') {
+    const ok = planMove !== null && await page.evaluate((i) => {
+      const s = window.__game.scenes.top;
+      const me = s.b.isDouble ? s.chooserMon() : s.b.player;
+      if (!s.b.canUseMove(me, i)) return false;
+      s.moveCursor = i;
+      return true;
+    }, planMove);
+    planMove = null;
+    if (!ok) await page.evaluate(() => window.__pt.bestMove());
+    await press('z', 120);
+  } else if (t.mode === 'target') {
+    await page.evaluate(() => window.__pt.bestTarget());
+    await press('z', 120);
+  } else await press('z', 70);
+}
+
+/** 戦いの 入れかえの 画面: たのんだ 子 か、たおれた あとは 相性の よい 子（わからなければ いまの カーソル） */
+async function partyPick() {
+  const want = planSwitch;
+  planSwitch = null;
+  const i = await page.evaluate((w) => window.__pt.aiReplacement(w), want);
+  if (i >= 0) await page.evaluate((k) => window.__pt.partyCursor(k), i);
+  await press('z', 200); await press('z', 250);
+}
+
 /** フィールドで ひまになるまで、会話・選択肢・戦闘を こなす */
 async function settle(limit = 3000) {
   let lastBattle = null;
@@ -446,21 +537,14 @@ async function settle(limit = 3000) {
           await sleep(1200);
           await shot(`battle_${t.kind}${t.symbol ? '_symbol' : ''}`);
         }
-        if (t.mode === 'command') {
-          await press('ArrowUp', 30); await press('ArrowLeft', 30);
-          if (t.kind === 'wild' && !t.symbol) { await press('ArrowDown', 30); await press('ArrowRight', 30); }
+        if (t.mode === 'command' && t.kind === 'wild' && !t.symbol) {
+          await press('ArrowUp', 30); await press('ArrowLeft', 30); await press('ArrowDown', 30); await press('ArrowRight', 30);
           await press('z', 120);
-        } else if (t.mode === 'moves') {
-          await page.evaluate(() => window.__pt.bestMove());
-          await press('z', 120);
-        } else if (t.mode === 'target') {
-          await page.evaluate(() => window.__pt.bestTarget());
-          await press('z', 120);
-        } else await press('z', 70);
+        } else await fightStep(t);
         break;
       }
       case 'PartyScene':
-        if (t.partyMode === 'battle') { await press('z', 200); await press('z', 250); } else await press('x', 150);
+        if (t.partyMode === 'battle') await partyPick(); else await press('x', 150);
         break;
       case 'LearnMoveScene': case 'RelearnScene': await press('x', 200); break;
       case 'NameInputScene': await press('Enter', 150); await press('z', 300); break;
@@ -591,6 +675,8 @@ const pt = {
   handle(sceneName, fn) { sceneHandlers.set(sceneName, fn); },
   /** 問いが re に 合う 選択肢を、はじめて 出たときに 撮る */
   shotChoice(re, name) { choiceShots.push({ re, name, done: false }); },
+  /** 戦う 1 歩（章の ファイルの 戦いの 手順から。fightStep） */
+  fight: (t) => fightStep(t),
   /** 戦闘画面に いる たびに fn(top) を よぶ（すすめかたは ふだんの まま） */
   beforeBattle(fn) { battleHooks.push(fn); },
   /** となりのマップへ（出入口・端）。そのマップに入ったら撮る */

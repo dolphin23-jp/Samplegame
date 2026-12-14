@@ -43,7 +43,8 @@ export const headId = (leader: string): string => `mh_pg2_deshi_${leader}`;
 /** クリア後の 手持ちの id */
 export const pgId = (id: string): string => `${id}_pg`;
 
-const HEAD_TIERS: [number, number][] = [[0, 20], [2, 28], [3, 34], [5, 48], [7, 60], [8, 66]];
+/** 証の 数 → でし頭の いちばん ひくい レベル（証 5 から 上は その ころの ふつうの チームより 1〜3 ひくい。docs/v2/BALANCE.md） */
+const HEAD_TIERS: [number, number][] = [[0, 20], [2, 28], [3, 34], [5, 50], [7, 62], [8, 68]];
 
 function headTrainer(h: Head): TrainerDef {
   const tiers: Record<number, TrainerMon[]> = {};

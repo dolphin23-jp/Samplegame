@@ -17,12 +17,7 @@ export default async function (pt) {
     else await pt.press('z', 70);
   };
   /** 戦う（にげない）。刻みの主の 2 かいめ に つかう */
-  const fight = async (t) => {
-    if (t.mode === 'command') { await pt.press('ArrowUp', 30); await pt.press('ArrowLeft', 30); await pt.press('z', 120); }
-    else if (t.mode === 'moves') { await page.evaluate(() => window.__pt.bestMove()); await pt.press('z', 120); }
-    else if (t.mode === 'target') { await page.evaluate(() => window.__pt.bestTarget()); await pt.press('z', 120); }
-    else await pt.press('z', 70);
-  };
+  const fight = (t) => pt.fight(t);
 
   // エンディング（MihateCreditsScene）: 場面ごとに 1 まい、さいごの 机で 1 まい
   const creditShots = new Set();

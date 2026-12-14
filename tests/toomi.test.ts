@@ -418,12 +418,12 @@ describe('てっぺん（F7 刻みの主・F8 エンディング）', () => {
 describe('レベルと 曲（WORLD.md §5・MUSIC.md §2）', () => {
   const tr = (id: string) => MIHATE_TRAINERS.find((t) => t.id === id)!;
   const lv = (id: string) => tr(id).party.map((p) => p.level);
-  it('カスレ 67・ウスズミ 70・ケイ 5 70〜72・四方守 72〜75・院長 76', () => {
-    expect(Math.max(...lv('mh_admin_kasure_to'))).toBe(67);
-    expect(Math.max(...lv('mh_boss_usuzumi'))).toBe(70);
+  it('カスレ 73・ウスズミ 77・ケイ 5 75〜77・四方守 77〜80・院長 80', () => {
+    expect(Math.max(...lv('mh_admin_kasure_to'))).toBe(73);
+    expect(Math.max(...lv('mh_boss_usuzumi'))).toBe(77);
     for (const s of ['a', 'b', 'c']) {
-      expect(Math.min(...lv(`mh_kei5_${s}`))).toBe(70);
-      expect(Math.max(...lv(`mh_kei5_${s}`))).toBe(72);
+      expect(Math.min(...lv(`mh_kei5_${s}`))).toBe(75);
+      expect(Math.max(...lv(`mh_kei5_${s}`))).toBe(77);
       expect(lv(`mh_kei5_${s}`)).toHaveLength(6);
     }
     const aces = ['mh_shiho_kochi', 'mh_shiho_hizakari', 'mh_shiho_irihi', 'mh_shiho_hokushin'].map((id) => {
@@ -431,8 +431,8 @@ describe('レベルと 曲（WORLD.md §5・MUSIC.md §2）', () => {
       expect(tr(id).bgm).toBe('mh_leader_battle');
       return Math.max(...lv(id));
     });
-    expect(aces).toEqual([72, 73, 74, 75]);
-    expect(Math.max(...lv('mh_kuga_final'))).toBe(76);
+    expect(aces).toEqual([77, 78, 79, 80]);
+    expect(Math.max(...lv('mh_kuga_final'))).toBe(80);
     expect(tr('mh_kuga_final').bgm).toBe('mh_kuga_battle');
     expect(tr('mh_boss_usuzumi').bgm).toBe('mh_usuzumi_battle');
   });

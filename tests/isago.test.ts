@@ -406,19 +406,19 @@ describe('イサゴの トレーナー・依頼・目あて', () => {
     }
   });
 
-  it('しるべもり ヤスリ（4 匹 37・5 匹 44・5 匹 51）と でし 3 人・幹部 ニジミ', () => {
+  it('しるべもり ヤスリ（4 匹 46・5 匹 52・5 匹 58）と でし 3 人・幹部 ニジミ', () => {
     const y = byId.get('mh_leader_yasuri')!;
     const top = (n: number) => Math.max(...y.tiers![n].map((p) => p.level));
     expect([y.tiers![3].length, y.tiers![4].length, y.tiers![5].length]).toEqual([4, 5, 5]);
-    expect([top(3), top(4), top(5)]).toEqual([37, 44, 51]);
+    expect([top(3), top(4), top(5)]).toEqual([46, 52, 58]);
     for (let i = 1; i <= 3; i++) {
       const d = byId.get(`mh_tr_isago_${i}`)!;
-      for (const [n, lo, hi] of [[3, 31, 33], [4, 38, 40], [5, 45, 47]] as const) {
+      for (const [n, lo, hi] of [[3, 38, 40], [4, 44, 46], [5, 50, 52]] as const) {
         for (const p of d.tiers![n]) expect(p.level >= lo && p.level <= hi, `でし ${i} 証 ${n}: ${p.level}`).toBe(true);
       }
     }
     const n = byId.get('mh_admin_nijimi_isago')!;
-    expect([3, 4, 5].map((k) => Math.max(...n.tiers![k].map((p) => p.level)))).toEqual([36, 43, 50]);
+    expect([3, 4, 5].map((k) => Math.max(...n.tiers![k].map((p) => p.level)))).toEqual([43, 49, 55]);
     expect(n.bgm).toBe('mh_admin_battle');
   });
 

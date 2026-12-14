@@ -42,12 +42,7 @@ export default async function (pt) {
   // 戦いの すすめかた: plan で 門番の ときだけ かえる（ふだんは 野生は にげ、トレーナー・シンボルは たたかう）
   let plan = null;
   let shotKey = null;
-  const fight = async (t) => {
-    if (t.mode === 'command') { await pt.press('ArrowUp', 30); await pt.press('ArrowLeft', 30); await pt.press('z', 120); }
-    else if (t.mode === 'moves') { await page.evaluate(() => window.__pt.bestMove()); await pt.press('z', 120); }
-    else if (t.mode === 'target') { await page.evaluate(() => window.__pt.bestTarget()); await pt.press('z', 120); }
-    else await pt.press('z', 70);
-  };
+  const fight = (t) => pt.fight(t);
   const flee = async (t) => {
     if (t.mode === 'command') { await pt.press('ArrowDown', 30); await pt.press('ArrowRight', 30); await pt.press('z', 120); }
     else await pt.press('z', 70);

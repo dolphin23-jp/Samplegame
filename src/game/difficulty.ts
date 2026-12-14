@@ -30,10 +30,13 @@ export function difficultyOf(settings: Pick<Settings, 'difficulty'> | undefined)
   return d && DIFFICULTIES.includes(d) ? d : DEFAULT_DIFFICULTY;
 }
 
-/** ボス戦（試練の主・幹部・首領・2 戦目からの ライバル・四天・王者・かんぶ 2 人の ダブル） */
-const BOSS_ID = /^(leader_|elite_|champion_|rival[2-9]_|tsumuji1$|shigure1$|ruins_(shigure|tsumuji|yunagi)$|altar_yunagi$|d_admins$)/;
-/** 試練の館の でし */
-const TRIAL_ID = /^trial\d+_/;
+/**
+ * ボス戦（試練の主・幹部・首領・2 戦目からの ライバル・四天・王者・かんぶ 2 人の ダブル）。
+ * ミハテは しるべ守・幹部（タッグも）・団長・ケイ 2〜・四方守・院長・クリア後の 本気と 再戦（mh_ ではじまる id）
+ */
+const BOSS_ID = /^(leader_|elite_|champion_|rival[2-9]_|tsumuji1$|shigure1$|ruins_(shigure|tsumuji|yunagi)$|altar_yunagi$|d_admins$|mh_(leader_|admin_|boss_|kei[2-9]_|shiho_|kuga_|tag_|pg_ouja$|pg_friend_|pg2_leader_|pg2_rematch_|pg2_kei_))/;
+/** 試練の館の でし（ミハテは 試練の 場の でし） */
+const TRIAL_ID = /^(trial\d+_|mh_tr_)/;
 
 export function isBossTrainer(tr: Pick<TrainerDef, 'id'>): boolean {
   return BOSS_ID.test(tr.id);

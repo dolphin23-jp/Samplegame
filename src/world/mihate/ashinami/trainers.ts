@@ -3,10 +3,11 @@
  * - 道の トレーナー（つつみみち・ひがたみち 9〜13、しつげん 12〜17）は 手持ちを 固定。
  * - 試練の 弟子（くすりし）・ぬりて・ヒシは 証の 数で 段（tiers）を かえる。
  * - ヒシ（どく。STORY.md §3.9）: 段階 0 は 小さな どくと どろの 子（2 匹・14）、段階 1 は どくを まく 子と じぶんを なおす
- *   ささえ役を 足す（3 匹・22）、段階 2 は 雨を よぶ 子と どく・みずの エース（湿原の ぬしの ような ハンザキ。4 匹・29）。
+ *   ささえ役を 足す（3 匹・26）、段階 2 は 雨を よぶ 子と どく・みずの エース（湿原の ぬしの ような ハンザキ。4 匹・31）。
  * 絵（あしかり・くすりし など WORLD.md §6 の 新しい 絵）は まだ ないので、体験版の 絵で 代わりに する。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
+import { bossParty } from '../bossBuild';
 import { CAST } from '../cast';
 import { sp } from '../planned';
 
@@ -102,75 +103,75 @@ export const ASHINAMI_TRAINERS: TrainerDef[] = [
     lose: 'くいの かずより\nまけた かずの ほうが おおい……。',
     after: 'ニイハリの しるべぐいが\nぬかれたって ほんと？' },
 
-  // ---- ヨハク団（しおみばしら。段階 0 / 1 / 2 で 11〜13 / 18〜20 / 25〜27）
+  // ---- ヨハク団（しおみばしら。段階 0 / 1 / 2 で 16〜18 / 21〜23 / 28〜29）
   { id: 'mh_grunt_tag_ashinami', cls: 'ヨハクだん', name: 'ぬりて ふたり', sprite: CAST.yohaku_m.trainer, sprite2: CAST.yohaku_f.trainer,
     format: 'double', ai: 1, prize: 30, bgm: 'mh_tag_battle',
-    party: [mon('kosodoro', 11), mon('komai', 12), mon('karasuke', 12), mon('kosodoro', 13)],
+    party: [mon('kosodoro', 16), mon('komai', 17), mon('karasuke', 17), mon('kosodoro', 18)],
     tiers: {
-      0: [mon('kosodoro', 11), mon('komai', 12), mon('karasuke', 12), mon('kosodoro', 13)],
-      1: [mon('kosodoro', 19), mon('komai', 18), mon('karasuke', 20), mon('mokumoku', 19)],
-      2: [mon('kosodoro', 26), mon('komai', 26), mon('karasuke', 27), mon('mokumoku', 26)],
+      0: [mon('kosodoro', 16), mon('komai', 17), mon('karasuke', 17), mon('kosodoro', 18)],
+      1: [mon('kosodoro', 22), mon('komai', 21), mon('karasuke', 23), mon('mokumoku', 22)],
+      2: [mon('kosodoro', 28), mon('komai', 28), mon('karasuke', 29), mon('mokumoku', 28)],
     },
     intro: 'ぬりつぶせー！\nよはくに かえれー！',
     lose: 'うう…… どろんこの うえで\nまけるなんて……！',
     after: '……' },
   { id: 'mh_grunt_ashinami_a', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_m.trainer, ai: 1, prize: 30, bgm: 'mh_yohaku_battle',
-    party: [mon('kosodoro', 12), mon('komai', 13)],
+    party: [mon('kosodoro', 17), mon('komai', 18)],
     tiers: {
-      0: [mon('kosodoro', 12), mon('komai', 13)],
-      1: [mon('kosodoro', 19), mon('komai', 20)],
-      2: [mon('kosodoro', 26), mon('komai', 27)],
+      0: [mon('kosodoro', 17), mon('komai', 18)],
+      1: [mon('kosodoro', 22), mon('komai', 23)],
+      2: [mon('kosodoro', 28), mon('komai', 29)],
     },
     intro: 'めもりも しるべいしも\nまっしろに ぬりつぶす！',
     lose: 'ぬりのこし…… た……。',
     after: '……' },
   { id: 'mh_grunt_ashinami_b', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_f.trainer, ai: 1, prize: 30, bgm: 'mh_yohaku_battle',
-    party: [mon('karasuke', 12), mon('mokumoku', 13)],
+    party: [mon('karasuke', 17), mon('mokumoku', 18)],
     tiers: {
-      0: [mon('karasuke', 12), mon('mokumoku', 13)],
-      1: [mon('karasuke', 19), mon('mokumoku', 20)],
-      2: [mon('karasuke', 26), mon('mokumoku', 27)],
+      0: [mon('karasuke', 17), mon('mokumoku', 18)],
+      1: [mon('karasuke', 22), mon('mokumoku', 23)],
+      2: [mon('karasuke', 28), mon('mokumoku', 29)],
     },
     intro: 'つぎは わたしだ！\nどろの うえでも はけは にぶらない！',
     lose: 'インクが…… しおに とけた……。',
     after: '……' },
 
-  // ---- くすりの ぬまぞの（弟子 くすりし。段階 0 / 1 / 2 で 10〜12 / 17〜19 / 24〜26）
+  // ---- くすりの ぬまぞの（弟子 くすりし。段階 0 / 1 / 2 で 15〜17 / 20〜22 / 26〜28）
   { id: 'mh_tr_takayuka_1', cls: 'くすりし', name: 'ハッカ', sprite: 'lass', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('komai', 10), mon('zazenbo', 11)],
-    tiers: { 0: [mon('komai', 10), mon('zazenbo', 11)], 1: [mon('komai', 17), mon('zazenbo', 18)], 2: [mon('bugakuhime', 24), mon('zazenbo', 25)] },
+    party: [mon('komai', 15), mon('zazenbo', 16)],
+    tiers: { 0: [mon('komai', 15), mon('zazenbo', 16)], 1: [mon('komai', 20), mon('zazenbo', 21)], 2: [mon('bugakuhime', 26), mon('zazenbo', 27)] },
     intro: 'ひとつめの いけの ハッカ！\nにがい しょうぶ、 のめる？',
     lose: 'あら、 にがく なかった？',
     after: 'ハンドルを まわすと\nいけの みずが あがったり さがったり。' },
   { id: 'mh_tr_takayuka_2', cls: 'くすりし', name: 'ドクダ', sprite: 'scientist', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('sansho_mihate', 11), mon('yagori_mihate', 11), mon('komai', 12)],
+    party: [mon('sansho_mihate', 16), mon('yagori_mihate', 16), mon('komai', 17)],
     tiers: {
-      0: [mon('sansho_mihate', 11), mon('yagori_mihate', 11), mon('komai', 12)],
-      1: [mon('sansho_mihate', 18), mon('yagori_mihate', 18), mon('komai', 19)],
-      2: [mon('sansho_mihate', 25), mon('tonboryu_mihate', 25), mon('komai', 26)],
+      0: [mon('sansho_mihate', 16), mon('yagori_mihate', 16), mon('komai', 17)],
+      1: [mon('sansho_mihate', 21), mon('yagori_mihate', 21), mon('komai', 22)],
+      2: [mon('sansho_mihate', 27), mon('tonboryu_mihate', 27), mon('komai', 28)],
     },
     intro: 'ふたつめの いけの ドクダ！\nうきあしと どろの みち、 よめるかな？',
     lose: 'みずの よみが\nたりなかった……。',
     after: 'しまの うえの ハンドルで\nもういちど みずを さげて ごらん。' },
   { id: 'mh_tr_takayuka_3', cls: 'くすりし', name: 'センブ', sprite: 'mystic', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('zazenbo', 11), mon(sp('dokumi', 'komai'), 12), mon('sansho_mihate', 12)],
+    party: [mon('zazenbo', 16), mon(sp('dokumi', 'komai'), 17), mon('sansho_mihate', 17)],
     tiers: {
-      0: [mon('zazenbo', 11), mon(sp('dokumi', 'komai'), 12), mon('sansho_mihate', 12)],
-      1: [mon('zazenbo', 18), mon(sp('dokumi', 'komai'), 19), mon('sansho_mihate', 19)],
-      2: [mon('gokousou', 25), mon(sp('dokumidori', 'bugakuhime'), 26), mon('sansho_mihate', 26)],
+      0: [mon('zazenbo', 16), mon(sp('dokumi', 'komai'), 17), mon('sansho_mihate', 17)],
+      1: [mon('zazenbo', 21), mon(sp('dokumi', 'komai'), 22), mon('sansho_mihate', 22)],
+      2: [mon('gokousou', 27), mon(sp('dokumidori', 'bugakuhime'), 28), mon('sansho_mihate', 28)],
     },
     intro: 'みっつめの いけの センブ！\nこの さきが ヒシさまの おんしつ！',
     lose: 'よく きく しょうぶ\nでした……。',
     after: 'ヒシさまの くすりは にがい。\nでも かならず きくんだ。' },
 
-  // ---- しるべもり ヒシ（どく。段階 0: 2 匹 Lv14 / 1: 3 匹 Lv22 / 2: 4 匹 Lv29）
+  // ---- しるべもり ヒシ（どく。段階 0: 2 匹 Lv21 / 1: 3 匹 Lv26 / 2: 4 匹 Lv31）
   { id: 'mh_leader_hishi', cls: 'しるべもり', name: 'ヒシ', sprite: CAST.hishi.trainer, face: 'mh_hishi_serious', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
-    party: [mon('komai', 13), mon('sansho_mihate', 14)],
+    party: bossParty([mon('komai', 20), mon('sansho_mihate', 21)]),
     tiers: {
-      0: [mon('komai', 13), mon('sansho_mihate', 14)],
-      1: [mon(sp('dokumi', 'komai'), 21), mon('zazenbo', 21), mon('sansho_mihate', 22)],
-      2: [mon('bugakuhime', 28), mon(sp('samidare', 'sumougaeru'), 28), mon('tonboryu_mihate', 28), mon('hanzaki_mihate', 29)],
+      0: bossParty([mon('komai', 20), mon('sansho_mihate', 21)]),
+      1: bossParty([mon(sp('dokumi', 'komai'), 25), mon('zazenbo', 25), mon('sansho_mihate', 26)]),
+      2: bossParty([mon('bugakuhime', 30), mon(sp('samidare', 'sumougaeru'), 30), mon('tonboryu_mihate', 30), mon('hanzaki_mihate', 31)]),
     },
     intro: 'タカユカの しるべもり ヒシ。\n…… にがいわよ？',
     lose: 'あら。\nわたしの ほうが にがかった。',

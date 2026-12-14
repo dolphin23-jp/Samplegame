@@ -1,12 +1,13 @@
 /**
  * ネユキの もり（第2幕 東）の トレーナー（レベルは docs/v2/WORLD.md §5、置きかたは §7）。
  * - しらかばみち 4 人（28〜33）・ネユキの もり 5 人（32〜38）・こおりの みずうみ 2 人 ＋ ふたりぐみ「こおりづりの おやこ」（36〜40）
- * - きたのねみち 2 人（46〜50。第3幕の みちの 入口。つよい）
- * - ヨハク団（みずうみの できごと。段階 3 / 4 / 5）: ぬりて 2 人・カスレ（エース 36 / 43 / 50）・2 つめの できごとの タッグ（カスレと ぬりて）
- * - 試練の 弟子 3 人（31〜33 / 38〜40 / 45〜47）と しるべもり ザラメ（段階 3: 4 匹 37 / 4: 5 匹 44 / 5: 5 匹 51）
+ * - きたのねみち 2 人（50〜54。第3幕の みちの 入口。つよい）
+ * - ヨハク団（みずうみの できごと。段階 3 / 4 / 5）: ぬりて 2 人・カスレ（エース 43 / 49 / 55）・2 つめの できごとの タッグ（カスレと ぬりて）
+ * - 試練の 弟子 3 人（38〜40 / 44〜46 / 50〜52）と しるべもり ザラメ（段階 3: 4 匹 46 / 4: 5 匹 52 / 5: 5 匹 58）
  * どの 道の トレーナーも 道から すこし はずれた 所に 立つ（よけて とおれる）。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
+import { bossParty } from '../bossBuild';
 import { CAST } from '../cast';
 
 const mon = (species: string, level: number, moves?: string[]): TrainerMon => ({ species, level, ...(moves ? { moves } : {}) });
@@ -81,47 +82,47 @@ export const NEYUKI_TRAINERS: TrainerDef[] = [
     lose: 'あなが\nこおって しまった……。',
     after: 'つりあなに おちたら つめたいよ！\nふちには ちかよらないでね。' },
 
-  // ---- きたのねみち（sokusen11。46〜50）
+  // ---- きたのねみち（sokusen11。50〜54）
   { id: 'mh_ne_t_hokuto', cls: 'エリートトレーナー', name: 'ホクト', sprite: 'ace_m', ...FIELD, prize: 48,
-    party: [mon('fubukimashira', 46), mon('yukiwatari', 47), mon('matsuryu_mihate', 48)],
+    party: [mon('fubukimashira', 50), mon('yukiwatari', 51), mon('matsuryu_mihate', 52)],
     intro: 'この みちは だいさんの まくへ\nつづく みち。 よわい ものは とおさない！',
     lose: 'みごとだ。\nきたへ いく しかくが ある。',
     after: 'つたの がけを こえた さきに\nみはりが いる。 あかしを みせな。' },
   { id: 'mh_ne_t_nadare', cls: 'やまあるき', name: 'ナダレ', sprite: 'hiker', ...FIELD, prize: 48,
-    party: [mon('nebukuro_mihate', 48), mon('tsuraragi', 48), mon('ginyoku', 49), mon('yomiakari_mihate', 50)],
+    party: [mon('nebukuro_mihate', 52), mon('tsuraragi', 52), mon('ginyoku', 53), mon('yomiakari_mihate', 54)],
     intro: 'ここらの ゆきは おもいぞ！\nうけとめて みろ！',
     lose: 'なだれみたいな\nつよさだ……！',
     after: 'のろしの まちは きりの むこう。\nいつか いって みたい もんだ。' },
 
   // ---- ヨハク団（みずうみの できごと。段階 3 / 4 / 5）
   { id: 'mh_grunt_neyuki_a', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_m.trainer, ai: 1, prize: 40, bgm: 'mh_yohaku_battle',
-    party: [mon('kaitou', 32), mon('uwabami', 33)],
+    party: [mon('kaitou', 39), mon('uwabami', 40)],
     tiers: {
-      3: [mon('kaitou', 32), mon('uwabami', 33)],
-      4: [mon('kaitou', 39), mon('uwabami', 40)],
-      5: [mon('kaitou', 46), mon('uwabami', 47)],
+      3: [mon('kaitou', 39), mon('uwabami', 40)],
+      4: [mon('kaitou', 45), mon('uwabami', 46)],
+      5: [mon('kaitou', 51), mon('uwabami', 52)],
     },
     intro: 'カスレさまの じゃまは させない！\nよはくに かえれ！',
     lose: 'さ、 さむい うえに\nまけた……。',
     after: '……' },
   { id: 'mh_grunt_neyuki_b', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_f.trainer, ai: 1, prize: 40, bgm: 'mh_yohaku_battle',
-    party: [mon('hauchiwa', 33), mon('samidare', 33)],
+    party: [mon('hauchiwa', 40), mon('samidare', 40)],
     tiers: {
-      3: [mon('hauchiwa', 33), mon('samidare', 33)],
-      4: [mon('hauchiwa', 40), mon('samidare', 40)],
-      5: [mon('hauchiwa', 47), mon('samidare', 47)],
+      3: [mon('hauchiwa', 40), mon('samidare', 40)],
+      4: [mon('hauchiwa', 46), mon('samidare', 46)],
+      5: [mon('hauchiwa', 52), mon('samidare', 52)],
     },
     intro: 'きりぶえの ためしは\nだれにも みせない！',
     lose: 'インクが こおった……。',
     after: '……' },
-  // カスレ（幹部・強硬派。きりの 海の たたかいかた: みず・あく。エース 36 / 43 / 50）
+  // カスレ（幹部・強硬派。きりの 海の たたかいかた: みず・あく。エース 43 / 49 / 55）
   { id: 'mh_admin_kasure_ne', cls: 'ヨハクだん かんぶ', name: 'カスレ', sprite: CAST.kasure.trainer, face: 'mh_kasure_grim', ai: 3, prize: 90,
     bgm: 'mh_admin_battle', items: ['drop_l'],
-    party: [mon('hauchiwa', 34), mon('samidare', 34), mon('kitaboshi', 35), mon('shiokaze', 36)],
+    party: bossParty([mon('hauchiwa', 41), mon('samidare', 41), mon('kitaboshi', 42), mon('shiokaze', 43)]),
     tiers: {
-      3: [mon('hauchiwa', 34), mon('samidare', 34), mon('kitaboshi', 35), mon('shiokaze', 36)],
-      4: [mon('hauchiwa', 41), mon('samidare', 41), mon('kageegitsune', 42), mon('kitaboshi', 42), mon('shiokaze', 43)],
-      5: [mon('hauchiwa', 48), mon('samidare', 48), mon('kageegitsune', 49), mon('kitaboshi', 49), mon('tsurugiuo', 49), mon('shiokaze', 50)],
+      3: bossParty([mon('hauchiwa', 41), mon('samidare', 41), mon('kitaboshi', 42), mon('shiokaze', 43)]),
+      4: bossParty([mon('hauchiwa', 47), mon('samidare', 47), mon('kageegitsune', 48), mon('kitaboshi', 48), mon('shiokaze', 49)]),
+      5: bossParty([mon('hauchiwa', 53), mon('samidare', 53), mon('kageegitsune', 54), mon('kitaboshi', 54), mon('tsurugiuo', 54), mon('shiokaze', 55)]),
     },
     intro: 'ちずが ある かぎり、\nひとは うばいに くる。',
     lose: '…… ふん。\nふえの ためしは すんだ。',
@@ -129,62 +130,62 @@ export const NEYUKI_TRAINERS: TrainerDef[] = [
   // 2 つめの できごとの タッグ（ハコベと 組む。カスレと ぬりての 2 人組）
   { id: 'mh_admin_kasure_tag_ne', cls: 'ヨハクだん', name: 'カスレと ぬりて', sprite: CAST.kasure.trainer, sprite2: CAST.yohaku_m.trainer,
     face: 'mh_kasure_grim', format: 'double', ai: 3, prize: 90, bgm: 'mh_admin_battle',
-    party: [mon('hauchiwa', 41), mon('kaitou', 40), mon('kageegitsune', 42), mon('uwabami', 40), mon('shiokaze', 43)],
+    party: bossParty([mon('hauchiwa', 47), mon('kaitou', 46), mon('kageegitsune', 48), mon('uwabami', 46), mon('shiokaze', 49)]),
     tiers: {
-      3: [mon('hauchiwa', 34), mon('kaitou', 33), mon('kitaboshi', 35), mon('uwabami', 33), mon('shiokaze', 36)],
-      4: [mon('hauchiwa', 41), mon('kaitou', 40), mon('kageegitsune', 42), mon('uwabami', 40), mon('shiokaze', 43)],
-      5: [mon('hauchiwa', 48), mon('kaitou', 47), mon('kageegitsune', 49), mon('uwabami', 47), mon('shiokaze', 50)],
+      3: bossParty([mon('hauchiwa', 41), mon('kaitou', 40), mon('kitaboshi', 42), mon('uwabami', 40), mon('shiokaze', 43)]),
+      4: bossParty([mon('hauchiwa', 47), mon('kaitou', 46), mon('kageegitsune', 48), mon('uwabami', 46), mon('shiokaze', 49)]),
+      5: bossParty([mon('hauchiwa', 53), mon('kaitou', 52), mon('kageegitsune', 54), mon('uwabami', 52), mon('shiokaze', 55)]),
     },
     intro: 'ふたりで くるか。\n…… いいだろう。',
     lose: '…… ちっ。',
     after: '……' },
 
-  // ---- こおりあなの しれん（弟子 段階 3 / 4 / 5 で 31〜33 / 38〜40 / 45〜47）
+  // ---- こおりあなの しれん（弟子 段階 3 / 4 / 5 で 38〜40 / 44〜46 / 50〜52）
   { id: 'mh_tr_shirakaba_1', cls: 'しるべの でし', name: 'ワカサ', sprite: 'fisher', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('fukumochi', 31), mon('soriko', 32)],
-    tiers: { 3: [mon('fukumochi', 31), mon('soriko', 32)], 4: [mon('fukumochi', 38), mon('yukiwatari', 39)], 5: [mon('ginyoku', 45), mon('yukiwatari', 46)] },
+    party: [mon('fukumochi', 38), mon('soriko', 39)],
+    tiers: { 3: [mon('fukumochi', 38), mon('soriko', 39)], 4: [mon('fukumochi', 44), mon('yukiwatari', 45)], 5: [mon('ginyoku', 50), mon('yukiwatari', 51)] },
     intro: 'こおりあなの 1ばんめ！\nすべる まえに しょうぶ！',
     lose: 'つるっと まけた……。',
     after: 'つりあなに おちたら いりぐちから\nやりなおし。 あわてないでね。' },
   { id: 'mh_tr_shirakaba_2', cls: 'しるべの でし', name: 'ユキシロ', sprite: 'skier', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('kororin_mihate', 32), mon('mizoreko', 32), mon('yukimame', 33)],
+    party: [mon('kororin_mihate', 39), mon('mizoreko', 39), mon('yukimame', 40)],
     tiers: {
-      3: [mon('kororin_mihate', 32), mon('mizoreko', 32), mon('yukimame', 33)],
-      4: [mon('nebukuro_mihate', 39), mon('mizoreko', 39), mon('yukienaga', 40)],
-      5: [mon('nebukuro_mihate', 46), mon('kyokkou', 46), mon('yukienaga', 47)],
+      3: [mon('kororin_mihate', 39), mon('mizoreko', 39), mon('yukimame', 40)],
+      4: [mon('nebukuro_mihate', 45), mon('mizoreko', 45), mon('yukienaga', 46)],
+      5: [mon('nebukuro_mihate', 51), mon('kyokkou', 51), mon('yukienaga', 52)],
     },
     intro: '2ばんめの ユキシロ！\nゆきだまりは みつけた？',
     lose: 'ゆきだまりに\nうもれたい きぶん……。',
     after: 'ゆきだまりに はいると とまれる。\nそこで むきを かえるの。' },
   { id: 'mh_tr_shirakaba_3', cls: 'しるべの でし', name: 'ヒムロ', sprite: 'ace_m', ai: 1, prize: 40, bgm: 'mh_trainer_battle',
-    party: [mon('shimozaru', 32), mon('bonbori_mihate', 33), mon('tsuraragi', 33)],
+    party: [mon('shimozaru', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
     tiers: {
-      3: [mon('shimozaru', 32), mon('bonbori_mihate', 33), mon('tsuraragi', 33)],
-      4: [mon('fubukimashira', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
-      5: [mon('fubukimashira', 46), mon('yomiakari_mihate', 47), mon('tsuraragi', 47)],
+      3: [mon('shimozaru', 39), mon('bonbori_mihate', 40), mon('tsuraragi', 40)],
+      4: [mon('fubukimashira', 45), mon('bonbori_mihate', 46), mon('tsuraragi', 46)],
+      5: [mon('fubukimashira', 51), mon('yomiakari_mihate', 52), mon('tsuraragi', 52)],
     },
     intro: '3ばんめの ヒムロ！\nこの うえで ザラメさまが まってる！',
     lose: 'ザラメさまは もう すぐ そこ……！',
     after: 'ザラメさまは くちかずが すくない。\nでも ちゃんと みてるよ。' },
 
-  // ---- しるべもり ザラメ（こおり。段階 3: 4 匹 37 / 4: 5 匹 44 / 5: 5 匹 51）
+  // ---- しるべもり ザラメ（こおり。段階 3: 4 匹 46 / 4: 5 匹 52 / 5: 5 匹 58）
   // 3: ゆきの 天気の チーム。4: ゆき ＋ かべ（オーロラの かべのような 守り）。5: こおりの おもい エース
   { id: 'mh_leader_zarame', cls: 'しるべもり', name: 'ザラメ', sprite: CAST.zarame.trainer, face: 'mh_zarame_determined', ai: 2, prize: 90,
     bgm: 'mh_leader_battle', items: ['drop_l'],
-    party: [mon('furappe', 35), mon('nebukuro_mihate', 36), mon('yukienaga', 36), mon('yukiwatari', 37)],
+    party: bossParty([mon('furappe', 44), mon('nebukuro_mihate', 45), mon('yukienaga', 45), mon('yukiwatari', 46)]),
     tiers: {
-      3: [
-        mon('furappe', 35, ['yukigumo_inori', 'reiki_beam']), mon('nebukuro_mihate', 36), mon('yukienaga', 36),
-        mon('yukiwatari', 37, ['koori_suberi', 'nokake']),
-      ],
-      4: [
-        mon('furappe', 42, ['yukigumo_inori', 'kagami_tobari', 'reiki_beam']), mon('yukienaga', 42, ['nijiiro_tobari', 'reiki_beam']),
-        mon('nebukuro_mihate', 43), mon('kyokkou', 43, ['kyokkou_no_maku', 'reiki_beam']), mon('yukiwatari', 44, ['koori_suberi', 'nokake']),
-      ],
-      5: [
-        mon('furappe', 49, ['yukigumo_inori', 'kagami_tobari', 'reiki_beam']), mon('yomiakari_mihate', 49), mon('kyokkou', 50, ['kyokkou_no_maku', 'reiki_beam']),
-        mon('fubukimashira', 50), mon('matsuryu_mihate', 51, ['yuki_oroshi', 'koori_suberi']),
-      ],
+      3: bossParty([
+        mon('furappe', 44, ['yukigumo_inori', 'reiki_beam']), mon('nebukuro_mihate', 45), mon('yukienaga', 45),
+        mon('yukiwatari', 46, ['koori_suberi', 'nokake']),
+      ]),
+      4: bossParty([
+        mon('furappe', 50, ['yukigumo_inori', 'kagami_tobari', 'reiki_beam']), mon('yukienaga', 50, ['hiebie_kiri', 'reiki_beam']),
+        mon('nebukuro_mihate', 51), mon('kyokkou', 51, ['kyokkou_no_maku', 'reiki_beam']), mon('yukiwatari', 52, ['koori_suberi', 'nokake']),
+      ]),
+      5: bossParty([
+        mon('furappe', 56, ['yukigumo_inori', 'kagami_tobari', 'reiki_beam']), mon('yomiakari_mihate', 56), mon('kyokkou', 57, ['kyokkou_no_maku', 'reiki_beam']),
+        mon('fubukimashira', 57), mon('matsuryu_mihate', 58, ['yuki_oroshi', 'koori_suberi']),
+      ]),
     },
     intro: '…… さむいの、 へいき。\nいく。',
     lose: '…… まけた。',

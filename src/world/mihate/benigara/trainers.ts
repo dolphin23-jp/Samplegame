@@ -1,11 +1,12 @@
 /**
  * ベニガラ（第1幕 南）の トレーナー（手持ちの レベルは docs/v2/WORLD.md §5、置きかたは §7）。
  * - 谷の トレーナー 7 人 ＋ ふたりぐみ「べにほり きょうだい」（12〜17。道から すこし はずれた 所。よけて とおれる）
- * - 坑道の べにほり 2 人（14〜17）・ヨハク団の ぬりて（坑道 B1 の できごと。段階 0 / 1 / 2 で 11〜13 / 18〜20 / 25〜27）
- * - 試練の 弟子 3 人（10〜12 / 17〜19 / 24〜26）と しるべもり ハニ（2 匹 14 / 3 匹 22 / 4 匹 29）
+ * - 坑道の べにほり 2 人（14〜17）・ヨハク団の ぬりて（坑道 B1 の できごと。段階 0 / 1 / 2 で 16〜18 / 21〜23 / 28〜29）
+ * - 試練の 弟子 3 人（15〜17 / 20〜22 / 26〜28）と しるべもり ハニ（2 匹 21 / 3 匹 26 / 4 匹 31）
  * まだ データの ない 種族は planned.ts の sp() で かわりを つかう（ガケコ → オニッコ など）。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
+import { bossParty } from '../bossBuild';
 import { CAST } from '../cast';
 import { sp } from '../planned';
 
@@ -72,80 +73,80 @@ export const BENIGARA_TRAINERS: TrainerDef[] = [
     lose: 'おくの いわは\nひびが はいってて かたいぞ。',
     after: 'ひびの はいった いわの むこうに\nふるい らくがきが あるって はなしだ。' },
 
-  // ---- ヨハク団（坑道 B1。段階 0 / 1 / 2 で 11〜13 / 18〜20 / 25〜27）
+  // ---- ヨハク団（坑道 B1。段階 0 / 1 / 2 で 16〜18 / 21〜23 / 28〜29）
   { id: 'mh_grunt_tag_benigara', cls: 'ヨハクだん', name: 'ぬりて ふたり', sprite: CAST.yohaku_m.trainer, sprite2: CAST.yohaku_f.trainer,
     format: 'double', ai: 1, prize: 30, bgm: 'mh_tag_battle',
-    party: [mon('kosodoro', 11), mon('chibihebi', 12), mon('karasuke', 12), mon('kosodoro', 13)],
+    party: [mon('kosodoro', 16), mon('chibihebi', 17), mon('karasuke', 17), mon('kosodoro', 18)],
     tiers: {
-      0: [mon('kosodoro', 11), mon('chibihebi', 12), mon('karasuke', 12), mon('kosodoro', 13)],
-      1: [mon('kosodoro', 19), mon('chibihebi', 18), mon('karasuke', 20), mon('mokumoku', 19)],
-      2: [mon('kosodoro', 26), mon('uwabami', 26), mon('karasuke', 27), mon('mokumoku', 26)],
+      0: [mon('kosodoro', 16), mon('chibihebi', 17), mon('karasuke', 17), mon('kosodoro', 18)],
+      1: [mon('kosodoro', 22), mon('chibihebi', 21), mon('karasuke', 23), mon('mokumoku', 22)],
+      2: [mon('kosodoro', 28), mon('uwabami', 28), mon('karasuke', 29), mon('mokumoku', 28)],
     },
     intro: 'ぬりつぶせー！\nよはくに かえれー！',
     lose: 'うう…… ふたりがかりは\nずるいぞ……！',
     after: '……' },
   { id: 'mh_grunt_benigara_a', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_m.trainer, ai: 1, prize: 30, bgm: 'mh_yohaku_battle',
-    party: [mon('kosodoro', 12), mon('chibihebi', 13)],
+    party: [mon('kosodoro', 17), mon('chibihebi', 18)],
     tiers: {
-      0: [mon('kosodoro', 12), mon('chibihebi', 13)],
-      1: [mon('kosodoro', 19), mon('chibihebi', 20)],
-      2: [mon('kosodoro', 26), mon('uwabami', 27)],
+      0: [mon('kosodoro', 17), mon('chibihebi', 18)],
+      1: [mon('kosodoro', 22), mon('chibihebi', 23)],
+      2: [mon('kosodoro', 28), mon('uwabami', 29)],
     },
     intro: 'よはくに かえれ！\nまっしろに ぬりつぶして やる！',
     lose: 'ぬりのこし…… た……。',
     after: '……' },
   { id: 'mh_grunt_benigara_b', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_f.trainer, ai: 1, prize: 30, bgm: 'mh_yohaku_battle',
-    party: [mon('karasuke', 12), mon('mokumoku', 13)],
+    party: [mon('karasuke', 17), mon('mokumoku', 18)],
     tiers: {
-      0: [mon('karasuke', 12), mon('mokumoku', 13)],
-      1: [mon('karasuke', 19), mon('mokumoku', 20)],
-      2: [mon('karasuke', 26), mon('mokumoku', 27)],
+      0: [mon('karasuke', 17), mon('mokumoku', 18)],
+      1: [mon('karasuke', 22), mon('mokumoku', 23)],
+      2: [mon('karasuke', 28), mon('mokumoku', 29)],
     },
     intro: 'つぎは わたしだ！\nはけさばきを みせて やる！',
     lose: 'インクが…… かすれた……。',
     after: '……' },
 
-  // ---- がけのぼりの しれん（弟子 段階 0 / 1 / 2 で 10〜12 / 17〜19 / 24〜26）
+  // ---- がけのぼりの しれん（弟子 段階 0 / 1 / 2 で 15〜17 / 20〜22 / 26〜28）
   { id: 'mh_tr_benigara_1', cls: 'しるべの でし', name: 'ザイル', sprite: 'ace_m', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('moguta', 10), mon(GAKEKO, 11)],
-    tiers: { 0: [mon('moguta', 10), mon(GAKEKO, 11)], 1: [mon('moguta', 17), mon(GAKEKO, 18)], 2: [mon('kuwamogu', 24), mon(GAKEKO, 25)] },
+    party: [mon('moguta', 15), mon(GAKEKO, 16)],
+    tiers: { 0: [mon('moguta', 15), mon(GAKEKO, 16)], 1: [mon('moguta', 20), mon(GAKEKO, 21)], 2: [mon('kuwamogu', 26), mon(GAKEKO, 27)] },
     intro: '1だんめの ザイル！\nのぼる まえに しょうぶ だ！',
     lose: 'てがかり みたいに\nしっかり した しょうぶ だった。',
     after: 'のぼり場は したから うえへ。\nいちど に 1だん ずつ だよ。' },
   { id: 'mh_tr_benigara_2', cls: 'しるべの でし', name: 'ハーケ', sprite: 'hiker', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('jariko', 11), mon('chibihebi', 11), mon('moguta', 12)],
+    party: [mon('jariko', 16), mon('chibihebi', 16), mon('moguta', 17)],
     tiers: {
-      0: [mon('jariko', 11), mon('chibihebi', 11), mon('moguta', 12)],
-      1: [mon('kiraseki', 18), mon('chibihebi', 18), mon('moguta', 19)],
-      2: [mon('kiraseki', 25), mon('uwabami', 25), mon('kuwamogu', 26)],
+      0: [mon('jariko', 16), mon('chibihebi', 16), mon('moguta', 17)],
+      1: [mon('kiraseki', 21), mon('chibihebi', 21), mon('moguta', 22)],
+      2: [mon('kiraseki', 27), mon('uwabami', 27), mon('kuwamogu', 28)],
     },
     intro: '2だんめの ハーケ！\nもんの ちかみち、 きづいたか？',
     lose: 'きづいてた みたい だな……。',
     after: 'もんは うえの だんから だけ\nひらく。 いちど あければ らくちん さ。' },
   { id: 'mh_tr_benigara_3', cls: 'しるべの でし', name: 'カラビ', sprite: 'ace_f', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('tsuruhashigi', 11), mon(GAKEKO, 12), mon('jariko', 12)],
+    party: [mon('tsuruhashigi', 16), mon(GAKEKO, 17), mon('jariko', 17)],
     tiers: {
-      0: [mon('tsuruhashigi', 11), mon(GAKEKO, 12), mon('jariko', 12)],
-      1: [mon('tsuruhashigi', 18), mon(GAKEKO, 19), mon('kiraseki', 19)],
-      2: [mon('tsuruhashigi', 25), mon(ZEPPEKI, 26), mon('kiraseki', 26)],
+      0: [mon('tsuruhashigi', 16), mon(GAKEKO, 17), mon('jariko', 17)],
+      1: [mon('tsuruhashigi', 21), mon(GAKEKO, 22), mon('kiraseki', 22)],
+      2: [mon('tsuruhashigi', 27), mon(ZEPPEKI, 28), mon('kiraseki', 28)],
     },
     intro: '3だんめの カラビ！\nこの うえが ハニの ぶたい！',
     lose: 'てっぺんは もう すぐ そこ……！',
     after: 'ハニは てっぺんで まってる。\nがんばって！' },
 
-  // ---- しるべもり ハニ（じめん。段階 0: 2 匹 Lv14 / 1: 3 匹 Lv22 / 2: 4 匹 Lv29）
+  // ---- しるべもり ハニ（じめん。段階 0: 2 匹 Lv21 / 1: 3 匹 Lv26 / 2: 4 匹 Lv31）
   // 0: もぐらの じめん ＋ いわの よろいの 子。1: まわり ぜんぶを うつ じめんの わざ ＋ ういた あいてへの そなえ。
   // 2: すなあらしの チーム ＋ じめんの エース
   { id: 'mh_leader_hani', cls: 'しるべもり', name: 'ハニ', sprite: CAST.hani.trainer, face: 'mh_hani_fierce', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
-    party: [mon('jariko', 13), mon('moguta', 14)],
+    party: bossParty([mon('jariko', 20), mon('moguta', 21)]),
     tiers: {
-      0: [mon('jariko', 13), mon('moguta', 14)],
-      1: [mon('kiraseki', 21, ['gake_kuzushi', 'iwa_ori', 'sunakemuri']), mon('uwabami', 21), mon('moguta', 22, ['ooyure', 'guruguru_drill', 'doronko_tackle'])],
-      2: [
-        mon('kiraseki', 28, ['sunakaze_inori', 'gake_kuzushi', 'iwa_ori']), mon(KAZEBUKURO, 28), mon('uwabami', 28),
-        mon(SOUGAN, 29, ['ooyure', 'guruguru_drill', 'togari_iwa']),
-      ],
+      0: bossParty([mon('jariko', 20), mon('moguta', 21)]),
+      1: bossParty([mon('kiraseki', 25, ['togari_iwa', 'iwa_ori', 'sunakaze_inori']), mon('uwabami', 25), mon('moguta', 26, ['ooyure', 'doshin_doshin', 'doronko_tackle'])]),
+      2: bossParty([
+        mon('kiraseki', 30, ['sunakaze_inori', 'togari_iwa', 'iwa_ori']), mon(KAZEBUKURO, 30), mon('uwabami', 30),
+        mon(SOUGAN, 31, ['ooyure', 'guruguru_drill', 'togari_iwa']),
+      ]),
     },
     intro: 'てっぺんまで のぼった もん が かち！\nいざ、 しょうぶ！',
     lose: '…… まけた！\nくやしいけど、 まけた！',

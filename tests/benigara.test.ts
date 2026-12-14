@@ -253,12 +253,12 @@ describe('がけのぼりの しれん', () => {
   it('弟子 3 人と ハニ: 証の 数で 段が かわる（WORLD.md §5）', () => {
     const lv = (id: string, tier: number) => Math.max(...TRAINERS[id].tiers![tier].map((m) => m.level));
     const n = (id: string, tier: number) => TRAINERS[id].tiers![tier].length;
-    expect([lv('mh_leader_hani', 0), lv('mh_leader_hani', 1), lv('mh_leader_hani', 2)]).toEqual([14, 22, 29]);
+    expect([lv('mh_leader_hani', 0), lv('mh_leader_hani', 1), lv('mh_leader_hani', 2)]).toEqual([21, 26, 31]);
     expect([n('mh_leader_hani', 0), n('mh_leader_hani', 1), n('mh_leader_hani', 2)]).toEqual([2, 3, 4]);
     for (const id of ['mh_tr_benigara_1', 'mh_tr_benigara_2', 'mh_tr_benigara_3']) {
-      expect(lv(id, 0)).toBeGreaterThanOrEqual(10); expect(lv(id, 0)).toBeLessThanOrEqual(12);
-      expect(lv(id, 1)).toBeGreaterThanOrEqual(17); expect(lv(id, 1)).toBeLessThanOrEqual(19);
-      expect(lv(id, 2)).toBeGreaterThanOrEqual(24); expect(lv(id, 2)).toBeLessThanOrEqual(26);
+      expect(lv(id, 0)).toBeGreaterThanOrEqual(15); expect(lv(id, 0)).toBeLessThanOrEqual(17);
+      expect(lv(id, 1)).toBeGreaterThanOrEqual(20); expect(lv(id, 1)).toBeLessThanOrEqual(22);
+      expect(lv(id, 2)).toBeGreaterThanOrEqual(26); expect(lv(id, 2)).toBeLessThanOrEqual(28);
     }
   });
 });

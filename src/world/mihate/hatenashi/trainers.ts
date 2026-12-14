@@ -5,6 +5,7 @@
  * 絵（farmer・rider など WORLD.md §6 の 新しい 絵）は まだ ないので、体験版の 絵で 代わりに する。
  */
 import type { TrainerDef, TrainerMon } from '../../types';
+import { bossParty } from '../bossBuild';
 import { CAST } from '../cast';
 
 const mon = (species: string, level: number): TrainerMon => ({ species, level });
@@ -81,75 +82,75 @@ export const HATENASHI_TRAINERS: TrainerDef[] = [
     lose: 'ふたり そろって\nまけちゃった……。',
     after: 'ふたりの いきが あうと\nかぜみちも ながく かんじるの。' },
 
-  // ---- ヨハク団（ひとつ岩。段階 0 / 1 / 2 で 11〜13 / 18〜20 / 25〜27）
+  // ---- ヨハク団（ひとつ岩。段階 0 / 1 / 2 で 16〜18 / 21〜23 / 28〜29）
   { id: 'mh_grunt_tag_hatenashi', cls: 'ヨハクだん', name: 'ぬりて ふたり', sprite: CAST.yohaku_m.trainer, sprite2: CAST.yohaku_f.trainer,
     format: 'double', ai: 1, prize: 30, bgm: 'mh_tag_battle',
-    party: [mon('kosodoro', 11), mon('karasuke', 12), mon('urinbo', 12), mon('kosodoro', 13)],
+    party: [mon('kosodoro', 16), mon('karasuke', 17), mon('urinbo', 17), mon('kosodoro', 18)],
     tiers: {
-      0: [mon('kosodoro', 11), mon('karasuke', 12), mon('urinbo', 12), mon('kosodoro', 13)],
-      1: [mon('kosodoro', 19), mon('karasuke', 18), mon('urinbo', 20), mon('mokumoku', 19)],
-      2: [mon('kosodoro', 26), mon('karasuke', 26), mon('urinbo', 27), mon('mokumoku', 26)],
+      0: [mon('kosodoro', 16), mon('karasuke', 17), mon('urinbo', 17), mon('kosodoro', 18)],
+      1: [mon('kosodoro', 22), mon('karasuke', 21), mon('urinbo', 23), mon('mokumoku', 22)],
+      2: [mon('kosodoro', 28), mon('karasuke', 28), mon('urinbo', 29), mon('mokumoku', 28)],
     },
     intro: 'ぬりつぶせー！\nよはくに かえれー！',
     lose: 'うう…… ふたりがかりは\nずるいぞ……！',
     after: '……' },
   { id: 'mh_grunt_hatenashi_a', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_m.trainer, ai: 1, prize: 30, bgm: 'mh_yohaku_battle',
-    party: [mon('kosodoro', 12), mon('karasuke', 13)],
+    party: [mon('kosodoro', 17), mon('karasuke', 18)],
     tiers: {
-      0: [mon('kosodoro', 12), mon('karasuke', 13)],
-      1: [mon('kosodoro', 19), mon('karasuke', 20)],
-      2: [mon('kosodoro', 26), mon('karasuke', 27)],
+      0: [mon('kosodoro', 17), mon('karasuke', 18)],
+      1: [mon('kosodoro', 22), mon('karasuke', 23)],
+      2: [mon('kosodoro', 28), mon('karasuke', 29)],
     },
     intro: 'よはくに かえれ！\nまっしろに ぬりつぶして やる！',
     lose: 'ぬりのこし…… た……。',
     after: '……' },
   { id: 'mh_grunt_hatenashi_b', cls: 'ヨハクだん', name: 'ぬりて', sprite: CAST.yohaku_f.trainer, ai: 1, prize: 30, bgm: 'mh_yohaku_battle',
-    party: [mon('urinbo', 12), mon('mokumoku', 13)],
+    party: [mon('urinbo', 17), mon('mokumoku', 18)],
     tiers: {
-      0: [mon('urinbo', 12), mon('mokumoku', 13)],
-      1: [mon('urinbo', 19), mon('mokumoku', 20)],
-      2: [mon('urinbo', 26), mon('mokumoku', 27)],
+      0: [mon('urinbo', 17), mon('mokumoku', 18)],
+      1: [mon('urinbo', 22), mon('mokumoku', 23)],
+      2: [mon('urinbo', 28), mon('mokumoku', 29)],
     },
     intro: 'つぎは わたしだ！\nはけさばきを みせて やる！',
     lose: 'インクが…… かすれた……。',
     after: '……' },
 
-  // ---- まきばの しれん（弟子 段階 0 / 1 / 2 で 10〜12 / 17〜19 / 24〜26）
+  // ---- まきばの しれん（弟子 段階 0 / 1 / 2 で 15〜17 / 20〜22 / 26〜28）
   { id: 'mh_tr_wadachi_1', cls: 'しるべの でし', name: 'クツワ', sprite: 'ace_m', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('pettan', 10), mon('hanekoma', 11)],
-    tiers: { 0: [mon('pettan', 10), mon('hanekoma', 11)], 1: [mon('pettan', 17), mon('hanekoma', 18)], 2: [mon('kineusa', 24), mon('hanekoma', 25)] },
+    party: [mon('pettan', 15), mon('hanekoma', 16)],
+    tiers: { 0: [mon('pettan', 15), mon('hanekoma', 16)], 1: [mon('pettan', 20), mon('hanekoma', 21)], 2: [mon('kineusa', 26), mon('hanekoma', 27)] },
     intro: '1くかくめの クツワ！\nむれおいの まえに しょうぶだ！',
     lose: 'おしかたが うまい ひとは\nしょうぶも うまいのか……。',
     after: 'こどもは まうしろから。\nななめからは おせないよ。' },
   { id: 'mh_tr_wadachi_2', cls: 'しるべの でし', name: 'オケ', sprite: 'hiker', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('kayane', 11), mon('urinbo', 11), mon('hanekoma', 12)],
+    party: [mon('kayane', 16), mon('urinbo', 16), mon('hanekoma', 17)],
     tiers: {
-      0: [mon('kayane', 11), mon('urinbo', 11), mon('hanekoma', 12)],
-      1: [mon('kayane', 18), mon('urinbo', 18), mon('hanekoma', 19)],
-      2: [mon('hozumi', 25), mon('urinbo', 25), mon('hanekoma', 26)],
+      0: [mon('kayane', 16), mon('urinbo', 16), mon('hanekoma', 17)],
+      1: [mon('kayane', 21), mon('urinbo', 21), mon('hanekoma', 22)],
+      2: [mon('hozumi', 27), mon('urinbo', 27), mon('hanekoma', 28)],
     },
     intro: '2くかくめの オケ！ いわを よける\nみちすじ、 みえてるか？',
     lose: 'みえてた みたい だな……。',
     after: 'まわりこむ ときは こどもを\nおいこさない ように ね。' },
   { id: 'mh_tr_wadachi_3', cls: 'しるべの でし', name: 'ワラ', sprite: 'ace_f', ai: 1, prize: 30, bgm: 'mh_trainer_battle',
-    party: [mon('itomaki_mihate', 11), mon('pettan', 12), mon('hanekoma', 12)],
+    party: [mon('itomaki_mihate', 16), mon('pettan', 17), mon('hanekoma', 17)],
     tiers: {
-      0: [mon('itomaki_mihate', 11), mon('pettan', 12), mon('hanekoma', 12)],
-      1: [mon('itomaki_mihate', 18), mon('pettan', 19), mon('hanekoma', 19)],
-      2: [mon('ayatori_mihate', 25), mon('kineusa', 26), mon('hanekoma', 26)],
+      0: [mon('itomaki_mihate', 16), mon('pettan', 17), mon('hanekoma', 17)],
+      1: [mon('itomaki_mihate', 21), mon('pettan', 22), mon('hanekoma', 22)],
+      2: [mon('ayatori_mihate', 27), mon('kineusa', 28), mon('hanekoma', 28)],
     },
     intro: '3くかくめの ワラ！\nかぜの ゆかは てごわいぞー！',
     lose: 'かぜより はやい\nしょうぶ だった……。',
     after: 'この さきが アブミさんの\nぶたい。 がんばって！' },
 
-  // ---- しるべもり アブミ（ノーマル。段階 0: 2 匹 Lv14 / 1: 3 匹 Lv22 / 2: 4 匹 Lv29。エースは アシナミ、段階 0〜1 は ハネコマ）
+  // ---- しるべもり アブミ（ノーマル。段階 0: 2 匹 Lv21 / 1: 3 匹 Lv26 / 2: 4 匹 Lv31。エースは アシナミ、段階 0〜1 は ハネコマ）
   { id: 'mh_leader_abumi', cls: 'しるべもり', name: 'アブミ', sprite: CAST.abumi.trainer, face: 'mh_abumi_determined', ai: 2, prize: 80, bgm: 'mh_leader_battle',
     items: ['drop_m'],
-    party: [mon('urinbo', 13), mon('hanekoma', 14)],
+    party: bossParty([mon('urinbo', 20), mon('hanekoma', 21)]),
     tiers: {
-      0: [mon('urinbo', 13), mon('hanekoma', 14)],
-      1: [mon('pettan', 21), mon('hitsujigumo', 21), mon('hanekoma', 22)],
-      2: [mon('hozumi', 28), mon('hitsujigumo', 28), mon('moushishi', 28), mon('ashinami', 29)],
+      0: bossParty([mon('urinbo', 20), mon('hanekoma', 21)]),
+      1: bossParty([mon('pettan', 25), mon('hitsujigumo', 25), mon('hanekoma', 26)]),
+      2: bossParty([mon('hozumi', 30), mon('hitsujigumo', 30), mon('moushishi', 30), mon('ashinami', 31)]),
     },
     intro: 'ハテナシの しるべもり アブミ！\nいざ、 しょうぶ！',
     lose: '…… まいった！\nまいった まいった！',
