@@ -349,6 +349,32 @@ export const MOTOI_QUESTS: QuestDef[] = [
     },
   },
   {
+    // Q07（STORY §7）。Q06 の つづき。ナガメの スケッチ（生息地の 地図）は 図鑑の 機能が まだ ないので カプセルだけ
+    id: 'mh_q07', title: 'ずかん 40', kind: 'catch',
+    giver: { map: 'motoi_institute_1f', npc: 'nagame', name: 'ナガメ' },
+    summary: 'ナガメはかせに たのまれて、 モンスターを 40しゅるい つかまえる。',
+    unlock: { quest: 'mh_q06' },
+    steps: [{ text: 'モンスターを 40しゅるい つかまえる', done: { dex: 40 } }],
+    reward: { items: [['good_capsule', 5]] },
+    lines: {
+      offer: ['10しゅるいの つぎは 40しゅるい！\nみなみの しまじまを ぜんぶ まわる くらいね。'],
+      accept: '40しゅるいに なったら\nまた みせに きてね！',
+      decline: 'そっか。 いつでも\nこえ かけてね。',
+      remind: 'つかまえた かずが 40に なったら\nおいで。 よる だけ でる こも いるよ。',
+      thanks: ['40しゅるい！ ずかんが\nにぎやかに なって きたね！', 'はい、 グッドカプセル。\nにげあしの はやい こにも つかってね。'],
+    },
+  },
+  {
+    // Q12（STORY §7）。てあわせじょの しはんが その 週の 5 にんを みせる ときに うける（postgame2/dojo.ts の dojoRun）
+    id: 'mh_q12', title: 'てあわせ いっしゅう', kind: 'battle',
+    giver: { map: 'motoi_dojo', npc: 'dojo_master', name: 'しはん' },
+    summary: 'モトイの てあわせじょで、 その しゅうの 5にんと でしがしらに つづけて かつ。',
+    unlock: { badges: 1 },
+    steps: [{ text: 'てあわせじょで 5にんと でしがしらに かちぬく', done: { flag: 'mh_q12_won' }, where: 'motoi_dojo' }],
+    reward: { items: [['grow_candy', 1]] },
+    story: true,
+  },
+  {
     id: 'mh_q08', title: 'いんちょうの おつかい', kind: 'deliver',
     giver: { map: 'motoi_institute_2f', npc: 'hisho', name: 'ひしょ' },
     summary: 'いんちょうの てがみを ワダチむらの くらやへ とどける。',

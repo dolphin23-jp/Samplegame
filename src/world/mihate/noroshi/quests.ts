@@ -1,13 +1,60 @@
 /**
- * ノロシの 依頼（docs/v2/STORY.md §7 の Q50・Q53）と つぎの 目あて。
- * Q51（ときの しま。よるの ていきせんで ミシラズの よるの しまへ）は ミシラズの うみが とどいてから（TODO。town.ts の ていきせんの ふなのり）。
+ * ノロシの 依頼（docs/v2/STORY.md §7 の Q50・Q51・Q53）と つぎの 目あて。
+ * Q51（ときの しま）は みなとの ていきせんの ふなのり（ferrySailor）。よるに のせて もらうと ミシラズの よるの しまへ
+ * （物語の 依頼。ふなのりの 会話で うけて、しまに ついたら おわり、つぎに 話すと ほうこく）。
  * Q52（ツヅリの てがみ。C5 の あと）は ../climax/letter.ts。
  */
 import type { GoalDef, QuestDef } from '../../../game/quests';
+import type { Script } from '../../types';
+import { fogNow } from '../climax/flags';
 import { MH_FLAGS as F } from '../story';
 import { NO, QN } from './flags';
 
+const FERRY = 'ていきせんの ふなのり';
+/** よるの しまの ふなつき（mishirazu/isles.ts の よるの しまの from_sea） */
+const YORU = { map: 'mishirazu_yoru', x: 12, y: 21 };
+
+/** みなとの ていきせんの ふなのり（Q51 ときの しま） */
+export const ferrySailor: Script = async (s) => {
+  const st = s.quest(QN.q51);
+  if (st === 'done') {
+    await s.say('よるの しまは どうだった？\nきりの なかで ひかる こが いたろう。', FERRY);
+    await s.say('のせた おれいに これを やろう。\nよるの いきものに よく きく。', FERRY);
+    await s.questClaim(QN.q51);
+    return;
+  }
+  if (fogNow(s)) {
+    await s.say('この きりでは ていきせんは だせん。\nのろしの ひも とどかんよ。', FERRY);
+    return;
+  }
+  if (s.time() !== 'night') {
+    await s.say('ていきせんは よるに でる。\nのろしの ひが はいって からだ。', FERRY);
+    if (st === 'available') await s.say('ゆうがたと よるだけ きりから でる\nしまが ある。 よるに また おいで。', FERRY);
+    return;
+  }
+  await s.say('よるの ていきせんは のろしの ひかりを\nたよりに でる。 いきさきは よるの しま。', FERRY);
+  if (!(await s.yesno('よるの しまへ わたりますか？'))) {
+    await s.say('そうかい。 ふねは よるの あいだ\nここで まってるよ。', FERRY);
+    return;
+  }
+  if (st === 'available') await s.questStart(QN.q51);
+  await s.say('しっかり つかまって いな。\nのろしの ひかりの みちを いくぞ。', FERRY);
+  await s.fadeOut(12);
+  await s.warp(YORU.map, YORU.x, YORU.y, 'up');
+  await s.fadeIn(12);
+  await s.say('よるの しまに ついた。\nかえりは うみを わたって もどろう。');
+};
+
 export const NOROSHI_QUESTS: QuestDef[] = [
+  {
+    id: QN.q51, title: 'ときの しま', kind: 'explore',
+    giver: { map: 'noroshi', npc: 'ferry_sailor', name: FERRY },
+    summary: 'よるの ていきせんに のって、 ゆうがたと よるだけ きりから でる ミシラズの よるの しまへ わたる。',
+    unlock: { flag: F.hub3Arrived },
+    steps: [{ text: 'よるに ノロシの みなとの ていきせんで よるの しまへ わたる', done: { visited: YORU.map }, where: 'noroshi' }],
+    reward: { items: [['dusk_capsule', 3]] },
+    story: true,
+  },
   {
     id: QN.q50, title: 'のろしの ばん', kind: 'time',
     giver: { map: 'noroshi_beacon', npc: 'noroshimori', name: 'のろしもり' },

@@ -9,11 +9,15 @@
  *   21 せんめ・49 せんめ（その あとは 49 せんごと）は やかたの あるじ（ダブルは 4 匹の てもち）
  * - きろく: BP は ふたつで ひとつ。れんしょう・さいこう きろく・あるじとの 勝ち負け（しるし）は たたかいかたごと（records.single / records.double）。
  *   ちょうせんの とちゅう（やすむ で セーブして おわる、つぎに つづきから）は 1 つだけ（challenge.format で どちらか）
+ * - 「ミハテの ルール」（本編 ミハテの クリア後。ruleset: 'mihate'）: 出せるのは ミハテ図鑑の 種族だけ（MIHATE_RULE_BANNED は のぞく）。
+ *   あいても ミハテ図鑑の 種族の くみあわせだけ、あるじは FACILITY_MASTER_MIHATE。レベル 50・シングル／ダブル・BP は おなじ。
+ *   きろくは べつ（records とは べつの mihate[format]。challenge.ruleset で どちらか）
  */
 import {
-  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS,
-  type FacilitySet,
+  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_MASTER_MIHATE, FACILITY_NAMES, FACILITY_POINTS,
+  FACILITY_SETS, MIHATE_RULE_BANNED, type FacilitySet,
 } from '../data/facility';
+import { MIHATE_DEX } from '../data/dexMihate';
 import { expForLevel } from '../data/growth';
 import { isSpread, MOVES, targetOf } from '../data/moves';
 import type { Stats } from '../data/schema';
@@ -28,6 +32,10 @@ export const FACILITY_FORMATS: readonly FacilityFormat[] = ['single', 'double'];
 /** たたかいかたの よびな */
 export const FORMAT_NAME: Record<FacilityFormat, string> = { single: 'シングル', double: 'ダブル' };
 
+/** ルールの 組（open = かざしるべの ルール、mihate = 「ミハテの ルール」の へや） */
+export type FacilityRuleset = 'open' | 'mihate';
+export const RULESET_NAME: Record<FacilityRuleset, string> = { open: 'かざしるべの ルール', mihate: 'ミハテの ルール' };
+
 export interface FacilityRules {
   format: FacilityFormat;
   /** えらぶ 数 */
@@ -38,12 +46,35 @@ export interface FacilityRules {
   roundLength: number;
   /** 出せない 種族 */
   banned: readonly string[];
+  /** ルールの 組（省略は open） */
+  ruleset?: FacilityRuleset;
+  /** 出せる 種族（省略は ぜんぶ。あいての くみあわせも この 種族だけ） */
+  allowed?: ReadonlySet<string>;
+  /** えらぶ 画面の 下に 出す よびな（省略は シングル／ダブル） */
+  label?: string;
 }
 
 export const FACILITY_RULES: Record<FacilityFormat, FacilityRules> = {
   single: { format: 'single', teamSize: 3, level: 50, roundLength: 7, banned: FACILITY_BANNED },
   double: { format: 'double', teamSize: 4, level: 50, roundLength: 7, banned: FACILITY_BANNED },
 };
+
+const MIHATE_ALLOWED: ReadonlySet<string> = new Set(MIHATE_DEX);
+/** 「ミハテの ルール」（シングル 3 匹・ダブル 4 匹。レベル 50） */
+export const FACILITY_RULES_MIHATE: Record<FacilityFormat, FacilityRules> = {
+  single: { ...FACILITY_RULES.single, banned: MIHATE_RULE_BANNED, ruleset: 'mihate', allowed: MIHATE_ALLOWED, label: 'ミハテの ルール・シングル' },
+  double: { ...FACILITY_RULES.double, banned: MIHATE_RULE_BANNED, ruleset: 'mihate', allowed: MIHATE_ALLOWED, label: 'ミハテの ルール・ダブル' },
+};
+
+/** ルールの 組と たたかいかたから ルール */
+export function rulesFor(format: FacilityFormat, ruleset: FacilityRuleset = 'open'): FacilityRules {
+  return (ruleset === 'mihate' ? FACILITY_RULES_MIHATE : FACILITY_RULES)[format] ?? FACILITY_RULES.single;
+}
+
+/** えらぶ 画面などの よびな（シングル／ダブル、ミハテの ルールは その よびな） */
+export function rulesName(rules: FacilityRules): string {
+  return rules.label ?? FORMAT_NAME[rules.format];
+}
 
 // ------------------------------------------------------------ 乱数（シード つき）
 /** 32 ビットの 小さな 乱数（mulberry32）。おなじ シードなら おなじ 並び */
@@ -105,11 +136,12 @@ export async function withFacilityParty<T>(save: SaveData, team: Monster[], fn: 
 }
 
 // ------------------------------------------------------------ 手持ちの えらび方
-export type TeamIssue = 'fainted' | 'banned' | 'dupSpecies' | 'dupItem' | 'size';
+export type TeamIssue = 'fainted' | 'banned' | 'outside' | 'dupSpecies' | 'dupItem' | 'size';
 
-/** この 1 匹は 出られるか（ほかの 仲間との かさなりは みない） */
-export function eligibility(m: Monster, rules: FacilityRules): 'ok' | 'fainted' | 'banned' {
+/** この 1 匹は 出られるか（ほかの 仲間との かさなりは みない）。outside は ルールの 種族（allowed）の 外 */
+export function eligibility(m: Monster, rules: FacilityRules): 'ok' | 'fainted' | 'banned' | 'outside' {
   if (rules.banned.includes(m.species)) return 'banned';
+  if (rules.allowed && !rules.allowed.has(m.species)) return 'outside';
   if (isFainted(m)) return 'fainted';
   return 'ok';
 }
@@ -243,16 +275,23 @@ export function doubleRoles(s: FacilitySet): string[] {
   return [...out];
 }
 
-/** たたかいかたごとの くみあわせ（ダブル向けの ものは シングルから つかう ものの 2 ばい 出やすい） */
-function setPool(format: FacilityFormat): { set: FacilitySet; w: number }[] {
-  if (format === 'single') return FACILITY_SETS.map((set) => ({ set, w: 1 }));
-  return [...FACILITY_DOUBLE_SETS.map((set) => ({ set, w: 2 })), ...FACILITY_SETS.filter(fitsDoubles).map((set) => ({ set, w: 1 }))];
+/**
+ * たたかいかたごとの くみあわせ（ダブル向けの ものは シングルから つかう ものの 2 ばい 出やすい）。
+ * ルールに 出せる 種族（allowed）が あれば その 種族の ものだけ（ミハテの ルール）
+ */
+export function setPool(rules: FacilityRules): { set: FacilitySet; w: number }[] {
+  const ok = (x: FacilitySet) => !rules.banned.includes(x.species) && (!rules.allowed || rules.allowed.has(x.species));
+  const singles = FACILITY_SETS.filter(ok);
+  if (rules.format === 'single') return singles.map((set) => ({ set, w: 1 }));
+  return [...FACILITY_DOUBLE_SETS.filter(ok).map((set) => ({ set, w: 2 })), ...singles.filter(fitsDoubles).map((set) => ({ set, w: 1 }))];
 }
-const POOLS: Partial<Record<FacilityFormat, { set: FacilitySet; w: number }[]>> = {};
+const POOLS = new Map<string, { set: FacilitySet; w: number }[]>();
 
 /** ランク t の くみあわせを 3:1 で t と t-1 から えらぶ（ランク 1 は 1 だけ） */
-function candidates(tier: number, format: FacilityFormat): { v: FacilitySet; w: number }[] {
-  const pool = (POOLS[format] ??= setPool(format));
+function candidates(tier: number, rules: FacilityRules): { v: FacilitySet; w: number }[] {
+  const key = `${rules.ruleset ?? 'open'}:${rules.format}`;
+  let pool = POOLS.get(key);
+  if (!pool) POOLS.set(key, (pool = setPool(rules)));
   return pool.filter((p) => p.set.tier === tier || p.set.tier === tier - 1).map((p) => ({ v: p.set, w: (p.set.tier === tier ? 3 : 1) * p.w }));
 }
 
@@ -261,7 +300,7 @@ function candidates(tier: number, format: FacilityFormat): { v: FacilitySet; w: 
  * ダブルは さらに doubleRoles が かさならないように（どうしても なければ かさなって よい）
  */
 function pickTeam(rng: () => number, tier: number, used: Set<string>, rules: FacilityRules): FacilitySet[] {
-  const all = candidates(tier, rules.format);
+  const all = candidates(tier, rules);
   const team: FacilitySet[] = [];
   const roles = new Set<string>();
   const dbl = rules.format === 'double';
@@ -281,9 +320,10 @@ function pickTeam(rng: () => number, tier: number, used: Set<string>, rules: Fac
   return team;
 }
 
-/** あるじの てもち（たたかいかた・しるしで ちがう） */
-export function masterTeam(kind: MasterKind, format: FacilityFormat): readonly FacilitySet[] {
-  return format === 'double' ? FACILITY_MASTER.double[kind] : FACILITY_MASTER[kind];
+/** あるじの てもち（たたかいかた・しるし・ルールの 組で ちがう） */
+export function masterTeam(kind: MasterKind, format: FacilityFormat, ruleset: FacilityRuleset = 'open'): readonly FacilitySet[] {
+  const M = ruleset === 'mihate' ? FACILITY_MASTER_MIHATE : FACILITY_MASTER;
+  return format === 'double' ? M.double[kind] : M[kind];
 }
 
 /** どりょくちを k ばいに（4 の ばいすうに きりすて） */
@@ -307,7 +347,8 @@ function toTrainer(id: string, cls: string, name: string, sprite: string, sets: 
 
 /** そのラウンドの 7 人（シードと ラウンドで きまる。ダブルは べつの ならび） */
 export function roundOpponents(seed: number, round: number, rules: FacilityRules): FacilityOpponent[] {
-  const rng = seededRng(rules.format === 'double' ? mixSeed(seed, round, 0xd0b1e) : mixSeed(seed, round, 0x5eed));
+  const salt = rules.format === 'double' ? 0xd0b1e : 0x5eed;
+  const rng = seededRng(rules.ruleset === 'mihate' ? mixSeed(seed, round, salt, 0x3a7e) : mixSeed(seed, round, salt));
   const tier = tierOf(round);
   const ai = aiOf(round, rules.format);
   const used = new Set<string>();
@@ -316,13 +357,13 @@ export function roundOpponents(seed: number, round: number, rules: FacilityRules
   // あるじの ラウンドは、あるじの 種族を さきに よけておく
   for (let k = 0; k < rules.roundLength; k++) {
     const m = masterAt(round * rules.roundLength + k + 1);
-    if (m) for (const s of masterTeam(m, rules.format)) used.add(s.species);
+    if (m) for (const s of masterTeam(m, rules.format, rules.ruleset)) used.add(s.species);
   }
   for (let k = 0; k < rules.roundLength; k++) {
     const battleNo = round * rules.roundLength + k + 1;
     const master = masterAt(battleNo);
     if (master) {
-      const sets = [...masterTeam(master, rules.format)];
+      const sets = [...masterTeam(master, rules.format, rules.ruleset)];
       const intro = rules.format === 'double' ? FACILITY_MASTER.introDouble[master] : FACILITY_MASTER.intro[master];
       out.push({
         battleNo, master, sets,
@@ -365,6 +406,8 @@ export function pointsForWin(battleNo: number, rules: FacilityRules): WinPoints 
 // ------------------------------------------------------------ セーブ
 export interface FacilityChallenge {
   format: FacilityFormat;
+  /** ルールの 組（省略は open。ミハテの ルールは 'mihate'） */
+  ruleset?: FacilityRuleset;
   /** えらんだ 3 匹（ダブルは 4 匹）の もとの uid（並び順） */
   uids: string[];
   /** レベルを そろえた 写し（はじめに 作る。とちゅうで 手持ちが かわっても これで たたかう） */
@@ -399,6 +442,8 @@ export interface FacilitySave {
   /** これまでに もらった BP の ごうけい */
   earned: number;
   records: Record<FacilityFormat, FacilityRecord>;
+  /** 「ミハテの ルール」の きろく（はじめて いどむまで 無い。recordOf で 読む） */
+  mihate?: Record<FacilityFormat, FacilityRecord>;
   /** ちょうせんの とちゅう（どちらか 1 つ） */
   challenge: FacilityChallenge | null;
 }
@@ -437,11 +482,26 @@ export function getFacility(save: SaveData): FacilitySave {
   return f;
 }
 
+/** ルールの 組と たたかいかたの きろく（ミハテの ルールは はじめて よんだ ときに 作る） */
+export function recordOf(f: FacilitySave, format: FacilityFormat, ruleset: FacilityRuleset = 'open'): FacilityRecord {
+  if (ruleset !== 'mihate') return f.records[format];
+  const m = (f.mihate ??= { single: newRecord(), double: newRecord() });
+  m.single = fillRecord(m.single);
+  m.double = fillRecord(m.double);
+  return m[format];
+}
+
+/** その ちょうせんの ルール */
+export function challengeRules(ch: FacilityChallenge): FacilityRules {
+  return rulesFor(ch.format, ch.ruleset);
+}
+
 /** ちょうせんを はじめる（えらんだ 3 匹・4 匹の 写しを 作る）。seed は 呼ぶ側が きめる（テストで そろえるため） */
 export function startChallenge(save: SaveData, picked: Monster[], rules: FacilityRules, seed: number): FacilityChallenge {
   const f = getFacility(save);
   const ch: FacilityChallenge = {
     format: rules.format, uids: picked.map((m) => m.uid), team: picked.map((m) => flatLevelCopy(m, rules.level)), wins: 0, seed: seed >>> 0, status: 'active',
+    ...(rules.ruleset === 'mihate' ? { ruleset: 'mihate' as const } : {}),
   };
   f.challenge = ch;
   return ch;
@@ -472,7 +532,7 @@ export function recordWin(save: SaveData, rules: FacilityRules): WinResult {
   ch.wins = battleNo;
   f.points += pts.total;
   f.earned += pts.total;
-  const rec = f.records[ch.format];
+  const rec = recordOf(f, ch.format, ch.ruleset);
   const newBest = ch.wins > rec.best;
   if (newBest) rec.best = ch.wins;
   const m = masterAt(battleNo);
@@ -494,7 +554,7 @@ export function endChallenge(save: SaveData, lostTo: MasterKind | null = null): 
   const f = getFacility(save);
   const ch = f.challenge;
   const streak = ch?.wins ?? 0;
-  const rec = f.records[ch?.format ?? 'single'];
+  const rec = recordOf(f, ch?.format ?? 'single', ch?.ruleset);
   rec.last = streak;
   if (streak > rec.best) rec.best = streak;
   let firstMasterLoss: MasterKind | null = null;

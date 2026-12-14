@@ -521,7 +521,7 @@ const dojoMaster: Script = async (s) => {
     master: 'しはん', weekVar: MH_VARS.dojoWeek, lineup: dojoLineup, headOffset: 0,
     welcome: ['ここは てあわせじょ。 まいしゅう\nちがう 5にんが まっている。', '5にん ぬいたら しるしを あげよう。\nさあ、 てあわせ ねがおう！'],
     clear: 'みごと！ 5にん ぬきだ！\nこれは しるしの しな。', reward: ['good_capsule', 3],
-    lose: 'おしい！ からだを やすめて\nまた いどみなさい。',
+    lose: 'おしい！ からだを やすめて\nまた いどみなさい。', quest: 'mh_q12',
   });
 };
 
@@ -544,7 +544,7 @@ const DOJO: MapDef = {
     '||||||||||||||||',
   ],
   objects: [
-    { kind: 'npc', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
+    { kind: 'npc', id: 'dojo_master', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
     { kind: 'sign', x: 7, y: 1, style: 'none', text: 'かけじく。\n『あるいた ぶんだけ つよく なる』' },
     { kind: 'decor', x: 1, y: 2, sprite: 'vase', solid: true },
     { kind: 'decor', x: 14, y: 2, sprite: 'vase', solid: true },

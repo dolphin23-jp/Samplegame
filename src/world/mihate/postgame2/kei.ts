@@ -6,6 +6,7 @@
  *  - ツヅリ（ケイの あね）も 家に もどって いる（はなすだけ）
  */
 import type { MapObj, ScriptCtx, TrainerDef } from '../../types';
+import { Q52 } from '../climax/letter';
 import { CAST, talk } from '../cast';
 import { keiTrainerId, MH_VARS } from '../story';
 import { GAME_CLEAR, PG2, PG2V, weekNow, wonThisWeek } from './flags';
@@ -69,6 +70,18 @@ async function keiWeekly(s: ScriptCtx): Promise<void> {
 }
 
 async function tsuzuriTalk(s: ScriptCtx): Promise<void> {
+  // ノロシの やどで てがみを たのまれる まえに クリアした とき: いえで おなじ てがみを たのむ（とどけ先の おかあさんは おなじ へや）
+  const q52 = s.quest(Q52);
+  if (q52 === 'available') {
+    await talk(s, 'tsuzuri', 'さみしくほほえむ', 'おかえり、 {player}。\n…… ねえ、 ひとつ たのんでも いい？');
+    await talk(s, 'tsuzuri', 'なみだ', 'ノロシで かいた てがみ、 まだ\nわたせて いないの。 かおを みると いえなくて。');
+    if (await s.questStart(Q52)) await talk(s, 'tsuzuri', 'ほっとする', 'かあさんは みせの おく。\n…… ありがとう。');
+    return;
+  }
+  if (q52 === 'active') {
+    await talk(s, 'tsuzuri', 'さみしくほほえむ', 'てがみ、 かあさんに\nわたして くれた？');
+    return;
+  }
   await talk(s, 'tsuzuri', 'ほっとする', 'おかえり、 {player}。\n…… ただいま、 かな。 わたしの ほうが。');
   await talk(s, 'tsuzuri', 'きめたかお', 'いま ケイと いえの ちずを\nいちから かきなおして いるの。');
   await talk(s, 'tsuzuri', 'さみしくほほえむ', 'ケイ、 まいしゅう あなたが くるのを\nたのしみに してるの。 ないしょね。');

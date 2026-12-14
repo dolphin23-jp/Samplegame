@@ -282,6 +282,8 @@ export interface MapDef {
   onEnter?: Script;
   /** 町の地図の上での位置（0〜1）。省略時は地図に出ない */
   townMap?: { x: number; y: number };
+  /** この フラグが 立つまで かぜのはね（とべる 町）と メニューの ちずに 出さない（クリア後に 行ける 島など） */
+  mapIf?: string;
   /** 名前つきの着く場所（ほかのマップの warps.entry から使う） */
   entries?: Record<string, { x: number; y: number; facing?: Facing }>;
   /** のりくらで 乗れない（せまい 所。屋内・洞窟（theme cave）・水の底は 書かなくても 乗れない） */

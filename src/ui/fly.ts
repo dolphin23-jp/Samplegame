@@ -182,6 +182,11 @@ export function buildMap(defs: MapDef[], roads = true): HTMLCanvasElement {
   return out;
 }
 
+/** そらとぶ 地図に のる マップか（外の マップで townMap が あり、mapIf の フラグが 立っている） */
+export function onFlyMap(d: MapDef, flags: Record<string, boolean>): boolean {
+  return !!d.townMap && !d.indoor && (!d.mapIf || !!flags[d.mapIf]);
+}
+
 export class FlyScene extends Scene {
   private defs: MapDef[] = [];
   private dests: Dest[] = [];
@@ -205,8 +210,9 @@ export class FlyScene extends Scene {
       } catch { /* 読めないマップは のせない */ }
     }
     for (const d of this.defs) {
-      if (!d.townMap || d.indoor) continue;
-      const dest = { id: d.id, name: fill(d.name), x: MAP.x + d.townMap.x * MAP.w, y: MAP.y + d.townMap.y * MAP.h };
+      if (!onFlyMap(d, s.flags)) continue;
+      const tm = d.townMap!;
+      const dest = { id: d.id, name: fill(d.name), x: MAP.x + tm.x * MAP.w, y: MAP.y + tm.y * MAP.h };
       if (d.id === s.player.map) this.here = dest;
       if (!d.fly) continue;
       if (s.flags[`visited_${d.id}`]) this.dests.push(dest);

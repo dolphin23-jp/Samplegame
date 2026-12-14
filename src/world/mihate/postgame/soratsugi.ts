@@ -4,7 +4,8 @@
  * てんくうの とうの おくじょう を 何年も あとの すがたで おく（id は sg_ の 頭。体験版の マップは そのままに のこす）。
  *  sora_no_minato（新）: 北 → 空路の門、西 → アマツシマの 東、そらの ふね（モトイ・てんそくの とう へ いつでも かえれる）
  *  sg_amatsushima: 北東に きょうどう けんきゅうじょ（ツクモはかせ）・しれんの やかた（おさななじみ）・てんくうの とう（そらの おうじゃ）。
- *    西の バトル施設への 道は 「ミハテの ルール」の へやを じゅんび ちゅう（TODO: 施設は まだ）
+ *    西の はしから バトル施設「かざしるべの やかた」の 写し（sg_kazashirube・_lobby・_hall。src/world/maps/facility.ts の facilityMaps）。
+ *    ロビーに「ミハテの ルール」の うけつけ（ミハテ図鑑の 種族だけ。src/game/facility.ts の FACILITY_RULES_MIHATE）
  *  sg_sky_bridge → sg_ruins_3f: だいいせきを なおす ユウナギ（あんないにん）。下の かいは なおして いる さいちゅう
  * 曲と 地形は 体験版の もの（体験版の 曲 island・sky・ruins・lab・trial・tower）。
  */
@@ -13,6 +14,7 @@ import { RUINS_MAPS } from '../../maps/ch3_ruins';
 import { SKY_MAPS } from '../../maps/ch3_sky';
 import { TOWER_MAPS } from '../../maps/ch3_tower';
 import { HEAL_ENTRY, healHouse, SHOP_ENTRY, shopHouse } from '../../maps/common';
+import { facilityMaps } from '../../maps/facility';
 import type { MapDef, MapObj } from '../../types';
 import { item, prop, sign } from '../hatenashi/common';
 import { Grid } from '../hatenashi/grid';
@@ -24,6 +26,7 @@ import { MINATO_GROUND, MINATO_LOOK, minatoScenery } from './look';
 /** 体験版の 曲を つかう マップ（tests/mihateMaps.test.ts の 曲の きまりの のぞき） */
 export const SORATSUGI_SIDE_MAPS = [
   'sora_no_minato', 'sg_amatsushima', 'sg_amatsushima_lab', 'sg_trial_hall', 'sg_sky_tower_top', 'sg_sky_bridge', 'sg_ruins_3f',
+  'sg_kazashirube', 'sg_kazashirube_lobby', 'sg_kazashirube_hall',
 ] as const;
 
 /** 体験版の マップ（地形と 置き物を うつす） */
@@ -153,9 +156,8 @@ const OBJ_AMATSU: MapObj[] = [
   { kind: 'npc', x: 25, y: 21, sprite: 'girl', facing: 'down', move: 'wander', text: 'ミハテの モンスター みた？\nふわふわの ひつじ みたいな こ！' },
   { kind: 'npc', x: 11, y: 26, sprite: 'boy', facing: 'right', move: 'wander', text: 'おうじゃさまの さいしょの あいぼう、\nいまも いっしょ なんだって！' },
   { kind: 'npc', x: 29, y: 13, sprite: 'man', facing: 'down', move: 'look', text: 'てんの はしも すっかり なおった。\nしたの せかいとも いききが ふえたよ。' },
-  // にしの はしの バトル施設（TODO: 「ミハテの ルール」の へやは まだ。docs/v2/STORY.md §5.7）
-  { kind: 'npc', x: 1, y: 19, sprite: 'guard', facing: 'right', move: 'still', text: 'この さきは かざしるべの やかた。\nいまは 「ミハテの ルール」の へやを\nじゅんび して いるんだ。 また きてね！' },
-  { kind: 'sign', x: 3, y: 18, style: 'post', text: '← かざしるべの やかた\n「ミハテの ルール」の へや じゅんびちゅう' },
+  // にしの はしの バトル施設（「ミハテの ルール」の へやが ふえた。docs/v2/STORY.md §5.7）
+  { kind: 'sign', x: 3, y: 18, style: 'post', text: '← かざしるべの やかた\n「ミハテの ルール」の へや できました！' },
   item('sg_amatsushima', 1, 38, 8, 'grow_candy'),
 ];
 export const SG_AMATSUSHIMA: MapDef = {
@@ -165,6 +167,7 @@ export const SG_AMATSUSHIMA: MapDef = {
   warps: [
     ...[20, 21, 22].map((x) => ({ x, y: 39, to: 'sg_sky_bridge', tx: 12 + (x - 20), ty: 1, facing: 'down' as const })),
     { x: 43, y: 13, to: 'sora_no_minato', tx: 1, ty: 12, entry: 'from_amatsushima' },
+    { x: 0, y: 19, to: 'sg_kazashirube', tx: 22, ty: 11, facing: 'left' },
   ],
   entries: {
     from_minato: { x: 42, y: 13, facing: 'left' },
@@ -292,5 +295,8 @@ const RUINS_TOP: MapDef = {
   warps: [{ x: 12, y: 2, to: 'sg_sky_bridge', tx: 12, ty: 46, facing: 'up' }],
 };
 
-export const SORATSUGI_MAPS: MapDef[] = [SORA_NO_MINATO, SG_AMATSUSHIMA, ...SG_AMATSU_ROOMS, LAB_IN, TRIAL_HALL, TOWER_TOP, BRIDGE, RUINS_TOP];
+/** バトル施設の 写し（こじまの 東の はしから アマツシマの にしの はしへ もどる） */
+const FACILITY: MapDef[] = facilityMaps('sg_', { to: 'sg_amatsushima', x: 1, y: 19 }, true);
+
+export const SORATSUGI_MAPS: MapDef[] = [SORA_NO_MINATO, SG_AMATSUSHIMA, ...SG_AMATSU_ROOMS, LAB_IN, TRIAL_HALL, TOWER_TOP, BRIDGE, RUINS_TOP, ...FACILITY];
 

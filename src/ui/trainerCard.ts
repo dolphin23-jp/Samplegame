@@ -2,6 +2,7 @@
  * トレーナーカード。名前・おかね・ずかん・プレイ時間と、8 つの試練の証（バッジ）を見せる。
  * バッジの絵はコードで描く（タイプの色の円盤に、ドットで描いた模様）。どこをタップしても閉じる。
  * バトル施設の あるじに かつと、主人公の絵の 右上に やかたの しるし（銀・金）が つく。シングルは 上、ダブルは その下（矢が 2 本の しるし）。
+ * 称号（save.title。うつろいの いせきの 深さ・霧守の しごと）が あれば 記録の いちばん 下に 出す。
  */
 import { loadImage } from '../engine/assets';
 import { playerLook } from '../game/playerLook';
@@ -10,6 +11,7 @@ import { H, W } from '../engine/screen';
 import { facilitySymbol, type FacilityFormat, type MasterKind } from '../game/facility';
 import { hasBadge, hasItem, playTime } from '../game/state';
 import { TYPE_COLORS, type TypeId } from '../data/types';
+import type { SaveData } from '../save/save';
 import { UI } from './window';
 
 /** 試練の順（b1〜b8）とタイプ */
@@ -52,6 +54,16 @@ const MOTIF: Record<string, string[]> = {
 };
 
 const CARD = { x: 36, y: 20, w: 568, h: 320 };
+
+/** カードの 左の 記録の 行（なまえ・おかね・ずかん・プレイじかん・称号） */
+export function cardRows(s: SaveData): [string, string][] {
+  const rows: [string, string][] = [['なまえ', s.name], ['おかね', `${s.money}リン`]];
+  if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
+  rows.push(['プレイじかん', playTime(s)]);
+  // 称号（うつろいの いせきの 深さ・霧守 など。save.title）
+  if (s.title) rows.push(['しょうごう', s.title]);
+  return rows;
+}
 
 export class TrainerCardScene extends Scene {
   private portrait: HTMLImageElement | null = null;
@@ -124,12 +136,11 @@ export class TrainerCardScene extends Scene {
     f.draw(ctx, 'トレーナーカード', x + 20, y + 11, UI.textLight, '#203060');
     f.drawRight(ctx, 'タップで とじる', x + w - 18, y + 11, '#c8d8f8');
 
-    // 左: 記録
-    const rows: [string, string][] = [['なまえ', s.name], ['おかね', `${s.money}リン`]];
-    if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
-    rows.push(['プレイじかん', playTime(s)]);
+    // 左: 記録。5 行（称号つき）の ときは 行の あいだを すこし つめる
+    const rows = cardRows(s);
+    const step = rows.length > 4 ? 30 : 34;
     rows.forEach(([k, v], i) => {
-      const ry = y + 52 + i * 34;
+      const ry = y + 52 + i * step;
       f.draw(ctx, k, x + 26, ry, '#604828');
       f.drawRight(ctx, v, x + 374, ry, UI.text, '#e8d0a0');
       ctx.fillStyle = '#d8b880';

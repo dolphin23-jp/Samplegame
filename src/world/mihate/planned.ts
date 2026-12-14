@@ -1,17 +1,19 @@
 /**
- * まだ データの ない 種族の かわり（量産の あいだ だけ）。
- * 区域を つくる 人は、MONSTERS.md で きまった 種族を `sp('dokumi', 'komai')` の ように 書く。
- * その 種族が src/data に 入ったら、なにも しなくても 本物に かわる（かわりは もう つかわれない）。
- * ぜんぶ そろったら（MIHATE_COMPLETE）この ファイルごと けして、id を じかに 書く。
+ * 量産の あいだ、まだ データの ない 種族の かわりを つかう ための しくみ だった もの。
+ * いまは 本編の 種族が ぜんぶ src/data に あるので（MIHATE_COMPLETE）、かわりは もう つかわない:
+ * sp(id, もとの かわり) は いつも id を かえす（2 つめは 書いた ときの きろく だけ）。
+ * よぶ ところは 区域の 出現表・トレーナーの 行（レベルの 調整と おなじ 行）なので、調整が おちついたら
+ * id を じかに 書いて この ファイルを けす。tests/mihateLooseEnds.test.ts が ソースの sp() の id が
+ * どれも SPECIES に あり、かわりが どこにも 出ない ことを たしかめる。
  */
 import { SPECIES } from '../../data/species';
 
-/** id の 種族が あれば id、なければ standIn（standIn は いま ある 種族） */
-export function sp(id: string, standIn: string): string {
-  return SPECIES[id] ? id : standIn;
+/** 種族の id（かわりは もう つかわない。2 つめの ひきすうは むかしの かわりの きろく） */
+export function sp(id: string, _formerStandIn?: string): string {
+  return id;
 }
 
-/** まだ かわりを つかっている id（テスト・しらべ用） */
+/** SPECIES に まだ ない id（テスト・しらべ用。いまは いつも から） */
 export function plannedMissing(ids: readonly string[]): string[] {
   return ids.filter((id) => !SPECIES[id]);
 }

@@ -16,6 +16,7 @@ import { tsuzuriInn } from '../climax/letter';
 import { LATER, LMN, NO } from './flags';
 import { noroshiDojoLineup } from './trainers';
 import { dojoRun } from '../postgame2/dojo';
+import { GAME_CLEAR } from '../postgame2/flags';
 import { BEACON_1F_SCENERY, BEACON_2F_SCENERY, BEACON_3F_SCENERY, BEACON_GROUND, BEACON_TOP_LOOK } from './look';
 
 const M = 'noroshi';
@@ -273,8 +274,8 @@ const INN: MapDef = {
     { kind: 'decor', x: 6, y: 2, sprite: 'bed', solid: true },
     { kind: 'decor', x: 8, y: 2, sprite: 'bed', solid: true },
     person(2, 5, 'sailor', { facing: 'right', text: 'きりで ふねが でない ひは\nここで ひと やすみ さ。' }),
-    // C5 の あとの ツヅリ（依頼 Q52 ツヅリの てがみ。../climax/letter.ts）
-    { kind: 'npc', id: 'tsuzuri_inn', x: 7, y: 4, sprite: CAST.tsuzuri.char, facing: 'left', move: 'still', showIf: CL.tsuzuriDefect, script: tsuzuriInn },
+    // C5 の あとの ツヅリ（依頼 Q52 ツヅリの てがみ。../climax/letter.ts）。クリアの あとは モトイの いえ（スミナワ ちずてん。postgame2/kei.ts）に もどる
+    { kind: 'npc', id: 'tsuzuri_inn', x: 7, y: 4, sprite: CAST.tsuzuri.char, facing: 'left', move: 'still', showIf: CL.tsuzuriDefect, hideIf: GAME_CLEAR, script: tsuzuriInn },
   ], 'b'),
   bgm: 'mh_noroshi',
 };

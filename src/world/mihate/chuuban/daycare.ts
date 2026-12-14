@@ -3,11 +3,14 @@
  * - あずかりやの じいさん（へやの 中）: あずける（2 匹まで）・ひきとる（100 ＋ 上がった レベル × 100 リン）・ようすを きく・タマゴを わたす。
  *   はじめて 話すと かわらずのおまもりを くれる。
  * - まきばの おばさん（まきばの もんの まえ）: タマゴが できたら しらせて、その場で わたす。
+ * - 依頼 Q31「はじめての タマゴ」（STORY §7）: じいさんが たのむ（物語の 依頼。あずかりの 話を さまたげない）。
+ *   タマゴを はじめて かえすと（game/daycare.ts の HATCHED_FLAG）おわり、ほうこくで もらいものの タマゴ（クジコ）。
  */
 import { ITEMS } from '../../../data/items';
 import {
-  canBreed, deposit, depositProblem, ensureDaycare, levelFromExp, NATURE_CHARM, receiveEgg, withdraw, withdrawFee,
+  canBreed, deposit, depositProblem, ensureDaycare, giftEgg, HATCHED_FLAG, levelFromExp, NATURE_CHARM, receiveEgg, withdraw, withdrawFee,
 } from '../../../game/daycare';
+import type { QuestDef } from '../../../game/quests';
 import { displayName } from '../../../game/monster';
 import { shinyChance } from '../../../game/chain';
 import type { SaveData } from '../../../save/save';
@@ -15,6 +18,68 @@ import type { Script, ScriptCtx } from '../../types';
 import { YO } from './flags';
 
 const KEEPER = 'あずかりやの じいさん';
+
+/** 依頼 Q31 */
+export const Q31 = 'mh_q31';
+/** Q31 の おれいの タマゴの 種族 */
+export const Q31_EGG = 'kujiko';
+
+export const DAYCARE_QUESTS: QuestDef[] = [
+  {
+    id: Q31, title: 'はじめての タマゴ', kind: 'show',
+    giver: { map: 'yotsutsuji_daycare', npc: 'azukari', name: KEEPER },
+    summary: 'あずかりやの じいさんに、 タマゴから かえった こを みせる。 タマゴは あずかりやで みつかる ほか、 もらえる ことも ある。',
+    unlock: { flag: YO.daycare },
+    steps: [{ text: 'タマゴを かえして、 あずかりやの じいさんに みせる', done: { flag: HATCHED_FLAG }, where: 'yotsutsuji_daycare' }],
+    reward: {},
+    story: true,
+  },
+];
+
+/** Q31 の 話（うける・ほうこく） */
+async function q31Talk(s: ScriptCtx): Promise<void> {
+  const st = s.quest(Q31);
+  if (st === 'available') {
+    await s.say('ところで {player}。 タマゴから\nこが かえる ところを みた ことは あるかね？', KEEPER);
+    await s.say('なかの いい ふたりを あずけて\nタマゴを もらって、 てもちで あたためる。', KEEPER);
+    await s.say('かえったら その こを\nわしに みせて おくれ。 たのしみ じゃ。', KEEPER);
+    await s.questStart(Q31);
+    return;
+  }
+  if (st === 'active' && s.flag(HATCHED_FLAG)) s.set(HATCHED_FLAG); // 依頼を たしかめなおす（かえった ときは フィールドの 外）
+  if (s.quest(Q31) !== 'done') return;
+  await s.say('おお、 その こ……！ タマゴから\nかえった こ じゃな。 よい かおを しとる。', KEEPER);
+  await s.questClaim(Q31);
+  await s.say('おれいに この タマゴを あげよう。\nまきばの はしで みつけた ものじゃ。', KEEPER);
+  const save = await saveOf(s);
+  const r = giftEgg(save, Q31_EGG, { shinyChance: shinyChance({ bag: save.bag }, '') });
+  if (!r) {
+    // てもちも ボックスも いっぱい: つぎに 話した ときに わたす
+    s.set(Q31_EGG_OWED);
+    await s.say('おや、 てもちも ボックスも\nいっぱい じゃな。 あけて から おいで。', KEEPER);
+    return;
+  }
+  await eggGot(s, r);
+}
+
+/** てもちが いっぱいで わたせなかった Q31 の タマゴ */
+const Q31_EGG_OWED = 'mh_q31_egg_owed';
+
+async function eggGot(s: ScriptCtx, r: { where: 'party' | 'box'; box?: number }): Promise<void> {
+  await s.jingle('item');
+  await s.say('{player}は タマゴを うけとった！');
+  if (r.where === 'box') await s.say(`てもちが いっぱい だったので\nタマゴは ボックス ${(r.box ?? 0) + 1}に おくられた。`);
+}
+
+async function owedEgg(s: ScriptCtx): Promise<void> {
+  if (!s.flag(Q31_EGG_OWED)) return;
+  const save = await saveOf(s);
+  const r = giftEgg(save, Q31_EGG, { shinyChance: shinyChance({ bag: save.bag }, '') });
+  if (!r) return;
+  s.set(Q31_EGG_OWED, false);
+  await s.say('おお、 あずかって おいた タマゴ じゃ。\nこんどは うけとれるな。', KEEPER);
+  await eggGot(s, r);
+}
 const RANCH = 'まきばの おばさん';
 
 async function saveOf(s: ScriptCtx): Promise<SaveData> {
@@ -103,6 +168,8 @@ export const daycareKeeper: Script = async (s) => {
     await s.give(NATURE_CHARM);
     await s.say(`${ITEMS[NATURE_CHARM].name}を もたせて あずけると\nおやと おなじ せいかくの タマゴに なる。`, KEEPER);
   }
+  await q31Talk(s);
+  await owedEgg(s);
   const save = await saveOf(s);
   const d = ensureDaycare(save);
   if (d.egg) {

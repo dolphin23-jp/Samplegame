@@ -61,7 +61,10 @@ export class MapScene extends Scene {
     this.layout = regionLayout(camp.maps);
     this.disc = discovery(this.layout, s, camp.landmarks);
     for (const p of this.layout.places) if (p.members.some((m) => isVisited(s, m))) this.visited.add(p.id);
-    this.shown = this.layout.places.filter((p) => this.visited.has(p.id) || p.town || p.links.some((l) => this.visited.has(l)));
+    // mapIf の フラグが まだの 場所（クリア後の 島など）は 出さない
+    const hidden = new Set(camp.maps.filter((d) => d.mapIf && !s.flags[d.mapIf]).map((d) => d.id));
+    this.shown = this.layout.places.filter((p) => !hidden.has(p.id)
+      && (this.visited.has(p.id) || p.town || p.links.some((l) => this.visited.has(l))));
     const hereId = this.layout.placeOf.get(s.player.map);
     this.here = this.shown.find((p) => p.id === hereId) ?? null;
     for (const goal of goalsNow(game)) {

@@ -348,6 +348,39 @@ export const FACILITY_MASTER = {
   },
 } as const;
 
+/**
+ * 「ミハテの ルール」の へや（本編 ミハテの クリア後。ミハテ図鑑の 種族だけ）。
+ * あいては FACILITY_SETS・FACILITY_DOUBLE_SETS の うち ミハテ図鑑に いる 種族の もの。あるじ ミカゼの てもちも ミハテの 種族で くみなおす
+ * （どれも 上の くみあわせと おなじ もの。わざは tests/facility.test.ts で たしかめる）。
+ */
+export const MIHATE_RULE_BANNED: readonly string[] = ['hitoyojima', 'ishibumi', 'amanoseki'];
+export const FACILITY_MASTER_MIHATE = {
+  silver: [
+    S(5, 'raiun', 'drizzle', 'moss', 'ひかえめ', 'CS', ['ooikazuchi', 'oonami_zabun', 'ookaze_uzu', 'hane_tatamu']),
+    S(5, 'shiokaze', 'swift_swim', 'one_scarf', 'おくびょう', 'CS', ['hoshifuru_ryuu', 'uminari_ikari', 'hibikiwataru_koe', 'reiki_beam']),
+    S(5, 'raiseki', 'rock_head', 'spike_helmet', 'ゆうかん', 'HA', ['inochigake_zutsuki', 'raikou_tosshin', 'ooyure', 'shibire_nami']),
+  ],
+  gold: [
+    S(5, 'oboromusha', 'justified', 'one_scarf', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'mochimono_otoshi', 'tetsukabuto_zutsuki']),
+    S(5, 'tsurugiuo', 'justified', 'power_orb', 'ようき', 'AS', ['zenryoku_randa', 'mizukiri_yaiba', 'tetsukabuto_zutsuki', 'isami_mai']),
+    S(5, 'raiun', 'drizzle', 'moss', 'ひかえめ', 'CS', ['ooikazuchi', 'oonami_zabun', 'ookaze_uzu', 'hane_tatamu']),
+  ],
+  double: {
+    silver: [
+      S(5, 'raiun', 'drizzle', 'amaoto_rock', 'ひかえめ', 'CS', ['ooikazuchi', 'ookaze_uzu', 'reiki_beam', 'gacchiri_guard']),
+      S(5, 'shiokaze', 'swift_swim', 'clear_berry', 'ひかえめ', 'CS', ['uminari_ikari', 'ryuu_todoroki', 'shimokaze', 'gacchiri_guard']),
+      S(5, 'raiseki', 'sturdy', 'charm_rock', 'ゆうかん', 'HA', ['gake_kuzushi', 'raikou_tosshin', 'ooyure', 'gacchiri_guard']),
+      S(5, 'hauchiwa', 'moxie', 'charm_flying', 'ようき', 'AS', ['soyokaze_march', 'hayabusa_otoshi', 'sakatedori', 'gacchiri_guard']),
+    ],
+    gold: [
+      S(5, 'oboromusha', 'inner_focus', 'charm_ghost', 'ようき', 'AS', ['bikkuri_pachin', 'urameshi_konbou', 'zenryoku_randa', 'gacchiri_guard']),
+      S(5, 'shiokaze', 'multiscale', 'wide_lens', 'ひかえめ', 'CS', ['uminari_ikari', 'hoshifuru_ryuu', 'shimokaze', 'gacchiri_guard']),
+      S(5, 'kageegitsune', 'prankster', 'long_clay', 'おくびょう', 'CS', ['kagami_tobari', 'nijiiro_tobari', 'obake_dama', 'yamiiro_wave']),
+      S(5, 'tsuraragi', 'slush_rush', 'charm_ice', 'ようき', 'AS', ['hyouga_otoshi', 'nagareboshi_punch', 'ooyure', 'gacchiri_guard']),
+    ],
+  },
+} as const;
+
 /** 1 しょうぶに かったときの BP など（数字は src/game/facility.ts の pointsForWin で つかう） */
 export const FACILITY_POINTS = {
   /** 1 勝ごと: 1 + ラウンド（0 から）。この数が 上限 */

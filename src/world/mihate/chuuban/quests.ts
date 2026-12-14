@@ -1,6 +1,7 @@
 /**
  * 中盤・ヨツツジの 依頼（docs/v2/STORY.md §7 の Q29・Q30・Q32・Q33）と つぎの 目あて。
- * Q29 の 3 だんめ（川底・もぐりめん）・Q31（タマゴ）・Q34〜Q37 は まだ ない（あずかりやも まだ ひらかない）。
+ * Q31（はじめての タマゴ）は あずかりや（./daycare.ts）。Q36 は 手合わせ所の しくみ（yotsutsuji_dojo）。
+ * Q29 の 3 だんめ（川底・もぐりめん）・Q34・Q35・Q37 は 設計まち（docs/v2/STORY.md §7 の 表の 下）。
  */
 import type { GoalDef, QuestDef } from '../../../game/quests';
 import { MH_FLAGS as F } from '../story';
@@ -11,6 +12,16 @@ const SENDOU = 'せんどう';
 const LADY = 'いちばの おばさん';
 
 export const CHUUBAN_QUESTS: QuestDef[] = [
+  {
+    // Q36（STORY §7）。つじの しはんが その 週の 5 にんを みせる ときに うける（postgame2/dojo.ts の dojoRun）
+    id: QY.q36, title: 'つじの 5にん ぬき', kind: 'battle',
+    giver: { map: 'yotsutsuji_dojo', npc: 'dojo_master', name: 'つじの しはん' },
+    summary: 'ヨツツジの つじの てあわせじょで、 その しゅうの 5にんと でしがしらに つづけて かつ。',
+    unlock: { flag: F.hub2Arrived },
+    steps: [{ text: 'つじの てあわせじょで 5にんと でしがしらに かちぬく', done: { flag: 'mh_q36_won' }, where: 'yotsutsuji_dojo' }],
+    reward: { items: [['grow_candy', 1]] },
+    story: true,
+  },
   {
     id: QY.q29, title: 'わたしの ふね', kind: 'chain',
     giver: { map: 'watashi_sendou', npc: 'sendou_q', name: SENDOU },

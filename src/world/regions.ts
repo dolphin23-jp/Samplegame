@@ -200,12 +200,14 @@ export const REGIONS: readonly RegionDef[] = [
     name: 'ミハテ',
     maps: MIHATE_MAPS,
     trainers: MIHATE_TRAINERS,
-    extraBgm: MIHATE_BGM,
+    // バトル施設の 写し（「ミハテの ルール」）の あるじの 曲は 体験版と おなじ
+    extraBgm: [...MIHATE_BGM, 'leader_battle', 'champion_battle'],
     // マップが まだ 無いので 本編の 種族（姿ちがいも）は ぜんぶ ここに 書く
     extraSpecies: MIHATE_SPECIES_LIST.map((s) => s.id),
     // 主な 人物の 絵（マップが まだ 少ないので CAST から。world/mihate/cast.ts）と 会話の 顔絵
-    extraChars: Object.values(CAST).map((c) => c.char),
-    extraTrainerSprites: Object.values(CAST).map((c) => c.trainer),
+    // バトル施設の 写し（クリア後の アマツシマ。「ミハテの ルール」）の あるじ・あいての 絵も
+    extraChars: [...Object.values(CAST).map((c) => c.char), FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],
+    extraTrainerSprites: [...Object.values(CAST).map((c) => c.trainer), FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],
     extraFaces: castFaceIds(),
     extraFiles: MIHATE_AMB.flatMap((id) => [`audio/amb/${id}.m4a`, `audio/amb/${id}.json`]),
   },

@@ -9,6 +9,7 @@ import type { MihateArea } from '../index';
 import { LMC } from './flags';
 import { HITOSUJI } from './hitosuji';
 import { CHUUBAN_GOALS, CHUUBAN_QUESTS } from './quests';
+import { DAYCARE_QUESTS } from './daycare';
 import { SOKUSEN6 } from './sokusen6';
 import { SOKUSEN7 } from './sokusen7';
 import { CHUUBAN_TRAINERS, YOTSU_DOJO_TRAINERS } from './trainers';
@@ -20,7 +21,7 @@ export const MIDPOINT_AREA: MihateArea = {
   id: 'midpoint',
   maps: [SOKUSEN6, WATASHI, ...WATASHI_ROOMS, HITOSUJI, SOKUSEN7],
   trainers: CHUUBAN_TRAINERS,
-  quests: CHUUBAN_QUESTS,
+  quests: [...CHUUBAN_QUESTS, ...DAYCARE_QUESTS],
   goals: CHUUBAN_GOALS,
   landmarks: [LMC.kawazoi, LMC.funatsuki, LMC.hayase, LMC.ishibumi, LMC.miharashi],
 };

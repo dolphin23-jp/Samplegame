@@ -9,7 +9,7 @@ import { talk } from '../cast';
 import { person } from '../hatenashi/common';
 import { MH_FLAGS as F } from '../story';
 import { mhHeal, mhHouse, mhShop } from './common';
-import { YO } from './flags';
+import { QY, YO } from './flags';
 import { yotsuDojoLineup } from './trainers';
 import { dojoRun } from '../postgame2/dojo';
 import { daycareKeeper } from './daycare';
@@ -92,7 +92,7 @@ const DOJO_WEEK = 'mh_yo_dojo_week';
 const dojoMaster: Script = (s) => dojoRun(s, {
   master: 'つじの しはん', weekVar: DOJO_WEEK, lineup: yotsuDojoLineup, headOffset: 3,
   welcome: ['ここは つじの てあわせじょ。\nよっつの みちの つわものが あつまる。', 'まいしゅう ちがう 5にん。\nぬいたら しるしを やろう。'],
-  clear: 'みごと！ つじの 5にん ぬき！\nこれは しるしの しな。', reward: ['high_capsule', 3],
+  clear: 'みごと！ つじの 5にん ぬき！\nこれは しるしの しな。', reward: ['high_capsule', 3], quest: QY.q36,
 });
 
 const DOJO: MapDef = {
@@ -114,7 +114,7 @@ const DOJO: MapDef = {
     '||||||||||||||||',
   ],
   objects: [
-    { kind: 'npc', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
+    { kind: 'npc', id: 'dojo_master', x: 7, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: dojoMaster },
     { kind: 'sign', x: 7, y: 1, style: 'none', text: 'かけじく。\n『よっつの みち いずれも つよし』' },
     { kind: 'decor', x: 1, y: 2, sprite: 'vase', solid: true },
     { kind: 'decor', x: 14, y: 2, sprite: 'vase', solid: true },
