@@ -9,7 +9,8 @@
 export default async function (pt) {
   const { page, log, shot, step, pos, settle } = pt;
   const D = 'benigara_dani';
-  const TEAM = { extra: [['hanekoma', 18], ['piichiku', 18], ['kayane', 18]] };
+  // ほのおの 相棒に いわ・じめんの ハニは きびしいので、 アシナミで つかまえる みずの ヌマピョンも つれていく
+  const TEAM = { extra: [['hanekoma', 18], ['piichiku', 18], ['kayane', 18], ['numapyon', 18]] };
   // 谷の 「はい / いいえ」は ぜんぶ はい（しるべいしの「とりかえした」で いいえに ならないように）
   pt.choose(/つみなおし|しるべいしを|かわを くだり/, 'はい');
 
