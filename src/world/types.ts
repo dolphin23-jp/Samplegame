@@ -13,7 +13,7 @@ import type { QuestStatus } from '../game/quests';
 /** マップの見た目の系統（地面のテクスチャ、木や草むらの絵、戦闘背景、雰囲気） */
 export type Theme =
   | 'village' | 'field' | 'forest' | 'mountain' | 'cave' | 'city' | 'beach' | 'sea' | 'volcano' | 'snow' | 'canyon'
-  | 'ruins' | 'sky' | 'shrine' | 'indoor' | 'desert' | 'highland';
+  | 'ruins' | 'sky' | 'shrine' | 'indoor' | 'desert' | 'highland' | 'fog_sea';
 
 /** 出現表の 1 行。time・weather を 書くと その 時間帯・天気の ときだけ 出る（ほかの 行だけで 抽選。のこらなければ 出ない） */
 export interface EncSlot {
@@ -449,7 +449,7 @@ export interface FogDef {
   first?: { flag: string; text: string[] };
   hideIf?: string;
   showIf?: string;
-  /** この 時間帯・天気の ときだけ ある 霧（ノロシの したの だんは 霧の 日だけ まよう。省略は いつでも） */
+  /** この 時間帯・天気の ときだけ ある 霧（ノロシの したの だんは 霧の 日だけ、ミシラズの みちあかりの 道は ゆうがた〜よる。省略は いつでも） */
   when?: EnvCond;
   /**
    * 見た目（省略は 白い 霧）。'sand' は ながれずな: 霧の もやは 出さず、道を はずれた マスに うずまく すなを 描く。

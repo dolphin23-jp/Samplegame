@@ -150,7 +150,7 @@ function tileDrawables(s: FieldScene, ctx: CanvasRenderingContext2D, list: Drawa
         const dx = sx + 16 - (img.width >> 1) + jx + wobble(s.shaking, ty * m.w + tx);
         list.push({ y: ty * TILE + 18, draw: () => ctx.drawImage(img, dx, sy + TILE + 2 + jy - img.height) });
       } else if (id === T.ROCK) {
-        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' || theme === 'canyon' || theme === 'desert' || theme === 'highland' ? propImage(art, 'boulder') : art.props.rock;
+        const img = theme === 'cave' || theme === 'volcano' || theme === 'mountain' || theme === 'canyon' || theme === 'desert' || theme === 'highland' || theme === 'fog_sea' ? propImage(art, 'boulder') : art.props.rock;
         list.push({ y: foot, draw: () => ctx.drawImage(img, sx + 16 - (img.width >> 1), sy + TILE - 2 - img.height) });
       } else if (id === T.SIGN) {
         const img = art.props.sign;

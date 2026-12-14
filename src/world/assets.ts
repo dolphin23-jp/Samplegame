@@ -113,6 +113,9 @@ export const DECOR = [
   'windmill_small', 'windmill', 'tensoku_far',
   // 本編（ミハテ）の 霧の うみの のろし台の 町（ノロシ）
   'light_road', 'net_rack', 'bollard', 'fog_bell',
+  // 本編（ミハテ）の きりの うみ（ミシラズの うみ・ミツケじま・ときの しま）
+  'toki_mon', 'kiri_wall', 'phantom_isle', 'isle_mist', 'song_stone', 'mirror_wall', 'ink_drip', 'lamp_buoy', 'wreck',
+  'tale_board',
   // 本編（ミハテ）の 終章（トオミじま・ヨハク団の 本拠・天測の塔）
   'yohaku_banner', 'old_telescope', 'survey_tent', 'signal_lantern_off', 'signal_lantern_on', 'iron_shutter', 'sun_basket', 'big_pot',
   'memorial_bell_y', 'memorial_bell_o', 'memorial_bell_p', 'glass_light_y', 'glass_light_o', 'glass_light_p', 'star_chart',
@@ -124,7 +127,7 @@ export const DECOR = [
 
 /** 地面に はりつく 置き物（足もとの y で ならべず、人の 下に 描く） */
 export const FLAT_DECOR: ReadonlySet<string> = new Set([
-  'sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road',
+  'sunbeam', 'shadow_strip', 'sand_lake', 'spring_dry', 'iron_sand', 'light_road', 'ink_drip',
   'glass_light_y', 'glass_light_o', 'glass_light_p', 'star_chart', 'cloud_road',
 ]);
 

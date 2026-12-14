@@ -53,6 +53,15 @@ export const PARTNER_LIST: PartnerDef[] = [
       5: [{ species: 'yadomochi', level: 49 }, { species: 'kazamidori', level: 48 }],
     },
   },
+  // 第3幕の タッグ（2 つめの できごと。mh_yohaku_inc == 7。ミシラズの かがみじま: ニジミと ぬりて。段階 6 / 7 で エース 57 / 62）
+  {
+    id: 'hakobe_tag3', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'mh_hakobe', ai: 2,
+    party: [{ species: 'yadomochi', level: 55 }, { species: 'kazamidori', level: 54 }],
+    tiers: {
+      6: [{ species: 'yadomochi', level: 55 }, { species: 'kazamidori', level: 54 }],
+      7: [{ species: 'yadomochi', level: 60 }, { species: 'kazamidori', level: 59 }],
+    },
+  },
   // 第3幕の タッグ（2 つめの できごと。mh_yohaku_inc == 7。あまのふちの きりぶえの やぐら: カスレと ぬりて。段階 6 / 7）
   {
     id: 'hakobe_tag3_am', cls: 'ナガメの じょしゅ', name: 'ハコベ', sprite: 'girl', ai: 2,

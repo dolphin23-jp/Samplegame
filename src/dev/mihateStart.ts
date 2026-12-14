@@ -10,6 +10,8 @@
  *   もぐりめん・かざうけの ほ も もっている。tools/dev/pt/mh8.mjs）。
  * area: 'amanofuchi' なら 第2幕を おえて ノロシに 着いた セーブ（証 6 こ・道具 ぜんぶ・できごと 6）で、あまのふちの 西の 入口から
  *   （ノロシの 東の 出口 from_noroshi の さき。tools/dev/pt/mh10.mjs）。
+ * area: 'mishirazu' なら おなじ セーブで ミシラズの うみの ノロシの ふなつき（from_noroshi）から（tools/dev/pt/mh9.mjs）。
+ * 第3幕の 区域（amanofuchi・mishirazu）は badges: 7 で もう ひとつの 区域の 証も もつ（できごと 7。ACT3_BADGES）。
  * area: 'toomi' なら 第3幕を おえた セーブ（証 8 こ・できごと 8・C10 mh_toomi_revealed まで。mh_mitsuke_choice は 1）で、
  *   ノロシの きたの みさき（トオミじまへの ワープの てまえ）から。area: 'tensoku' なら その うえ 本拠（F1〜F3）も おえて、
  *   天測の塔 1 かいの 入口から（tools/dev/pt/mh11.mjs）。
@@ -43,7 +45,7 @@ export interface MihateStartOpts {
   /** 手持ちに 足す（[種族, レベル]。通しプレイ用） */
   extra?: [string, number][];
   /** はじめる 区域（入口と 全滅の もどり先。その 区域の 証は badges で もたせない） */
-  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'amanofuchi' | 'toomi' | 'tensoku';
+  area?: 'hatenashi' | 'ashinami' | 'isago' | 'neyuki' | 'sokozora' | 'yotsutsuji' | 'noroshi' | 'amanofuchi' | 'mishirazu' | 'toomi' | 'tensoku';
   /**
    * はじめから もっている 証の 数（0〜3。第1幕の ほかの 区域を おえた ことに する）。
    * ワダチ → ヒシ → ベニ の 順（area の 証は とばす）。道具は 数で: 1 こ のりくら、2 こ うきぐ（届けの フラグも 立てる）。
@@ -73,6 +75,8 @@ const AREA_START = {
   noroshi: { map: 'yotsutsuji', x: 10, y: 15, facing: 'up', badge: '' },
   // 第3幕 東（あまのふちの 西の 入口。区域の 証は 第3幕なので 第2幕までは ぜんぶ もつ）
   amanofuchi: { map: 'amanofuchi', x: 1, y: 64, facing: 'right', badge: 'mb_itadaki' },
+  // 第3幕 西: ミシラズの うみの ノロシの ふなつき
+  mishirazu: { map: 'mishirazu', x: 109, y: 47, facing: 'left', badge: 'mb_otogi' },
   // 終章（第3幕を おえた ところ。証 8 こ）: ノロシの きたの みさき・天測の塔の 入口
   toomi: { map: 'noroshi', x: 29, y: 2, facing: 'up', badge: '' },
   tensoku: { map: 'tensoku_1f', x: 12, y: 21, facing: 'up', badge: '' },
@@ -138,6 +142,11 @@ const BADGE_STEPS: { badge: string; flags: string[] }[] = [
 /** 証の 数で とどく 道具（toolDelivery.ts の TOOL_FLAGS と おなじ 順） */
 const TOOLS_BY_COUNT: [string, string][] = [['norikura', 'mh_tool_norikura'], ['ukigu', 'mh_tool_ukigu']];
 
+/** 第3幕の 区域の 証（もう ひとつの 区域を おえた ことに する ときに つかう。badges: 7） */
+const ACT3_BADGES = [
+  { badge: 'mb_otogi', flags: ['mh_inc_mishirazu', 'mh_trial_mitsuke_done', 'mh_mi_nijimi_beaten', 'mh_mi_delivered'] },
+  { badge: 'mb_itadaki', flags: ['mh_inc_amanofuchi', 'mh_trial_itadaki_done'] },
+];
 /** プロローグ あとの セーブに して、区域の 入口（ふだんは あぜみちの 西の はし）から はじめる */
 export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promise<FieldScene> {
   const { FieldScene } = await import('../overworld/field');
@@ -159,8 +168,8 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
   const at = AREA_START[opts.area ?? 'hatenashi'];
   // 第2幕の 3 区域を おえた（ノロシは ヨツツジの ぶんしょの まえ、あまのふちは ノロシに 着いた あと）
   const finale = opts.area === 'toomi' || opts.area === 'tensoku';
-  const act2done = opts.area === 'noroshi' || opts.area === 'amanofuchi' || finale;
-  const act3 = opts.area === 'amanofuchi' || finale;
+  const act2done = opts.area === 'noroshi' || opts.area === 'amanofuchi' || opts.area === 'mishirazu' || finale;
+  const act3 = opts.area === 'amanofuchi' || opts.area === 'mishirazu' || finale;
   const act2 = act2done || opts.area === 'isago' || opts.area === 'neyuki' || opts.area === 'sokozora' || opts.area === 'yotsutsuji';
   const n = act2 ? 3 : Math.max(0, Math.min(3, opts.badges ?? 0));
   const steps = BADGE_STEPS.filter((b) => !opts.area || b.badge !== at.badge).slice(0, n);
@@ -197,9 +206,17 @@ export async function enterMihate(game: Game, opts: MihateStartOpts = {}): Promi
     Object.assign(s.bag, { mogurimen: 1, kazauke: 1, high_capsule: 10, drop_l: 10, revive: 3 });
     s.money = 40000;
   }
+  if (act3 && (finale || (opts.badges ?? 6) >= 7)) {
+    // 証 7: 第3幕の もう ひとつの 区域も おえた（できごと 7・証 7 の 届けも すんだ）
+    for (const b of ACT3_BADGES.filter((x) => x.badge !== at.badge)) {
+      s.badges.push(b.badge);
+      for (const f of b.flags) s.flags[f] = true;
+      s.vars.mh_yohaku_inc = (s.vars.mh_yohaku_inc ?? 0) + 1;
+    }
+    s.flags.mh_act3_beacon_called = true;
+  }
   if (finale) {
     // 終章: 第3幕の 2 区域（証 7・8）と C5〜C10 を おえた ところ（ミツケじまは てんせんで かいた ことに する）
-    s.badges.push('mb_otogi', 'mb_itadaki');
     for (const f of ACT3_END_FLAGS) s.flags[f] = true;
     s.vars.mh_yohaku_inc = 8;
     s.vars.mh_mitsuke_choice = 1;

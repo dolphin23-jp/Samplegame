@@ -8,6 +8,7 @@
  *  pond_handle いけの ハンドル / greenhouse おんしつ / aobi よるの あおび / herb_mud どろの くすりぐさ /
  *  reed_flower あしの はな / glow_moss ひかりごけ / drying_rack くすりぐさの ほしだな
  *  あかい 谷（ベニガラ）は mihateArtCanyon.ts、雪の 森（ネユキ・シラカバ）は mihateArtSnow.ts、ノロシは mihateArtNoroshi.ts、
+ *  きりの うみ（ミシラズ）は mihateArtFog.ts
  *  終章（トオミじま・天測の塔）は mihateArtToomi.ts
  */
 import { H, W } from '../engine/screen';
@@ -21,6 +22,7 @@ import { highlandProp } from './mihateArtHighland';
 import { toomiProp } from './mihateArtToomi';
 import { drawNoroshiFx, noroshiProp } from './mihateArtNoroshi';
 import { drawSnowFx, snowProp } from './mihateArtSnow';
+import { drawFogSeaFx, fogSeaProp } from './mihateArtFog';
 import { hash, TILE } from './tiles';
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -483,7 +485,7 @@ export function mihateProp(name: string): HTMLCanvasElement | null {
       return c;
     }
   }
-  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? toomiProp(name);
+  return canyonProp(name) ?? desertProp(name) ?? snowProp(name) ?? crystalProp(name) ?? noroshiProp(name) ?? highlandProp(name) ?? fogSeaProp(name) ?? toomiProp(name);
 }
 
 /** 動く 火（たき火の ほのお と 火の粉）と あかい 谷の 水。立っている 物の あと・霧の 前に 描く */
@@ -492,6 +494,7 @@ export function drawPropFx(s: FieldScene, ctx: CanvasRenderingContext2D, ox: num
   drawDesertFx(s, ctx, ox, oy, frame);
   drawSnowFx(s, ctx, ox, oy, frame);
   drawNoroshiFx(s, ctx, ox, oy, frame);
+  drawFogSeaFx(s, ctx, ox, oy, frame);
   const flags = s.game.save.flags;
   const dark = worldEnv().time === 'night' || worldEnv().time === 'evening';
   for (const o of s.map.def.objects ?? []) {

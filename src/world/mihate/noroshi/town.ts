@@ -9,7 +9,6 @@
  *  - みなとの さんばし（0, 30・31）→ ミシラズの うみ（mishirazu の from_noroshi）
  *  - ひがしの みち（47, 24・25）→ あまのふち（amanofuchi の from_noroshi）
  *  - きたの みさき（29・30, 0）→ トオミじま（toomi の from_noroshi。mh_toomi_revealed まで 霧で もどされる）
- * まだ ない となりの 区域へは、その まえの マスで やさしく とめる（区域が とどいたら なにも しない。mapReady）。
  */
 import type { FogDef, MapDef, MapObj, Script, ScriptCtx } from '../../types';
 import { CAST, talk } from '../cast';
@@ -32,12 +31,6 @@ export const HARBOR_FOG_ROUTE = 'lll' + 'dddd' + 'llll' + 'uuuuuuu' + 'lll' + 'd
  * 絵の 霧は ふちから 3 マスかけて こくなるので、まわりの うみと 地図の そとまで ひろげて 北ほど こく 見せる
  */
 export const CAPE_FOG = { x: 26, y: -3, w: 8, h: 8 };
-
-/** ミシラズの うみ・あまのふち・トオミじま が この ブランチに あるか（ない ときは 手前で とめる） */
-async function mapReady(id: string): Promise<boolean> {
-  const { hasMap } = await import('../../maps');
-  return hasMap(id);
-}
 
 function terrain(): string[] {
   const g = new Grid(W, H, '~');
@@ -110,16 +103,6 @@ const onEnter: Script = async (s) => {
   }
 };
 
-// ------------------------------------------------------------ となりの 区域の 手前（まだ ない ときだけ とめる）
-/** TODO(第3幕 西): ミシラズの うみ が とどいたら mapReady が true に なり、ここは なにも しない */
-const westEnd: Script = async (s) => {
-  if (await mapReady('mishirazu')) return;
-  s.face('player', 'left');
-  await s.say('さんばしの さきは きりの うみ。\nいまは まだ ふねが でない みたいだ。');
-  await s.say('―― ミシラズの うみは\nこれから とどきます。 おたのしみに！');
-  await s.move('player', 'r');
-};
-
 // ------------------------------------------------------------ めじるし
 const beaconStone: Script = async (s) => {
   await s.say('のろしだいの どだいの いしぶみ。\nふるい もじが ほって ある。');
@@ -170,7 +153,7 @@ const fisherWife: Script = async (s) => {
 };
 
 const CAPE_FOGS: FogDef[] = [{
-  // トオミじま（toomi/field.ts の from_noroshi）。C10 の mh_toomi_revealed で 霧が はれて 北の はしの ワープへ 行ける
+  // TODO(C10): トオミじま（toomi/field.ts の from_noroshi。マップは できた）。mh_toomi_revealed で 霧が はれて 北の はしの ワープへ 行ける
   ...CAPE_FOG, start: { x: 29, y: 4 }, route: '', slack: 0, back: { x: 29, y: 5, facing: 'down' },
   hideIf: LATER.toomiRevealed,
   lost: ['…… きりの かべに ふみこむと、\nぐるりと まわって もどされた。'],
@@ -256,7 +239,6 @@ function objects(): MapObj[] {
     { kind: 'trainer', x: 13, y: 44, trainer: 'mh_no_pair', sprite: 'sailor', facing: 'left', sight: 2 },
     { kind: 'trainer', x: 14, y: 44, trainer: 'mh_no_pair', id: 'mh_no_pair_2', sprite: 'lass', facing: 'left', sight: 2 },
     // となりの 区域の 手前（まだ ない ときだけ とめる）
-    { kind: 'trigger', x: 1, y: 30, w: 1, h: 2, script: westEnd },
     // 道具
     item(M, 1, 9, 49, 'revive_max', { hidden: true }),
     item(M, 2, 16, 45, 'high_capsule', { count: 3 }),
@@ -285,7 +267,7 @@ export const NOROSHI: MapDef = {
     // 第3幕 東: あまのふち
     { x: W - 1, y: 24, to: 'amanofuchi', tx: 1, ty: 44, entry: 'from_noroshi' },
     { x: W - 1, y: 25, to: 'amanofuchi', tx: 1, ty: 45, entry: 'from_noroshi' },
-    // 終章: トオミじま（toomi/field.ts。C10 で みさきの 霧が はれる まで とどかない）
+    // 終章: トオミじま（toomi/field.ts。TODO(C10)。みさきの 霧が はれる まで とどかない）
     { x: 29, y: 0, to: 'toomi', tx: 31, ty: 62, entry: 'from_noroshi' },
     { x: 30, y: 0, to: 'toomi', tx: 32, ty: 62, entry: 'from_noroshi' },
   ],

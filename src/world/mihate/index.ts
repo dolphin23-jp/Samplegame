@@ -18,6 +18,7 @@ import { NEYUKI_AREA } from './neyuki';
 import { NOROSHI_AREA } from './noroshi';
 import { PROLOGUE_AREA } from './prologue';
 import { SOKOZORA_AREA } from './sokozora';
+import { MISHIRAZU_AREA } from './mishirazu';
 import { TENSOKU_AREA } from './tensoku';
 import { TOOMI_AREA } from './toomi';
 
@@ -44,6 +45,7 @@ export const MIHATE_AREAS: MihateArea[] = [
   NEYUKI_AREA,
   SOKOZORA_AREA,
   NOROSHI_AREA,
+  MISHIRAZU_AREA,
   AMANOFUCHI_AREA,
   TOOMI_AREA,
   TENSOKU_AREA,

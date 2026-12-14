@@ -175,6 +175,8 @@ const BASE: ItemData[] = [
   I({ id: 'so_shirube', name: 'ソコゾラのしるべいし', pocket: 'key', price: 0, desc: 'ヨハクだんが ほしぞこの ほらから ぬいた しるべいし。 もとの だいに もどそう。' }),
   I({ id: 'hoshidane', name: 'ほしのたね', pocket: 'key', price: 0, desc: 'きりしょうの ねもとで みつかった ちいさな けっしょう。 なかで ほしが ゆれている。' }),
   I({ id: 'tm_psychic', name: 'まきもの ひらめきずつき', pocket: 'tm', price: 0, tmMove: 'hirameki_zutsuki', desc: 'ひらめきずつきを おぼえさせる まきもの。 ひらめきの ちからで ぶつかる わざ。 なんどでも つかえる。' }),
+  // ---- 本編 第3幕 西（ミシラズの うみ・ミツケじま）
+  I({ id: 'tm_fairy', name: 'まきもの ゆめいろのひかり', pocket: 'tm', price: 0, tmMove: 'yumeiro_hikari', desc: 'ゆめいろのひかりを おぼえさせる まきもの。 フェアリーの なかまが おぼえられる。 なんどでも つかえる。' }),
   // ---- 本編 第3幕 東（あまのふち・イタダキむら）
   I({ id: 'tm_fighting', name: 'まきもの いきつぎパンチ', pocket: 'tm', price: 0, tmMove: 'ikitsugi_punch', desc: 'いきつぎパンチを おぼえさせる まきもの。 かくとうの なかまが おぼえられる。 なんどでも つかえる。' }),
 ];

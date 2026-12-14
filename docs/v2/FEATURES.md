@@ -126,6 +126,7 @@
 - 天気予報：ハブの町の掲示板で「きょうの てんき」。
 - 砂の うみ（イサゴ）の ながれずなは まよい霧と おなじ `FogDef`（`look: 'sand'`）。道は 時間帯で 見える（ひる 影・よる すなてつ。`game/desert.ts`）。しんきろうは `when`（あさ・ひる）の 置き物で、しらべると 消える。
 - まよい霧（`FogDef`）にも `when?: EnvCond`（その 時間帯・天気の ときだけ ある 霧。省略は いつでも。`game/fog.ts` の `fogActive`）。ノロシの みなと（したの だん）は 天気 `fog` の 日だけ まよい霧（エリア `hub3`：はれ・くもり・霧・雨）。通しプレイの 道さがしも `when` を 見る。
+- おなじ 範囲に when の ちがう 霧を かさねると、時間で 道が かわる（ミシラズの うみ：まんなかは あさ・ひるは とおれない 霧、ゆうがた・よるは のろしの ひかりの まっすぐな 道）。`fogAt` は env を うけとれる（テストで 時間帯ごとに しらべる）。
 
 ## 4. ライド
 
@@ -344,6 +345,7 @@ interface QuestSave { state: 'active' | 'done' | 'claimed'; step: number; day?: 
   - **できた（カットイン）**：`TrainerDef.face`（顔絵の id、例 `mh_kei_determined`）が ある トレーナーは、勝負の 前に 名前の 帯と 顔絵の カットイン（`src/ui/cutIn.ts`、約 1 秒。A・B・タップで とばせる）。目が 合った ときの 言葉にも その 顔絵が つく。顔絵が 読めない ときは カットインを 出さない。
 - **戦闘背景**：場所（テーマ）× 時間帯（朝・昼・夕・夜）。夜は暗い版を色調で作ってもよい。
 - **暗い ほら（`MapDef.darkness`。できた。ソコゾラで 使う）**：画面を 暗さで おおい、主人公と 灯りの まわりだけ 見える。`radius`・`grow`（ともった 結晶の灯 1 つごとに 見える 半径が ひろがる）・`max`、`depth`（数 か 時間帯ごと。そとの 時間を うつす 町）、`dim`（フラグで 足す 暗さ）、`lamps`（`flag` で ともる 灯り。`small` は 半径を ひろげない かざりの 灯り）、`stars`（かべの 結晶が またたく）、`beams`（光の すじ。かがみで まがり、的に とどくと フラグ。`src/game/beam.ts`）。計算は `src/game/darkness.ts`、描くのは `src/overworld/fieldDark.ts`。昔の `dark: true` は そのまま 使える。
+- **theme `fog_sea`（霧の うみ。ミシラズ）**：地面は 砂、木は はい色の 松と まるい 木、草むらは あおみどり、かべは あおじろい。ゆっくり 流れる 霧の すじを コードで 描く。霧の うみの 置き物（`toki_mon` ときの もん・`kiri_wall` きりの まく・`phantom_isle` まぼろしの しま・`isle_mist` しまかげの 霧・`song_stone` うたの いし・`mirror_wall` かがみの かべ・`ink_drip` すみの したたり・`lamp_buoy` あかりの ブイ・`net_rack` あみほし・`wreck` しずんだ ふね・`tale_board` おはなしの いた）は 絵を 使わず `src/overworld/mihateArtFog.ts` が 描く（ブイは ゆうがた・よる・霧の 日に ひかる）。
 - **地面の 絵の さしかえ（`MapDef.groundTex`）**：theme は そのまま、地形の 種類ごとに 地面の 絵（`public/sprites/field/tex_<name>.png`）を かえる（例 `{ cave: 'crystalcave', rock: 'crystalrock' }`）。
 - **主たちの 戦いの 曲（`s.wild(species, level, { legend: true, bgm })`）**：`bgm` を わたすと その 曲で たたかう（`startWildBattle` の `bgm`。省略は いままでどおり legend なら `legend_battle`、ほかは `wild_battle`）。ミハテの 刻みの主は `mh_legend_battle`。けっかは `'win' | 'caught' | 'run' | 'lose'`（`'lose'` は もう 回復の 場所へ もどって いる）。
 - **ミハテの エンディング（`MihateCreditsScene`、`src/scenes/mihateCredits.ts`）**：`s.credits()` は セーブの campaign が `mihate` の とき こちらを ひらく（ソラツギは いままでの `CreditsScene`）。STORY.md §2.7 の 7 場面（1 場面 7 秒・フェード。A・B を おしつづけると 4 ばい）と クレジット、ミツケじまの 地図は 変数 `mh_mitsuke_choice`（0 ぜんぶ／1 てんせん／2 よはく）で かきわける。さいごは 見習い寮の 机（余白の ある 地図）と「おわり」、A かタップで とじる。曲は `mh_ending`。絵は 歩く 絵と コードで 描く 背景だけ。

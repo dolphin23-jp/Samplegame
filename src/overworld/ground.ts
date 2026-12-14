@@ -310,7 +310,7 @@ function crispEllipse(g: CanvasRenderingContext2D, cx: number, cy: number, rx: n
 /** テーマのふつうの地面（木や岩の下、草むらの下など） */
 export function themeGround(theme: Theme): string {
   switch (theme) {
-    case 'beach': case 'sea': case 'desert': return 'sand';
+    case 'beach': case 'sea': case 'desert': case 'fog_sea': return 'sand';
     case 'snow': return 'snow';
     case 'cave': return 'cave';
     case 'volcano': return 'ash';
@@ -327,7 +327,7 @@ function cliffTop(theme: Theme): string {
   switch (theme) {
     case 'snow': return 'snow';
     case 'village': case 'field': case 'forest': case 'mountain': case 'sky': case 'shrine': case 'city': case 'highland': return 'grass';
-    case 'beach': case 'sea': return 'grass';
+    case 'beach': case 'sea': case 'fog_sea': return 'grass';
     default: return 'rock'; // canyon も あかい いわ（谷底の 土と みわける）
   }
 }
@@ -419,7 +419,7 @@ export function makePlan(m: MapData, tex: Record<string, Uint8ClampedArray>): Gr
 }
 
 function shoreTex(theme: Theme, tex: Record<string, Uint8ClampedArray>, pa: Uint8ClampedArray | undefined, dflt: Uint8ClampedArray): Uint8ClampedArray {
-  if (theme === 'beach' || theme === 'sea') return tex.sand ?? dflt;
+  if (theme === 'beach' || theme === 'sea' || theme === 'fog_sea') return tex.sand ?? dflt;
   if (theme === 'cave') return tex.cave ?? dflt;
   if (theme === 'snow') return tex.snow ?? dflt;
   return pa ?? dflt;
@@ -618,6 +618,7 @@ function wallColor(v: number, x: number, y: number, ti: number, rock: Uint8Clamp
   const tint: [number, number, number] = theme === 'cave' ? [0.9, 0.82, 0.78] : theme === 'volcano' ? [0.85, 0.66, 0.6]
     : theme === 'canyon' ? [1.04, 0.94, 0.88]
     : theme === 'desert' ? [1.1, 0.98, 0.8]
+    : theme === 'fog_sea' ? [0.9, 0.96, 1.0]
     : theme === 'snow' ? [0.92, 0.96, 1.05] : theme === 'ruins' ? [0.92, 0.98, 0.9] : [1, 0.94, 0.86];
   if (indoor) {
     const wp = tex.iwall ?? rock;
