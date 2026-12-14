@@ -11,6 +11,7 @@ import { MH_FLAGS as F } from '../story';
 import { mhHeal, mhHouse, mhShop } from './common';
 import { YO } from './flags';
 import { yotsuDojoLineup } from './trainers';
+import { dojoRun } from '../postgame2/dojo';
 import { daycareKeeper } from './daycare';
 import { BRANCH_ACT2_OBJECTS, branchChief, branchEnter } from './act2end';
 
@@ -88,27 +89,11 @@ const MARKET: MapDef = {
 // ------------------------------------------------------------ てあわせじょ
 const DOJO_WEEK = 'mh_yo_dojo_week';
 
-const dojoMaster: Script = async (s) => {
-  const n = 'つじの しはん';
-  const week = Math.floor(s.clock().day / 7) + 1;
-  if (s.getVar(DOJO_WEEK) === week) {
-    await s.say('こんしゅうの 5にんは もう ぬいたな。\nらいしゅう また こい。', n);
-    return;
-  }
-  await s.say('ここは つじの てあわせじょ。\nよっつの みちの つわものが あつまる。', n);
-  await s.say('まいしゅう ちがう 5にん。\nぬいたら しるしを やろう。', n);
-  if (!(await s.yesno('てあわせ しますか？'))) { await s.say('いつでも まって いるぞ。', n); return; }
-  const lineup = yotsuDojoLineup(week);
-  for (let i = 0; i < lineup.length; i++) {
-    await s.say(`${i + 1}にんめ！`, n);
-    const won = await s.battle(lineup[i], { canLose: true });
-    if (!won) { await s.say('まだまだ！ からだを やすめて\nまた いどめ。', n); return; }
-    if (i < lineup.length - 1) await s.heal();
-  }
-  s.setVar(DOJO_WEEK, week);
-  await s.say('みごと！ つじの 5にん ぬき！\nこれは しるしの しな。', n);
-  await s.give('high_capsule', 3);
-};
+const dojoMaster: Script = (s) => dojoRun(s, {
+  master: 'つじの しはん', weekVar: DOJO_WEEK, lineup: yotsuDojoLineup, headOffset: 3,
+  welcome: ['ここは つじの てあわせじょ。\nよっつの みちの つわものが あつまる。', 'まいしゅう ちがう 5にん。\nぬいたら しるしを やろう。'],
+  clear: 'みごと！ つじの 5にん ぬき！\nこれは しるしの しな。', reward: ['high_capsule', 3],
+});
 
 const DOJO: MapDef = {
   id: 'yotsutsuji_dojo', name: 'つじの てあわせじょ', theme: 'indoor', bgm: 'mh_dojo', indoor: true,

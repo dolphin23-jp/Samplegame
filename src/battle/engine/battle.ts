@@ -104,6 +104,8 @@ export interface BattleOpts {
   noPrize?: boolean;
   /** タッグバトル（2 対 2。こちらの 2 枠めは 味方トレーナー）。format は いつも 'double' に なる */
   partner?: PartnerOpts;
+  /** 野生が にげる（うろつく 準伝説。ねむり・こおり で なければ さいしょの ターンに にげだす。shingle だけ） */
+  wildFlee?: boolean;
 }
 
 export { accMult, pokeRound, stageMult } from './calc';

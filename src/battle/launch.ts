@@ -2,7 +2,7 @@
  * フィールドから戦闘を始める入口（野生・トレーナー）と、全滅したときの処理。
  */
 import type { Game } from '../engine/scene';
-import { createMonster, isFainted, maxHp } from '../game/monster';
+import { createMonster, isFainted, maxHp, type Monster } from '../game/monster';
 import { healParty, markSeen } from '../game/state';
 import type { FieldScene } from '../overworld/field';
 import { MessageScene } from '../ui/message';
@@ -63,6 +63,13 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     bgm?: string;
     /** 色ちがいの 確率（連鎖・おまもり。game/chain.ts）と 持っている 道具（game/wildItems.ts）。草むらなどの 野生が わたす */
     shinyChance?: number; item?: string | null;
+    /** うろつく 野生（にげる。BattleOpts.wildFlee） */
+    wildFlee?: boolean;
+    /**
+     * 戦いの まえに 相手を ととのえる（うろつく 野生の のこりの HP・状態。world/mihate/postgame2/hoshiyomi.ts）。
+     * うけとった モンスターは 戦いの あとも おなじ もの なので、 よびだした がわで のこりを よめる
+     */
+    setup?: (mon: Monster) => void;
   } = {}): Promise<BattleResult> {
   const b = opts.build;
   const mon = createMonster(species, level, {
@@ -78,6 +85,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
   if (b?.evs) Object.assign(mon.evs, b.evs);
   if (b?.ability) mon.ability = b.ability;
   mon.hp = maxHp(mon);
+  opts.setup?.(mon);
   markSeen(game.save, species);
   researchSeen(game, species);
   const r = await startBattle(game, {
@@ -92,6 +100,7 @@ export async function startWildBattle(game: Game, field: FieldScene, species: st
     weather: battleWeatherOf(field.weather),
     opts: {
       ...wildBattleOpts(difficultyOf(game.save.settings)), ...(b?.aura ? { startBoosts: b.aura } : {}), ...(opts.noCatch ? { noCatch: true } : {}),
+      ...(opts.wildFlee ? { wildFlee: true } : {}),
     },
   });
   if (r === 'lose') await whiteout(game, field);

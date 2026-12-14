@@ -15,6 +15,7 @@ import { BEACON3_CLIMAX_OBJECTS, defectReady, defectScene } from '../climax/noro
 import { tsuzuriInn } from '../climax/letter';
 import { LATER, LMN, NO } from './flags';
 import { noroshiDojoLineup } from './trainers';
+import { dojoRun } from '../postgame2/dojo';
 
 const M = 'noroshi';
 const NIGHT = { time: ['evening', 'night'] } as const;
@@ -213,27 +214,11 @@ const OUTPOST: MapDef = {
 // ------------------------------------------------------------ てあわせじょ
 const DOJO_WEEK = 'mh_no_dojo_week';
 
-const dojoMaster: Script = async (s) => {
-  const n = 'みさきの しはん';
-  const week = Math.floor(s.clock().day / 7) + 1;
-  if (s.getVar(DOJO_WEEK) === week) {
-    await s.say('こんしゅうの 5にんは もう ぬいたな。\nらいしゅう また こい。', n);
-    return;
-  }
-  await s.say('ここは みさきの てあわせじょ。\nきりの うみの つわものが あつまる。', n);
-  await s.say('まいしゅう ちがう 5にん。\nぬいたら しるしを やろう。', n);
-  if (!(await s.yesno('てあわせ しますか？'))) { await s.say('いつでも まって いるぞ。', n); return; }
-  const lineup = noroshiDojoLineup(week);
-  for (let i = 0; i < lineup.length; i++) {
-    await s.say(`${i + 1}にんめ！`, n);
-    const won = await s.battle(lineup[i], { canLose: true });
-    if (!won) { await s.say('まだまだ！ からだを やすめて\nまた いどめ。', n); return; }
-    if (i < lineup.length - 1) await s.heal();
-  }
-  s.setVar(DOJO_WEEK, week);
-  await s.say('みごと！ みさきの 5にん ぬき！\nこれは しるしの しな。', n);
-  await s.give('high_capsule', 3);
-};
+const dojoMaster: Script = (s) => dojoRun(s, {
+  master: 'みさきの しはん', weekVar: DOJO_WEEK, lineup: noroshiDojoLineup, headOffset: 6,
+  welcome: ['ここは みさきの てあわせじょ。\nきりの うみの つわものが あつまる。', 'まいしゅう ちがう 5にん。\nぬいたら しるしを やろう。'],
+  clear: 'みごと！ みさきの 5にん ぬき！\nこれは しるしの しな。', reward: ['high_capsule', 3],
+});
 
 const DOJO: MapDef = {
   id: 'noroshi_dojo', name: 'みさきの てあわせじょ', theme: 'indoor', bgm: 'mh_dojo', indoor: true,

@@ -38,6 +38,8 @@ import { TE } from '../src/world/mihate/tensoku/flags';
 import { TO } from '../src/world/mihate/toomi/flags';
 import { TOOL_FLAGS } from '../src/world/mihate/toolDelivery';
 import { MH_FLAGS } from '../src/world/mihate/story';
+import { HOSHI_SPOTS, spotFlag } from '../src/world/mihate/postgame2/hoshiyomi';
+import { YOHAKU_SPOTS } from '../src/world/mihate/postgame2/usuzumi';
 import { ALL_TRAINERS } from '../src/world/trainers';
 import type { MapDef } from '../src/world/types';
 
@@ -109,6 +111,9 @@ const setFlags = new Set<string>([
   ...[...source.matchAll(/\.set\(TE\.([a-zA-Z0-9]+)/g)].map((m) => TE[m[1] as keyof typeof TE]),
   // クリア後（postgame/flags.ts の PG）: s.set(PG.xxx)
   ...[...source.matchAll(/\.set\(PG\.([a-zA-Z0-9]+)/g)].map((m) => PG[m[1] as keyof typeof PG]),
+  // クリア後 B（postgame2）: ホシヨミの 場所（hoshiyomi.ts の placeHoshi）・よはくの しるべ（usuzumi.ts）
+  ...(source.includes('sv.flags[spotFlag(i)] =') ? HOSHI_SPOTS.map((_, i) => spotFlag(i)) : []),
+  ...(source.includes('s.set(p.flag)') ? YOHAKU_SPOTS.map((p) => p.flag) : []),
 ]);
 // 囲い（MapDef.pens）に 入ると 立つ フラグ
 for (const m of MIHATE_MAPS) for (const p of m.pens ?? []) setFlags.add(p.flag);

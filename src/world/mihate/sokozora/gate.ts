@@ -151,6 +151,8 @@ export const SOKOZORA_GATE: MapDef = {
       { species: 'kujiko', min: 29, max: 31, weight: 10, time: ['morning', 'day'] },
       { species: 'koumorigasa', min: 30, max: 32, weight: 10, time: ['night'] },
       { species: 'chikaboshi', min: 32, max: 33, weight: 3, time: ['night'] },
+      // まだ わかい カワホリ（進化 27 の まえ。ミハテ図鑑の たね。クリア後 B で 足した）
+      { species: 'kawahori', min: 25, max: 26, weight: 6 },
     ],
   },
 };

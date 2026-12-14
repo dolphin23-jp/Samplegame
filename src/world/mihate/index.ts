@@ -18,6 +18,8 @@ import { MOTOI_AREA } from './motoi';
 import { NEYUKI_AREA } from './neyuki';
 import { NOROSHI_AREA } from './noroshi';
 import { POSTGAME_AREA } from './postgame';
+import { POSTGAME2_AREA } from './postgame2';
+import { applyMapPatches, type MapPatch } from './postgame2/patch';
 import { PROLOGUE_AREA } from './prologue';
 import { SOKOZORA_AREA } from './sokozora';
 import { MISHIRAZU_AREA } from './mishirazu';
@@ -35,6 +37,8 @@ export interface MihateArea {
   landmarks?: string[];
   /** 表に ない、id から 作る マップ（うつろいの いせきの 階。maps/index.ts の getMapDef が よぶ） */
   dynamic?: DynamicMaps;
+  /** ほかの 区域の マップに 足す 人・台本（クリア後 B。postgame2/patch.ts。MIHATE_MAPS を まとめた あと あてる） */
+  patches?: MapPatch[];
 }
 
 /**
@@ -66,9 +70,12 @@ export const MIHATE_AREAS: MihateArea[] = [
   POSTGAME_AREA,
   // クリア後: うつろいの いせき（階は id から 作る。入口の うつろいじまは ミシラズの 区域）
   UTSUROI_AREA,
+  // クリア後 B: しるべ守・四方守の 再戦、ケイの 毎週、ウスズミ・ニジミ、ホシヨミ、手合わせ所の でし頭（マップは パッチで 足す）
+  POSTGAME2_AREA,
 ];
 
 export const MIHATE_MAPS: MapDef[] = MIHATE_AREAS.flatMap((a) => a.maps);
+applyMapPatches(MIHATE_MAPS, MIHATE_AREAS.flatMap((a) => a.patches ?? []));
 export const MIHATE_TRAINERS: TrainerDef[] = MIHATE_AREAS.flatMap((a) => a.trainers ?? []);
 export const MIHATE_QUESTS: QuestDef[] = MIHATE_AREAS.flatMap((a) => a.quests ?? []);
 export const MIHATE_GOALS: GoalDef[] = MIHATE_AREAS.flatMap((a) => a.goals ?? []);

@@ -715,6 +715,25 @@ C9 の きりの ね の タッグ（カスレ・ニジミ）は `mh_tag3_done`�
 - **「ミハテの ルール」の 部屋**：まだ 作って いない（TODO）。アマツシマの 西の 番人が「じゅんびちゅう」と いう だけ。
 - **やらない もの（クリア後 A の 外）**：`utsuroi_isle`（Z4）、再戦、ほしよみの うろつき、週ごとの 手合わせ。
 
+クリア後 B（`src/world/mihate/postgame2/`。頭は `mh_pg_`（フラグ）・`mh_pg2_`（変数）。あたらしい マップは なく、ほかの 区域の マップに パッチ（`patch.ts`）で 人と 台本を 足す。週は 手合わせ所と おなじ `Math.floor(日 / 7) + 1`）：
+
+| できごと | 場所 | 条件 | 立つ フラグ・変数 |
+|---|---|---|---|
+| しるべ守の 本気（8 人。6 匹・Lv 75〜80。週に 1 回。はじめて 勝つと せいちょうキャンディ 3、つぎの 週から 1。ことわる・その 週に 勝った ときは もとの 会話） | 試練の 場の しるべ守（`hishi_tr` など 8 人） | `mh_game_clear` | `mh_pg_leader_<id>`（変数 `mh_pg2_lw_<id>` に 勝った 週） |
+| 四方守の 再戦（6 匹・Lv 82〜86。週に 1 回。はじめて 勝つと 能力の エキス 3。つぎの 週から よみがえりのはね） | `tensoku_1f`〜`4f` の よけて たつ 四方守（`kochi_side` など） | `mh_game_clear` | `mh_pg_rematch_<id>`（`mh_pg2_sw_<id>`） |
+| 院長クガの 再戦（6 匹・Lv 85〜88。はじめて 勝つと ひめたるしずく） | `motoi_institute_2f` の `kuga` | `mh_kuuro_pass` | `mh_pg_rematch_kuga` |
+| 5 人 れんせん（その 週に 5 人 ぜんぶに 勝つと クガが もうしでる。あいだで 回復 なし。週に 1 回） | `motoi_institute_2f` | その 週に 5 人に 勝った | `mh_pg_gauntlet`（`mh_pg2_gauntlet_week`） |
+| ケイの 毎週の 勝負（6 匹・Lv 80〜85。手持ちは 週で 3 とおり × ケイの 1 匹め）。ツヅリも 家に もどって いる | `motoi_suminawa`（`pg2_kei`・`pg2_tsuzuri`） | `mh_game_clear` | `mh_pg_kei_weekly`、`mh_kei_wins` ＋1（`mh_pg2_kei_week`） |
+| 霧守ウスズミ（本拠の ウスズミは かくれ、ノロシの ひろばへ）。依頼 Q59 を 4 つに：Q59a ぬりての けじめ（測線11の ヨハク団 ヌリコメと 勝負）→ Q59b イトへの ふみ（`kirimori_fumi` を ニイハリの イトへ）→ Q59c きりの ランタン（測線12 南西の はしの かくれた `kiri_lantern`）→ Q59d よはくの しるべ（トオミじま・きりの ね・うつろいじまの くずれた いしづみを しらべる） | `noroshi`（`pg2_usuzumi`） | `mh_game_clear` → 前の 依頼 | `mh_pg_usuzumi_met`、依頼 `mh_q59a`〜`d`、`mh_pg_lantern_found`、`mh_pg_yohaku_toomi`・`_kirinone`・`_utsuroi`、さいごに `mh_pg_kirimori_done` |
+| ニジミの なぞなぞ（1 日 1 もん。日で えらぶ 12 もん。3 たく。あたると ちいさな ほうび、5 もん あたると きまぐれミント 2） | `yotsutsuji_market`（`pg2_nijimi`） | `mh_game_clear` | `mh_pg_nijimi_met`、`mh_pg2_riddle_day`（日 ＋1）・`mh_pg2_riddle_wins` |
+| うろつく ホシヨミ Lv75（はれた 夜だけ。10 か所の どこか。さいしょの ターンに にげる。HP・状態が のこる。たおすと その 日は でない） | 各 エリアの 1 か所（`HOSHI_SPOTS`） | `mh_game_clear` | `mh_pg_hoshiyomi_met`、`mh_hoshiyomi_caught`（変数 `mh_pg2_hoshi_n`・`_hp`・`_st`・`_slp`・`_rest`、場所の しるし `mh_pg2_hoshi_at_<n>`） |
+| 手合わせ所の でし頭（モトイ・ヨツツジ・ノロシ。5 人の あとに その 週の しるべ守の でし頭。クリア後は みな Lv 70〜76 で、ほうびに せいちょうキャンディ 1 を 足す） | `motoi_dojo`・`yotsutsuji_dojo`・`noroshi_dojo` | — | `mh_dojo_week`・`mh_yo_dojo_week`・`mh_no_dojo_week` |
+
+つかう ところ と 書きかたの メモ（クリア後 B）：
+- **ホシヨミの 場所**：その 日 はれ・ひざし・オーロラ の エリアの 場所から、`(日の まぜ ＋ にげた 回数) % 数` で 1 つ。はれた エリアが ない 日は どこにも いない。場所の マップに 入った とき（`onEnter`）に 場所の しるしを たて、人の `when`（夜・はれ）で 出し入れ。どの 場所も まわり 3×3 が あいた マス（いても 道を ふさがない。`tests/postgameB.test.ts`）。
+- **ヒント**：モトイ・ヨツツジ・ノロシの けいじばん（`news.ts`）に「よぞらの うわさ」（きょうの 場所の なまえ）。
+- **にげる**：`BattleOpts.wildFlee`。相手の にげるは 優先度 0（すばやさ くらべ）で、カプセル・道具は いつも さきに うごく。ねむり・こおり の あいだは にげない。
+
 ### 5.8 変数
 | 変数 | 中身 |
 |---|---|

@@ -18,6 +18,7 @@ import type { MapDef, MapObj, Script, ScriptCtx, TrainerDef, TrainerMon } from '
 import { CAST, talk } from './cast';
 import { act1Report, hishoAct1 } from './chuuban/act1end';
 import { kugaPostgameHint, kuuroPassScript } from './postgame/events';
+import { dojoRun } from './postgame2/dojo';
 import { MH_FLAGS as F, MH_VARS } from './story';
 
 export { HEAL_ENTRY, SHOP_ENTRY };
@@ -515,26 +516,13 @@ export function dojoLineup(week: number): string[] {
 }
 
 const dojoMaster: Script = async (s) => {
-  const n = 'しはん';
-  if (s.badges() < 1) { await s.say('あかしを ひとつ もって から\nおいで。 まって いるぞ。', n); return; }
-  const week = Math.floor(s.clock().day / 7) + 1;
-  if (s.getVar(MH_VARS.dojoWeek) === week) {
-    await s.say('こんしゅうの 5にんは もう ぬいたな。\nらいしゅう また おいで。', n);
-    return;
-  }
-  await s.say('ここは てあわせじょ。 まいしゅう\nちがう 5にんが まっている。', n);
-  await s.say('5にん ぬいたら しるしを あげよう。\nさあ、 てあわせ ねがおう！', n);
-  if (!(await s.yesno('てあわせ しますか？'))) { await s.say('いつでも まって いるぞ。', n); return; }
-  const lineup = dojoLineup(week);
-  for (let i = 0; i < lineup.length; i++) {
-    await s.say(`${i + 1}にんめ！`, n);
-    const won = await s.battle(lineup[i], { canLose: true });
-    if (!won) { await s.say('おしい！ からだを やすめて\nまた いどみなさい。', n); return; }
-    if (i < lineup.length - 1) await s.heal();
-  }
-  s.setVar(MH_VARS.dojoWeek, week);
-  await s.say('みごと！ 5にん ぬきだ！\nこれは しるしの しな。', n);
-  await s.give('good_capsule', 3);
+  if (s.badges() < 1) { await s.say('あかしを ひとつ もって から\nおいで。 まって いるぞ。', 'しはん'); return; }
+  await dojoRun(s, {
+    master: 'しはん', weekVar: MH_VARS.dojoWeek, lineup: dojoLineup, headOffset: 0,
+    welcome: ['ここは てあわせじょ。 まいしゅう\nちがう 5にんが まっている。', '5にん ぬいたら しるしを あげよう。\nさあ、 てあわせ ねがおう！'],
+    clear: 'みごと！ 5にん ぬきだ！\nこれは しるしの しな。', reward: ['good_capsule', 3],
+    lose: 'おしい！ からだを やすめて\nまた いどみなさい。',
+  });
 };
 
 const DOJO: MapDef = {

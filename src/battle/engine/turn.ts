@@ -9,7 +9,7 @@ import { chooseDoubleActions, choosePartnerActions, chooseReplacementDouble } fr
 import type { Battle } from './battle';
 import { orderAll, orderSides, priorityOf, speedOf } from './calc';
 import { boost } from './effects';
-import { checkEnd } from './faint';
+import { checkEnd, finish } from './faint';
 import { moveForSlot, useMove } from './moveFlow';
 import type { Action, BattleEvent, Combatant, Side } from './state';
 import { entryEffectsOf, markParticipants, place, sendOut, switchTo } from './switching';
@@ -75,7 +75,7 @@ export function submit(b: Battle, actions: Action | (Action | null)[]): BattleEv
   const action = Array.isArray(actions) ? actions[0]! : actions;
   b.ev = [];
   const pa = forcedAction(b.player) ?? action;
-  const ea = forcedAction(b.enemy) ?? chooseEnemyAction(b);
+  const ea = forcedAction(b.enemy) ?? wildFleeAction(b) ?? chooseEnemyAction(b);
   b.chosen = [pa, ea];
   b.field.turn++;
   b.turnsElapsed++;
@@ -173,7 +173,7 @@ function orderActions(b: Battle, list: { side: Side; action: Action; c?: Combata
     const c = who ?? b.sides[side].active!;
     let prio = 0;
     if (action.kind === 'switch') prio = 7;
-    else if (action.kind === 'item' || action.kind === 'ball' || action.kind === 'run') prio = 8;
+    else if (action.kind === 'item' || action.kind === 'ball' || (action.kind === 'run' && side === 0)) prio = 8;
     else if (action.kind === 'move') prio = priorityOf(c, moveForSlot(c, action.slot), b);
     return { side, action, prio, speed: speedOf(b, c), tie: b.rng(), ...(who ? { c: who } : {}) };
   });
@@ -184,6 +184,16 @@ function orderActions(b: Battle, list: { side: Side; action: Action; c?: Combata
     return x.tie - y.tie;
   });
   return q;
+}
+
+/**
+ * うろつく 野生（BattleOpts.wildFlee）: ねむり・こおり で なければ にげる。
+ * 相手の にげるは ふつうの 技と おなじ 優先度 0（すばやさ くらべ）。カプセル・道具は いつも さきに うごく
+ */
+export function wildFleeAction(b: Battle): Action | null {
+  if (!b.opts.wildFlee || !b.isWild || b.isDouble) return null;
+  const st = b.enemy.mon.status;
+  return st === 'slp' || st === 'frz' ? null : { kind: 'run' };
 }
 
 export function forcedAction(c: Combatant): Action | null {
@@ -228,6 +238,11 @@ function doAction(b: Battle, side: Side, a: Action, c: Combatant = b.sides[side]
       switchTo(b, side, a.to, true, false, c.slot);
       return;
     case 'run':
+      if (side === 1) { // うろつく 野生が にげる（wildFleeAction）
+        b.msg(`${b.nameOf(c)}は どこかへ にげさった！`);
+        finish(b, 'flee');
+        return;
+      }
       tryRun(b);
       return;
     case 'ball':

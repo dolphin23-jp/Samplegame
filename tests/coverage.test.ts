@@ -14,6 +14,7 @@ import { allEncounters } from '../src/world/encounters';
 import { CAMPAIGNS, MIHATE_COMPLETE } from '../src/world';
 import { ALL_MAPS } from '../src/world/maps';
 import { STARTERS } from '../src/world/story';
+import { FOSSIL_SPECIES, RUINS_ONLY } from '../src/game/utsuroi';
 
 const files = import.meta.glob('../src/world/maps/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const source = Object.values(files).join('\n');
@@ -58,10 +59,12 @@ for (const def of mihate.maps) {
   for (const table of Object.values(def.encounters ?? {})) for (const s of table ?? []) mihateWild.add(s.species);
   for (const o of def.objects ?? []) if (o.kind === 'symbol') mihateWild.add(o.species);
 }
+// うつろいの いせき（階は id から 作る マップ）: 遺跡だけの 野生と、かせきの 復元（game/utsuroi.ts）
+for (const id of [...RUINS_ONLY, ...Object.values(FOSSIL_SPECIES)]) mihateWild.add(id);
 /** ミハテの 最初の 3 匹（docs/v2/MONSTERS.md §2） */
 const MIHATE_STARTERS = ['mebaku', 'hikoro', 'hariko'];
 
-// 縦切りの あいだは ミハテの マップが 一部だけ なので、ぜんぶ そろってから（MIHATE_COMPLETE）しらべる
+// ミハテの 区域が ぜんぶ そろってから（MIHATE_COMPLETE）しらべる
 describe.skipIf(!!import.meta.env.WORLD_PARTIAL || mihate.maps.length === 0 || !MIHATE_COMPLETE)('ミハテ（本編。区域が ぜんぶ そろってから）', () => {
   it('ミハテ図鑑の たねの 種族は ミハテの マップで 手に入る', () => {
     const missing = mihate.dexOrder.map((id) => SPECIES[id])
