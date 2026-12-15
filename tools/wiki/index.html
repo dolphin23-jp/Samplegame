@@ -348,8 +348,8 @@ R.map=(id,focus)=>{const m=I.map[id];if(!m)return '<p>みつからない</p>';co
   const evText=e=>({shop:'みせ',heal:'かいふく',pc:'ボックス',relearn:'わざを おもいださせる',give:`${itA(e.item,e.n)}${e.b!=null?`<small class="dim">（あかし${e.b}こ の とき）</small>`:''}`,giveMon:`${mon(e.sp,24)} Lv${e.lv}を くれる`,battle:`${trA(e.id)}と しょうぶ`,wild:`${mon(e.sp,24)} Lv${e.lv}と しょうぶ`,questStart:`いらい ${qA(e.id)}`,badge:`${badgeA(e.id)}`}[e.k]||'');
   const pz=D.content.puzzles.filter(p=>p.map===id);
   return `${WikiMap.crumb(id)}<h2>${esc(mapName(id))}</h2><p><span class="tag">${campName(m.c)}</span><span class="tag">${esc(D.areaName[m.area]||m.area)}</span>${m.fly?'<span class="tag grn">✈ とべる</span>':''}${m.dark?'<span class="tag">くらい</span>':''}${m.weather?`<span class="tag">いつも ${esc(D.mech.weather[m.weather]||m.weather)}</span>`:''}${m.feat.map(f=>`<span class="tag gold">${esc(f)}</span>`).join('')}</p>
-${paras(D.content.mapNotes?.[id])}${pz.length?`<p>しかけの とき方: ${pz.map(p=>`<a href="#/puzzle/${esc(p.id)}">${esc(p.title)}</a>`).join('・')}</p>`:''}
-${WikiMap.embed(id,{auto:true,focus:focus?decodeURIComponent(focus):null})}
+${pz.length?`<p>しかけの とき方: ${pz.map(p=>`<a href="#/puzzle/${esc(p.id)}">${esc(p.title)}</a>`).join('・')}</p>`:''}
+${WikiMap.embed(id,{auto:true,notes:true,focus:focus?decodeURIComponent(focus):null})}
 <div class="card"><h3 style="margin-top:0">つながり</h3><p>${m.links.map(l=>`${mapAt(l.to,'x:'+id)} <small class="dim">${esc(l.how)}</small>`).join('・')||'—'}${back.length?`<br><small class="dim">ほかから くる: ${back.map(o=>mapA(o.id)).join('・')}</small>`:''}</p></div>
 ${m.trainers.length?`<div class="card"><h3 style="margin-top:0">トレーナー（${m.trainers.length}）</h3>${table(['トレーナー','ざひょう','てもち','*Lv'],m.trainers.map(o=>{const t=I.tr[o.id];return [trA(o.id)+(t?.boss?' <span class="tag red">ボス</span>':''),here('t:'+o.id,`${o.x},${o.y}`)+(o.sight===0?' <small class="dim">はなしかけると</small>':''),t?(t.tiers?t.tiers.at(-1).party:t.party).map(x=>sprite(x.sp,28)).join(''):'',t?(t.tiers?t.tiers.map(x=>maxLv(x.party)).join('/'):maxLv(t.party)):'']}))}</div>`:''}
 ${m.items.length?`<div class="card"><h3 style="margin-top:0">おちている どうぐ（${m.items.length}）</h3>${table(['どうぐ','ざひょう','','じょうけん'],m.items.map(x=>[itA(x.item,x.n),here(`@${x.x},${x.y}`,`${x.x},${x.y}`),x.hidden?'<span class="tag">かくれ</span>':'',esc(x.cond)]))}</div>`:''}
@@ -400,7 +400,7 @@ function index(){
   for(const r of D.mech.research.rewards)for(const [i] of r.items)ob(i,{how:'ちょうさの ほうび',note:`ちょうさレベル ごうけい ${r.total}`});
   for(const r of D.mech.tools.rockDrops)ob(r.item,{how:'ひびの いわを くだく',note:`${Math.round(D.mech.tools.rockChance*100)}%`});
   for(const [id,list] of Object.entries(D.content.obtainNotes||{}))for(const o of list)ob(id,o);
-  WikiMap.init({D,I,esc,sprite,mon,mapA,trA,itA,qA,badgeA,partyHtml,maxLv,mapName,trName,itName,spName,campName,fillName,table,shopHtml,paras,campSeg:base=>campSeg(base)});
+  WikiMap.init({D,I,esc,rich,sprite,mon,mapA,trA,itA,qA,badgeA,partyHtml,maxLv,mapName,trName,itName,spName,campName,fillName,table,shopHtml,paras,campSeg:base=>campSeg(base)});
 }
 function route(){
   const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));const [path,anchor]=h.split('#');const [name,arg,...rest]=path.split('/');

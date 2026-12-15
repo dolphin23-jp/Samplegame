@@ -880,7 +880,7 @@ WM.embed = (id, o = {}) => {
   const { esc } = H;
   const chips = TYPES.map(([t, n]) => `<button class="mchip t-${t}" data-type="${t}" aria-pressed="true"><i class="dot"></i>${n}<b></b></button>`).join('');
   const ov = [['zone', 'やせいの はんい', false], ['puz', 'しかけの こたえ', true], ['grid', 'マスめ', false], ['label', 'なまえ', true]];
-  return `<section class="mv" id="${k}" data-map="${esc(id)}">
+  return `<section class="mv" id="${k}" data-map="${esc(id)}">${o.notes ? notesHtml(id) : ''}
 <div class="mbar"><div class="mchips" role="group" aria-label="しるしの しゅるい">${chips}</div>
 <div class="mchips ov" role="group" aria-label="かさねる もの">${ov.map(([t, n, on]) => `<button class="mchip ov-${t}" data-ov="${t}" aria-pressed="${on}">${n}</button>`).join('')}</div></div>
 <div class="mbody"><div class="mview" tabindex="0" aria-label="${esc(H.mapName(id))}の ちず（ひっぱって うごかす・ゆび 2 本や ホイールで 大きさ）">
@@ -892,6 +892,33 @@ WM.embed = (id, o = {}) => {
 <p class="note">${m.w}×${m.h}マス。 ひだりうえが (0,0)、 みぎへ x、 したへ y。 しるしの いろが うすい ものは ものがたりの とちゅうで でたり きえたり する もの。</p>
 </section>`;
 };
+
+/** この ばしょの ポイント（content/route.ts の mapNotes）。 この マップに ある どうぐ・トレーナーへは「ちずで みる」 */
+function notesHtml(id) {
+  const notes = H.D.content?.mapNotes?.[id];
+  if (!notes?.length) return '';
+  const m = H.I.map[id];
+  const { esc } = H;
+  const rich = H.rich ?? esc;
+  const li = notes.map((t) => {
+    const go = [];
+    for (const [, k, v] of t.matchAll(/\{(\w+):([^}]+)\}/g)) {
+      if (k === 'item' && m.items.some((x) => x.item === v)) go.push(WM.here(id, 'i:' + v, H.itName(v)));
+      else if (k === 'tr' && m.trainers.some((x) => x.id === v)) go.push(WM.here(id, 't:' + v, H.I.tr[v] ? H.trName(H.I.tr[v]) : v));
+      else if (k === 'sp' && m.symbols.some((x) => x.sp === v)) go.push(WM.here(id, 's:' + v, H.spName(v)));
+    }
+    return `<li>${rich(t)}${go.length ? ` <span class="mgo">ちずで みる: ${go.join('・')}</span>` : ''}</li>`;
+  }).join('');
+  return `<aside class="mnotes"><h4><i class="ic">${SVG.landmark}</i>この ばしょの ポイント</h4><ul>${li}</ul></aside>`;
+}
+
+/** 全体図の よこの らん: ばしょ（中の へやも）の ポイント */
+function placeNotes(p) {
+  const N = H.D.content?.mapNotes ?? {};
+  const rich = H.rich ?? H.esc;
+  const li = p.members.flatMap((id) => (N[id] ?? []).map((t) => `<li>${id !== p.id ? `<b>${H.esc(H.mapName(id))}</b>: ` : ''}${rich(t)}</li>`)).join('');
+  return li ? `<aside class="mnotes small"><h4><i class="ic">${SVG.landmark}</i>ポイント</h4><ul>${li}</ul></aside>` : '';
+}
 
 function listHtml(m, pins, zones) {
   const { esc } = H;
@@ -1388,7 +1415,7 @@ function mountOverview(el) {
     $(`.pin[data-place="${CSS.escape(id)}"]`, stage)?.classList.add('sel');
     for (const ln of $$('line', stage)) ln.classList.toggle('on', ln.dataset.a === id || ln.dataset.b === id);
     side.innerHTML = `<h4><i class="kic">${KIND_SVG[p.kind]}</i>${esc(mapName(p.id))}</h4><p class="dim"><i class="dot" style="background:${p.col}"></i>${esc(H.D.areaName[p.area] || p.area)}・${KIND_JA[p.kind]}${p.m.fly ? '・とんで いける' : ''}</p>
-<p><a class="btn go" href="${WM.href(p.id)}">ちずを ひらく</a></p>${memberHtml(p)}
+<p><a class="btn go" href="${WM.href(p.id)}">ちずを ひらく</a></p>${placeNotes(p)}${memberHtml(p)}
 ${p.links.length ? `<h5>となりの ばしょ</h5><p>${p.links.map((l) => `<button class="lk" data-goto="${esc(l)}">${esc(mapName(l))}</button>`).join('')}</p>` : ''}`;
     if (center) pz.centerOn(...P(p), Math.max(pz.s, pz.fitScale() * 2));
     cull();

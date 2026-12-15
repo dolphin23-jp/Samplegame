@@ -151,3 +151,10 @@ details.area>summary .sw{display:inline-block;width:13px;height:13px;border-radi
 .pcard{display:flex;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;align-items:flex-start}
 .pthumb{flex:none;width:92px;height:92px;display:grid;place-items:center;background:#1a1d2a;border-radius:8px;overflow:hidden}
 .pthumb canvas{max-width:92px;max-height:92px;image-rendering:pixelated}
+/* この ばしょの ポイント */
+.mnotes{margin:0 0 10px;padding:10px 14px 10px 12px;border:2px solid #3cb050;border-left-width:6px;border-radius:12px;background:color-mix(in srgb,#3cb050 9%,var(--card))}
+.mnotes h4{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
+.mnotes h4 .ic{width:20px;height:20px;flex:none}.mnotes h4 .ic svg{width:100%;height:100%;display:block}
+.mnotes ul{margin:0;padding-left:1.2em}.mnotes li{margin:2px 0;line-height:1.7}
+.mnotes .mgo{display:inline-block;font-size:13px;color:var(--sub)}
+.mnotes.small{padding:8px 10px;font-size:14px}.mnotes.small h4{font-size:14px}
