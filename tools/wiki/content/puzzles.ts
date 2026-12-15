@@ -22,17 +22,22 @@ const NE_FLAGS = ['mh_ne_thin_seen', 'mh_ne_asked'];
 export const PUZZLES: Puzzle[] = [
   // ------------------------------------------------------------ ハテナシ
   {
-    id: 'mh_hatenashi_fog', c: 'mihate', map: 'hatenashi', title: 'ハテナシ: ひとつ いわの まよいぎり', need: '{item:harikobako}', auto: true,
+    id: 'mh_hatenashi_fog', verified: 'mh1', c: 'mihate', map: 'hatenashi', title: 'ハテナシ: ひとつ いわの まよいぎり', need: '{item:harikobako}', auto: true,
     how: ['きりの なかは きまった みちだけ あるけます。 みちから 2マス いじょう はずれると いりぐちの てまえへ もどされる。 {item:harikobako}の はりが みちの つづく ほうを さします。', 'ワダチむらで はなしを きくまでは ぬけられません。'],
     steps: ['きりの いりぐち（みなみがわ）に たつ。', 'したの「データから つくった こたえ」の むきと マスの かずの とおりに あるく（ちずの ピンクの せん）。', 'ぬけた さきで ヨハクだんの ぬりて 2にんと ハコベと くんで ダブルバトル。'],
   },
   {
-    id: 'mh_hatenashi_wind', c: 'mihate', map: 'hatenashi', title: 'ハテナシ: かぜの もん・いしの わ（はぐれた こ）', auto: true,
-    how: ['はらの にしの かぜみちは のると はこばれます。 むきは じかんで かわり、 はなの わで とまります。', '「いしの わ」は よるだけ しかけが うごきます。'],
-    steps: ['ひる（10:00〜16:59）に はらの にしの かぜの もんへ。 かぜみちに のって はこばれた さきで きたの こを みつける。', 'よる（19:00〜4:59）に いしの わへ。 わかい トレーナーに はなしてから わの まんなかの いし（6,64）を しらべると みなみの こ。 いしぶみ（でんしょう）も ここ。'],
+    id: 'mh_hatenashi_wind', verified: 'mh1', c: 'mihate', map: 'hatenashi', title: 'ハテナシ: かぜの もん・いしの わ（はぐれた こ）', auto: true,
+    how: ['はらの にしの かぜみち（よこ 14〜15 の すじ）は、 のると きたの はしまで はこばれます。', 'きたの こは かぜの もんの まえで いばらに かこまれて います。 {item:yabukiri}で きりひらいて はなしかけます。', 'みなみにしの こは「いしの わ」の なかに います。 はなすのに じかんの しばりは ありません。 よるだけ わの いしの ひとつが ひかり、 かくれた どうぐが ひろえます。'],
+    steps: [
+      'ひる（とおしプレイでは 12:00）、 かぜみちの みなみの はし（16,62）に たち、 ひだりへ 1ぽ ふみこんで かぜに のる。',
+      'うえへ はこばれて きたの はし（y 8 ぜんご）で おりたら、 (30,8)まで あるいて うえを むき、 きたの こ（30,7）に はなす。 すぐ うえの (30,6)が しるべいし。',
+      'いしの わへ いき、 わの なかの こ（7,64）に はなす。 となりの (6,64)が しるべいし、 (7,61)が いしぶみ（でんしょう）。',
+      'よるに くると (9,67)に かくれた {item:good_capsule}。',
+    ],
   },
   {
-    id: 'mh_trial_wadachi', c: 'mihate', map: 'trial_wadachi', title: 'ワダチの まきば: おいこみの しれん', auto: true,
+    id: 'mh_trial_wadachi', verified: 'mh1', c: 'mihate', map: 'trial_wadachi', title: 'ワダチの まきば: おいこみの しれん', auto: true,
     how: ['むれの こは じぶんが うしろから おすと 1マス ずつ すすみます。 いわや さくで とまる。 かぜの ゆか（ひるは みぎへ）に のると はこばれる。'],
     steps: [
       '1ぴきめ: (14,20) から まっすぐ うえへ 3かい おす → かこい 1。',
@@ -43,12 +48,12 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ アシナミ
   {
-    id: 'mh_ashinami_fog', c: 'mihate', map: 'ashinami', title: 'アシナミ: なかすの きり（まいごの こ）', need: '{item:harikobako}', auto: true,
+    id: 'mh_ashinami_fog', verified: 'mh2', c: 'mihate', map: 'ashinami', title: 'アシナミ: なかすの きり（まいごの こ）', need: '{item:harikobako}', auto: true,
     how: ['なかすの まよいぎり。 はりの さす ほうへ。'],
     steps: ['なかすの いりぐち（46,64）から したの こたえの とおり。 こに はなす。'],
   },
   {
-    id: 'mh_ashinami_tide', c: 'mihate', map: 'ashinami', title: 'アシナミ: しおの みちひき・すいもん・くすりぐさ', auto: true,
+    id: 'mh_ashinami_tide', verified: 'mh2', c: 'mihate', map: 'ashinami', title: 'アシナミ: しおの みちひき・すいもん・くすりぐさ', auto: true,
     how: ['ひきしお（6:00〜11:59・18:00〜23:59）は どろの みちが あるけ、 みちしお（0:00〜5:59・12:00〜17:59）は うきあしの みちが でて ふかい ところは みずに なります。 あめ・あらしの ひは いちにちじゅう みちしお。', 'すいもんを ひらくと いけが ひあがります。'],
     steps: [
       'みちしお（13じ ごろ）: みおの わかれめの しるべいし（63,48）、 あしの めいろの いきどまりの {item:reed_flower}（21,34）、 あしの めいろの しるべいし（10,17）。',
@@ -58,7 +63,7 @@ export const PUZZLES: Puzzle[] = [
     ],
   },
   {
-    id: 'mh_trial_takayuka', c: 'mihate', map: 'trial_takayuka', title: 'タカユカの ぬまぞの: いけの みず', auto: true,
+    id: 'mh_trial_takayuka', verified: 'mh2', c: 'mihate', map: 'trial_takayuka', title: 'タカユカの ぬまぞの: いけの みず', auto: true,
     how: ['ハンドルを まわすと いけに みずが はいり（うきあしが うかぶ）、 もういちど まわすと ぬける（どろの みち）。'],
     steps: [
       'いけ 1: どろの みちで しまへ → ハンドル（10,15）で みずを いれる → うきあしで きたへ。',
@@ -68,7 +73,7 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ ベニガラ
   {
-    id: 'mh_benigara_cairns', c: 'mihate', map: 'benigara_dani', title: 'ベニガラだに: つみいし 5つと しるべいし',
+    id: 'mh_benigara_cairns', verified: 'mh3', c: 'mihate', map: 'benigara_dani', title: 'ベニガラだに: つみいし 5つと しるべいし',
     how: ['たにの だんは うえから とびおりる ほうこう だけ。 のぼる には のぼりば か うちがわの もん（したの だんから ひらく）を つかいます。 ひらいた もんは ちかみちとして のこる。'],
     steps: [
       'うえの ふち: つみいし 1（16,8）。 しるべいしの だい（45,4）を しらべて おく。 (60,12) から したを むいて もん（60,13）を ひらく。',
@@ -81,7 +86,7 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ イサゴ・フイゴ
   {
-    id: 'mh_isago_sand', c: 'mihate', map: 'isago', title: 'イサゴ: ながれずな・しんきろう・さてつ・すなあらし', auto: true,
+    id: 'mh_isago_sand', verified: 'mh5', c: 'mihate', map: 'isago', title: 'イサゴ: ながれずな・しんきろう・さてつ・すなあらし', auto: true,
     how: ['ながれずなは すじの もようを たどる。 はずれると もどされます。 しんきろうの いわや いずみは さわると きえる（ほんものの いずみは べつ）。'],
     steps: [
       'ひる: とけいだいの かげの いしぶみ（57,44）、 しるべいし 1（87,49）、 ほねの いわ（80,32）、 しんきろうの いわ（80,57）、 いずみ（84,64）。',
@@ -92,12 +97,12 @@ export const PUZZLES: Puzzle[] = [
     ],
   },
   {
-    id: 'mh_fuigo_compass', c: 'mihate', map: 'fuigo', title: 'フイゴ: おおばりの わ',
+    id: 'mh_fuigo_compass', verified: 'mh5', c: 'mihate', map: 'fuigo', title: 'フイゴ: おおばりの わ',
     how: ['おおばりの まえの わ 3つ（17,18）（19,18）（21,18）。 しらべる たびに とけいまわりに 90ど まわる。 しるべいし 1・2・3 に きざまれた むきに あわせる。'],
     steps: ringTurns,
   },
   {
-    id: 'mh_trial_fuigo', c: 'mihate', map: 'trial_fuigo_1f', title: 'はりの とけいだい（1かい・2かい）',
+    id: 'mh_trial_fuigo', verified: 'mh5', c: 'mihate', map: 'trial_fuigo_1f', title: 'はりの とけいだい（1かい・2かい）',
     how: ['1かい: みじかい はり と ながい はりが まわりの ろうかを ふさぐ。 いりぐち（みなみにし）から でぐち（きたひがし）へは、 にしと きたが どちらも あいているか、 みなみと ひがしが どちらも あいていれば いける。 はじめは みじかい はりが きた・ながい はりが ひがしで どちらも ふさがっている。', '2かい: おひさまの むき（あさ → ひる → ゆうがた）で はしらの かげが うごき、 かげの マスだけ わたれる。'],
     steps: [
       '1かい: みじかい はりの レバー（7,18）を 1かい しらべる（みじかい はりが ひがしへ。 はりが 2ほん とも ひがしがわに なり、 にし・きたの ろうかが あく）。',
@@ -106,19 +111,19 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ ネユキ
   {
-    id: 'mh_neyuki_creek', c: 'mihate', map: 'neyuki', title: 'ネユキ: こおった おがわの めもり',
+    id: 'mh_neyuki_creek', verified: 'mh6', c: 'mihate', map: 'neyuki', title: 'ネユキ: こおった おがわの めもり',
     how: ['こおりの ゆかは ぶつかる まで すべります。 めもりぐいは かたいので、 すべって くいの となりで とまれる。'],
     steps: ['ザラメ（おがわの にし）に はなしてから、 したの すべりかたで めもり 3つの となりへ。 めもりを しらべる。'],
     ice: GAUGE_AT.map(([x, y], i) => ({ label: `めもり ${i + 1}（${x},${y}）`, from: [CREEK.x - 1, CREEK.y + 4] as [number, number], to: [x, y] as [number, number], near: true, flags: NE_FLAGS })),
   },
   {
-    id: 'mh_neyuki_pond', c: 'mihate', map: 'neyuki', title: 'ネユキ: おおいけの しま',
+    id: 'mh_neyuki_pond', verified: 'mh6', c: 'mihate', map: 'neyuki', title: 'ネユキ: おおいけの しま',
     how: ['もりの みなみの おおいけ。 きたの きしから すべって まんなかの しまの いしへ。'],
     steps: ['きたの きしから したの すべりかたで しまの いしの まえへ。 しまの いしを しらべる。'],
     ice: [{ label: 'しまの いし', from: [POND.x + 11, POND.y - 1], to: [POND.x + 11, POND.y + 9], near: true, flags: NE_FLAGS }],
   },
   {
-    id: 'mh_neyuki_lake', c: 'mihate', map: 'neyuki_lake', title: 'ネユキ: こおりの みずうみの しま（オーロラ）',
+    id: 'mh_neyuki_lake', verified: 'mh6', c: 'mihate', map: 'neyuki_lake', title: 'ネユキ: こおりの みずうみの しま（オーロラ）',
     how: ['みずうみの しまは ひるも よるも にしの きしから すべって いけます。 オーロラの よるに しまに たつと いらいが すすむ。'],
     steps: ['にしの きしから したの すべりかたで しまへ。', 'オーロラの よるに しまの ひかる ゆきだまり、 ほとりの オーロラの いし（36,18。でんしょう）。'],
     ice: [{ label: 'しま', from: [1, 20], to: [ISLAND.x + 1, ISLAND.y], flags: ['mh_ne_kasure_beaten', 'mh_ne_ice_checked', 'mh_st_neyuki_1', 'mh_ne_thin_seen'] }],
@@ -130,7 +135,7 @@ export const PUZZLES: Puzzle[] = [
     ice: [{ label: 'どうぐ', from: [S10_POND.x + 5, S10_POND.y - 1], to: [S10_POND.x + 5, S10_POND.y + S10_POND.h + 1], near: true }],
   },
   {
-    id: 'mh_trial_shirakaba', c: 'mihate', map: 'trial_shirakaba', title: 'こおりあなの しれん',
+    id: 'mh_trial_shirakaba', verified: 'mh6', c: 'mihate', map: 'trial_shirakaba', title: 'こおりあなの しれん',
     how: ['こおりの ゆかに つりあなが あいています。 つりあなで とまると おちて いりぐちへ もどされる。 あなは みえるので、 あなで とまらない すべりかたを さがします。'],
     steps: ['いりぐちから したの すべりかたで ザラメの まえへ（つりあなで とまらない いちばん みじかい て）。', 'ザラメと しょうぶ。'],
     ice: [{ label: 'ザラメの まえ', from: [TRIAL_ENTRY.x, TRIAL_ENTRY.y], to: [TRIAL_ZARAME.x, TRIAL_ZARAME.y], near: true, flags: ['mh_ne_trial_guide'], avoid: TRIAL_HOLES }],
@@ -138,7 +143,7 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ ソコゾラ
   {
-    id: 'mh_sokozora_lamps', c: 'mihate', map: 'sokozora', title: 'ソコゾラ: けっしょうの ひ',
+    id: 'mh_sokozora_lamps', verified: 'mh7', c: 'mihate', map: 'sokozora', title: 'ソコゾラ: けっしょうの ひ',
     how: ['くらい ばしょは けっしょうの ひを しらべて ともすと あかるく なります。'],
     steps: [
       'いりぐちどう（{map:sokozora_gate}）: (32,27)（14,16）（9,31）（23,5）。 しるべいし 1 は (4,34)。',
@@ -147,12 +152,12 @@ export const PUZZLES: Puzzle[] = [
     ],
   },
   {
-    id: 'mh_sokozora_beam', c: 'mihate', map: 'sokozora_deep', title: 'ほしぞこの ほら: ひかりの すじと かがみ', auto: true,
+    id: 'mh_sokozora_beam', verified: 'mh7', c: 'mihate', map: 'sokozora_deep', title: 'ほしぞこの ほら: ひかりの すじと かがみ', auto: true,
     how: ['ひかりの いずみ（10,31）を しらべると すじが でます。 かがみの けっしょうを しらべると むきが かわる。 もどしいし（12,27）で ぜんぶ はじめの むきに もどる。'],
     steps: ['ひかりの いずみ（10,31）を しらべる。', 'かがみ（26,26）と（26,34）だけ むきを かえる → すじが とびらに とどく。', 'まちがえたら もどしいしで やりなおし。'],
   },
   {
-    id: 'mh_trial_sokozora', c: 'mihate', map: 'trial_sokozora', title: 'ほしよみの まど',
+    id: 'mh_trial_sokozora', verified: 'mh7', c: 'mihate', map: 'trial_sokozora', title: 'ほしよみの まど',
     how: ['3つの まで、 まどの ことばの とおりの じゅんで ほしの いしを しらべる。 まちがえると その まの ほしが ぜんぶ きえます。'],
     steps: [
       'まど 1（16,25）「みなみから きたへ」: (5,24) → (19,23) → (9,21) → (23,20)。',
@@ -162,29 +167,29 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ ノロシ・ミシラズ
   {
-    id: 'mh_mishirazu_buoy', c: 'mihate', map: 'mishirazu', title: 'ミシラズ: ブイの みち・みちあかり', need: '{item:ukigu}・{item:harikobako}', auto: true,
+    id: 'mh_mishirazu_buoy', verified: 'mh9', c: 'mihate', map: 'mishirazu', title: 'ミシラズ: ブイの みち・みちあかり', need: '{item:ukigu}・{item:harikobako}', auto: true,
     how: ['ミシラズの うみは きりの みち。 あさは ブイの みち（きた）が とおれ、 ゆうがた・よるは みちあかりの みち（まんなか）が ひらきます。'],
     steps: ['あさ: あさの もんの いりえから ブイの みちを したの こたえの とおりに。 ブイの こじまの しるべいし（50,16）。', 'みなみの くろいわ: (24,66) から はりの みちで しるべいし 3（24,78）。', 'よる: みちあかりの みちを ひがしへ まっすぐ。 {item:mogurimen}で ふかい ふち（84,70）から うみの そこの しずんだ ふね。'],
   },
   {
-    id: 'mh_trial_mitsuke', c: 'mihate', map: 'trial_mitsuke', title: 'おとぎの にわ（きりの にわ 3つ）', auto: true,
+    id: 'mh_trial_mitsuke', verified: 'mh9', c: 'mihate', map: 'trial_mitsuke', title: 'おとぎの にわ（きりの にわ 3つ）', auto: true,
     how: ['にわごとに まよいぎり。 はずれると その にわの いりぐちへ。 でしが まっています。'],
     steps: ['にわ 1〜3 を したの こたえの とおりに。 いちばん おくで オトギ。'],
   },
   // ------------------------------------------------------------ あまのふち
   {
-    id: 'mh_amanofuchi_glide', c: 'mihate', map: 'amanofuchi', title: 'あまのふち: とびだしだい・のぼりかぜ・うきいわ', need: '{item:kazauke}', auto: true,
+    id: 'mh_amanofuchi_glide', verified: 'mh10', c: 'mihate', map: 'amanofuchi', title: 'あまのふち: とびだしだい・のぼりかぜ・うきいわ', need: '{item:kazauke}', auto: true,
     how: ['とびだしだいの うえで とびたい ほうを むいて A。 まっすぐ すべって ちゃくちてんへ。 のぼりかぜの うえを とおると さらに のびる。', 'うきいわは あさ ひがし・ゆう にしへ ながれる。 ながれて くる がわの のりばから ながれの むきへ あるくと のれる。'],
     steps: ['だいごとの ちゃくちてんは したの こたえ（ちずの ピンクの せん）。', 'くもの いけの こじま: あさ（7じ ごろ）に うきいわで (62,64) へ。 みなみの せん: ゆう（18じ ごろ）に にしへ。'],
   },
   {
-    id: 'mh_trial_itadaki', c: 'mihate', map: 'trial_itadaki', title: 'かぜのぼりの どうじょう', auto: true,
+    id: 'mh_trial_itadaki', verified: 'mh10', c: 'mihate', map: 'trial_itadaki', title: 'かぜのぼりの どうじょう', auto: true,
     how: ['でしに かつごとに その まえの のぼりかぜが ふきだし、 とびだしだいから うえの だんへ とどくように なります。'],
     steps: ['でし（2,27）に かつ → だいから とぶ → つぎの でし → … → トウゲ。'],
   },
   // ------------------------------------------------------------ てんそくの とう
   {
-    id: 'mh_tensoku', c: 'mihate', map: 'tensoku_1f', title: 'てんそくの とう 1〜4かい',
+    id: 'mh_tensoku', verified: 'mh11', c: 'mihate', map: 'tensoku_1f', title: 'てんそくの とう 1〜4かい',
     how: ['かいごとに しほうもりの しけん。 しかけを とくと おくの シャッターが ひらく。'],
     steps: [
       '1かい: のろしの あかり（3,13）（20,13）（6,19）を ともす → コチ。',
@@ -195,23 +200,48 @@ export const PUZZLES: Puzzle[] = [
   },
   // ------------------------------------------------------------ 体験版
   {
-    id: 't_trial1', c: 'trial', map: 'trial1', title: 'カザミの しれん: かぜの しま',
+    id: 't_trial1', verified: 'ch1', c: 'trial', map: 'trial1', title: 'カザミの しれん: かぜの しま',
     how: ['かぜの マスに のると その むきへ とばされ、 つぎの しまで とまります。'],
     steps: ['いりぐちの しま → ひだりの しま（トレーナー）→ みぎの しま → ぬしの しま の じゅんに かぜに のる。 (15,18) の かぜを ふむと みぎの こじま（どうぐ）へ。', 'かえりは (8,2) の かぜで いりぐちへ。'],
   },
   {
-    id: 't_trial4', c: 'trial', map: 'trial4', title: 'ミナトの しれん: スイッチ',
+    id: 't_trial4', verified: 'ch2', c: 'trial', map: 'trial4', title: 'ミナトの しれん: スイッチ',
     how: ['スイッチを ふむと でんきの かべが きりかわります。'],
     steps: ['スイッチ (17,13) → (17,9) の じゅんに ふんで おくの ライカへ。'],
   },
   {
-    id: 't_trial5', c: 'trial', map: 'trial5', title: 'シオサイの しれん: うずしお',
+    id: 't_trial5', verified: 'ch2', c: 'trial', map: 'trial5', title: 'シオサイの しれん: うずしお',
     how: ['うずしおに はいると きまった ばしょへ はこばれます。'],
     steps: ['いりぐちから うえの うずしお → つぎの しまで したへ 1、 ひだりへ 5 すすんで つぎの うずしおへ → ナギサ。'],
   },
   {
-    id: 't_ruins', c: 'trial', map: 'ruins_1f', title: 'だいいせき: ルーン',
+    id: 't_ruins', verified: 'ch3', c: 'trial', map: 'ruins_1f', title: 'だいいせき: ルーン',
     how: ['かいごとの ルーンを ぜんぶ しらべると つぎへの みちが ひらく。'],
     steps: ['1かい: ひ（4,3）・つき（23,3）・ほし（4,19）。', '2かい（{map:ruins_2f}）: にし（3,4）・きた（13,4）。', '3かい（{map:ruins_3f}）: ルーンの さいだん（12,9 の まえ）。'],
+  },
+  {
+    id: 't_trial3', verified: 'ch1', c: 'trial', map: 'trial3', title: 'カネヤマの しれん: ひびの いわ',
+    how: ['いわを わる どうぐ（いしきり）を ひろって から、 みちを ふさぐ ひびの いわを 3つ わると テツジの まえに でられます。'],
+    steps: ['(9,17)で いしきりを しらべて ひろう。', 'ひびの いわを (4,14) → (19,8) → (11,4)の じゅんに わる。', 'おくの テツジに はなす。'],
+  },
+  {
+    id: 't_volcano_pass', verified: 'ch2', c: 'trial', map: 'volcano_base_1f', title: 'ホムラやま ひみつきち: あいことばの パネル',
+    how: ['とびらの パネルは あいことばを えらぶ しかけ。 ヒントは おなじ かいの メモに かいて あります。'],
+    steps: ['(12,9)の メモを よむ。', '(23,8)の パネルで「あかい つき」を えらぶ（「あおい うみ」では ひらきません）。', '2かいで シグレと しょうぶ（{tr:shigure1}）。'],
+  },
+  {
+    id: 't_trial6', verified: 'ch2', c: 'trial', map: 'trial6', title: 'ホムラの しれん: ひばちの じゅんばん',
+    how: ['3つの ひばちを ただしい じゅんに ともすと おくの みちが ひらきます。 まちがえると ともりません。'],
+    steps: ['ひがしの ひばち (17,7) → にしの ひばち (4,7) → まんなかの ひばち (11,8)。 さきに にしを ともそうと しても つきません。', 'ひらいた おくの カガリ（11,2）に はなす。'],
+  },
+  {
+    id: 't_trial7', verified: 'ch3', c: 'trial', map: 'trial7', title: 'ツキミヤの しれん: ひとだまの じん',
+    how: ['ひとだまの じんを ふむと、 きまった へやへ はこばれます。 となりの マスから 1ぽで のります。'],
+    steps: ['(16,16)の じんに したから うえむきに のる → 2ばんめの へや（よこ 13 の れつ）へ。', '(10,9)の じんに みぎから ひだりむきに のる → ミコの へや（よこ 6 の れつ）へ。', '(10,3)の ミコに はなす。 かえりは (2,5)の じんに ひだりむきに のる。'],
+  },
+  {
+    id: 't_trial8', verified: 'ch3', c: 'trial', map: 'trial8', title: 'アマツシマの しれん: かぜの とおりみち',
+    how: ['かぜの マスに のると、 その むきへ つぎの ゆかまで はこばれます。'],
+    steps: ['(8,17)の かぜに したから うえむきに のる。', 'ついた ゆかから (8,9)の かぜに うえむきに のる → リュウゼンの ゆかへ。', '(11,3)の リュウゼンに はなす。 かえりは (13,6)の かぜに したむきに のる。'],
   },
 ];

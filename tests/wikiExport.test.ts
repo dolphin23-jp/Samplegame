@@ -2,6 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { collectWiki, type WikiData } from '../tools/wiki/collect';
 import { CONTENT } from '../tools/wiki/content';
 import { CAMPAIGNS } from '../src/world';
+import { CHAPTER_EXTRA } from '../tools/wiki/content';
+
+const ptScripts = Object.keys(import.meta.glob('../tools/dev/pt/*.mjs')).map((f) => f.replace(/^.*\//, '').replace(/\.mjs$/, ''));
 
 // こうりゃく ずかん（tools/wiki/）の 手書きの 文が、ゲームの データと ずれていないか しらべる。
 // ゲームの id（マップ・トレーナー・どうぐ・もくてき など）が なくなったり かわったりしたら ここが おちる。
@@ -58,5 +61,58 @@ describe('こうりゃく ずかんの データ（tools/wiki/collect.ts）', ()
     for (const m of d.facility.modes) expect(m.teams.silver.length, m.id).toBeGreaterThan(0);
     expect(d.facility.evPresets.length).toBeGreaterThan(0);
     expect(d.facility.boxes.count).toBeGreaterThan(0);
+  });
+
+  it('ガイドの ページは みんな なかみが あり、 id が かぶらない', () => {
+    const ids = new Set<string>();
+    for (const g of CONTENT.guides) {
+      expect(ids.has(g.id), g.id).toBe(false);
+      ids.add(g.id);
+      expect(g.sections.length, g.id).toBeGreaterThan(0);
+      for (const s of g.sections) {
+        const body = (s.text?.length ?? 0) + (s.rows?.length ?? 0) + (s.list?.length ?? 0) + (s.auto ? 1 : 0);
+        expect(body, `${g.id}#${s.id}`).toBeGreaterThan(0);
+        if (s.rows && s.head) for (const r of s.rows) expect(r.length, `${g.id}#${s.id}`).toBe(s.head.length);
+      }
+    }
+  });
+
+  it('ガイドの じどうの ひょうは データから つくれて いる', () => {
+    const used = CONTENT.guides.flatMap((g) => g.sections).map((s) => s.auto).filter(Boolean) as string[];
+    expect(used.length).toBeGreaterThan(0);
+    for (const k of used) {
+      const t = d.guideAuto[k];
+      expect(t, k).toBeTruthy();
+      expect(t.rows.length, k).toBeGreaterThan(0);
+      for (const r of t.rows) expect(r.length, k).toBe(t.head.length);
+    }
+  });
+
+  it('よくある しつもんは 30 いじょう', () => {
+    expect(CONTENT.faq.length).toBeGreaterThanOrEqual(30);
+  });
+
+  it('ボスの たたかいかたは すべて いる トレーナー（missing で みる）を さし、 だいじな ボスを おおう', () => {
+    for (const id of ['mh_leader_abumi', 'mh_leader_touge', 'mh_boss_usuzumi', 'mh_kuga_final', 'leader_hayate', 'leader_ryuzen', 'champion_sorane'])
+      expect(CONTENT.bossNotes[id]?.length, id).toBeGreaterThan(0);
+    expect(d.missing.filter((m) => m.startsWith('bossNote:'))).toEqual([]);
+  });
+
+  it('しょうの ついかの かいせつは ある しょうに ついて いる', () => {
+    const chs = new Set(Object.entries(CONTENT.walk).flatMap(([c, list]) => list.map((ch) => `${c}:${ch.id}`)));
+    for (const k of Object.keys(CHAPTER_EXTRA)) expect(chs.has(k), k).toBe(true);
+    for (const ch of [...CONTENT.walk.mihate, ...CONTENT.walk.trial]) expect(ch.extra?.length, ch.id).toBeGreaterThan(0);
+  });
+
+  it('「通しプレイで 確認ずみ」の しかけは その スクリプトが ある', () => {
+    const v = CONTENT.puzzles.filter((p) => p.verified);
+    expect(v.length).toBeGreaterThan(20);
+    for (const p of v) expect(ptScripts, `${p.id} → ${p.verified}`).toContain(p.verified);
+  });
+
+  it('あたらしい トークン（g・tp・num）の ラベルが でる', () => {
+    expect(d.labels['g:catch']).toBeTruthy();
+    expect(d.labels['tp:fire']).toBeTruthy();
+    expect(d.labels['num:hoshiLevel']).toBeTruthy();
   });
 });
