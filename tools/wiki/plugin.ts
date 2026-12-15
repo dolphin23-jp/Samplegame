@@ -16,6 +16,13 @@ export async function buildWikiData(root: string, opts: { dexHref?: string } = {
   return module.collectWiki(opts);
 }
 
+/** 攻略ページの HTML（ちずの 部品 tools/wiki/ui/map.css・map.js を <!--WIKI-MAP--> に うめこむ） */
+export function wikiHtml(root: string): string {
+  const read = (f: string) => fs.readFileSync(path.join(root, 'tools/wiki', f), 'utf8');
+  const ui = `<style>\n${read('ui/map.css')}</style>\n<script>\n${read('ui/map.js').replace(/<\/script/gi, '<\\/script')}</script>`;
+  return read('index.html').replace('<!--WIKI-MAP-->', () => ui);
+}
+
 export function wikiPage(): Plugin {
   let config: ResolvedConfig;
   return {
@@ -26,7 +33,7 @@ export function wikiPage(): Plugin {
     },
     async generateBundle() {
       const data = await buildWikiData(config.root);
-      this.emitFile({ type: 'asset', fileName: 'wiki/index.html', source: fs.readFileSync(path.join(config.root, 'tools/wiki/index.html'), 'utf8') });
+      this.emitFile({ type: 'asset', fileName: 'wiki/index.html', source: wikiHtml(config.root) });
       this.emitFile({ type: 'asset', fileName: 'wiki/data.json', source: JSON.stringify(data) });
       const n = (f: (c: (typeof data.camps)[number]) => number) => data.camps.map(f).join('/');
       config.logger.info(`攻略ページ（wiki/）: マップ ${n((c) => c.maps.length)}・トレーナー ${n((c) => c.trainers.length)}・依頼 ${n((c) => c.quests.length)}（ミハテ/体験版）`);
