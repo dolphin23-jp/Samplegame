@@ -13,6 +13,7 @@ import { checkFaints } from './faint';
 import { entryV2, hazardsV2 } from './mihate';
 import { foeEntryAct3 } from './mihateAct3';
 import { freshBoosts, freshVolatile, type Combatant, type Side } from './state';
+import { mireHazardTokoharu } from './tokoharu';
 
 const SURGE: Record<string, Terrain> = { electric_surge: 'electric', grassy_surge: 'grassy', psychic_surge: 'psychic', misty_surge: 'misty' };
 
@@ -27,6 +28,11 @@ export function makeCombatant(b: Battle, side: Side, index: number, slot = 0): C
 export function sendOut(b: Battle, side: Side, index: number, effects = true, slot = 0): void {
   const c = makeCombatant(b, side, index, slot);
   place(b, side, slot, c);
+  if (b.sides[side].shellGuardNext) {
+    b.sides[side].shellGuardNext = false;
+    c.v.shellGuard = true;
+    b.msg(`${displayName(c.mon)}は うすい からに つつまれた！`);
+  }
   b.shownMons.add(c.mon.uid);
   if (b.isDouble) markParticipants(b);
   if (side === 0) {
@@ -83,7 +89,12 @@ export function markParticipants(b: Battle): void {
 }
 
 function hazardDamage(b: Battle, c: Combatant): void {
-  const h = b.sides[c.side].hazards;
+  const sd = b.sides[c.side];
+  if (sd.cleanExit) {
+    sd.cleanExit = false;
+    return;
+  }
+  const h = sd.hazards;
   if (hazardsV2(b, c)) return;
   const fogMod = b.field.weather === 'fog' ? 0.5 : 1;
   if (h.rocks && c.ability !== 'magic_guard') {
@@ -106,6 +117,7 @@ function hazardDamage(b: Battle, c: Combatant): void {
     const foe = b.fielded(other(c.side))[0];
     boost(b, c, { spe: -1 }, false, foe);
   }
+  mireHazardTokoharu(b, c);
 }
 
 /** 場に 出たときの 特性（すごみは 場の 相手 全員に） */

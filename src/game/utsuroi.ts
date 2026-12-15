@@ -13,6 +13,7 @@ import { FACILITY_BANNED } from '../data/facility';
 import { MIHATE_DEX } from '../data/dexMihate';
 import type { SpeciesData } from '../data/schema';
 import { SPECIES } from '../data/species';
+import { TOKOHARU_RUINS_WILD_POOL, tokoharuDeepLegends } from '../data/tokoharuObtain';
 import type { Facing, SaveData } from '../save/save';
 import type { EncSlot } from '../world/types';
 import { flatLevelCopy, mixSeed, seededRng } from './facility';
@@ -171,7 +172,14 @@ function mushaFor(level: number): string {
   return level >= 55 ? 'oboromusha' : level >= 30 ? 'karamusha' : 'yoroiko';
 }
 
-/** 階の 出現表（5 種 ＋ 遺跡だけの まれな 枠。草むらで 出る） */
+/** トコハルの 裂け目枠で 出る 候補（レベルと 階の 深さに あう 非伝説トコハル種族） */
+function tokoharuCandidates(floor: number, level: number): string[] {
+  const fit = TOKOHARU_RUINS_WILD_POOL.filter((id) => SPECIES[id] && fitsLevel(SPECIES[id], level));
+  const capped = fit.filter((id) => bst(SPECIES[id]) <= bstCap(floor));
+  return capped.length >= 4 ? capped : fit;
+}
+
+/** 階の 出現表（5 種 ＋ 遺跡だけの まれな 枠 ＋ トコハルの 裂け目枠。草むらで 出る） */
 export function floorEncounters(seed: number, floor: number, rule: UtsuroiRule): EncSlot[] {
   const [min, max] = wildLevels(rule, floor);
   const rng = seededRng(mixSeed(seed, floor, 0xe7c0));
@@ -180,6 +188,16 @@ export function floorEncounters(seed: number, floor: number, rule: UtsuroiRule):
   const out: EncSlot[] = picks.map((species, i) => ({ species, min, max, weight: weights[i] }));
   out.push({ species: mushaFor(max), min, max, weight: 6 });
   if (floor >= UTSUSHIMI_FLOOR) out.push({ species: 'utsushimi', min: max, max, weight: 2 });
+  // 第 3 地方（トコハル）の 裂け目枠（既存 RNG に 影響しない 別シード）
+  const tokRng = seededRng(mixSeed(seed, floor, 0x70c0));
+  const tokPicks = pickN(tokRng, tokoharuCandidates(floor, max), 2);
+  if (tokPicks[0]) out.push({ species: tokPicks[0], min, max, weight: 12 });
+  if (tokPicks[1]) out.push({ species: tokPicks[1], min, max, weight: 8 });
+  const deepLeg = tokoharuDeepLegends(floor);
+  if (deepLeg.length) {
+    const leg = deepLeg[Math.floor(tokRng() * deepLeg.length)];
+    out.push({ species: leg, min: max, max, weight: 2 });
+  }
   return out;
 }
 

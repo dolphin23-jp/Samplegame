@@ -179,7 +179,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     // 持ち物の 姿（つぼ・かぶと・さんご・びん）は 道具が できてから（P2 は かいがらの すがた だけ）
     id: 'yadomochi', num: 171, name: 'ヤドモチ', types: ['water'], base: [84, 72, 142, 42, 80, 25],
     abilities: ['sumikae', 'unaware'], hidden: 'sturdy', catchRate: 120, expYield: 165, growth: 'medium_fast', evYield: { def: 2 },
-    style: 'defensive', coverage: ['normal', 'ground'], habitat: ['beach'], rarity: 'uncommon',
+    evo: [{ to: 'yadotsukasa', item: 'dawn_stone', campaign: 'mihate' }], style: 'defensive', coverage: ['normal', 'ground'], habitat: ['beach'], rarity: 'uncommon',
     eggMoves: ['dosshiri_press', 'hitoyasumi', 'hiebie_kiri', 'kururin_turn', 'moudoku_shizuku'],
     dex: { category: 'やどかりモンスター', height: 0.4, weight: 9.0, text: 'きに いった ものを いえに する。 いえを かえる たびに せいかくまで すこし かわる。' },
     art: 'A hermit crab with one big and one small claw peeking from a spiral seashell, beady stalk eyes and a curious pose. Sand beige, coral orange and sea teal; cute.',

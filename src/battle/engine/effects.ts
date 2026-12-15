@@ -8,6 +8,7 @@ import type { Battle } from './battle';
 import { grounded, ignoresAbility, terrainBlocks } from './calc';
 import { noConfusion } from './mihateAct3';
 import { TERRAIN_NAMES, type Combatant, type Side } from './state';
+import { postDamageTokoharu } from './tokoharu';
 
 const STAT_NAMES: Record<BoostKey, string> = {
   atk: 'こうげき', def: 'ぼうぎょ', spa: 'とくこう', spd: 'とくぼう', spe: 'すばやさ', acc: 'めいちゅう', eva: 'かいひ',
@@ -49,20 +50,29 @@ export function setHp(b: Battle, c: Combatant, hp: number): void {
   pushHp(b, c, c.mon.hp);
 }
 
-/** ダメージを与えて、実際に減った量を返す（こらえる・ふんばり・たすきを考慮） */
+/** ダメージを与えて、実際に減った量を返す（こらえる・ふんばり・たすき・うつせみを考慮） */
 export function damage(b: Battle, c: Combatant, amount: number, mv?: MoveData): number {
   if (amount <= 0 || isFainted(c.mon)) return 0;
   let dmg = Math.min(amount, c.mon.hp);
   if (mv && dmg >= c.mon.hp) {
     const full = c.mon.hp === c.stats.hp;
-    const sash = c.mon.item && ITEMS[c.mon.item]?.held === 'focus_sash' && full;
-    if (c.v.endure) { dmg = c.mon.hp - 1; pushHp(b, c, c.mon.hp - dmg); b.msg(`${b.nameOf(c)}は こらえた！`); c.mon.hp -= dmg; berryCheck(b, c); return dmg; }
-    if (full && c.ability === 'sturdy') { b.reveal(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は ふんばって もちこたえた！`); berryCheck(b, c); return dmg; }
-    if (sash) { dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; return dmg; }
+    const sash = mv.special !== 'ignore_item' && c.mon.item && ITEMS[c.mon.item]?.held === 'focus_sash' && full;
+    if (c.v.endure) { dmg = c.mon.hp - 1; pushHp(b, c, c.mon.hp - dmg); b.msg(`${b.nameOf(c)}は こらえた！`); c.mon.hp -= dmg; berryCheck(b, c); postDamageTokoharu(b, c); return dmg; }
+    if (full && c.ability === 'sturdy') { b.reveal(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は ふんばって もちこたえた！`); berryCheck(b, c); postDamageTokoharu(b, c); return dmg; }
+    if (c.ability === 'molt_escape' && !b.tokoharuUsed.has(`molt:${c.mon.uid}`)) {
+      b.tokoharuUsed.add(`molt:${c.mon.uid}`);
+      b.reveal(c);
+      dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp);
+      c.v.moltPending = true;
+      b.msg(`${b.nameOf(c)}は うつせみで からを ぬぎすてて たえた！`);
+      return dmg;
+    }
+    if (sash) { dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; postDamageTokoharu(b, c); return dmg; }
   }
   c.mon.hp -= dmg;
   pushHp(b, c, c.mon.hp);
   berryCheck(b, c);
+  postDamageTokoharu(b, c);
   return dmg;
 }
 

@@ -15,6 +15,7 @@ import type { Combatant, Pos, Side } from './state';
 import { afterUse } from './mihate';
 import { flinchBlocked } from './mihateAct3';
 import { statusMove } from './statusMove';
+import { afterUseTokoharu } from './tokoharu';
 
 const STRUGGLE: MoveData = {
   id: 'struggle', name: 'やけっぱち', type: 'normal', cat: 'phys', power: 50, acc: 0, pp: 1, special: 'struggle',
@@ -102,9 +103,13 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     slot = -3; // PP は消費しない
   }
 
-  // ---- ちょうはつ
+  // ---- ちょうはつ / かげぬいのや（先制封じ）
   if (c.v.taunt > 0 && mv.cat === 'status' && !charging) {
     b.msg(`${b.nameOf(c)}は ちょうはつされて ${mv.name}を だせない！`);
+    return;
+  }
+  if ((c.v.noPrio ?? 0) > 0 && priorityOf(c, mv, b) > 0 && !charging) {
+    b.msg(`${b.nameOf(c)}は かげを ぬわれて ${mv.name}を だせない！`);
     return;
   }
 
@@ -130,6 +135,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
     executeDouble(b, c, mv, targets);
     afterUse(b, c, mv);
+    afterUseTokoharu(c, mv);
     return;
   }
   announce(b, c, mv);
@@ -141,6 +147,10 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     if (isFainted(t.mon)) { b.msg('しかし あいてが いない！'); return; }
     if (t.v.protect && mv.special !== 'roar') {
       b.msg(`${b.nameOf(t)}は まもりを かためている！`);
+      return;
+    }
+    if (t.v.parryPrio && priorityOf(c, mv, b) > 0) {
+      b.msg(`${b.nameOf(t)}は せんせいわざを みきって かわした！`);
       return;
     }
     if (b.sides[t.side].spreadGuard && isSpread(targetOf(mv))) {
@@ -168,6 +178,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
   if (mv.cat === 'status') statusMove(b, c, t, mv);
   else attack(b, c, t, mv);
   afterUse(b, c, mv);
+  afterUseTokoharu(c, mv);
 }
 
 /**

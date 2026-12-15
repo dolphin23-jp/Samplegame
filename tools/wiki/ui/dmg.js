@@ -18,6 +18,7 @@ export const BREAKABLE = new Set([
   'clear_body', 'hyper_cutter', 'inner_focus', 'shield_dust', 'marvel_scale', 'multiscale', 'solid_rock', 'insomnia', 'immunity',
   'limber', 'water_veil', 'own_tempo', 'overcoat', 'unaware', 'soundproof', 'dry_skin', 'keen_eye', 'sky_sovereign', 'rune_ward',
   'hatsunetsu', 'dokumi', 'atokata_nashi', 'ishizue', 'hinatakabe', 'yukidourou', 'hidokei', 'chisou_no_yoroi', 'takuwae_kobu', 'gyouja',
+  'first_guard', 'molt_escape', 'steam_veil', 'stone_memory', 'iron_core', 'echo_guard', 'deep_root',
 ]);
 
 export const stageMult = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -80,6 +81,9 @@ export function moveEffectiveness(L, b, c, t, mv, type = moveType(L, b, c, mv)) 
     let m = L.eff(type, [d]);
     if (m === 0 && c.ability === 'scrappy' && d === 'ghost' && (type === 'normal' || type === 'fighting')) m = 1;
     if (mv.special === 'freeze_dry' && d === 'water') m = 2;
+    if (mv.special === 'steam_hit' && d === 'water' && m < 1) m = 1;
+    if (mv.special === 'corrode_steel' && d === 'steel' && m < 1) m = 1;
+    if (c.ability === 'frost_venom' && b.field.weather === 'snow' && type === 'poison' && d === 'steel' && m === 0) m = 1;
     e *= m;
   }
   if (mv.dualType) e *= L.eff(mv.dualType, t.types);
@@ -121,6 +125,13 @@ export function basePower(L, b, c, t, mv) {
       p = x <= 1 ? 200 : x <= 4 ? 150 : x <= 9 ? 100 : x <= 16 ? 80 : x <= 32 ? 40 : 20;
       break;
     }
+    case 'low_hp_power':
+      p = c.stats.hp >= t.stats.hp ? 50 : Math.min(120, 50 + Math.floor(((t.stats.hp - c.stats.hp) * 100) / Math.max(1, t.stats.hp)));
+      break;
+    case 'break_terrain': if (b.field.terrain) p = Math.floor(p * 1.5); break;
+    case 'ignore_item': if (t.mon.item) p = Math.floor(p * 1.3); break;
+    case 'venom_chill': if (t.mon.status === 'psn' || t.mon.status === 'tox') p = Math.floor(p * 1.5); break;
+    case 'shadow_pin': if (t.v.moved) p = Math.floor(p * 1.3); break;
   }
   if (mv.special === 'random_power') p = c.v.rollPower ?? 90;
   return mv.condPower && condMet(b, c, mv, t) ? Math.floor(p * mv.condPower) : p;
@@ -138,6 +149,20 @@ function abilityPowerMod(b, c, t, mv, type) {
   return m;
 }
 
+function powerModTokoharu(b, c, t, mv, type) {
+  let m = 1;
+  const ab = c.ability;
+  if (ab === 'dual_craft' && c.v.lastCat && mv.cat !== 'status' && c.v.lastCat !== mv.cat) m *= 1.3;
+  if (ab === 'thin_skin' && c.stats.hp < t.stats.hp) m *= 1.25;
+  if (ab === 'frost_venom' && type === 'ice' && (t.mon.status === 'psn' || t.mon.status === 'tox')) m *= 1.5;
+  if (ab === 'bold_stance' && !t.v.moved) m *= 1.2;
+  if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.35;
+  if (ab === 'terrain_breaker' && b.field.terrain) m *= 1.4;
+  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.35;
+  if (b.sides[c.side]?.hazards?.mire && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 0.5;
+  return m;
+}
+
 function statMult(b, c, key) {
   switch (c.ability) {
     case 'hidokei':
@@ -151,6 +176,27 @@ function statMult(b, c, key) {
   return 1;
 }
 
+function statMultTokoharu(b, c, key) {
+  if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.3;
+  if (c.ability === 'stone_memory' && (key === 'def' || key === 'spd')) {
+    const party = b.sides[c.side]?.party;
+    const fainted = party ? party.filter((m) => m.hp <= 0).length : 0;
+    if (fainted > 0) return 1 + Math.min(3, fainted) * 0.12;
+  }
+  return 1;
+}
+
+function defenseModTokoharu(c, t, eff) {
+  let m = 1;
+  if (t.v.shellGuard) m *= 0.75;
+  if (!ignoresAbility(c, t)) {
+    if (t.ability === 'first_guard' && t.v.turnsOut === 0) m *= 0.65;
+    if (t.ability === 'bold_stance' && !t.v.moved) m *= 0.85;
+    if (t.ability === 'deep_root' && eff > 1 && t.mon.hp * 2 <= t.stats.hp) m *= 0.65;
+  }
+  return m;
+}
+
 function canEvolveHere(L, id) {
   const e = L.evo[id] ?? 0;
   return e === 1 || (e === 2 && L.campaign === 'mihate');
@@ -160,7 +206,7 @@ function canEvolveHere(L, id) {
 export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   const eff = moveEffectiveness(L, b, c, t, mv, type);
   if (eff === 0) return { damage: 0, eff };
-  const phys = mv.cat === 'phys';
+  let phys = mv.cat === 'phys';
   let power = basePower(L, b, c, t, mv);
   const ab = c.ability;
   const item = heldOf(L, c);
@@ -177,6 +223,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   if (ab === 'sky_sovereign' && type === 'flying') power *= 1.3;
   if (ab === 'tide_heart' && type === 'water') power *= 1.3;
   power *= abilityPowerMod(b, c, t, mv, type);
+  power *= powerModTokoharu(b, c, t, mv, type);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
@@ -198,13 +245,23 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
 
   let atkSrc = c;
   let atkKey = phys ? 'atk' : 'spa';
+  let defKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
   if (mv.special === 'foul_play') { atkSrc = t; atkKey = 'atk'; }
   if (mv.special === 'body_press') atkKey = 'def';
-  const defKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
+  if (mv.special === 'dual_edge') {
+    const aEff = c.stats.atk * stageMult(c.boosts.atk);
+    const sEff = c.stats.spa * stageMult(c.boosts.spa);
+    atkKey = sEff > aEff ? 'spa' : 'atk';
+    phys = atkKey === 'atk';
+    const dEff = t.stats.def * stageMult(t.boosts.def);
+    const sdEff = t.stats.spd * stageMult(t.boosts.spd);
+    defKey = sdEff < dEff ? 'spd' : 'def';
+  }
   let aStage = atkSrc.boosts[atkKey];
   let dStage = t.boosts[defKey];
   if (t.ability === 'unaware' && !ignoresAbility(c, t)) aStage = 0;
   if (c.ability === 'unaware') dStage = 0;
+  if (c.ability === 'iron_core' || mv.special === 'ignore_def_boost') dStage = Math.min(0, dStage);
   if (crit) { aStage = Math.max(0, aStage); dStage = Math.min(0, dStage); }
   let A = Math.floor(atkSrc.stats[atkKey] * stageMult(aStage));
   let D = Math.floor(t.stats[defKey] * stageMult(dStage));
@@ -217,13 +274,16 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
     if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
     A = Math.floor(A * statMult(b, c, atkKey));
   }
-  const tItem = heldOf(L, t);
+  const tItem = mv.special === 'ignore_item' ? undefined : heldOf(L, t);
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
   if (tItem?.held === 'eviolite' && canEvolveHere(L, t.mon.species)) D = Math.floor(D * 1.5);
   if (defKey === 'spd' && tItem?.held === 'assault_vest') D = Math.floor(D * 1.5);
   if (defKey === 'spd' && b.field.weather === 'sand' && t.types.includes('rock')) D = Math.floor(D * 1.5);
   if (defKey === 'def' && b.field.weather === 'snow' && t.types.includes('ice')) D = Math.floor(D * 1.5);
-  if (!ignoresAbility(c, t)) D = Math.floor(D * statMult(b, t, defKey));
+  if (!ignoresAbility(c, t)) {
+    D = Math.floor(D * statMult(b, t, defKey));
+    D = Math.floor(D * statMultTokoharu(b, t, defKey));
+  }
   D = Math.max(1, D);
 
   let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
@@ -245,6 +305,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
     other *= t.ability === 'atokata_nashi' && b.field.weather === 'fog' && eff > 1 ? 0.75 : 1;
   }
+  other *= defenseModTokoharu(c, t, eff);
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
   if (item?.held === 'life_orb') other *= 1.3;
@@ -256,10 +317,10 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
 export function absorbedBy(L, b, c, t, mv, type) {
   if (ignoresAbility(c, t)) return null;
   const ab = t.ability;
-  if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
+  if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin', 'steam_veil'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
     || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')
     || (type === 'ice' && ab === 'hatsunetsu') || (type === 'poison' && ab === 'dokumi')
-    || (mv.flags?.includes('sound') && ab === 'soundproof')) return ab;
+    || (mv.flags?.includes('sound') && (ab === 'soundproof' || ab === 'echo_guard'))) return ab;
   return null;
 }
 

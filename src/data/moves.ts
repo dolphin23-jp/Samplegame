@@ -275,11 +275,11 @@ export function targetOf(mv: MoveData): MoveTarget {
   if (mv.cat !== 'status') return 'foe';
   if (mv.weather || mv.terrain) return 'field';
   switch (mv.special) {
-    case 'stealth_rock': case 'spikes': case 'toxic_spikes': return 'foeSide';
+    case 'stealth_rock': case 'spikes': case 'toxic_spikes': case 'sticky_web': case 'mire_trap': return 'foeSide';
     case 'reflect': case 'light_screen': case 'tailwind': case 'spread_guard': return 'allySide';
-    case 'trick_room': case 'haze': return 'field';
+    case 'trick_room': case 'haze': case 'court_swap': return 'field';
     case 'heal_bell': case 'protect': case 'endure': case 'rest': case 'focus_energy': case 'belly_drum': case 'weather_heal':
-    case 'roost': case 'draw_fire': case 'moss_heal': case 'float': return 'self';
+    case 'roost': case 'draw_fire': case 'moss_heal': case 'float': case 'parry_prio': case 'rain_guard_heal': return 'self';
     case 'ally_cheer': return 'ally';
   }
   if (mv.heal || (mv.boosts && mv.boostSelf)) return 'self';

@@ -7,12 +7,14 @@
  * ここの 種族は src/world/maps に 書かないので、tests/coverage.test.ts の「手に入るか」には かぞえない。
  */
 import type { Stats } from './schema';
+import { TOKOHARU_BANNED_LEGENDS } from './speciesTokoharu';
+import { TOKOHARU_FACILITY_DOUBLE_SETS, TOKOHARU_FACILITY_SETS, TOKOHARU_FACILITY_UBER_SETS } from './facilityTokoharu';
 
 /** 施設の なまえ（会話・看板・トレーナーカード） */
 export const FACILITY_NAME = 'かざしるべの やかた';
 
-/** 出せない 種族（ちからが ずばぬけた 伝説。ほかの 伝説・準伝説は 出せる） */
-export const FACILITY_BANNED: readonly string[] = ['amakakeru', 'tsuchinomiya', 'kakehashi'];
+/** 出せない 種族（ちからが ずばぬけた 伝説・幻。ほかの 伝説・準伝説は 出せる） */
+export const FACILITY_BANNED: readonly string[] = ['amakakeru', 'tsuchinomiya', 'kakehashi', ...TOKOHARU_BANNED_LEGENDS];
 
 /** どりょくちの ふりかた（H=HP A=こうげき B=ぼうぎょ C=とくこう D=とくぼう S=すばやさ。252+252+4） */
 export type EvSpread = 'AS' | 'CS' | 'HA' | 'HC' | 'HB' | 'HD';
@@ -238,6 +240,7 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(5, 'chisouryuu', 'rough_skin', 'clear_amulet', 'ようき', 'AS', ['dansou_zure', 'ooyure', 'yakeishi_nage', 'isami_mai']),
   S(5, 'hoshiyomi', 'tensoku', 'covert_cloak', 'おくびょう', 'CS', ['yozora_no_shirube', 'kokoro_oonami', 'hisohiso_sakusen', 'fukai_kokyuu']),
   S(5, 'kenkadako', 'aerilate', 'one_scarf', 'ようき', 'AS', ['masshigura', 'zenryoku_randa', 'iwahada_keri', 'mochimono_otoshi']),
+  ...TOKOHARU_FACILITY_SETS,
 ];
 
 /**
@@ -332,6 +335,7 @@ export const FACILITY_DOUBLE_SETS: FacilitySet[] = [
   S(4, 'kenkadako', 'aerilate', 'clear_amulet', 'ようき', 'AS', ['bikkuri_pachin', 'soyokaze_march', 'zenryoku_randa', 'gacchiri_guard']),
   S(5, 'chisouryuu', 'chisou_no_yoroi', 'clear_amulet', 'いじっぱり', 'HA', ['ooyure', 'dansou_zure', 'gake_kuzushi', 'gacchiri_guard']),
   S(5, 'hoshiyomi', 'tensoku', 'covert_cloak', 'おくびょう', 'CS', ['yozora_no_shirube', 'kokoro_oonami', 'sutezerifu', 'gacchiri_guard']),
+  ...TOKOHARU_FACILITY_DOUBLE_SETS,
 ];
 
 /**
@@ -351,6 +355,7 @@ export const FACILITY_UBER_SETS: FacilitySet[] = [
   S(5, 'ishibumi', 'ishizue', 'weakness_policy', 'いじっぱり', 'HA', ['chizukizami', 'nagareboshi_punch', 'ooyure', 'hitoyasumi']),
   S(5, 'ishibumi', 'sturdy', 'clear_amulet', 'ゆうかん', 'HA', ['inochigake_zutsuki', 'nagareboshi_punch', 'gake_kuzushi', 'gacchiri_guard']),
   S(5, 'amanoseki', 'kanmon', 'covert_cloak', 'ようき', 'AS', ['raikou_tosshin', 'ryuu_tosshin', 'soyokaze_march', 'gacchiri_guard']),
+  ...TOKOHARU_FACILITY_UBER_SETS,
 ];
 
 /** トレーナーの かたがき（絵は 戦闘の絵・歩く絵 どちらも sprite）。minTier より 下の ランクでは 出てこない */

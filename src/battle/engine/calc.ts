@@ -8,6 +8,10 @@ import { effectiveness, type TypeId } from '../../data/types';
 import type { Battle } from './battle';
 import { abilityPowerMod, accMultV2, canEvolveHere, condBasePower, condPriority, critStageV2, defenseModV2, floating, ignoresEvasion, lockedOn, moveTypeV2, speedModV2, statMultV2 } from './mihate';
 import type { Combatant, Side } from './state';
+import {
+  basePowerTokoharu, BREAKABLE_TOKOHARU, defenseModTokoharu, FIELD_SPECIALS_TOKOHARU, powerModTokoharu, statMultTokoharu,
+  typeEffOverrideTokoharu,
+} from './tokoharu';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
@@ -35,12 +39,15 @@ const BREAKABLE = new Set([
   'limber', 'water_veil', 'own_tempo', 'overcoat', 'unaware', 'soundproof', 'dry_skin', 'keen_eye', 'sky_sovereign', 'rune_ward',
   // ミハテ追加の 守りの 特性
   'hatsunetsu', 'dokumi', 'atokata_nashi', 'ishizue', 'hinatakabe', 'yukidourou', 'hidokei', 'chisou_no_yoroi', 'takuwae_kobu', 'gyouja',
+  // トコハル追加の 守りの 特性
+  ...BREAKABLE_TOKOHARU,
 ]);
 
 /** 相手を対象にしない（まもるで防がれず、命中判定もない）変化技 */
 const FIELD_SPECIALS = new Set([
   'stealth_rock', 'spikes', 'toxic_spikes', 'sticky_web', 'reflect', 'light_screen', 'tailwind', 'trick_room', 'haze', 'heal_bell',
   'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost', 'moss_heal', 'float', 'substitute',
+  ...FIELD_SPECIALS_TOKOHARU,
 ]);
 
 export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
@@ -69,9 +76,10 @@ export function moveEffectiveness(b: Battle, c: Combatant, t: Combatant, mv: Mov
     let m = effectiveness(type, [d]);
     if (m === 0 && c.ability === 'scrappy' && d === 'ghost' && (type === 'normal' || type === 'fighting')) m = 1;
     if (mv.special === 'freeze_dry' && d === 'water') m = 2;
+    m = typeEffOverrideTokoharu(b, c, mv, type, d, m);
     e *= m;
   }
-  // ゆうれいぶね: もう 1 つの タイプの 相性も かける
+  // ゆうれいぶね・らいかのつち: もう 1 つの タイプの 相性も かける
   if (mv.dualType) e *= effectiveness(mv.dualType, t.types);
   if (type === 'ground' && !grounded(t) && !ignoresAbility(c, t)) e = 0;
   if (type === 'ground' && !grounded(t) && (t.types.includes('flying') || hasAirBalloon(t))) e = 0;
@@ -122,6 +130,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
       break;
     }
   }
+  p = basePowerTokoharu(b, c, t, mv, p);
   return condBasePower(b, c, mv, p, t);
 }
 
@@ -129,7 +138,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
 export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeId, crit: boolean, roll: number, spread = false): { damage: number; eff: number } {
   const eff = moveEffectiveness(b, c, t, mv, type);
   if (eff === 0) return { damage: 0, eff };
-  const phys = mv.cat === 'phys';
+  let phys = mv.cat === 'phys';
   let power = basePower(b, c, t, mv);
   const ab = c.ability;
   const item = c.mon.item ? ITEMS[c.mon.item] : undefined;
@@ -147,6 +156,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (ab === 'sky_sovereign' && type === 'flying') power *= 1.3;
   if (ab === 'tide_heart' && type === 'water') power *= 1.3;
   power *= abilityPowerMod(c, t, mv, b, type);
+  power *= powerModTokoharu(b, c, t, mv, type);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
@@ -170,13 +180,23 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   // 攻撃と防御
   let atkSrc: Combatant = c;
   let atkKey: StatKey = phys ? 'atk' : 'spa';
+  let defKey: StatKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
   if (mv.special === 'foul_play') { atkSrc = t; atkKey = 'atk'; }
   if (mv.special === 'body_press') atkKey = 'def';
-  const defKey: StatKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
+  if (mv.special === 'dual_edge') {
+    const aEff = c.stats.atk * stageMult(c.boosts.atk);
+    const sEff = c.stats.spa * stageMult(c.boosts.spa);
+    atkKey = sEff > aEff ? 'spa' : 'atk';
+    phys = atkKey === 'atk';
+    const dEff = t.stats.def * stageMult(t.boosts.def);
+    const sdEff = t.stats.spd * stageMult(t.boosts.spd);
+    defKey = sdEff < dEff ? 'spd' : 'def';
+  }
   let aStage = atkSrc.boosts[atkKey];
   let dStage = t.boosts[defKey];
   if (t.ability === 'unaware' && !ignoresAbility(c, t)) aStage = 0;
   if (c.ability === 'unaware') dStage = 0;
+  if (c.ability === 'iron_core' || mv.special === 'ignore_def_boost') dStage = Math.min(0, dStage);
   if (crit) { aStage = Math.max(0, aStage); dStage = Math.min(0, dStage); }
   let A = Math.floor(atkSrc.stats[atkKey] * stageMult(aStage));
   let D = Math.floor(t.stats[defKey] * stageMult(dStage));
@@ -189,13 +209,16 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
     A = Math.floor(A * statMultV2(b, c, atkKey));
   }
-  const tItem = t.mon.item ? ITEMS[t.mon.item] : undefined;
+  const tItem = mv.special === 'ignore_item' ? undefined : (t.mon.item ? ITEMS[t.mon.item] : undefined);
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
   if (tItem?.held === 'eviolite' && canEvolveHere(t.mon.species)) D = Math.floor(D * 1.5);
   if (defKey === 'spd' && tItem?.held === 'assault_vest') D = Math.floor(D * 1.5);
   if (defKey === 'spd' && b.field.weather === 'sand' && t.types.includes('rock')) D = Math.floor(D * 1.5);
   if (defKey === 'def' && b.field.weather === 'snow' && t.types.includes('ice')) D = Math.floor(D * 1.5);
-  if (!ignoresAbility(c, t)) D = Math.floor(D * statMultV2(b, t, defKey));
+  if (!ignoresAbility(c, t)) {
+    D = Math.floor(D * statMultV2(b, t, defKey));
+    D = Math.floor(D * statMultTokoharu(b, t, defKey));
+  }
   D = Math.max(1, D);
 
   let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
@@ -221,6 +244,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
     other *= defenseModV2(b, t, eff);
   }
+  other *= defenseModTokoharu(c, t, eff);
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
   if (item?.held === 'life_orb') other *= 1.3;
@@ -229,7 +253,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
 }
 
 export function rollCrit(b: Battle, c: Combatant, t: Combatant, mv: MoveData): boolean {
-  void t;
+  if (t.ability === 'iron_core' && !ignoresAbility(c, t)) return false;
   let stage = mv.crit ?? 0;
   if (c.v.focusEnergy) stage += 2;
   if (c.ability === 'super_luck') stage += 1;
@@ -259,9 +283,10 @@ export function estimate(b: Battle, c: Combatant, t: Combatant, mv: MoveData): n
   if (mv.hits) d *= (mv.hits[0] + mv.hits[1]) / 2;
   if (!ignoresAbility(c, t)) {
     const ab = t.ability;
-    if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
+    if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin', 'steam_veil'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
       || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')
-      || (type === 'ice' && ab === 'hatsunetsu') || (type === 'poison' && ab === 'dokumi')) d = 0;
+      || (type === 'ice' && ab === 'hatsunetsu') || (type === 'poison' && ab === 'dokumi')
+      || (mv.flags?.includes('sound') && (ab === 'soundproof' || ab === 'echo_guard'))) d = 0;
   }
   return d * ((mv.acc || 100) / 100);
 }
@@ -312,11 +337,12 @@ export function speedOf(b: Battle, c: Combatant): number {
   return s;
 }
 
-/** 技の優先度（いたずらずき・かぜきりを ふくむ） */
+/** 技の優先度（いたずらずき・かぜきり・ひきこみ遅延を ふくむ） */
 export function priorityOf(c: Combatant, mv: MoveData, b?: Battle): number {
   let prio = (mv.prio ?? 0) + condPriority(b, c, mv);
   if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
   if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
+  if (c.v.delayed) prio -= 1;
   return prio;
 }
 

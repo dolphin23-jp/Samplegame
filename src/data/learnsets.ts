@@ -11,6 +11,7 @@ import type { MoveData, SpeciesData } from './schema';
 import { SPECIES } from './species';
 import { EXTRA_V2_ACT1 } from './speciesMihateAct1';
 import { MIHATE_ACT3_SPECIES } from './speciesMihateAct3';
+import { EXTRA_V3, TOKOHARU_SPECIES_LIST } from './speciesTokoharu';
 import type { TypeId } from './types';
 
 function seeded(id: string): () => number {
@@ -82,12 +83,14 @@ const EXTRA_V2: Record<string, [number, string][]> = {
   ...EXTRA_V2_ACT2,
   // 第 3 幕と クリア後（霧の群島・天のふち高地・消された島・うつろいの遺跡・伝説と幻）
   ...EXTRA_V2_ACT3,
+  // 第 3 地方（トコハル）新種族の 新技（speciesTokoharu.ts）
+  ...EXTRA_V3,
 };
 
 /** 自動生成で えらぶ 技の 表（体験版の 種族は 体験版の 表だけ。本編の 種族は 本編の 技も。専用技は 入れない） */
 function poolOf(s: SpeciesData): MoveData[] {
   if (s.num <= 150 && !s.regionalOf) return MOVE_LIST;
-  // extraOnly（第 1 幕で 足した 技）は どの 種族の 自動生成にも 入れない（EXTRA_V2 で 覚えさせる）
+  // extraOnly（第 1 幕・トコハルで 足した 技）は どの 種族の 自動生成にも 入れない（EXTRA_V2 / EXTRA_V3 で 覚えさせる）
   if (ACT2_SPECIES.has(s.id)) return (act2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly)]);
   return (v2Pool ??= [...MOVE_LIST, ...MOVES_V2.filter((m) => !m.exclusive && !m.extraOnly && !ACT2_MOVES.has(m.id))]);
 }
@@ -98,8 +101,8 @@ let act2Pool: MoveData[] | null = null;
  * その 種族にも 覚えさせたい ときは EXTRA_V2 に 書く）
  */
 const ACT2_MOVES = new Set([...MOVES_MIHATE_ACT2, ...MOVES_MIHATE_SHARED].map((m) => m.id));
-/** 第 3 幕と クリア後の 種族も 第 2 幕と おなじ 表（第 3 幕の 技は どれも 専用技か extraOnly なので 表は かわらない） */
-const ACT2_SPECIES = new Set([...MIHATE_ACT2_SPECIES, ...MIHATE_ACT3_SPECIES].map((s) => s.id));
+/** 第 3 幕・クリア後・第 3 地方（トコハル）の 種族も 第 2 幕と おなじ 表（新技は extraOnly なので 既存表は かわらない） */
+const ACT2_SPECIES = new Set([...MIHATE_ACT2_SPECIES, ...MIHATE_ACT3_SPECIES, ...TOKOHARU_SPECIES_LIST].map((s) => s.id));
 
 /** 進化の段階（1 = たね、2、3） */
 export function stageOf(s: SpeciesData): number {

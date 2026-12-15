@@ -16,7 +16,7 @@ import { T } from './tiles';
 import { chainEncounter, shinyChance } from '../game/chain';
 import { rollWildItem } from '../game/wildItems';
 import { SPECIES } from '../data/species';
-import { outbreakOn, rollOutbreak } from '../world/outbreaks';
+import { outbreakOn, rollOutbreak, rollTokoharuOutbreak, tokoharuOutbreakOn } from '../world/outbreaks';
 
 export function checkEncounter(s: FieldScene): void {
   const p = s.player;
@@ -42,9 +42,10 @@ export function checkEncounter(s: FieldScene): void {
   let level = e.min + Math.floor(Math.random() * (e.max - e.min + 1));
   const save = s.game.save;
   const mihate = save.campaign === 'mihate';
-  // 大量発生（ミハテの 旅。その 日の マップで 1 種族が 出現の 5 わり。world/outbreaks.ts）
+  // 大量発生（ミハテの 旅。その 日の マップで 1 種族が 出現の 5 わり。クリア後は トコハルの 裂け目も 抽選）
   if (mihate) {
-    const ob = rollOutbreak(outbreakOn(save, s.map.id), place, raw);
+    const ob = rollOutbreak(outbreakOn(save, s.map.id), place, raw)
+      ?? rollTokoharuOutbreak(tokoharuOutbreakOn(save, s.map.id), place);
     if (ob) { species = ob.species; level = ob.level; }
     // 証の 数で レベルを あげる 区域（MapDef.wildLift。大量発生の 種族は 進化させない）
     ({ species, level } = liftWild(species, level, wildLiftAt(s.map.def, save.badges.length), !ob));

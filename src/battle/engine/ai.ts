@@ -88,13 +88,13 @@ const NO_DMG: DmgRange = { min: 0, max: 0, avg: 0, acc: 0, eff: 0 };
 function absorbed(att: Combatant, def: Combatant, mv: MoveData, type: TypeId): boolean {
   if (att.ability === 'mold_breaker') return false;
   const ab = def.ability;
-  if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin' || ab === 'storm_drain')) return true;
+  if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin' || ab === 'storm_drain' || ab === 'steam_veil')) return true;
   if (type === 'electric' && (ab === 'volt_absorb' || ab === 'lightning_rod')) return true;
   if (type === 'fire' && ab === 'flash_fire') return true;
   if (type === 'grass' && ab === 'sap_sipper') return true;
   if (type === 'ice' && ab === 'hatsunetsu') return true;
   if (type === 'poison' && ab === 'dokumi') return true;
-  if (ab === 'soundproof' && mv.flags?.includes('sound')) return true;
+  if ((ab === 'soundproof' || ab === 'echo_guard') && mv.flags?.includes('sound')) return true;
   return false;
 }
 
@@ -312,7 +312,7 @@ function canStatus(b: Battle, src: Combatant, t: Combatant, st: MajorStatus, mv?
 function statusBlocked(ctx: Ctx, mv: MoveData): boolean {
   const { b, me, foe } = ctx;
   if (!b.targetsFoe(mv)) return false;
-  if (mv.flags?.includes('sound') && foe.ability === 'soundproof') return true;
+  if (mv.flags?.includes('sound') && (foe.ability === 'soundproof' || foe.ability === 'echo_guard')) return true;
   if (mv.flags?.includes('powder') && (foe.types.includes('grass') || foe.ability === 'overcoat')) return true;
   if (me.ability === 'prankster' && foe.types.includes('dark')) return true;
   if (b.terrain?.id === 'psychic' && b.grounded(foe) && b.priorityOf(me, mv) > 0) return true;
