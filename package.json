@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "font": "python3 tools/font/build_font.py"
+    "font": "python3 tools/font/build_font.py",
+    "dex": "node tools/dex/build.mjs tmp/dex --atlas"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
