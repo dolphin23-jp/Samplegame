@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ソラツギ モンスターズ ずかん</title>
+<meta name="claude:search" content="オリジナルのモンスター収集RPGの図鑑ページ。249種のモンスターの名前・タイプ・種族値・特性・進化を表で見くらべ、覚える技と出現場所も調べられる。技の一覧と、場所ごとの出現表のタブもある。ドット絵のモンスター画像つきで、ゲームの青い窓とクリーム色の紙をもとにした見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6eed8,#16182b);--card:light-dark(#fffaf0,#1f2238);--ink:light-dark(#2a2418,#efe8d6);--sub:light-dark(#6f6450,#a9a3bf);
+--line:light-dark(#e2d5b4,#33375a);--blue:#2f5bbf;--blue2:light-dark(#dfe7fb,#26305a);--acc:light-dark(#b77d12,#f0c25a);--bar:light-dark(#cfe0c4,#2e4a3a);--hd:light-dark(#2f5bbf,#9db8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header{background:var(--blue);color:#fff;padding:22px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(30px,5vw,48px)/1.05 "DotGothic16",monospace;margin:0 0 8px;letter-spacing:.02em}
+.lead{margin:0 0 12px;color:#dfe7ff;font-size:15px}
+.strip{display:flex;gap:4px;overflow:hidden;height:84px;align-items:flex-end;margin:0 -16px;padding:0 16px}
+.strip i{flex:none;width:84px;height:84px}
+nav{display:flex;gap:4px;margin-top:8px}
+nav a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:700;background:#fff2;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.sp{background-repeat:no-repeat;image-rendering:pixelated;display:inline-block;vertical-align:middle}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:12px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=search]{flex:1 1 220px;height:44px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+select{height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{height:40px;padding:0 12px;border:0;background:var(--card);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tp{display:inline-block;padding:1px 8px;border-radius:6px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.35);white-space:nowrap}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.types button{border:0;border-radius:8px;min-height:36px;padding:0 10px;color:#fff;font-weight:700;font-size:14px;cursor:pointer;opacity:.45;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.types button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.count{color:var(--sub);font-size:14px;margin-left:auto}
+main{padding:12px 16px 40px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden}
+th{font-size:13px;color:var(--sub);text-align:left;padding:8px 6px;border-bottom:2px solid var(--line);white-space:nowrap;font-weight:700}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr[data-i],tbody tr[data-m]{cursor:pointer}
+tbody tr[data-i]:hover,tbody tr[data-m]:hover{background:var(--blue2)}
+td.n{font:15px "DotGothic16",monospace;color:var(--sub);white-space:nowrap}
+td.nm{font-weight:700;white-space:nowrap}
+td.nm small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.s{text-align:right;font-variant-numeric:tabular-nums}
+td.s.b{background:linear-gradient(to left,var(--bar) var(--w),transparent var(--w))}
+td.t{font-weight:700;color:var(--acc)}
+td.ab{font-size:13px;min-width:11em}
+.dim{color:var(--sub);font-style:normal}
+td.ev{font-size:13px;min-width:10em}
+td.ds{font-size:13px;min-width:14em}
+.ic{width:56px;height:56px}
+.ic40{width:40px;height:40px}
+dialog{border:0;padding:0;border-radius:16px;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+.dh{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1}
+.dh h2{font:400 28px/1.1 "DotGothic16",monospace;margin:0}
+.dh .x{margin-left:auto;background:transparent;border:2px solid #fff6;color:#fff;border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer;flex:none}
+.db{padding:16px;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px}
+.big{width:200px;height:200px;background-color:var(--blue2);border-radius:12px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--sub)}.kv dd{margin:0}
+.txt{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.bars div{display:grid;grid-template-columns:5em 2.4em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.bars b{font-variant-numeric:tabular-nums;text-align:right}
+.bars span{height:10px;border-radius:5px;background:var(--acc)}
+h3{font-size:15px;margin:16px 0 6px;color:var(--hd)}
+.full{grid-column:1/-1}
+.abil p{margin:0 0 6px;font-size:14px}.abil b{margin-right:6px}
+.chain,.mons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.chain button,.mons button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 10px 4px 4px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chain .cur{border-color:var(--acc)}
+.chain small{color:var(--sub)}
+.mini{font-size:14px;background:var(--bg)}
+.mini td,.mini th{padding:4px 8px}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:5px;background:var(--blue2);color:var(--ink);margin-right:4px;white-space:nowrap}
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.place{background:var(--card);border-radius:12px;padding:12px}
+.place h3{margin:0 0 4px;font-size:17px}
+.place p{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.place table{background:transparent;font-size:14px}
+.note{color:var(--sub);font-size:13px;margin:12px 0 0}
+[hidden]{display:none!important}
+@media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}.big{margin:0 auto}table{font-size:13px}.ic{width:44px;height:44px}nav a{padding:10px 12px}}
+@media(prefers-reduced-motion:no-preference){tbody tr{transition:background .12s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>ソラツギ モンスターズ ずかん</h1>
+<p class="lead" id="lead">モンスター・わざ・でるところ</p>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<nav aria-label="きりかえ"><a href="#mons" data-v="mons">モンスター</a><a href="#moves" data-v="moves">わざ</a><a href="#places" data-v="places">でるところ</a></nav>
+</div></header>
+<div class="tools"><div class="wrap">
+<div class="row">
+<input type="search" id="q" placeholder="さがす" aria-label="さがす">
+<div class="seg" id="reg" role="group" aria-label="ずかん">
+<button data-v="all" aria-pressed="true">すべて</button><button data-v="trial" aria-pressed="false">体験版</button><button data-v="mihate" aria-pressed="false">ミハテ</button>
+</div>
+<select id="sort" aria-label="ならびかえ"></select>
+<span class="count" id="count"></span>
+</div>
+<div class="row types" id="types" role="group" aria-label="タイプで しぼる"></div>
+</div></div>
+<main><div class="wrap">
+<section id="v-mons"><div class="scroll"><table>
+<thead><tr><th></th><th>No.</th><th>なまえ</th><th>タイプ</th><th class="s">HP</th><th class="s">こう</th><th class="s">ぼう</th><th class="s">とくこ</th><th class="s">とくぼ</th><th class="s">すば</th><th class="s">合計</th><th>とくせい</th><th>しんか</th></tr></thead>
+<tbody id="tbm"><tr><td colspan="13">よみこみちゅう…</td></tr></tbody></table></div></section>
+<section id="v-moves" hidden><div class="scroll"><table>
+<thead><tr><th>わざ</th><th>タイプ</th><th>ぶんるい</th><th class="s">いりょく</th><th class="s">めいちゅう</th><th class="s">PP</th><th>せつめい</th><th class="s">おぼえる</th></tr></thead>
+<tbody id="tbw"></tbody></table></div></section>
+<section id="v-places" hidden><div class="places" id="pl"></div></section>
+<p class="note" id="note">No. は 体験版の 図鑑番号（151〜は ミハテの 新種）、M は ミハテ図鑑の 番号。でる わりあいは その 場所・方法の 表の なかの 目安。</p>
+</div></main>
+<dialog id="dlg" aria-labelledby="dn"><div class="dh"><span id="dic"></span><h2 id="dn"></h2><button class="x" id="dx" aria-label="とじる">×</button></div><div class="db" id="dbody"></div></dialog>
+<script>
+{
+const TC={'ノーマル':'#a8a090','ほのお':'#f07838','みず':'#4890e8','くさ':'#58b858','でんき':'#e0b818','こおり':'#58bcd0','かくとう':'#c04830','どく':'#a050b8','じめん':'#c09848','ひこう':'#7f98e6','エスパー':'#f05888','むし':'#90a818','いわ':'#a89048','ゴースト':'#6858a0','ドラゴン':'#7058d8','あく':'#685848','はがね':'#98a0b4','フェアリー':'#e88cc4'};
+const ST=['HP','こうげき','ぼうぎょ','とくこう','とくぼう','すばやさ'];
+const GR={fast:'はやい',medium_fast:'ふつう',medium_slow:'ややおそい',slow:'おそい',erratic:'ふあんてい',fluctuating:'へんどう'};
+const RA={common:'よく でる',uncommon:'ときどき',rare:'めずらしい',special:'とくべつ'};
+const HB={village:'むら',field:'くさはら',forest:'もり',cave:'どうくつ',mountain:'やま',river:'かわ',city:'まち',beach:'はまべ',sea:'うみ',deepsea:'しんかい',volcano:'かざん',snow:'ゆきやま',ruins:'いせき',sky:'そら',special:'とくべつ'};
+const SORTS={mons:[['num','ばんごう順'],['md','ミハテ図鑑順'],['name','なまえ順'],['tot','合計が 高い順'],...ST.map((s,k)=>[String(k),s+'が 高い順'])],
+ moves:[['name','なまえ順'],['type','タイプ順'],['power','いりょくが 高い順'],['acc','めいちゅうが 高い順'],['pp','PPが 多い順'],['learn','おぼえる かずが 多い順']],
+ places:[['order','ゲームの 順'],['name','なまえ順'],['count','でる かずが 多い順']]};
+const PH={mons:'なまえ・とくせい・ぶんるい・わざで さがす',moves:'わざの なまえ・せつめいで さがす',places:'ばしょ・モンスターの なまえで さがす'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(3,'0');
+let D,SP=[],byId={},MV={},learners={},where={},view='mons';
+const st={q:'',reg:'all',types:new Set(),sort:{mons:'num',moves:'name',places:'order'}};
+try{Object.assign(st.sort,JSON.parse(localStorage.getItem('dexSort2')||'{}'))}catch(e){}
+const sprite=(id,px)=>{const a=D.sprites;let css=`width:${px}px;height:${px}px;`;
+  if(a.atlas){const i=a.index[id]??0;css+=`background-image:url(${a.atlas});background-size:${a.cols*px}px auto;background-position:-${(i%a.cols)*px}px -${Math.floor(i/a.cols)*px}px`}
+  else css+=`background-image:url(${a.dir}${id}_front.png);background-size:contain`;
+  return `<span class="sp" style="${css}"></span>`};
+const tp=t=>`<span class="tp" style="background:${TC[t]||'#888'}">${esc(t)}</span>`;
+const tot=s=>s.base.reduce((a,b)=>a+b,0);
+const isTrial=s=>s.num<=150&&!s.form;
+const nm=id=>byId[id]?byId[id].name+(byId[id].form?'（ミハテ）':''):id;
+const inReg=s=>st.reg==='all'||(st.reg==='trial'?isTrial(s):s.md!=null);
+const tbm=document.getElementById('tbm'),tbw=document.getElementById('tbw'),pl=document.getElementById('pl');
+function renderMons(){
+  const q=st.q.trim(),k=st.sort.mons;
+  let a=SP.filter(s=>inReg(s)&&(!st.types.size||s.types.some(t=>st.types.has(t)))
+    &&(!q||[s.name,s.cat,s.form,...s.abil.map(x=>x?.n),s.hidden?.n,...s.types,...s.ls.map(([,m])=>MV[m]?.name),...s.tm.map(m=>MV[m]?.name),...s.egg.map(m=>MV[m]?.name)].join(' ').includes(q)));
+  a.sort(k==='num'?(x,y)=>x.num-y.num||(x.form?1:0)-(y.form?1:0):k==='md'?(x,y)=>(x.md??999)-(y.md??999)||x.num-y.num:k==='name'?(x,y)=>x.name.localeCompare(y.name,'ja'):k==='tot'?(x,y)=>tot(y)-tot(x):(x,y)=>y.base[k]-x.base[k]);
+  const px=innerWidth<=600?44:56;
+  document.getElementById('count').textContent=`${a.length} しゅ`;
+  tbm.innerHTML=a.map(s=>{const no=(st.reg==='mihate'||k==='md')&&s.md?`M${pad(s.md)}`:pad(s.num);
+    return `<tr tabindex="0" data-i="${esc(s.id)}"><td>${sprite(s.id,px)}</td><td class="n">${no}</td>
+<td class="nm">${esc(s.name)}${s.form?`<small>${esc(s.form)}</small>`:''}</td><td><div class="types">${s.types.map(tp).join('')}</div></td>
+${s.base.map(v=>`<td class="s b" style="--w:${Math.min(100,v/1.6)}%">${v}</td>`).join('')}<td class="s t">${tot(s)}</td>
+<td class="ab">${s.abil.map(x=>esc(x?.n)).join(' / ')}${s.hidden?`<br><em class="dim">かくれ: ${esc(s.hidden.n)}</em>`:''}</td>
+<td class="ev">${s.evo.length?s.evo.map(e=>`→ ${esc(nm(e.to))} <em class="dim">${esc(e.how)}</em>`).join('<br>'):(s.prevo?'':'<span class="dim">しんか しない</span>')}</td></tr>`}).join('')||'<tr><td colspan="13">みつからなかった</td></tr>';
+}
+function renderMoves(){
+  const q=st.q.trim(),k=st.sort.moves;
+  let a=D.moves.filter(m=>(!st.types.size||st.types.has(m.type))&&(!q||(m.name+' '+m.desc).includes(q)));
+  const lc=m=>(learners[m.id]||[]).length;
+  a.sort(k==='name'?(x,y)=>x.name.localeCompare(y.name,'ja'):k==='type'?(x,y)=>Object.keys(TC).indexOf(x.type)-Object.keys(TC).indexOf(y.type)||x.name.localeCompare(y.name,'ja'):k==='learn'?(x,y)=>lc(y)-lc(x):(x,y)=>(y[k]??-1)-(x[k]??-1));
+  document.getElementById('count').textContent=`${a.length} の わざ`;
+  tbw.innerHTML=a.map(m=>`<tr tabindex="0" data-m="${esc(m.id)}"><td class="nm">${esc(m.name)}${m.tm?`<small>わざマシン ${m.tm}</small>`:''}</td><td>${tp(m.type)}</td><td style="white-space:nowrap">${esc(m.cat)}</td>
+<td class="s">${m.power??'—'}</td><td class="s">${m.acc??'—'}</td><td class="s">${m.pp}</td><td class="ds">${esc(m.desc)}${m.prio?` <span class="tag">ゆうせんど ${m.prio>0?'+':''}${m.prio}</span>`:''}${m.doubles?' <span class="tag">ダブルむけ</span>':''}</td><td class="s">${lc(m)}</td></tr>`).join('')||'<tr><td colspan="8">みつからなかった</td></tr>';
+}
+function slotRow(s){return `<tr><td><button class="mons-b" data-i="${esc(s.sp)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;color:inherit">${sprite(s.sp,40)}${esc(nm(s.sp))}</button></td><td>${esc(s.how)}</td><td class="s">Lv${s.min}${s.max!==s.min?'〜'+s.max:''}</td><td class="s">${s.pct}%</td><td class="dim" style="font-size:13px">${esc(s.when)}</td></tr>`}
+function renderPlaces(){
+  const q=st.q.trim(),k=st.sort.places;
+  let a=D.places.map((p,o)=>({...p,o})).filter(p=>(st.reg==='all'||p.game===st.reg)&&(!st.types.size||p.slots.some(s=>byId[s.sp]?.types.some(t=>st.types.has(t))))&&(!q||(p.name+' '+p.slots.map(s=>nm(s.sp)).join(' ')).includes(q)));
+  a.sort(k==='name'?(x,y)=>x.name.localeCompare(y.name,'ja'):k==='count'?(x,y)=>new Set(y.slots.map(s=>s.sp)).size-new Set(x.slots.map(s=>s.sp)).size:(x,y)=>x.o-y.o);
+  document.getElementById('count').textContent=`${a.length} か所`;
+  pl.innerHTML=a.map(p=>`<div class="place"><h3>${esc(p.name)}</h3><p><span class="tag">${p.game==='trial'?'体験版':'ミハテ'}</span>${p.lift?esc('野生の レベル: '+p.lift):''}</p>
+<table><tbody>${p.slots.map(slotRow).join('')}</tbody></table></div>`).join('')||'<p>みつからなかった</p>';
+}
+function render(){({mons:renderMons,moves:renderMoves,places:renderPlaces})[view]()}
+const dlg=document.getElementById('dlg'),dbody=document.getElementById('dbody'),dn=document.getElementById('dn'),dic=document.getElementById('dic');
+function chainOf(s){let r=s;const seen=new Set();while(r.prevo&&byId[r.prevo]&&!seen.has(r.prevo)){seen.add(r.prevo);r=byId[r.prevo]}
+  const rows=[];const walk=(n,d,how)=>{rows.push({s:n,d,how});n.evo.forEach(e=>{const t=byId[e.to];if(t&&d<4)walk(t,d+1,e.how)})};walk(r,0,'');return rows}
+const mvRow=(lv,id)=>{const m=MV[id];if(!m)return '';return `<tr data-m="${esc(id)}" tabindex="0"><td class="s">${lv}</td><td class="nm">${esc(m.name)}</td><td>${tp(m.type)}</td><td style="white-space:nowrap">${esc(m.cat)}</td><td class="s">${m.power??'—'}</td><td class="s">${m.acc??'—'}</td></tr>`};
+const mvTable=(rows,head)=>rows.length?`<div class="scroll"><table class="mini"><thead><tr><th class="s">${head}</th><th>わざ</th><th>タイプ</th><th>ぶんるい</th><th class="s">いりょく</th><th class="s">めいちゅう</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'<p class="dim" style="margin:0">なし</p>';
+function openMon(id){
+  const s=byId[id];if(!s)return;
+  dic.innerHTML=sprite(s.id,44);
+  dn.textContent=s.name+(s.form?`（${s.form}）`:'');
+  const ch=chainOf(s),wh=where[s.id]||[];
+  dbody.innerHTML=`
+<div><span class="big" style="display:block">${sprite(s.id,200)}</span></div>
+<div><p class="txt">${esc(s.text)}</p>
+<dl class="kv"><dt>No.</dt><dd>${pad(s.num)}${s.md?` ／ ミハテ M${pad(s.md)}`:''}</dd>
+<dt>ぶんるい</dt><dd>${esc(s.cat)}</dd><dt>タイプ</dt><dd><div class="types">${s.types.map(tp).join('')}</div></dd>
+<dt>たかさ・おもさ</dt><dd>${s.h} m ・ ${s.w} kg</dd>
+<dt>つかまえやすさ</dt><dd>${s.catchRate}（${RA[s.rarity]||esc(s.rarity)}）</dd>
+<dt>せいちょう</dt><dd>${GR[s.growth]||esc(s.growth)}</dd>
+<dt>すみか</dt><dd>${s.habitat.map(h=>HB[h]||esc(h)).join('・')}</dd>
+${s.ride?'<dt>のりくら</dt><dd>せなかに のれる</dd>':''}
+${s.forms.length?`<dt>すがた</dt><dd>${s.forms.map(esc).join('・')}</dd>`:''}</dl></div>
+<div class="full"><h3>しゅぞくち（合計 ${tot(s)}）</h3><div class="bars">${s.base.map((v,k)=>`<div>${ST[k]}<b>${v}</b><span style="width:${Math.min(100,v/1.8)}%"></span></div>`).join('')}</div></div>
+<div class="full abil"><h3>とくせい</h3>${s.abil.map(x=>`<p><b>${esc(x?.n)}</b>${esc(x?.d)}</p>`).join('')}${s.hidden?`<p><b>${esc(s.hidden.n)}</b><em class="dim">（かくれ）</em> ${esc(s.hidden.d)}</p>`:''}</div>
+<div class="full"><h3>しんか</h3>${ch.length>1?`<div class="chain">${ch.map(c=>`${c.d?`<small>→ ${esc(c.how)}</small>`:''}<button data-i="${esc(c.s.id)}" class="${c.s===s?'cur':''}">${sprite(c.s.id,40)}${esc(c.s.name)}</button>`).join('')}</div>`:'<p class="dim" style="margin:0">しんか しない</p>'}</div>
+<div class="full"><h3>でるところ</h3>${wh.length?`<div class="scroll"><table class="mini"><thead><tr><th>ばしょ</th><th>ほうほう</th><th class="s">レベル</th><th class="s">わりあい</th><th>じょうけん</th></tr></thead><tbody>${wh.map(w=>`<tr><td>${esc(w.p.name)} <span class="tag">${w.p.game==='trial'?'体験版':'ミハテ'}</span></td><td>${esc(w.s.how)}</td><td class="s">Lv${w.s.min}${w.s.max!==w.s.min?'〜'+w.s.max:''}</td><td class="s">${w.s.pct}%</td><td class="dim" style="font-size:13px">${esc(w.s.when)}${w.p.lift?`${w.s.when?' / ':''}${esc(w.p.lift)}`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="dim" style="margin:0">やせいでは でない（しんか・タマゴ・とくべつな であい など）</p>'}</div>
+<div class="full"><h3>レベルで おぼえる わざ</h3>${mvTable(s.ls.map(([lv,m])=>mvRow(lv,m)),'Lv')}</div>
+<div class="full"><h3>わざマシン</h3>${mvTable(s.tm.map(m=>mvRow(MV[m]?.tm??'',m)),'No.')}</div>
+${s.egg.length?`<div class="full"><h3>タマゴわざ</h3>${mvTable(s.egg.map(m=>mvRow('—',m)),'')}</div>`:''}`;
+  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+}
+function openMove(id){
+  const m=MV[id];if(!m)return;
+  dic.innerHTML=tp(m.type);
+  dn.textContent=m.name;
+  const L=learners[id]||[];
+  const grp=(how)=>L.filter(x=>x.how===how);
+  const list=(a,lab)=>a.length?`<h3>${lab}（${a.length}）</h3><div class="mons">${a.map(x=>`<button data-i="${esc(x.id)}">${sprite(x.id,40)}${esc(nm(x.id))}${x.lv!=null?` <small class="dim">Lv${x.lv}</small>`:''}</button>`).join('')}</div>`:'';
+  dbody.innerHTML=`<div class="full"><p class="txt">${esc(m.desc)}</p>
+<dl class="kv"><dt>タイプ</dt><dd>${tp(m.type)}</dd><dt>ぶんるい</dt><dd>${esc(m.cat)}</dd><dt>いりょく</dt><dd>${m.power??'—'}</dd><dt>めいちゅう</dt><dd>${m.acc??'—'}</dd><dt>PP</dt><dd>${m.pp}</dd>
+${m.prio?`<dt>ゆうせんど</dt><dd>${m.prio>0?'+':''}${m.prio}</dd>`:''}${m.tm?`<dt>わざマシン</dt><dd>${m.tm}</dd>`:''}${m.doubles?'<dt>ダブル</dt><dd>ダブルバトル むけ</dd>':''}</dl>
+${list(grp('lv'),'レベルで おぼえる')}${list(grp('tm'),'わざマシンで おぼえる')}${list(grp('egg'),'タマゴわざ')}${L.length?'':'<p class="dim">おぼえる モンスターは いない</p>'}</div>`;
+  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+}
+document.getElementById('dx').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg){dlg.close();return}const b=e.target.closest('[data-i]');if(b){openMon(b.dataset.i);return}const r=e.target.closest('[data-m]');if(r)openMove(r.dataset.m)});
+dlg.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-m]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMove(r.dataset.m)}});
+const act=(el,fn)=>{el.addEventListener('click',e=>{const r=e.target.closest('[data-i],[data-m]');if(!r)return;r.dataset.i?openMon(r.dataset.i):openMove(r.dataset.m)});
+  el.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-i],tr[data-m]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.dataset.i?openMon(r.dataset.i):openMove(r.dataset.m)}})};
+act(tbm);act(tbw);act(pl);
+const qi=document.getElementById('q'),so=document.getElementById('sort');
+qi.addEventListener('input',e=>{st.q=e.target.value;render()});
+so.addEventListener('change',e=>{st.sort[view]=e.target.value;try{localStorage.setItem('dexSort2',JSON.stringify(st.sort))}catch(_){};render()});
+document.getElementById('reg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.reg=b.dataset.v;for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b);render()});
+const ty=document.getElementById('types');
+ty.innerHTML=Object.keys(TC).map(t=>`<button aria-pressed="false" data-t="${t}" style="background:${TC[t]}">${t}</button>`).join('');
+ty.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;st.types.has(t)?st.types.delete(t):st.types.add(t);b.setAttribute('aria-pressed',st.types.has(t));render()});
+function route(){
+  const h=location.hash.slice(1);view=SORTS[h]?h:'mons';
+  for(const v of Object.keys(SORTS))document.getElementById('v-'+v).hidden=v!==view;
+  for(const a of document.querySelectorAll('nav a')){if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  so.innerHTML=SORTS[view].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');so.value=st.sort[view];if(so.selectedIndex<0)so.selectedIndex=0,st.sort[view]=so.value;
+  qi.placeholder=PH[view];document.getElementById('reg').hidden=view==='moves';
+  if(D)render();
+}
+addEventListener('hashchange',route);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&view==='mons')render()},200)});
+route();
+fetch('data.json').then(r=>r.json()).then(d=>{
+  D=d;SP=d.species;for(const s of SP)byId[s.id]=s;for(const m of d.moves)MV[m.id]=m;
+  for(const s of SP){for(const[lv,m]of s.ls)(learners[m]??=[]).push({id:s.id,how:'lv',lv});for(const m of s.tm)(learners[m]??=[]).push({id:s.id,how:'tm'});for(const m of s.egg)(learners[m]??=[]).push({id:s.id,how:'egg'})}
+  for(const k in learners){const seen=new Set();learners[k]=learners[k].filter(x=>{const kk=x.id+x.how;if(seen.has(kk))return false;seen.add(kk);return true})}
+  for(const p of d.places)for(const s of p.slots)(where[s.sp]??=[]).push({p,s});
+  const tr=SP.filter(isTrial).length,nw=SP.filter(s=>s.num>150).length,rf=SP.filter(s=>s.form).length,dt=new Date(d.built);
+  document.getElementById('lead').textContent=`${SP.length} しゅ（体験版 ${tr}・ミハテの 新種 ${nw}・ミハテの すがた ${rf}）・わざ ${d.moves.length}・でるところ ${d.places.length} か所。${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} の データ`;
+  document.getElementById('strip').innerHTML=SP.filter((s,k)=>k%9===4).slice(0,24).map(s=>sprite(s.id,84)).join('');
+  render();
+}).catch(()=>{tbm.innerHTML='<tr><td colspan="13">データを よみこめなかった</td></tr>'});
+}
+</script>
+</body>
+</html>
