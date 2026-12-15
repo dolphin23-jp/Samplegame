@@ -290,7 +290,7 @@ R.item=(id)=>{const it=I.item[id];if(!it)return '<p>みつからない</p>';cons
 R.collect=()=>{
   const out=[];const m=D.camps.find(c=>c.id==='mihate'),t=D.camps.find(c=>c.id==='trial');
   // 図鑑
-  out.push(`<div class="card" id="c-dex"><h3 style="margin-top:0">ずかん</h3><p>ミハテずかん ${m.dex}しゅ ／ 体験版ずかん ${t.dex}しゅ ／ ぜんぶの しゅぞく ${Object.keys(D.species).length}（すがたちがいを ふくむ）。 くわしくは <a href="${esc(D.dexHref)}">モンスター ずかん</a>。</p>${paras(D.content.collectNotes?.dex)}</div>`);
+  out.push(`<div class="card" id="c-dex"><h3 style="margin-top:0">ずかん</h3><p>ミハテずかん ${m.dex}しゅ ／ 体験版ずかん ${t.dex}しゅ ／ トコハルの モンスター ${Object.values(D.species).filter(x=>x.tk).length}しゅ（<a href="#/g/tokoharu">あつめかた</a>） ／ ぜんぶの しゅぞく ${Object.keys(D.species).length}（すがたちがいを ふくむ）。 くわしくは <a href="${esc(D.dexHref)}">モンスター ずかん</a>。</p>${paras(D.content.collectNotes?.dex)}</div>`);
   // 特別な であい
   for(const c of D.camps){
     const sym=c.maps.flatMap(mp=>mp.symbols.map(s=>({...s,map:mp.id})));

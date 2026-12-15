@@ -42,7 +42,9 @@ import { MAPS as TRIAL_CH1 } from '../../src/world/maps/ch1';
 import { MAPS as TRIAL_CH2 } from '../../src/world/maps/ch2';
 import { MAPS as TRIAL_CH3 } from '../../src/world/maps/ch3';
 import { MIHATE_AREAS } from '../../src/world/mihate/index';
-import { OUTBREAK_MIN_BADGES, OUTBREAK_SHARE } from '../../src/world/outbreaks';
+import { OUTBREAK_MIN_BADGES, OUTBREAK_SHARE, TOKOHARU_RIFT_SHARE } from '../../src/world/outbreaks';
+import { TOKOHARU_BOX_LEGEND_FLOOR, TOKOHARU_MYTHICAL_FLOOR, TOKOHARU_SUB_LEGEND_FLOOR } from '../../src/data/tokoharuObtain';
+import { tokoharuInfo } from '../dex/tokoharu';
 import { PARTNERS } from '../../src/world/trainers/partners';
 import { AREA_WEATHER, NARROW_VIEW, TIDE_AREAS } from '../../src/world/weather';
 import type { EncSlot, Encounters, MapDef, MapObj, TrainerDef, TrainerMon } from '../../src/world/types';
@@ -82,7 +84,8 @@ export interface Ref { t: string; id: string }
 // ------------------------------------------------------------ 種族（名前と 絵の ための 小さな 表）
 function speciesMini() {
   const md = new Map(MIHATE_DEX.map((id, i) => [id, i + 1]));
-  return Object.fromEntries(ALL_SPECIES_LIST.map((s) => [s.id, { n: s.name + (s.formName ? `（${s.formName}）` : ''), t: s.types.map(tn), num: s.num, md: md.get(s.id) ?? null }]));
+  const tk = new Set(tokoharuInfo().ids);
+  return Object.fromEntries(ALL_SPECIES_LIST.map((s) => [s.id, { n: s.name + (s.formName ? `（${s.formName}）` : ''), t: s.types.map(tn), num: s.num, md: md.get(s.id) ?? null, ...(tk.has(s.id) ? { tk: 1 } : {}) }]));
 }
 
 // ------------------------------------------------------------ 条件の 文
@@ -422,6 +425,11 @@ function utsuroi() {
   };
 }
 
+function tokoharuData(): WikiData['tokoharu'] {
+  const t = tokoharuInfo();
+  return { rift: t.rift.species, riftLv: t.rift.minLv, ruins: Object.fromEntries(Object.entries(t.ruins).map(([k, v]) => [k, v.map((r) => ({ rule: r.rule, floor: r.floor, min: r.min }))])) };
+}
+
 // ------------------------------------------------------------ 道具
 function itemRows() {
   return Object.values(ITEMS).map((it) => ({
@@ -442,6 +450,8 @@ export interface WikiData {
   mech: ReturnType<typeof mechanics>;
   facility: ReturnType<typeof facility>;
   utsuroi: ReturnType<typeof utsuroi>;
+  /** トコハルの 種族の 手に いれかた（tools/dex/tokoharu.ts） */
+  tokoharu: { rift: string[]; riftLv: number; ruins: Record<string, { rule: string; floor: number; min: number }[]> };
   badges: { id: string; c: 'trial' | 'mihate'; name: string; type: string; color: string; motif: string[] }[];
   areaName: Record<string, string>;
   camps: {
@@ -655,6 +665,7 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     rideEnc: pc(RIDE_ENCOUNTER), rockChance: pc(ROCK_DROP_CHANCE), outbreakShare: pc(OUTBREAK_SHARE), wildItem: pc(WILD_ITEM_CHANCE),
     utRest: ut.REST_EVERY, utMaster: ut.MASTER_EVERY, utLossKeep: pc(ut.LOSS_KEEP), utLevel: ut.MOTIKOMI.level, utRentalLevel: ut.RENTAL.level,
     utsushimiFloor: ut.UTSUSHIMI_FLOOR, fossilLevel: ut.FOSSIL_LEVEL,
+    tkRiftShare: pc(TOKOHARU_RIFT_SHARE), tkRiftBadges: tokoharuInfo().rift.minBadges, tkSubFloor: TOKOHARU_SUB_LEGEND_FLOOR, tkMythFloor: TOKOHARU_MYTHICAL_FLOOR, tkBoxFloor: TOKOHARU_BOX_LEGEND_FLOOR,
     hoshiLevel: HOSHIYOMI_LEVEL, extremeShareMihate: pc(EXTREME_SHARE_MIHATE),
     shareHard: pc(expShareRate('hard', 'mihate')), shareExtremeTrial: pc(expShareRate('extreme', 'soratsugi')),
     deltaNormal: trainerLevelDelta('normal', { id: 'mh_x' }), deltaExtremeTrial: `+${trainerLevelDelta('extreme')}`,
@@ -670,7 +681,7 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     species: speciesMini(),
     items: itemRows(),
     abilities: Object.values(ABILITIES).map((a) => ({ id: a.id, n: a.name, d: a.desc })),
-    mech: mechanics(), facility: facility(), utsuroi: utsuroi(), badges, areaName: AREA_NAME,
+    mech: mechanics(), facility: facility(), utsuroi: utsuroi(), tokoharu: tokoharuData(), badges, areaName: AREA_NAME,
     camps,
     partners: Object.values(PARTNERS).map((p) => ({ id: p.id, name: p.name, party: p.party.map(monRow) })),
     auto,
