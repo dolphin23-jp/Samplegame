@@ -515,7 +515,7 @@ export class PartyScene extends Scene {
     } else if (it.ev) {
       g.audio.sfx(Object.values(it.ev).some((v) => (v ?? 0) < 0) ? 'statDown' : 'statUp');
     } else {
-      g.audio.sfx(it.mint || it.abilityChange ? 'sparkle' : 'heal');
+      g.audio.sfx(it.mint || it.abilityChange || it.ivZero ? 'sparkle' : 'heal');
     }
     await this.say(r.text);
     this.finish(i);

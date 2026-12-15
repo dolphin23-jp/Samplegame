@@ -41,6 +41,8 @@ export interface Monster {
    * （isFainted が true を かえすので 戦闘・先頭・全滅の 判定から はずれる）。かえったら 消す
    */
   egg?: { steps: number };
+  /** 個体値を 0 にした能力（省略時はすべて 31。イカサマ対策のこうげき 0・トリックルーム用のすばやさ 0 など） */
+  ivZero?: Partial<Record<StatKeyHp, boolean>>;
   /** 進化しない（進化をキャンセルした・とどまりのいし）ときの記録は持たない。毎回たずねる */
 }
 
@@ -48,6 +50,10 @@ export const STAT_KEYS: StatKeyHp[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 export const IV = 31;
 export const EV_MAX = 252;
 export const EV_TOTAL = 510;
+
+export function ivOf(m: Pick<Monster, 'ivZero'>, key: StatKeyHp): number {
+  return m.ivZero?.[key] ? 0 : IV;
+}
 
 let uidCounter = 0;
 export function newUid(): string {
@@ -71,10 +77,10 @@ export function isEgg(m: Pick<Monster, 'egg'>): boolean {
   return !!m.egg;
 }
 
-export function calcStat(s: SpeciesData, key: StatKeyHp, level: number, ev: number, natureId: string): number {
+export function calcStat(s: SpeciesData, key: StatKeyHp, level: number, ev: number, natureId: string, iv = IV): number {
   const idx = STAT_KEYS.indexOf(key);
   const base = s.base[idx];
-  const core = Math.floor(((2 * base + IV + Math.floor(ev / 4)) * level) / 100);
+  const core = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100);
   if (key === 'hp') return core + level + 10;
   const nat = NATURE_BY_ID[natureId] ?? NATURES[0];
   return Math.floor((core + 5) * natureMod(nat, key as StatKey));
@@ -83,12 +89,12 @@ export function calcStat(s: SpeciesData, key: StatKeyHp, level: number, ev: numb
 export function calcStats(m: Monster): Stats {
   const s = speciesOf(m);
   const out = {} as Stats;
-  for (const k of STAT_KEYS) out[k] = calcStat(s, k, m.level, m.evs[k] ?? 0, m.nature);
+  for (const k of STAT_KEYS) out[k] = calcStat(s, k, m.level, m.evs[k] ?? 0, m.nature, ivOf(m, k));
   return out;
 }
 
 export function maxHp(m: Monster): number {
-  return calcStat(speciesOf(m), 'hp', m.level, m.evs.hp ?? 0, m.nature);
+  return calcStat(speciesOf(m), 'hp', m.level, m.evs.hp ?? 0, m.nature, ivOf(m, 'hp'));
 }
 
 export function maxPp(slot: MoveSlot): number {
@@ -224,6 +230,47 @@ export function addEvs(m: Monster, gain: Partial<Stats>): number {
   }
   if (m.hp > 0) m.hp = Math.min(m.hp, maxHp(m));
   return added;
+}
+
+/** 努力値を直接設定する（各 0〜252、合計 510 以内に丸める。HP 上限に合わせて現在 HP も調整） */
+export function setEvs(m: Monster, next: Partial<Stats>): void {
+  const oldMax = maxHp(m);
+  let rem = EV_TOTAL;
+  for (const k of STAT_KEYS) {
+    const v = Math.max(0, Math.min(EV_MAX, rem, Math.floor(next[k] ?? 0)));
+    m.evs[k] = v;
+    rem -= v;
+  }
+  const nm = maxHp(m);
+  if (m.hp > 0) m.hp = Math.max(1, Math.min(nm, m.hp + Math.max(0, nm - oldMax)));
+}
+
+/** まとめて複数レベル上げる（おおきなキャンディ・きたえや用）。1 回分の結果にまとめて返す */
+export function jumpLevel(m: Monster, delta: number): LevelUpResult | null {
+  const steps = Math.min(Math.max(0, Math.floor(delta)), MAX_LEVEL - m.level);
+  if (steps <= 0) return null;
+  const before = calcStats(m);
+  const learned: string[] = [];
+  const pending: string[] = [];
+  for (let i = 0; i < steps; i++) {
+    const r = levelUp(m);
+    for (const id of r.learned) if (!learned.includes(id)) learned.push(id);
+    for (const id of r.pending) if (!pending.includes(id) && !learned.includes(id)) pending.push(id);
+  }
+  return { level: m.level, before, after: calcStats(m), learned, pending: pending.slice(-4) };
+}
+
+/** 個体値 0 のトグル（true = 0 にした / false = 31 に戻した） */
+export function toggleIvZero(m: Monster, key: StatKeyHp): boolean {
+  const next = !m.ivZero?.[key];
+  if (next) {
+    m.ivZero = { ...(m.ivZero ?? {}), [key]: true };
+  } else if (m.ivZero) {
+    delete m.ivZero[key];
+    if (!Object.keys(m.ivZero).length) delete m.ivZero;
+  }
+  if (m.hp > 0) m.hp = Math.min(m.hp, maxHp(m));
+  return next;
 }
 
 /**

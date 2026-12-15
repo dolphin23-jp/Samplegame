@@ -11,7 +11,7 @@ import { NATURE_BY_ID } from '../data/natures';
 import type { ItemData, MajorStatus, StatKeyHp } from '../data/schema';
 import type { SaveData } from '../save/save';
 import {
-  addEvs, displayName, EV_MAX, EV_TOTAL, evolutionTarget, isFainted, levelUp, maxHp, maxPp, speciesOf, STAT_KEYS,
+  addEvs, displayName, EV_MAX, EV_TOTAL, evolutionTarget, isFainted, jumpLevel, levelUp, maxHp, maxPp, speciesOf, STAT_KEYS, toggleIvZero,
   type LevelUpResult, type Monster, type MoveSlot,
 } from './monster';
 
@@ -59,7 +59,7 @@ export function needsMoveChoice(itemId: string): boolean {
 export function targetsMonster(itemId: string): boolean {
   const it = ITEMS[itemId];
   if (!it) return false;
-  return !!(it.heal || it.healPct || it.cure || it.revive || it.pp || it.ev || it.mint || it.rareCandy || it.evolve || it.tmMove || it.abilityChange);
+  return !!(it.heal || it.healPct || it.cure || it.revive || it.pp || it.ev || it.mint || it.rareCandy || it.levelJump || it.ivZero || it.evolve || it.tmMove || it.abilityChange);
 }
 
 /** 戦闘中にバッグから使える道具か（カプセル・回復・状態異常・PP・能力アップ） */
@@ -120,7 +120,8 @@ function problem(m: Monster, it: ItemData, moveSlot?: number, nature?: string): 
     return null;
   }
   if (it.evolve) return evolutionTarget(m, { item: it.id }) ? null : NO_EFFECT;
-  if (it.rareCandy) return m.level < MAX_LEVEL ? null : NO_EFFECT;
+  if (it.rareCandy || it.levelJump) return m.level < MAX_LEVEL ? null : NO_EFFECT;
+  if (it.ivZero) return null;
   if (it.mint) {
     const want = it.mint === 'choose' ? nature : it.mint;
     if (want !== undefined && !NATURE_BY_ID[want]) return NO_EFFECT;
@@ -141,12 +142,17 @@ function problem(m: Monster, it: ItemData, moveSlot?: number, nature?: string): 
  * 特性を変える道具で なる特性（変わらないなら null）。
  * swap: ふつうの特性が 2 つある種族で、いまの特性を もう一方へ（かくれた特性のときは 使えない）。
  * hidden: かくれた特性のある種族で、まだ かくれた特性でないとき。
+ * choose: ふつう・かくれた特性をふくめ 2 種類以上あるとき。
  */
-export function abilityTarget(m: Monster, kind: 'swap' | 'hidden'): string | null {
+export function abilityTarget(m: Monster, kind: 'swap' | 'hidden' | 'choose'): string | null {
   const sp = speciesOf(m);
   if (kind === 'hidden') {
     if (!sp.hidden || m.hiddenAbility || m.ability === sp.hidden) return null;
     return sp.hidden;
+  }
+  if (kind === 'choose') {
+    const all = [...sp.abilities, ...(sp.hidden ? [sp.hidden] : [])].filter((a, i, arr) => arr.indexOf(a) === i);
+    return all.find((a) => a !== m.ability) ?? null;
   }
   if (m.hiddenAbility) return null;
   const i = sp.abilities.indexOf(m.ability);
@@ -191,6 +197,20 @@ export function useOutside(_save: SaveData, mon: Monster, itemId: string, moveSl
   if (it.rareCandy) {
     const r = levelUp(mon);
     return { ok: true, text: `${name}の レベルが ${r.level}に あがった！`, levels: [r], evolveTo: evolutionTarget(mon, { level: true }) ?? undefined };
+  }
+  if (it.levelJump) {
+    const r = jumpLevel(mon, it.levelJump);
+    if (!r) return { ok: false, text: NO_EFFECT };
+    return { ok: true, text: `${name}の レベルが ${r.level}に あがった！`, levels: [r], evolveTo: evolutionTarget(mon, { level: true }) ?? undefined };
+  }
+  if (it.ivZero) {
+    const isZero = toggleIvZero(mon, it.ivZero);
+    return {
+      ok: true,
+      text: isZero
+        ? `${name}の ${STAT_NAMES[it.ivZero]}の こたいちを 0に した！`
+        : `${name}の ${STAT_NAMES[it.ivZero]}の こたいちを 31に もどした！`,
+    };
   }
   if (it.mint) {
     const n = NATURE_BY_ID[it.mint === 'choose' ? nature! : it.mint];

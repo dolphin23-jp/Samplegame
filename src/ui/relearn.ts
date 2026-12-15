@@ -24,13 +24,18 @@ const MOVE_TOP = 20;
 const PAGER_W = 92;
 const CAT_NAMES = { phys: 'ぶつり', spec: 'とくしゅ', status: 'へんか' } as const;
 
-/** おもいだせる技（覚える順。いま覚えている技と、データに無い技は のぞく） */
-export function relearnableMoves(m: Monster): string[] {
+/** おもいだせる技（覚える順＋タマゴわざ。いま覚えている技と、データに無い技は のぞく） */
+export function relearnableMoves(m: Monster, opts: { allLevels?: boolean } = {}): string[] {
   if (m.egg) return [];
+  const sp = speciesOf(m);
   const known = new Set(m.moves.map((x) => x.id));
   const out: string[] = [];
-  for (const [lv, id] of learnsetOf(speciesOf(m))) {
-    if (lv > m.level || known.has(id) || out.includes(id) || !MOVES[id]) continue;
+  for (const [lv, id] of learnsetOf(sp)) {
+    if ((!opts.allLevels && lv > m.level) || known.has(id) || out.includes(id) || !MOVES[id]) continue;
+    out.push(id);
+  }
+  for (const id of sp.eggMoves ?? []) {
+    if (known.has(id) || out.includes(id) || !MOVES[id]) continue;
     out.push(id);
   }
   return out;
