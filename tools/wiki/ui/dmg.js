@@ -21,7 +21,7 @@ export const BREAKABLE = new Set([
 ]);
 
 export const stageMult = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
-export const pokeRound = (x) => Math.ceil(x - 0.5);
+export const roundHalfDown = (x) => Math.ceil(x - 0.5);
 
 const heldOf = (L, c) => (c.mon.item ? L.items[c.mon.item] : undefined);
 const battleTime = (b) => b.opts?.time ?? 'day';
@@ -227,16 +227,16 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   D = Math.max(1, D);
 
   let dmg = Math.floor(Math.floor((Math.floor((2 * c.mon.level) / 5 + 2) * power * A) / D) / 50) + 2;
-  if (spread) dmg = pokeRound(dmg * 0.75);
+  if (spread) dmg = roundHalfDown(dmg * 0.75);
   const w = b.field.weather;
-  if (w === 'sun') { if (type === 'fire') dmg = pokeRound(dmg * 1.5); else if (type === 'water') dmg = pokeRound(dmg * 0.5); }
-  if (w === 'rain') { if (type === 'water') dmg = pokeRound(dmg * 1.5); else if (type === 'fire') dmg = pokeRound(dmg * 0.5); }
-  if (w === 'fog' && (type === 'ghost' || type === 'fairy')) dmg = pokeRound(dmg * 1.2);
+  if (w === 'sun') { if (type === 'fire') dmg = roundHalfDown(dmg * 1.5); else if (type === 'water') dmg = roundHalfDown(dmg * 0.5); }
+  if (w === 'rain') { if (type === 'water') dmg = roundHalfDown(dmg * 1.5); else if (type === 'fire') dmg = roundHalfDown(dmg * 0.5); }
+  if (w === 'fog' && (type === 'ghost' || type === 'fairy')) dmg = roundHalfDown(dmg * 1.2);
   if (crit) dmg = Math.floor(dmg * (ab === 'sniper' ? 2.25 : 1.5));
   dmg = Math.floor(dmg * roll);
-  if (mv.special !== 'struggle' && c.types.includes(type)) dmg = pokeRound(dmg * (ab === 'adaptability' ? 2 : 1.5));
+  if (mv.special !== 'struggle' && c.types.includes(type)) dmg = roundHalfDown(dmg * (ab === 'adaptability' ? 2 : 1.5));
   dmg = Math.floor(dmg * eff);
-  if (phys && c.mon.status === 'brn' && ab !== 'guts' && mv.special !== 'facade') dmg = pokeRound(dmg * 0.5);
+  if (phys && c.mon.status === 'brn' && ab !== 'guts' && mv.special !== 'facade') dmg = roundHalfDown(dmg * 0.5);
   let other = 1;
   const sideT = b.sides[t.side];
   if (!crit && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= b.isDouble ? 2732 / 4096 : 0.5;
@@ -248,7 +248,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
   if (item?.held === 'life_orb') other *= 1.3;
-  dmg = pokeRound(dmg * other);
+  dmg = roundHalfDown(dmg * other);
   return { damage: Math.max(1, dmg), eff };
 }
 

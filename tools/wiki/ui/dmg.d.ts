@@ -12,7 +12,7 @@ export type AnyMon = any;
 export type AnyMove = any;
 export const BREAKABLE: Set<string>;
 export function stageMult(n: number): number;
-export function pokeRound(x: number): number;
+export function roundHalfDown(x: number): number;
 export function hasAirBalloon(L: DmgLookup, c: AnyMon): boolean;
 export function grounded(L: DmgLookup, c: AnyMon): boolean;
 export function ignoresAbility(c: AnyMon, t: AnyMon): boolean;
