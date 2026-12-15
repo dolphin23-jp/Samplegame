@@ -108,7 +108,7 @@ export interface BattleOpts {
   wildFlee?: boolean;
 }
 
-export { accMult, pokeRound, stageMult } from './calc';
+export { accMult, roundHalfDown, stageMult } from './calc';
 
 export class Battle {
   readonly opts: BattleOpts;

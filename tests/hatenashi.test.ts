@@ -3,7 +3,7 @@
  * - かぜみち（game/wind.ts）: 時間で 向きが かわる・花の 輪で とまる・出る フラグ
  * - まよい霧（game/fog.ts）: 正しい 道は まよわない・はずれると まよう・道の おわりは 晴れた 所・はりは 道の 先
  * - むれおい（まきばの しれん）: 3 つの 区画が 昼でも 夜でも とける（押す きまりを まねて さがす）
- * - 出る ポケモンの 区域（zones の hideIf）・名所・群れ・ぬしの 知らせ
+ * - 出る モンスターの 区域（zones の hideIf）・名所・群れ・ぬしの 知らせ
  * - マップの つながり（出入口・入口・道具・トレーナー・依頼）
  */
 import { describe, expect, it } from 'vitest';
@@ -193,7 +193,7 @@ describe('まきばの しれん（むれおい）', () => {
   });
 });
 
-describe('出る ポケモン・名所・群れ', () => {
+describe('出る モンスター・名所・群れ', () => {
   it('霧の 中の 区域は 霧が 晴れると なくなる', () => {
     const fogZone = encountersAt(HATENASHI, FOG_START.x - 1, FOG_START.y - 3, {});
     const cleared = encountersAt(HATENASHI, FOG_START.x - 1, FOG_START.y - 3, { [HF.inc]: true });

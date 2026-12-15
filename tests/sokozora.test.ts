@@ -238,7 +238,7 @@ describe('ほしよみの まど（試練）', () => {
   });
 });
 
-describe('ソコゾラの つながり・出る ポケモン・登録', () => {
+describe('ソコゾラの つながり・出る モンスター・登録', () => {
   it('ソクセン7の ほらあなは 中盤の あとに ひらき、いりぐちどうへ', () => {
     const open = (CHUUBAN_SOKUSEN7.objects ?? []).find((o) => o.kind === 'building' && o.to === 'sokozora_gate');
     expect(open?.showIf).toBe(SO.hub2Arrived);
@@ -268,7 +268,7 @@ describe('ソコゾラの つながり・出る ポケモン・登録', () => {
     for (let x = guard!.x - 4; x <= guard!.x + 4; x++) if (x !== guard!.x) expect(staticBlocked(m, x, guard!.y, {}), `${x},${guard!.y}`).toBe(true);
   });
 
-  it('出る ポケモン: 時間で かわる（よるだけの ポケモン が いる）', () => {
+  it('出る モンスター: 時間で かわる（よるだけの モンスター が いる）', () => {
     const enc = encountersAt(SOKOZORA_GATE, 25, 19).encounters ?? SOKOZORA_GATE.encounters!;
     const cave = enc.cave!;
     expect(cave.some((e) => e.time?.includes('night') && !e.time.includes('day'))).toBe(true);

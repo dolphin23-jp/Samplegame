@@ -50,6 +50,8 @@ export default defineConfig({
         clientsClaim: true,
         // 先読み（precache）は 土台だけ: コード・地方の 一覧・src/world/regionManifest.ts の CORE_PATTERNS に 合う 素材
         globPatterns: ['**/*.{js,css,html}', 'regions/*.json', ...corePrecacheFiles(fileURLToPath(new URL('./public', import.meta.url)))],
+        // 攻略ページの 部品（wiki/ui/）は 攻略ページを ひらいた ときだけ よむ ので 先読みしない
+        globIgnores: ['wiki/ui/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // それ以外の 曲と 絵は はじめて 使うときに 取りにいって 残す（設定の「ほぞん」も 同じ キャッシュに 入れる）。
         // 期限は つけない（ほぞんした 地方が 消えないように。中身の 変わった 素材は engine/offline.ts が 起動時に 取りなおす）

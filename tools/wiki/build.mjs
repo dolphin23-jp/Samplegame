@@ -15,7 +15,7 @@ fs.mkdirSync(path.join(out, 'dex'), { recursive: true });
 
 const server = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, watch: null } });
 try {
-  const { buildWikiData } = await server.ssrLoadModule('/tools/wiki/plugin.ts');
+  const { buildWikiData, buildStrategyData, wikiUiFiles, wikiHtml } = await server.ssrLoadModule('/tools/wiki/plugin.ts');
   const { buildDexData } = await server.ssrLoadModule('/tools/dex/plugin.ts');
   const wiki = await buildWikiData(root, { dexHref: 'dex/' });
   const dex = await buildDexData(root, { dir: '../sprites/monsters/' });
@@ -26,8 +26,26 @@ try {
   wiki.sprites = { atlas: 'mons.png', cols, index };
   dex.sprites = { atlas: '../mons.png', cols, index };
   dex.wikiHref = '../';
+  // ちずの 絵: マップで つかう フィールドの 絵を 1 枚に（tools/wiki/fieldatlas.py）
+  const names = new Set(['tree_round', 'tree_oak', 'tree_pine', 'tree_sakura', 'prop_rock', 'props/boulder', 'prop_sign', 'ruin_pillar', 'prop_bush', 'npc1', 'player']);
+  for (let i = 0; i < 9; i++) names.add('tall_' + i);
+  for (const c of wiki.camps) for (const m of c.maps) {
+    for (const t of Object.values(m.gx.tex)) if (t) names.add(t);
+    for (const b of m.gx.bld) if (b.s) names.add(b.s);
+    for (const d of m.gx.dec) if (d[2]) names.add(d[2]);
+    for (const ch of m.gx.chr) if (!ch[2].startsWith('mon:')) names.add(ch[2]);
+  }
+  const fa = JSON.parse(execFileSync('python3', [path.join(root, 'tools/wiki/fieldatlas.py'), path.join(root, 'public/sprites/field'), path.join(out, 'field.webp'), ...names], { encoding: 'utf8', maxBuffer: 1 << 24 }));
+  wiki.fieldArt = { atlas: 'field.webp', w: fa.size[0], h: fa.size[1], index: fa.pos };
   fs.writeFileSync(path.join(out, 'data.json'), JSON.stringify(wiki));
-  fs.copyFileSync(path.join(root, 'tools/wiki/index.html'), path.join(out, 'index.html'));
+  fs.writeFileSync(path.join(out, 'index.html'), wikiHtml(root));
+  // ふかい じょうほう（strat/*.json）と ページの 部品（ui/）
+  for (const [f, v] of Object.entries(await buildStrategyData(root, wiki))) {
+    fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true });
+    fs.writeFileSync(path.join(out, f), JSON.stringify(v));
+  }
+  fs.mkdirSync(path.join(out, 'ui'), { recursive: true });
+  for (const f of wikiUiFiles(root)) fs.copyFileSync(path.join(root, 'tools/wiki/ui', f), path.join(out, 'ui', f));
   fs.writeFileSync(path.join(out, 'dex/data.json'), JSON.stringify(dex));
   fs.copyFileSync(path.join(root, 'tools/dex/index.html'), path.join(out, 'dex/index.html'));
   const files = fs.readdirSync(out, { recursive: true }).filter((f) => fs.statSync(path.join(out, f)).isFile());

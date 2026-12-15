@@ -115,7 +115,7 @@ export const WALK_MIHATE: Chapter[] = [
     areas: ['toomi', 'tensoku'],
     goals: ['visited:toomi_base_1f', 'mh_usuzumi_defeated', 'mh_kei5_done', 'mh_shiho_e', 'mh_shiho_s', 'mh_shiho_w', 'mh_shiho_n', 'mh_kuga_defeated', 'mh_kizami_done'],
     bosses: ['mh_admin_kasure_to', 'mh_boss_usuzumi', 'mh_kei5_a', 'mh_shiho_kochi', 'mh_shiho_hizakari', 'mh_shiho_irihi', 'mh_shiho_hokushin', 'mh_kuga_final'],
-    spoilers: [{ title: 'てっぺんで おきる こと（エンディング）', text: ['いちばん うえで きざみの ぬし {sp:ishibumi}と たたかいます。 いちど にげられ、 もう いちど たたかって しずめると エンディング。 そのあと みならいりょうの つくえから つづきが はじまります。'] }],
+    spoilers: [{ title: 'てっぺんで おきる こと（エンディング）', text: ['いちばん うえで きざみの ぬし {sp:ishibumi}と たたかいます。 にげても その ばに もどるだけで、 もう いちど いどめます。 たおすか つかまえると エンディング。 そのあと みならいりょうの つくえから つづきが はじまります。 たおした ときは、 クリアの あと てっぺんで ねむって いて、 また いどめます。'] }],
   },
   {
     id: 'postgame', title: 'クリアの あと', badges: 'クリアご',

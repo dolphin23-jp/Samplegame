@@ -4,7 +4,7 @@
  * - 内側の 門: 下からは ひらかない・上の 段から ひらくと 近道
  * - 雨の 日の 谷底: 川床が とじても べつの 段の 道で 西の 出口へ
  * - がけのぼりの しれん: 入口 → ハニ → 入口 が どの 門の ようすでも つながる
- * - 出る ポケモンの 区域（時間・天気）・依頼・目あて・トレーナーの 段
+ * - 出る モンスターの 区域（時間・天気）・依頼・目あて・トレーナーの 段
  */
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../src/data/items';
@@ -207,7 +207,7 @@ describe('ベニガラだに: 段差と のぼり場', () => {
     expect(new Set((BENIGARA_DANI.objects ?? []).filter((o) => o.kind === 'decor' && o.sprite === 'cairn').map((o) => o.showIf)).size).toBe(CAIRN.length);
   });
 
-  it('出る ポケモン: 段・谷底・坑道で かわり、時間と 天気で かわる', () => {
+  it('出る モンスター: 段・谷底・坑道で かわり、時間と 天気で かわる', () => {
     const rim = encountersAt(BENIGARA_DANI, NORTH.x, 5).encounters;
     const mid = encountersAt(BENIGARA_DANI, 20, 38).encounters;
     const floor = encountersAt(BENIGARA_DANI, 20, 66).encounters;
