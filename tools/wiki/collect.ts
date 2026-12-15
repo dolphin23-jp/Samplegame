@@ -666,6 +666,7 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     utRest: ut.REST_EVERY, utMaster: ut.MASTER_EVERY, utLossKeep: pc(ut.LOSS_KEEP), utLevel: ut.MOTIKOMI.level, utRentalLevel: ut.RENTAL.level,
     utsushimiFloor: ut.UTSUSHIMI_FLOOR, fossilLevel: ut.FOSSIL_LEVEL,
     tkRiftShare: pc(TOKOHARU_RIFT_SHARE), tkRiftBadges: tokoharuInfo().rift.minBadges, tkSubFloor: TOKOHARU_SUB_LEGEND_FLOOR, tkMythFloor: TOKOHARU_MYTHICAL_FLOOR, tkBoxFloor: TOKOHARU_BOX_LEGEND_FLOOR,
+    twFloor: ut.TSUWAMONO_FLOOR,
     hoshiLevel: HOSHIYOMI_LEVEL, extremeShareMihate: pc(EXTREME_SHARE_MIHATE),
     shareHard: pc(expShareRate('hard', 'mihate')), shareExtremeTrial: pc(expShareRate('extreme', 'soratsugi')),
     deltaNormal: trainerLevelDelta('normal', { id: 'mh_x' }), deltaExtremeTrial: `+${trainerLevelDelta('extreme')}`,

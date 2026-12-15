@@ -4,10 +4,12 @@
  *  - トコハルの さけめ（ミハテ各地の 日がわり 大量発生。src/world/outbreaks.ts）
  *  - うつろいの いせきの さけめ枠・深い 階の 伝説（src/game/utsuroi.ts の floorEncounters を たくさんの シードで しらべる）
  *  - 既存の 種族からの 石の 進化（src/data/tokoharuObtain.ts）
+ *  - つわもの（#383〜。うつろいの いせき 40 階からの つわもの枠）も おなじ しらべかたで いっしょに まとめる
  */
 import { ITEMS } from '../../src/data/items';
 import { SPECIES } from '../../src/data/species';
 import { TOKOHARU_DEX, TOKOHARU_STARTERS } from '../../src/data/speciesTokoharu';
+import { TSUWAMONO_DEX } from '../../src/data/speciesTsuwamono';
 import { TOKOHARU_OBTAIN, TOKOHARU_RIFT_BASE_SPECIES } from '../../src/data/tokoharuObtain';
 import { floorEncounters, RULE_NAME, UTSUROI_RULES, type UtsuroiRule } from '../../src/game/utsuroi';
 import { outbreakCandidates, TOKOHARU_RIFT_SHARE } from '../../src/world/outbreaks';
@@ -33,12 +35,14 @@ export interface TokoharuInfo {
   /** 種族 → いせきで はじめて 出る 階（ルールごと） */
   ruins: Record<string, RuinsSeen[]>;
   rift: { share: number; minBadges: number; species: string[]; minLv: number; maps: number };
+  /** つわもの（#383〜）の 種族 */
+  tsuwamono: string[];
 }
 
 let cache: TokoharuInfo | null = null;
 
 function scanRuins(): Record<string, RuinsSeen[]> {
-  const tok = new Set(TOKOHARU_DEX);
+  const tok = new Set([...TOKOHARU_DEX, ...TSUWAMONO_DEX]);
   const out: Record<string, RuinsSeen[]> = {};
   for (const rule of UTSUROI_RULES) {
     const first = new Map<string, RuinsSeen>();
@@ -88,9 +92,16 @@ export function tokoharuInfo(): TokoharuInfo {
     }
     get[id] = list;
   }
+  for (const id of TSUWAMONO_DEX) {
+    get[id] = (ruins[id] ?? []).map((r) => ({
+      where: `うつろいの いせき（${r.ruleName}）`, how: 'つわもの枠（くさむら）',
+      lv: `Lv${r.min}〜`, note: `${r.floor}かい から（クリアご）。5しゅの うち 1しゅが でる`,
+    }));
+  }
   cache = {
     ids: [...TOKOHARU_DEX], starters: [...TOKOHARU_STARTERS], get, ruins,
     rift: { share: TOKOHARU_RIFT_SHARE, minBadges, species: [...TOKOHARU_RIFT_BASE_SPECIES], minLv, maps: cands.length },
+    tsuwamono: [...TSUWAMONO_DEX],
   };
   return cache;
 }

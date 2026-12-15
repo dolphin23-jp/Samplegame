@@ -13,6 +13,7 @@ import { FACILITY_BANNED } from '../data/facility';
 import { MIHATE_DEX } from '../data/dexMihate';
 import type { SpeciesData } from '../data/schema';
 import { SPECIES } from '../data/species';
+import { TSUWAMONO_DEX } from '../data/speciesTsuwamono';
 import { TOKOHARU_RUINS_WILD_POOL, tokoharuDeepLegends } from '../data/tokoharuObtain';
 import type { Facing, SaveData } from '../save/save';
 import type { EncSlot } from '../world/types';
@@ -113,6 +114,10 @@ export const UTSUSHIMI_FLOOR = 15;
 export const FOSSIL_SPECIES: Record<string, string> = { fang_fossil: 'kokiba', antler_fossil: 'hiratsuno' };
 /** よみがえらせた ときの レベル */
 export const FOSSIL_LEVEL = 25;
+/** つわもの（#383〜#387。対戦の 環境上位を ねらった 5 種）が 出はじめる 階 */
+export const TSUWAMONO_FLOOR = 40;
+/** つわもの枠の 出やすさ（ほかの 枠の 重みと おなじ ものさし） */
+export const TSUWAMONO_WEIGHT = 3;
 /** 最初の 3 匹の 系統（野生には 出さない） */
 const STARTER_LINES = new Set(['mebaku', 'hikoro', 'hariko']);
 
@@ -197,6 +202,11 @@ export function floorEncounters(seed: number, floor: number, rule: UtsuroiRule):
   if (deepLeg.length) {
     const leg = deepLeg[Math.floor(tokRng() * deepLeg.length)];
     out.push({ species: leg, min: max, max, weight: 2 });
+  }
+  // つわもの枠（40 階から。既存の 枠の 乱数を ずらさない 別シード）
+  if (floor >= TSUWAMONO_FLOOR) {
+    const twRng = seededRng(mixSeed(seed, floor, 0x75a0));
+    out.push({ species: TSUWAMONO_DEX[Math.floor(twRng() * TSUWAMONO_DEX.length)], min: max, max, weight: TSUWAMONO_WEIGHT });
   }
   return out;
 }

@@ -49,6 +49,7 @@ export interface DexData {
 const TM_MOVES = Object.values(MOVES).filter((m) => m.tm).sort((a, b) => (a.tm ?? 0) - (b.tm ?? 0));
 const mdex = new Map(MIHATE_DEX.map((id, i) => [id, i + 1]));
 const tkSet = new Set<string>();
+const twSet = new Set<string>();
 let tkGet: Record<string, TokoharuGet[]> = {};
 const ab = (id?: string) => (id ? { n: ABILITIES[id]?.name ?? id, d: ABILITIES[id]?.desc ?? '' } : null);
 
@@ -69,6 +70,8 @@ function speciesRow(s: SpeciesData) {
     egg: s.eggMoves ?? [],
     /** トコハル（第 3 地方）の 種族 */
     tk: tkSet.has(s.id),
+    /** つわもの（#383〜。対戦の 環境上位を ねらった 種族） */
+    tw: twSet.has(s.id),
     /** 地図の 出現表に ない 手に いれかた（トコハルの さけめ・うつろいの いせき・石の 進化） */
     get: tkGet[s.id] ?? [],
   };
@@ -138,6 +141,8 @@ export function collectDex(): DexData {
   const t = tokoharuInfo();
   tkSet.clear();
   for (const id of t.ids) tkSet.add(id);
+  twSet.clear();
+  for (const id of t.tsuwamono) twSet.add(id);
   tkGet = t.get;
   const places = [
     ...ALL_MAPS.map((m) => placeRow(m, 'trial')),
