@@ -10,7 +10,8 @@
     "test": "vitest run",
     "font": "python3 tools/font/build_font.py",
     "dex": "node tools/dex/build.mjs tmp/dex --atlas",
-    "wiki": "node tools/wiki/build.mjs tmp/wiki"
+    "wiki": "node tools/wiki/build.mjs tmp/wiki",
+    "wiki:sim": "node tools/wiki/strategy/run-sim.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
