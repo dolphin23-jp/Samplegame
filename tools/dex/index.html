@@ -21,8 +21,8 @@ h1{font:400 clamp(30px,5vw,48px)/1.05 "DotGothic16",monospace;margin:0 0 8px;let
 .lead{margin:0 0 12px;color:#dfe7ff;font-size:15px}
 .strip{display:flex;gap:4px;overflow:hidden;height:84px;align-items:flex-end;margin:0 -16px;padding:0 16px}
 .strip i{flex:none;width:84px;height:84px}
-nav{display:flex;gap:4px;margin-top:8px}
-nav a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:700;background:#fff2;min-height:44px}
+nav{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:thin}
+nav a{flex:none;white-space:nowrap;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:700;background:#fff2;min-height:44px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .sp{background-repeat:no-repeat;image-rendering:pixelated;display:inline-block;vertical-align:middle}
 .tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:12px 16px}
@@ -97,7 +97,7 @@ h3{font-size:15px;margin:16px 0 6px;color:var(--hd)}
 <h1>ソラツギ モンスターズ ずかん</h1>
 <p class="lead" id="lead">モンスター・わざ・でるところ</p>
 <div class="strip" id="strip" aria-hidden="true"></div>
-<nav aria-label="きりかえ"><a href="#mons" data-v="mons">モンスター</a><a href="#moves" data-v="moves">わざ</a><a href="#places" data-v="places">でるところ</a></nav>
+<nav aria-label="きりかえ"><a href="#mons" data-v="mons">モンスター</a><a href="#moves" data-v="moves">わざ</a><a href="#places" data-v="places">でるところ</a><a href="../wiki/" id="wiki">こうりゃく ずかん ▶</a></nav>
 </div></header>
 <div class="tools"><div class="wrap">
 <div class="row">
@@ -237,7 +237,8 @@ const ty=document.getElementById('types');
 ty.innerHTML=Object.keys(TC).map(t=>`<button aria-pressed="false" data-t="${t}" style="background:${TC[t]}">${t}</button>`).join('');
 ty.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;st.types.has(t)?st.types.delete(t):st.types.add(t);b.setAttribute('aria-pressed',st.types.has(t));render()});
 function route(){
-  const h=location.hash.slice(1);view=SORTS[h]?h:'mons';
+  const h=location.hash.slice(1),deep=h.match(/^(m|mv)\/(.+)$/);view=deep?(deep[1]==='m'?'mons':'moves'):SORTS[h]?h:'mons';
+  if(deep&&D){deep[1]==='m'?openMon(decodeURIComponent(deep[2])):openMove(decodeURIComponent(deep[2]))}
   for(const v of Object.keys(SORTS))document.getElementById('v-'+v).hidden=v!==view;
   for(const a of document.querySelectorAll('nav a')){if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   so.innerHTML=SORTS[view].map(([v,l])=>`<option value="${v}">${l}</option>`).join('');so.value=st.sort[view];if(so.selectedIndex<0)so.selectedIndex=0,st.sort[view]=so.value;
@@ -255,7 +256,9 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   const tr=SP.filter(isTrial).length,nw=SP.filter(s=>s.num>150).length,rf=SP.filter(s=>s.form).length,dt=new Date(d.built);
   document.getElementById('lead').textContent=`${SP.length} しゅ（体験版 ${tr}・ミハテの 新種 ${nw}・ミハテの すがた ${rf}）・わざ ${d.moves.length}・でるところ ${d.places.length} か所。${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} の データ`;
   document.getElementById('strip').innerHTML=SP.filter((s,k)=>k%9===4).slice(0,24).map(s=>sprite(s.id,84)).join('');
+  if(d.wikiHref)document.getElementById('wiki').href=d.wikiHref;
   render();
+  const deep=location.hash.match(/^#(m|mv)\/(.+)$/);if(deep)deep[1]==='m'?openMon(decodeURIComponent(deep[2])):openMove(decodeURIComponent(deep[2]));
 }).catch(()=>{tbm.innerHTML='<tr><td colspan="13">データを よみこめなかった</td></tr>'});
 }
 </script>

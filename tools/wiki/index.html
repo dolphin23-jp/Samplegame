@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ソラツギ モンスターズ こうりゃく ずかん</title>
+<meta name="claude:search" content="オリジナルのモンスター収集RPGの攻略百科。遊びかた、ストーリーの流れ、詰まったときの手順、しかけの解きかた、トレーナーとボスの手持ち、試練、依頼、収集要素、施設、マップごとの道具と出現、道具・特性のデータを、ゲームのデータから作ってまとめたページ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6eed8,#16182b);--card:light-dark(#fffaf0,#1f2238);--ink:light-dark(#2a2418,#efe8d6);--sub:light-dark(#6f6450,#a9a3bf);
+--line:light-dark(#e2d5b4,#33375a);--blue:#2f5bbf;--blue2:light-dark(#dfe7fb,#26305a);--acc:light-dark(#b77d12,#f0c25a);--hd:light-dark(#2f5bbf,#9db8ff);
+--red:light-dark(#c0392b,#ff8a7a);--grn:light-dark(#2e7d32,#8fdc93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--hd)}
+header{background:var(--blue);color:#fff;padding:14px 16px 0}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:400 clamp(24px,4.4vw,40px)/1.1 "DotGothic16",monospace;margin:0 0 4px;letter-spacing:.02em}
+h1 a{color:#fff;text-decoration:none}
+.lead{margin:0 0 8px;color:#dfe7ff;font-size:14px}
+nav.top{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;margin:0 -16px;padding:0 16px}
+nav.top a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700;background:#fff2;min-height:44px;font-size:15px;white-space:nowrap}
+nav.top a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px 16px}
+.bar .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=search]{flex:1 1 120px;min-width:0;height:44px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+select{height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.btn{height:44px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg a,.seg button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:0;background:var(--card);cursor:pointer;text-decoration:none;color:var(--ink)}
+.seg [aria-pressed=true],.seg [aria-current=page]{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{padding:14px 16px 60px}
+h2{font:400 26px/1.2 "DotGothic16",monospace;margin:18px 0 10px;color:var(--hd)}
+h3{font-size:18px;margin:20px 0 8px;color:var(--hd)}
+h4{font-size:15px;margin:14px 0 6px}
+p{margin:0 0 10px}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:0 0 14px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.grid .card{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.tiles a{display:block;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);min-height:44px}
+.tiles a b{display:block;font:400 20px/1.2 "DotGothic16",monospace;color:var(--hd);margin-bottom:4px}
+.tiles a small{color:var(--sub);font-size:13px;line-height:1.5;display:block}
+.scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:14px}
+th{font-size:13px;color:var(--sub);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap;font-weight:700}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.s,th.s{text-align:right;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.dim{color:var(--sub)}
+small.dim{font-size:12px}
+.tag{display:inline-block;font-size:12px;padding:0 7px;border-radius:6px;background:var(--blue2);color:var(--ink);margin:0 4px 2px 0;white-space:nowrap;line-height:1.7}
+.tag.red{background:light-dark(#f8d7d3,#5a2a2a)}.tag.gold{background:light-dark(#f6e3b0,#5a4a1a)}.tag.grn{background:light-dark(#d6efd6,#24452a)}
+.tp{display:inline-block;padding:0 7px;border-radius:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.35);white-space:nowrap;line-height:1.7}
+.sp{background-repeat:no-repeat;image-rendering:pixelated;display:inline-block;vertical-align:middle;flex:none}
+a.mon{display:inline-flex;align-items:center;gap:2px;text-decoration:none;white-space:nowrap}
+.party{display:flex;flex-wrap:wrap;gap:6px}
+.pm{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:2px 8px 2px 2px;background:var(--bg);font-size:13px}
+.pm .mv{display:block;color:var(--sub);font-size:12px;line-height:1.4}
+.note{color:var(--sub);font-size:13px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:0 0 10px}
+details>summary{cursor:pointer;padding:10px 0;font-weight:700;min-height:44px;list-style-position:outside}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+details.spoil{border-style:dashed}
+details.spoil>summary::after{content:"（ネタバレ）";color:var(--sub);font-weight:500;font-size:13px;margin-left:6px}
+.step{border-left:4px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 12px}
+.step .gt{font-weight:700}
+.goal{display:flex;gap:10px;align-items:flex-start}
+.goal .n{font:15px "DotGothic16",monospace;color:var(--sub);flex:none;width:2.6em;text-align:right}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px;margin:0 0 10px}
+.kv dt{color:var(--sub)}.kv dd{margin:0}
+.mapbox{overflow:auto;max-height:70vh;border:2px solid var(--line);border-radius:12px;background:#222;margin:0 0 8px;touch-action:pan-x pan-y}
+.mapbox canvas{display:block;image-rendering:pixelated}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #0004}
+ul,ol{padding-left:1.4em;margin:0 0 10px}
+li{margin:0 0 4px}
+.cols{columns:2 300px;column-gap:24px}
+.cols>*{break-inside:avoid}
+.badge{display:inline-block;vertical-align:middle;margin-right:8px}
+.chart td,.chart th{padding:0;text-align:center;font-size:12px;min-width:30px;height:28px;vertical-align:middle}
+.chart th.rh{text-align:right;padding-right:4px}
+.chart .v2{background:light-dark(#b8e0a8,#2f6b35);font-weight:700}.chart .vh{background:light-dark(#f3c8c0,#6b2f2f)}.chart .v0{background:light-dark(#555,#000);color:#fff}
+.chart th.ch{writing-mode:vertical-rl;height:auto;padding:4px 0;font-weight:700}
+.hl{background:light-dark(#fff3c4,#3a3420)}
+.hide{display:none!important}
+footer{color:var(--sub);font-size:13px;padding:20px 16px 40px;text-align:center}
+@media(max-width:600px){h2{font-size:22px}main{padding:10px 10px 50px}.card{padding:12px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1><a href="#/">ソラツギ モンスターズ こうりゃく ずかん</a></h1>
+<p class="lead" id="lead">あそびかた・こうりゃく・つまったとき・しかけ・トレーナー・いらい・あつめもの・しせつ・ばしょ・データ</p>
+<nav class="top" id="nav" aria-label="ページ"></nav>
+</div></header>
+<div class="bar"><div class="wrap row">
+<input type="search" id="q" placeholder="ばしょ・トレーナー・どうぐ・いらい・モンスターを さがす" aria-label="さがす">
+<div class="seg" id="camp" role="group" aria-label="たび"><button data-c="mihate">ミハテ</button><button data-c="trial">体験版</button></div>
+<button class="btn" id="theme" aria-label="あかるさ">◐</button>
+</div></div>
+<main><div class="wrap" id="view"><p>よみこみちゅう…</p></div></main>
+<footer id="foot"></footer>
+<script>
+{
+'use strict';
+const TC={'ノーマル':'#a8a090','ほのお':'#f07838','みず':'#4890e8','くさ':'#58b858','でんき':'#e0b818','こおり':'#58bcd0','かくとう':'#c04830','どく':'#a050b8','じめん':'#c09848','ひこう':'#7f98e6','エスパー':'#f05888','むし':'#90a818','いわ':'#a89048','ゴースト':'#6858a0','ドラゴン':'#7058d8','あく':'#685848','はがね':'#98a0b4','フェアリー':'#e88cc4'};
+const STJ={hp:'HP',atk:'こうげき',def:'ぼうぎょ',spa:'とくこう',spd:'とくぼう',spe:'すばやさ',acc:'めいちゅう',eva:'かいひ'};
+const POCKET={medicine:'くすり',balls:'カプセル',battle:'せんとう',held:'もちもの',evolution:'しんか',key:'だいじなもの',tm:'わざのまきもの',berries:'きのみ'};
+const KIND={fetch:'あつめる',catch:'つかまえる',battle:'しょうぶ',deliver:'とどける',explore:'たんけん',time:'じかん',chain:'つづき',show:'みせる'};
+const NAV=[['','トップ'],['guide','あそびかた'],['walk','こうりゃく'],['stuck','つまったとき'],['puzzles','しかけ'],['trainers','トレーナー'],['trials','しれん'],['quests','いらい'],['collect','あつめもの'],['facility','しせつ・クリアご'],['maps','ばしょ'],['data','データ']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=id=>document.getElementById(id);
+let D,camp=localStorage.getItem('wikiCamp')||'mihate';
+const I={map:{},tr:{},q:{},item:{},goal:{},pz:{},obtain:{}};
+// ---------------------------------------------------------------- 小さな 部品
+const tp=t=>`<span class="tp" style="background:${TC[t]||'#888'}">${esc(t)}</span>`;
+function sprite(id,px){const a=D.sprites;let css=`width:${px}px;height:${px}px;`;
+  if(a.atlas){const i=a.index[id];if(i==null)return '';css+=`background-image:url(${a.atlas});background-size:${a.cols*px}px auto;background-position:-${(i%a.cols)*px}px -${Math.floor(i/a.cols)*px}px`}
+  else css+=`background-image:url(${a.dir}${id}_front.png);background-size:contain`;
+  return `<span class="sp" style="${css}" aria-hidden="true"></span>`}
+const spName=id=>D.species[id]?.n??id;
+const mon=(id,px=32)=>`<a class="mon" href="${esc(D.dexHref)}#m/${esc(id)}" title="ずかんで みる">${sprite(id,px)}${esc(spName(id))}</a>`;
+const mapName=id=>(I.map[id]?.name??id).replace('{player}','じぶん');
+const mapA=id=>I.map[id]?`<a href="#/map/${esc(id)}">${esc(mapName(id))}</a>`:esc(id);
+const trName=t=>fillName(`${t.cls} ${t.name}`);
+const trA=id=>{const t=I.tr[id];return t?`<a href="#/tr/${esc(id)}">${esc(trName(t))}</a>`:esc(id)};
+const itName=id=>I.item[id]?.name??id;
+const itA=(id,n)=>`<a href="#/item/${esc(id)}">${esc(itName(id))}</a>${n>1?` ×${n}`:''}`;
+const qA=id=>I.q[id]?`<a href="#/q/${esc(id)}">${esc(I.q[id].title)}</a>`:esc(id);
+const money=n=>`${Number(n).toLocaleString()}リン`;
+const badgeOf=id=>D.badges.find(b=>b.id===id);
+function badgeSvg(b,px=28){if(!b?.motif?.length)return '';const n=b.motif.length,c=px/(n+2);let r='';
+  b.motif.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${(x+1)*c}" y="${(y+1)*c}" width="${c+.05}" height="${c+.05}" fill="${ch==='#'?'#fff':'#0006'}"/>`}));
+  return `<svg class="badge" width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" aria-hidden="true"><circle cx="${px/2}" cy="${px/2}" r="${px/2-.5}" fill="${b.color}" stroke="#c9a045" stroke-width="1.5"/>${r}</svg>`}
+const badgeA=id=>{const b=badgeOf(id);return b?`${badgeSvg(b,22)}${esc(b.name)}`:esc(id)};
+/** 手で 書いた 文の {種類:id} を リンクに */
+function rich(s){
+  return esc(s).replace(/\{(\w+):([^}]+)\}/g,(m,t,id)=>{
+    const L=D.labels?.[`${t}:${id}`];
+    switch(t){
+      case 'map':return mapA(id);case 'tr':return trA(id);case 'item':return itA(id);case 'sp':return mon(id,28);case 'q':return qA(id);
+      case 'badge':return badgeA(id);case 'pz':return I.pz[id]?`<a href="#/puzzle/${esc(id)}">${esc(I.pz[id].title)}</a>`:esc(id);
+      case 'goal':{const [c,k]=[id.slice(0,id.indexOf(':')),id.slice(id.indexOf(':')+1)];const g=I.goal[c+':'+k];return g?`<a href="#/stuck/${c}#g${g.i}">「${esc(fillName(g.text))}」</a>`:esc(id)}
+      default:return L!=null?`<b>${esc(L)}</b>`:m}
+  });
+}
+const paras=a=>(a||[]).map(t=>`<p>${rich(t)}</p>`).join('');
+const fillName=t=>String(t).replace(/\{rival\}/g,'ライバル').replace(/\{player\}/g,'じぶん');
+const table=(head,rows,cls='')=>rows.length?`<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h=>`<th${/^[#＃]?\*/.test(h)?' class="s"':''}>${esc(h.replace(/^\*/,''))}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${/^\*/.test(head[i])?' class="s"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="dim">なし</p>';
+const campName=c=>c==='trial'?'体験版':'ミハテ';
+function partyHtml(p,opt={}){return `<div class="party">${p.map(m=>`<div class="pm">${sprite(m.sp,36)}<div><b>${esc(spName(m.sp))}</b> Lv${m.lv}${m.it?` <span class="tag">${esc(itName(m.it))}</span>`:''}${m.ab?` <small class="dim">${esc(m.ab)}</small>`:''}${m.na?` <small class="dim">${esc(m.na)}</small>`:''}${m.mv?`<span class="mv">${m.mv.map(esc).join('・')}</span>`:''}</div></div>`).join('')}</div>`}
+const maxLv=p=>Math.max(...p.map(m=>m.lv));
+function campSeg(base){return `<div class="seg" style="margin:0 0 12px">${['mihate','trial'].map(c=>`<a href="#/${base}/${c}"${c===camp?' aria-current="page"':''}>${campName(c)}</a>`).join('')}</div>`}
+const C=()=>D.camps.find(c=>c.id===camp);
+// ---------------------------------------------------------------- ルート
+const R={};
+R['']=()=>{
+  const m=D.camps.find(c=>c.id==='mihate'),t=D.camps.find(c=>c.id==='trial');
+  const n=(c,f)=>c.maps.reduce((a,x)=>a+f(x),0);
+  return `<h2>ようこそ</h2><div class="card"><p>「ソラツギ モンスターズ」の こうりゃく ずかんです。 マップ・トレーナー・いらい・どうぐの ひょうは ゲームの データから そのまま つくっているので、 ゲームが かわれば ここも かわります。 てで かいた かいせつ（こうりゃくの ながれ・しかけの とき方）も、 ゲームの id で つないで あります。</p>
+<p class="dim">${D.built.slice(0,10)} の データ ／ ミハテ: マップ ${m.maps.length}・トレーナー ${m.trainers.length}・いらい ${m.quests.length}・つぎの もくてき ${m.goals.length}・おちている どうぐ ${n(m,x=>x.items.length)}・めじるし ${m.landmarks.length} ／ 体験版: マップ ${t.maps.length}・トレーナー ${t.trainers.length}・いらい ${t.quests.length}・どうぐ ${n(t,x=>x.items.length)}</p>
+<p><a href="${esc(D.dexHref)}">▶ モンスター ずかん（しゅぞく・わざ・でるところ）</a></p></div>
+<div class="tiles">${[['guide','あそびかた','そうさ・むずかしさ・タイプ・せいかく・タマゴ・いろちがい・のりくら'],['walk/'+camp,'こうりゃくの ながれ','しょうごとの すすめかた・ボス・おすすめレベル'],['stuck/'+camp,'つまったとき','つぎの もくてき ぜんぶの てじゅんと よくある つまずき'],['puzzles','しかけの とき方','きり・しお・こおり・ひかり・かぜ・うきいわ の こたえ'],['trainers/'+camp,'トレーナー・ボス','ばしょごとの てもち。 しるべもり・ライバル・かんぶ'],['trials','しれん・あかし','しるべもり 8にん と 体験版の しれん'],['quests/'+camp,'いらい','たのむ ひと・じょうけん・てじゅん・ほうび'],['collect','あつめもの・やりこみ','とくべつな であい・もらえる モンスター・まきもの・めじるし・でんしょう'],['facility','しせつ・クリアご','かざしるべの やかた・うつろいの いせき・てあわせじょ・さいせん'],['maps/'+camp,'ばしょ','ちずと でいりぐち・どうぐ・トレーナー・みせ'],['data','データ','どうぐ・とくせい・せいかく・みせ']].map(([h,b,s])=>`<a href="#/${h}"><b>${b}</b><small>${s}</small></a>`).join('')}</div>`;
+};
+// ---------------------------------------------------------------- あそびかた
+R.guide=()=>{
+  const M=D.mech;
+  const sec=D.content.guide.map(s=>`<div class="card" id="s-${esc(s.id)}"><h3 style="margin-top:0">${esc(s.title)}</h3>${paras(s.text)}${GEN[s.id]?GEN[s.id]():''}</div>`).join('');
+  return `<h2>あそびかた</h2><p class="dim">${D.content.guide.map(s=>`<a href="#/guide" data-jump="s-${esc(s.id)}">${esc(s.title)}</a>`).join('・')}</p>${sec}`;
+};
+const pct=x=>`${Math.round(x*1000)/10}%`;
+const GEN={
+  difficulty:()=>table(['むずかしさ','せつめい','*トレーナー Lv（体験版）','*トレーナー Lv（ミハテ）','*がくしゅうのわ（体験版）','*がくしゅうのわ（ミハテ）'],D.mech.difficulty.map(d=>[`<b>${esc(d.n)}</b>`,esc(d.help),(d.delta>0?'+':'')+d.delta,(d.deltaMihate>0?'+':'')+d.deltaMihate,pct(d.share),pct(d.shareMihate)])),
+  types:()=>{const T=D.mech.types;return `<p class="note">たて（ひだり）が わざの タイプ、よこ（うえ）が うける がわの タイプ。 ◎ 2ばい・△ はんぶん・× きかない。</p><div class="scroll"><table class="chart"><thead><tr><th></th>${T.map(t=>`<th class="ch" style="color:${t.c}">${esc(t.n)}</th>`).join('')}</tr></thead><tbody>${T.map((a,i)=>`<tr><th class="rh">${tp(a.n)}</th>${D.mech.chart[i].map(v=>`<td class="${v===2?'v2':v===0.5?'vh':v===0?'v0':''}">${v===2?'◎':v===0.5?'△':v===0?'×':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`},
+  natures:()=>table(['せいかく','あがる','さがる'],D.mech.natures.map(n=>[esc(n.n),n.up?STJ[n.up]:'—',n.down?STJ[n.down]:'—'])),
+  growth:()=>table(['せいちょう',...D.mech.growthLevels.map(l=>'*Lv'+l)],D.mech.growth.map(g=>[esc({fast:'はやい',medium_fast:'ふつう',medium_slow:'ややおそい',slow:'おそい',erratic:'ふあんてい',fluctuating:'へんどう'}[g.g]),...g.exp.map(e=>e.toLocaleString())])),
+  shiny:()=>{const c=D.mech.chain;return `<ul><li>いろちがいの きほんの かくりつ: 1/${Math.round(1/c.base)}</li>${c.tiers.map(([n,m])=>`<li>おなじ しゅるいに ${n}かい いじょう つづけて であう（れんさ）と ${m}ばい</li>`).join('')}<li>${itA(c.charm)}を もっていると さらに ${c.charmMult}ばい</li></ul>`},
+  daycare:()=>{const d=D.mech.daycare;return `<ul><li>あずけられる かず: ${d.max}ひき。 ${d.check}ぽ ごとに タマゴが できるか しらべる（おなじ しゅるい ${pct(d.same)}・ちがう しゅるい ${pct(d.other)}）</li><li>かくれとくせいの うけつぎ: ${pct(d.hidden)}</li><li>${itA(d.charm)}を もたせると せいかくが うけつがれる</li><li>タマゴが はやく かえる とくせい: ${d.warm.map(esc).join('・')}（てもちに いれておく）</li><li>ひきとりの おかね: ${money(d.fee[0])} ＋ のびた レベル ×${money(d.fee[1])}</li></ul><p class="note">タマゴの グループ: ${Object.values(d.groups).map(esc).join('・')}</p>`},
+  research:()=>{const r=D.mech.research;return table(['しらべた こと','*1かいの てん','*じょうげん'],Object.entries(r.points).map(([k,v])=>[{seen:'みた',caught:'つかまえた',defeated:'たおした',evolved:'しんかさせた',seenNight:'よるに みた',seenWeather:'てんきの ひに みた',hatched:'タマゴから かえした'}[k]||k,v.pts,v.cap]))+`<p>ちょうさレベル 1〜5 に いる てん: ${r.levels.join('・')}。 レベル ${r.reveal.habitat} で すむ ばしょ、${r.reveal.time} で でる じかん、${r.reveal.weather} で すきな てんき、${r.reveal.items} で もっている どうぐが ずかんに でる。</p><p>ちょうさレベルの ごうけいで もらえる ほうび（そくずいん）: ${r.rewards.map(x=>`${x.total}: ${x.items.map(([i,n])=>itA(i,n)).join('・')}`).join(' ／ ')}</p>`},
+  ride:()=>{const r=D.mech.ride;return `<ul><li>はやさ: あるく ${r.speed.walk}・はしる ${r.speed.run}・のりくら ${r.speed.ride}（ドット／フレーム）</li><li>のっていると くさむらで であう かくりつ ×${r.enc}</li><li>のれる モンスター（${r.mounts.length}しゅ）: ${r.mounts.map(id=>mon(id,24)).join(' ')}。 いなければ かしだしの ${mon(r.loaner,24)}</li></ul>`},
+  tools:()=>`${table(['ちけい','ヒント（もっていない とき）'],Object.entries(D.mech.tools.hint).map(([k,v])=>[esc({thorn:'とげの しげみ',cracked:'ひびの いわ',vine:'つたの かべ',softsand:'やわらかい すな',deepsnow:'ふかい ゆき',gate:'うちがわの もん',climb:'のぼりば',glide:'とびだしだい',dive:'もぐれる ふち'}[k]||k),esc(v)]))}<p class="note">ひびの いわを くだくと ${pct(D.mech.tools.rockChance)}で どうぐ: ${D.mech.tools.rockDrops.map(r=>itA(r.item)).join('・')}</p>`,
+  time:()=>{const M=D.mech;return `${table(['じかんたい','じこく'],[['あさ','5:00〜9:59'],['ひる','10:00〜16:59'],['ゆうがた','17:00〜18:59'],['よる','19:00〜4:59']])}<p>しお: みちしお 0:00〜5:59・12:00〜17:59 ／ ひきしお 6:00〜11:59・18:00〜23:59（あめ・あらしの ひは いちにちじゅう みちしお）。 しおの ある ちいき: ${M.tideAreas.join('・')}</p>${table(['ちいき','てんきの でやすさ'],Object.entries(M.areaWeather).map(([a,rs])=>{const t=rs.reduce((x,r)=>x+r.weight,0);return [esc(a),rs.map(r=>`${esc(M.weather[r.w]||r.w)} ${Math.round(r.weight/t*100)}%`).join('・')]}))}`},
+  outbreak:()=>{const o=D.mech.outbreak;return `<p>まいにち 1〜2か所で ある しゅるいが でる わりあいの ${pct(o.share)}に なる。 えらばれる くいきと いる あかしの かず: ${Object.entries(o.minBadges).map(([a,b])=>`${esc(D.areaName[a]||a)}（${b}こ〜）`).join('・')}</p>`},
+  relief:()=>{const r=D.mech.relief;return `<ul><li>やせいに かつと レベル×${r.prize}リン</li><li>ぜんめつ しても ${money(r.keep)}は のこる</li><li>カプセルが ${r.capsBelow}こ より すくないと、 いちにち 1かい ${r.capsTo}こまで もらえる（いこいのいえ）</li></ul>`},
+  wilditem:()=>`<p>やせいの モンスターが どうぐを もっている かくりつ: ${pct(D.mech.wildItem)}</p>`,
+};
+// ---------------------------------------------------------------- こうりゃく
+R.walk=(c)=>{camp=c||camp;const chs=D.content.walk[camp]||[];const cc=C();
+  return `<h2>こうりゃくの ながれ（${campName(camp)}）</h2>${campSeg('walk')}
+<div class="card"><p class="dim">しょうの いちらん: ${chs.map(ch=>`<a href="#/walk/${camp}" data-jump="ch-${esc(ch.id)}">${esc(ch.title)}</a>`).join('・')}</p><p class="note">「つぎの もくてき」は メニューに でる ことばです。 ばしょの なまえを おすと ちず・トレーナー・どうぐの ページへ。 ボスの しょうたいなど だいじな ところは たたんで あります。</p></div>
+${chs.map(ch=>chapterHtml(ch,cc)).join('')}`};
+function recLv(ch){const lv=[];for(const id of ch.bosses||[]){const t=I.tr[id];if(t)lv.push([t,t.tiers?t.tiers.map(x=>[x.b,maxLv(x.party)]):[[null,maxLv(t.party)]]])}return lv}
+function chapterHtml(ch,cc){
+  const goals=ch.goals.map(k=>I.goal[camp+':'+k]).filter(Boolean);
+  const maps=cc.maps.filter(m=>ch.areas.includes(m.area)).map(m=>m.id);
+  const trs=cc.trainers.filter(t=>!t.boss&&t.where.some(w=>maps.includes(w.map)));
+  const items=maps.flatMap(id=>(I.map[id]?.items||[]).map(it=>({...it,map:id})));
+  const lv=recLv(ch);
+  return `<section class="card" id="ch-${esc(ch.id)}"><h3 style="margin-top:0">${esc(ch.title)}${ch.badges?` <span class="tag">${esc(ch.badges)}</span>`:''}</h3>${paras(ch.intro)}
+${lv.length?`<p><b>ボスと おすすめレベル</b>（エースの レベル。むずかしさ「ふつう」は −3）</p><ul>${lv.map(([t,ls])=>`<li>${trA(t.id)}: ${ls.map(([b,l])=>b==null?`Lv${l}`:`あかし${b}こで Lv${l}`).join('・')}</li>`).join('')}</ul>`:''}
+${goals.map(g=>`<div class="step"><div class="gt">▶ ${esc(fillName(g.text))}${g.target?` <span class="dim">→ ${mapA(g.target)}</span>`:''}</div>${paras(D.content.goalNotes[camp+':'+g.key])}</div>`).join('')}
+${paras(ch.notes)}
+${(ch.spoilers||[]).map(s=>`<details class="spoil"><summary>${esc(s.title)}</summary>${paras(s.text)}</details>`).join('')}
+<details><summary>この しょうの ばしょ（${maps.length}か所）・トレーナー ${trs.length}にん・どうぐ ${items.length}こ</summary>
+<p>${maps.map(mapA).join('・')}</p>
+${table(['トレーナー','ばしょ','*Lv'],trs.map(t=>[trA(t.id),[...new Set(t.where.map(w=>w.map))].filter(m=>maps.includes(m)).map(mapA).join('・'),t.tiers?t.tiers.map(x=>maxLv(x.party)).join('/'):maxLv(t.party)]))}
+${table(['どうぐ','ばしょ',''],items.map(it=>[itA(it.item,it.n),mapA(it.map)+` <small class="dim">(${it.x},${it.y})</small>`,it.hidden?'<span class="tag">かくれ</span>':'']))}
+</details></section>`}
+// ---------------------------------------------------------------- 詰まったとき
+R.stuck=(c)=>{camp=c||camp;const cc=C();
+  const faq=D.content.faq.map(f=>`<details><summary>${esc(f.q)}</summary>${paras(f.a)}</details>`).join('');
+  let grp=null;
+  const rows=cc.goals.map(g=>{const area=I.map[g.target]?.area;let h='';if(area&&area!==grp){grp=area;h=`<h3>${esc(D.areaName[area]||area)}</h3>`}
+    const notes=D.content.goalNotes[camp+':'+g.key];
+    return `${h}<div class="card goal" id="g${g.i}"><span class="n">${g.i+1}</span><div><b>${esc(fillName(g.text))}</b>${g.target?` <span class="dim">→ ${mapA(g.target)}</span>`:''}
+<p class="note">${g.when?`でる じょうけん: ${esc(g.when)}。 `:''}おわる じょうけん: ${esc(g.until)}${g.group?'（この ぐみは すきな じゅんばんで）':''}</p>${notes?paras(notes):'<p class="dim">（てじゅんの かいせつ なし）</p>'}</div></div>`}).join('');
+  return `<h2>つまったとき（${campName(camp)}）</h2>${campSeg('stuck')}<h3>よくある つまずき</h3>${faq||'<p class="dim">なし</p>'}<h3>つぎの もくてき ぜんぶ（${cc.goals.length}）</h3><p class="note">メニューの「つぎの もくてき」は この ひょうの うえから じゅんに、 まだ おわっていない ものが でます。</p>${rows}`};
+// ---------------------------------------------------------------- しかけ
+R.puzzles=()=>{const ps=D.content.puzzles;const autoMaps=[...new Set(D.auto.map(a=>a.map))].filter(m=>!ps.some(p=>p.map===m));
+  return `<h2>しかけの とき方</h2><div class="grid">${ps.map(p=>`<a class="card" style="text-decoration:none;color:inherit;display:block" href="#/puzzle/${esc(p.id)}"><b>${esc(p.title)}</b><br><small class="dim">${campName(p.c)}・${esc(mapName(p.map))}${p.need?`・${esc(p.need)}`:''}</small></a>`).join('')}</div>
+<h3>ほかの しかけ（データから）</h3><p class="note">かぜみち・とびだしだい・きり などの こたえを マップの データから そのまま だしています。</p>${table(['ばしょ','しかけ'],autoMaps.map(m=>[mapA(m),[...new Set(D.auto.filter(a=>a.map===m).map(a=>AUTOK[a.kind]))].join('・')]))}`};
+const AUTOK={fog:'まよいぎり',wind:'かぜみち・はやせ',ukiiwa:'うきいわ',updraft:'じょうしょうきりゅう',beam:'ひかりの すじ',tide:'すいい',ice:'こおり',glide:'とびだしだい'};
+R.puzzle=(id)=>{const p=I.pz[id];if(!p)return '<p>みつからない</p>';const auto=p.auto?D.auto.filter(a=>a.map===p.map):[];const ice=D.puzzleIce?.[p.id]||[];
+  return `<h2>${esc(p.title)}</h2><p><span class="tag">${campName(p.c)}</span>${mapA(p.map)}${p.need?` <span class="tag gold">いるもの: ${esc(p.need)}</span>`:''}</p>
+<div class="card"><h3 style="margin-top:0">しくみ</h3>${paras(p.how)}<h3>こたえ</h3><ol>${p.steps.map(s=>`<li>${rich(s)}</li>`).join('')}</ol></div>
+${ice.length?`<div class="card"><h3 style="margin-top:0">すべりかた（データから けいさん）</h3><p class="note">（x,y）は マスの ばしょ。 「→みぎ」は その むきに 1かい すべりだす こと（とまるまで すべります）。 ちずの みずいろの せんが みち。</p><ul>${ice.map(x=>`<li><b>${esc(x.label)}</b>: ${esc(x.text)}</li>`).join('')}</ul></div>`:''}
+${auto.length?`<div class="card"><h3 style="margin-top:0">データから つくった こたえ</h3><ul>${auto.map(a=>`<li>${esc(a.text)}${a.cond?` <span class="dim">${esc(a.cond)}</span>`:''}</li>`).join('')}</ul></div>`:''}
+${mapCanvasHtml(p.map,{auto:p.auto,hi:p.hi,ice:ice.map(x=>x.path)})}`};
+// ---------------------------------------------------------------- トレーナー
+R.trainers=(c)=>{camp=c||camp;const cc=C();
+  const by={};for(const t of cc.trainers){const m=t.where[0]?.map;const a=m?I.map[m]?.area:'event';(by[a||'event']??=[]).push(t)}
+  const order=[...cc.areas.map(a=>a.id),'event'];
+  return `<h2>トレーナー・ボス（${campName(camp)}）</h2>${campSeg('trainers')}
+<div class="card"><p>ぜんぶで ${cc.trainers.length}にん（ボス ${cc.trainers.filter(t=>t.boss).length}・しれんの でし ${cc.trainers.filter(t=>t.trial).length}）。 むずかしさで レベルが かわります: ${D.mech.difficulty.map(d=>`${esc(d.n)} ${camp==='mihate'?(d.deltaMihate>0?'+':'')+d.deltaMihate:(d.delta>0?'+':'')+d.delta}`).join('・')}。 ボスの どりょくちは「ふつう」で はんぶん。 「あかし Nこ」の だんは いどんだ ときの あかしの かずで てもちが かわる（じゆうな じゅんばんの まくの しれんなど）。</p>
+<p><label><input type="checkbox" id="bossOnly"> ボスだけ</label></p></div>
+${order.filter(a=>by[a]).map(a=>`<details${a===order[0]?' open':''}><summary>${esc(a==='event'?'イベント・とくべつ':(D.areaName[a]||a))}（${by[a].length}）</summary>${table(['トレーナー','ばしょ','てもち','*Lv'],by[a].map(t=>[`${t.boss?'<span class="tag red">ボス</span>':''}${t.double?'<span class="tag">ダブル</span>':''}${trA(t.id)}`,[...new Set(t.where.map(w=>w.map))].map(mapA).join('・')||'<span class="dim">イベント</span>',(t.tiers?t.tiers.at(-1).party:t.party).map(m=>sprite(m.sp,28)).join(''),t.tiers?t.tiers.map(x=>maxLv(x.party)).join('/'):maxLv(t.party)]))}</details>`).join('')}`};
+R.tr=(id)=>{const t=I.tr[id];if(!t)return '<p>みつからない</p>';
+  const cc=D.camps.find(c=>c.trainers.includes(t));const tierName=b=>`あかし ${b}こ`;
+  return `<h2>${esc(trName(t))}</h2><p><span class="tag">${campName(cc.id)}</span>${t.boss?'<span class="tag red">ボス</span>':''}${t.trial?'<span class="tag gold">しれんの でし</span>':''}${t.double?'<span class="tag">ダブルバトル</span>':''}</p>
+<div class="card"><dl class="kv"><dt>ばしょ</dt><dd>${t.where.length?t.where.map(w=>`${mapA(w.map)}${w.x!=null?` <small class="dim">(${w.x},${w.y})</small>`:''} <span class="dim">${{eye:'めが あうと',talk:'はなしかけると',event:'イベント'}[w.how]}</span>${w.note?` <small>${esc(w.note)}</small>`:''}${w.partner?` <span class="tag">みかた: ${esc(D.partners.find(p=>p.id===w.partner)?.name||w.partner)}</span>`:''}`).join('<br>'):'<span class="dim">イベントで たたかう（こうりゃくの ながれを みてね）</span>'}</dd>
+<dt>AI</dt><dd>${t.ai}${camp==='trial'||true?' <small class="dim">（しんげきでは +1。さいだい 3）</small>':''}</dd>${t.prize?`<dt>しょうきん</dt><dd>さいごの 1ぴきの Lv × ${t.prize}</dd>`:''}${t.items.length?`<dt>つかう どうぐ</dt><dd>${t.items.map(esc).join('・')}</dd>`:''}
+<dt>ことば</dt><dd>${esc(t.intro)}</dd></dl></div>
+${t.tiers?t.tiers.map(x=>`<div class="card"><h3 style="margin-top:0">${tierName(x.b)} いじょうで いどむと</h3>${partyHtml(x.party)}</div>`).join('')+`<details><summary>よびの てもち（だんに あてはまらない とき）</summary>${partyHtml(t.party)}</details>`:`<div class="card"><h3 style="margin-top:0">てもち</h3>${partyHtml(t.party)}</div>`}
+<p class="note">むずかしさで レベルが かわる: ${D.mech.difficulty.map(d=>{const dl=t.id.startsWith('mh_')?d.deltaMihate:d.delta;return `${esc(d.n)} ${dl>0?'+':''}${dl}`}).join('・')}</p>`};
+// ---------------------------------------------------------------- 試練
+R.trials=()=>{
+  const sec=(c)=>{const cc=D.camps.find(x=>x.id===c);const bs=D.badges.filter(b=>b.c===c);
+    return bs.map(b=>{const where=cc.maps.find(m=>m.npcs.some(n=>n.ev.some(e=>e.k==='badge'&&e.id===b.id)));const info=D.content.trials?.[b.id];
+      const leader=info?.leader?I.tr[info.leader]:null;
+      return `<div class="card"><h3 style="margin-top:0">${badgeSvg(b,40)}${esc(b.name)} <span class="tp" style="background:${b.color}">${esc(b.type)}</span></h3>
+<dl class="kv"><dt>ばしょ</dt><dd>${where?mapA(where.id):'—'}</dd>${leader?`<dt>あいて</dt><dd>${trA(leader.id)}（${leader.tiers?leader.tiers.map(x=>`あかし${x.b}こ: Lv${maxLv(x.party)}`).join('・'):'Lv'+maxLv(leader.party)}）</dd>`:''}${info?.puzzle?`<dt>しかけ</dt><dd>${rich(info.puzzle)}</dd>`:''}${info?.reward?`<dt>ほうび</dt><dd>${rich(info.reward)}</dd>`:''}</dl>${paras(info?.text)}</div>`}).join('')};
+  return `<h2>しれん・あかし</h2><p class="note">ミハテの しるべもりは じゆうな じゅんばんの まく（第1幕・第2幕・第3幕）ごとに、 いどんだ ときの あかしの かずで てもちが かわります（トレーナーの ページで だんごとに みられます）。</p><h3>ミハテ: しるべもり 8にん</h3>${sec('mihate')}<h3>体験版: しれんの あるじ 8にん</h3>${sec('trial')}`};
+// ---------------------------------------------------------------- 依頼
+R.quests=(c)=>{camp=c||camp;const cc=C();
+  return `<h2>いらい（${campName(camp)}）</h2>${campSeg('quests')}<div class="card"><p>ぜんぶで ${cc.quests.length}（ものがたりの いらい ${cc.quests.filter(q=>q.story).length}・まいにち ${cc.quests.filter(q=>q.repeat==='daily').length}・まいしゅう ${cc.quests.filter(q=>q.repeat==='weekly').length}）。 いらいばんの ものは ばんの まえで しらべると うけられます。</p></div>
+${table(['いらい','しゅるい','たのむ ひと','うけられる じょうけん','ほうび'],cc.quests.map(q=>[`${qA(q.id)}${q.repeat?` <span class="tag">${q.repeat==='daily'?'まいにち':'まいしゅう'}</span>`:''}${q.story?' <span class="tag gold">ものがたり</span>':''}`,esc(KIND[q.kind]||q.kind),`${esc(q.giver.name)}<br><small class="dim">${mapA(q.giver.map)}</small>`,esc(q.unlock||'—'),rewardHtml(q.reward)]))}`};
+const rewardHtml=r=>[...r.items.map(([i,n])=>itA(i,n)),r.money?money(r.money):'',r.research?`ちょうさ +${r.research}`:''].filter(Boolean).join('・')||'—';
+R.q=(id)=>{const q=I.q[id];if(!q)return '<p>みつからない</p>';
+  return `<h2>${esc(q.title)}</h2><p><span class="tag">${esc(KIND[q.kind]||q.kind)}</span>${q.repeat?`<span class="tag">${q.repeat==='daily'?'まいにち':'まいしゅう'}</span>`:''}${q.story?'<span class="tag gold">ものがたりの いらい</span>':''}</p>
+<div class="card"><p>${esc(q.summary)}</p><dl class="kv"><dt>たのむ ひと</dt><dd>${esc(q.giver.name)}（${mapA(q.giver.map)}${q.giver.board?'の いらいばん':''}）</dd><dt>うけられる</dt><dd>${esc(q.unlock||'さいしょから')}</dd>
+${q.gives.length?`<dt>あずかる もの</dt><dd>${q.gives.map(([i,n])=>itA(i,n)).join('・')}</dd>`:''}${q.takes.length?`<dt>わたす もの</dt><dd>${q.takes.map(([i,n])=>itA(i,n)).join('・')}</dd>`:''}
+<dt>ほうび</dt><dd>${rewardHtml(q.reward)}</dd></dl>
+<h3>てじゅん</h3><ol>${q.steps.map(s=>`<li>${esc(s.text)}${s.where?` <span class="dim">→ ${mapA(s.where)}</span>`:''}${s.talk?`<br><small class="dim">${esc(s.talk.name||'')}に はなす${s.talk.take?`（${itName(s.talk.take[0])}を わたす）`:''}</small>`:''}${s.done?`<br><small class="dim">おわる じょうけん: ${esc(s.done)}</small>`:''}</li>`).join('')}</ol>${paras(D.content.questNotes?.[q.id])}</div>`};
+// ---------------------------------------------------------------- 道具
+R.item=(id)=>{const it=I.item[id];if(!it)return '<p>みつからない</p>';const ob=I.obtain[id]||[];
+  return `<h2>${esc(it.name)}</h2><p><span class="tag">${esc(POCKET[it.pocket]||it.pocket)}</span>${it.tmName?`<span class="tag">わざ: ${esc(it.tmName)}</span>`:''}</p><div class="card"><p>${esc(it.desc)}</p><dl class="kv"><dt>ねだん</dt><dd>${it.price?money(it.price)+`（うると ${money(Math.floor(it.price/2))}）`:'うっていない'}</dd></dl></div>
+<h3>てに いれる ほうほう（${ob.length}）</h3>${table(['ほうほう','ばしょ','メモ'],ob.map(o=>[esc(o.how),o.map?mapA(o.map)+(o.x!=null?` <small class="dim">(${o.x},${o.y})</small>`:''):'',o.note||'']))}`};
+// ---------------------------------------------------------------- 集めもの
+R.collect=()=>{
+  const out=[];const m=D.camps.find(c=>c.id==='mihate'),t=D.camps.find(c=>c.id==='trial');
+  // 図鑑
+  out.push(`<div class="card" id="c-dex"><h3 style="margin-top:0">ずかん</h3><p>ミハテずかん ${m.dex}しゅ ／ 体験版ずかん ${t.dex}しゅ ／ ぜんぶの しゅぞく ${Object.keys(D.species).length}（すがたちがいを ふくむ）。 くわしくは <a href="${esc(D.dexHref)}">モンスター ずかん</a>。</p>${paras(D.content.collectNotes?.dex)}</div>`);
+  // 特別な であい
+  for(const c of D.camps){
+    const sym=c.maps.flatMap(mp=>mp.symbols.map(s=>({...s,map:mp.id})));
+    const wild=c.maps.flatMap(mp=>mp.npcs.flatMap(n=>n.ev.filter(e=>e.k==='wild').map(e=>({...e,map:mp.id}))));
+    const gifts=c.maps.flatMap(mp=>mp.npcs.flatMap(n=>n.ev.filter(e=>e.k==='giveMon'||e.k==='starter').map(e=>({...e,map:mp.id,who:n.who}))));
+    const seen=new Set();const uniq=a=>a.filter(x=>{const k=JSON.stringify([x.sp,x.lv,x.map,x.choices]);if(seen.has(k))return false;seen.add(k);return true});
+    out.push(`<div class="card" id="c-special-${c.id}"><h3 style="margin-top:0">とくべつな であい・もらえる モンスター（${campName(c.id)}）</h3>
+${table(['モンスター','*Lv','ばしょ','どうやって'],[...uniq(sym).map(s=>[mon(s.sp),s.lv,mapA(s.map),`${s.legend?'<span class="tag red">でんせつ</span>':'<span class="tag">ぬし</span>'}はなしかけると しょうぶ${s.cond?`<br><small class="dim">${esc(s.cond)}</small>`:''}`]),
+ ...uniq(wild).map(w=>[mon(w.sp),w.lv,mapA(w.map),`${w.legend?'<span class="tag red">でんせつ</span>':''}イベントで しょうぶ${w.noCatch?'（この しょうぶでは つかまえられない）':''}`]),
+ ...uniq(gifts).map(g=>g.k==='starter'?[g.choices.map(x=>mon(x,28)).join(' '),'',mapA(g.map),'さいしょの 1ぴき（3びきから 1ぴき）']:[mon(g.sp),g.lv,mapA(g.map),`もらえる${g.who?`（${esc(g.who)}）`:''}`])])}
+${paras(D.content.collectNotes?.['special-'+c.id])}</div>`)}
+  // まきもの
+  const tms=D.items.filter(i=>i.pocket==='tm').sort((a,b)=>(a.tmNo??999)-(b.tmNo??999));
+  out.push(`<div class="card" id="c-tm"><h3 style="margin-top:0">わざの まきもの（${tms.length}）</h3>${table(['No.','まきもの','わざ','てに いれる ばしょ'],tms.map(i=>[i.tmNo??'—',itA(i.id),esc(i.tmName),(I.obtain[i.id]||[]).slice(0,4).map(o=>`${esc(o.how)} ${o.map?mapA(o.map):''}`).join('<br>')||'<span class="dim">—</span>']))}</div>`);
+  // だいじなもの
+  const keys=D.items.filter(i=>i.pocket==='key');
+  out.push(`<div class="card" id="c-key"><h3 style="margin-top:0">だいじなもの</h3>${table(['どうぐ','せつめい','てに いれる ばしょ'],keys.map(i=>[itA(i.id),`<small>${esc(i.desc)}</small>`,(I.obtain[i.id]||[]).slice(0,3).map(o=>`${esc(o.how)} ${o.map?mapA(o.map):''}`).join('<br>')||'<span class="dim">—</span>']))}</div>`);
+  // かくれた どうぐ
+  for(const c of D.camps){const hid=c.maps.flatMap(mp=>mp.items.filter(x=>x.hidden).map(x=>({...x,map:mp.id})));
+    out.push(`<details id="c-hidden-${c.id}"><summary>かくれた どうぐ（${campName(c.id)}・${hid.length}こ）</summary><p class="note">みえない どうぐは その マスの まえで しらべると みつかります。 ざひょうは ちずの ひだりうえが (0,0)。</p>${table(['どうぐ','ばしょ','ざひょう','じょうけん'],hid.map(x=>[itA(x.item,x.n),mapA(x.map),`${x.x},${x.y}`,esc(x.cond)]))}</details>`)}
+  // めじるし・伝承
+  out.push(`<div class="card" id="c-lm"><h3 style="margin-top:0">めじるし（とうはりつ・ミハテ ${m.landmarks.length}か所）</h3><p>そくずちょうを もっていると、 めじるしを しらべた ときに かきこまれます。 とうはりつ ＝（はいった ばしょ ＋ みつけた めじるし）÷（ばしょの かず ＋ めじるしの かず）。 いえや どうくつの なかは そとの ばしょと ひとまとめに かぞえる。</p>${table(['ばしょ','*かず','めじるし（ざひょう）'],m.maps.filter(mp=>mp.landmarks.length).map(mp=>[mapA(mp.id),mp.landmarks.length,mp.landmarks.map(l=>`<small>(${l.x},${l.y}) ${esc(l.what||'')}</small>`).join('<br>')]))}${(()=>{const found=new Set(m.maps.flatMap(mp=>mp.landmarks.map(l=>l.id)));const miss=m.landmarks.filter(l=>!found.has(l));return miss.length?`<p class="note">ばしょを データから きめられなかった めじるし（${miss.length}）: ${miss.map(esc).join('・')}${paras(D.content.collectNotes?.lmMissing)}</p>`:''})()}</div>`);
+  out.push(`<div class="card" id="c-lore"><h3 style="margin-top:0">でんしょう（${D.lore.length}）</h3><p class="note">いしぶみ・ふるい ちず・にっし。 よむと そくずちょうの「うしなわれた ちず」が うまっていきます。 なかみは ネタバレなので たたんで あります。</p>${table(['#','しゅるい','ばしょ',''],D.lore.map(l=>[l.n,esc(l.title),`${l.map?mapA(l.map):''} <small class="dim">${esc(l.where)}</small>`,`<details class="spoil" style="margin:0"><summary>ことば</summary>${esc(l.phrase)}</details>`]))}</div>`);
+  out.push(paras(D.content.collectNotes?.end));
+  return `<h2>あつめもの・やりこみ</h2>${out.join('')}`};
+// ---------------------------------------------------------------- 施設
+R.facility=()=>{const F=D.facility,U=D.utsuroi;const setRow=s=>[mon(s.sp,28),esc(s.ab),itA(s.it),esc(s.na),esc(s.ev),s.mv.map(esc).join('・')];
+  const H=['モンスター','とくせい','もちもの','せいかく','どりょくち','わざ'];
+  return `<h2>しせつ・クリアご</h2>${paras(D.content.facilityNotes?.intro)}
+<div class="card" id="f-kaza"><h3 style="margin-top:0">${esc(F.name)}（バトルしせつ）</h3>${paras(D.content.facilityNotes?.facility)}
+${table(['ルール','*かず','*レベル','*1ラウンド'],F.rules.map(r=>[r.format==='single'?'シングル':'ダブル',r.team,r.level,r.round]))}
+<h4>ルール（${F.modes.length}しゅるい）</h4>${table(['ルール','だせる モンスター','とくちょう'],F.modes.map(md=>[`<b>${esc(md.name)}</b>`,md.mihateOnly?`ミハテずかんの モンスターだけ。 だせない: ${md.banned.map(x=>mon(x,24)).join(' ')}`:md.rental?'かりた モンスターで たたかう（てもちは つかわない）':md.banned.length?`${md.maxBst?`しゅぞくちの ごうけい ${md.maxBst} いかだけ。 `:''}だせない: ${md.banned.map(x=>mon(x,24)).join(' ')}`:'すべて だせる（でんせつ・まぼろしも）',
+ md.rental?'6ぴきの かしだしから えらぶ。 かつたびに たおした あいての 1ぴきと こうかん できる（おなじ しゅるい・おなじ もちものは かさねられない）':md.ubers?'ランク4〜5の あいてに でんせつの モンスターが まざる':md.id==='mihate'?'ミハテの やかた（ロビーの べつの うけつけ）で いどむ':md.id==='open'?'つうじょうの ルール。 あるじに かつと トレーナーカードに しるし':'']))}
+<p class="note">ほかの ルールの あるじの しるしは きろくの いたに のこります（トレーナーカードは かざしるべの ルールだけ）。 きろくは ルール・シングル／ダブルごとに べつ。 BP は ぜんぶ ひとつに たまる。</p>
+${table(['*ラウンド','*あいての つよさ','*AI','*AI（ダブル）','どりょくち','どりょくち（ダブル）'],F.rounds.map(r=>[r.r,r.tier,r.ai,r.aiD,`${Math.round(r.ev*100)}%`,`${Math.round(r.evD*100)}%`]))}
+<p>もらえる BP: ${F.pts.map(p=>`${p.n}せんめ ${p.total}${p.master?`（あるじ${p.master==='silver'?'・ぎん':'・きん'}）`:''}`).join('・')}</p>
+<details><summary>あるじ ${esc(F.master.name)} の てもち（ルールごと）</summary>${F.modes.filter(md=>!md.rental||true).map(md=>`<h4>${esc(md.name)}</h4>${[['silver','シングル ぎん（21せんめ）'],['gold','シングル きん（49せんめ）'],['dsilver','ダブル ぎん'],['dgold','ダブル きん']].map(([k,n])=>`<h4 class="dim" style="font-size:13px">${n}</h4>${table(H,md.teams[k].map(setRow))}`).join('')}`).join('')}</details>
+<details><summary>BP の こうかん</summary>${F.exchange.map(tab=>`<h4>${esc(tab.name)}</h4>${table(['しなもの','*BP'],tab.items.map(x=>[itA(x.id),x.cost]))}`).join('')}</details></div>
+<div class="card" id="f-train"><h3 style="margin-top:0">きたえや（いくせいの うけつけ）</h3><p>${esc(F.name)}の ロビーの みぎの カウンター。 おだいは いらない。</p><ul><li>どりょくち: ${F.evPresets.map(p=>esc(p.label)).join('・')} を 1かいで、 または のうりょくごとに ±4・±28 ずつ</li><li>せいかく: ぜんぶの せいかくから えらびなおせる</li><li>とくせい: かくれとくせいを ふくめて じゆうに きりかえ</li><li>わざ: おぼえる わざ・タマゴわざ・おぼえられる まきものの わざを いちらんから すぐ おぼえる</li><li>そのほか: こうげき・すばやさの こたいち 0 きりかえ、 レベル 50・100 へ すぐ あげる</li></ul>${paras(D.content.facilityNotes?.train)}</div>
+<div class="card" id="f-utsuroi"><h3 style="margin-top:0">うつろいの いせき</h3>${paras(D.content.facilityNotes?.utsuroi)}
+<ul><li>ルール: ${esc(U.rules.motikomi)}（てもち ${U.motikomi.min}〜${U.motikomi.max}ひき・Lv${U.motikomi.level}に そろえる）／ ${esc(U.rules.genchi)}（Lv${U.rental.level}の モンスターを ${U.rental.choices}ひきから 1ぴき かりて、 なかで つかまえて そだてる）</li>
+<li>ばしょの えらびかた: ${esc(U.modes.daily)}（ひづけで きまる。 だれでも おなじ かたち）／ ${esc(U.modes.free)}（はいるたびに かわる）</li>
+<li>${U.restEvery}かいごとに やすみの へや、 ${U.masterEvery}かいごとに いせきの ぬし</li>
+<li>はじめの バッグ: もちこみ ${Object.entries(U.startBag.motikomi).map(([i,n])=>itA(i,n)).join('・')} ／ げんち ${Object.entries(U.startBag.genchi).map(([i,n])=>itA(i,n)).join('・')}</li>
+<li>まけると かけらは ${Math.round(U.lossKeep*100)}%（きりあげ）だけ もちかえる。 じぶんで でれば ぜんぶ</li>
+<li>いせきだけの モンスター: ${U.ruinsOnly.map(x=>mon(x,24)).join(' ')}（${mon('utsushimi',24)}は ${U.utsushimiFloor}かい から）</li></ul>
+${table(['*かい','*かいに ついた かけら','*ぬしを しずめた かけら','*やせい Lv（もちこみ）','*やせい Lv（げんち）'],U.shards.map((s,i)=>[s.f,s.floor,s.master??'—',U.levels[i]?.m.join('〜'),U.levels[i]?.g.join('〜')]))}
+<p>しらべびと（トレーナー）に かつと かけら ${U.shardTrainer}。 しょうごう: ${U.titles.map(t=>`${t.floor}かい「${esc(t.title)}」`).join('・')}</p>
+${table(['こうかんの しなもの','*かけら','でる じょうけん'],U.exchange.map(e=>[e.kind==='mon'?mon(e.id)+` Lv${e.level}`:itA(e.id),e.price,e.needBest?`${e.needBest}かい まで いった ことが ある`:'']))}
+<p>かせきは ${Object.entries(U.fossils).map(([f,s])=>`${itA(f)} → ${mon(s,24)}`).join('・')}（Lv${U.fossilLevel}）に よみがえる。</p></div>
+${(D.content.facilityNotes?.more||[]).map(s=>`<div class="card"><h3 style="margin-top:0">${esc(s.title)}</h3>${paras(s.text)}</div>`).join('')}`};
+// ---------------------------------------------------------------- 場所
+R.maps=(c)=>{camp=c||camp;const cc=C();
+  return `<h2>ばしょ（${campName(camp)}）</h2>${campSeg('maps')}<p class="note">くいきごとの マップ。 ⌂ は いえ・へや、 ✈ は ${camp==='trial'?'かぜのはね':'しるべわたり'}で とべる まち。</p>
+${cc.areas.map(a=>`<details${a===cc.areas[0]?' open':''}><summary>${esc(a.name)}（${a.maps.length}）</summary>${paras([D.content.areaNotes[camp+':'+a.id]].filter(Boolean))}<div class="cols">${a.maps.map(id=>{const m=I.map[id];if(!m)return '';return `<div>${m.indoor?'⌂ ':''}${mapA(id)}${m.fly?' ✈':''} <small class="dim">${[m.trainers.length?`トレーナー${m.trainers.length}`:'',m.items.length?`どうぐ${m.items.length}`:'',m.slots.length?`やせい${new Set(m.slots.map(s=>s.sp)).size}`:''].filter(Boolean).join('・')}</small></div>`}).join('')}</div></details>`).join('')}`};
+R.map=(id)=>{const m=I.map[id];if(!m)return '<p>みつからない</p>';
+  const back=Object.values(I.map).filter(o=>o.links.some(l=>l.to===id)&&!m.links.some(l=>l.to===o.id));
+  const svc=m.npcs.filter(n=>n.ev.some(e=>['shop','heal','pc','give','giveMon','relearn','battle','wild','questStart','badge'].includes(e.k)));
+  const shops=m.npcs.filter(n=>Object.keys(n.shops).length);
+  const evText=e=>({shop:'みせ',heal:'かいふく',pc:'ボックス',relearn:'わざを おもいださせる',give:`${itA(e.item,e.n)}${e.b!=null?`<small class="dim">（あかし${e.b}こ の とき）</small>`:''}`,giveMon:`${mon(e.sp,24)} Lv${e.lv}を くれる`,battle:`${trA(e.id)}と しょうぶ`,wild:`${mon(e.sp,24)} Lv${e.lv}と しょうぶ`,questStart:`いらい ${qA(e.id)}`,badge:`${badgeA(e.id)}`}[e.k]||'');
+  const pz=D.content.puzzles.filter(p=>p.map===id);
+  return `<h2>${esc(mapName(id))}</h2><p><span class="tag">${campName(m.c)}</span><span class="tag">${esc(D.areaName[m.area]||m.area)}</span>${m.fly?'<span class="tag grn">✈ とべる</span>':''}${m.dark?'<span class="tag">くらい</span>':''}${m.weather?`<span class="tag">いつも ${esc(D.mech.weather[m.weather]||m.weather)}</span>`:''}${m.feat.map(f=>`<span class="tag gold">${esc(f)}</span>`).join('')}</p>
+${paras(D.content.mapNotes?.[id])}${pz.length?`<p>しかけの とき方: ${pz.map(p=>`<a href="#/puzzle/${esc(p.id)}">${esc(p.title)}</a>`).join('・')}</p>`:''}
+${mapCanvasHtml(id,{auto:true})}
+<div class="card"><h3 style="margin-top:0">つながり</h3><p>${m.links.map(l=>`${mapA(l.to)} <small class="dim">${esc(l.how)}</small>`).join('・')||'—'}${back.length?`<br><small class="dim">ほかから くる: ${back.map(o=>mapA(o.id)).join('・')}</small>`:''}</p></div>
+${m.trainers.length?`<div class="card"><h3 style="margin-top:0">トレーナー（${m.trainers.length}）</h3>${table(['トレーナー','ざひょう','てもち','*Lv'],m.trainers.map(o=>{const t=I.tr[o.id];return [trA(o.id)+(t?.boss?' <span class="tag red">ボス</span>':''),`${o.x},${o.y}`+(o.sight===0?' <small class="dim">はなしかけると</small>':''),t?(t.tiers?t.tiers.at(-1).party:t.party).map(x=>sprite(x.sp,28)).join(''):'',t?(t.tiers?t.tiers.map(x=>maxLv(x.party)).join('/'):maxLv(t.party)):'']}))}</div>`:''}
+${m.items.length?`<div class="card"><h3 style="margin-top:0">おちている どうぐ（${m.items.length}）</h3>${table(['どうぐ','ざひょう','','じょうけん'],m.items.map(x=>[itA(x.item,x.n),`${x.x},${x.y}`,x.hidden?'<span class="tag">かくれ</span>':'',esc(x.cond)]))}</div>`:''}
+${svc.length?`<div class="card"><h3 style="margin-top:0">ひと・しらべる もの</h3><p class="note">だいほんを ためして ひろった ものです（ものがたりの すすみぐあいで かわります）。</p>${table(['ざひょう','だれ','できること'],svc.map(n=>[n.kind==='onEnter'?'はいると':`${n.x},${n.y}`,esc(n.who||({npc:'ひと',decor:'しらべる もの',trigger:'ふむと',pen:'かこい'}[n.kind]||'')),[...new Set(n.ev.map(evText).filter(Boolean))].join('・')]))}</div>`:''}
+${shops.map(n=>`<div class="card"><h3 style="margin-top:0">みせ（${esc(n.who||'みせ')}）</h3>${shopHtml(n.shops)}</div>`).join('')}
+${m.slots.length?`<div class="card"><h3 style="margin-top:0">やせいの モンスター</h3>${m.lift.length?`<p class="note">あかしの かずで レベルが あがる: ${m.lift.map(l=>`${l.b}こ +${l.add}`).join('・')}（しんかの レベルを こえると しんかした すがたで でる）</p>`:''}${table(['モンスター','ほうほう','*レベル','*わりあい','じょうけん'],m.slots.map(s=>[mon(s.sp,28),esc(s.how),`${s.min}${s.max!==s.min?'〜'+s.max:''}`,s.pct+'%',`<small>${esc(s.when)}</small>`]))}</div>`:''}
+${m.symbols.length?`<div class="card"><h3 style="margin-top:0">ぬし・でんせつ</h3>${table(['モンスター','*Lv','ざひょう',''],m.symbols.map(s=>[mon(s.sp),s.lv,`${s.x},${s.y}`,esc(s.cond)]))}</div>`:''}
+${m.signs.length?`<details><summary>たてふだ・めじるし（${m.signs.length}）</summary>${table(['ざひょう','ことば'],m.signs.map(s=>[`${s.x},${s.y}`,`${s.landmark?'<span class="tag grn">めじるし</span>':''}${s.board?'<span class="tag gold">いらいばん</span>':''}${esc(s.text)}`]))}</details>`:''}`};
+function shopHtml(sh){const ks=Object.keys(sh).map(Number);const all=[...new Set(ks.flatMap(k=>sh[k]))];
+  return table(['しなもの','*ねだん',...(ks.length>1?['でる']:[])],all.map(i=>{const from=ks.find(k=>sh[k].includes(i));return [itA(i),I.item[i]?.price?I.item[i].price.toLocaleString():'—',...(ks.length>1?[from?`あかし ${from}こ〜`:'さいしょから']:[])]}))+(D.camps.some(c=>c.id==='mihate')?'<p class="note">しんげきでは かいふくの くすりが 1.5ばいの ねだん。</p>':'')}
+// ---------------------------------------------------------------- 地図（文字の 地形から えがく）
+const TILEC={'.':'#7cc46a',',':'#72b862','*':'#8fd27a','"':'#3e9a4a','=':'#d8c08a','~':'#4a90d8','T':'#2d6b34','#':'#8a6a3a','S':'#b08850','o':'#8a8a8a','R':'#9a9080','p':'#c8c0b0','s':'#ecd9a0','n':'#f4f6fa','c':'#8a7a68','g':'#b09068','a':'#7a7a78','f':'#d8c8a8','t':'#e0d8c8','m':'#c05050','b':'#a07848','w':'#2c5fa8','P':'#2a5a48','Y':'#5a9a4a','X':'#4a4038','v':'#a8c070','L':'#e05a20','K':'#9a6a40','|':'#5a4a40','C':'#e8eef8',' ':'#111','^':'#c0a080','i':'#bfe6f4','B':'#5a7a2a','d':'#e8c878','N':'#ffffff','k':'#6a6a6a','Z':'#4a8a3a','W':'#1e4a90','G':'#d07a3a','M':'#7a5a3a','V':'#b0b060'};
+const mapState={};
+function mapCanvasHtml(id,o={}){const m=I.map[id];if(!m||!m.rows?.length)return '';
+  const k='mc'+Math.random().toString(36).slice(2,8);mapState[k]={id,o};
+  return `<div class="card"><h3 style="margin-top:0">ちず <small class="dim">${m.w}×${m.h}マス</small> <button class="btn" data-zoom="${k}" style="height:36px;font-size:14px">おおきく／ちいさく</button></h3>
+<div class="legend"><span><i style="background:#ffd800"></i>どうぐ</span><span><i style="background:#fff;border:2px solid #ffd800"></i>かくれ どうぐ</span><span><i style="background:#e33"></i>トレーナー</span><span><i style="background:#39f"></i>ひと（ようじ あり）</span><span><i style="background:#c4f"></i>でいりぐち</span><span><i style="background:#2c2"></i>めじるし・たてふだ</span><span><i style="background:#f80"></i>ぬし</span>${o.auto?'<span><i style="background:#ff2fb0"></i>しかけの こたえ</span>':''}${o.ice?.length?'<span><i style="background:#00e5ff"></i>すべる みち</span>':''}</div>
+<div class="mapbox"><canvas id="${k}" data-map="${esc(id)}"></canvas></div><p class="note">ひだりうえが (0,0)。 みぎへ x、 したへ y が ふえる。</p></div>`}
+function drawMaps(){for(const cv of document.querySelectorAll('canvas[data-map]')){const st=mapState[cv.id];if(!st)continue;drawMap(cv,st)}}
+function drawMap(cv,st){const m=I.map[st.id];const box=cv.parentElement;
+  const fit=Math.floor((box.clientWidth-4)/m.w);const cs=st.zoom?Math.max(10,fit*2):Math.max(3,Math.min(16,fit));
+  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=m.w*cs*dpr;cv.height=m.h*cs*dpr;cv.style.width=m.w*cs+'px';cv.style.height=m.h*cs+'px';
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  m.rows.forEach((row,y)=>{for(let x=0;x<row.length;x++){g.fillStyle=TILEC[row[x]]||'#999';g.fillRect(x*cs,y*cs,cs,cs)}});
+  g.fillStyle='#a0705088';for(const b of m.buildings){g.fillRect(b.x*cs,b.y*cs,b.w*cs,b.h*cs)}
+  const dot=(x,y,col,r=.38,ring)=>{g.beginPath();g.arc((x+.5)*cs,(y+.5)*cs,Math.max(2,cs*r),0,7);if(ring){g.lineWidth=Math.max(1.5,cs*.18);g.strokeStyle=col;g.stroke()}else{g.fillStyle=col;g.fill();g.lineWidth=1;g.strokeStyle='#0008';g.stroke()}};
+  if(st.o.auto){for(const a of D.auto.filter(a=>a.map===st.id)){g.strokeStyle='#ff2fb0';g.fillStyle='#ff2fb0';g.lineWidth=Math.max(2,cs*.3);
+    if(a.rect&&a.kind!=='fog'){g.save();g.globalAlpha=.25;g.fillRect(a.rect.x*cs,a.rect.y*cs,a.rect.w*cs,a.rect.h*cs);g.restore()}
+    if(a.path?.length>1){g.beginPath();a.path.forEach(([x,y],i)=>i?g.lineTo((x+.5)*cs,(y+.5)*cs):g.moveTo((x+.5)*cs,(y+.5)*cs));g.stroke()}
+    for(const [x,y] of a.dots||[])dot(x,y,'#ff2fb0',.45,true)}}
+  for(const w of m.warps)dot(w.x,w.y,'#c4f',.3);
+  for(const s of m.signs)dot(s.x,s.y,'#2c2',.28);
+  for(const n of m.npcs)if(n.kind!=='onEnter'&&n.ev.length)dot(n.x,n.y,'#39f',.32);
+  for(const t of m.trainers)dot(t.x,t.y,'#e33',.38);
+  for(const s of m.symbols)dot(s.x,s.y,'#f80',.45);
+  for(const it of m.items)dot(it.x,it.y,'#ffd800',.32,it.hidden);
+  (st.o.ice||[]).forEach((pth,i)=>{if(!pth?.length)return;const col=['#00e5ff','#7cff4f','#ffe14f','#ff7ce0'][i%4];g.strokeStyle=col;g.lineWidth=Math.max(2,cs*.28);g.beginPath();pth.forEach(([x,y],j)=>j?g.lineTo((x+.5)*cs,(y+.5)*cs):g.moveTo((x+.5)*cs,(y+.5)*cs));g.stroke();dot(pth[0][0],pth[0][1],col,.4);dot(pth.at(-1)[0],pth.at(-1)[1],col,.5,true)});
+  for(const [x,y] of st.o.hi||[])dot(x,y,'#fff',.55,true);
+}
+document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){const st=mapState[z.dataset.zoom];st.zoom=!st.zoom;drawMap($(z.dataset.zoom),st);return}
+  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();$(j.dataset.jump)?.scrollIntoView({behavior:'smooth'})}});
+// ---------------------------------------------------------------- データ
+R.data=(tab)=>{tab=tab||'items';const tabs=[['items','どうぐ'],['shops','みせ'],['abilities','とくせい'],['natures','せいかく'],['types','タイプあいしょう']];
+  let body='';
+  if(tab==='items'){const groups={};for(const i of D.items)(groups[i.pocket]??=[]).push(i);
+    body=Object.entries(groups).map(([p,a])=>`<details${p==='medicine'?' open':''}><summary>${esc(POCKET[p]||p)}（${a.length}）</summary>${table(['どうぐ','*ねだん','せつめい'],a.map(i=>[itA(i.id)+(i.tmName?`<br><small class="dim">${esc(i.tmName)}</small>`:''),i.price?i.price.toLocaleString():'—',`<small>${esc(i.desc)}</small>`]))}</details>`).join('')}
+  else if(tab==='shops'){body=D.camps.map(c=>`<h3>${campName(c.id)}</h3>`+c.maps.flatMap(m=>m.npcs.filter(n=>Object.keys(n.shops).length).map(n=>`<details><summary>${esc(mapName(m.id))}・${esc(n.who||'みせ')}</summary><p>${mapA(m.id)}</p>${shopHtml(n.shops)}</details>`)).join('')).join('')}
+  else if(tab==='abilities')body=table(['とくせい','こうか'],D.abilities.map(a=>[`<b>${esc(a.n)}</b>`,esc(a.d)]));
+  else if(tab==='natures')body=GEN.natures();
+  else if(tab==='types')body=GEN.types();
+  return `<h2>データ</h2><div class="seg" style="margin:0 0 12px">${tabs.map(([t,n])=>`<a href="#/data/${t}"${t===tab?' aria-current="page"':''}>${n}</a>`).join('')}</div><p class="note">わざと モンスターは <a href="${esc(D.dexHref)}#moves">ずかんの わざの いちらん</a>。</p>${body}`};
+// ---------------------------------------------------------------- さがす
+R.search=(q)=>{q=decodeURIComponent(q||'').trim();if(!q)return '<p>ことばを いれてね</p>';const hit=s=>String(s||'').includes(q);const L=[];
+  for(const m of Object.values(I.map))if(hit(mapName(m.id)))L.push(['ばしょ',mapA(m.id),campName(m.c)]);
+  for(const t of Object.values(I.tr))if(hit(trName(t))||t.party.some(p=>hit(spName(p.sp))))L.push(['トレーナー',trA(t.id),t.id.startsWith('mh_')?'ミハテ':'体験版']);
+  for(const qq of Object.values(I.q))if(hit(qq.title)||hit(qq.summary))L.push(['いらい',qA(qq.id),qq.id.startsWith('mh_')?'ミハテ':'体験版']);
+  for(const i of D.items)if(hit(i.name)||hit(i.tmName))L.push(['どうぐ',itA(i.id),esc(POCKET[i.pocket]||'')]);
+  for(const [id,s] of Object.entries(D.species))if(hit(s.n))L.push(['モンスター',mon(id,28),'']);
+  for(const p of D.content.puzzles)if(hit(p.title))L.push(['しかけ',`<a href="#/puzzle/${esc(p.id)}">${esc(p.title)}</a>`,campName(p.c)]);
+  for(const c of D.camps)for(const g of c.goals)if(hit(g.text))L.push(['つぎの もくてき',`<a href="#/stuck/${c.id}" data-g="g${g.i}">${esc(fillName(g.text))}</a>`,campName(c.id)]);
+  return `<h2>「${esc(q)}」の けっか（${L.length}）</h2>${table(['しゅるい','',''],L.slice(0,300))}`};
+// ---------------------------------------------------------------- うごかす
+function index(){
+  for(const c of D.camps){for(const m of c.maps)I.map[m.id]=m;for(const t of c.trainers)I.tr[t.id]=t;for(const q of c.quests)I.q[q.id]=q;for(const g of c.goals)I.goal[c.id+':'+g.key]??=g}
+  for(const i of D.items)I.item[i.id]=i;for(const p of D.content.puzzles)I.pz[p.id]=p;
+  const ob=(id,o)=>(I.obtain[id]??=[]).push(o);
+  for(const c of D.camps){for(const m of c.maps){
+    for(const it of m.items)ob(it.item,{how:it.hidden?'かくれ どうぐ':'おちている',map:m.id,x:it.x,y:it.y,note:it.cond});
+    for(const n of m.npcs){for(const e of n.ev)if(e.k==='give')ob(e.item,{how:n.kind==='decor'?'しらべる':n.kind==='trigger'||n.kind==='onEnter'?'イベント':'もらう',map:m.id,x:n.kind==='onEnter'?null:n.x,y:n.y,note:[n.who,e.b!=null?`あかし${e.b}こ の とき`:''].filter(Boolean).join('・')});
+      for(const i of new Set(Object.values(n.shops).flat()))ob(i,{how:'かう',map:m.id,x:n.x,y:n.y,note:n.who||''})}}
+    for(const q of c.quests)for(const [i] of q.reward.items)ob(i,{how:'いらいの ほうび',map:q.giver.map,note:q.title})}
+  for(const tab of D.facility.exchange)for(const x of tab.items)ob(x.id,{how:'BP こうかん',note:`${x.cost} BP（${D.facility.name}）`});
+  for(const x of D.utsuroi.exchange)if(x.kind==='item')ob(x.id,{how:'かけら こうかん',note:`${x.price}こ（うつろいの いせき）`});
+  for(const r of D.mech.research.rewards)for(const [i] of r.items)ob(i,{how:'ちょうさの ほうび',note:`ちょうさレベル ごうけい ${r.total}`});
+  for(const r of D.mech.tools.rockDrops)ob(r.item,{how:'ひびの いわを くだく',note:`${Math.round(D.mech.tools.rockChance*100)}%`});
+  for(const [id,list] of Object.entries(D.content.obtainNotes||{}))for(const o of list)ob(id,o);
+}
+function route(){
+  const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));const [path,anchor]=h.split('#');const [name,arg]=path.split('/');
+  const fn=R[name]??R[''];if(['walk','stuck','trainers','quests','maps'].includes(name)&&arg&&arg!==camp){camp=arg;localStorage.setItem('wikiCamp',camp)}
+  // しょうさいの ページは その もちぬしの たびに あわせる
+  const own=name==='tr'||name==='q'?(arg?.startsWith('mh_')?'mihate':'trial'):name==='map'?I.map[arg]?.c:name==='puzzle'?I.pz[arg]?.c:null;
+  if(own&&own!==camp){camp=own;localStorage.setItem('wikiCamp',camp)}
+  for(const b of $('camp').children)b.setAttribute('aria-pressed',b.dataset.c===camp);
+  const navKey=({tr:'trainers',q:'quests',map:'maps',puzzle:'puzzles',item:'data'})[name]??name;
+  $('nav').innerHTML=NAV.map(([k,n])=>`<a href="#/${k}${['walk','stuck','trainers','quests','maps'].includes(k)?'/'+camp:''}"${k===navKey?' aria-current="page"':''}>${n}</a>`).join('');
+  let html;try{html=fn(arg)}catch(err){html=`<p>ひょうじできなかった: ${esc(err.message)}</p>`;console.error(err)}
+  $('view').innerHTML=html;drawMaps();
+  const bo=$('bossOnly');if(bo)bo.addEventListener('change',()=>{for(const tr of document.querySelectorAll('#view details tbody tr'))tr.classList.toggle('hide',bo.checked&&!tr.querySelector('.tag.red'))});
+  if(anchor){requestAnimationFrame(()=>{const el=$(anchor);if(el){el.scrollIntoView();el.classList.add('hl')}})}else window.scrollTo(0,0);
+}
+$('camp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;camp=b.dataset.c;localStorage.setItem('wikiCamp',camp);
+  const [name]=location.hash.replace(/^#\/?/,'').split('/');if(['walk','stuck','trainers','quests','maps'].includes(name))location.hash=`#/${name}/${camp}`;else route()});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{const v=e.target.value.trim();if(v)location.hash='#/search/'+encodeURIComponent(v)},300)});
+$('theme').addEventListener('click',()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';localStorage.setItem('wikiTheme',r.dataset.theme)});
+{const t=localStorage.getItem('wikiTheme');if(t)document.documentElement.dataset.theme=t}
+addEventListener('hashchange',route);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawMaps,200)});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;index();
+  $('foot').innerHTML=`ゲームの データ（${esc(d.built.slice(0,10))}）から つくった ページ。 <a href="${esc(d.dexHref)}">モンスター ずかん</a>`;
+  route()}).catch(err=>{$('view').innerHTML='<p>データを よみこめなかった</p>';console.error(err)});
+}
+</script>
+</body>
+</html>

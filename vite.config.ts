@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { corePrecacheFiles, regionAssets } from './tools/regions/plugin.ts';
 import { appVersion } from './tools/version/plugin.ts';
 import { dexPage } from './tools/dex/plugin.ts';
+import { wikiPage } from './tools/wiki/plugin.ts';
 import { RUNTIME_ASSET_CACHE } from './src/world/regionManifest.ts';
 
 // GitHub Pages では https://<user>.github.io/Samplegame/ で配信される
@@ -20,6 +21,8 @@ export default defineConfig({
     appVersion(),
     // 図鑑ページ（dist/dex/。ゲームの データから 毎回 つくる。tools/dex/）
     dexPage(),
+    // 攻略ページ（dist/wiki/。ゲームの データと tools/wiki/content/ の 手がきから つくる）
+    wikiPage(),
     VitePWA({
       // あたらしい SW は すぐ 入れかわる（skipWaiting・clientsClaim）。登録と「いつ 読みなおすか」は src/engine/update.ts が きめる
       // （あそんでいる とちゅうで かってに 読みなおさない・もどってきた ときにも 更新を しらべる）
