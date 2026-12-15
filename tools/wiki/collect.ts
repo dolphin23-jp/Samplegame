@@ -51,6 +51,12 @@ import { isBossTrainer, isTrialTrainer } from '../../src/game/difficulty';
 import { probeAll, type ProbeEvent } from './probe';
 import { CONTENT, type Content } from './content/index';
 import { iceRoute, solvePuzzles, type AutoPuzzle } from './solve';
+import { guideAuto, type AutoTable } from './guideAuto';
+import { EV_MAX, EV_TOTAL, IV } from '../../src/game/monster';
+import { MAX_LEVEL } from '../../src/data/growth';
+import { ITEM_MAX, PARTY_MAX } from '../../src/game/state';
+import { reliefFloor } from '../../src/game/relief';
+import { HOSHIYOMI_LEVEL } from '../../src/world/mihate/postgame2/hoshiyomi';
 
 // ------------------------------------------------------------ 小さな 道具
 const tn = (t: string) => TYPE_NAMES[t as keyof typeof TYPE_NAMES] ?? t;
@@ -445,6 +451,8 @@ export interface WikiData {
   /** 手がきの {種類:id} で 見つからなかった もの（tests/wikiExport.test.ts で 0 か しらべる） */
   missing: string[];
   puzzleIce: Record<string, { label: string; text: string; path: [number, number][] }[]>;
+  /** ガイドの データの 表（content/types.ts の Section.auto。guideAuto.ts） */
+  guideAuto: Record<string, AutoTable>;
 }
 
 /** 手がきの 文を ぜんぶ たどる */
@@ -460,7 +468,7 @@ export function contentStrings(c: Content): string[] {
 }
 
 /** {種類:id} を しらべて ことばに する */
-function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums: Record<string, number>) {
+function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums: Record<string, number | string>, extra: string[] = [], autoKeys: Record<string, unknown> = {}) {
   const labels: Record<string, string> = {};
   const missing: string[] = [];
   const maps = new Set(camps.flatMap((c) => c.maps.map((m) => m.id)));
@@ -469,7 +477,8 @@ function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums:
   const goals = new Set(camps.flatMap((c) => c.goals.map((g) => `${c.id}:${g.key}`)));
   const puzzles = new Set(CONTENT.puzzles.map((p) => p.id));
   const badgeIds = new Set(badges.map((b) => b.id));
-  for (const str of contentStrings(CONTENT)) {
+  const guides = new Set(CONTENT.guides.map((g) => g.id));
+  for (const str of [...contentStrings(CONTENT), ...extra]) {
     for (const [, kind, id] of str.matchAll(/\{(\w+):([^}]+)\}/g)) {
       const key = `${kind}:${id}`;
       let ok = true;
@@ -485,7 +494,9 @@ function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums:
         case 'move': ok = !!MOVES[id]; if (ok) labels[key] = MOVES[id].name; break;
         case 'ab': ok = !!ABILITIES[id]; if (ok) labels[key] = ABILITIES[id].name; break;
         case 'price': ok = !!ITEMS[id]?.price; if (ok) labels[key] = `${ITEMS[id].price.toLocaleString()}リン`; break;
-        case 'num': ok = id in nums; if (ok) labels[key] = String(nums[id]); break;
+        case 'num': ok = id in nums; if (ok) labels[key] = typeof nums[id] === 'number' ? nums[id].toLocaleString() : String(nums[id]); break;
+        case 'g': ok = guides.has(id); if (ok) labels[key] = CONTENT.guides.find((g) => g.id === id)!.title; break;
+        case 'tp': ok = id in TYPE_NAMES; if (ok) labels[key] = tn(id); break;
         case 'lv': {
           const [tid, b] = id.split('@');
           const t = trainers.get(tid);
@@ -520,6 +531,10 @@ function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums:
     for (const w of list) if (!maps.has(w.map)) missing.push(`map:${w.map}`);
   }
   for (const l of CONTENT.lore) if (l.map && !maps.has(l.map)) missing.push(`map:${l.map}`);
+  for (const id of Object.keys(CONTENT.bossNotes)) if (!trainers.has(id)) missing.push(`bossNote:${id}`);
+  for (const id of Object.keys(CONTENT.mapNotes)) if (!maps.has(id)) missing.push(`mapNote:${id}`);
+  for (const id of Object.keys(CONTENT.questNotes)) if (!quests.has(id)) missing.push(`questNote:${id}`);
+  for (const g of CONTENT.guides) for (const sec of g.sections) if (sec.auto && !(sec.auto in autoKeys)) missing.push(`auto:${sec.auto}`);
   for (const k of Object.keys(CONTENT.areaNotes)) {
     const [c, a] = k.split(':');
     if (!camps.find((x) => x.id === c)?.areas.some((x) => x.id === a)) missing.push(`areaNote:${k}`);
@@ -615,8 +630,27 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
       return { label: spec.label, text: r ? r.text : 'みちが みつからない', path: r?.path ?? [] };
     });
   }
-  const nums = { boxCount: BOX_COUNT, boxSize: BOX_SIZE };
-  const labels = tokenLabels(camps, badges, nums);
+  const pc = (x: number) => `${Math.round(x * 1000) / 10}%`;
+  const nums: Record<string, number | string> = {
+    boxCount: BOX_COUNT, boxSize: BOX_SIZE, partyMax: PARTY_MAX, itemMax: ITEM_MAX, maxLevel: MAX_LEVEL,
+    iv: IV, evMax: EV_MAX, evTotal: EV_TOTAL,
+    daycareMax: daycare.DAYCARE_MAX, eggCheck: daycare.EGG_CHECK_STEPS, eggSame: pc(daycare.EGG_CHANCE_SAME), eggOther: pc(daycare.EGG_CHANCE_OTHER),
+    hiddenInherit: pc(daycare.HIDDEN_INHERIT), feeBase: `${daycare.FEE_BASE}リン`, feePer: `${daycare.FEE_PER_LEVEL}リン`,
+    hatch4: daycare.EGG_CHECK_STEPS * 4, hatch6: daycare.EGG_CHECK_STEPS * 6, hatch8: daycare.EGG_CHECK_STEPS * 8,
+    shinyBase: `1/${Math.round(1 / SHINY_BASE)}`, charmMult: `${SHINY_CHARM_MULT}ばい`,
+    chain: CHAIN_TIERS.slice().reverse().map(([n, m]) => `${n}かい→${m}ばい`).join('・'),
+    wildPrize: WILD_PRIZE_PER_LEVEL, whiteoutKeep: `${WHITEOUT_KEEP}リン`, capsBelow: RELIEF_CAPSULES_BELOW, capsTo: RELIEF_CAPSULES_TO,
+    reliefBase: `${reliefFloor(0).toLocaleString()}リン`, reliefPer: `${(reliefFloor(1) - reliefFloor(0)).toLocaleString()}リン`,
+    rideEnc: pc(RIDE_ENCOUNTER), rockChance: pc(ROCK_DROP_CHANCE), outbreakShare: pc(OUTBREAK_SHARE), wildItem: pc(WILD_ITEM_CHANCE),
+    utRest: ut.REST_EVERY, utMaster: ut.MASTER_EVERY, utLossKeep: pc(ut.LOSS_KEEP), utLevel: ut.MOTIKOMI.level, utRentalLevel: ut.RENTAL.level,
+    utsushimiFloor: ut.UTSUSHIMI_FLOOR, fossilLevel: ut.FOSSIL_LEVEL,
+    hoshiLevel: HOSHIYOMI_LEVEL, extremeShareMihate: pc(EXTREME_SHARE_MIHATE),
+    shareHard: pc(expShareRate('hard', 'mihate')), shareExtremeTrial: pc(expShareRate('extreme', 'soratsugi')),
+    deltaNormal: trainerLevelDelta('normal', { id: 'mh_x' }), deltaExtremeTrial: `+${trainerLevelDelta('extreme')}`,
+  };
+  const mihateTrainers = camps.find((c) => c.id === 'mihate')!.trainers;
+  const gAuto = guideAuto(CAMPAIGNS.mihate.maps, camps.find((c) => c.id === 'mihate')!.areas, mihateTrainers);
+  const labels = tokenLabels(camps, badges, nums, Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), gAuto);
   return {
     built: new Date().toISOString(),
     dexHref: opts.dexHref ?? '../dex/',
@@ -633,6 +667,7 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     labels: labels.labels,
     missing: labels.missing,
     puzzleIce,
+    guideAuto: gAuto,
   };
 }
 
