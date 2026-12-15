@@ -120,6 +120,12 @@ export type SpecialEffect =
   | 'carve' // 相手の 場の かべと おいかぜを 壊してから 攻撃する（ちずきざみ）
   | 'shimenawa' // 5 ターン 味方は ひるまず こんらんしない（まもりのしめなわ）
   | 'mind_map' // 5 ターン 味方の 場の 急所ランク +1（こころのちず）
+  // フロンティア向け 戦術技
+  | 'substitute' // HP 1/4 を けずって みがわりを つくる
+  | 'encore' // 3 ターン 相手を さいごの 技に 固定する
+  | 'parting_shot' // 相手の 攻撃・特攻を 下げて 交代する
+  | 'clear_smog' // 当てた 相手の 能力変化を もとに もどす
+  | 'sticky_web' // 相手の 場に ネット（出てきた 地面の 相手の すばやさ -1）
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**
@@ -244,7 +250,11 @@ export interface ItemData {
   battleBoost?: Partial<Record<BoostKey, number>>; // 戦闘中に使う道具
   ev?: Partial<Record<StatKeyHp, number>>; // 努力値を増やす（マイナスは減らす）
   mint?: string; // 性格補正を変える（性格 id）
-  abilityChange?: 'swap' | 'hidden'; // 特性を変える（swap: ふつうの 2 つを入れかえ / hidden: かくれた特性へ）
+  abilityChange?: 'swap' | 'hidden' | 'choose'; // 特性を変える（swap: ふつうの 2 つを入れかえ / hidden: かくれた特性へ / choose: 自由にえらぶ）
+  /** 個体値を 0⇔31 で 切りかえる 能力（A0・S0 調整用） */
+  ivZero?: StatKey;
+  /** 一気に 上げる レベル数（または 50 まで 上げる ときは 50 などの 目標用） */
+  levelJump?: number;
   repel?: number; // むしよけの歩数
   evolve?: true; // 進化の石など
   rareCandy?: true;

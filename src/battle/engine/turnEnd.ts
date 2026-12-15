@@ -78,6 +78,14 @@ export function endOfTurn(b: Battle): void {
       if (c.v.yawn === 0) tryStatus(b, c, c, 'slp', true);
     }
     if (c.v.taunt > 0) { c.v.taunt--; if (c.v.taunt === 0) b.msg(`${b.nameOf(c)}の ちょうはつの こうかが とけた。`); }
+    if (c.v.encore) {
+      c.v.encore.turns--;
+      const slot = c.mon.moves.find((s) => s.id === c.v.encore!.move);
+      if (c.v.encore.turns <= 0 || !slot || slot.pp <= 0) {
+        c.v.encore = undefined;
+        b.msg(`${b.nameOf(c)}の アンコールが とけた！`);
+      }
+    }
     if (!isFainted(c.mon)) {
       if (c.ability === 'speed_boost' && c.v.turnsOut > 0) { b.reveal(c); boost(b, c, { spe: 1 }, true); }
       if (c.ability === 'shed_skin' && c.mon.status && b.rng() < 1 / 3) { b.reveal(c); setStatus(b, c, null); b.msg(`${b.nameOf(c)}は ぬけがわって げんきに なった！`); }

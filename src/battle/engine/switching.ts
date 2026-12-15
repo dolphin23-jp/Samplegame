@@ -7,7 +7,7 @@ import type { Terrain, Weather } from '../../data/schema';
 import { effectiveness } from '../../data/types';
 import { calcStats, displayName, expProgress, isFainted, speciesOf } from '../../game/monster';
 import type { Battle } from './battle';
-import { grounded, other } from './calc';
+import { grounded, hasAirBalloon, other } from './calc';
 import { boost, damage, pos, pushHp, setTerrain, setWeather, tryStatus } from './effects';
 import { checkFaints } from './faint';
 import { entryV2, hazardsV2 } from './mihate';
@@ -84,26 +84,34 @@ export function markParticipants(b: Battle): void {
 
 function hazardDamage(b: Battle, c: Combatant): void {
   const h = b.sides[c.side].hazards;
-  if (hazardsV2(b, c) || c.ability === 'magic_guard') return;
-  if (h.rocks) {
+  if (hazardsV2(b, c)) return;
+  const fogMod = b.field.weather === 'fog' ? 0.5 : 1;
+  if (h.rocks && c.ability !== 'magic_guard') {
     const mult = effectiveness('rock', c.types);
-    damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult) / 8)));
+    damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult * fogMod) / 8)));
     b.msg(`${b.nameOf(c)}に とがった いわが くいこんだ！`);
   }
-  if (h.spikes && grounded(c) && !isFainted(c.mon)) {
+  if (h.spikes && c.ability !== 'magic_guard' && grounded(c) && !isFainted(c.mon)) {
     const frac = h.spikes === 1 ? 1 / 8 : h.spikes === 2 ? 1 / 6 : 1 / 4;
-    damage(b, c, Math.max(1, Math.floor(c.stats.hp * frac)));
+    damage(b, c, Math.max(1, Math.floor(c.stats.hp * frac * fogMod)));
     b.msg(`${b.nameOf(c)}は とげを ふんで しまった！`);
   }
   if (h.tspikes && grounded(c) && !isFainted(c.mon)) {
     if (c.types.includes('poison')) { h.tspikes = 0; b.msg(`${b.nameOf(c)}が どくの とげを とりのぞいた！`); }
     else tryStatus(b, c, c, h.tspikes >= 2 ? 'tox' : 'psn', true);
   }
+  if (h.web && grounded(c) && !isFainted(c.mon)) {
+    b.msg(`${b.nameOf(c)}は ねばねばネットに ひっかかった！`);
+    // 相手の しかけ 扱い（clear_body / clear_amulet / defiant / competitive が はたらく）
+    const foe = b.fielded(other(c.side))[0];
+    boost(b, c, { spe: -1 }, false, foe);
+  }
 }
 
 /** 場に 出たときの 特性（すごみは 場の 相手 全員に） */
 export function entryEffectsOf(b: Battle, c: Combatant | null): void {
   if (!c || isFainted(c.mon)) return;
+  if (hasAirBalloon(c)) b.msg(`${b.nameOf(c)}は ふうせんで ういている！`);
   const weather: Record<string, Weather> = { drought: 'sun', drizzle: 'rain', sand_stream: 'sand', snow_warning: 'snow' };
   switch (c.ability) {
     case 'intimidate': {

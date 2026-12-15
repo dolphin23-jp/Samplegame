@@ -203,11 +203,12 @@ export function onHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt
   }
 }
 
-/** 技を つかった あと（moveFlow.ts の useMove）。まわりだす: かぜの わざを つかうと とくこう +1 */
+/** 技を つかった あと（moveFlow.ts の useMove）。まわりだす: 場に出て はじめて かぜの わざを つかうと とくこう +1 */
 export function afterUse(b: Battle, c: Combatant, mv: MoveData): void {
   delete c.v.rollPower;
-  if (c.ability !== 'mawaridasu' || !mv.flags?.includes('wind') || isFainted(c.mon) || b.ended) return;
+  if (c.ability !== 'mawaridasu' || c.v.mawaridasuUsed || !mv.flags?.includes('wind') || isFainted(c.mon) || b.ended) return;
   if (b.sides[c.side].slots[c.slot] !== c) return; // 交代した あと
+  c.v.mawaridasuUsed = true;
   b.reveal(c);
   boost(b, c, { spa: 1 }, true);
 }
@@ -225,6 +226,7 @@ export function keepsItem(b: Battle, t: Combatant): boolean {
 export function aiStatusV2(me: Combatant, mv: MoveData, mySide: SideState, foeSide: SideState, myAlive: number, foeAlive: number): number | null {
   switch (mv.special) {
     case 'crack': return foeSide.hazards.crack ? -1 : foeAlive >= 2 ? 32 : 2;
+    case 'sticky_web': return foeSide.hazards.web ? -1 : foeAlive >= 2 ? 34 : 2;
     case 'guidepost': return (mySide.guidepost ?? 0) > 0 || myAlive < 2 ? -1 : 14;
     case 'tidepool': return (mySide.tidepool ?? 0) > 0 ? -1 : me.mon.hp < me.stats.hp ? 22 : 8;
     case 'survey': return (mySide.survey ?? 0) > 0 ? -1 : 10;
@@ -297,8 +299,8 @@ export function noteFaint(b: Battle, side: Side): void {
 }
 
 /**
- * 交代で 場に 出たときの 本編の 場の 効果（switching.ts の hazardDamage の はじめ）。しるべいし・ひびわれのち。
- * true を かえすと 体験版の しかけも うけない（がけのぼり）
+ * 交代で 場に 出たときの 本編の 場の 効果（switching.ts の hazardDamage の はじめ）。しるべいし・ひびわれのち・あつぞこブーツ。
+ * true を かえすと 体験版の しかけも うけない（がけのぼり・あつぞこブーツ）
  */
 export function hazardsV2(b: Battle, c: Combatant): boolean {
   const sd = b.sides[c.side];
@@ -307,14 +309,16 @@ export function hazardsV2(b: Battle, c: Combatant): boolean {
     boost(b, c, { spe: 1 }, true);
   }
   const h = sd.hazards;
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'heavy_duty_boots') return true;
   if (c.ability === 'gake_nobori') {
-    if (h.rocks || h.spikes || h.tspikes || h.crack) b.reveal(c);
+    if (h.rocks || h.spikes || h.tspikes || h.crack || h.web) b.reveal(c);
     return true;
   }
   if (h.crack && c.ability !== 'magic_guard' && grounded(c) && !isFainted(c.mon)) {
     const mult = effectiveness('ground', c.types);
     if (mult > 0) {
-      damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult) / 8)));
+      const f = b.field.weather === 'fog' ? 0.5 : 1;
+      damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult * f) / 12)));
       b.msg(`${b.nameOf(c)}は ひびわれに あしを とられた！`);
     }
   }
@@ -341,18 +345,18 @@ export function entryV2(b: Battle, c: Combatant): void {
     case 'dokunuma': {
       const fs: Side = c.side === 0 ? 1 : 0;
       const h = b.sides[fs].hazards;
-      if (h.tspikes >= 2) break;
+      if (h.tspikes >= 1) break;
       b.reveal(c);
-      h.tspikes++;
+      h.tspikes = 1;
       b.msg(`${b.nameOf(c)}の どくぬま！ ${b.sideName(fs)}の あしもとに どくの とげが ちらばった！`);
       break;
     }
     case 'mure_no_kizuna':
-      // 味方が たおれた すぐあと（同じ ターン）に 出てきた
+      // 味方が たおれた すぐあと（同じ ターン）に 出てきた: こうげき +1
       if (faintTurn.get(b)?.[c.side] === b.field.turn && b.field.turn > 0) {
         b.reveal(c);
         b.msg(`${b.nameOf(c)}は なかまの ぶんまで ふるいたった！`);
-        boost(b, c, { atk: 1, spe: 1 }, true);
+        boost(b, c, { atk: 1 }, true);
       }
       break;
   }

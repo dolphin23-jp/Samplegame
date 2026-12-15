@@ -31,6 +31,7 @@ export function moveUsable(c: Combatant, id: string, pp: number): boolean {
   if (!mv || pp <= 0) return false;
   if (c.v.taunt > 0 && mv.cat === 'status') return false;
   if (c.v.choiceLock && c.v.choiceLock !== id) return false;
+  if (c.v.encore && c.v.encore.move !== id) return false;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'assault_vest' && mv.cat === 'status') return false;
   return true;
 }
@@ -38,6 +39,10 @@ export function moveUsable(c: Combatant, id: string, pp: number): boolean {
 export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void {
   const foeSide: Side = c.side === 0 ? 1 : 0;
   const t = b.sides[foeSide].active!;
+  if (c.v.encore && slot >= 0) {
+    const idx = c.mon.moves.findIndex((s) => s.id === c.v.encore!.move);
+    if (idx >= 0 && c.mon.moves[idx].pp > 0) slot = idx;
+  }
   let mv = moveForSlot(c, slot);
   const charging = !!c.v.charging;
 

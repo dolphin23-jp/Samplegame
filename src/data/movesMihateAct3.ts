@@ -21,12 +21,12 @@ export const MOVES_MIHATE_ACT3: MoveData[] = [
   // ── むし ──
   { id: 'moya_no_rinpun', name: 'もやのりんぷん', type: 'bug', cat: 'status', power: 0, acc: 100, pp: 20, target: 'foes', flags: ['powder'], boosts: { spa: -1 }, boostSelf: false, exclusive: true, desc: 'もやの ような りんぷんを まく。あいての とくこうを さげる。' },
   // ── いわ ──
-  { id: 'chizukizami', name: 'ちずきざみ', type: 'rock', cat: 'phys', power: 100, acc: 100, pp: 10, flags: ['contact'], special: 'carve', boosts: { def: 1 }, boostSelf: true, exclusive: true, desc: 'あいての かべと おいかぜを くだいて きざみつける。そのあと じぶんの ぼうぎょが あがる。' },
+  { id: 'chizukizami', name: 'ちずきざみ', type: 'rock', cat: 'phys', power: 90, acc: 100, pp: 10, flags: ['contact'], special: 'carve', boosts: { def: 1 }, boostSelf: true, boostChance: 50, exclusive: true, desc: 'あいての かべと おいかぜを くだいて きざむ。ときどき ぼうぎょが あがる。' },
   // ── ゴースト ──
   { id: 'shimagakushi_no_kiri', name: 'しまがくしのきり', type: 'ghost', cat: 'spec', power: 100, acc: 85, pp: 5, target: 'foes', weatherAcc: { fog: 0 }, boosts: { acc: -1 }, boostSelf: false, boostChance: 20, exclusive: true, desc: 'しまを かくす きりで つつむ。きりの なかでは かならず あたる。ときどき めいちゅうを さげる。' },
   { id: 'chizukeshi', name: 'ちずけし', type: 'ghost', cat: 'spec', power: 75, acc: 100, pp: 10, special: 'erase_map', exclusive: true, desc: 'ちずを しろく けして しまう。あてたあと りょうほうの ばの しかけと かべを けす。' },
   // ── あく ──
-  { id: 'yozora_no_shirube', name: 'よぞらのしるべ', type: 'dark', cat: 'spec', power: 95, acc: 100, pp: 10, cond: { time: ['night'] }, condPower: 1.5, exclusive: true, desc: 'よぞらの ほしで ねらいを さだめる。よるは いりょくが あがる。' },
+  { id: 'yozora_no_shirube', name: 'よぞらのしるべ', type: 'dark', cat: 'spec', power: 95, acc: 100, pp: 10, cond: { time: ['night'] }, condPower: 1.3, exclusive: true, desc: 'よぞらの ほしで ねらいを さだめる。よるは いりょくが あがる。' },
   // ── フェアリー ──
   { id: 'mamori_no_shimenawa', name: 'まもりのしめなわ', type: 'fairy', cat: 'status', power: 0, acc: 0, pp: 10, target: 'allySide', doubles: true, special: 'shimenawa', extraOnly: true, desc: '5ターンの あいだ みかたは ひるまず こんらんしない。' },
   { id: 'kiri_no_inori', name: 'きりのいのり', type: 'fairy', cat: 'status', power: 0, acc: 0, pp: 5, target: 'field', weather: 'fog', extraOnly: true, desc: 'いのって 5ターンの あいだ きりを よぶ。' },

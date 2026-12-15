@@ -33,12 +33,14 @@ const BREAKABLE = new Set([
   'levitate', 'sturdy', 'thick_fat', 'water_absorb', 'volt_absorb', 'flash_fire', 'sap_sipper', 'lightning_rod', 'storm_drain',
   'clear_body', 'hyper_cutter', 'inner_focus', 'shield_dust', 'marvel_scale', 'multiscale', 'solid_rock', 'insomnia', 'immunity',
   'limber', 'water_veil', 'own_tempo', 'overcoat', 'unaware', 'soundproof', 'dry_skin', 'keen_eye', 'sky_sovereign', 'rune_ward',
+  // ミハテ追加の 守りの 特性
+  'hatsunetsu', 'dokumi', 'atokata_nashi', 'ishizue', 'hinatakabe', 'yukidourou', 'hidokei', 'chisou_no_yoroi', 'takuwae_kobu', 'gyouja',
 ]);
 
 /** 相手を対象にしない（まもるで防がれず、命中判定もない）変化技 */
 const FIELD_SPECIALS = new Set([
-  'stealth_rock', 'spikes', 'toxic_spikes', 'reflect', 'light_screen', 'tailwind', 'trick_room', 'haze', 'heal_bell',
-  'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost', 'moss_heal', 'float',
+  'stealth_rock', 'spikes', 'toxic_spikes', 'sticky_web', 'reflect', 'light_screen', 'tailwind', 'trick_room', 'haze', 'heal_bell',
+  'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost', 'moss_heal', 'float', 'substitute',
 ]);
 
 export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
@@ -72,8 +74,12 @@ export function moveEffectiveness(b: Battle, c: Combatant, t: Combatant, mv: Mov
   // ゆうれいぶね: もう 1 つの タイプの 相性も かける
   if (mv.dualType) e *= effectiveness(mv.dualType, t.types);
   if (type === 'ground' && !grounded(t) && !ignoresAbility(c, t)) e = 0;
-  if (type === 'ground' && !grounded(t) && t.types.includes('flying')) e = 0;
+  if (type === 'ground' && !grounded(t) && (t.types.includes('flying') || hasAirBalloon(t))) e = 0;
   return e;
+}
+
+export function hasAirBalloon(c: Combatant): boolean {
+  return !!c.mon.item && ITEMS[c.mon.item]?.held === 'air_balloon' && !c.v.balloonPopped;
 }
 
 export function ignoresAbility(c: Combatant, t: Combatant): boolean {
@@ -81,7 +87,7 @@ export function ignoresAbility(c: Combatant, t: Combatant): boolean {
 }
 
 export function grounded(c: Combatant): boolean {
-  if (c.types.includes('flying') || floating(c)) return false;
+  if (c.types.includes('flying') || floating(c) || hasAirBalloon(c)) return false;
   if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
   return true;
 }
@@ -198,6 +204,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   const w = b.field.weather;
   if (w === 'sun') { if (type === 'fire') dmg = pokeRound(dmg * 1.5); else if (type === 'water') dmg = pokeRound(dmg * 0.5); }
   if (w === 'rain') { if (type === 'water') dmg = pokeRound(dmg * 1.5); else if (type === 'fire') dmg = pokeRound(dmg * 0.5); }
+  if (w === 'fog' && (type === 'ghost' || type === 'fairy')) dmg = pokeRound(dmg * 1.2);
   if (crit) dmg = Math.floor(dmg * (ab === 'sniper' ? 2.25 : 1.5));
   dmg = Math.floor(dmg * roll);
   // タイプ一致
@@ -253,7 +260,8 @@ export function estimate(b: Battle, c: Combatant, t: Combatant, mv: MoveData): n
   if (!ignoresAbility(c, t)) {
     const ab = t.ability;
     if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
-      || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')) d = 0;
+      || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')
+      || (type === 'ice' && ab === 'hatsunetsu') || (type === 'poison' && ab === 'dokumi')) d = 0;
   }
   return d * ((mv.acc || 100) / 100);
 }

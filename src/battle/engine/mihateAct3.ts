@@ -26,9 +26,19 @@ import type { Combatant, Side, SideState } from './state';
 const foeOf = (s: Side): Side => (s === 0 ? 1 : 0);
 
 // ------------------------------------------------------------ 霧（fog）
-/** 霧の 命中の 倍率（必ず 当たる 技は calc.ts で 先に きまるので ここには こない）。ゴースト・フェアリーの 技は そのまま */
-export function fogAccMult(b: Battle, type: TypeId): number {
-  return b.field.weather === 'fog' && type !== 'ghost' && type !== 'fairy' ? 0.9 : 1;
+/** 霧の 命中の 倍率（フロンティア調整: 運ゲー防止のため 命中低下を 廃止し 1 倍に。代わりに 霊・妖 1.2 倍＆設置ダメ半減） */
+export function fogAccMult(_b: Battle, _type: TypeId): number {
+  return 1;
+}
+
+/** 霧の 威力補正（ゴースト・フェアリー 1.2 倍） */
+export function fogPowerMod(b: Battle, type: TypeId): number {
+  return b.field.weather === 'fog' && (type === 'ghost' || type === 'fairy') ? 1.2 : 1;
+}
+
+/** 霧の 設置技ダメージ倍率（霧の あいだは 設置技の ダメージを 半分に） */
+export function fogHazardMult(b: Battle): number {
+  return b.field.weather === 'fog' ? 0.5 : 1;
 }
 
 /** 霧を 晴らす（いしずえ・きりはらい）。晴らしたら true */
@@ -108,8 +118,8 @@ export function onHitAct3(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
     for (const s of [0, 1] as Side[]) {
       const sd = b.sides[s];
       const h = sd.hazards;
-      if (h.rocks || h.spikes || h.tspikes || h.crack || sd.reflect > 0 || sd.lightScreen > 0) any = true;
-      h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false;
+      if (h.rocks || h.spikes || h.tspikes || h.crack || h.web || sd.reflect > 0 || sd.lightScreen > 0) any = true;
+      h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; h.web = false;
       sd.reflect = 0; sd.lightScreen = 0;
     }
     if (any) b.msg('ばの しかけと かべが しろく けされた！');

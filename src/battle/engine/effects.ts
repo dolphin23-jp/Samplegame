@@ -141,6 +141,18 @@ export function setStatus(b: Battle, c: Combatant, s: MajorStatus | null): void 
   b.ev.push({ t: 'status', ...pos(c), status: s });
 }
 
+export function mentalHerbCheck(b: Battle, c: Combatant): boolean {
+  const it = c.mon.item ? ITEMS[c.mon.item] : undefined;
+  if (it?.held !== 'mental_herb' || isFainted(c.mon)) return false;
+  if (c.v.taunt <= 0 && !c.v.encore && c.v.confusion <= 0) return false;
+  c.v.taunt = 0;
+  c.v.encore = undefined;
+  c.v.confusion = 0;
+  c.mon.item = null;
+  b.msg(`${b.nameOf(c)}は ${it.name}で しょうきに もどった！`);
+  return true;
+}
+
 export function confuse(b: Battle, t: Combatant): boolean {
   if (t.v.confusion > 0 || isFainted(t.mon)) return false;
   if (t.ability === 'own_tempo') { b.reveal(t); return false; }
@@ -148,6 +160,7 @@ export function confuse(b: Battle, t: Combatant): boolean {
   if (noConfusion(b, t)) return false; // 本編: ぎょうじゃ・まもりのしめなわ
   t.v.confusion = 2 + Math.floor(b.rng() * 4);
   b.msg(`${b.nameOf(t)}は こんらんした！`);
+  mentalHerbCheck(b, t);
   return true;
 }
 
@@ -158,6 +171,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
     let d = d0;
     if (!d) continue;
     if (d < 0 && !self && src && src.side !== c.side) {
+      if (c.mon.item && ITEMS[c.mon.item]?.held === 'clear_amulet') { b.msg(`${b.nameOf(c)}の クリアチャームが のうりょくを まもった！`); continue; }
       const ign = ignoresAbility(src, c);
       if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward' || c.ability === 'ishizue')) { b.reveal(c); b.msg(`${b.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
       if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { b.reveal(c); b.msg(`${b.nameOf(c)}の こうげきは さがらなかった！`); continue; }
