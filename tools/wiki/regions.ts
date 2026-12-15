@@ -58,6 +58,20 @@ export function wikiLayout(maps: readonly MapDef[]): WikiPlace[] {
       for (const n of adj.get(q[i])!) if (!seen.has(n)) { seen.add(n); q.push(n); }
     }
   }
+  // つながりの ない へや（イベントで だけ はいる へや）は、 id の あたまが いちばん ながく おなじ へやの ばしょへ
+  const parts = (id: string) => id.split('_');
+  for (const d of maps) {
+    if (placeOf.has(d.id)) continue;
+    const me = parts(d.id);
+    let best: string | undefined, bestN = 0;
+    for (const [id, pl] of placeOf) {
+      const o = parts(id);
+      let n = 0;
+      while (n < me.length && n < o.length && me[n] === o[n]) n++;
+      if (n > bestN) { bestN = n; best = pl; }
+    }
+    if (best) placeOf.set(d.id, best);
+  }
   const links = new Map<string, string[]>();
   for (const id of placeIds) {
     const out: string[] = [];
