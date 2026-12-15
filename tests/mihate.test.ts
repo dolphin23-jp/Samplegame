@@ -367,7 +367,7 @@ describe('本編の 特性', () => {
     expect(abilityPowerMod(b.player, b.enemy, MOVES.nokake)).toBe(1);
   });
 
-  it('むれのきずな: 味方が たおれた ターンに 出てくると こうげき・すばやさ +1', () => {
+  it('むれのきずな: 味方が たおれた ターンに 出てくると こうげき +1', () => {
     const b = battle([mon('hanekoma', 30, ['nokake']), mon('hanekoma', 30, ['nokake'])], [mon('kayane', 30, ['nokake'])]);
     const c = b.player;
     c.ability = 'mure_no_kizuna';
@@ -377,7 +377,7 @@ describe('本編の 特性', () => {
     noteFaint(b, 0);
     entryV2(b, c);
     expect(c.boosts.atk).toBe(1);
-    expect(c.boosts.spe).toBe(1);
+    expect(c.boosts.spe).toBe(0);
     b.field.turn = 4;
     entryV2(b, c);
     expect(c.boosts.atk).toBe(1);
@@ -437,14 +437,14 @@ describe('本編の 特性', () => {
     expect(tryStatus(b, b.player, b.enemy, 'frz', false)).toBe(false);
   });
 
-  it('まわりだす: かぜの 技を つかう・うけると とくこう +1', () => {
+  it('まわりだす: かぜの 技を つかう（場に出て1回）・うけると とくこう +1', () => {
     const wind = MOVE_LIST.find((m) => m.flags?.includes('wind') && m.cat === 'spec')!;
     const b = battle([mon('kazaguru', 30, [wind.id])], [mon('kazaguru', 30, ['nokake'])]);
     b.player.ability = 'mawaridasu';
     b.enemy.ability = 'mawaridasu';
     afterUse(b, b.player, wind);
     expect(b.player.boosts.spa).toBe(1);
-    afterUse(b, b.player, MOVES.nokake);
+    afterUse(b, b.player, wind);
     expect(b.player.boosts.spa).toBe(1);
     onHit(b, b.player, b.enemy, wind, 10);
     expect(b.enemy.boosts.spa).toBe(1);
@@ -461,14 +461,14 @@ describe('本編の 特性', () => {
     expect(b.player.mon.status).toBe('tox');
   });
 
-  it('どくぬま: 場に 出ると 相手の 足もとに どくびしを 1 つ（2 つまで）', () => {
+  it('どくぬま: 場に 出ると 相手の 足もとに どくびしを 1 つ（1 層まで）', () => {
     const b = battle([mon('yagori_mihate', 30, ['nokake'])], [mon('kayane', 30, ['nokake'])]);
     b.player.ability = 'dokunuma';
     entryV2(b, b.player);
     expect(b.sides[1].hazards.tspikes).toBe(1);
     entryV2(b, b.player);
     entryV2(b, b.player);
-    expect(b.sides[1].hazards.tspikes).toBe(2);
+    expect(b.sides[1].hazards.tspikes).toBe(1);
     expect(b.sides[0].hazards.tspikes).toBe(0);
   });
 });

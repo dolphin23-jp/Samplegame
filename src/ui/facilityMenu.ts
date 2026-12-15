@@ -52,12 +52,12 @@ export class TeamSelectScene extends Scene {
   private note = '';
   private t = 0;
 
-  constructor(game: Game, private onDone: (picked: Monster[] | null) => void, private rules: FacilityRules = FACILITY_RULES.single) {
+  constructor(game: Game, private onDone: (picked: Monster[] | null) => void, private rules: FacilityRules = FACILITY_RULES.single, private pool?: Monster[]) {
     super(game);
   }
 
   private get party(): Monster[] {
-    return this.game.save.party;
+    return this.pool ?? this.game.save.party;
   }
 
   private team(): Monster[] {
@@ -518,8 +518,8 @@ export class RecordScene extends Scene {
     const fac = getFacility(g.save);
     const { x, y, w, h } = REC_WIN;
     drawWindow(ctx, x, y, w, h);
-    const mh = this.ruleset === 'mihate';
-    f.drawCenter(ctx, mh ? `「${RULESET_NAME.mihate}」  きろく` : `${FACILITY_NAME}  きろく`, x + w / 2, y + 14, UI.accent, UI.shadow);
+    const open = this.ruleset === 'open';
+    f.drawCenter(ctx, open ? `${FACILITY_NAME}  きろく` : `「${RULESET_NAME[this.ruleset]}」  きろく`, x + w / 2, y + 14, UI.accent, UI.shadow);
     const ch = fac.challenge;
     // 見出し（シングル・ダブル）と しるし
     const hy = y + 44;
@@ -529,7 +529,7 @@ export class RecordScene extends Scene {
       const right = x + REC_COL[c];
       const label = FORMAT_NAME[fm];
       f.drawRight(ctx, label, right, hy, UI.accent, UI.shadow);
-      const sym = mh ? null : facilitySymbol(g.save, fm);
+      const sym = open ? facilitySymbol(g.save, fm) : null;
       if (sym) drawFacilitySymbol(ctx, right - f.measure(label) - 16, hy + 8, sym, 9, fm);
     });
     const rows: [string, (r: typeof fac.records.single, fm: (typeof FACILITY_FORMATS)[number]) => string][] = [

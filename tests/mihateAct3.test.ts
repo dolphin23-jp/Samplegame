@@ -174,13 +174,13 @@ describe('戦闘の 天気 霧（fog）', () => {
     for (const m of MOVE_LIST) expect(m.weather, m.id).not.toBe('fog');
   });
 
-  it('命中 0.9 倍（ゴースト・フェアリーの 技、必ず あたる 技は そのまま）。霧の ない ときは かわらない', () => {
+  it('霧（fog）は 命中を 下げず（運ゲー排除）、しまがくしのきりは 霧なら 必中', () => {
     const b = pair('kayane', 'nokake');
     expect(accuracyOf(b, b.player, b.enemy, MOVES.nokake)).toBe(1);
     b.field.weather = 'rain';
     expect(accuracyOf(b, b.player, b.enemy, MOVES.nokake)).toBe(1);
     b.field.weather = 'fog';
-    expect(accuracyOf(b, b.player, b.enemy, MOVES.nokake)).toBeCloseTo(0.9);
+    expect(accuracyOf(b, b.player, b.enemy, MOVES.nokake)).toBe(1);
     expect(accuracyOf(b, b.player, b.enemy, MOVES.kiri_no_shizuku)).toBe(1);
     expect(accuracyOf(b, b.player, b.enemy, MOVES.madowashi_akari)).toBe(1);
     // しまがくしのきり: ふだんは 85、霧なら 必中
@@ -237,11 +237,11 @@ describe('第 3 幕の 技', () => {
     expect(basePower(b, b.player, b.enemy, MOVES.kanmon_raimei)).toBe(200);
   });
 
-  it('よぞらのしるべ: 夜は 1.5 倍', () => {
+  it('よぞらのしるべ: 夜は 1.3 倍', () => {
     const d = pair('hoshiyomi', 'yozora_no_shirube', { time: 'day' });
     expect(basePower(d, d.player, d.enemy, MOVES.yozora_no_shirube)).toBe(95);
     const n = pair('hoshiyomi', 'yozora_no_shirube', { time: 'night' });
-    expect(basePower(n, n.player, n.enemy, MOVES.yozora_no_shirube)).toBe(142);
+    expect(basePower(n, n.player, n.enemy, MOVES.yozora_no_shirube)).toBe(123);
   });
 
   it('たきうたれ: ぼうぎょ・とくぼう +1 で どく・やけど・まひが なおる', () => {

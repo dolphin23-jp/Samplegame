@@ -18,18 +18,24 @@ const flow = () => import('../../script/facility');
 const desk: Script = async (s) => (await flow()).deskScript(s);
 const deskMihate: Script = async (s) => (await flow()).deskScript(s, 'mihate');
 const clerk: Script = async (s) => (await flow()).clerkScript(s);
-const board: Script = async (s) => (await flow()).boardScript(s);
-/** 写しの きろくの いた: かざしるべの ルールと ミハテの ルールの どちらを みるか */
-const boardBoth: Script = async (s) => {
-  const c = await s.choose('どちらの きろくを みますか？', ['かざしるべの ルール', 'ミハテの ルール', 'やめる']);
-  if (c === 0 || c === 1) await (await flow()).boardScript(s, c === 1 ? 'mihate' : 'open');
+const trainerDesk: Script = async (s) => (await flow()).trainerDeskScript(s);
+/** きろくの いた: 各ルールの きろくを えらんで みる */
+const makeBoard = (mihate: boolean): Script => async (s) => {
+  const opts = mihate
+    ? ['かざしるべ', 'ミハテの ルール', 'いっぱんせん', 'レンタルバトル', 'てんかいせん', 'やめる']
+    : ['かざしるべ', 'いっぱんせん', 'レンタルバトル', 'てんかいせん', 'やめる'];
+  const sets = mihate
+    ? (['open', 'mihate', 'standard', 'factory', 'ubers'] as const)
+    : (['open', 'standard', 'factory', 'ubers'] as const);
+  const c = await s.choose('どの きろくを みますか？', opts);
+  if (c >= 0 && c < sets.length) await (await flow()).boardScript(s, sets[c]);
 };
 const lobbyEnter: Script = async (s) => (await flow()).lobbyEnter(s);
 const hallEnter: Script = async (s) => (await flow()).hallEnter(s);
 
 /**
  * やかたの 3 つの マップ（こじま・ロビー・バトルルーム）。prefix は id の 頭、exit は こじまの 東の はしから もどる 場所。
- * mihate: ロビーに「ミハテの ルール」の うけつけを おく（きろくの いたは 2 つの きろくを えらぶ）
+ * mihate: ロビーに「ミハテの ルール」の うけつけを おく（きろくの いたは 各ルールの きろくを えらぶ）
  */
 export function facilityMaps(prefix: string, exit: { to: string; x: number; y: number }, mihate = false): MapDef[] {
   const id = (k: string) => `${prefix}${k}`;
@@ -94,7 +100,8 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
     objects: [
       { kind: 'npc', id: 'desk', x: 4, y: 2, sprite: 'clerk', facing: 'down', move: 'still', script: desk },
       { kind: 'npc', id: 'clerk', x: 11, y: 2, sprite: 'lass', facing: 'down', move: 'still', script: clerk },
-      { kind: 'decor', x: 7, y: 2, sprite: 'sign_board', solid: true, script: mihate ? boardBoth : board },
+      { kind: 'npc', id: 'trainer_desk', x: 12, y: 2, sprite: 'oldman', facing: 'down', move: 'still', script: trainerDesk },
+      { kind: 'decor', x: 7, y: 2, sprite: 'sign_board', solid: true, script: makeBoard(mihate) },
       // 「ミハテの ルール」の うけつけ（本編の 写しだけ）
       ...(mihate ? [{ kind: 'npc' as const, id: 'desk_mihate', x: 3, y: 2, sprite: 'scientist', facing: 'down' as const, move: 'still' as const, script: deskMihate }] : []),
       { kind: 'npc', x: 14, y: 5, sprite: 'nurse', facing: 'left', move: 'still', script: healScript },
@@ -103,7 +110,7 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
       { kind: 'decor', x: 14, y: 3, sprite: 'plant', solid: true },
       { kind: 'decor', x: 6, y: 5, sprite: 'rug' },
       { kind: 'decor', x: 1, y: 7, sprite: 'sofa', solid: true },
-      { kind: 'npc', x: 11, y: 6, sprite: 'ace_m', facing: 'left', move: 'look', text: 'ここでは レベルが 50に そろう。\nひくい レベルの おきにいりでも たたかえるんだ。' },
+      { kind: 'npc', x: 11, y: 6, sprite: 'ace_m', facing: 'left', move: 'look', text: 'みぎの カウンターの きたえや さんは\nどりょくちや わざを ただで ちょうせい して くれるんだ。' },
     ],
     warps: [{ x: 7, y: 8, to: id('kazashirube'), tx: 12, ty: 11, facing: 'down' }],
   };

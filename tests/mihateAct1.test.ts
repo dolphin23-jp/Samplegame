@@ -253,18 +253,18 @@ describe('第 1 幕の 技', () => {
     expect(accuracyOf(b, b.player, b.enemy, MOVES.dansou_zure)).toBeCloseTo(before);
   });
 
-  it('ひびわれのち: 出てきた 相手に じめんの 相性で 1/8。ひこう・浮いている 相手は うけない。2 回目は 失敗', () => {
+  it('ひびわれのち: 出てきた 相手に じめんの 相性で 1/12。ひこう・浮いている 相手は うけない。2 回目は 失敗', () => {
     const b = battle([mon('akatsuchi', 40, ['hibiware_no_chi'])], [mon('kayane', 40, ['nokake'])]);
     expect(statusMoveV2(b, b.player, MOVES.hibiware_no_chi, b.enemy)).toBe(true);
     expect(b.sides[1].hazards.crack).toBe(true);
     statusMoveV2(b, b.player, MOVES.hibiware_no_chi, b.enemy);
     expect(msgs(b).at(-1)).toContain('うまく きまらなかった');
-    // じめんが ばつぐんの 相手（いわ・はがねなど）は 2/8
+    // じめんが ばつぐんの 相手（いわ・はがねなど）は 2/12
     const e = b.enemy;
     const eff = effectiveness('ground', e.types);
     const hp0 = e.mon.hp;
     expect(hazardsV2(b, e)).toBe(false);
-    expect(hp0 - e.mon.hp).toBe(Math.max(1, Math.floor((e.stats.hp * eff) / 8)));
+    expect(hp0 - e.mon.hp).toBe(Math.max(1, Math.floor((e.stats.hp * eff) / 12)));
     const bird = battle([mon('taniwatari', 40, ['nokake'])], [mon('kayane', 40, ['nokake'])]);
     bird.sides[0].hazards.crack = true;
     const h1 = bird.player.mon.hp;
