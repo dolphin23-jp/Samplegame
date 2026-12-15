@@ -3,6 +3,7 @@
  *   {map:id} マップ  {tr:id} トレーナー  {item:id} 道具  {sp:id} 種族  {q:id} 依頼  {badge:id} 証  {move:id} 技  {ab:id} 特性
  *   {price:item} 道具の ねだん  {lv:trainer} トレーナーの いちばん 高い レベル（{lv:trainer@3} は 証 3 この ときの 段）
  *   {goal:c:key} つぎの 目あて（c は trial か mihate）  {pz:id} しかけの 解説  {num:名前} collect.ts が 出す 数（boxCount など）
+ *   {g:id} ガイドの ページ  {tp:type} タイプの 名前（fire など）
  * 数（レベル・ねだん）は 手で 書かずに {lv:…}・{price:…} で データから ひく。
  */
 import type { IceSpec } from '../solve';
@@ -26,6 +27,8 @@ export interface Chapter {
   notes?: string[];
   /** ネタバレを ふくむ 文（たたんで 出す） */
   spoilers?: { title: string; text: string[] }[];
+  /** くわしい 手引き（みち順・つかまえたい モンスター・わすれもの・よりみち・レベルの めやす）。index.ts が route.ts から つなぐ */
+  extra?: { title: string; text: string[] }[];
 }
 
 export interface Puzzle {
@@ -45,11 +48,38 @@ export interface Puzzle {
   ice?: (IceSpec & { label: string })[];
   /** 地図で しるしを つける マス */
   hi?: [number, number][];
+  /** 通しプレイの 台本（tools/dev/pt/<名前>.mjs）で この 手順を たしかめた。tests/wikiExport.test.ts が ファイルを しらべる */
+  verified?: string;
 }
 
 export interface Faq { q: string; a: string[] }
 
-export interface Section { id: string; title: string; text: string[] }
+export interface Section {
+  id: string;
+  title: string;
+  text: string[];
+  /** たたんで 出す（ネタバレ） */
+  spoiler?: boolean;
+  /** 手で 書く 表（セルの 中も {種類:id} が つかえる） */
+  head?: string[];
+  rows?: string[][];
+  /** かじょうがき */
+  list?: string[];
+  /** collect.ts が データから つくる 表の 名前（guideAuto） */
+  auto?: string;
+}
+
+/** ガイドの ページ（つかまえかた・そだてかた・せかい など） */
+export interface Guide {
+  id: string;
+  title: string;
+  /** ならべる まとまり（「あそびの しくみ」「やりこみ」「せかい」 など） */
+  group: string;
+  /** いちらんに 出す ひとこと */
+  sum: string;
+  lead: string[];
+  sections: Section[];
+}
 
 export interface Content {
   guide: Section[];
@@ -67,4 +97,12 @@ export interface Content {
   trainerWhere: Record<string, { map: string; note: string }[]>;
   facilityNotes: { intro: string[]; facility: string[]; utsuroi: string[]; train: string[]; more: Section[] };
   collectNotes: Record<string, string[]>;
+  /** ガイドの ページ */
+  guides: Guide[];
+  /** ボスの たたかいかた（トレーナーの id） */
+  bossNotes: Record<string, string[]>;
+  /** マップの ひとこと（マップの id） */
+  mapNotes: Record<string, string[]>;
+  /** 依頼の コツ（依頼の id） */
+  questNotes: Record<string, string[]>;
 }
