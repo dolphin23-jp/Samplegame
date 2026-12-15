@@ -204,7 +204,20 @@ export function movesLearnedAt(s: SpeciesData, level: number): string[] {
   return learnsetOf(s).filter(([lv]) => lv === level).map(([, id]) => id);
 }
 
-const UNIVERSAL = new Set(['protect', 'endure', 'rest', 'sleep_talk', 'facade']);
+const UNIVERSAL = new Set(['protect', 'endure', 'rest', 'sleep_talk', 'facade', 'substitute']);
+
+/** 戦術系の 補助技を おぼえられる タイプ（タイプ一致・coverage に 加えて ひろげる） */
+const TACTICAL_TM_TYPES: Record<string, readonly TypeId[]> = {
+  mouichido: ['normal', 'fairy', 'psychic', 'fighting', 'water', 'electric'],
+  sutezerifu: ['dark', 'ghost', 'flying', 'normal'],
+  kuroi_kiri_dama: ['poison', 'fire', 'ghost', 'water'],
+  nebaneba_ami: ['bug', 'poison', 'grass'],
+  soyokaze_march: ['flying', 'bug', 'dragon'],
+  sakasama_heya: ['psychic', 'ghost', 'fairy'],
+  sora_souji: ['flying', 'psychic', 'ghost', 'fairy', 'bug'],
+  yurameku_hidama: ['fire', 'ghost', 'psychic'],
+  shibire_nami: ['electric', 'psychic', 'fairy', 'steel', 'normal'],
+};
 
 /** わざのまきもの（tm がある技）を覚えられるか */
 export function canLearnTm(s: SpeciesData, moveId: string): boolean {
@@ -215,6 +228,8 @@ export function canLearnTm(s: SpeciesData, moveId: string): boolean {
   if (m.special === 'recharge') return !s.evo?.some((e) => !e.campaign);
   if (s.types.includes(m.type)) return true;
   if (s.coverage?.includes(m.type)) return true;
+  const extra = TACTICAL_TM_TYPES[moveId];
+  if (extra && s.types.some((t) => extra.includes(t))) return true;
   // ノーマルの攻撃技は、攻撃寄り・特攻寄りが合えば覚えられる
   if (m.type === 'normal' && m.cat !== 'status') return true;
   return false;

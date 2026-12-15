@@ -24,6 +24,7 @@ export async function startFacilityBattle(game: Game, opp: FacilityOpponent, tea
     canLose: true,
     place: 'other',
     weather: null,
+    opts: { time: 'day' },
     facility: true,
     format,
   }));

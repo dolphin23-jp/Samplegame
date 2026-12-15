@@ -27,7 +27,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
     art: 'A fuzzy grey caterpillar covered in soft wispy hairs like morning mist, with little stubby legs and dewdrop eyes. Mist grey and pale lilac; cute.',
   },
   {
-    id: 'kiriga', num: 206, name: 'キリガ', types: ['bug', 'fairy'], base: [70, 50, 65, 100, 90, 100],
+    id: 'kiriga', num: 206, name: 'キリガ', types: ['bug', 'fairy'], base: [72, 50, 68, 104, 92, 104],
     abilities: ['shield_dust', 'overcoat'], hidden: 'misty_surge', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spa: 1, spe: 1 },
     prevo: 'moyamushi', style: 'special', coverage: ['psychic', 'flying'], habitat: ['forest', 'sea'], rarity: 'uncommon',
     dex: { category: 'きりがモンスター', height: 1.1, weight: 6.0, text: 'はばたく たびに ひかる りんぷんの きりを まく。 この きりに つつまれた しまは ちずから きえると いう。' },
@@ -50,7 +50,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
     art: 'A fluffy snow leopard cub with a very thick tail, grey rosettes, oversized paws and a fierce little scowl. Smoky grey, white and black rosettes; cute.',
   },
   {
-    id: 'mineoroshi', num: 208, name: 'ミネオロシ', types: ['fighting'], base: [75, 120, 70, 55, 65, 115],
+    id: 'mineoroshi', num: 208, name: 'ミネオロシ', types: ['fighting'], base: [75, 120, 69, 55, 65, 116],
     abilities: ['inner_focus', 'limber'], hidden: 'technician', catchRate: 45, expYield: 225, growth: 'medium_slow', evYield: { atk: 2 },
     prevo: 'takaneko', style: 'physical', coverage: ['ice', 'dark', 'rock'], habitat: ['mountain', 'sky'], rarity: 'rare',
     dex: { category: 'ゆきひょうモンスター', height: 1.5, weight: 60.0, text: 'みねから ふきおろす かぜの ように いっきに おそいかかる。 あしあとを のこさないので みた ひとは すくない。' },
@@ -64,7 +64,7 @@ export const MIHATE_ACT3_SPECIES: SpeciesData[] = [
     art: 'A small floating round stone with a moss tuft on top, two dot eyes and a little cloud cushion underneath it. Pale grey, moss green and white; cute.',
   },
   {
-    id: 'hakuunseki', num: 210, name: 'ハクウンセキ', types: ['rock', 'fairy'], base: [80, 65, 120, 80, 105, 30],
+    id: 'hakuunseki', num: 210, name: 'ハクウンセキ', types: ['rock', 'fairy'], base: [84, 65, 122, 85, 112, 32],
     abilities: ['levitate', 'sturdy'], hidden: 'natural_cure', catchRate: 45, expYield: 220, growth: 'slow', evYield: { def: 1, spd: 1 },
     prevo: 'fuwaishi', style: 'defensive', coverage: ['psychic', 'grass', 'ground'], habitat: ['sky'], rarity: 'uncommon',
     dex: { category: 'うきしまモンスター', height: 3.2, weight: 2800.0, text: 'せなかに ちいさな もりと たきを のせて うかぶ。 こうちの うきいわの おおくは この いちぞくの ぬけがら。' },

@@ -92,6 +92,8 @@ function absorbed(att: Combatant, def: Combatant, mv: MoveData, type: TypeId): b
   if (type === 'electric' && (ab === 'volt_absorb' || ab === 'lightning_rod')) return true;
   if (type === 'fire' && ab === 'flash_fire') return true;
   if (type === 'grass' && ab === 'sap_sipper') return true;
+  if (type === 'ice' && ab === 'hatsunetsu') return true;
+  if (type === 'poison' && ab === 'dokumi') return true;
   if (ab === 'soundproof' && mv.flags?.includes('sound')) return true;
   return false;
 }
@@ -118,6 +120,7 @@ export function damageRange(b: Battle, att: Combatant, def: Combatant, mv: MoveD
   if (mv.hits) {
     [lo, hi] = mv.hits;
     if (att.ability === 'skill_link') lo = hi;
+    else if (lo === 2 && hi === 5 && att.mon.item && ITEMS[att.mon.item]?.held === 'loaded_dice') { lo = 4; hi = 5; }
     avgHits = lo === hi ? lo : lo === 2 && hi === 5 ? 3.1 : (lo + hi) / 2;
   }
   const dMin = b.calcDamage(att, def, mv, type, false, 0.85).damage;
@@ -519,6 +522,20 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
       const any = b.sides[ctx.side].party.some((m) => m.status && !isFainted(m));
       return any ? (me.mon.status ? 45 : 30) : -1;
     }
+    case 'substitute': {
+      if ((me.v.subHp ?? 0) > 0 || me.mon.hp <= Math.floor(me.stats.hp / 2)) return -1;
+      return threat.max < me.stats.hp * 0.25 ? 42 * survive : 16 * survive;
+    }
+    case 'encore': {
+      const last = foe.v.lastMove;
+      if (!last || foe.v.encore || last === 'struggle') return -1;
+      const lm = MOVES[last];
+      return lm?.cat === 'status' ? 48 * acc * survive : 12 * acc * survive;
+    }
+    case 'parting_shot': {
+      if (ctx.myAlive < 2 || (foe.v.subHp ?? 0) > 0) return -1;
+      return 32 * acc * survive;
+    }
     case 'taunt': {
       if (foe.v.taunt > 0) return -1;
       const statusUser = b.knownMoves(foe.mon).some((id) => MOVES[id]?.cat === 'status');
@@ -537,8 +554,8 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
     }
     case 'defog': {
       const h = mySide.hazards;
-      const mine = (h.rocks ? 1 : 0) + h.spikes + h.tspikes;
-      const theirs = foeSide.hazards.rocks ? 1 : 0;
+      const mine = (h.rocks ? 1 : 0) + h.spikes + h.tspikes + (h.crack ? 1 : 0) + (h.web ? 1 : 0);
+      const theirs = (foeSide.hazards.rocks ? 1 : 0) + (foeSide.hazards.web ? 1 : 0);
       const screens = (foeSide.reflect > 0 ? 1 : 0) + (foeSide.lightScreen > 0 ? 1 : 0);
       const v = (ctx.myAlive >= 2 ? mine * 18 : 0) + screens * 20 - theirs * 15;
       return v > 5 ? v : -1;

@@ -12,6 +12,14 @@ export const EXTRA_HELD: ItemData[] = [
   { id: 'sunadokei_rock', name: 'すなどけいのいわ', pocket: 'held', price: 2000, held: 'smooth_rock', desc: 'もたせると すなあらしを おこした とき 8ターン つづく。' },
   { id: 'yukimuro_rock', name: 'ゆきむろのいわ', pocket: 'held', price: 2000, held: 'icy_rock', desc: 'もたせると ゆきを ふらせた とき 8ターン つづく。' },
   { id: 'niwa_stake', name: 'にわつなぎのくい', pocket: 'held', price: 2500, held: 'terrain_extender', desc: 'もたせると フィールドを はった とき 8ターン つづく。' },
+  // フロンティア向け 対戦もちもの
+  { id: 'heavy_boots', name: 'あつぞこブーツ', pocket: 'held', price: 4000, held: 'heavy_duty_boots', desc: 'もたせると ばに でた ときの しかけの こうかを うけない。' },
+  { id: 'clear_amulet', name: 'クリアチャーム', pocket: 'held', price: 4000, held: 'clear_amulet', desc: 'もたせると あいての わざや とくせいで のうりょくが さがらない。' },
+  { id: 'covert_cloak', name: 'おんみつマント', pocket: 'held', price: 4000, held: 'covert_cloak', desc: 'もたせると あいての わざの ついかこうかを うけない。' },
+  { id: 'weakness_policy', name: 'じゃくてんほけん', pocket: 'held', price: 4000, held: 'weakness_policy', desc: 'ばつぐんの わざを うけると こうげきと とくこうが ぐーんと あがる。' },
+  { id: 'loaded_dice', name: 'いかさまダイス', pocket: 'held', price: 4000, held: 'loaded_dice', desc: 'もたせると れんぞくわざが 4〜5かい あたりやすく なる。' },
+  { id: 'air_balloon', name: 'ふうせん', pocket: 'held', price: 3000, held: 'air_balloon', desc: 'もたせると ういて じめんわざを うけない。 こうげきで われる。' },
+  { id: 'mental_herb', name: 'メンタルハーブ', pocket: 'held', price: 2000, held: 'mental_herb', desc: 'ちょうはつや アンコールや こんらんを 1かいだけ すぐ なおす。' },
 ];
 
 /** もとから ある もちものの 店の ねだん */

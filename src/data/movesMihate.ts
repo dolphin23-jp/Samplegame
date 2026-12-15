@@ -31,7 +31,7 @@ export const MOVES_V2: MoveData[] = [
   { id: 'doromizu_nagashi', name: 'どろみずながし', type: 'water', cat: 'phys', power: 85, acc: 90, pp: 10, target: 'foes', boosts: { acc: -1 }, boostSelf: false, boostChance: 30, desc: 'どろみずを ながして おしよせる。ときどき めいちゅうを さげる。' },
   { id: 'koori_wari_no_tsuno', name: 'こおりわりのつの', type: 'water', cat: 'phys', power: 80, acc: 100, pp: 15, flags: ['contact'], special: 'screen_break', desc: 'つので あいての かべを わってから つきさす。' },
   // ── くさ ──
-  { id: 'michihiraki', name: 'みちひらき', type: 'grass', cat: 'phys', power: 85, acc: 100, pp: 10, flags: ['contact'], special: 'rapid_spin', exclusive: true, desc: 'みちを きりひらく たいあたり。じぶんの ばの しかけを はらう。' },
+  { id: 'michihiraki', name: 'みちひらき', type: 'grass', cat: 'phys', power: 75, acc: 100, pp: 10, flags: ['contact'], special: 'rapid_spin', exclusive: true, desc: 'みちを きりひらく たいあたり。じぶんの ばの しかけを はらう。' },
   { id: 'koke_no_futon', name: 'こけのふとん', type: 'grass', cat: 'status', power: 0, acc: 0, pp: 10, target: 'self', special: 'moss_heal', desc: 'こけに くるまって HPを かいふく。あめなら たくさん なおる。' },
   { id: 'susukinami', name: 'すすきなみ', type: 'grass', cat: 'spec', power: 70, acc: 100, pp: 15, target: 'foes', flags: ['wind'], boosts: { spe: -1 }, boostSelf: false, boostChance: 30, desc: 'すすきを なびかせる かぜ。ときどき すばやさを さげる。' },
   { id: 'hozue_uchi', name: 'ほずえうち', type: 'grass', cat: 'phys', power: 75, acc: 100, pp: 15, flags: ['slice'], crit: 1, exclusive: true, desc: 'みのった ほで うちすえる。きゅうしょに あたりやすい。' },
@@ -53,7 +53,7 @@ export const MOVES_V2: MoveData[] = [
   { id: 'namikiri_kakkuu', name: 'なみきりかっくう', type: 'flying', cat: 'phys', power: 80, acc: 100, pp: 10, flags: ['contact'], cond: { weather: ['rain'] }, condPower: 1.5, desc: 'なみを きって かっくうし ぶつかる。あめの ときは つよい。' },
   // ── むし ──
   { id: 'yuugure_no_mure', name: 'ゆうぐれのむれ', type: 'bug', cat: 'spec', power: 20, acc: 100, pp: 15, hits: [2, 5], cond: { time: ['evening', 'night'] }, condHits: [5, 5], exclusive: true, desc: 'むれで おそう。2〜5かい あたる。ゆうがたと よるは 5かい。' },
-  { id: 'sakibashiri', name: 'さきばしり', type: 'bug', cat: 'phys', power: 60, acc: 100, pp: 20, prio: 1, flags: ['contact'], exclusive: true, desc: 'だれよりも さきに はしりこむ。かならず さきに こうげきできる。' },
+  { id: 'sakibashiri', name: 'さきばしり', type: 'bug', cat: 'phys', power: 45, acc: 100, pp: 20, prio: 1, flags: ['contact'], exclusive: true, desc: 'だれよりも さきに はしりこむ。かならず さきに こうげきできる。' },
   { id: 'fuwari_ito', name: 'ふわりいと', type: 'bug', cat: 'status', power: 0, acc: 0, pp: 10, target: 'self', special: 'float', boosts: { spe: 1 }, boostSelf: true, exclusive: true, desc: 'いとで うかぶ。すばやさが あがり 3ターン じめんの わざを うけない。' },
   // ── ゴースト ──
   { id: 'yuureibune', name: 'ゆうれいぶね', type: 'ghost', cat: 'phys', power: 90, acc: 90, pp: 10, dualType: 'water', desc: 'まぼろしの ふねで のりあげる。みずの あいしょうも かかる。' },

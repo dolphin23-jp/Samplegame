@@ -506,6 +506,7 @@ export class SummaryScene extends Scene {
       const color = up ? UP_COLOR : down ? DOWN_COLOR : UI.text;
       f.draw(ctx, STAT_NAMES[k], X0, y, color, UI.shadow);
       if (up || down) f.draw(ctx, up ? '↑' : '↓', X0 + 68, y, color, UI.shadow);
+      if (m.ivZero?.[k]) f.draw(ctx, '0', X0 + 84, y, '#9048b0', UI.shadow);
       f.drawRight(ctx, k === 'hp' ? `${m.hp}/${st.hp}` : String(st[k]), evX - 14, y, UI.text, UI.shadow);
       const ev = m.evs[k] ?? 0;
       drawBar(ctx, evX, y + 5, evW, 7, ev / EV_MAX, ev >= EV_MAX ? '#f0a030' : '#58b0e8');

@@ -202,6 +202,22 @@ const BASE: ItemData[] = [
   I({ id: 'ikimono_chizu', name: 'いきものちず', pocket: 'key', price: 0, desc: 'ハコベが かいた いきものの ちず。 ちずで えらんだ ばしょに まだ つかまえて いない こが どれだけ いるか わかる。' }),
   I({ id: 'fuuji_utsushi', name: 'ふうじきろくのうつし', pocket: 'key', price: 0, desc: 'ふうじ しょこの きろくの うつし。 ヨツツジの ぶんしょと ノロシの ぜんせんじょへ とどける。' }),
   I({ id: 'kuga_sao', name: 'いんちょうのはかりざお', pocket: 'held', price: 0, held: 'scope_lens', desc: 'クガいんちょうが つかった はかりざお。 もたせると わざが きゅうしょに あたりやすく なる。' }),
+  // ---- フロンティア育成（手間なく すぐに 仕上げられる 道具）
+  I({ id: 'candy_10', name: 'ぎんのアメ', pocket: 'medicine', price: 5000, levelJump: 10, desc: 'たべさせると レベルが 10 あがる おおきな あめだま。' }),
+  I({ id: 'candy_50', name: 'きんのアメ', pocket: 'medicine', price: 10000, levelJump: 50, desc: 'たべさせると レベルが いっきに 50 あがる きんいろの あめだま。' }),
+  I({ id: 'iv_zero_atk', name: 'さびたこて', pocket: 'medicine', price: 3000, ivZero: 'atk', desc: 'こうげきの こたいちを 0 と 31 で きりかえる。 イカサマ たいさくに。' }),
+  I({ id: 'iv_zero_spe', name: 'さびたおもり', pocket: 'medicine', price: 3000, ivZero: 'spe', desc: 'すばやさの こたいちを 0 と 31 で きりかえる。 さかさまのへや ように。' }),
+  // ---- フロンティア戦術 まきもの
+  I({ id: 'tm_sub', name: 'まきもの みがわり', pocket: 'tm', price: 3000, tmMove: 'migawari_ningyou', desc: 'みがわりを おぼえさせる まきもの。 だれでも おぼえられる。 なんどでも つかえる。' }),
+  I({ id: 'tm_encore', name: 'まきもの アンコール', pocket: 'tm', price: 3000, tmMove: 'mouichido', desc: 'アンコールを おぼえさせる まきもの。 あいての わざを しばる。 なんどでも つかえる。' }),
+  I({ id: 'tm_parting', name: 'まきもの すてゼリフ', pocket: 'tm', price: 3000, tmMove: 'sutezerifu', desc: 'すてゼリフを おぼえさせる まきもの。 こうげきと とくこうを さげて こうたい。' }),
+  I({ id: 'tm_clearsmog', name: 'まきもの クリアスモッグ', pocket: 'tm', price: 3000, tmMove: 'kuroi_kiri_dama', desc: 'クリアスモッグを おぼえさせる まきもの。 つみわざ たいさくに。 なんどでも つかえる。' }),
+  I({ id: 'tm_web', name: 'まきもの ねばねばネット', pocket: 'tm', price: 3000, tmMove: 'nebaneba_ami', desc: 'ねばねばネットを おぼえさせる まきもの。 あいての すばやさを さげる しかけ。' }),
+  I({ id: 'tm_tailwind', name: 'まきもの そよかぜマーチ', pocket: 'tm', price: 3000, tmMove: 'soyokaze_march', desc: 'そよかぜマーチを おぼえさせる まきもの。 みかたの すばやさが 2ばいに なる。' }),
+  I({ id: 'tm_trickroom', name: 'まきもの さかさまのへや', pocket: 'tm', price: 3000, tmMove: 'sakasama_heya', desc: 'さかさまのへやを おぼえさせる まきもの。 おそい じゅんに うごける。' }),
+  I({ id: 'tm_defog', name: 'まきもの そらそうじ', pocket: 'tm', price: 3000, tmMove: 'sora_souji', desc: 'そらそうじを おぼえさせる まきもの。 しかけと かべと きりを はらう。' }),
+  I({ id: 'tm_wisp', name: 'まきもの ゆらめくひだま', pocket: 'tm', price: 3000, tmMove: 'yurameku_hidama', desc: 'ゆらめくひだまを おぼえさせる まきもの。 あいてを やけどに する。' }),
+  I({ id: 'tm_twave', name: 'まきもの しびれなみ', pocket: 'tm', price: 3000, tmMove: 'shibire_nami', desc: 'しびれなみを おぼえさせる まきもの。 あいてを まひに する。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

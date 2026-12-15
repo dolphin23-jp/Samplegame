@@ -114,7 +114,7 @@ export interface SaveData {
 /** 環境音の 大きさの 既定（せっていに まだ 無い とき） */
 export const AMB_VOLUME_DEFAULT = 0.8;
 
-export const BOX_COUNT = 8;
+export const BOX_COUNT = 20;
 export const BOX_SIZE = 30;
 
 export function defaultSettings(): Settings {

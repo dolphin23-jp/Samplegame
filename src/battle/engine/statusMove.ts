@@ -5,9 +5,10 @@ import { ITEMS } from '../../data/items';
 import type { MoveData } from '../../data/schema';
 import { effectiveness } from '../../data/types';
 import { isFainted } from '../../game/monster';
+import { triggerPivot } from './attack';
 import type { Battle } from './battle';
 import { ignoresAbility, other, selfTargeted, terrainBlocks } from './calc';
-import { boost, confuse, damage, heal, pos, rememberItem, setHp, setStatus, setTerrain, setWeather, tryStatus } from './effects';
+import { boost, confuse, damage, heal, mentalHerbCheck, pos, rememberItem, setHp, setStatus, setTerrain, setWeather, tryStatus } from './effects';
 import { finish } from './faint';
 import { boostsOf, keepsItem, restSleep, statusMoveV2 } from './mihate';
 import { anchored, clearFog } from './mihateAct3';
@@ -21,6 +22,10 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     b.reveal(t);
     b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return;
   }
+  if (!self && (t.v.subHp ?? 0) > 0 && !mv.flags?.includes('sound')
+    && !['roar', 'haze', 'defog', 'encore', 'taunt'].includes(mv.special ?? '')) {
+    fail(); return;
+  }
   if (!self && mv.flags?.includes('powder') && (t.types.includes('grass') || t.ability === 'overcoat')) {
     if (!t.types.includes('grass')) b.reveal(t);
     b.msg(`${b.nameOf(t)}には きかない みたいだ……`); return;
@@ -33,6 +38,37 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   if (mv.terrain) { setTerrain(b, mv.terrain, c, true); return; }
   if (statusMoveV2(b, c, mv, t)) return;
   switch (mv.special) {
+    case 'substitute': {
+      const cost = Math.floor(c.stats.hp / 4);
+      if ((c.v.subHp ?? 0) > 0 || cost <= 0 || c.mon.hp <= cost) return fail();
+      damage(b, c, cost);
+      c.v.subHp = cost;
+      b.msg(`${b.nameOf(c)}は じぶんの みがわりを つくった！`);
+      return;
+    }
+    case 'encore': {
+      const last = t.v.lastMove;
+      const slot = last ? t.mon.moves.find((s) => s.id === last) : undefined;
+      if (!last || !slot || slot.pp <= 0 || t.v.encore || last === 'struggle' || last === mv.id) return fail();
+      t.v.encore = { move: last, turns: 3 };
+      b.msg(`${b.nameOf(t)}は アンコールを うけた！`);
+      mentalHerbCheck(b, t);
+      return;
+    }
+    case 'parting_shot': {
+      const did = boost(b, t, { atk: -1, spa: -1 }, false, c);
+      if (!did) return fail();
+      triggerPivot(b, c);
+      return;
+    }
+    case 'sticky_web': {
+      const fs = other(c.side);
+      const h = b.sides[fs].hazards;
+      if (h.web) return fail();
+      h.web = true;
+      b.msg(`${b.sideName(fs)}の あしもとに ねばねばネットが はられた！`);
+      return;
+    }
     case 'protect':
     case 'endure': {
       const p = c.v.protectChain === 0 ? 1 : 1 / Math.pow(3, c.v.protectChain);
@@ -165,6 +201,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       if (t.v.taunt > 0) return fail();
       t.v.taunt = 3;
       b.msg(`${b.nameOf(t)}は ちょうはつに のって しまった！`);
+      mentalHerbCheck(b, t);
       return;
     case 'yawn':
       if (t.v.yawn > 0 || t.mon.status || terrainBlocks(b, t, 'slp')) return fail();
@@ -193,7 +230,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     }
     case 'defog': {
       for (const s of [0, 1] as Side[]) {
-        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false;
+        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; h.web = false;
         b.sides[s].reflect = 0; b.sides[s].lightScreen = 0;
       }
       b.msg('きりを はらって ばを きれいに した！');

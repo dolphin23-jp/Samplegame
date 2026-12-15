@@ -78,7 +78,7 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
     art: 'A tiny round snow-white bird like a fluffy rice cake with black bead eyes, a minuscule beak and a short tail. White, pale grey and black accents; cute.',
   },
   {
-    id: 'yukienaga', num: 194, name: 'ユキエナガ', types: ['ice', 'fairy'], base: [65, 55, 60, 95, 80, 120],
+    id: 'yukienaga', num: 194, name: 'ユキエナガ', types: ['ice', 'fairy'], base: [65, 55, 62, 100, 84, 124],
     abilities: ['ice_body', 'keen_eye'], hidden: 'slush_rush', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spe: 2 },
     prevo: 'yukimame', style: 'special', coverage: ['flying', 'normal'], habitat: ['snow'], rarity: 'uncommon',
     dex: { category: 'えながモンスター', height: 0.3, weight: 0.2, text: 'ながい おを なびかせて とぶと あとに こまかい ゆきが まう。 みかけると こううんが くると いわれる。' },
@@ -100,7 +100,7 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
   },
   {
     // ミゾレコ（体験版）の 新しい 進化。雪の森で 夜に レベルアップ（しもばしらいし → フラッペ は そのまま）
-    id: 'kyokkou', num: 217, name: 'キョッコウ', types: ['ice', 'electric'], base: [75, 55, 70, 110, 95, 80],
+    id: 'kyokkou', num: 217, name: 'キョッコウ', types: ['ice', 'electric'], base: [75, 55, 70, 116, 96, 88],
     abilities: ['ice_body', 'own_tempo'], hidden: 'kyokkou', catchRate: 45, expYield: 225, growth: 'fast', evYield: { spa: 2 },
     prevo: 'mizoreko', style: 'special', coverage: ['water', 'psychic'], habitat: ['snow'], rarity: 'rare',
     dex: { category: 'きょっこうモンスター', height: 1.0, weight: 22.0, text: 'オーロラの よるに うまれる。 あたまから たれる シロップは ゆらめく ひかりの まくに なった。' },
@@ -137,7 +137,7 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
   },
   // ───────── ミハテのすがた（地方の姿。num は 元と おなじ）─────────
   {
-    id: 'kamakuran_mihate', num: 97, name: 'カマクラン', regionalOf: 'kamakuran', formName: MIHATE_FORM, types: ['ground', 'fire'], base: [90, 85, 105, 75, 70, 45],
+    id: 'kamakuran_mihate', num: 97, name: 'カマクラン', regionalOf: 'kamakuran', formName: MIHATE_FORM, types: ['ground', 'fire'], base: [98, 90, 115, 75, 79, 43],
     abilities: ['hinatakabe', 'thick_fat'], hidden: 'flash_fire', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { def: 2 },
     style: 'defensive', coverage: ['rock', 'normal'], habitat: ['special'], rarity: 'uncommon',
     dex: { category: 'ひぼしれんがモンスター', height: 1.1, weight: 160.0, text: 'ひぼしれんがで できた いえ。 なかは ひるでも ひんやり よるは ぽかぽかで たびびとが やすみに くる。' },
@@ -151,8 +151,8 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
     art: 'A round dormouse with snow-white fluffy fur, oversized round ears, a frosty striped tail curled around itself and sleepy half-closed eyes. White, pale blue and soft grey; cute.',
   },
   {
-    id: 'nebukuro_mihate', num: 14, name: 'ネブクロ', regionalOf: 'nebukuro', formName: MIHATE_FORM, types: ['normal', 'ice'], base: [110, 80, 85, 55, 75, 50],
-    abilities: ['toumin', 'run_away'], hidden: 'thick_fat', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { hp: 2 },
+    id: 'nebukuro_mihate', num: 14, name: 'ネブクロ', regionalOf: 'nebukuro', formName: MIHATE_FORM, types: ['normal', 'ice'], base: [115, 68, 95, 52, 95, 55],
+    abilities: ['toumin', 'huge_power'], hidden: 'thick_fat', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { hp: 2 },
     prevo: 'kororin_mihate', style: 'physical', coverage: ['ice', 'fighting'], habitat: ['snow'], rarity: 'uncommon',
     dex: { category: 'ゆきねぶくろモンスター', height: 0.8, weight: 32.0, text: 'ゆきの ねぶくろに くるまって はるを まつ。 むりに おこすと ものすごく きげんが わるい。' },
     art: 'A plump dormouse wrapped in a quilted snow sleeping bag with frost on its whiskers, a nightcap of icicles and a big yawn. White, ice blue and grey; cute.',
@@ -166,8 +166,8 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
     art: 'A small floating lantern spirit made of packed snow with a soft blue flame inside, tiny ice-crystal handles, two dot eyes and a sleepy face. Snow white and pale blue flame; cute.',
   },
   {
-    id: 'yomiakari_mihate', num: 99, name: 'ヨミアカリ', regionalOf: 'yomiakari', formName: MIHATE_FORM, types: ['ghost', 'ice'], base: [75, 50, 80, 110, 95, 75],
-    abilities: ['yukidourou', 'insomnia'], hidden: 'ice_body', catchRate: 45, expYield: 225, growth: 'medium_slow', evYield: { spa: 2 },
+    id: 'yomiakari_mihate', num: 99, name: 'ヨミアカリ', regionalOf: 'yomiakari', formName: MIHATE_FORM, types: ['ghost', 'ice'], base: [78, 50, 82, 115, 98, 82],
+    abilities: ['yukidourou', 'insomnia'], hidden: 'snow_warning', catchRate: 45, expYield: 225, growth: 'medium_slow', evYield: { spa: 2 },
     prevo: 'bonbori_mihate', style: 'special', coverage: ['fairy', 'psychic'], habitat: ['snow'], rarity: 'rare',
     dex: { category: 'ゆきどうろうモンスター', height: 1.5, weight: 30.0, text: 'ゆきの とうろうに あおい たましいの ひを ともす。 オーロラの よる もりの みちを ひとつずつ てらす。' },
     art: 'A tall floating snow-lantern spirit stacked like a stone garden lantern made of ice, blue spirit flames glowing in its windows and frost ribbons trailing. Snow white, ice blue and pale violet; eerie.',
@@ -187,7 +187,7 @@ export const MIHATE_ACT2_SPECIES: SpeciesData[] = [
     art: 'A small round glowing mushroom with a bluish bioluminescent cap, spores drifting like sparks, stubby feet and a sleepy face on its stalk. Pale cyan glow, violet and cream; cute.',
   },
   {
-    id: 'dokugasa_mihate', num: 40, name: 'ドクガサ', regionalOf: 'dokugasa', formName: MIHATE_FORM, types: ['poison', 'psychic'], base: [80, 60, 80, 110, 95, 45],
+    id: 'dokugasa_mihate', num: 40, name: 'ドクガサ', regionalOf: 'dokugasa', formName: MIHATE_FORM, types: ['poison', 'psychic'], base: [88, 60, 88, 116, 106, 42],
     abilities: ['madoi_no_houshi', 'poison_point'], hidden: 'regenerator', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spa: 2 },
     prevo: 'mowatake_mihate', style: 'special', coverage: ['grass', 'dark'], habitat: ['cave'], rarity: 'uncommon',
     dex: { category: 'うずがさモンスター', height: 1.2, weight: 18.0, text: 'かさの うらの ひだが うずを まいて ひかる。 じっと みつめると ほうがくが わからなく なる。' },

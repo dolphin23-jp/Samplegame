@@ -14,16 +14,17 @@
  *   きろくは べつ（records とは べつの mihate[format]。challenge.ruleset で どちらか）
  */
 import {
-  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_MASTER_MIHATE, FACILITY_NAMES, FACILITY_POINTS,
-  FACILITY_SETS, MIHATE_RULE_BANNED, type FacilitySet,
+  EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_MASTER_MIHATE, FACILITY_MASTER_UBERS,
+  FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS, FACILITY_UBER_SETS, MIHATE_RULE_BANNED, type FacilitySet,
 } from '../data/facility';
 import { MIHATE_DEX } from '../data/dexMihate';
 import { expForLevel } from '../data/growth';
 import { isSpread, MOVES, targetOf } from '../data/moves';
 import type { Stats } from '../data/schema';
+import { SPECIES } from '../data/species';
 import type { SaveData } from '../save/save';
 import type { TrainerDef } from '../world/types';
-import { fullHeal, isFainted, maxHp, speciesOf, type Monster } from './monster';
+import { createMonster, fullHeal, isFainted, maxHp, speciesOf, type Monster } from './monster';
 
 // ------------------------------------------------------------ ルール
 /** たたかいかた（シングル = 3 匹で 1 たい 1、ダブル = 4 匹で 2 たい 2） */
@@ -32,9 +33,15 @@ export const FACILITY_FORMATS: readonly FacilityFormat[] = ['single', 'double'];
 /** たたかいかたの よびな */
 export const FORMAT_NAME: Record<FacilityFormat, string> = { single: 'シングル', double: 'ダブル' };
 
-/** ルールの 組（open = かざしるべの ルール、mihate = 「ミハテの ルール」の へや） */
-export type FacilityRuleset = 'open' | 'mihate';
-export const RULESET_NAME: Record<FacilityRuleset, string> = { open: 'かざしるべの ルール', mihate: 'ミハテの ルール' };
+/** ルールの 組（open = かざしるべ、mihate = ミハテ、standard = いっぱんせん、factory = レンタルバトル、ubers = てんかいせん） */
+export type FacilityRuleset = 'open' | 'mihate' | 'standard' | 'factory' | 'ubers';
+export const RULESET_NAME: Record<FacilityRuleset, string> = {
+  open: 'かざしるべの ルール',
+  mihate: 'ミハテの ルール',
+  standard: 'いっぱんせん',
+  factory: 'レンタルバトル',
+  ubers: 'てんかいせん',
+};
 
 export interface FacilityRules {
   format: FacilityFormat;
@@ -50,6 +57,12 @@ export interface FacilityRules {
   ruleset?: FacilityRuleset;
   /** 出せる 種族（省略は ぜんぶ。あいての くみあわせも この 種族だけ） */
   allowed?: ReadonlySet<string>;
+  /** 合計種族値の 上限（いっぱんせん: 574 以下。600族・準伝説・伝説を のぞく） */
+  maxBst?: number;
+  /** レンタルバトル（バトルファクトリー形式: 6匹から選んで 勝利後に相手と 1匹交換可） */
+  rental?: boolean;
+  /** 伝説・幻セット（FACILITY_UBER_SETS）を ランク 4〜5 に まぜる */
+  allowUbers?: boolean;
   /** えらぶ 画面の 下に 出す よびな（省略は シングル／ダブル） */
   label?: string;
 }
@@ -66,15 +79,40 @@ export const FACILITY_RULES_MIHATE: Record<FacilityFormat, FacilityRules> = {
   double: { ...FACILITY_RULES.double, banned: MIHATE_RULE_BANNED, ruleset: 'mihate', allowed: MIHATE_ALLOWED, label: 'ミハテの ルール・ダブル' },
 };
 
+/** 「いっぱんせん」（種族値 574 以下限定。一般モンスターの 腕くらべ） */
+export const FACILITY_RULES_STANDARD: Record<FacilityFormat, FacilityRules> = {
+  single: { ...FACILITY_RULES.single, banned: [...FACILITY_BANNED, ...MIHATE_RULE_BANNED], ruleset: 'standard', maxBst: 574, label: 'いっぱんせん・シングル' },
+  double: { ...FACILITY_RULES.double, banned: [...FACILITY_BANNED, ...MIHATE_RULE_BANNED], ruleset: 'standard', maxBst: 574, label: 'いっぱんせん・ダブル' },
+};
+
+/** 「レンタルバトル」（エメラルドのバトルファクトリー風: 6匹のレンタルから選び 勝利後に相手と1匹交換可） */
+export const FACILITY_RULES_FACTORY: Record<FacilityFormat, FacilityRules> = {
+  single: { ...FACILITY_RULES.single, ruleset: 'factory', rental: true, label: 'レンタルバトル・シングル' },
+  double: { ...FACILITY_RULES.double, ruleset: 'factory', rental: true, label: 'レンタルバトル・ダブル' },
+};
+
+/** 「てんかいせん」（伝説・幻すべて解禁の 総力戦） */
+export const FACILITY_RULES_UBERS: Record<FacilityFormat, FacilityRules> = {
+  single: { ...FACILITY_RULES.single, banned: [], ruleset: 'ubers', allowUbers: true, label: 'てんかいせん・シングル' },
+  double: { ...FACILITY_RULES.double, banned: [], ruleset: 'ubers', allowUbers: true, label: 'てんかいせん・ダブル' },
+};
+
 /** ルールの 組と たたかいかたから ルール */
 export function rulesFor(format: FacilityFormat, ruleset: FacilityRuleset = 'open'): FacilityRules {
-  return (ruleset === 'mihate' ? FACILITY_RULES_MIHATE : FACILITY_RULES)[format] ?? FACILITY_RULES.single;
+  const map = ruleset === 'mihate' ? FACILITY_RULES_MIHATE
+    : ruleset === 'standard' ? FACILITY_RULES_STANDARD
+    : ruleset === 'factory' ? FACILITY_RULES_FACTORY
+    : ruleset === 'ubers' ? FACILITY_RULES_UBERS
+    : FACILITY_RULES;
+  return map[format] ?? FACILITY_RULES.single;
 }
 
-/** えらぶ 画面などの よびな（シングル／ダブル、ミハテの ルールは その よびな） */
+/** えらぶ 画面などの よびな（シングル／ダブル、特別ルールは その よびな） */
 export function rulesName(rules: FacilityRules): string {
   return rules.label ?? FORMAT_NAME[rules.format];
 }
+
+const bstOf = (speciesId: string): number => SPECIES[speciesId]?.base.reduce((a, b) => a + b, 0) ?? 0;
 
 // ------------------------------------------------------------ 乱数（シード つき）
 /** 32 ビットの 小さな 乱数（mulberry32）。おなじ シードなら おなじ 並び */
@@ -141,6 +179,7 @@ export type TeamIssue = 'fainted' | 'banned' | 'outside' | 'dupSpecies' | 'dupIt
 /** この 1 匹は 出られるか（ほかの 仲間との かさなりは みない）。outside は ルールの 種族（allowed）の 外 */
 export function eligibility(m: Monster, rules: FacilityRules): 'ok' | 'fainted' | 'banned' | 'outside' {
   if (rules.banned.includes(m.species)) return 'banned';
+  if (rules.maxBst !== undefined && bstOf(m.species) > rules.maxBst) return 'banned';
   if (rules.allowed && !rules.allowed.has(m.species)) return 'outside';
   if (isFainted(m)) return 'fainted';
   return 'ok';
@@ -280,10 +319,19 @@ export function doubleRoles(s: FacilitySet): string[] {
  * ルールに 出せる 種族（allowed）が あれば その 種族の ものだけ（ミハテの ルール）
  */
 export function setPool(rules: FacilityRules): { set: FacilitySet; w: number }[] {
-  const ok = (x: FacilitySet) => !rules.banned.includes(x.species) && (!rules.allowed || rules.allowed.has(x.species));
+  const ok = (x: FacilitySet) => !rules.banned.includes(x.species)
+    && (!rules.allowed || rules.allowed.has(x.species))
+    && (rules.maxBst === undefined || bstOf(x.species) <= rules.maxBst);
   const singles = FACILITY_SETS.filter(ok);
-  if (rules.format === 'single') return singles.map((set) => ({ set, w: 1 }));
-  return [...FACILITY_DOUBLE_SETS.filter(ok).map((set) => ({ set, w: 2 })), ...singles.filter(fitsDoubles).map((set) => ({ set, w: 1 }))];
+  const ubers = rules.allowUbers ? FACILITY_UBER_SETS.filter(ok) : [];
+  if (rules.format === 'single') {
+    return [...singles.map((set) => ({ set, w: 1 })), ...ubers.map((set) => ({ set, w: 2 }))];
+  }
+  return [
+    ...FACILITY_DOUBLE_SETS.filter(ok).map((set) => ({ set, w: 2 })),
+    ...singles.filter(fitsDoubles).map((set) => ({ set, w: 1 })),
+    ...ubers.filter(fitsDoubles).map((set) => ({ set, w: 2 })),
+  ];
 }
 const POOLS = new Map<string, { set: FacilitySet; w: number }[]>();
 
@@ -292,7 +340,10 @@ function candidates(tier: number, rules: FacilityRules): { v: FacilitySet; w: nu
   const key = `${rules.ruleset ?? 'open'}:${rules.format}`;
   let pool = POOLS.get(key);
   if (!pool) POOLS.set(key, (pool = setPool(rules)));
-  return pool.filter((p) => p.set.tier === tier || p.set.tier === tier - 1).map((p) => ({ v: p.set, w: (p.set.tier === tier ? 3 : 1) * p.w }));
+  const near = pool.filter((p) => p.set.tier === tier || p.set.tier === tier - 1);
+  // maxBst ルールでは ランク 5 が薄くなりうるので、足りなければ ランク 4・3 からも補う
+  const list = near.length >= rules.teamSize * 3 ? near : pool.filter((p) => p.set.tier <= tier);
+  return list.map((p) => ({ v: p.set, w: (p.set.tier === tier ? 3 : 1) * p.w }));
 }
 
 /**
@@ -320,8 +371,23 @@ function pickTeam(rng: () => number, tier: number, used: Set<string>, rules: Fac
   return team;
 }
 
+/** いっぱんせん（種族値 574 以下）用の 金あるじ チーム（銀は FACILITY_MASTER.silver がそのまま 574 以下） */
+const STANDARD_GOLD_SINGLE: readonly FacilitySet[] = [
+  { tier: 5, species: 'kenkadako', ability: 'aerilate', item: 'one_scarf', nature: 'ようき', ev: 'AS', moves: ['zenryoku_randa', 'nobori_kiryuu', 'mochimono_otoshi', 'togari_iwa'] },
+  { tier: 5, species: 'shiokaze', ability: 'multiscale', item: 'one_glasses', nature: 'おくびょう', ev: 'CS', moves: ['hoshifuru_ryuu', 'uminari_ikari', 'hibikiwataru_koe', 'reiki_beam'] },
+  { tier: 5, species: 'kazebukuro', ability: 'aerilate', item: 'wide_lens', nature: 'おくびょう', ev: 'CS', moves: ['hibikiwataru_koe', 'ookaze_uzu', 'reiki_beam', 'hane_tatamu'] },
+];
+const STANDARD_GOLD_DOUBLE: readonly FacilitySet[] = [
+  { tier: 5, species: 'kenkadako', ability: 'aerilate', item: 'clear_amulet', nature: 'ようき', ev: 'AS', moves: ['bikkuri_pachin', 'soyokaze_march', 'zenryoku_randa', 'gacchiri_guard'] },
+  { tier: 5, species: 'raiun', ability: 'drizzle', item: 'amaoto_rock', nature: 'ひかえめ', ev: 'CS', moves: ['ooikazuchi', 'ookaze_uzu', 'reiki_beam', 'gacchiri_guard'] },
+  { tier: 5, species: 'shiokaze', ability: 'swift_swim', item: 'wide_lens', nature: 'ひかえめ', ev: 'CS', moves: ['uminari_ikari', 'hoshifuru_ryuu', 'shimokaze', 'gacchiri_guard'] },
+  { tier: 5, species: 'kazebukuro', ability: 'aerilate', item: 'super_belt', nature: 'おくびょう', ev: 'CS', moves: ['hibikiwataru_koe', 'reiki_beam', 'kogarashi_yaiba', 'gacchiri_guard'] },
+];
+
 /** あるじの てもち（たたかいかた・しるし・ルールの 組で ちがう） */
 export function masterTeam(kind: MasterKind, format: FacilityFormat, ruleset: FacilityRuleset = 'open'): readonly FacilitySet[] {
+  if (ruleset === 'ubers') return format === 'double' ? FACILITY_MASTER_UBERS.double[kind] : FACILITY_MASTER_UBERS[kind];
+  if (ruleset === 'standard' && kind === 'gold') return format === 'double' ? STANDARD_GOLD_DOUBLE : STANDARD_GOLD_SINGLE;
   const M = ruleset === 'mihate' ? FACILITY_MASTER_MIHATE : FACILITY_MASTER;
   return format === 'double' ? M.double[kind] : M[kind];
 }
@@ -331,6 +397,53 @@ function scaleEvs(ev: Partial<Stats>, k: number): Partial<Stats> {
   const out: Partial<Stats> = {};
   for (const [stat, v] of Object.entries(ev) as [keyof Stats, number][]) out[stat] = Math.floor((v * k) / 4) * 4;
   return out;
+}
+
+/** FacilitySet から レベルをそろえた Monster を 1 匹つくる（レンタルバトルの ドラフト・勝利後交換用） */
+export function monsterFromSet(s: FacilitySet, level = 50, evScale = 1, seed = 1): Monster {
+  const rng = seededRng(seed);
+  const sp = SPECIES[s.species];
+  const hidden = !!sp?.hidden && s.ability === sp.hidden && !sp.abilities.includes(s.ability);
+  const m = createMonster(s.species, level, {
+    nature: s.nature,
+    hidden,
+    item: s.item,
+    moves: [...s.moves],
+    evs: scaleEvs(EV_SPREADS[s.ev], evScale),
+    shinyChance: 0,
+    rng,
+  });
+  m.ability = s.ability;
+  m.hiddenAbility = hidden;
+  fullHeal(m);
+  return m;
+}
+
+/** レンタルバトル: シードと ラウンドに応じた レンタル候補（既定 6 匹。種族・もちもの重複なし） */
+export function rentalDraft(seed: number, round: number, rules: FacilityRules, count = 6): Monster[] {
+  const rng = seededRng(mixSeed(seed, round, rules.format === 'double' ? 0xfac2 : 0xfac1));
+  const tier = Math.min(5, Math.max(2, round + 2));
+  const all = candidates(tier, rules);
+  const picked: FacilitySet[] = [];
+  for (let k = 0; k < count; k++) {
+    let pool = all.filter((c) => !picked.some((p) => p.species === c.v.species || p.item === c.v.item));
+    if (!pool.length) pool = all.filter((c) => !picked.some((p) => p.species === c.v.species));
+    if (!pool.length) break;
+    picked.push(pickWeighted(rng, pool));
+  }
+  const evScale = Math.max(0.5, evScaleOf(round, rules.format));
+  return picked.map((s, i) => monsterFromSet(s, rules.level, evScale, mixSeed(seed, round, i + 11)));
+}
+
+/** レンタルバトル: 勝利後に 自分の 1 匹と 相手の 1 匹を 交換した 新しいチームを返す（種族・道具の重複は不可） */
+export function swapRental(team: Monster[], outIndex: number, incoming: Monster, level = 50): Monster[] | null {
+  if (outIndex < 0 || outIndex >= team.length) return null;
+  const others = team.filter((_, i) => i !== outIndex);
+  if (others.some((m) => m.species === incoming.species)) return null;
+  if (incoming.item && others.some((m) => m.item === incoming.item)) return null;
+  const next = team.map((m) => flatLevelCopy(m, level));
+  next[outIndex] = flatLevelCopy(incoming, level);
+  return next;
 }
 
 function toTrainer(id: string, cls: string, name: string, sprite: string, sets: readonly FacilitySet[], ai: 0 | 1 | 2 | 3,
@@ -345,10 +458,13 @@ function toTrainer(id: string, cls: string, name: string, sprite: string, sets: 
   };
 }
 
+const RULESET_SALT: Record<FacilityRuleset, number> = { open: 0, mihate: 0x3a7e, standard: 0x57ad, factory: 0xfac7, ubers: 0x0be5 };
+
 /** そのラウンドの 7 人（シードと ラウンドで きまる。ダブルは べつの ならび） */
 export function roundOpponents(seed: number, round: number, rules: FacilityRules): FacilityOpponent[] {
   const salt = rules.format === 'double' ? 0xd0b1e : 0x5eed;
-  const rng = seededRng(rules.ruleset === 'mihate' ? mixSeed(seed, round, salt, 0x3a7e) : mixSeed(seed, round, salt));
+  const rSalt = RULESET_SALT[rules.ruleset ?? 'open'];
+  const rng = seededRng(rSalt ? mixSeed(seed, round, salt, rSalt) : mixSeed(seed, round, salt));
   const tier = tierOf(round);
   const ai = aiOf(round, rules.format);
   const used = new Set<string>();
@@ -406,7 +522,7 @@ export function pointsForWin(battleNo: number, rules: FacilityRules): WinPoints 
 // ------------------------------------------------------------ セーブ
 export interface FacilityChallenge {
   format: FacilityFormat;
-  /** ルールの 組（省略は open。ミハテの ルールは 'mihate'） */
+  /** ルールの 組（省略は open） */
   ruleset?: FacilityRuleset;
   /** えらんだ 3 匹（ダブルは 4 匹）の もとの uid（並び順） */
   uids: string[];
@@ -431,20 +547,24 @@ export interface FacilityRecord {
   master: Record<MasterKind, MasterRecord>;
 }
 
+export type ExtraRuleset = 'standard' | 'factory' | 'ubers';
+
 /**
  * save.facility。v1（シングル だけの ころ）は あるじの きろくが 上の だんの `master` に あった。
  * v2 で たたかいかたごとの records[format].master に うつした（getFacility が 読むときに うつす）
  */
 export interface FacilitySave {
   v: 2;
-  /** もっている BP（シングルと ダブルで ひとつ） */
+  /** もっている BP（すべての ルールで ひとつ） */
   points: number;
   /** これまでに もらった BP の ごうけい */
   earned: number;
   records: Record<FacilityFormat, FacilityRecord>;
   /** 「ミハテの ルール」の きろく（はじめて いどむまで 無い。recordOf で 読む） */
   mihate?: Record<FacilityFormat, FacilityRecord>;
-  /** ちょうせんの とちゅう（どちらか 1 つ） */
+  /** フロンティア追加モード（standard / factory / ubers）の きろく */
+  extra?: Partial<Record<ExtraRuleset, Record<FacilityFormat, FacilityRecord>>>;
+  /** ちょうせんの とちゅう（どれか 1 つ） */
   challenge: FacilityChallenge | null;
 }
 
@@ -482,13 +602,20 @@ export function getFacility(save: SaveData): FacilitySave {
   return f;
 }
 
-/** ルールの 組と たたかいかたの きろく（ミハテの ルールは はじめて よんだ ときに 作る） */
+/** ルールの 組と たたかいかたの きろく（追加ルールは はじめて よんだ ときに 作る） */
 export function recordOf(f: FacilitySave, format: FacilityFormat, ruleset: FacilityRuleset = 'open'): FacilityRecord {
-  if (ruleset !== 'mihate') return f.records[format];
-  const m = (f.mihate ??= { single: newRecord(), double: newRecord() });
-  m.single = fillRecord(m.single);
-  m.double = fillRecord(m.double);
-  return m[format];
+  if (ruleset === 'open') return f.records[format];
+  if (ruleset === 'mihate') {
+    const m = (f.mihate ??= { single: newRecord(), double: newRecord() });
+    m.single = fillRecord(m.single);
+    m.double = fillRecord(m.double);
+    return m[format];
+  }
+  const ex = (f.extra ??= {});
+  const cur = (ex[ruleset] ??= { single: newRecord(), double: newRecord() });
+  cur.single = fillRecord(cur.single);
+  cur.double = fillRecord(cur.double);
+  return cur[format];
 }
 
 /** その ちょうせんの ルール */
@@ -501,7 +628,7 @@ export function startChallenge(save: SaveData, picked: Monster[], rules: Facilit
   const f = getFacility(save);
   const ch: FacilityChallenge = {
     format: rules.format, uids: picked.map((m) => m.uid), team: picked.map((m) => flatLevelCopy(m, rules.level)), wins: 0, seed: seed >>> 0, status: 'active',
-    ...(rules.ruleset === 'mihate' ? { ruleset: 'mihate' as const } : {}),
+    ...(rules.ruleset && rules.ruleset !== 'open' ? { ruleset: rules.ruleset } : {}),
   };
   f.challenge = ch;
   return ch;

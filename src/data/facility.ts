@@ -183,6 +183,45 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(5, 'kagamimori', 'clear_body', 'wide_lens', 'ようき', 'AS', ['nagareboshi_punch', 'otenba_rush', 'togari_iwa', 'hirameki_zutsuki']),
   S(5, 'kumoei', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'oonami_zabun', 'fukai_kokyuu']),
   S(5, 'kumoei', 'pressure', 'one_scarf', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'oonami_zabun', 'hibikiwataru_koe']),
+  // ---- ミハテ勢・戦闘特化セット（ランク 1〜5）
+  S(1, 'nebukuro_mihate', 'huge_power', 'heavy_boots', 'いじっぱり', 'HA', ['masshigura', 'hyouga_otoshi', 'dosshiri_press', 'hitoyasumi']),
+  S(1, 'shiomachi', 'guts', 'ember_orb', 'ようき', 'AS', ['mizukiri_yaiba', 'zenryoku_randa', 'ooyure', 'isami_mai']),
+  S(1, 'yuukage', 'skill_link', 'heavy_boots', 'おくびょう', 'CS', ['yuugure_no_mure', 'ookaze_uzu', 'habataki_mai', 'migawari_ningyou']),
+  S(1, 'sakigake', 'tough_claws', 'air_balloon', 'ようき', 'AS', ['ookabuto_zuki', 'nagareboshi_punch', 'sakatedori', 'nebaneba_ami']),
+  S(2, 'namitobi', 'adaptability', 'heavy_boots', 'ようき', 'AS', ['mizukiri_yaiba', 'hayabusa_otoshi', 'hyouga_otoshi', 'sutezerifu']),
+  S(2, 'ashinami', 'mure_no_kizuna', 'clear_amulet', 'ようき', 'AS', ['masshigura', 'ooyure', 'garigari_kajiri', 'sutezerifu']),
+  S(2, 'fuusha', 'mawaridasu', 'air_balloon', 'おくびょう', 'CS', ['ikazuchi_ya', 'giniro_beam', 'nobori_kiryuu', 'inazuma_gaeri']),
+  S(2, 'bugakuhime', 'competitive', 'covert_cloak', 'おくびょう', 'CS', ['doku_dango', 'tsukiakari_hou', 'komorebi_dama', 'mouichido']),
+  S(2, 'yukienaga', 'slush_rush', 'heavy_boots', 'おくびょう', 'CS', ['yuki_ooarashi', 'tsukiakari_hou', 'mouichido', 'migawari_ningyou']),
+  S(2, 'kiriga', 'misty_surge', 'heavy_boots', 'おくびょう', 'CS', ['tsukiakari_hou', 'bunbun_chorus', 'nebaneba_ami', 'habataki_mai']),
+  S(2, 'daikyou', 'prankster', 'mental_herb', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'yamiiro_wave', 'kokoro_oonami']),
+  S(2, 'nuritsubushi', 'prankster', 'mental_herb', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'obake_dama', 'chizukeshi']),
+  S(3, 'gokousou', 'drought', 'heavy_boots', 'ひかえめ', 'HC', ['shakunetsu_hou', 'kokoro_oonami', 'kuroi_kiri_dama', 'hitoyasumi']),
+  S(3, 'yomiakari_mihate', 'snow_warning', 'heavy_boots', 'おくびょう', 'CS', ['yuki_ooarashi', 'obake_dama', 'sutezerifu', 'tsukiakari_hou']),
+  S(3, 'tonboryu_mihate', 'dokunuma', 'heavy_boots', 'ようき', 'AS', ['doku_oonadare', 'hoshifuru_ryuu', 'oonami_zabun', 'kuroi_kiri_dama']),
+  S(3, 'sunagumo', 'sand_stream', 'covert_cloak', 'ひかえめ', 'HC', ['daichi_unari', 'ikazuchi_ya', 'oonami_zabun', 'igaiga_baramaki']),
+  S(3, 'mineoroshi', 'technician', 'loaded_dice', 'ようき', 'AS', ['iwadama_rensha', 'zenryoku_randa', 'hyouga_otoshi', 'isami_mai']),
+  S(3, 'hakuunseki', 'levitate', 'weakness_policy', 'ひかえめ', 'HC', ['houseki_beam', 'tsukiakari_hou', 'daichi_unari', 'tsukiyo_iyashi']),
+  S(3, 'kamakuran_mihate', 'hinatakabe', 'weakness_policy', 'いじっぱり', 'HA', ['hidaruma_tackle', 'ooyure', 'yakeishi_nage', 'hitoyasumi']),
+  S(3, 'dokugasa_mihate', 'regenerator', 'covert_cloak', 'おだやか', 'HD', ['doku_dango', 'kokoro_oonami', 'kuroi_kiri_dama', 'sutezerifu']),
+  S(3, 'yukiwatari', 'slush_rush', 'clear_amulet', 'ようき', 'AS', ['hyouga_otoshi', 'zenryoku_randa', 'ooyure', 'isami_mai']),
+  S(3, 'hyougajika', 'slush_rush', 'loaded_dice', 'いじっぱり', 'HA', ['tsurara_renda', 'togari_iwa', 'ooyure', 'isami_mai']),
+  S(3, 'nagakiba', 'strong_jaw', 'air_balloon', 'ようき', 'AS', ['garigari_kajiri', 'togari_iwa', 'ooyure', 'isami_mai']),
+  S(3, 'kanabou_mihate', 'intimidate', 'clear_amulet', 'いじっぱり', 'HA', ['zenryoku_randa', 'hirameki_zutsuki', 'togari_iwa', 'takiutare']),
+  S(3, 'kyokkou', 'kyokkou', 'heavy_boots', 'おくびょう', 'CS', ['ooikazuchi', 'reiki_beam', 'kyokkou_no_maku', 'fukai_kokyuu']),
+  S(3, 'chikaboshi', 'tinted_lens', 'heavy_boots', 'おくびょう', 'CS', ['kokoro_oonami', 'bunbun_chorus', 'nebaneba_ami', 'tsukiakari_hou']),
+  S(4, 'kokeyama', 'thick_fat', 'weakness_policy', 'いじっぱり', 'HA', ['taiboku_otoshi', 'ooyure', 'koke_no_futon', 'isami_mai']),
+  S(4, 'noroshigami', 'atooi', 'heavy_boots', 'ようき', 'AS', ['hidaruma_tackle', 'obake_dama', 'sutezerifu', 'ooyure']),
+  S(4, 'kitaboshi', 'slush_rush', 'covert_cloak', 'おくびょう', 'CS', ['uminari_ikari', 'yuki_ooarashi', 'kokoro_oonami', 'fukai_kokyuu']),
+  S(4, 'taniwatari', 'noborikaze', 'heavy_boots', 'ようき', 'AS', ['hayabusa_otoshi', 'sakatedori', 'sutezerifu', 'hitoyasumi']),
+  S(4, 'kenkadako', 'aerilate', 'clear_amulet', 'ようき', 'AS', ['zenryoku_randa', 'nobori_kiryuu', 'mochimono_otoshi', 'isami_mai']),
+  S(4, 'ichimatsu', 'natural_cure', 'mental_herb', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'sutezerifu']),
+  S(4, 'matsuryu_mihate', 'slush_rush', 'weakness_policy', 'いじっぱり', 'HA', ['hyouga_otoshi', 'ryuu_tosshin', 'ooyure', 'isami_mai']),
+  S(4, 'nebukuro_mihate', 'huge_power', 'loaded_dice', 'いじっぱり', 'HA', ['tsurara_renda', 'masshigura', 'dosshiri_press', 'hitoyasumi']),
+  S(5, 'chisouryuu', 'chisou_no_yoroi', 'weakness_policy', 'いじっぱり', 'HA', ['dansou_zure', 'ooyure', 'kanazuchi_uchi', 'hitoyasumi']),
+  S(5, 'chisouryuu', 'rough_skin', 'clear_amulet', 'ようき', 'AS', ['dansou_zure', 'ooyure', 'yakeishi_nage', 'isami_mai']),
+  S(5, 'hoshiyomi', 'tensoku', 'covert_cloak', 'おくびょう', 'CS', ['yozora_no_shirube', 'kokoro_oonami', 'shakunetsu_hou', 'fukai_kokyuu']),
+  S(5, 'kenkadako', 'aerilate', 'one_scarf', 'ようき', 'AS', ['zenryoku_randa', 'nobori_kiryuu', 'mochimono_otoshi', 'togari_iwa']),
 ];
 
 /**
@@ -260,6 +299,42 @@ export const FACILITY_DOUBLE_SETS: FacilitySet[] = [
   S(5, 'narukamo', 'swift_swim', 'amaoto_rock', 'おくびょう', 'CS', ['amagumo_inori', 'ooikazuchi', 'uminari_ikari', 'gacchiri_guard']),
   S(5, 'shiokaze', 'swift_swim', 'charm_dragon', 'おくびょう', 'CS', ['uminari_ikari', 'hoshifuru_ryuu', 'reiki_beam', 'gacchiri_guard']),
   S(5, 'matsuryu', 'sturdy', 'battle_vest', 'れいせい', 'HC', ['komorebi_dama', 'ryuu_todoroki', 'daichi_unari', 'hibikiwataru_koe']),
+  // ---- ミハテ勢・ダブル向けセット（ランク 1〜5）
+  S(1, 'nebukuro_mihate', 'huge_power', 'clear_amulet', 'いじっぱり', 'HA', ['kocchi_kocchi', 'bikkuri_pachin', 'hyouga_otoshi', 'gacchiri_guard']),
+  S(1, 'yuukage', 'skill_link', 'heavy_boots', 'おくびょう', 'CS', ['soyokaze_march', 'yuugure_no_mure', 'ookaze_uzu', 'gacchiri_guard']),
+  S(2, 'gokousou', 'drought', 'kagerou_rock', 'れいせい', 'HC', ['kazan_ikari', 'kokoro_oonami', 'kuroi_kiri_dama', 'gacchiri_guard']),
+  S(2, 'yomiakari_mihate', 'snow_warning', 'yukimuro_rock', 'おくびょう', 'CS', ['yuki_ooarashi', 'obake_dama', 'sutezerifu', 'gacchiri_guard']),
+  S(2, 'daikyou', 'prankster', 'mental_herb', 'おくびょう', 'CS', ['sakasama_heya', 'sutezerifu', 'mouichido', 'yamiiro_wave']),
+  S(2, 'fuusha', 'lightning_rod', 'air_balloon', 'おくびょう', 'CS', ['soyokaze_march', 'ikazuchi_ya', 'giniro_beam', 'gacchiri_guard']),
+  S(3, 'sunagumo', 'sand_stream', 'covert_cloak', 'ひかえめ', 'HC', ['daichi_unari', 'ikazuchi_ya', 'oonami_zabun', 'gacchiri_guard']),
+  S(3, 'kiriga', 'misty_surge', 'heavy_boots', 'おくびょう', 'CS', ['soyokaze_march', 'tsukiakari_hou', 'bunbun_chorus', 'gacchiri_guard']),
+  S(3, 'kanabou_mihate', 'intimidate', 'clear_amulet', 'いじっぱり', 'HA', ['bikkuri_pachin', 'zenryoku_randa', 'gake_kuzushi', 'matomete_guard']),
+  S(3, 'nuritsubushi', 'prankster', 'mental_herb', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'obake_dama', 'gacchiri_guard']),
+  S(4, 'kokeyama', 'thick_fat', 'weakness_policy', 'いじっぱり', 'HA', ['ooyure', 'taiboku_otoshi', 'gake_kuzushi', 'gacchiri_guard']),
+  S(4, 'kitaboshi', 'slush_rush', 'covert_cloak', 'おくびょう', 'CS', ['uminari_ikari', 'yuki_ooarashi', 'shimokaze', 'gacchiri_guard']),
+  S(4, 'taniwatari', 'noborikaze', 'heavy_boots', 'ようき', 'AS', ['soyokaze_march', 'hayabusa_otoshi', 'sutezerifu', 'gacchiri_guard']),
+  S(4, 'kenkadako', 'aerilate', 'clear_amulet', 'ようき', 'AS', ['bikkuri_pachin', 'soyokaze_march', 'zenryoku_randa', 'gacchiri_guard']),
+  S(5, 'chisouryuu', 'chisou_no_yoroi', 'clear_amulet', 'いじっぱり', 'HA', ['ooyure', 'dansou_zure', 'gake_kuzushi', 'gacchiri_guard']),
+  S(5, 'hoshiyomi', 'tensoku', 'covert_cloak', 'おくびょう', 'CS', ['yozora_no_shirube', 'kokoro_oonami', 'sutezerifu', 'gacchiri_guard']),
+];
+
+/**
+ * 「てんかいせん」（伝説・幻解禁ルール）専用の 相手セット。
+ * 通常の FACILITY_SETS とは 分けておき、ubers ルールの ランク 4〜5 に 混ぜる。
+ */
+export const FACILITY_UBER_SETS: FacilitySet[] = [
+  S(4, 'kakehashi', 'rune_ward', 'covert_cloak', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'fukai_kokyuu', 'gacchiri_guard']),
+  S(4, 'amanoseki', 'kanmon', 'air_balloon', 'ようき', 'AS', ['kanmon_raimei', 'ryuu_tosshin', 'shakunetsu_hou', 'isami_mai']),
+  S(4, 'tsuchinomiya', 'solid_rock', 'weakness_policy', 'いじっぱり', 'HA', ['ooyure', 'togari_iwa', 'gake_kuzushi', 'gacchiri_guard']),
+  S(5, 'amakakeru', 'sky_sovereign', 'clear_amulet', 'ようき', 'AS', ['hoshifuru_ryuu', 'hayabusa_otoshi', 'shakunetsu_hou', 'isami_mai']),
+  S(5, 'amakakeru', 'multiscale', 'weakness_policy', 'おくびょう', 'CS', ['ryuu_todoroki', 'ikazuchi_ya', 'shakunetsu_hou', 'hitoyasumi']),
+  S(5, 'tsuchinomiya', 'sand_stream', 'clear_amulet', 'いじっぱり', 'HA', ['ooyure', 'inochigake_zutsuki', 'dosshiri_press', 'isami_mai']),
+  S(5, 'kakehashi', 'serene_grace', 'mental_herb', 'ひかえめ', 'HC', ['rune_hikari', 'tsukiakari_hou', 'ikazuchi_ya', 'sakasama_heya']),
+  S(5, 'hitoyojima', 'atokata_nashi', 'heavy_boots', 'おくびょう', 'CS', ['uminari_ikari', 'obake_dama', 'tsukiakari_hou', 'fukai_kokyuu']),
+  S(5, 'hitoyojima', 'atokata_nashi', 'covert_cloak', 'ひかえめ', 'HC', ['shimagakushi_no_kiri', 'oonami_zabun', 'obake_dama', 'gacchiri_guard']),
+  S(5, 'ishibumi', 'ishizue', 'weakness_policy', 'いじっぱり', 'HA', ['chizukizami', 'nagareboshi_punch', 'ooyure', 'hitoyasumi']),
+  S(5, 'ishibumi', 'sturdy', 'clear_amulet', 'ゆうかん', 'HA', ['inochigake_zutsuki', 'nagareboshi_punch', 'gake_kuzushi', 'gacchiri_guard']),
+  S(5, 'amanoseki', 'kanmon', 'covert_cloak', 'ようき', 'AS', ['raikou_tosshin', 'ryuu_tosshin', 'soyokaze_march', 'gacchiri_guard']),
 ];
 
 /** トレーナーの かたがき（絵は 戦闘の絵・歩く絵 どちらも sprite）。minTier より 下の ランクでは 出てこない */
@@ -381,6 +456,34 @@ export const FACILITY_MASTER_MIHATE = {
   },
 } as const;
 
+/** 「てんかいせん」（伝説・幻解禁）の あるじ ミカゼの てもち */
+export const FACILITY_MASTER_UBERS = {
+  silver: [
+    S(5, 'amakakeru', 'sky_sovereign', 'clear_amulet', 'ようき', 'AS', ['hoshifuru_ryuu', 'hayabusa_otoshi', 'shakunetsu_hou', 'isami_mai']),
+    S(5, 'kakehashi', 'rune_ward', 'covert_cloak', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'fukai_kokyuu', 'gacchiri_guard']),
+    S(5, 'amanoseki', 'kanmon', 'air_balloon', 'ようき', 'AS', ['kanmon_raimei', 'ryuu_tosshin', 'shakunetsu_hou', 'isami_mai']),
+  ],
+  gold: [
+    S(5, 'amakakeru', 'multiscale', 'weakness_policy', 'おくびょう', 'CS', ['ryuu_todoroki', 'ikazuchi_ya', 'shakunetsu_hou', 'hitoyasumi']),
+    S(5, 'hitoyojima', 'atokata_nashi', 'heavy_boots', 'おくびょう', 'CS', ['uminari_ikari', 'obake_dama', 'tsukiakari_hou', 'fukai_kokyuu']),
+    S(5, 'ishibumi', 'ishizue', 'clear_amulet', 'いじっぱり', 'HA', ['chizukizami', 'nagareboshi_punch', 'ooyure', 'hitoyasumi']),
+  ],
+  double: {
+    silver: [
+      S(5, 'amakakeru', 'sky_sovereign', 'clear_amulet', 'ようき', 'AS', ['hoshifuru_ryuu', 'hayabusa_otoshi', 'soyokaze_march', 'gacchiri_guard']),
+      S(5, 'tsuchinomiya', 'sand_stream', 'weakness_policy', 'いじっぱり', 'HA', ['ooyure', 'gake_kuzushi', 'togari_iwa', 'gacchiri_guard']),
+      S(5, 'kakehashi', 'rune_ward', 'covert_cloak', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'fukai_kokyuu', 'gacchiri_guard']),
+      S(5, 'amanoseki', 'kanmon', 'air_balloon', 'ようき', 'AS', ['kanmon_raimei', 'ryuu_tosshin', 'shakunetsu_hou', 'gacchiri_guard']),
+    ],
+    gold: [
+      S(5, 'amakakeru', 'multiscale', 'weakness_policy', 'おくびょう', 'CS', ['ryuu_todoroki', 'ikazuchi_ya', 'shakunetsu_hou', 'gacchiri_guard']),
+      S(5, 'hitoyojima', 'atokata_nashi', 'covert_cloak', 'ひかえめ', 'HC', ['shimagakushi_no_kiri', 'oonami_zabun', 'obake_dama', 'gacchiri_guard']),
+      S(5, 'ishibumi', 'ishizue', 'clear_amulet', 'いじっぱり', 'HA', ['chizukizami', 'nagareboshi_punch', 'gake_kuzushi', 'gacchiri_guard']),
+      S(5, 'kakehashi', 'serene_grace', 'mental_herb', 'ひかえめ', 'HC', ['rune_hikari', 'tsukiakari_hou', 'ikazuchi_ya', 'sakasama_heya']),
+    ],
+  },
+} as const;
+
 /** 1 しょうぶに かったときの BP など（数字は src/game/facility.ts の pointsForWin で つかう） */
 export const FACILITY_POINTS = {
   /** 1 勝ごと: 1 + ラウンド（0 から）。この数が 上限 */
@@ -399,27 +502,33 @@ export const FACILITY_EXCHANGE: ExchangeTab[] = [
   {
     name: 'もちもの',
     items: [
-      { id: 'one_band', cost: 48 }, { id: 'one_glasses', cost: 48 }, { id: 'one_scarf', cost: 48 }, { id: 'power_orb', cost: 48 },
-      { id: 'moss', cost: 48 }, { id: 'battle_vest', cost: 40 }, { id: 'endure_sash', cost: 32 }, { id: 'super_belt', cost: 32 },
-      { id: 'spike_helmet', cost: 32 }, { id: 'future_shard', cost: 32 }, { id: 'crit_lens', cost: 24 }, { id: 'wide_lens', cost: 24 },
-      { id: 'long_clay', cost: 24 }, { id: 'ember_orb', cost: 16 }, { id: 'poison_orb', cost: 16 }, { id: 'full_berry', cost: 2 },
+      { id: 'heavy_boots', cost: 24 }, { id: 'clear_amulet', cost: 24 }, { id: 'covert_cloak', cost: 24 }, { id: 'weakness_policy', cost: 24 },
+      { id: 'loaded_dice', cost: 24 }, { id: 'air_balloon', cost: 16 }, { id: 'mental_herb', cost: 16 },
+      { id: 'one_band', cost: 32 }, { id: 'one_glasses', cost: 32 }, { id: 'one_scarf', cost: 32 }, { id: 'power_orb', cost: 32 },
+      { id: 'moss', cost: 32 }, { id: 'battle_vest', cost: 28 }, { id: 'endure_sash', cost: 24 }, { id: 'super_belt', cost: 24 },
+      { id: 'spike_helmet', cost: 24 }, { id: 'future_shard', cost: 24 }, { id: 'crit_lens', cost: 16 }, { id: 'wide_lens', cost: 16 },
+      { id: 'long_clay', cost: 16 }, { id: 'ember_orb', cost: 12 }, { id: 'poison_orb', cost: 12 }, { id: 'full_berry', cost: 2 },
       { id: 'clear_berry', cost: 2 },
     ],
   },
   {
     name: 'きたえる',
     items: [
-      { id: 'ex_hp', cost: 3 }, { id: 'ex_atk', cost: 3 }, { id: 'ex_def', cost: 3 }, { id: 'ex_spa', cost: 3 }, { id: 'ex_spd', cost: 3 },
-      { id: 'ex_spe', cost: 3 }, { id: 'forget_berry', cost: 2 }, { id: 'nature_mint', cost: 24 }, { id: 'switch_bell', cost: 32 },
-      { id: 'hidden_drop', cost: 48 }, { id: 'grow_candy', cost: 8 }, { id: 'pp_spring', cost: 6 },
+      { id: 'ex_hp', cost: 1 }, { id: 'ex_atk', cost: 1 }, { id: 'ex_def', cost: 1 }, { id: 'ex_spa', cost: 1 }, { id: 'ex_spd', cost: 1 },
+      { id: 'ex_spe', cost: 1 }, { id: 'forget_berry', cost: 1 }, { id: 'nature_mint', cost: 8 }, { id: 'switch_bell', cost: 10 },
+      { id: 'hidden_drop', cost: 16 }, { id: 'grow_candy', cost: 2 }, { id: 'candy_10', cost: 8 }, { id: 'candy_50', cost: 20 },
+      { id: 'iv_zero_atk', cost: 4 }, { id: 'iv_zero_spe', cost: 4 }, { id: 'pp_spring', cost: 4 },
     ],
   },
   {
     name: 'まきもの',
     items: [
-      { id: 'tm01', cost: 32 }, { id: 'tm11', cost: 32 }, { id: 'tm40', cost: 32 }, { id: 'tm37', cost: 32 }, { id: 'tm09', cost: 24 },
-      { id: 'tm14', cost: 24 }, { id: 'tm15', cost: 24 }, { id: 'tm16', cost: 24 }, { id: 'tm28', cost: 24 }, { id: 'tm35', cost: 24 },
-      { id: 'tm38', cost: 24 }, { id: 'tm39', cost: 24 }, { id: 'tm25', cost: 16 }, { id: 'tm20', cost: 16 },
+      { id: 'tm_sub', cost: 12 }, { id: 'tm_encore', cost: 12 }, { id: 'tm_parting', cost: 16 }, { id: 'tm_clearsmog', cost: 12 },
+      { id: 'tm_web', cost: 16 }, { id: 'tm_tailwind', cost: 16 }, { id: 'tm_trickroom', cost: 16 }, { id: 'tm_defog', cost: 12 },
+      { id: 'tm_wisp', cost: 12 }, { id: 'tm_twave', cost: 12 },
+      { id: 'tm01', cost: 24 }, { id: 'tm11', cost: 24 }, { id: 'tm40', cost: 24 }, { id: 'tm37', cost: 24 }, { id: 'tm09', cost: 16 },
+      { id: 'tm14', cost: 16 }, { id: 'tm15', cost: 16 }, { id: 'tm16', cost: 16 }, { id: 'tm28', cost: 16 }, { id: 'tm35', cost: 16 },
+      { id: 'tm38', cost: 16 }, { id: 'tm39', cost: 16 }, { id: 'tm25', cost: 12 }, { id: 'tm20', cost: 12 },
     ],
   },
 ];

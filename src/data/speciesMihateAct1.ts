@@ -51,7 +51,7 @@ export const MIHATE_SPECIES_ACT1: SpeciesData[] = [
     art: 'A colossal four-legged dragon whose body is banded like a canyon wall in red, ochre and cream strata, fossil-like ridges along its back, a heavy horned head and massive claws splitting the ground. Rust red, ochre and cream; majestic.',
   },
   {
-    id: 'taniwatari', num: 186, name: 'タニワタリ', types: ['flying', 'dark'], base: [90, 105, 80, 60, 75, 110],
+    id: 'taniwatari', num: 186, name: 'タニワタリ', types: ['flying', 'dark'], base: [88, 106, 78, 60, 75, 113],
     abilities: ['noborikaze', 'keen_eye'], hidden: 'rock_head', catchRate: 45, expYield: 185, growth: 'slow', evYield: { atk: 1, spe: 1 },
     style: 'physical', coverage: ['rock', 'dark'], habitat: ['mountain', 'sky'], rarity: 'rare',
     dex: { category: 'たにわたりモンスター', height: 1.4, weight: 15.0, text: 'きょうこくの じょうしょうきりゅうに のって いちにちじゅう ほとんど はばたかない。' },
@@ -90,7 +90,7 @@ export const MIHATE_SPECIES_ACT1: SpeciesData[] = [
   },
   // ───────── 体験版の 系統の 新しい 進化（§2.5）─────────
   {
-    id: 'kenkadako', num: 215, name: 'ケンカダコ', types: ['flying', 'fighting'], base: [80, 115, 80, 60, 75, 115],
+    id: 'kenkadako', num: 215, name: 'ケンカダコ', types: ['flying', 'fighting'], base: [80, 115, 80, 60, 75, 117],
     abilities: ['inner_focus', 'limber'], hidden: 'aerilate', catchRate: 45, expYield: 230, growth: 'medium_fast', evYield: { atk: 2, spe: 1 },
     prevo: 'yakkodako', style: 'physical', coverage: ['rock', 'dark'], habitat: ['field', 'sky'], rarity: 'rare',
     dex: { category: 'けんかだこモンスター', height: 1.8, weight: 6.0, text: 'いとに ガラスの こなを まとい くうちゅうで あいての いとを きりあう。 まけしらずの たこは かぜの みちの ぬし。' },

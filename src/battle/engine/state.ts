@@ -49,6 +49,14 @@ export interface Volatile {
   lockOn?: number;
   /** 本編: ふきつなおみくじで ひいた 威力（その 技を つかう あいだだけ） */
   rollPower?: number;
+  /** みがわりの 残り HP（0 や undefined は みがわり なし） */
+  subHp?: number;
+  /** アンコール（同じ 技しか 出せない 状態） */
+  encore?: { move: string; turns: number };
+  /** ふうせんが 割れた */
+  balloonPopped?: boolean;
+  /** まわりだす: 自分の 風技による とくこう +1 を この 場出しで 使ったか */
+  mawaridasuUsed?: boolean;
 }
 
 export function freshVolatile(): Volatile {
@@ -83,8 +91,8 @@ export interface SideState {
   active: Combatant | null;
   /** 場の モンスター（シングルは 1 つ、ダブルは 2 つ。あいた 場所は null） */
   slots: (Combatant | null)[];
-  /** crack: ひびわれのち（本編。engine/mihate.ts） */
-  hazards: { rocks: boolean; spikes: number; tspikes: number; crack?: boolean };
+  /** crack: ひびわれのち（本編。engine/mihate.ts）、web: ねばねばネット */
+  hazards: { rocks: boolean; spikes: number; tspikes: number; crack?: boolean; web?: boolean };
   reflect: number;
   lightScreen: number;
   tailwind: number;

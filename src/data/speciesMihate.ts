@@ -100,7 +100,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A slim skylark with a raised spiky crest and long wings held up as it hovers, streaked wheat-coloured plumage and a sky-blue throat patch. Wheat brown, cream and sky blue; cool.',
   },
   {
-    id: 'sorautai', num: 162, name: 'ソラウタイ', types: ['flying'], base: [75, 80, 65, 90, 70, 115],
+    id: 'sorautai', num: 162, name: 'ソラウタイ', types: ['flying'], base: [75, 80, 65, 92, 70, 118],
     abilities: ['early_bird', 'keen_eye'], hidden: 'hibarigoe', catchRate: 45, expYield: 230, growth: 'medium_slow', evYield: { spe: 3 },
     prevo: 'agehibari', style: 'mixed', coverage: ['normal', 'fairy'], habitat: ['sky'], rarity: 'rare',
     dex: { category: 'そらうたいモンスター', height: 1.2, weight: 22.0, text: 'くもより たかく あがって うたう。 その こえが とどく ところは はれが つづくと いいつたえられる。' },
@@ -115,7 +115,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A tiny harvest mouse with a long gripping tail curled around a grass stem, round ears and a woven grass-ball nest on its back. Straw orange and cream; cute.',
   },
   {
-    id: 'hozumi', num: 164, name: 'ホヅミ', types: ['normal', 'grass'], base: [70, 90, 65, 55, 70, 120],
+    id: 'hozumi', num: 164, name: 'ホヅミ', types: ['normal', 'grass'], base: [72, 96, 68, 55, 72, 122],
     abilities: ['run_away', 'technician'], hidden: 'sap_sipper', catchRate: 90, expYield: 170, growth: 'medium_fast', evYield: { spe: 2 },
     prevo: 'kayane', style: 'physical', coverage: ['dark', 'ground'], habitat: ['field'], rarity: 'uncommon',
     dex: { category: 'ほずみモンスター', height: 0.7, weight: 7.0, text: 'たてがみは みのった いなほ。 あきの だいそうげんを かぜより はやく かけ ほなみに まぎれて きえる。' },
@@ -130,8 +130,8 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A small aquatic nymph with three feathery tail filaments, leaf-like gills along its sides and big glossy eyes, clinging to a pebble. Pond green, amber and clear blue; cute.',
   },
   {
-    id: 'yuukage', num: 166, name: 'ユウカゲ', types: ['bug', 'flying'], base: [60, 45, 50, 100, 80, 120],
-    abilities: ['shield_dust', 'compound_eyes'], hidden: 'tinted_lens', catchRate: 90, expYield: 170, growth: 'medium_fast', evYield: { spa: 1, spe: 1 },
+    id: 'yuukage', num: 166, name: 'ユウカゲ', types: ['bug', 'flying'], base: [60, 45, 55, 108, 82, 132],
+    abilities: ['skill_link', 'compound_eyes'], hidden: 'tinted_lens', catchRate: 90, expYield: 170, growth: 'medium_fast', evYield: { spa: 1, spe: 1 },
     prevo: 'mizugomori', style: 'special', coverage: ['water', 'psychic'], habitat: ['river', 'field'], rarity: 'uncommon',
     dex: { category: 'かげろうモンスター', height: 0.6, weight: 0.3, text: 'ゆうぐれの みずべで むれに なって まう。 よあけには すがたを けし つぎの ゆうがたに また あらわれる。' },
     art: 'A delicate mayfly with four translucent sunset-tinted wings, three long trailing tail threads and a slender glowing body, dancing in evening light. Amber, rose and violet dusk; elegant.',
@@ -145,7 +145,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A small metallic beetle with long legs, big curved jaws and iridescent spots, posed mid-dash and glancing back over its shoulder. Metallic green, red and gold spots; cute.',
   },
   {
-    id: 'sakigake', num: 168, name: 'サキガケ', types: ['bug', 'steel'], base: [65, 110, 70, 40, 65, 125],
+    id: 'sakigake', num: 168, name: 'サキガケ', types: ['bug', 'steel'], base: [68, 114, 72, 40, 65, 126],
     abilities: ['run_away', 'hustle'], hidden: 'tough_claws', catchRate: 60, expYield: 175, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
     prevo: 'hashiriko', style: 'physical', coverage: ['rock', 'dark'], habitat: ['mountain'], rarity: 'uncommon',
     dex: { category: 'さきがけモンスター', height: 0.9, weight: 18.0, text: 'だれよりも さきに あたらしい とちへ ふみこむ。 サキガケの とおった みちは くずれないと いわれる。' },
@@ -160,7 +160,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A leggy wild foal with a short wind-tossed mane, a star on its forehead and a fluffy tail, bucking playfully. Chestnut, cream and a green scarf-like mane; cute.',
   },
   {
-    id: 'ashinami', num: 170, name: 'アシナミ', types: ['normal'], base: [80, 100, 70, 50, 65, 115],
+    id: 'ashinami', num: 170, name: 'アシナミ', types: ['normal'], base: [80, 106, 70, 50, 65, 134],
     abilities: ['run_away', 'mure_no_kizuna'], hidden: 'reckless', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
     prevo: 'hanekoma', style: 'physical', coverage: ['ground', 'fighting', 'dark'], habitat: ['field'], rarity: 'uncommon',
     dex: { category: 'のうまモンスター', height: 1.8, weight: 420.0, text: 'むれ ぜんたいが あしなみを そろえて かける。 じなりのような あしおとは とおくの まちまで とどく。' },
@@ -197,7 +197,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     ],
   },
   {
-    id: 'shiomachi', num: 173, name: 'シオマチ', types: ['water', 'fighting'], base: [80, 105, 70, 50, 65, 100],
+    id: 'shiomachi', num: 173, name: 'シオマチ', types: ['water', 'fighting'], base: [80, 108, 70, 50, 65, 102],
     abilities: ['shiodoki'], hidden: 'guts', catchRate: 150, expYield: 170, growth: 'medium_fast', evYield: { atk: 2 },
     style: 'physical', coverage: ['ground', 'rock'], habitat: ['beach', 'river'], rarity: 'common',
     dex: { category: 'むつごろうモンスター', height: 0.7, weight: 14.0, text: 'しおが ひくのを まって ひがたで とっくみあう。 かった ほうが むなびれを はたのように たてる。' },
@@ -219,7 +219,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A small purple flower sprite shaped like a monkshood bloom, the hooded petal worn as a tall dancer hat, leaf sleeves held out in a pose. Violet and deep green; cute.',
   },
   {
-    id: 'bugakuhime', num: 176, name: 'ブガクヒメ', types: ['poison', 'fairy'], base: [75, 50, 70, 105, 100, 90],
+    id: 'bugakuhime', num: 176, name: 'ブガクヒメ', types: ['poison', 'fairy'], base: [75, 50, 72, 110, 100, 93],
     abilities: ['doku_no_hanabira', 'own_tempo'], hidden: 'competitive', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { spa: 2 },
     prevo: 'komai', style: 'special', coverage: ['grass', 'psychic'], habitat: ['river'], rarity: 'rare',
     dex: { category: 'ぶがくモンスター', height: 1.4, weight: 12.0, text: 'あさぎりの なかで ひとりで まう。 そでから ちる かふんは くすりにも どくにも なる。' },
@@ -233,8 +233,8 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A squat plant creature sitting cross-legged inside a hooded maroon spathe like a robe, a knobbly yellow spadix head and faint warm steam rising. Maroon, mustard and moss green; cute.',
   },
   {
-    id: 'gokousou', num: 178, name: 'ゴコウソウ', types: ['grass', 'fire'], base: [95, 60, 90, 100, 105, 40],
-    abilities: ['hatsunetsu', 'inner_focus'], hidden: 'own_tempo', catchRate: 45, expYield: 225, growth: 'medium_slow', evYield: { spd: 2 },
+    id: 'gokousou', num: 178, name: 'ゴコウソウ', types: ['grass', 'fire'], base: [100, 60, 92, 105, 108, 40],
+    abilities: ['hatsunetsu', 'inner_focus'], hidden: 'drought', catchRate: 45, expYield: 225, growth: 'medium_slow', evYield: { spd: 2 },
     prevo: 'zazenbo', style: 'special', coverage: ['ground', 'psychic'], habitat: ['river', 'snow'], rarity: 'uncommon',
     dex: { category: 'ごこうモンスター', height: 1.5, weight: 60.0, text: 'からだの ねつで ごこうのように ひかる。 ふゆの たびびとは この そばで さむい よるを こす。' },
     art: 'A large meditating plant wrapped in a glowing maroon spathe hood shaped like a halo, its spadix glowing like a coal, a faint warm glow around it. Maroon, ember orange and moss green; serene.',
@@ -248,7 +248,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A little pinwheel creature with four paper vanes for a head and a stick-like body with tiny feet, sparks crackling as the vanes spin. Red, yellow and white paper colours; cute.',
   },
   {
-    id: 'fuusha', num: 180, name: 'フウシャ', types: ['electric', 'steel'], base: [70, 55, 75, 105, 75, 100],
+    id: 'fuusha', num: 180, name: 'フウシャ', types: ['electric', 'steel'], base: [72, 55, 78, 108, 79, 103],
     abilities: ['static', 'mawaridasu'], hidden: 'lightning_rod', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spa: 2 },
     prevo: 'kazaguru', style: 'special', coverage: ['flying', 'steel'], habitat: ['field', 'sky'], rarity: 'uncommon',
     dex: { category: 'ふうしゃモンスター', height: 2.4, weight: 65.0, text: 'おおきな ほぐるまを まわして らいうんを よぶ。 こなひきごやに すみつく ことも ある。' },
@@ -263,8 +263,8 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A tiny flying fish with oversized wing-like pectoral fins, a silver body and bright orange roe-bead eyes, caught mid-leap. Silver blue and orange; cute.',
   },
   {
-    id: 'namitobi', num: 214, name: 'ナミトビ', types: ['water', 'flying'], base: [70, 95, 65, 60, 60, 120],
-    abilities: ['swift_swim', 'keen_eye'], hidden: 'run_away', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spe: 2 },
+    id: 'namitobi', num: 214, name: 'ナミトビ', types: ['water', 'flying'], base: [70, 102, 65, 65, 65, 123],
+    abilities: ['swift_swim', 'keen_eye'], hidden: 'adaptability', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spe: 2 },
     prevo: 'tobiko', style: 'physical', coverage: ['flying', 'ice'], habitat: ['sea'], rarity: 'uncommon',
     dex: { category: 'なみとびモンスター', height: 1.1, weight: 12.0, text: 'ひろげた むなびれで なみから なみへ なんびゃくメートルも かっくうする。 そくずせんの せんどうやく。' },
     art: 'A sleek flying fish with huge glider fins spread like wings, a streamlined blue-silver body and a forked tail, gliding low. Silver, deep blue and orange; cool.',
@@ -306,7 +306,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A small fuzzy spider holding up a silk thread like a kite string, floating on the breeze, with a thread-spool pattern on its back. Straw yellow, white and brown; cute.',
   },
   {
-    id: 'ayatori_mihate', num: 44, name: 'アヤトリ', regionalOf: 'ayatori', formName: MIHATE_FORM, types: ['bug', 'flying'], base: [65, 90, 65, 85, 65, 105],
+    id: 'ayatori_mihate', num: 44, name: 'アヤトリ', regionalOf: 'ayatori', formName: MIHATE_FORM, types: ['bug', 'flying'], base: [70, 98, 70, 92, 68, 107],
     abilities: ['swarm', 'keen_eye'], hidden: 'technician', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spe: 2 },
     prevo: 'itomaki_mihate', style: 'mixed', coverage: ['normal', 'fighting'], habitat: ['field', 'sky'], rarity: 'uncommon',
     dex: { category: 'あやとりモンスター', height: 1.0, weight: 14.0, text: 'いとで あんだ おおきな ほを ひろげて かぜの みちを なんにちも とびつづける。' },
