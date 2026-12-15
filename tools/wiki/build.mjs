@@ -35,8 +35,8 @@ try {
     for (const d of m.gx.dec) if (d[2]) names.add(d[2]);
     for (const ch of m.gx.chr) if (!ch[2].startsWith('mon:')) names.add(ch[2]);
   }
-  const fa = JSON.parse(execFileSync('python3', [path.join(root, 'tools/wiki/fieldatlas.py'), path.join(root, 'public/sprites/field'), path.join(out, 'field.png'), ...names], { encoding: 'utf8', maxBuffer: 1 << 24 }));
-  wiki.fieldArt = { atlas: 'field.png', w: fa.size[0], h: fa.size[1], index: fa.pos };
+  const fa = JSON.parse(execFileSync('python3', [path.join(root, 'tools/wiki/fieldatlas.py'), path.join(root, 'public/sprites/field'), path.join(out, 'field.webp'), ...names], { encoding: 'utf8', maxBuffer: 1 << 24 }));
+  wiki.fieldArt = { atlas: 'field.webp', w: fa.size[0], h: fa.size[1], index: fa.pos };
   fs.writeFileSync(path.join(out, 'data.json'), JSON.stringify(wiki));
   fs.writeFileSync(path.join(out, 'index.html'), wikiHtml(root));
   fs.writeFileSync(path.join(out, 'dex/data.json'), JSON.stringify(dex));

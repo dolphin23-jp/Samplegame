@@ -43,5 +43,9 @@ for n, im, k in items:
 sheet = Image.new('RGBA', (W, y + rowh), (0, 0, 0, 0))
 for n, im, k in items:
     sheet.paste(im, pos[n][:2])
-sheet.save(out, optimize=True)
+# webp（ロスレス）なら png より 3わり ほど ちいさい。 絵は かわらない
+if out.endswith('.webp'):
+    sheet.save(out, lossless=True, method=6)
+else:
+    sheet.save(out, optimize=True)
 print(json.dumps({'size': [W, y + rowh], 'pos': pos}))
