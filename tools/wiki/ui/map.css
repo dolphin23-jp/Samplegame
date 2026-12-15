@@ -64,7 +64,8 @@
 .mtools{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .mtools button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:20px;line-height:1;cursor:pointer;color:var(--ink);box-shadow:0 2px 5px #0005;padding:0}
 .mv.used .mhint,.rv.used .mhint{opacity:0;transition:opacity .4s}
-.mhint{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 76px);font-size:12px;background:rgba(0,0,0,.62);color:#fff;padding:2px 8px;border-radius:8px;pointer-events:none;z-index:2}
+.mhint{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 76px);font-size:12px;background:rgba(0,0,0,.62);color:#fff;padding:2px 8px;border-radius:8px;pointer-events:none;z-index:2;animation:mhint .5s 8s forwards}
+@keyframes mhint{to{opacity:0}}
 .mpop{position:absolute;z-index:6;width:max-content;max-width:min(380px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;box-shadow:0 8px 22px #0007;padding:10px 12px;font-size:14px;line-height:1.55;cursor:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 .mv.sheet .mpop{left:6px!important;right:6px;top:auto!important;bottom:6px;width:auto;max-width:none;max-height:58%}
 .mpop h4{margin:0 30px 6px 0;font-size:15px;line-height:1.45}
@@ -111,16 +112,23 @@ a.mfocus{white-space:nowrap}
 .mchip[aria-pressed=false]{opacity:1;text-decoration:none}
 .rvareas .mchip[aria-pressed=true]{background:var(--blue2);border-color:var(--blue)}
 .rvview{background:#3d7cc9}
+.roads{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .roads line{stroke:#f2e2a4;stroke-width:3;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .roads line.sea{stroke:#d8ecff;stroke-dasharray:2 6}
 .roads line.on{stroke:#fff;stroke-width:5;stroke-dasharray:none}
 .pin.place{--ps:28px}
 .pin.place.k-town{--ps:34px}
+.mstage.far .pin.place:not(.k-town):not(.sel):not(.hit){--ps:18px}
+.mstage.far .pin.place:not(.k-town)>.ic{border-width:2px;padding:1px}
 .pin.place>.ic{border-color:var(--ac);border-width:3px;padding:2px}
 .pin.place.k-sea>.ic{background:#3d7cc9}.pin.place.k-sky>.ic{background:#8fb6ec}.pin.place.k-route>.ic{background:#5f9a44}
 .pin.place .lbl{background:rgba(255,253,244,.94);color:#2a2418;font-weight:700;box-shadow:0 1px 2px #0006;border-left:4px solid var(--ac)}
 .pin.place.fly .lbl::after{content:" ✈";color:#2f5bbf}
 .pin.place .lbl.off{display:none}
+.pin.place.haslbl{z-index:2}
+.pin.place .lbl.at{top:auto;bottom:100%;margin:0 0 2px}
+.pin.place .lbl.ar{left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 3px}
+.pin.place .lbl.al{left:auto;right:100%;top:50%;transform:translateY(-50%);margin:0 3px 0 0}
 .pin.place.dimmed{opacity:.28}
 .rv.searching .pin.place:not(.hit){opacity:.3}
 .pin.place.hit{z-index:3}

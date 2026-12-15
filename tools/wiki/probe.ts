@@ -25,7 +25,7 @@ export type ProbeEvent =
   | { k: 'landmark'; id: string }
   | { k: 'money'; n: number }
   | { k: 'starter'; choices: string[] }
-  | { k: 'warp'; map: string }
+  | { k: 'warp'; map: string; x?: number; y?: number }
   | { k: 'difficulty' }
   | { k: 'ext' };
 
@@ -95,7 +95,7 @@ async function runOnce(script: Script, a: Assign, pos: { map: string; x: number;
     hide() { tick(); },
     faceToPlayer() { tick(); },
     async exclaim() { tick(); },
-    async warp(map) { ev({ k: 'warp', map }); },
+    async warp(map, x, y) { ev({ k: 'warp', map, ...(typeof x === 'number' && typeof y === 'number' ? { x, y } : {}) }); },
     async wait() { tick(); },
     async fadeOut() { tick(); },
     async fadeIn() { tick(); },

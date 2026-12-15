@@ -610,7 +610,7 @@ function buildPins(m) {
     if (n.ev.every((e) => e.k === 'battle' || e.k === 'ext' || e.k === 'warp') && m.trainers.some((t) => t.x === n.x && t.y === n.y)) continue;
     const warpOnly = n.ev.every((e) => e.k === 'warp');
     if (warpOnly && n.kind === 'trigger') {
-      for (const e of n.ev) add({ type: 'exit', how: 'warp', x: n.x, y: n.y, to: e.map });
+      for (const e of n.ev) add({ type: 'exit', how: e.map === m.id ? 'self' : 'warp', x: n.x, y: n.y, to: e.map, tx: e.x, ty: e.y });
       continue;
     }
     add({ type: 'npc', x: n.x, y: n.y, npc: n, nk: npcKind(n) });
@@ -627,7 +627,7 @@ function buildPins(m) {
 function pinTitle(p) {
   const { esc, mapName, trName, itName, spName } = H;
   switch (p.type) {
-    case 'exit': return p.how === 'self' ? `あな・しかけ → (${p.tx},${p.ty})へ` : `${p.how === 'edge' ? `${DIRJ[p.d]}の はし` : p.how === 'door' ? 'とびら' : p.how === 'dive' ? (p.dive === 'up' ? 'うきあがる' : 'もぐる') : 'でいりぐち'} → ${mapName(p.to)}`;
+    case 'exit': return p.how === 'self' ? (p.tx != null ? `あな・しかけ → (${p.tx},${p.ty})へ` : 'あな・しかけ') : `${p.how === 'edge' ? `${DIRJ[p.d]}の はし` : p.how === 'door' ? 'とびら' : p.how === 'dive' ? (p.dive === 'up' ? 'うきあがる' : 'もぐる') : 'でいりぐち'} → ${mapName(p.to)}`;
     case 'trainer': case 'boss': { const t = H.I.tr[p.tid]; return t ? trName(t) : p.tid; }
     case 'item': case 'hidden': return itName(p.item) + (p.n > 1 ? ` ×${p.n}` : '');
     case 'symbol': return `${spName(p.sp)} Lv${p.lv}`;
@@ -690,7 +690,7 @@ function popHtml(m, p) {
   const cond = p.cond ? `<p class="note">${esc(p.cond)}</p>` : '';
   switch (p.type) {
     case 'exit': {
-      if (p.how === 'self') return `<h4>あな・しかけ ${xy}</h4><p>ふむと この マップの <b>(${p.tx},${p.ty})</b> へ うごく（おちる・もどされる）。</p>`;
+      if (p.how === 'self') return `<h4>あな・しかけ ${xy}</h4><p>ふむと この マップの ${p.tx != null ? `<b>(${p.tx},${p.ty})</b> へ` : 'べつの ところへ'} うごく（おちる・もどされる）。</p>`;
       const back = backFocus(p.to, m.id);
       const tm = H.I.map[p.to];
       return `<h4>${p.how === 'edge' ? `${DIRJ[p.d]}の はしから` : p.how === 'door' ? 'とびらから' : 'でいりぐちから'} ${xy}</h4>
@@ -1096,7 +1096,12 @@ ${(st.o.hi || []).map(([x, y]) => `<circle class="ph" cx="${x + 0.5}" cy="${y + 
   const f = st.o.focus;
   if (f) {
     const p = findPin(m, pins, zones, f);
-    if (p) requestAnimationFrame(() => { pz.touched = true; select(p, { center: true }); });
+    if (p) requestAnimationFrame(() => {
+      pz.touched = true;
+      select(p, { center: true });
+      // ちずが 画面から はみでて いたら ちずが みえる ところまで ページを うごかす
+      setTimeout(() => { const r = view.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) el.scrollIntoView({ block: 'start' }); }, 60);
+    });
   }
 }
 
@@ -1349,13 +1354,28 @@ function mountOverview(el) {
       // なまえが かさなる ときは まち・つながりの おおい ばしょを さきに
       const order = pinEls.map((b) => ({ b, p: byId.get(b.dataset.place) })).sort((a, b) => Number(b.b.classList.contains('sel') || b.b.classList.contains('hit')) - Number(a.b.classList.contains('sel') || a.b.classList.contains('hit'))
         || Number(b.p.town) - Number(a.p.town) || b.p.links.length - a.p.links.length);
+      stage.classList.toggle('far', pz.s * PLACE_W < 1500);
+      // しるしの 丸の 上にも なまえを かさねない
+      const icons = pinEls.map((b) => (byId.get(b.dataset.place)?.town || b.matches('.sel,.hit') ? b.querySelector('.ic').getBoundingClientRect() : null));
       const boxes = [];
-      for (const { b } of order) {
+      const vr = view.getBoundingClientRect();
+      const out = (r) => r.left < vr.left || r.right > vr.right || r.top < vr.top || r.bottom > vr.bottom;
+      // なまえは した → うえ → みぎ → ひだり の じゅんに あいて いる ところへ
+      for (const { b, p } of order) {
         const l = b.querySelector('.lbl');
-        l.classList.remove('off');
-        const r = l.getBoundingClientRect();
-        if (boxes.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) l.classList.add('off');
-        else boxes.push(r);
+        const own = icons[pinEls.indexOf(b)];
+        let ok = false;
+        for (const pos of p.town || b.matches('.sel,.hit') ? ['', 'at', 'ar', 'al'] : ['']) {
+          l.className = 'lbl' + (pos ? ' ' + pos : '');
+          const r = l.getBoundingClientRect();
+          const hit = (q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top;
+          if (boxes.some(hit) || icons.some((q) => q && q !== own && hit(q)) || out(r)) continue;
+          boxes.push(r);
+          ok = true;
+          break;
+        }
+        if (!ok) l.className = 'lbl off';
+        b.classList.toggle('haslbl', ok);
       }
     });
   };
