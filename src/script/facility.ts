@@ -129,7 +129,7 @@ export async function deskScript(s: ScriptCtx, ruleset: FacilityRuleset = 'open'
       await s.say(`レンタルの 6ひきを ごようい しました！\nながおしで わざを みて、 ${rules.teamSize}ひき えらんで ください。`, DESK);
       picked = await s.ext(({ game: g }) => new Promise<Monster[] | null>((res) => g.scenes.push(new TeamSelectScene(g, res, rules, draft))));
     } else {
-      if (!hasValidTeam(game.save.party, rules)) {
+      if (!hasValidTeam(game.save.party, rules) && !(game.save.facility?.teams?.some(Boolean))) {
         const extra = rules.maxBst !== undefined ? '（しゅぞくち 574 いか のみ）' : '';
         await s.say(mh
           ? `てもちに でられる ミハテの モンスターが たりません。\nしゅるいも もちものも ちがう ${rules.teamSize}ひきが ひつようです。`

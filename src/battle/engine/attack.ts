@@ -13,6 +13,7 @@ import { calcDamage, hasAirBalloon, ignoresAbility, moveEffectiveness, moveType,
 import { boost, confuse, damage, faintUser, heal, pos, recoil, rememberItem, setStatus, tryStatus } from './effects';
 import { checkFaints } from './faint';
 import { beforeAttack, chanceOf, hitRange, keepsItem, onHit } from './mihate';
+import { anchored } from './mihateAct3';
 import { freshBoosts, type Combatant } from './state';
 import { switchTo } from './switching';
 import { absorbsTokoharu, contactTokoharu, onHitTokoharu } from './tokoharu';
@@ -20,6 +21,11 @@ import { absorbsTokoharu, contactTokoharu, onHitTokoharu } from './tokoharu';
 const CONTACT_PUNISH = new Set(['rough_skin', 'iron_barbs']);
 
 export function attack(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
+  if (mv.special === 'pollen_puff' && t.side === c.side) {
+    if (heal(b, t, Math.max(1, Math.floor(t.stats.hp / 2)))) b.msg(`${b.nameOf(t)}は おすそわけだまで かいふくした！`);
+    else b.msg('しかし うまく きまらなかった！');
+    return;
+  }
   beforeAttack(b, c, t, mv);
   const type = moveType(b, c, mv);
   const r = strike(b, c, t, mv, type, false);
@@ -34,6 +40,10 @@ export function attack(b: Battle, c: Combatant, t: Combatant, mv: MoveData): voi
 
 /** ダブル: 何体かに まとめて あてる（ダメージを ぜんぶ 先に、追加効果と 自分への 効果は あとで） */
 export function attackMulti(b: Battle, c: Combatant, targets: Combatant[], mv: MoveData, spread: boolean): void {
+  if (mv.special === 'pollen_puff' && targets.length === 1 && targets[0].side === c.side) {
+    attack(b, c, targets[0], mv);
+    return;
+  }
   for (const t of targets) beforeAttack(b, c, t, mv);
   const type = moveType(b, c, mv);
   const done: [Combatant, number, number, number][] = [];
@@ -118,8 +128,13 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
     if (isFainted(t.mon) || isFainted(c.mon)) break;
     const crit = rollCrit(b, c, t, mv);
     const roll = 85 + Math.floor(b.rng() * 16);
+    const tItem = mv.special === 'ignore_item' ? undefined : (t.mon.item ? ITEMS[t.mon.item] : undefined);
     const r = calcDamage(b, c, t, mv, type, crit, roll / 100, spread);
     eff = r.eff;
+    if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type && !((t.v.subHp ?? 0) > 0 && !bypassSub)) {
+      t.mon.item = null;
+      b.msg(`${b.nameOf(t)}の ${tItem.name}が ばつぐんの いりょくを よわめた！`);
+    }
     b.ev.push({ t: 'hit', ...pos(t), eff, crit });
     if ((t.v.subHp ?? 0) > 0 && !bypassSub) {
       total += hitSubstitute(b, t, r.damage);
@@ -132,6 +147,7 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
     count++;
     if (crit) b.msg('きゅうしょを とらえた！');
   }
+  if (total > 0 && t.side !== c.side) c.v.allyHitTarget = { side: t.side, slot: t.slot };
   if (hitsN > 1) b.msg(`${count}かい あたった！`);
   if (eff > 1) b.msg(b.isDouble ? `${b.nameOf(t)}に ばつぐんに きいた！` : 'ばつぐんに きいた！');
   else if (eff < 1) b.msg(b.isDouble ? `${b.nameOf(t)}には あまり きいていない ようだ……` : 'あまり きいていない ようだ……');
@@ -203,8 +219,9 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
     if (heal(b, c, amt)) b.msg(`${b.nameOf(t)}から たいりょくを すいとった！`);
   }
   if (!multi) recoilAndOrb(b, c, mv, dealt);
-  // 接触の特性・持ち物（みがわりに 吸われた ときは 起きない）
-  if (directDealt > 0 && mv.flags?.includes('contact') && !isFainted(c.mon)) contactEffects(b, c, t);
+  // 接触の特性・持ち物（みがわりに 吸われた ときは 起きない。なぐりのてぶくろ＋パンチ技は 非接触）
+  const gloveBypass = !!(mv.flags?.includes('punch') && c.mon.item && ITEMS[c.mon.item]?.held === 'punch_glove');
+  if (directDealt > 0 && mv.flags?.includes('contact') && !gloveBypass && !isFainted(c.mon)) contactEffects(b, c, t);
   if (directDealt > 0) {
     onHit(b, c, t, mv, directDealt);
     onHitTokoharu(b, c, t, mv, directDealt);
@@ -254,12 +271,56 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
       break;
     }
   }
+  // 被弾時の強制交代もちもの（にげだしボタン・おいはらいカード）
+  if (directDealt > 0 && !isFainted(t.mon) && t.mon.item) {
+    const held = ITEMS[t.mon.item]?.held;
+    if (held === 'eject_button') {
+      const hasBench = b.isDouble
+        ? b.benchOf(t.side, t.slot).length > 0
+        : b.sides[t.side].party.some((m, i) => !isFainted(m) && i !== t.index);
+      if (hasBench) {
+        t.mon.item = null;
+        b.msg(`${b.nameOf(t)}の にげだしボタンが はたらいた！`);
+        triggerPivot(b, t);
+      }
+    } else if (held === 'red_card' && !isFainted(c.mon) && !anchored(b, c)) {
+      const bench = b.isDouble
+        ? b.benchOf(c.side, c.slot)
+        : b.sides[c.side].party.map((m, i) => (!isFainted(m) && i !== c.index ? i : -1)).filter((i) => i >= 0);
+      if (bench.length) {
+        t.mon.item = null;
+        b.msg(`${b.nameOf(t)}は ${b.nameOf(c)}に おいはらいカードを みせた！`);
+        const pick = bench[Math.floor(b.rng() * bench.length)];
+        switchTo(b, c.side, pick, false, true, c.slot);
+      }
+    }
+  }
   // うつせみ: 致死攻撃を耐えたあとに即控えと交代
   if (t.v.moltPending) {
     t.v.moltPending = false;
     if (!isFainted(t.mon)) triggerPivot(b, t);
   }
   if (!multi) checkFaints(b, c, t);
+}
+
+/** ひきかえしパック: 能力低下で 交代待機している モンスターを 控えと 交代させる */
+export function flushEjectPack(b: Battle): void {
+  if (b.ended || b.pendingPivot !== null) return;
+  for (const s of [0, 1] as const) {
+    for (const c of b.fielded(s)) {
+      if (!c.v.ejectPackPending) continue;
+      c.v.ejectPackPending = false;
+      if (isFainted(c.mon) || !c.mon.item || ITEMS[c.mon.item]?.held !== 'eject_pack') continue;
+      const hasBench = b.isDouble
+        ? b.benchOf(c.side, c.slot).length > 0
+        : b.sides[c.side].party.some((m, i) => !isFainted(m) && i !== c.index);
+      if (!hasBench) continue;
+      c.mon.item = null;
+      b.msg(`${b.nameOf(c)}は ひきかえしパックで さがった！`);
+      triggerPivot(b, c);
+      return;
+    }
+  }
 }
 
 /** 交代技（とんぼ返り・すてゼリフ・ぬけがらがえり・うつせみ）の 交代処理 */
@@ -311,7 +372,7 @@ function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
   }
 }
 
-/** 反動と ちからのほうじゅ */
+/** 反動と ちからのほうじゅ・かいがらのすず */
 function recoilAndOrb(b: Battle, c: Combatant, mv: MoveData, dealt: number): void {
   // 反動
   if (mv.recoil && dealt > 0 && c.ability !== 'rock_head' && c.ability !== 'magic_guard') {
@@ -321,6 +382,11 @@ function recoilAndOrb(b: Battle, c: Combatant, mv: MoveData, dealt: number): voi
   if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'life_orb' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
     damage(b, c, Math.max(1, Math.floor(c.stats.hp / 10)));
     b.msg(`${b.nameOf(c)}は いのちを すこし けずった！`);
+  }
+  // かいがらのすず
+  if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'shell_bell' && !isFainted(c.mon)) {
+    const amt = Math.max(1, Math.floor(dealt / 8));
+    if (heal(b, c, amt)) b.msg(`${b.nameOf(c)}は かいがらのすずで すこし かいふくした！`);
   }
 }
 

@@ -95,6 +95,7 @@ export function ignoresAbility(c: Combatant, t: Combatant): boolean {
 }
 
 export function grounded(c: Combatant): boolean {
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'iron_ball') return true;
   if (c.types.includes('flying') || floating(c) || hasAirBalloon(c)) return false;
   if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
   return true;
@@ -160,6 +161,11 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
+  if (item?.held === 'punch_glove' && mv.flags?.includes('punch')) power *= 1.15;
+  if (mv.special === 'focus_fire' && b.isDouble) {
+    const ally = b.allyOf(c);
+    if (ally?.v.allyHitTarget && ally.v.allyHitTarget.side === t.side && ally.v.allyHitTarget.slot === t.slot) power *= 1.3;
+  }
   const low = c.mon.hp * 3 <= c.stats.hp;
   if (low && ((ab === 'overgrow' && type === 'grass') || (ab === 'blaze' && type === 'fire') || (ab === 'torrent' && type === 'water') || (ab === 'swarm' && type === 'bug'))) power *= 1.5;
   if (c.v.flashFire && type === 'fire') power *= 1.5;
@@ -248,6 +254,10 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
   if (item?.held === 'life_orb') other *= 1.3;
+  if (item?.held === 'metronome' && c.v.metronomeMove === mv.id && (c.v.metronomeCount ?? 0) > 0) {
+    other *= 1 + 0.2 * Math.min(5, c.v.metronomeCount!);
+  }
+  if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type) other *= 0.5;
   dmg = roundHalfDown(dmg * other);
   return { damage: Math.max(1, dmg), eff };
 }
@@ -332,6 +342,7 @@ export function speedOf(b: Battle, c: Combatant): number {
     || (c.ability === 'sand_rush' && w === 'sand') || (c.ability === 'slush_rush' && w === 'snow')) s *= 2;
   s *= speedModV2(b, c);
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'choice_scarf') s = Math.floor(s * 1.5);
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'iron_ball') s = Math.floor(s * 0.5);
   if (b.sides[c.side].tailwind > 0) s *= 2;
   if (c.mon.status === 'par') s = Math.floor(s / 2);
   return s;

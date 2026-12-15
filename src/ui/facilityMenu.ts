@@ -17,7 +17,9 @@ import {
   type FacilityRules, type FacilityRuleset, type TeamIssue,
 } from '../game/facility';
 import { displayName, type Monster } from '../game/monster';
+import { ribbonSummary } from '../game/ribbons';
 import { addItem, ITEM_MAX, itemCount } from '../game/state';
+import { BattleTeamsScene } from './battleTeams';
 import { ChoiceScene } from './choice';
 import { MessageScene, MSG_BOX } from './message';
 import { drawBadge, drawButton, drawMenuBg, drawMonSprite, fillRound, SummaryScene } from './summary';
@@ -42,6 +44,7 @@ function cardRect(i: number): Rect {
   return { x: 6 + (i % 2) * 316, y: 6 + Math.floor(i / 2) * 92, w: 312, h: 88 };
 }
 const TS_BOTTOM: Rect = { x: 6, y: 286, w: W - 12, h: 68 };
+const TS_TEAM: Rect = { x: W - 12 - 104 - 112 - 96, y: 302, w: 90, h: 38 };
 const TS_OK: Rect = { x: W - 12 - 104 - 112, y: 302, w: 104, h: 38 };
 const TS_BACK: Rect = { x: W - 12 - 104, y: 302, w: 104, h: 38 };
 
@@ -145,6 +148,21 @@ export class TeamSelectScene extends Scene {
         long: () => { g.audio.sfx('confirm'); g.scenes.push(new SummaryScene(g, this.party, i)); },
       });
     }
+    if (!this.pool) {
+      hits.add('fac:team', TS_TEAM, {
+        tap: () => {
+          g.audio.sfx('confirm');
+          g.scenes.push(new BattleTeamsScene(g, 'pick', {
+            rules: this.rules,
+            onPick: (picked) => {
+              if (!picked) return;
+              g.scenes.pop();
+              this.onDone(picked);
+            },
+          }));
+        },
+      });
+    }
     hits.add('fac:ok', TS_OK, { tap: () => this.finish(true) });
     hits.add('fac:back', TS_BACK, { tap: () => this.finish(false) });
     hits.dispatch(inp);
@@ -158,7 +176,9 @@ export class TeamSelectScene extends Scene {
     drawWindow(ctx, TS_BOTTOM.x, TS_BOTTOM.y, TS_BOTTOM.w, TS_BOTTOM.h);
     const n = this.rules.teamSize;
     const text = this.note || `${rulesName(this.rules)}：${n}ひき えらんでください（${this.picked.length}/${n}）\nレベルは ${this.rules.level}に そろいます。 ながおしで つよさ。`;
-    f.wrap(text, TS_OK.x - TS_BOTTOM.x - 28).slice(0, 2).forEach((l, k) => f.draw(ctx, l, TS_BOTTOM.x + 14, TS_BOTTOM.y + 12 + k * 24, UI.text, UI.shadow));
+    const textRight = this.pool ? TS_OK.x : TS_TEAM.x;
+    f.wrap(text, textRight - TS_BOTTOM.x - 20).slice(0, 2).forEach((l, k) => f.draw(ctx, l, TS_BOTTOM.x + 14, TS_BOTTOM.y + 12 + k * 24, UI.text, UI.shadow));
+    if (!this.pool) drawButton(ctx, f, 'チーム', TS_TEAM, false);
     drawButton(ctx, f, 'けってい', TS_OK, this.ready() && (this.cursor === 6 || Math.floor(this.t / 30) % 2 === 0));
     drawButton(ctx, f, 'もどる', TS_BACK, this.cursor === 7);
     if (this.cursor === 6) drawCursor(ctx, TS_OK.x - 14, TS_OK.y + 11);
@@ -548,8 +568,13 @@ export class RecordScene extends Scene {
     const by = hy + 30 + rows.length * 26 + 6;
     ctx.fillStyle = UI.dim;
     ctx.fillRect(x + 20, by - 6, w - 40, 1);
-    ([['もっている BP', `${fac.points}BP`], ['もらった BP の ごうけい', `${fac.earned}BP`]] as const).forEach(([k, v], i) => {
-      const ry = by + 4 + i * 26;
+    const rs = ribbonSummary(g.save);
+    ([
+      ['もっている BP', `${fac.points}BP`],
+      ['もらった BP の ごうけい', `${fac.earned}BP`],
+      ['しゅぞく リボン', `${rs.speciesCount}しゅ（のべ ${rs.totalRibbons}こ）`],
+    ] as const).forEach(([k, v], i) => {
+      const ry = by + 2 + i * 22;
       f.draw(ctx, k, x + 24, ry, UI.text, UI.shadow);
       f.drawRight(ctx, v, x + REC_COL[1], ry, UI.text, UI.shadow);
     });
