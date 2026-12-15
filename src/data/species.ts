@@ -102,7 +102,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A round little dormouse with fluffy beige fur, oversized round ears, a curled fluffy tail and huge sleepy eyes, hugging a tiny rice ball. Very cute.',
   },
   {
-    id: 'nebukuro', num: 14, name: 'ネブクロ', types: ['normal'], base: [100, 78, 72, 55, 68, 82],
+    id: 'nebukuro', num: 14, name: 'ネブクロ', types: ['normal'], base: [105, 86, 78, 55, 74, 82],
     abilities: ['pickup', 'run_away'], hidden: 'thick_fat', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { hp: 2 },
     prevo: 'kororin', style: 'physical', coverage: ['grass', 'ground'], habitat: ['field', 'forest'], rarity: 'uncommon',
     dex: { category: 'ねぶくろモンスター', height: 0.8, weight: 32.0, text: 'ふかふかの しっぽに くるまって ねむる。 ふゆは みつきの あいだ めを さまさない。' },
@@ -167,7 +167,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A plump little mole with velvety brown fur, a pink star-shaped nose, big shovel paws and tiny squinting eyes under round goggles. Cute and earthy.',
   },
   {
-    id: 'kuwamogu', num: 23, name: 'クワモグ', types: ['ground', 'steel'], base: [85, 110, 95, 45, 60, 80],
+    id: 'kuwamogu', num: 23, name: 'クワモグ', types: ['ground', 'steel'], base: [85, 114, 96, 45, 62, 83],
     abilities: ['sand_rush', 'hyper_cutter'], hidden: 'tough_claws', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { atk: 2 },
     prevo: 'moguta', style: 'physical', coverage: ['rock', 'normal'], habitat: ['field', 'cave'], rarity: 'uncommon',
     dex: { category: 'くわモンスター', height: 0.9, weight: 48.0, text: 'はがねの くわの ような つめで かたい じめんも たがやして しまう。 のうかの ひとたちの みかた。' },
@@ -188,7 +188,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A big, round sumo-wrestler frog with green skin, a pale belly, a lotus-leaf topknot and a thick woven rope belt, standing in a mighty stance. Same green palette; strong and funny anime style.',
   },
   {
-    id: 'henoheno', num: 26, name: 'ヘノヘノ', types: ['grass', 'ghost'], base: [70, 85, 80, 95, 80, 60],
+    id: 'henoheno', num: 26, name: 'ヘノヘノ', types: ['grass', 'ghost'], base: [75, 85, 85, 108, 85, 62],
     abilities: ['insomnia', 'own_tempo'], hidden: 'tinted_lens', catchRate: 45, expYield: 175, growth: 'medium_fast', evYield: { spa: 2 },
     style: 'special', coverage: ['dark', 'psychic'], habitat: ['field', 'village'], rarity: 'rare',
     dex: { category: 'かかしモンスター', height: 1.6, weight: 8.0, text: 'ゆうぐれの たんぼに たつ かかしに やどった。 かおの らくがきが かわると きもちも かわるらしい。' },
@@ -203,7 +203,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small round white kitten with calico patches, one paw raised in a beckoning wave, a red collar with a little golden bell and big round eyes. Lucky-charm cute.',
   },
   {
-    id: 'fukumaneki', num: 28, name: 'フクマネキ', types: ['normal', 'fairy'], base: [75, 70, 70, 95, 85, 75],
+    id: 'fukumaneki', num: 28, name: 'フクマネキ', types: ['normal', 'fairy'], base: [80, 70, 75, 106, 91, 78],
     abilities: ['pickup', 'technician'], hidden: 'super_luck', catchRate: 45, expYield: 220, growth: 'fast', evYield: { spa: 2 },
     prevo: 'komaneki', style: 'special', coverage: ['electric', 'psychic'], habitat: ['city'], rarity: 'rare',
     dex: { category: 'しょうふくモンスター', height: 0.9, weight: 12.0, text: 'もちあげた てを ふると こがねいろの ひかりが ふりそそぐ。 この モンスターが いる みせは はんじょうする。' },
@@ -260,7 +260,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A round, polished acorn-shaped cocoon with a glossy brown cap, two sleepy eyes peeking through a crack and a tiny pointed snout poking out. Same brown and cream palette as its larva.',
   },
   {
-    id: 'kirizou', num: 36, name: 'キリゾウ', types: ['bug', 'steel'], base: [70, 110, 100, 45, 75, 80],
+    id: 'kirizou', num: 36, name: 'キリゾウ', types: ['bug', 'steel'], base: [75, 116, 106, 45, 77, 81],
     abilities: ['shield_dust', 'swarm'], hidden: 'sturdy', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 2, def: 1 },
     prevo: 'korokara', style: 'physical', coverage: ['ground', 'rock'], habitat: ['forest'], rarity: 'rare', ride: true,
     dex: { category: 'きりはなモンスター', height: 0.9, weight: 45.0, text: 'きりのように とがった はがねの はなで かたい きのみにも いわにも あなを あけて しまう。' },
@@ -288,7 +288,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small round puffball mushroom with a soft beige cap dotted with purple spots, stubby feet, a smiling face and little clouds of spores puffing out. Cute.',
   },
   {
-    id: 'dokugasa', num: 40, name: 'ドクガサ', types: ['grass', 'poison'], base: [80, 80, 85, 85, 90, 50],
+    id: 'dokugasa', num: 40, name: 'ドクガサ', types: ['grass', 'poison'], base: [92, 82, 92, 86, 100, 48],
     abilities: ['poison_point', 'dry_skin'], hidden: 'regenerator', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { def: 1, spd: 1 },
     prevo: 'mowatake', style: 'support', coverage: ['dark', 'ground'], habitat: ['forest'], rarity: 'uncommon',
     dex: { category: 'どくかさモンスター', height: 1.2, weight: 18.0, text: 'あまがさの ような おおきな かさを ひらき あめの ひは どくの しずくを まわりに ふらせる。' },
@@ -302,7 +302,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A tiny round firefly with a black and red head, little translucent wings, a glowing yellow-green tail light and big sparkly eyes. Cute night-time glow.',
   },
   {
-    id: 'hikarimai', num: 42, name: 'ヒカリマイ', types: ['bug', 'electric'], base: [65, 55, 60, 105, 85, 110],
+    id: 'hikarimai', num: 42, name: 'ヒカリマイ', types: ['bug', 'electric'], base: [68, 55, 62, 108, 88, 114],
     abilities: ['static', 'swarm'], hidden: 'tinted_lens', catchRate: 45, expYield: 220, growth: 'erratic', evYield: { spa: 1, spe: 1 },
     prevo: 'chikari', style: 'special', coverage: ['fairy', 'flying'], habitat: ['forest', 'river'], rarity: 'uncommon',
     dex: { category: 'ひかりまいモンスター', height: 0.9, weight: 4.0, text: 'むすうの ひかりの つぶを まとって まう。 その まいを みた ものは うっとりして うごけなくなる。' },
@@ -316,8 +316,8 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A tiny round spider with a fuzzy lilac body striped like a wound thread spool, six short legs, a ball of silver thread and big curious eyes. Cute.',
   },
   {
-    id: 'ayatori', num: 44, name: 'アヤトリ', types: ['bug', 'dark'], base: [70, 100, 70, 60, 70, 105],
-    abilities: ['swarm', 'insomnia'], hidden: 'sniper', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { atk: 2 },
+    id: 'ayatori', num: 44, name: 'アヤトリ', types: ['bug', 'dark'], base: [75, 112, 75, 60, 75, 108],
+    abilities: ['swarm', 'skill_link'], hidden: 'sniper', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { atk: 2 },
     prevo: 'itomaki', style: 'physical', coverage: ['poison', 'ghost'], habitat: ['forest'], rarity: 'uncommon',
     dex: { category: 'あやとりモンスター', height: 1.0, weight: 14.0, text: 'ながい あしで いとを あやつり すの かたちを つぎつぎに かえて えものを まどわせる。' },
     art: 'A sleek spider with a lilac and midnight-purple body, long elegant legs weaving glowing silver strings into intricate string-figure patterns, and sharp violet eyes. Mysterious anime-cool.',
@@ -409,7 +409,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small round bat whose wings fold like a little paper umbrella, with a dusky purple body, an eye-like pattern on the canopy, two round eyes and tiny fangs. Spooky-cute.',
   },
   {
-    id: 'koumorigasa', num: 57, name: 'コウモリガサ', types: ['ghost', 'flying'], base: [70, 60, 70, 100, 85, 95],
+    id: 'koumorigasa', num: 57, name: 'コウモリガサ', types: ['ghost', 'flying'], base: [74, 60, 72, 106, 91, 97],
     abilities: ['insomnia', 'keen_eye'], hidden: 'unaware', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spa: 2 },
     prevo: 'kawahori', style: 'special', coverage: ['dark', 'psychic'], habitat: ['cave', 'ruins'], rarity: 'uncommon',
     dex: { category: 'からかさモンスター', height: 1.2, weight: 7.5, text: 'あめの よる おおきな かさを ひらいて そらを すべる。 かさの したに はいった ものを どこかへ はこんで しまう。' },
@@ -430,8 +430,8 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A heavy armored pangolin with thick slate and sand-colored rock-plated scales, a spiked tail, powerful digging claws and serious eyes. Sand, slate and amber; anime-cool.',
   },
   {
-    id: 'torokkon', num: 60, name: 'トロッコン', types: ['steel', 'rock'], base: [70, 105, 115, 40, 60, 85],
-    abilities: ['rock_head', 'sturdy'], hidden: 'reckless', catchRate: 75, expYield: 180, growth: 'medium_slow', evYield: { def: 2 },
+    id: 'torokkon', num: 60, name: 'トロッコン', types: ['steel', 'rock'], base: [75, 115, 120, 40, 65, 88],
+    abilities: ['rock_head', 'sturdy'], hidden: 'weak_armor', catchRate: 75, expYield: 180, growth: 'medium_slow', evYield: { def: 2 },
     style: 'physical', coverage: ['ground', 'fighting'], habitat: ['cave'], rarity: 'uncommon', ride: true,
     dex: { category: 'トロッコモンスター', height: 1.0, weight: 210.0, text: 'こうどうの レールの うえを ごうごうと はしりまわる。 にもつを はこぶのを てつだって くれる。' },
     art: 'A sturdy mine-cart creature with a riveted iron body, a load of glittering ore on top like a hairdo, wheel feet, a lantern headlamp and a cheerful determined face. Rusty iron, slate and lantern orange; anime-cool.',
@@ -473,8 +473,8 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A sleek dragonfly-dragon hybrid with four long iridescent wings, an emerald and sapphire segmented body, a horned draconic head with huge compound eyes and a slender tail. Emerald, sapphire and gold; anime-cool.',
   },
   {
-    id: 'mizusashi', num: 66, name: 'ミズサシ', types: ['water', 'flying'], base: [65, 100, 60, 80, 60, 105],
-    abilities: ['keen_eye', 'swift_swim'], hidden: 'sniper', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { spe: 2 },
+    id: 'mizusashi', num: 66, name: 'ミズサシ', types: ['water', 'flying'], base: [70, 108, 65, 80, 65, 112],
+    abilities: ['adaptability', 'swift_swim'], hidden: 'sniper', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { spe: 2 },
     style: 'physical', coverage: ['steel', 'ice'], habitat: ['river'], rarity: 'uncommon',
     dex: { category: 'かわせみモンスター', height: 0.6, weight: 4.0, text: 'えだの うえから みずに むかって まっすぐ とびこみ さかなを ひとつきで しとめる。 はねは ほうせきの いろ。' },
     art: 'A jewel-toned kingfisher with a brilliant turquoise back, an orange chest, a long dagger-like beak and sharp eyes, diving with folded wings. Turquoise, orange and white; anime-cool.',
@@ -502,14 +502,14 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small translucent jellyfish with a round lavender bell, glowing yellow lightning-shaped tentacles and a sleepy face. Cute and glowing.',
   },
   {
-    id: 'dengasa', num: 70, name: 'デンガサ', types: ['electric', 'poison'], base: [75, 55, 70, 105, 95, 80],
+    id: 'dengasa', num: 70, name: 'デンガサ', types: ['electric', 'poison'], base: [78, 55, 72, 110, 101, 84],
     abilities: ['static', 'clear_body'], hidden: 'volt_absorb', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { spa: 2 },
     prevo: 'birikura', style: 'special', coverage: ['water', 'psychic'], habitat: ['sea', 'beach'], rarity: 'uncommon',
     dex: { category: 'でんきがさモンスター', height: 1.5, weight: 9.0, text: 'かさの ような からだを ひらくと うみに でんきの あみが ひろがる。 あらしの よるは むれで ひかる。' },
     art: 'A large umbrella-like jellyfish with a wide translucent violet bell rimmed in neon yellow, long trailing tentacles crackling with electricity and calm glowing eyes. Violet, neon yellow and cyan; elegant anime-cool.',
   },
   {
-    id: 'birisuzume', num: 71, name: 'ビリスズメ', types: ['electric', 'flying'], base: [60, 80, 60, 85, 60, 115],
+    id: 'birisuzume', num: 71, name: 'ビリスズメ', types: ['electric', 'flying'], base: [62, 84, 62, 94, 65, 128],
     abilities: ['static', 'keen_eye'], hidden: 'volt_absorb', catchRate: 90, expYield: 170, growth: 'medium_fast', evYield: { spe: 2 },
     style: 'mixed', coverage: ['normal', 'steel'], habitat: ['city', 'field'], rarity: 'uncommon',
     dex: { category: 'でんせんモンスター', height: 0.4, weight: 1.5, text: 'でんせんに ならんで とまり でんきを すこしずつ ためる。 ためすぎると はねが さかだって ぱちぱち いう。' },
@@ -523,7 +523,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A tall lighthouse guardian with a white-and-red striped steel body, a rotating crystal lamp head shining a bright beam, rivets, sturdy legs and a friendly face. White, red, steel and lamp gold; anime-cool.',
   },
   {
-    id: 'ikariika', num: 73, name: 'イカリイカ', types: ['water', 'steel'], base: [80, 110, 100, 50, 75, 65],
+    id: 'ikariika', num: 73, name: 'イカリイカ', types: ['water', 'steel'], base: [85, 116, 105, 50, 77, 67],
     abilities: ['sturdy', 'clear_body'], hidden: 'defiant', catchRate: 75, expYield: 180, growth: 'medium_fast', evYield: { atk: 2 },
     style: 'physical', coverage: ['dark', 'ghost'], habitat: ['sea', 'city'], rarity: 'uncommon',
     dex: { category: 'いかりモンスター', height: 1.4, weight: 150.0, text: 'いかりの かたちの からだで うみの そこに しずみ ふねを つなぎとめる。 おこると すみを はく。' },
@@ -559,14 +559,14 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A sleek swordfish duelist with a sapphire and silver body, a long rapier-like bill, a sail fin like a flowing cape and fierce eyes. Sapphire, silver and white; anime-cool.',
   },
   {
-    id: 'gangaze', num: 78, name: 'ガンガゼ', types: ['water', 'poison'], base: [65, 90, 110, 60, 85, 70],
+    id: 'gangaze', num: 78, name: 'ガンガゼ', types: ['water', 'poison'], base: [72, 95, 118, 60, 88, 72],
     abilities: ['poison_point', 'rough_skin'], hidden: 'swift_swim', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { def: 2 },
     style: 'defensive', coverage: ['dark', 'ground'], habitat: ['sea', 'beach'], rarity: 'uncommon',
     dex: { category: 'うにモンスター', height: 0.6, weight: 20.0, text: 'ながい とげを ゆらしながら いわばを ゆっくり あるく。 うっかり ふむと とげが ささって ぬけない。' },
     art: 'A round sea urchin with long needle-like violet-black spines, a little pink face peeking from the center, tiny tube feet and glowing teal spine tips. Spiky-cute.',
   },
   {
-    id: 'horafuki', num: 79, name: 'ホラフキ', types: ['normal', 'rock'], base: [80, 70, 105, 85, 80, 55],
+    id: 'horafuki', num: 79, name: 'ホラフキ', types: ['normal', 'rock'], base: [86, 70, 112, 96, 83, 53],
     abilities: ['soundproof', 'sturdy'], hidden: 'competitive', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { def: 1, spa: 1 },
     style: 'special', coverage: ['water', 'ground'], habitat: ['beach'], rarity: 'uncommon',
     dex: { category: 'ほらがいモンスター', height: 0.8, weight: 30.0, text: 'かいがらを ふいて おおきな おとを ならし じぶんは うみの おうだと いいはる。 じつは こわがり。' },
@@ -588,7 +588,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small round lump of charcoal with glowing orange cracks, tiny stubby feet, ember freckles and big warm eyes. Cute and cozy.',
   },
   {
-    id: 'okibi', num: 82, name: 'オキビ', types: ['fire', 'rock'], base: [85, 90, 110, 80, 75, 40],
+    id: 'okibi', num: 82, name: 'オキビ', types: ['fire', 'rock'], base: [90, 92, 118, 85, 77, 38],
     abilities: ['flame_body', 'flash_fire'], hidden: 'sturdy', catchRate: 45, expYield: 220, growth: 'medium_slow', evYield: { def: 2 },
     prevo: 'sumikoro', style: 'defensive', coverage: ['ground', 'steel'], habitat: ['volcano'], rarity: 'uncommon',
     dex: { category: 'おきびモンスター', height: 1.3, weight: 140.0, text: 'なんにちも もえつづける おきびの からだを もつ。 そばで ねると ふゆでも あせを かくほど あつい。' },
@@ -637,7 +637,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A round fireworks-shell creature that bursts into a chrysanthemum of colorful sparks, with a starry navy core, golden sparkle trails and joyful eyes. Navy, gold, pink and cyan; festive anime style.',
   },
   {
-    id: 'yunohana', num: 89, name: 'ユノハナ', types: ['fire', 'poison'], base: [70, 60, 75, 105, 90, 80],
+    id: 'yunohana', num: 89, name: 'ユノハナ', types: ['fire', 'poison'], base: [74, 60, 78, 110, 92, 86],
     abilities: ['flash_fire', 'immunity'], hidden: 'poison_heal', catchRate: 75, expYield: 180, growth: 'medium_fast', evYield: { spa: 2 },
     style: 'special', coverage: ['ground', 'ghost'], habitat: ['volcano'], rarity: 'uncommon',
     dex: { category: 'いおうモンスター', height: 0.7, weight: 15.0, text: 'おんせんの ふちに さく きいろい いおうの はなの せい。 たまごの ような においを ただよわせる。' },
@@ -681,7 +681,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small mound of fluffy shaved ice in a little glass cup, with melon-green syrup drizzled on top, a tiny face and spoon-like arms. Cute dessert vibe.',
   },
   {
-    id: 'furappe', num: 95, name: 'フラッペ', types: ['ice', 'fairy'], base: [75, 55, 70, 110, 95, 80],
+    id: 'furappe', num: 95, name: 'フラッペ', types: ['ice', 'fairy'], base: [75, 55, 72, 114, 98, 86],
     abilities: ['ice_body', 'own_tempo'], hidden: 'refrigerate', catchRate: 45, expYield: 225, growth: 'fast', evYield: { spa: 2 },
     prevo: 'mizoreko', style: 'special', coverage: ['water', 'psychic'], habitat: ['snow'], rarity: 'rare',
     dex: { category: 'こおりがしモンスター', height: 0.9, weight: 8.0, text: 'いろとりどりの シロップの ひかりを まとう。 あつい ひに あらわれては みんなを ひんやり させて くれる。' },
@@ -695,7 +695,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A slender knight-like creature made of icicles and frosted steel, with blade-shaped icicle arms, an icicle-crested helmet and cold blue eyes. Ice blue, steel and white; sharp anime-cool.',
   },
   {
-    id: 'kamakuran', num: 97, name: 'カマクラン', types: ['ice', 'fire'], base: [90, 60, 85, 95, 85, 55],
+    id: 'kamakuran', num: 97, name: 'カマクラン', types: ['ice', 'fire'], base: [98, 60, 90, 102, 95, 55],
     abilities: ['thick_fat', 'ice_body'], hidden: 'flash_fire', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { hp: 1, spa: 1 },
     style: 'special', coverage: ['normal', 'ground'], habitat: ['snow'], rarity: 'uncommon',
     dex: { category: 'かまくらモンスター', height: 1.1, weight: 70.0, text: 'ゆきの ドームの なかに ちいさな ひを ともしている。 ふぶきの よる まよった ひとを なかへ いれて あたためる。' },
@@ -710,7 +710,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small floating paper lantern spirit with a soft cream washi body, a gentle violet flame inside, two dot eyes and a little tassel. Spooky-cute.',
   },
   {
-    id: 'yomiakari', num: 99, name: 'ヨミアカリ', types: ['ghost', 'fire'], base: [70, 50, 70, 115, 90, 90],
+    id: 'yomiakari', num: 99, name: 'ヨミアカリ', types: ['ghost', 'fire'], base: [72, 50, 72, 122, 92, 97],
     abilities: ['flash_fire', 'flame_body'], hidden: 'insomnia', catchRate: 45, expYield: 225, growth: 'medium_slow', evYield: { spa: 2 },
     prevo: 'bonbori', style: 'special', coverage: ['psychic', 'dark'], habitat: ['ruins'], rarity: 'rare',
     dex: { category: 'よみあかりモンスター', height: 1.5, weight: 4.0, text: 'あおじろい ひを ともした ながい ちょうちんの すがた。 まよった たましいを あるべき ところへ みちびく。' },
@@ -741,7 +741,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A wooden kokeshi doll spirit with a round head, painted black bob hair, rosy cheeks, a cylindrical body painted with red and yellow flowers and a faint ghostly glow. Cute and slightly spooky.',
   },
   {
-    id: 'fuuriri', num: 103, name: 'フウリリ', types: ['psychic', 'flying'], base: [65, 50, 70, 100, 95, 85],
+    id: 'fuuriri', num: 103, name: 'フウリリ', types: ['psychic', 'flying'], base: [68, 50, 74, 108, 102, 88],
     abilities: ['soundproof', 'keen_eye'], hidden: 'serene_grace', catchRate: 75, expYield: 175, growth: 'fast', evYield: { spa: 2 },
     style: 'special', coverage: ['fairy', 'ghost'], habitat: ['ruins', 'village'], rarity: 'uncommon',
     dex: { category: 'ふうりんモンスター', height: 0.6, weight: 1.0, text: 'かぜが ふくと すずしい ねいろを ひびかせる。 その おとを きくと こころが すっと おちつく。' },
@@ -762,7 +762,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A radiant paper fortune spirit with a flowing golden-white scroll body, red string ribbons, a lucky charm talisman and a big joyful face surrounded by sparkles. Gold, white and red; festive and cute.',
   },
   {
-    id: 'tsukimidango', num: 106, name: 'ツキミダンゴ', types: ['normal', 'psychic'], base: [95, 60, 85, 90, 90, 50],
+    id: 'tsukimidango', num: 106, name: 'ツキミダンゴ', types: ['normal', 'psychic'], base: [105, 60, 90, 95, 103, 47],
     abilities: ['thick_fat', 'serene_grace'], hidden: 'regenerator', catchRate: 75, expYield: 175, growth: 'fast', evYield: { hp: 2 },
     style: 'support', coverage: ['fairy', 'grass'], habitat: ['ruins', 'village'], rarity: 'uncommon',
     dex: { category: 'つきみモンスター', height: 0.8, weight: 20.0, text: 'まんげつの よる つきを みあげて じっと している。 つきの ひかりを ためて しろく ひかる。' },
@@ -868,7 +868,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'An empty suit of samurai armor animated by blue ghost-fire, with lacquered indigo plates, a horned helmet hiding a dark void with two glowing eyes and a spectral blade. Indigo, iron and ghostly blue; anime-cool.',
   },
   {
-    id: 'oboromusha', num: 121, name: 'オボロムシャ', types: ['ghost', 'fighting'], base: [85, 145, 110, 70, 95, 95],
+    id: 'oboromusha', num: 121, name: 'オボロムシャ', types: ['ghost', 'fighting'], base: [85, 135, 100, 85, 95, 100],
     abilities: ['inner_focus', 'sturdy'], hidden: 'justified', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
     prevo: 'karamusha', style: 'physical', coverage: ['steel', 'dark'], habitat: ['ruins'], rarity: 'rare',
     dex: { category: 'おぼろむしゃモンスター', height: 2.2, weight: 180.0, text: 'おぼろづきの よるに あらわれる よろいの せんし。 その かたなは かたちの ない ものさえ きりさくと いう。' },
@@ -890,7 +890,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A larger deep-sea anglerfish with a sleek navy and black body, bioluminescent teal stripes, a long glowing lure, jagged teeth and sharp eyes. Navy, black and teal; anime-cool.',
   },
   {
-    id: 'shinkaiou', num: 124, name: 'シンカイオウ', types: ['water', 'dark'], base: [100, 140, 95, 85, 80, 100],
+    id: 'shinkaiou', num: 124, name: 'シンカイオウ', types: ['water', 'dark'], base: [100, 130, 95, 95, 88, 92],
     abilities: ['swift_swim', 'intimidate'], hidden: 'strong_jaw', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
     prevo: 'yamianko', style: 'physical', coverage: ['ice', 'poison'], habitat: ['deepsea'], rarity: 'rare',
     dex: { category: 'しんかいおうモンスター', height: 5.5, weight: 650.0, text: 'しんかいの やみを おさめる おう。 あたまの ひかりの かんむりが かがやくと うみの そこが ひるの ように あかるくなる。' },
