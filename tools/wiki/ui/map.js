@@ -606,6 +606,15 @@ function buildPins(m) {
   for (const it of m.items) add({ type: it.hidden ? 'hidden' : 'item', x: it.x, y: it.y, item: it.item, n: it.n, cond: it.cond });
   for (const n of m.npcs) {
     if (n.kind === 'onEnter' || !n.ev.length) continue;
+    // めじるしを しらべるだけの ものは めじるしの しるしで みせる
+    if (n.ev.every((e) => e.k === 'landmark' && m.landmarks.some((l) => l.id === e.id))) continue;
+    // だいほんの なかみが よめない（とくべつな ばめんだけの）ものは しるしに しない
+    if (n.ev.every((e) => e.k === 'ext')) continue;
+    // しらべると やせいと しょうぶに なる もの → ぬしの しるし
+    if (n.ev.every((e) => e.k === 'wild')) {
+      for (const e of n.ev) if (!m.symbols.some((y) => y.x === n.x && y.y === n.y)) add({ type: 'symbol', x: n.x, y: n.y, sp: e.sp, lv: e.lv, legend: e.legend });
+      continue;
+    }
     // トレーナーの しるしと おなじ 場所の しょうぶだけの 人は かさねない
     if (n.ev.every((e) => e.k === 'battle' || e.k === 'ext' || e.k === 'warp') && m.trainers.some((t) => t.x === n.x && t.y === n.y)) continue;
     const warpOnly = n.ev.every((e) => e.k === 'warp');
@@ -674,6 +683,7 @@ function evHtml(e) {
     case 'warp': return `→ ${H.mapA(e.map)}`;
     case 'difficulty': return 'むずかしさを かえられる';
     case 'ext': return 'とくべつな がめんを ひらく';
+    case 'landmark': return 'めじるしとして きろくされる';
   }
   return esc(e.k);
 }
@@ -1337,10 +1347,10 @@ function searchMaps(camp, q) {
     for (const s of sps) why.push(['やせい', `${H.sprite(s, 24)}${WM.link(m.id, 'z:', spName(s))}`]);
     for (const s of m.symbols) if (hit(spName(s.sp))) why.push(['ぬし', WM.link(m.id, `@${s.x},${s.y}`, spName(s.sp))]);
     for (const n of m.npcs) {
-      if (n.who && hit(n.who) && n.kind !== 'onEnter') why.push(['ひと', WM.link(m.id, `@${n.x},${n.y}`, n.who)]);
+      if (n.who && hit(n.who) && n.kind !== 'onEnter') why.push(['ひと', WM.link(m.id, `@${n.x},${n.y}`, n.who), n.who]);
       for (const e of n.ev) if ((e.k === 'giveMon' && hit(spName(e.sp))) || (e.k === 'give' && hit(itName(e.item))) || (e.k === 'shop' && e.items.some((i) => hit(itName(i))))) why.push([e.k === 'shop' ? 'みせ' : 'もらえる', WM.link(m.id, `@${n.x},${n.y}`, e.k === 'giveMon' ? spName(e.sp) : e.k === 'give' ? itName(e.item) : n.who || 'みせ')]);
     }
-    if (why.length) out.push({ id: m.id, why: [...new Map(why.map((w) => [w.join('|'), w])).values()] });
+    if (why.length) out.push({ id: m.id, why: [...new Map(why.map((w) => [w[2] != null ? w[0] + '|' + w[2] : w.join('|'), w])).values()] });
   }
   return out;
 }
