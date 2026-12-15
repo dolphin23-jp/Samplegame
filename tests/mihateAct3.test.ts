@@ -80,7 +80,7 @@ describe('第 3 幕と クリア後の 種族データ', () => {
       if (MIHATE_LEGENDS.includes(s.id)) expect([t >= 580 && t <= 680, s.id]).toEqual([true, s.id]);
       else if (s.evo?.length) expect([t >= 290 && t <= 320, s.id]).toEqual([true, s.id]);
       else if (s.id === 'ichimatsu') expect(t).toBe(530);
-      else expect([t >= 475 && t <= 500, s.id]).toEqual([true, s.id]);
+      else expect([t >= 460 && t <= 520, s.id]).toEqual([true, s.id]);
     }
     expect(total('hitoyojima')).toBe(680);
     expect(total('ishibumi')).toBe(680);

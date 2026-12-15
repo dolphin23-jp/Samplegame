@@ -7,11 +7,12 @@ import { calcDamage, grounded, moveEffectiveness } from '../src/battle/engine/ca
 import { boost } from '../src/battle/engine/effects';
 import { moveUsable } from '../src/battle/engine/moveFlow';
 import { switchTo } from '../src/battle/engine/switching';
+import { ABILITIES } from '../src/data/abilities';
 import { FACILITY_MASTER_UBERS, FACILITY_UBER_SETS } from '../src/data/facility';
 import { ITEMS } from '../src/data/items';
-import { canLearnTm, learnsetOf } from '../src/data/learnsets';
+import { canLearnTm, eggMovesOf, learnsetOf } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
-import { SPECIES } from '../src/data/species';
+import { ALL_SPECIES_LIST, SPECIES } from '../src/data/species';
 import {
   eligibility, FACILITY_RULES_FACTORY, FACILITY_RULES_STANDARD, FACILITY_RULES_UBERS, masterTeam, opponentFor, recordOf, recordWin,
   rentalDraft, roundOpponents, rulesFor, seededRng, setPool, startChallenge, swapRental, validateTeam,
@@ -130,7 +131,7 @@ describe('新戦術技（5種）と霧・特性バランス', () => {
   it('みがわり: HP 1/4 を削って身代わりを展開し、攻撃を肩代わりする（音技は貫通）', () => {
     const b = makeBattle(
       [mk('ashinami', 50, ['migawari_ningyou'])],
-      [mk('kayane', 50, ['nokake', 'hibikiwataru_koe'])],
+      [mk('kayane', 50, ['wata_atari'])],
     );
     const hp0 = b.player.mon.hp;
     b.submit({ kind: 'move', slot: 0 });
@@ -336,7 +337,7 @@ describe('バトルフロンティア追加 3 モード（いっぱんせん・�
       expect(sp, s.species).toBeTruthy();
       expect([...sp.abilities, sp.hidden].filter(Boolean)).toContain(s.ability);
       expect(ITEMS[s.item]?.pocket === 'held' || ITEMS[s.item]?.pocket === 'berries').toBe(true);
-      const ls = new Set(learnsetOf(sp).map(([, id]) => id));
+      const ls = new Set([...learnsetOf(sp).map(([, id]) => id), ...eggMovesOf(sp)]);
       for (const mv of s.moves) {
         expect(MOVES[mv], mv).toBeTruthy();
         expect(ls.has(mv) || canLearnTm(sp, mv), `${s.species} cannot learn ${mv}`).toBe(true);
@@ -356,4 +357,32 @@ describe('バトルフロンティア追加 3 モード（いっぱんせん・�
     expect(recordOf(loaded.facility!, 'single', 'factory').best).toBe(0);
     expect(FACILITY_RULES_STANDARD.single.ruleset).toBe('standard');
   });
+
+  it('大規模モンスター再設計: 全特性の活用・全FE種のタマゴ技配備・多彩な種族値アーキタイプ', () => {
+    const fe = ALL_SPECIES_LIST.filter((s) => !s.evo || s.evo.length === 0);
+    // 1. 全特性に少なくとも 1 種の最終進化・単独ユーザーが存在する
+    const usedAbilities = new Set<string>();
+    for (const s of fe) {
+      for (const a of s.abilities) usedAbilities.add(a);
+      if (s.hidden) usedAbilities.add(s.hidden);
+      // 2. 全最終進化・単独種に固有のタマゴ技（または系統タマゴ技）が配備されている
+      expect(eggMovesOf(s).length, `${s.id} has no eggMoves`).toBeGreaterThanOrEqual(4);
+    }
+    for (const id of Object.keys(ABILITIES)) {
+      expect(usedAbilities.has(id), `Unused ability: ${id}`).toBe(true);
+    }
+    // 3. 低種族値職人枠・鈍足トリル核弾頭・高耐久要塞・超高速スイーパーが共存する
+    const bsts = fe.map((s) => s.base.reduce((a, b) => a + b, 0));
+    expect(bsts.filter((x) => x <= 470).length).toBeGreaterThanOrEqual(8);
+    expect(fe.filter((s) => s.base[5] <= 35).length).toBeGreaterThanOrEqual(20);
+    expect(fe.filter((s) => s.base[5] >= 120).length).toBeGreaterThanOrEqual(18);
+    expect(Math.max(...fe.map((s) => s.base[0]))).toBeGreaterThanOrEqual(140);
+    expect(Math.max(...fe.map((s) => s.base[2]))).toBeGreaterThanOrEqual(145);
+    expect(Math.max(...fe.map((s) => s.base[4]))).toBeGreaterThanOrEqual(135);
+    // 4. 進化後でも進化前のタマゴ技を継承して思い出せる
+    const koke = mk('kokeyama', 50, ['nokake']);
+    expect(relearnableMoves(koke, { allLevels: true })).toContain('hozue_uchi');
+    expect(allTutorMoves(koke)).toContain('suitori_tane');
+  });
 });
+

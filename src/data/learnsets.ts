@@ -234,3 +234,23 @@ export function canLearnTm(s: SpeciesData, moveId: string): boolean {
   if (m.type === 'normal' && m.cat !== 'status') return true;
   return false;
 }
+
+/** その種族（および進化前）のタマゴ技一覧（重複なし・実在する技のみ） */
+export function eggMovesOf(s: SpeciesData): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  let cur: SpeciesData | undefined = s;
+  const visited = new Set<string>();
+  while (cur && !visited.has(cur.id)) {
+    visited.add(cur.id);
+    for (const id of cur.eggMoves ?? []) {
+      if (!seen.has(id) && MOVES[id]) {
+        seen.add(id);
+        out.push(id);
+      }
+    }
+    cur = cur.prevo ? SPECIES[cur.prevo] : undefined;
+  }
+  return out;
+}
+

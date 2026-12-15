@@ -214,7 +214,7 @@ describe('姿（くもがわり・しおどき）', () => {
     expect(speciesOf(m).types).toEqual(['ground', 'fighting']);
     expect(spriteOf(m)).toBe('shiomachi_hikishio');
     expect(m.hp).toBe(hp0);
-    expect(withForm(SPECIES.shiomachi, 'hikishio').base).toEqual([80, 105, 85, 50, 70, 80]);
+    expect(withForm(SPECIES.shiomachi, 'hikishio').base).toEqual([80, 120, 106, 44, 78, 52]);
     expect(applyForm(m, { weather: null, tide: null })).toBe(false);
     expect(applyForm(m, { weather: null, tide: 'high' })).toBe(true);
     expect(m.formKey).toBeUndefined();

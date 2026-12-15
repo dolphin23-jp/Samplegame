@@ -9,7 +9,7 @@
 import { ABILITIES } from '../data/abilities';
 import { MAX_LEVEL } from '../data/growth';
 import { ITEM_LIST } from '../data/items';
-import { canLearnTm, learnsetOf } from '../data/learnsets';
+import { canLearnTm, eggMovesOf, learnsetOf } from '../data/learnsets';
 import { MOVES } from '../data/moves';
 import { NATURES, NATURE_BY_ID } from '../data/natures';
 import type { StatKeyHp, Stats } from '../data/schema';
@@ -106,7 +106,7 @@ export function allTutorMoves(m: Monster): string[] {
     if (!known.has(id) && !out.includes(id) && MOVES[id]) out.push(id);
   };
   for (const [, id] of learnsetOf(sp)) push(id);
-  for (const id of sp.eggMoves ?? []) push(id);
+  for (const id of eggMovesOf(sp)) push(id);
   for (const id of tmMoveIds()) if (canLearnTm(sp, id)) push(id);
   return out;
 }
