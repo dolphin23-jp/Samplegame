@@ -200,7 +200,8 @@ function openMon(id){
 <dt>せいちょう</dt><dd>${GR[s.growth]||esc(s.growth)}</dd>
 <dt>すみか</dt><dd>${s.habitat.map(h=>HB[h]||esc(h)).join('・')}</dd>
 ${s.ride?'<dt>のりくら</dt><dd>せなかに のれる</dd>':''}
-${s.forms.length?`<dt>すがた</dt><dd>${s.forms.map(esc).join('・')}</dd>`:''}</dl></div>
+${s.forms.length?`<dt>すがた</dt><dd>${s.forms.map(esc).join('・')}</dd>`:''}</dl>
+<p id="strat"><a href="${esc(wikiBase())}#/mon/${esc(s.id)}">こうりゃくで くわしく（やくわり・おすすめの かた・あいしょう） ▶</a> <span class="dim" id="stratSum"></span></p></div>
 <div class="full"><h3>しゅぞくち（合計 ${tot(s)}）</h3><div class="bars">${s.base.map((v,k)=>`<div>${ST[k]}<b>${v}</b><span style="width:${Math.min(100,v/1.8)}%"></span></div>`).join('')}</div></div>
 <div class="full abil"><h3>とくせい</h3>${s.abil.map(x=>`<p><b>${esc(x?.n)}</b>${esc(x?.d)}</p>`).join('')}${s.hidden?`<p><b>${esc(s.hidden.n)}</b><em class="dim">（かくれ）</em> ${esc(s.hidden.d)}</p>`:''}</div>
 <div class="full"><h3>しんか</h3>${ch.length>1?`<div class="chain">${ch.map(c=>`${c.d?`<small>→ ${esc(c.how)}</small>`:''}<button data-i="${esc(c.s.id)}" class="${c.s===s?'cur':''}">${sprite(c.s.id,40)}${esc(c.s.name)}</button>`).join('')}</div>`:'<p class="dim" style="margin:0">しんか しない</p>'}</div>
@@ -208,8 +209,14 @@ ${s.forms.length?`<dt>すがた</dt><dd>${s.forms.map(esc).join('・')}</dd>`:''
 <div class="full"><h3>レベルで おぼえる わざ</h3>${mvTable(s.ls.map(([lv,m])=>mvRow(lv,m)),'Lv')}</div>
 <div class="full"><h3>わざマシン</h3>${mvTable(s.tm.map(m=>mvRow(MV[m]?.tm??'',m)),'No.')}</div>
 ${s.egg.length?`<div class="full"><h3>タマゴわざ</h3>${mvTable(s.egg.map(m=>mvRow('—',m)),'')}</div>`:''}`;
-  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;stratSum(s.id);
 }
+// こうりゃく ずかんの ランキング（strat/meta.json）から やくわりと しせつの ティアを ひとこと
+const wikiBase=()=>document.getElementById('wiki').getAttribute('href')||'../wiki/';
+let stratP=null;
+function stratSum(id){stratP??=fetch(wikiBase()+'strat/meta.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  stratP.then(m=>{const r=m?.rows.find(x=>x.id===id);const el=document.getElementById('stratSum');if(!r||!el)return;
+    const t=Object.entries(r.tiers).map(([k,v])=>`${m.rsName[k]} ${v[0]}`).join('・');el.textContent=`${r.role}${t?`／しせつ: ${t}`:''}`})}
 function openMove(id){
   const m=MV[id];if(!m)return;
   dic.innerHTML=tp(m.type);

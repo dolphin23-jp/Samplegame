@@ -8,11 +8,11 @@ export function init(w, x) { W = w; X = x; }
 const esc = (s) => W.esc(s);
 
 /** calc.json を まって から ページを かく */
-function withCalc(fn) {
-  return X.withData(['calc'], (C) => { prep(C); return fn(C); });
+function withCalc(names, fn) {
+  return X.withData(names, (C) => { prep(C); return fn(C); });
 }
 let P = null; // calc.json から つくる 表
-function prep(C) {
+export function prep(C) {
   if (P && P.C === C) return;
   const types = C.types.map((t) => t.id);
   const L = { items: {}, evo: {}, campaign: 'mihate', eff: effFromChart(types, C.chart) };
@@ -31,7 +31,8 @@ const STYLE = `<style id="sx-tools">
 .tx-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .tx-f{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 8px;align-items:center;font-size:14px}
 .tx-f input,.tx-f select{width:100%;height:40px}.tx-f input[type=checkbox]{width:auto;height:auto}
-.tx-ev{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.tx-ev label{font-size:11px;color:var(--sub);text-align:center}.tx-ev input{height:36px;padding:0 4px;text-align:right}
+.tx-ev{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}.tx-ev label{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}.tx-ev input{height:36px;padding:0 6px;text-align:right;flex:1}
+.tx-f>.tx-evh{grid-column:1/-1;margin-top:4px}
 .tx-out{font-size:18px}.tx-out b{font-size:24px;color:var(--hd)}.tx-rolls{font-size:12px;color:var(--sub);word-break:break-all}
 .tx-bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;position:relative;margin:6px 0}.tx-bar i{position:absolute;top:0;bottom:0;background:var(--red)}.tx-bar i.min{background:var(--acc)}
 .tx-x td{text-align:center;padding:2px;font-size:13px;min-width:34px}.tx-x .e0{background:light-dark(#555,#000);color:#fff}.tx-x .eq{background:light-dark(#f8d7d3,#5a2a2a)}.tx-x .eh{background:light-dark(#d6efd6,#24452a)}.tx-x .e4{background:light-dark(#f3a69a,#8a2a2a);font-weight:700}.tx-x .e1{color:var(--sub)}
@@ -44,7 +45,7 @@ function style() { if (!document.getElementById('sx-tools')) document.head.inser
 
 export function page(name, arg) {
   style();
-  return withCalc((C) => (name === 'calc' ? calcPage(C, arg) : name === 'matchup' ? matchupPage(C, arg) : teamPage(C, arg)));
+  return withCalc(name === 'matchup' ? ['calc'] : ['calc', 'meta'], (C) => (name === 'calc' ? calcPage(C, arg) : name === 'matchup' ? matchupPage(C, arg) : teamPage(C, arg)));
 }
 
 // ---------------------------------------------------------------- 種族を えらぶ 入力（なまえで さがす）
@@ -60,11 +61,19 @@ const TERRAIN = [['', 'なし'], ['electric', 'いなずまのにわ'], ['grassy
 const side = (sp, ev) => ({ sp, lv: 50, na: 'まじめ', ev: { ...ev }, ab: abilitiesOf(sp)[0] ?? '', it: '', st: 0, status: '', hp: 100 });
 let cs = null;
 function calcState(arg) {
-  if (!cs) cs = { a: side('mebaku', { atk: 252, spe: 252, hp: 4 }), d: side('hikoro', { hp: 252, def: 252, spd: 4 }), mv: '', weather: '', terrain: '', crit: false, spread: false, ref: false, ls: false };
+  if (!cs) { const a = fromBuild('oboromusha') ?? side('mebaku', EVS.AS); cs = { a, d: fromBuild('ishibumi') ?? side('hikoro', EVS.HB), mv: a.mv0 ?? '', weather: '', terrain: '', crit: false, spread: false, ref: false, ls: false }; }
   const id = spFrom(arg ?? '');
-  if (id && id !== cs.a.sp && arg !== cs.lastArg) { cs.a = side(id, { atk: 252, spa: 252, spe: 4 }); cs.mv = ''; }
+  if (id && id !== cs.a.sp && arg !== cs.lastArg) { cs.a = fromBuild(id) ?? side(id, { atk: 252, spa: 252, spe: 4 }); cs.mv = cs.a.mv0 ?? ''; }
   cs.lastArg = arg;
   return cs;
+}
+const EVS = { AS: { hp: 4, atk: 252, spe: 252 }, CS: { hp: 4, spa: 252, spe: 252 }, HA: { hp: 252, atk: 252, spd: 4 }, HC: { hp: 252, spa: 252, def: 4 }, HB: { hp: 252, def: 252, spd: 4 }, HD: { hp: 252, spd: 252, def: 4 } };
+/** しせつ むけの いちばん よい 型（ランキングの データが あれば）で うめる */
+function fromBuild(id) {
+  const b = X.peek('meta')?.builds?.[id];
+  if (!b) return null;
+  const mv0 = b.mv.find((m) => P.C.moves[m] && P.C.moves[m].cat !== 'status');
+  return { ...side(id, EVS[b.ev] ?? {}), na: b.na, ab: b.ab, it: b.it ?? '', mv0 };
 }
 function movesFor(sp) {
   const ids = P.C.learn[sp] ?? [];
@@ -83,7 +92,7 @@ function sidePanel(k, s) {
 <label for="tx-${k}-st">${statKey}</label><select id="tx-${k}-st" data-f="${k}.st">${[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map((n) => `<option value="${n}"${n === s.st ? ' selected' : ''}>${n > 0 ? '+' : ''}${n}</option>`).join('')}</select>
 ${k === 'a' ? `<label for="tx-a-status">じょうたい</label><select id="tx-a-status" data-f="a.status"><option value="">なし</option><option value="brn"${s.status === 'brn' ? ' selected' : ''}>やけど</option><option value="par"${s.status === 'par' ? ' selected' : ''}>まひ</option><option value="psn"${s.status === 'psn' ? ' selected' : ''}>どく</option></select>`
     : `<label for="tx-d-hp">のこり HP（%）</label><input id="tx-d-hp" data-f="d.hp" type="number" min="1" max="100" value="${s.hp}">`}
-<span>どりょくち</span><div class="tx-ev">${STATS.map((st, i) => `<label>${STJ[i]}<input data-f="${k}.ev.${st}" type="number" min="0" max="252" step="4" value="${s.ev[st] ?? 0}" aria-label="どりょくち ${STJ[i]}"></label>`).join('')}</div>
+<span class="tx-evh">どりょくち（0〜252）</span><div class="tx-ev">${STATS.map((st, i) => `<label>${STJ[i]}<input data-f="${k}.ev.${st}" type="number" min="0" max="252" step="4" value="${s.ev[st] ?? 0}" aria-label="どりょくち ${STJ[i]}"></label>`).join('')}</div>
 </div></div>`;
 }
 function calcPage(C, arg) {
@@ -96,15 +105,14 @@ function calcPage(C, arg) {
 function calcInner(s) {
   const mv = movesFor(s.a.sp);
   if (!mv.some((m) => m.id === s.mv)) s.mv = mv[0]?.id ?? '';
-  return `<div class="tx-cols">${sidePanel('a', s.a)}${sidePanel('d', s.d)}
+  return `<div class="card" id="tx-res" aria-live="polite"></div><div class="tx-cols">${sidePanel('a', s.a)}${sidePanel('d', s.d)}
 <div class="card"><h3 style="margin-top:0">わざと ば</h3><div class="tx-f">
 <label for="tx-mv">わざ</label><select id="tx-mv" data-f="mv">${mv.map((m) => `<option value="${esc(m.id)}"${m.id === s.mv ? ' selected' : ''}>${esc(m.name)}（${esc(P.TN[m.type])}・${m.cat === 'phys' ? 'ぶつり' : 'とくしゅ'}・${m.power || '—'}）</option>`).join('')}</select>
 <label for="tx-w">てんき</label><select id="tx-w" data-f="weather">${WEATHER.map(([v, n]) => `<option value="${v}"${v === s.weather ? ' selected' : ''}>${n}</option>`).join('')}</select>
 <label for="tx-t">にわ</label><select id="tx-t" data-f="terrain">${TERRAIN.map(([v, n]) => `<option value="${v}"${v === s.terrain ? ' selected' : ''}>${n}</option>`).join('')}</select>
 <span>うける がわの かべ</span><span><label><input type="checkbox" data-f="ref"${s.ref ? ' checked' : ''}> ぶつりを へらす</label> <label><input type="checkbox" data-f="ls"${s.ls ? ' checked' : ''}> とくしゅを へらす</label></span>
 <span>そのた</span><span><label><input type="checkbox" data-f="crit"${s.crit ? ' checked' : ''}> きゅうしょ</label> <label><input type="checkbox" data-f="spread"${s.spread ? ' checked' : ''}> ダブルで ふたりに あたる</label></span>
-</div><p style="margin:8px 0 0"><button class="btn" id="tx-swap" type="button">⇄ いれかえ</button></p></div></div>
-<div class="card" id="tx-res" aria-live="polite"></div>`;
+</div><p style="margin:8px 0 0"><button class="btn" id="tx-swap" type="button">⇄ いれかえ</button></p></div></div>`;
 }
 function mk(sd, k) {
   const s = P.C.species[sd.sp];

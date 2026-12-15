@@ -126,7 +126,7 @@ function sprite(id,px){const a=D.sprites;let css=`width:${px}px;height:${px}px;`
   else css+=`background-image:url(${a.dir}${id}_front.png);background-size:contain`;
   return `<span class="sp" style="${css}" aria-hidden="true"></span>`}
 const spName=id=>D.species[id]?.n??id;
-const mon=(id,px=32)=>`<a class="mon" href="${esc(D.dexHref)}#m/${esc(id)}" title="ずかんで みる">${sprite(id,px)}${esc(spName(id))}</a>`;
+const mon=(id,px=32)=>`<a class="mon" href="#/mon/${esc(id)}" title="くわしく みる">${sprite(id,px)}${esc(spName(id))}</a>`;
 const mapName=id=>(I.map[id]?.name??id).replace('{player}','じぶん');
 const mapA=id=>I.map[id]?`<a href="#/map/${esc(id)}">${esc(mapName(id))}</a>`:esc(id);
 const trName=t=>fillName(`${t.cls} ${t.name}`);
@@ -162,6 +162,8 @@ function campSeg(base){return `<div class="seg" style="margin:0 0 12px">${['miha
 const C=()=>D.camps.find(c=>c.id===camp);
 // ---------------------------------------------------------------- ルート
 const R={};
+/** ほかの ファイル（ui/strategy.js）が たす ぶぶん（trBoss: トレーナーの ページの けいさんの たいさく） */
+const EXT={};
 R['']=()=>{
   const m=D.camps.find(c=>c.id==='mihate'),t=D.camps.find(c=>c.id==='trial');
   const n=(c,f)=>c.maps.reduce((a,x)=>a+f(x),0);
@@ -259,6 +261,7 @@ R.tr=(id)=>{const t=I.tr[id];if(!t)return '<p>みつからない</p>';
 <dt>AI</dt><dd>${t.ai}${camp==='trial'||true?' <small class="dim">（しんげきでは +1。さいだい 3）</small>':''}</dd>${t.prize?`<dt>しょうきん</dt><dd>さいごの 1ぴきの Lv × ${t.prize}</dd>`:''}${t.items.length?`<dt>つかう どうぐ</dt><dd>${t.items.map(esc).join('・')}</dd>`:''}
 <dt>ことば</dt><dd>${esc(t.intro)}</dd></dl></div>
 ${D.content.bossNotes?.[t.id]?`<div class="card"><h3 style="margin-top:0">たたかいかた</h3>${paras(D.content.bossNotes[t.id])}</div>`:''}
+${t.boss&&EXT.trBoss?EXT.trBoss(t.id):''}
 ${t.tiers?t.tiers.map(x=>`<div class="card"><h3 style="margin-top:0">${tierName(x.b)} いじょうで いどむと</h3>${partyHtml(x.party)}</div>`).join('')+`<details><summary>よびの てもち（だんに あてはまらない とき）</summary>${partyHtml(t.party)}</details>`:`<div class="card"><h3 style="margin-top:0">てもち</h3>${partyHtml(t.party)}</div>`}
 <p class="note">むずかしさで レベルが かわる: ${D.mech.difficulty.map(d=>{const dl=t.id.startsWith('mh_')?d.deltaMihate:d.delta;return `${esc(d.n)} ${dl>0?'+':''}${dl}`}).join('・')}</p>`};
 // ---------------------------------------------------------------- 試練
@@ -438,7 +441,7 @@ function route(){
   const own=name==='tr'||name==='q'?(arg?.startsWith('mh_')?'mihate':'trial'):name==='map'?I.map[arg]?.c:name==='puzzle'?I.pz[arg]?.c:null;
   if(own&&own!==camp){camp=own;localStorage.setItem('wikiCamp',camp)}
   for(const b of $('camp').children)b.setAttribute('aria-pressed',b.dataset.c===camp);
-  const navKey=({tr:'trainers',q:'quests',map:'maps',puzzle:'puzzles',item:'data',g:'guides'})[name]??name;
+  const navKey=({tr:'trainers',q:'quests',map:'maps',puzzle:'puzzles',item:'data',g:'guides',mon:'ranks',boss:'osusume',matchup:'calc',team:'calc'})[name]??name;
   $('nav').innerHTML=NAV.map(([k,n])=>`<a href="#/${k}${['walk','stuck','trainers','quests','maps'].includes(k)?'/'+camp:''}"${k===navKey?' aria-current="page"':''}>${n}</a>`).join('');
   let html;try{html=fn(arg)}catch(err){html=`<p>ひょうじできなかった: ${esc(err.message)}</p>`;console.error(err)}
   $('view').innerHTML=html;drawMaps();
@@ -452,10 +455,13 @@ $('theme').addEventListener('click',()=>{const r=document.documentElement;const 
 {const t=localStorage.getItem('wikiTheme');if(t)document.documentElement.dataset.theme=t}
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawMaps,200)});
+// ui/strategy.js（モンスターごと・おすすめ・ボスの たいさく・ランキング・けいさんき）へ わたす
+window.WIKI={R,I,NAV,EXT,esc,tp,sprite,spName,mon,mapA,trA,itA,table,partyHtml,campName,route,get D(){return D},get camp(){return camp}};
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;index();
   $('foot').innerHTML=`ゲームの データ（${esc(d.built.slice(0,10))}）から つくった ページ。 <a href="${esc(d.dexHref)}">モンスター ずかん</a>`;
   route()}).catch(err=>{$('view').innerHTML='<p>データを よみこめなかった</p>';console.error(err)});
 }
 </script>
+<script type="module" src="ui/strategy.js"></script>
 </body>
 </html>

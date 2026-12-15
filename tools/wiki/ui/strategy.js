@@ -15,7 +15,7 @@ function load(name) {
   return s.d;
 }
 // いまの ページが その データを まっているか（ちがう ページに うつっていたら よみなおさない）
-const wantMap = { mon: ['mons'], osusume: ['story', 'meta'], boss: ['story'], ranks: ['meta', 'story'], calc: ['calc'], matchup: ['calc'], team: ['calc', 'meta'] };
+const wantMap = { mon: ['mons'], osusume: ['story', 'meta'], boss: ['story'], ranks: ['meta', 'story'], tr: ['story'], calc: ['calc', 'meta'], matchup: ['calc'], team: ['calc', 'meta'] };
 function wants(name) { const [p] = location.hash.replace(/^#\/?/, '').split('/'); return (wantMap[p] ?? []).includes(name); }
 function withData(names, fn) {
   const ds = names.map(load);
@@ -66,7 +66,8 @@ const STYLE = `<style id="sx-style">
 .sx-bars{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:14px}
 .sx-bars span.b{display:block;height:10px;border-radius:5px;background:var(--hd)}.sx-bars .r{color:var(--sub);font-size:12px;white-space:nowrap}
 .sx-eff{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 10px;align-items:start;font-size:14px}.sx-eff dt{color:var(--sub);font-weight:700}.sx-eff dd{margin:0}
-.sx-list{display:flex;flex-wrap:wrap;gap:6px 14px}.sx-list>span{display:inline-flex;align-items:center;gap:4px}
+.sx-list{display:flex;flex-wrap:wrap;gap:6px 14px}.sx-list>span{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:100%}
+.sx-list a.mon,.kv a.mon,.sx-pm a.mon{white-space:normal}
 .sx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.sx-chips a{border:2px solid var(--line);border-radius:10px;padding:4px 10px;text-decoration:none;background:var(--card);min-height:36px;display:inline-flex;align-items:center}
 .sx-tiers{display:grid;grid-template-columns:3em minmax(0,1fr);gap:6px;align-items:start}.sx-tiers>div{display:flex;flex-wrap:wrap;gap:4px}
 .sx-tiers .sx-tm{display:inline-flex;flex-direction:column;align-items:center;font-size:11px;width:64px;text-align:center;line-height:1.3;text-decoration:none;color:var(--ink)}
@@ -188,7 +189,7 @@ ${s.bosses.length ? `<p>ボスの たいさく: ${s.bosses.map(bossA).join('・'
 function facilityHtml(Me) {
   const N = Me.N, TN = Me.TN;
   const rs = ['mihate', 'open', 'standard', 'ubers'];
-  return `<div class="card"><p>しせつ（Lv50・3 たい 3 の シングル）の おすすめ チーム ${calcBadge}: ルールで だせる モンスターの 「いちばん よい 型」を つかって、でたらめに くんだ 3 たい 3 を ${Me.sim.settings.META_N.toLocaleString()} かい たたかわせ、つよい モンスターと あいしょうの よい 3 びきを えらび、ほかの チームと ${Me.sim.settings.TEAM_N} かい たたかわせた かちわりです。 おなじ もちものは 2 つ もてない ルールに あわせています。</p>
+  return `<div class="card"><p>しせつ（Lv50・3 たい 3 の シングル）の おすすめ チーム ${calcBadge}: ルールで だせる モンスターの 「いちばん よい 型」を つかって、でたらめに くんだ 3 たい 3 を ${Me.sim.settings.META_N.toLocaleString()} かい たたかわせ、つよい モンスターと あいしょうの よい 3 びきを えらび、でたらめに くんだ あいての チームと ${Me.sim.settings.TEAM_N} かい たたかわせた かちわりです（あいては よわい チームも まざる ので かちわりは たかめに でます）。 おなじ もちものは 2 つ もてない ルールに あわせています。</p>
 <p class="note" style="margin:0">ダブルと レンタルバトルの チームは のせて いません（レンタルは <a href="#/ranks/tier-factory">やかたの 型の ティア</a> を みてね）。</p></div>
 <div class="sx-chips">${rs.map((r) => `<a href="#/osusume/facility#fac-${r}" data-jump="fac-${r}">${esc(Me.rsName[r])}</a>`).join('')}</div>
 ${rs.map((r) => {
@@ -213,10 +214,8 @@ R.boss = (id) => withData(['story'], (St) => {
   const team = b.team;
   const thr = b.threat;
   const notes = thr.notes.map((n) => { const [i, k, ms] = n.split(':'); const sp = team[Number(i)].sp; return `<li>${esc(spName(sp))}は ${k === 'setup' ? 'つみわざ' : 'じょうたいいじょうの わざ'}（${ms.split(',').map((x) => mvTag(N, TN, x)).join(' ')}）を つかう${k === 'setup' ? '。つまれる まえに たおすか、こうげきを さげる・リセットする わざで たいおう' : '。きかない タイプや とくせい、かいふくの どうぐを よういする'}</li>`; }).join('');
-  const teamRows = team.map((m, i) => [
-    `${sprite(m.sp, 32)}${monA(m.sp, 0)}${i === thr.biggest ? ' <span class="tag red">いちばんの きょうい</span>' : ''}${i === thr.fastest ? ' <span class="tag gold">いちばん はやい</span>' : ''}`,
-    `Lv${m.level}`, esc(abN(N, m.ability)), m.item ? esc(itN(N, m.item)) : '<span class="dim">なし</span>', m.moves.map((x) => mvTag(N, TN, x)).join(' '), m.spe,
-  ]);
+  const teamBox = `<div class="party">${team.map((m, i) => setBox(N, TN, m.sp, { lv: m.level, ab: m.ability, it: m.item, na: '', mv: m.moves },
+    `<span class="mv">すばやさ ${m.spe}${i === thr.biggest ? ' <span class="tag red">いちばんの きょうい</span>' : ''}${i === thr.fastest ? ' <span class="tag gold">いちばん はやい</span>' : ''}</span>`)).join('')}</div>`;
   const counters = b.counters.map((c, i) => [i + 1, monA(c.sp), `${markHtml(c.score)} <small class="dim">${Math.round(c.score * 100)}</small>`,
     `<div class="party">${c.vs.map((v) => `<span title="${esc(spName(team[v.mon].sp))}: ${v.tA}かいで たおせる / ${v.tB}かいで たおされる">${sprite(team[v.mon].sp, 24)}${markHtml(v.score)}</span>`).join('')}</div>`, `<small>${esc(c.how)}</small>`]);
   const perMon = b.perMon.map((p) => [`${sprite(team[p.mon].sp, 28)}${esc(spName(team[p.mon].sp))}`, p.best.map((x) => `${monA(x.sp, 24)} ${markHtml(x.score)}${x.move ? ` <small class="dim">${esc(mvN(N, x.move))}</small>` : ''}`).join('<br>')]);
@@ -226,7 +225,7 @@ R.boss = (id) => withData(['story'], (St) => {
 <div class="card"><dl class="kv"><dt>めやすの レベル</dt><dd><b>Lv${b.level}</b> <small class="dim">（${b.source === 'balance' ? 'ふつうに すすめた ときの てもちの へいきん' : 'あいての いちばん 上の レベル −3'}）</small></dd>
 <dt>いちばんの きょうい</dt><dd>${monA(team[thr.biggest].sp)} <small class="dim">（つよい みかた 15 ひきに たいして いちばん つよい）</small></dd>
 <dt>いちばん はやい</dt><dd>${monA(team[thr.fastest].sp)} すばやさ ${team[thr.fastest].spe}</dd></dl>${notes ? `<ul style="margin:0">${notes}</ul>` : ''}</div>
-<h3>あいての てもち</h3>${W.table(['モンスター', 'Lv', 'とくせい', 'もちもの', 'わざ', '*すばやさ'], teamRows)}
+<h3>あいての てもち</h3>${teamBox}
 <p class="note">むずかしさ「しんげき」の ときの てもち${b.badges ? `（あかし ${b.badges}こ の とき）` : ''}。すばやさは じっさいの のうりょくち。</p>
 <h3>つよい みかた ${calcBadge}</h3>
 <p class="note">この ころ 手に はいる モンスターを Lv${b.level} に して、あいての 1 ぴきずつと 1 たい 1 で くらべた 点（エースは おもく）。アイコンに ゆびを のせると なんかいで たおせるか でます。</p>
@@ -328,7 +327,18 @@ R.team = tools('team');
 // ---------------------------------------------------------------- ナビ・トレーナーの ページ・つなぎ
 const at = W.NAV.findIndex((n) => n[0] === 'trials');
 W.NAV.splice(at + 1, 0, ['osusume', 'おすすめ'], ['ranks', 'ランキング'], ['calc', 'けいさんき']);
-Object.assign(W.NAVKEY, { mon: 'ranks', boss: 'osusume', matchup: 'calc', team: 'calc' });
-const trPage = R.tr;
-R.tr = (id) => { const t = W.I.tr[id]; return trPage(id) + (t?.boss ? `<p><a class="btn" style="display:inline-flex;align-items:center" href="#/boss/${esc(id)}">この ボスの たいさく（つよい みかた・めやすの レベル） ▶</a></p>` : ''); };
+// トレーナーの ページ: 手書きの「たたかいかた」の となりに けいさんの たいさく（めやすの レベル・つよい みかた・シミュ）
+W.EXT.trBoss = (id) => {
+  const St = load('story');
+  if (S.story.e) return '';
+  if (!St) return '<div class="card"><p class="dim" style="margin:0">けいさんの たいさくを よみこみちゅう…</p></div>';
+  const b = St.bosses.find((x) => x.id === id);
+  if (!b) return '';
+  const sims = b.sims.map((x) => `${monA(x.starterSp, 24)}を えらんだ とき ${winText(x.w, x.n)}`).join('<br>');
+  return `<div class="card"><h3 style="margin-top:0">けいさんの たいさく ${calcBadge}</h3><dl class="kv"><dt>めやすの レベル</dt><dd>Lv${b.level}</dd>
+<dt>いちばんの きょうい</dt><dd>${monA(b.team[b.threat.biggest].sp)}</dd>
+<dt>つよい みかた</dt><dd><div class="sx-list">${b.counters.slice(0, 5).map((c) => `<span>${markHtml(c.score)}${monA(c.sp)}</span>`).join('')}</div></dd>
+${sims ? `<dt>おすすめ パーティーの かちわり</dt><dd>${sims}</dd>` : ''}</dl>
+<p style="margin:0"><a href="#/boss/${esc(id)}">くわしい たいさく（1 ぴきずつの こたえ・あいての わざ） ▶</a></p></div>`;
+};
 if (W.D) W.route();

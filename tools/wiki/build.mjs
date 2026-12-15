@@ -15,7 +15,7 @@ fs.mkdirSync(path.join(out, 'dex'), { recursive: true });
 
 const server = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true, watch: null } });
 try {
-  const { buildWikiData } = await server.ssrLoadModule('/tools/wiki/plugin.ts');
+  const { buildWikiData, buildStrategyData, wikiUiFiles } = await server.ssrLoadModule('/tools/wiki/plugin.ts');
   const { buildDexData } = await server.ssrLoadModule('/tools/dex/plugin.ts');
   const wiki = await buildWikiData(root, { dexHref: 'dex/' });
   const dex = await buildDexData(root, { dir: '../sprites/monsters/' });
@@ -28,6 +28,13 @@ try {
   dex.wikiHref = '../';
   fs.writeFileSync(path.join(out, 'data.json'), JSON.stringify(wiki));
   fs.copyFileSync(path.join(root, 'tools/wiki/index.html'), path.join(out, 'index.html'));
+  // ふかい じょうほう（strat/*.json）と ページの 部品（ui/）
+  for (const [f, v] of Object.entries(await buildStrategyData(root, wiki))) {
+    fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true });
+    fs.writeFileSync(path.join(out, f), JSON.stringify(v));
+  }
+  fs.mkdirSync(path.join(out, 'ui'), { recursive: true });
+  for (const f of wikiUiFiles(root)) fs.copyFileSync(path.join(root, 'tools/wiki/ui', f), path.join(out, 'ui', f));
   fs.writeFileSync(path.join(out, 'dex/data.json'), JSON.stringify(dex));
   fs.copyFileSync(path.join(root, 'tools/dex/index.html'), path.join(out, 'dex/index.html'));
   const files = fs.readdirSync(out, { recursive: true }).filter((f) => fs.statSync(path.join(out, f)).isFile());
