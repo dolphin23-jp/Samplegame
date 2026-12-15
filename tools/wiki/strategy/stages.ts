@@ -96,6 +96,12 @@ function context(d: WikiData, c: Camp): Ctx {
     for (const e of d.utsuroi.exchange) if (e.kind === 'mon') addM('utsuroi', { sp: e.id, how: 'かけら こうかん', lv: e.level });
     for (const [f, sp] of Object.entries(d.utsuroi.fossils)) addM('utsuroi', { sp: sp as string, how: `かせき（${ITEMS[f]?.name ?? f}）`, lv: d.utsuroi.fossilLevel });
     for (const tab of d.facility.exchange) for (const x of tab.items) addI('postgame', x.id);
+    // トコハルの さけめ（あかし 8こ から。めやすとして クリアごに いれる）と いせきの さけめ枠
+    for (const sp of d.tokoharu.rift) addM('postgame', { sp, how: 'トコハルの さけめ', lv: d.tokoharu.riftLv });
+    for (const [sp, list] of Object.entries(d.tokoharu.ruins)) {
+      const g = list.find((r) => r.rule === 'genchi') ?? list[0];
+      if (g) addM('utsuroi', { sp, how: `いせきの さけめ枠（${g.floor}かい〜）`, lv: g.min });
+    }
   }
   const rows = c === 'mihate' ? run(storyPlan(), PROFILES.typical).rows : [];
   return { d, camp, areaOf, stageOfArea, itemsByArea, monsByArea, rows };

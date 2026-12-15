@@ -17,6 +17,14 @@ describe('図鑑ページの データ（tools/dex/collect.ts）', () => {
     expect(d.places.some((p) => p.game === 'trial')).toBe(true);
     expect(d.places.some((p) => p.game === 'mihate')).toBe(true);
   });
+  it('トコハルの 種族は 150 しゅ すべてに 手に いれかたが ある（さけめ・いせき・しんか）', () => {
+    const tk = d.species.filter((s) => s.tk);
+    expect(tk.length).toBe(150);
+    for (const s of tk) expect(s.get.length, s.id).toBeGreaterThan(0);
+    const rift = d.places.find((p) => p.map === 'tokoharu_rift');
+    expect(rift && rift.slots.length).toBeGreaterThan(50);
+    expect(d.places.filter((p) => p.map.startsWith('tokoharu_ruins_')).length).toBe(2);
+  });
   it('進化の 条件が 文に なっている', () => {
     for (const s of d.species) for (const e of s.evo) expect(e.how.length, `${s.id} → ${e.to}`).toBeGreaterThan(0);
   });

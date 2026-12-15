@@ -12,6 +12,8 @@ import { TIME_NAME } from '../../src/game/clock';
 import { WEATHER_NAME } from '../../src/game/weather';
 import { HOSHI_SPOTS } from '../../src/world/mihate/postgame2/hoshiyomi';
 import type { EncSlot, MapDef } from '../../src/world/types';
+import { tokoharuInfo } from '../dex/tokoharu';
+import { TOKOHARU_OBTAIN } from '../../src/data/tokoharuObtain';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -136,5 +138,36 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
 
   // ホシヨミの ばしょ
   out.hoshi = { head: ['おりて くる ばしょ', 'ざひょう'], rows: HOSHI_SPOTS.map((p) => [`{map:${p.map}}`, `${p.x},${p.y}`]) };
+  // トコハル（第 3 地方）の モンスターの あつめかた
+  const tk = tokoharuInfo();
+  const kids = (sp: string): string[] => (SPECIES[sp]?.evo ?? []).flatMap((e) => [e.to, ...kids(e.to)]);
+  out.tkRift = {
+    head: ['さけめに でる モンスター', 'しんかで てに はいる'],
+    rows: tk.rift.species.map((sp) => [`{sp:${sp}}`, [...new Set(kids(sp))].map((x) => `{sp:${x}}`).join(' ') || '—']),
+    note: `${tk.rift.species.length}しゅ。 まいにち この なかから 1しゅが ミハテの どこか 1か所に でる（Lv${tk.rift.minLv}〜）。`,
+  };
+  const fl = (sp: string, rule: string) => { const r = (tk.ruins[sp] ?? []).find((x) => x.rule === rule); return r ? `${r.floor}かい〜（Lv${r.min}〜）` : '—'; };
+  const ruinsRows = tk.ids.filter((sp) => TOKOHARU_OBTAIN[sp]?.method !== 'ruins_deep')
+    .sort((a, b) => ((tk.ruins[a]?.find((x) => x.rule === 'genchi')?.floor ?? 999) - (tk.ruins[b]?.find((x) => x.rule === 'genchi')?.floor ?? 999)) || SPECIES[a].num - SPECIES[b].num);
+  out.tkRuins = {
+    head: ['モンスター', 'げんちちょうたつ', 'もちこみ'],
+    rows: ruinsRows.map((sp) => [`{sp:${sp}}`, fl(sp, 'genchi'), fl(sp, 'motikomi')]),
+    note: '「この かいから でる ことが ある」目安（いせきの かたちを たくさん しらべた けっか）。 かいごとに 2しゅ だけ まざるので、 でない かいも ある。',
+  };
+  out.tkLegend = {
+    head: ['でんせつ・まぼろし', 'げんちちょうたつ', 'もちこみ'],
+    rows: tk.ids.filter((sp) => TOKOHARU_OBTAIN[sp]?.method === 'ruins_deep').sort((a, b) => TOKOHARU_OBTAIN[a].minFloor - TOKOHARU_OBTAIN[b].minFloor || SPECIES[a].num - SPECIES[b].num)
+      .map((sp) => [`{sp:${sp}}`, fl(sp, 'genchi'), fl(sp, 'motikomi')]),
+    note: 'ふかい かいの くさむらに まれに でる（でる わりあいは ひくい）。 てんくうの ちからを もつ ものは バトルしせつに だせない。',
+  };
+  out.tkEvo = {
+    head: ['しんかまえ（ミハテに いる）', 'トコハルの すがた', 'じょうけん'],
+    rows: tk.ids.flatMap((sp) => {
+      const o = TOKOHARU_OBTAIN[sp];
+      if (o?.method !== 'evo_existing' || !o.from) return [];
+      const e = SPECIES[o.from]?.evo?.find((x) => x.to === sp);
+      return e ? [[`{sp:${o.from}}`, `{sp:${sp}}`, evoText(e, areaName)]] : [];
+    }),
+  };
   return out;
 }

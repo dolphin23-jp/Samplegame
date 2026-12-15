@@ -103,7 +103,7 @@ h3{font-size:15px;margin:16px 0 6px;color:var(--hd)}
 <div class="row">
 <input type="search" id="q" placeholder="さがす" aria-label="さがす">
 <div class="seg" id="reg" role="group" aria-label="ずかん">
-<button data-v="all" aria-pressed="true">すべて</button><button data-v="trial" aria-pressed="false">体験版</button><button data-v="mihate" aria-pressed="false">ミハテ</button>
+<button data-v="all" aria-pressed="true">すべて</button><button data-v="trial" aria-pressed="false">体験版</button><button data-v="mihate" aria-pressed="false">ミハテ</button><button data-v="tokoharu" aria-pressed="false">トコハル</button>
 </div>
 <select id="sort" aria-label="ならびかえ"></select>
 <span class="count" id="count"></span>
@@ -118,7 +118,7 @@ h3{font-size:15px;margin:16px 0 6px;color:var(--hd)}
 <thead><tr><th>わざ</th><th>タイプ</th><th>ぶんるい</th><th class="s">いりょく</th><th class="s">めいちゅう</th><th class="s">PP</th><th>せつめい</th><th class="s">おぼえる</th></tr></thead>
 <tbody id="tbw"></tbody></table></div></section>
 <section id="v-places" hidden><div class="places" id="pl"></div></section>
-<p class="note" id="note">No. は 体験版の 図鑑番号（151〜は ミハテの 新種）、M は ミハテ図鑑の 番号。でる わりあいは その 場所・方法の 表の なかの 目安。</p>
+<p class="note" id="note">No. は 体験版の 図鑑番号（151〜は ミハテの 新種、233〜は トコハルの モンスター）、M は ミハテ図鑑の 番号。でる わりあいは その 場所・方法の 表の なかの 目安。</p>
 </div></main>
 <dialog id="dlg" aria-labelledby="dn"><div class="dh"><span id="dic"></span><h2 id="dn"></h2><button class="x" id="dx" aria-label="とじる">×</button></div><div class="db" id="dbody"></div></dialog>
 <script>
@@ -145,7 +145,9 @@ const tp=t=>`<span class="tp" style="background:${TC[t]||'#888'}">${esc(t)}</spa
 const tot=s=>s.base.reduce((a,b)=>a+b,0);
 const isTrial=s=>s.num<=150&&!s.form;
 const nm=id=>byId[id]?byId[id].name+(byId[id].form?'（ミハテ）':''):id;
-const inReg=s=>st.reg==='all'||(st.reg==='trial'?isTrial(s):s.md!=null);
+const inReg=s=>st.reg==='all'||(st.reg==='trial'?isTrial(s):st.reg==='tokoharu'?s.tk:s.md!=null);
+const lvTx=(a,b)=>a?`Lv${a}${b===0?'〜':b!==a?'〜'+b:''}`:'—';
+const isTkPlace=p=>p.map.startsWith('tokoharu_');
 const tbm=document.getElementById('tbm'),tbw=document.getElementById('tbw'),pl=document.getElementById('pl');
 function renderMons(){
   const q=st.q.trim(),k=st.sort.mons;
@@ -170,13 +172,13 @@ function renderMoves(){
   tbw.innerHTML=a.map(m=>`<tr tabindex="0" data-m="${esc(m.id)}"><td class="nm">${esc(m.name)}${m.tm?`<small>わざマシン ${m.tm}</small>`:''}</td><td>${tp(m.type)}</td><td style="white-space:nowrap">${esc(m.cat)}</td>
 <td class="s">${m.power??'—'}</td><td class="s">${m.acc??'—'}</td><td class="s">${m.pp}</td><td class="ds">${esc(m.desc)}${m.prio?` <span class="tag">ゆうせんど ${m.prio>0?'+':''}${m.prio}</span>`:''}${m.doubles?' <span class="tag">ダブルむけ</span>':''}</td><td class="s">${lc(m)}</td></tr>`).join('')||'<tr><td colspan="8">みつからなかった</td></tr>';
 }
-function slotRow(s){return `<tr><td><button class="mons-b" data-i="${esc(s.sp)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;color:inherit">${sprite(s.sp,40)}${esc(nm(s.sp))}</button></td><td>${esc(s.how)}</td><td class="s">Lv${s.min}${s.max!==s.min?'〜'+s.max:''}</td><td class="s">${s.pct}%</td><td class="dim" style="font-size:13px">${esc(s.when)}</td></tr>`}
+function slotRow(s){return `<tr><td><button class="mons-b" data-i="${esc(s.sp)}" style="border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;color:inherit">${sprite(s.sp,40)}${esc(nm(s.sp))}</button></td><td>${esc(s.how)}</td><td class="s">${lvTx(s.min,s.max)}</td><td class="s">${s.pct==null?'—':s.pct+'%'}</td><td class="dim" style="font-size:13px">${esc(s.when)}</td></tr>`}
 function renderPlaces(){
   const q=st.q.trim(),k=st.sort.places;
-  let a=D.places.map((p,o)=>({...p,o})).filter(p=>(st.reg==='all'||p.game===st.reg)&&(!st.types.size||p.slots.some(s=>byId[s.sp]?.types.some(t=>st.types.has(t))))&&(!q||(p.name+' '+p.slots.map(s=>nm(s.sp)).join(' ')).includes(q)));
+  let a=D.places.map((p,o)=>({...p,o})).filter(p=>(st.reg==='all'||(st.reg==='tokoharu'?isTkPlace(p):p.game===st.reg))&&(!st.types.size||p.slots.some(s=>byId[s.sp]?.types.some(t=>st.types.has(t))))&&(!q||(p.name+' '+p.slots.map(s=>nm(s.sp)).join(' ')).includes(q)));
   a.sort(k==='name'?(x,y)=>x.name.localeCompare(y.name,'ja'):k==='count'?(x,y)=>new Set(y.slots.map(s=>s.sp)).size-new Set(x.slots.map(s=>s.sp)).size:(x,y)=>x.o-y.o);
   document.getElementById('count').textContent=`${a.length} か所`;
-  pl.innerHTML=a.map(p=>`<div class="place"><h3>${esc(p.name)}</h3><p><span class="tag">${p.game==='trial'?'体験版':'ミハテ'}</span>${p.lift?esc('野生の レベル: '+p.lift):''}</p>
+  pl.innerHTML=a.map(p=>`<div class="place"><h3>${esc(p.name)}</h3><p><span class="tag">${p.game==='trial'?'体験版':'ミハテ'}</span>${isTkPlace(p)?'<span class="tag">トコハル</span>':''}${p.lift?esc('野生の レベル: '+p.lift):''}</p>${p.note?`<p class="dim" style="font-size:13px">${esc(p.note)}</p>`:''}
 <table><tbody>${p.slots.map(slotRow).join('')}</tbody></table></div>`).join('')||'<p>みつからなかった</p>';
 }
 function render(){({mons:renderMons,moves:renderMoves,places:renderPlaces})[view]()}
@@ -205,7 +207,8 @@ ${s.forms.length?`<dt>すがた</dt><dd>${s.forms.map(esc).join('・')}</dd>`:''
 <div class="full"><h3>しゅぞくち（合計 ${tot(s)}）</h3><div class="bars">${s.base.map((v,k)=>`<div>${ST[k]}<b>${v}</b><span style="width:${Math.min(100,v/1.8)}%"></span></div>`).join('')}</div></div>
 <div class="full abil"><h3>とくせい</h3>${s.abil.map(x=>`<p><b>${esc(x?.n)}</b>${esc(x?.d)}</p>`).join('')}${s.hidden?`<p><b>${esc(s.hidden.n)}</b><em class="dim">（かくれ）</em> ${esc(s.hidden.d)}</p>`:''}</div>
 <div class="full"><h3>しんか</h3>${ch.length>1?`<div class="chain">${ch.map(c=>`${c.d?`<small>→ ${esc(c.how)}</small>`:''}<button data-i="${esc(c.s.id)}" class="${c.s===s?'cur':''}">${sprite(c.s.id,40)}${esc(c.s.name)}</button>`).join('')}</div>`:'<p class="dim" style="margin:0">しんか しない</p>'}</div>
-<div class="full"><h3>でるところ</h3>${wh.length?`<div class="scroll"><table class="mini"><thead><tr><th>ばしょ</th><th>ほうほう</th><th class="s">レベル</th><th class="s">わりあい</th><th>じょうけん</th></tr></thead><tbody>${wh.map(w=>`<tr><td>${esc(w.p.name)} <span class="tag">${w.p.game==='trial'?'体験版':'ミハテ'}</span></td><td>${esc(w.s.how)}</td><td class="s">Lv${w.s.min}${w.s.max!==w.s.min?'〜'+w.s.max:''}</td><td class="s">${w.s.pct}%</td><td class="dim" style="font-size:13px">${esc(w.s.when)}${w.p.lift?`${w.s.when?' / ':''}${esc(w.p.lift)}`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="dim" style="margin:0">やせいでは でない（しんか・タマゴ・とくべつな であい など）</p>'}</div>
+<div class="full"><h3>でるところ</h3>${wh.length?`<div class="scroll"><table class="mini"><thead><tr><th>ばしょ</th><th>ほうほう</th><th class="s">レベル</th><th class="s">わりあい</th><th>じょうけん</th></tr></thead><tbody>${wh.map(w=>`<tr><td>${esc(w.p.name)} <span class="tag">${w.p.game==='trial'?'体験版':'ミハテ'}</span></td><td>${esc(w.s.how)}</td><td class="s">${lvTx(w.s.min,w.s.max)}</td><td class="s">${w.s.pct==null?'—':w.s.pct+'%'}</td><td class="dim" style="font-size:13px">${esc(w.s.when)}${w.p.lift?`${w.s.when?' / ':''}${esc(w.p.lift)}`:''}</td></tr>`).join('')}</tbody></table></div>`:s.get.length?'':'<p class="dim" style="margin:0">やせいでは でない（しんか・タマゴ・とくべつな であい など）</p>'}
+${s.get.length?`<h3 style="margin-top:12px">${s.tk?'トコハルの モンスターの 手に いれかた':'ほかの 手に いれかた'}</h3><div class="scroll"><table class="mini"><thead><tr><th>ばしょ</th><th>ほうほう</th><th class="s">レベル</th><th>じょうけん</th></tr></thead><tbody>${s.get.map(g=>`<tr><td>${esc(g.where)}</td><td>${esc(g.how)}</td><td class="s">${esc(g.lv||'—')}</td><td class="dim" style="font-size:13px">${esc(g.note)}</td></tr>`).join('')}</tbody></table></div>`:''}</div>
 <div class="full"><h3>レベルで おぼえる わざ</h3>${mvTable(s.ls.map(([lv,m])=>mvRow(lv,m)),'Lv')}</div>
 <div class="full"><h3>わざマシン</h3>${mvTable(s.tm.map(m=>mvRow(MV[m]?.tm??'',m)),'No.')}</div>
 ${s.egg.length?`<div class="full"><h3>タマゴわざ</h3>${mvTable(s.egg.map(m=>mvRow('—',m)),'')}</div>`:''}`;
@@ -259,9 +262,9 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   D=d;SP=d.species;for(const s of SP)byId[s.id]=s;for(const m of d.moves)MV[m.id]=m;
   for(const s of SP){for(const[lv,m]of s.ls)(learners[m]??=[]).push({id:s.id,how:'lv',lv});for(const m of s.tm)(learners[m]??=[]).push({id:s.id,how:'tm'});for(const m of s.egg)(learners[m]??=[]).push({id:s.id,how:'egg'})}
   for(const k in learners){const seen=new Set();learners[k]=learners[k].filter(x=>{const kk=x.id+x.how;if(seen.has(kk))return false;seen.add(kk);return true})}
-  for(const p of d.places)for(const s of p.slots)(where[s.sp]??=[]).push({p,s});
-  const tr=SP.filter(isTrial).length,nw=SP.filter(s=>s.num>150).length,rf=SP.filter(s=>s.form).length,dt=new Date(d.built);
-  document.getElementById('lead').textContent=`${SP.length} しゅ（体験版 ${tr}・ミハテの 新種 ${nw}・ミハテの すがた ${rf}）・わざ ${d.moves.length}・でるところ ${d.places.length} か所。${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} の データ`;
+  for(const p of d.places)if(!isTkPlace(p))for(const s of p.slots)(where[s.sp]??=[]).push({p,s});
+  const tr=SP.filter(isTrial).length,nw=SP.filter(s=>s.num>150&&!s.tk).length,tk=SP.filter(s=>s.tk).length,rf=SP.filter(s=>s.form).length,dt=new Date(d.built);
+  document.getElementById('lead').textContent=`${SP.length} しゅ（体験版 ${tr}・ミハテの 新種 ${nw}・トコハル ${tk}・ミハテの すがた ${rf}）・わざ ${d.moves.length}・でるところ ${d.places.length} か所。${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} の データ`;
   document.getElementById('strip').innerHTML=SP.filter((s,k)=>k%9===4).slice(0,24).map(s=>sprite(s.id,84)).join('');
   if(d.wikiHref)document.getElementById('wiki').href=d.wikiHref;
   render();
