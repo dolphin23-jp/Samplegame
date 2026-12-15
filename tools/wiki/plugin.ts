@@ -27,10 +27,17 @@ export async function buildStrategyData(root: string, wiki: Awaited<ReturnType<t
   return module.collectStrategy(wiki, root);
 }
 
-/** ページの 部品（tools/wiki/ui/ の .js と .css → ui/） */
+/** ページが あとから よむ 部品（tools/wiki/ui/ → ui/。map.css・map.js は index.html に うめこむ ので ここには 入れない） */
+const UI_MODULES = ['dmg.js', 'strategy.js', 'tools.js'];
 export function wikiUiFiles(root: string): string[] {
-  const dir = path.join(root, 'tools/wiki/ui');
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.(js|css)$/.test(f)).sort() : [];
+  return UI_MODULES.filter((f) => fs.existsSync(path.join(root, 'tools/wiki/ui', f)));
+}
+
+/** 攻略ページの HTML（ちずの 部品 tools/wiki/ui/map.css・map.js を <!--WIKI-MAP--> に うめこむ） */
+export function wikiHtml(root: string): string {
+  const read = (f: string) => fs.readFileSync(path.join(root, 'tools/wiki', f), 'utf8');
+  const ui = `<style>\n${read('ui/map.css')}</style>\n<script>\n${read('ui/map.js').replace(/<\/script/gi, '<\\/script')}</script>`;
+  return read('index.html').replace('<!--WIKI-MAP-->', () => ui);
 }
 
 export function wikiPage(): Plugin {
@@ -43,7 +50,7 @@ export function wikiPage(): Plugin {
     },
     async generateBundle() {
       const data = await buildWikiData(config.root);
-      this.emitFile({ type: 'asset', fileName: 'wiki/index.html', source: fs.readFileSync(path.join(config.root, 'tools/wiki/index.html'), 'utf8') });
+      this.emitFile({ type: 'asset', fileName: 'wiki/index.html', source: wikiHtml(config.root) });
       this.emitFile({ type: 'asset', fileName: 'wiki/data.json', source: JSON.stringify(data) });
       const strat = await buildStrategyData(config.root, data);
       for (const [f, v] of Object.entries(strat)) this.emitFile({ type: 'asset', fileName: `wiki/${f}`, source: JSON.stringify(v) });

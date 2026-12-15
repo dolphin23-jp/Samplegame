@@ -51,6 +51,8 @@ import { isBossTrainer, isTrialTrainer } from '../../src/game/difficulty';
 import { probeAll, type ProbeEvent } from './probe';
 import { CONTENT, type Content } from './content/index';
 import { iceRoute, solvePuzzles, type AutoPuzzle } from './solve';
+import { mapGfx } from './mapgfx';
+import { wikiLayout, type WikiPlace } from './regions';
 import { guideAuto, type AutoTable } from './guideAuto';
 import { EV_MAX, EV_TOTAL, IV } from '../../src/game/monster';
 import { MAX_LEVEL } from '../../src/data/growth';
@@ -310,11 +312,15 @@ async function mapRow(def: MapDef, campaign: 'trial' | 'mihate', area: string, c
     w: Math.max(...def.rows.map((r) => r.length)), h: def.rows.length, rows: def.rows,
     weather: def.weather ?? null, wArea: def.area ?? null, dark: !!(def.dark || def.darkness),
     fly: !!def.fly, mapIf: def.mapIf ?? null, noRide: !!def.noRide,
-    links: linksOf(def), warps: [...(def.warps ?? []).map((w) => ({ x: w.x, y: w.y, to: w.to })), ...(def.dives ?? []).map((d) => ({ x: d.x, y: d.y, to: d.to }))],
+    links: linksOf(def), warps: [...(def.warps ?? []).map((w) => ({ x: w.x, y: w.y, to: w.to, tx: w.tx, ty: w.ty, ...(w.when ? { when: [join(w.when.time, TIME_JA), join(w.when.weather, WEATHER_JA)].filter(Boolean).join('・') } : {}) })), ...(def.dives ?? []).map((d) => ({ x: d.x, y: d.y, to: d.to, dive: d.up ? 'up' : 'down' }))],
     buildings, items, trainers: trainerObjs, npcs, signs, symbols, landmarks: [...landmarks.values()],
     slots, lift, rate: def.rate ?? null,
     feat: features(def),
     texts,
+    // ちずの 絵と しるし（tools/wiki/mapgfx.ts・ui/map.js）: 地面・建物・人・はしの 出口、出現の 範囲（zn）と マップ全体の 出現（bs）
+    gx: mapGfx(def),
+    zn: (def.zones ?? []).map((z) => ({ x: z.x, y: z.y, w: z.w, h: z.h, slots: slotsOf(z.encounters).filter((s) => SPECIES[s.sp]), cond: present(z, ctx) })),
+    bs: def.encounters ? slotsOf(def.encounters).filter((s) => SPECIES[s.sp]) : [],
   };
 }
 export type MapRow = Awaited<ReturnType<typeof mapRow>>;
@@ -441,7 +447,11 @@ export interface WikiData {
   camps: {
     id: 'trial' | 'mihate'; name: string; areas: { id: string; name: string; maps: string[] }[]; maps: MapRow[]; trainers: TrainerRow[];
     quests: ReturnType<typeof questRow>[]; goals: ReturnType<typeof goalRow>[]; landmarks: string[]; fly: string[]; dex: number;
+    /** 全体図の 場所（tools/wiki/regions.ts） */
+    layout: WikiPlace[];
   }[];
+  /** ちずの 絵（ゲームの public/sprites/field/。手もとの 版は 1 枚に まとめた 絵） */
+  fieldArt: { dir: string } | { atlas: string; w: number; h: number; index: Record<string, [number, number, number, number, number]> };
   partners: { id: string; name: string; party: ReturnType<typeof monRow>[] }[];
   auto: AutoPuzzle[];
   content: Content;
@@ -599,6 +609,7 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
       quests: c.quests.map((q) => questRow(q, ctx)),
       goals: goalKeys(c.goals).map((k, i) => ({ ...goalRow(c.goals[i], i, ctx), key: k })),
       landmarks: c.landmarks, fly: c.flyTowns, dex: c.dexOrder.length,
+      layout: wikiLayout(c.maps),
     });
   }
   // 伝承: 台本の ことばから さがす
@@ -655,6 +666,7 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     built: new Date().toISOString(),
     dexHref: opts.dexHref ?? '../dex/',
     sprites: { dir: '../sprites/monsters/' },
+    fieldArt: { dir: '../sprites/field/' },
     species: speciesMini(),
     items: itemRows(),
     abilities: Object.values(ABILITIES).map((a) => ({ id: a.id, n: a.name, d: a.desc })),
