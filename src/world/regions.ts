@@ -14,6 +14,7 @@ import { BIG_FRONT } from '../data/sizes';
 import { SPECIES } from '../data/species';
 import { allEncounters } from './encounters';
 import { MIHATE_SPECIES_LIST } from '../data/speciesMihate';
+import { TOKOHARU_SPECIES_LIST } from '../data/speciesTokoharu';
 import { MIHATE_MAPS, MIHATE_TRAINERS } from './mihate';
 import { CAST, castFaceIds } from './mihate/cast';
 import { AMBIENCE_IDS, ambienceIdsOf } from './ambience';
@@ -202,8 +203,8 @@ export const REGIONS: readonly RegionDef[] = [
     trainers: MIHATE_TRAINERS,
     // バトル施設の 写し（「ミハテの ルール」）の あるじの 曲は 体験版と おなじ
     extraBgm: [...MIHATE_BGM, 'leader_battle', 'champion_battle'],
-    // マップが まだ 無いので 本編の 種族（姿ちがいも）は ぜんぶ ここに 書く
-    extraSpecies: MIHATE_SPECIES_LIST.map((s) => s.id),
+    // マップが まだ 無いので 本編の 種族（姿ちがいも）と 裂け目・遺跡で 出現する トコハル種族は ぜんぶ ここに 書く
+    extraSpecies: [...MIHATE_SPECIES_LIST.map((s) => s.id), ...TOKOHARU_SPECIES_LIST.map((s) => s.id)],
     // 主な 人物の 絵（マップが まだ 少ないので CAST から。world/mihate/cast.ts）と 会話の 顔絵
     // バトル施設の 写し（クリア後の アマツシマ。「ミハテの ルール」）の あるじ・あいての 絵も
     extraChars: [...Object.values(CAST).map((c) => c.char), FACILITY_MASTER.sprite, ...FACILITY_CLASSES.map((c) => c.sprite)],

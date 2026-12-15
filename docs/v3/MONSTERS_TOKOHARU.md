@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > 既存 249 種（ソラツギ 150 種・ミハテ 99 種）の種族値・特性・技・自動生成 `learnset` は据え置きです（既存 10 種への `campaign: "mihate"` 進化先リンクのみ追加）。
-> 画像 PNG はまだ生成していません（`src/game/sprites.ts` が自動でタイプ色の仮絵を描画します）。`tools/gen/tokoharuArt.ts` により **91 枚の系統シート（150 種ぶん）** の生成ジョブを即座に組める状態まで整備済みです。
+> 全 150 種の元シート 91 枚（`art/monsters/raw/mon_*.webp`）、戦闘スプライト 310 枚（`public/sprites/monsters/<id>_{front,back,front_big}.png`）、および確認用コンタクトシート（`art/monsters/tokoharu/contact_*.png`）を生成・切り出し済みです。
 
 ## 1. 全体サマリー・多様性指標
 
@@ -80,23 +80,21 @@
 | `nukegara_gaeri` | ぬけがらがえり | `bug` | 物理 | 55 | 100 | 15 | 0 | こうげきの あと こうたいし ひかえに 1ターン まもりの からを わたす。 |
 | `amagomori` | あまごもり | `water` | 変化 | - | 必中 | 10 | 0 | HPを かいふくする。あめの ときは おおく かいふくし ぼうぎょも あがる。 |
 
-## 5. 画像生成・ドット化パイプライン（実行直前まで整備済み）
+## 5. 画像生成・ドット化パイプライン（全 91 シート・310 枚生成済み）
 
-全 150 種に英語の `art` プロンプトを記載済みで、既存種族からの進化 10 種には `tools/gen/tokoharuArt.ts` が自動で進化前の `prevoArt` を付与します。`src/data/sizes.ts` にはサイズクラス補正と伝説・幻 10 種の `BIG_FRONT` 登録も完了しています。
+全 150 種に英語の `art` プロンプトを記載済みで、既存種族からの進化 10 種には `tools/gen/tokoharuArt.ts` が自動で進化前の `prevoArt`（および参照画像）を付与します。`src/data/sizes.ts` のサイズクラス補正と伝説・幻 10 種の `BIG_FRONT` 登録を含め、**元シート 91 枚（`art/monsters/raw/mon_*.webp`）・戦闘スプライト 310 枚（`public/sprites/monsters/`）・コンタクトシート 13 枚（`art/monsters/tokoharu/contact_*.png`）** まで生成・配置済みです。再切り出しや一部再生成が必要な場合は以下を実行します。
 
 ```bash
-# 1. トコハル 150 種のマニフェスト JSON を書き出し
+# 1. トコハル 150 種のマニフェスト JSON とサイズクラスを書き出し
 node tools/dev/tsrun.mjs tools/gen/tokoharuArt.ts TOKOHARU_ART tmp/tokoharu_species.json
+node tools/dev/tsrun.mjs src/data/sizes.ts MONSTER_SIZES tmp/sizes.json
 
-# 2. 系統シート単位の生成ジョブを作成（91 枚・150 種ぶん）
+# 2. 系統シート単位の生成ジョブを作成（未生成分のみ抽出するときは --skip-existing）
 python3 tools/gen/monster_art.py plan tmp/tokoharu_species.json tmp/tokoharu_jobs.json --skip-existing
 
-# 3. 画像生成（実行するときだけ）
-python3 tools/gen/gemini_image.py tmp/tokoharu_jobs.json art/monsters/raw --budget 30 --per-job-max 0.3 --parallel 4
-
-# 4. サイズクラス書き出し＋切り出し・ドット化
-node tools/dev/tsrun.mjs src/data/sizes.ts MONSTER_SIZES tmp/sizes.json
+# 3. 切り出し・ドット化＋コンタクトシート再生成
 python3 tools/gen/monster_art.py slice tmp/tokoharu_species.json art/monsters/raw public/sprites/monsters --sizes tmp/sizes.json
+python3 tools/pixelize/monster_contact.py tmp/tokoharu_species.json tmp/sizes.json public/sprites/monsters art/monsters/tokoharu
 ```
 
 ## 6. 全 150 種カタログ（`#233〜#382`）
