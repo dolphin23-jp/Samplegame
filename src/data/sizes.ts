@@ -87,6 +87,20 @@ const OVERRIDE: Record<string, SizeClass> = {
   ishibumi: 'XXL', // 石碑を せおう 大がめ
   amanoseki: 'XL', // 天の 関の 守り獣（2.4m でも 格を 上げる）
   hoshiyomi: 'L', // 星を よむ 鳥。小さな 幻
+  // 第 3 地方（トコハル）: 御三家 2 段目は M・最終は L、看板伝説は XXL、準伝説は XL、幻は L〜XL
+  hotarumayu: 'M',
+  kagariga: 'L',
+  takiwatari: 'L',
+  harukaze: 'XL',
+  natsuboshi: 'XL',
+  akitsuyu: 'XL',
+  fuyugane: 'XL',
+  tokoharuo: 'XXL',
+  meguriboshi: 'XXL',
+  utsurigi: 'L',
+  kageroi: 'XL',
+  suigetsu: 'XL',
+  kotowari: 'XL',
 };
 
 /** 種族の クラス（地方の姿は 元の 種族の クラス） */
@@ -113,6 +127,9 @@ export const BIG_FRONT: readonly string[] = [
   'ashinami',
   // 本編 第 3 幕と クリア後の 伝説・幻（speciesMihateAct3.ts）
   'hitoyojima', 'ishibumi', 'hoshiyomi', 'amanoseki',
+  // 第 3 地方（トコハル）の 準伝説・伝説・幻 10 種（speciesTokoharuC.ts）
+  'harukaze', 'natsuboshi', 'akitsuyu', 'fuyugane',
+  'tokoharuo', 'meguriboshi', 'utsurigi', 'kageroi', 'suigetsu', 'kotowari',
 ];
 
 function stepGrid(c: SizeClass, step: number): number {

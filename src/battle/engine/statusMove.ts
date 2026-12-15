@@ -14,13 +14,22 @@ import { boostsOf, keepsItem, restSleep, statusMoveV2 } from './mihate';
 import { anchored, clearFog } from './mihateAct3';
 import { freshBoosts, type Combatant, type Side } from './state';
 import { switchTo } from './switching';
+import { statusMoveTokoharu } from './tokoharu';
 
 export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
   const fail = () => b.msg('しかし うまく きまらなかった！');
   const self = selfTargeted(mv);
-  if (!self && t.ability === 'soundproof' && mv.flags?.includes('sound') && !ignoresAbility(c, t)) {
-    b.reveal(t);
-    b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return;
+  if (!self && mv.flags?.includes('sound') && !ignoresAbility(c, t)) {
+    if (t.ability === 'soundproof') {
+      b.reveal(t);
+      b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return;
+    }
+    if (t.ability === 'echo_guard') {
+      b.reveal(t);
+      b.msg(`${b.nameOf(t)}は こだまがえしで おとを はねかえした！`);
+      boost(b, t, { spa: 1 }, true);
+      return;
+    }
   }
   if (!self && (t.v.subHp ?? 0) > 0 && !mv.flags?.includes('sound')
     && !['roar', 'haze', 'defog', 'encore', 'taunt'].includes(mv.special ?? '')) {
@@ -37,6 +46,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   if (mv.weather) { setWeather(b, mv.weather, c, true); return; }
   if (mv.terrain) { setTerrain(b, mv.terrain, c, true); return; }
   if (statusMoveV2(b, c, mv, t)) return;
+  if (statusMoveTokoharu(b, c, mv)) return;
   switch (mv.special) {
     case 'substitute': {
       const cost = Math.floor(c.stats.hp / 4);
@@ -230,7 +240,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     }
     case 'defog': {
       for (const s of [0, 1] as Side[]) {
-        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; h.web = false;
+        const h = b.sides[s].hazards; h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; h.web = false; h.mire = false;
         b.sides[s].reflect = 0; b.sides[s].lightScreen = 0;
       }
       b.msg('きりを はらって ばを きれいに した！');

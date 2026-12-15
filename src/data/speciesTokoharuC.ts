@@ -1,0 +1,428 @@
+/**
+ * 第 3 地方（トコハル）新種族 Wave C（全国図鑑 #333〜#382・50 種）。
+ * - 600 族 2 系統（竜鋼・竜闘）＋電超 3 段階系統（9 種）。
+ * - 既存種族の新進化・分岐進化 10 種（すべて進化前の campaign: 'mihate' 進化先）。
+ * - 個性派・低 HP・中速・両刀・尖り準強枠を含む単発種族 21 種（虫霊・電草・霊超・竜超・悪竜 ほか）。
+ * - 準伝説 4 種（四季の守り神・BST 580）、看板伝説 2 種（BST 680）、幻・異界枠 4 種（BST 600）。
+ */
+import type { SpeciesData } from './schema';
+
+export const TOKOHARU_SPECIES_C: SpeciesData[] = [
+  // ───────── 600 族 2 系統＋電超 3 段階系統（9 種）─────────
+  {
+    id: 'tetsuryuko', num: 333, name: 'テツリュウ', types: ['dragon', 'steel'], base: [50, 56, 68, 56, 54, 46],
+    abilities: ['iron_core', 'rust_coat'], hidden: 'clear_body', catchRate: 45, expYield: 66, growth: 'slow', evYield: { def: 1 },
+    evo: [{ to: 'kaganeryu', level: 32 }], style: 'mixed', coverage: ['ground', 'electric'], habitat: ['mountain', 'cave'], rarity: 'rare',
+    dex: { category: 'てつりゅうモンスター', height: 0.6, weight: 34.0, text: 'てっこうせきを かじって うろこを きたえる こりゅう。 かたい からだで いわを ころがる。' },
+    art: 'A small round steel-scaled baby dragon with brushed pewter carapace plates, warm copper belly, and bright inquisitive cobalt eyes.',
+  },
+  {
+    id: 'kaganeryu', num: 334, name: 'カガネリュ', types: ['dragon', 'steel'], base: [68, 80, 94, 82, 74, 62],
+    abilities: ['iron_core', 'rust_coat'], hidden: 'clear_body', catchRate: 45, expYield: 152, growth: 'slow', evYield: { def: 2 },
+    evo: [{ to: 'ryuugane', level: 54 }], prevo: 'tetsuryuko', style: 'mixed', coverage: ['ground', 'electric'], habitat: ['mountain', 'cave'], rarity: 'rare',
+    dex: { category: 'はがねりゅうモンスター', height: 1.3, weight: 128.0, text: 'きたえられた はがねの よろいで みを つつむ。 ぶつりと とくしゅの どちらでも たたかえる。' },
+    art: 'A sturdy armored adolescent dragon with layered gunmetal-and-silver scales, glowing blue chest forge-core, and confident horned crest.',
+  },
+  {
+    id: 'ryuugane', num: 335, name: 'リュウガネ', types: ['dragon', 'steel'], base: [84, 106, 118, 108, 96, 88],
+    abilities: ['iron_core', 'rust_coat'], hidden: 'clear_body', catchRate: 45, expYield: 270, growth: 'slow', evYield: { def: 2, spa: 1 },
+    prevo: 'kaganeryu', style: 'mixed', coverage: ['ground', 'electric'], habitat: ['mountain', 'cave'], rarity: 'rare',
+    eggMoves: ['tetsudaku_yari', 'suigin_shower', 'ryuu_todoroki', 'nitou_no_mai', 'dosshiri_press'],
+    dex: { category: 'こうてつりゅうモンスター', height: 2.4, weight: 320.0, text: 'こたいの しんに ゆらがない てつの じくを もつ。 ほのおの いぶきも こうてつの よろいで いなす。' },
+    art: 'A majestic bipedal forged-steel dragon sovereign with sculpted silver-titanium plates, glowing azure core veins, and sweeping bladed wing-mantle; epic anime-cool.',
+  },
+  {
+    id: 'kenryuko', num: 336, name: 'ケンリュウ', types: ['dragon', 'fighting'], base: [56, 62, 54, 48, 46, 64],
+    abilities: ['bold_stance', 'dual_craft'], hidden: 'inner_focus', catchRate: 45, expYield: 66, growth: 'slow', evYield: { spe: 1 },
+    evo: [{ to: 'bujinryu', level: 32 }], style: 'mixed', coverage: ['steel', 'fire'], habitat: ['mountain'], rarity: 'rare',
+    dex: { category: 'けんりゅうモンスター', height: 0.7, weight: 22.0, text: 'たきつぼで こぶしを ふりつづける わかい りゅう。 すばしっこく はしりまわって しゅぎょうする。' },
+    art: 'A spirited nimble dragon-cub martial artist with crimson-and-ivory scales, wrapped forearm scales, and fierce bright gold eyes.',
+  },
+  {
+    id: 'bujinryu', num: 337, name: 'ブジンリュ', types: ['dragon', 'fighting'], base: [76, 86, 78, 70, 64, 86],
+    abilities: ['bold_stance', 'dual_craft'], hidden: 'inner_focus', catchRate: 45, expYield: 152, growth: 'slow', evYield: { atk: 1, spe: 1 },
+    evo: [{ to: 'ryuuken', level: 54 }], prevo: 'kenryuko', style: 'mixed', coverage: ['steel', 'fire'], habitat: ['mountain'], rarity: 'rare',
+    dex: { category: 'ぶじんりゅうモンスター', height: 1.4, weight: 68.0, text: 'うろこを こぶしに かさねて いちげきを みがく。 まっこうしょうぶを このみ けっして にげない。' },
+    art: 'An athletic bipedal draconic fighter with crimson scale gauntlets, cream-white crest scarf, and coiled energetic fighting stance.',
+  },
+  {
+    id: 'ryuuken', num: 338, name: 'リュウケン', types: ['dragon', 'fighting'], base: [98, 112, 102, 92, 82, 114],
+    abilities: ['bold_stance', 'dual_craft'], hidden: 'inner_focus', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 1, spe: 2 },
+    prevo: 'bujinryu', style: 'mixed', coverage: ['steel', 'fire'], habitat: ['mountain'], rarity: 'rare',
+    eggMoves: ['shinkuu_no_ya', 'mikiri_step', 'uraomote_giri', 'ten_ni_noboru_mai', 'chikara_kurabe'],
+    dex: { category: 'りゅうけんモンスター', height: 2.1, weight: 132.0, text: 'かたい うろこと はやわざを かねそなえた りゅうの たつじん。 ぶつりと とくしゅの れんげきで せめる。' },
+    art: 'A commanding draconic martial master with crimson-gold plated armor scales, flowing white sash-like tail fins, and poised lightning-fast striker pose; peak anime-cool.',
+  },
+  {
+    id: 'denkiko', num: 339, name: 'デンキコ', types: ['electric', 'psychic'], base: [42, 36, 44, 68, 60, 66],
+    abilities: ['terrain_breaker', 'star_charge'], hidden: 'levitate', catchRate: 180, expYield: 60, growth: 'medium_fast', evYield: { spa: 1 },
+    evo: [{ to: 'raishin', level: 18 }], style: 'special', coverage: ['fairy', 'ice'], habitat: ['mountain', 'sky'], rarity: 'common',
+    dex: { category: 'でんぱこモンスター', height: 0.3, weight: 2.4, text: 'ちいさな でんきと ねんりきで そらに うかぶ。 あたまの わっかが くるくる まわって ひかる。' },
+    art: 'A cute floating lemon-yellow and lilac spark-sprite with a hovering brass halo ring and bright curious cyan eyes.',
+  },
+  {
+    id: 'raishin', num: 340, name: 'ライシン', types: ['electric', 'psychic'], base: [56, 48, 58, 92, 82, 86],
+    abilities: ['terrain_breaker', 'star_charge'], hidden: 'levitate', catchRate: 90, expYield: 140, growth: 'medium_fast', evYield: { spa: 2 },
+    evo: [{ to: 'raichie', level: 34 }], prevo: 'denkiko', style: 'special', coverage: ['fairy', 'ice'], habitat: ['mountain', 'sky'], rarity: 'uncommon',
+    dex: { category: 'らいしんモンスター', height: 0.9, weight: 18.0, text: 'くうきの でんきを あつめて ねんぱに かえる。 まわりの フィールドの ゆらぎを びんかんに さっちする。' },
+    art: 'A sleek levitating electric sage wearing twin hovering gold lightning-rings, indigo-and-white cloak sleeves, and focused luminous eyes.',
+  },
+  {
+    id: 'raichie', num: 341, name: 'ライチエ', types: ['electric', 'psychic'], base: [68, 62, 74, 114, 102, 105],
+    abilities: ['terrain_breaker', 'star_charge'], hidden: 'levitate', catchRate: 45, expYield: 232, growth: 'medium_fast', evYield: { spa: 2, spe: 1 },
+    prevo: 'raishin', style: 'special', coverage: ['fairy', 'ice'], habitat: ['mountain', 'sky'], rarity: 'rare',
+    eggMoves: ['niwa_kuzushi', 'inazuma_gaeri', 'hoshi_no_kakera', 'raika_no_tsuchi', 'kazamuki_gaeshi'],
+    dex: { category: 'らいちえモンスター', height: 1.5, weight: 42.0, text: 'いなずまの ちえを やどす かみなりの けんじゃ。 みだれた にわを うちくだいて ちからを ひきだす。' },
+    art: 'A serene floating thunder-oracle with six radiant golden lightning rings arrayed like a star-compass behind a deep indigo and pearl robe.',
+  },
+
+  // ───────── 既存種族の新進化・分岐進化 10 種（#342〜#351）─────────
+  // 1. kororin + moon_stone -> mayudokoro (normal/fighting)
+  {
+    id: 'mayudokoro', num: 342, name: 'マユドコ', types: ['normal', 'fighting'], base: [82, 104, 84, 60, 82, 93],
+    abilities: ['bold_stance', 'thick_fat'], hidden: 'scrappy', catchRate: 60, expYield: 188, growth: 'medium_fast', evYield: { atk: 2 },
+    prevo: 'kororin', style: 'physical', coverage: ['dark', 'ground'], habitat: ['field', 'forest'], rarity: 'uncommon',
+    eggMoves: ['mikiri_step', 'chikara_kurabe', 'isami_mai', 'mochimono_otoshi', 'kitae_naoshi'],
+    dex: { category: 'まるこぶしモンスター', height: 1.1, weight: 44.0, text: 'つきの いしで きたえられた コロリンの あたらしい すがた。 まるい からだから するどい しょうていを うつ。' },
+    art: 'A plump yet athletic cream-and-warm-brown dormouse martial artist evolved from Kororin, wearing a moon-pale fur sash and poised in a nimble palm-strike stance.',
+  },
+  // 2. komaneki + dusk_stone -> kagegatana (dark/steel)
+  {
+    id: 'kagegatana', num: 343, name: 'カゲガタナ', types: ['dark', 'steel'], base: [64, 106, 86, 78, 74, 97],
+    abilities: ['technician', 'rust_coat'], hidden: 'super_luck', catchRate: 60, expYield: 192, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
+    prevo: 'komaneki', style: 'physical', coverage: ['fighting', 'fairy'], habitat: ['village', 'cave'], rarity: 'rare',
+    eggMoves: ['tetsudaku_yari', 'mochimono_otoshi', 'uraomote_giri', 'sutezerifu', 'mikiri_step'],
+    dex: { category: 'かげねこモンスター', height: 1.0, weight: 28.0, text: 'やみの いしで めざめた コマネキの べつの すがた。 ぎんの こばんを やいばに かえて やみを きる。' },
+    art: 'A sleek midnight-slate and ivory beckoning-cat shinobi evolved from Komaneki, sporting steel coin-blade claws, crimson collar cord, and sharp golden eyes.',
+  },
+  // 3. moguta + ice_stone -> yukimogura (ground/ice)
+  {
+    id: 'yukimogura', num: 344, name: 'ユキモグラ', types: ['ground', 'ice'], base: [78, 104, 86, 66, 76, 95],
+    abilities: ['mire_step', 'hyper_cutter'], hidden: 'slush_rush', catchRate: 65, expYield: 188, growth: 'medium_fast', evYield: { atk: 2 },
+    prevo: 'moguta', style: 'physical', coverage: ['rock', 'steel'], habitat: ['snow', 'cave'], rarity: 'uncommon',
+    eggMoves: ['koori_tsubute', 'nukarumi_maki', 'ukiishi_wana', 'koori_wari_no_tsuno', 'guruguru_drill'],
+    dex: { category: 'ゆきもぐらモンスター', height: 1.0, weight: 42.0, text: 'こおりの いしで ゆきぐにに なじんだ モグタの しんか。 こおった つめは ひょうがさえ ほりぬく。' },
+    art: 'A sturdy frost-furred mole evolved from Moguta with snow-white and earth-brown coat, translucent glacial-ice digging claws, and rosy nose.',
+  },
+  // 4. itomaki + fire_stone -> hiitomaki (bug/fire)
+  {
+    id: 'hiitomaki', num: 345, name: 'ヒイトマキ', types: ['bug', 'fire'], base: [64, 88, 76, 100, 80, 92],
+    abilities: ['swarm', 'insomnia'], hidden: 'sniper', catchRate: 65, expYield: 186, growth: 'medium_fast', evYield: { spa: 2 },
+    prevo: 'itomaki', style: 'mixed', coverage: ['grass', 'dark'], habitat: ['forest', 'volcano'], rarity: 'uncommon',
+    eggMoves: ['hinoko_bashiri', 'hirahira_gaeri', 'nebaneba_ami', 'yurameku_hidama', 'nukegara_gaeri'],
+    dex: { category: 'ひいとモンスター', height: 0.9, weight: 21.0, text: 'ほのおの いしで いとが もえあがった イトマキの べつの しんか。 ひばなを おびた あみを はりめぐらす。' },
+    art: 'A fiery ember-weaver spider evolved from Itomaki with vermilion-and-charcoal segmented legs, glowing orange silk spools on its back, and focused eyes.',
+  },
+  // 5. jariko + dusk_stone -> iouseki (poison/rock)
+  {
+    id: 'iouseki', num: 346, name: 'イオウセキ', types: ['poison', 'rock'], base: [68, 92, 116, 94, 72, 63],
+    abilities: ['stone_memory', 'hazard_bloom'], hidden: 'sturdy', catchRate: 65, expYield: 190, growth: 'medium_slow', evYield: { def: 2 },
+    prevo: 'jariko', style: 'mixed', coverage: ['ground', 'fire'], habitat: ['volcano', 'cave'], rarity: 'uncommon',
+    eggMoves: ['suigin_shower', 'ishibotoke_noroi', 'ukiishi_wana', 'doku_togemaki', 'nukarumi_maki'],
+    dex: { category: 'いおういわモンスター', height: 1.2, weight: 142.0, text: 'かざんの どくガスを すいこんだ ジャリコの べつの すがた。 きいろい いおうの けっしょうが かがやく。' },
+    art: 'A rugged volcanic sulfur-crystal rock creature evolved from Jariko with slate-gray stone body studded in bright yellow-violet toxic crystal vents.',
+  },
+  // 6. henoheno + dusk_stone -> kuchihate (grass/ghost)
+  {
+    id: 'kuchihate', num: 347, name: 'クチハテ', types: ['grass', 'ghost'], base: [86, 106, 96, 106, 90, 56],
+    abilities: ['deep_root', 'insomnia'], hidden: 'tinted_lens', catchRate: 45, expYield: 230, growth: 'medium_slow', evYield: { atk: 1, spa: 1 },
+    prevo: 'henoheno', style: 'mixed', coverage: ['dark', 'ground'], habitat: ['forest', 'field'], rarity: 'rare',
+    eggMoves: ['kagenui_no_ya', 'suitori_tane', 'yurameku_hidama', 'uraomote_giri', 'hinata_gochisou'],
+    dex: { category: 'ふるかかしモンスター', height: 2.0, weight: 68.0, text: 'ながい としつきを へて れいりょくを やどした ヘノヘノの しんか。 ふかい ねを はり たはたを まもる。' },
+    art: 'An imposing ancient harvest-guardian scarecrow evolved from Henoheno with weathered straw mantle, glowing violet lantern-face, and twisted living roots.',
+  },
+  // 7. kohakubane + sun_stone -> kohakuou (rock/bug)
+  {
+    id: 'kohakuou', num: 348, name: 'コハクオウ', types: ['rock', 'bug'], base: [76, 114, 110, 62, 86, 92],
+    abilities: ['stone_memory', 'compound_eyes'], hidden: 'tinted_lens', catchRate: 45, expYield: 230, growth: 'medium_slow', evYield: { atk: 2 },
+    prevo: 'kohakubane', style: 'physical', coverage: ['ground', 'flying'], habitat: ['mountain', 'forest'], rarity: 'rare',
+    eggMoves: ['kamikuiba', 'hirahira_gaeri', 'ukiishi_wana', 'ishibotoke_noroi', 'tsurutsuru_migaki'],
+    dex: { category: 'こはくおうモンスター', height: 2.1, weight: 118.0, text: 'たいようの ひかりで こはくの よろいが みがかれた コハクバネの しんか。 こだいの もりで おうと よばれた。' },
+    art: 'A regal prehistoric amber-armored dragonfly-stag sovereign evolved from Kohakubane with translucent honey-gold crystal armor and radiant veined wings.',
+  },
+  // 8. fukumaneki + shiny_stone -> oofuku (normal/fairy)
+  {
+    id: 'oofuku', num: 349, name: 'オオフク', types: ['normal', 'fairy'], base: [92, 74, 82, 94, 96, 82],
+    abilities: ['technician', 'prankster'], hidden: 'second_bloom', catchRate: 45, expYield: 222, growth: 'fast', evYield: { spd: 2 },
+    prevo: 'fukumaneki', style: 'special', coverage: ['electric', 'psychic'], habitat: ['village'], rarity: 'rare',
+    eggMoves: ['hoshi_no_kakera', 'kazamuki_gaeshi', 'tsukiyo_iyashi', 'ouen_yell', 'sutezerifu'],
+    dex: { category: 'おおふくモンスター', height: 1.4, weight: 46.0, text: 'ひかりの いしで さいわいが 満ちた フクマネキの しんか。 おおきな てを ふるだけで ふくが めぐる。' },
+    art: 'A grand plush calico-and-gold lucky cat guardian evolved from Fukumaneki wearing a shimmering silk collar bell and radiant golden coin-halo; warm charming anime style.',
+  },
+  // 9. horafuki + water_stone -> oobora (normal/rock)
+  {
+    id: 'oobora', num: 350, name: 'オオボラ', types: ['normal', 'rock'], base: [96, 82, 108, 112, 86, 56],
+    abilities: ['sturdy', 'mega_launcher'], hidden: 'competitive', catchRate: 45, expYield: 230, growth: 'medium_slow', evYield: { spa: 2 },
+    prevo: 'horafuki', style: 'special', coverage: ['water', 'fighting'], habitat: ['sea', 'cave'], rarity: 'rare',
+    eggMoves: ['touki_hadou', 'yamiiro_wave', 'ryuu_todoroki', 'ukiishi_wana', 'okure_uchi'],
+    dex: { category: 'おおほらがいモンスター', height: 1.5, weight: 165.0, text: 'うみの しぶきで いわの からが そだった ホラフキの しんか。 ひとふきで やまびこが はどうに かわる。' },
+    art: 'A colossal spiraled stone-conch cannon guardian evolved from Horafuki with carved ivory-and-slate shell ridges and booming acoustic aura rings.',
+  },
+  // 10. yadomochi + dawn_stone -> yadotsukasa (water)
+  {
+    id: 'yadotsukasa', num: 351, name: 'ヤドツカサ', types: ['water'], base: [92, 82, 112, 84, 102, 48],
+    abilities: ['sumikae', 'unaware'], hidden: 'sturdy', catchRate: 45, expYield: 224, growth: 'medium_slow', evYield: { def: 2 },
+    prevo: 'yadomochi', style: 'defensive', coverage: ['ice', 'ground'], habitat: ['sea', 'river'], rarity: 'rare',
+    eggMoves: ['amagomori', 'shizuku_uchi', 'dosshiri_press', 'hitoyasumi', 'kururin_turn'],
+    dex: { category: 'やどつかさモンスター', height: 1.1, weight: 88.0, text: 'めざめの いしで りっぱな やしろを せおった ヤドモチの しんか。 ばしょに あわせて まもりを かえる。' },
+    art: 'A dignified giant hermit-crab guardian evolved from Yadomochi carrying a miniature wave-carved shrine pavilion shell on its back, cerulean claws and calm wise eyes.',
+  },
+
+  // ───────── 単発種族 21 種（#352〜#372）─────────
+  // 残り 5 未実装複合: bug/ghost, electric/grass, ghost/psychic, dragon/psychic, dark/dragon
+  {
+    id: 'utsusemi', num: 352, name: 'ウツセミ', types: ['bug', 'ghost'], base: [38, 86, 54, 86, 65, 106],
+    abilities: ['molt_escape', 'clean_exit'], hidden: 'shield_dust', catchRate: 75, expYield: 162, growth: 'medium_fast', evYield: { spe: 2 },
+    style: 'mixed', coverage: ['dark', 'flying'], habitat: ['forest'], rarity: 'rare',
+    eggMoves: ['nukegara_gaeri', 'kagenui_no_ya', 'kamikuiba', 'hirahira_gaeri', 'yurameku_hidama'],
+    dex: { category: 'ぬけがらモンスター', height: 0.7, weight: 0.8, text: 'からっぽの せみの ぬけがらに たましいが やどった。 あぶないと からを のこして すっと きえる。' },
+    art: 'An eerie yet cute floating translucent amber cicada-shell spirit with glowing pale-violet wisp wings emerging from the open back seam.',
+  },
+  {
+    id: 'shibireku', num: 353, name: 'シビレク', types: ['electric', 'grass'], base: [74, 80, 78, 106, 84, 92],
+    abilities: ['hazard_bloom', 'second_bloom'], hidden: 'volt_absorb', catchRate: 60, expYield: 192, growth: 'medium_fast', evYield: { spa: 2 },
+    style: 'special', coverage: ['ice', 'ground'], habitat: ['field', 'forest'], rarity: 'rare',
+    eggMoves: ['inazuma_gaeri', 'niwa_kuzushi', 'suitori_tane', 'igaiga_baramaki', 'hinata_gochisou'],
+    dex: { category: 'でんきくさモンスター', height: 1.1, weight: 28.0, text: 'くさばの さきに せいでんきを ためる ふしぎな しょくぶつ。 わなを しくたびに みどりが いろづく。' },
+    art: 'A vibrant electric-fern lynx-like botanical creature with glowing chartreuse-and-yellow static fronds crackling around its mane.',
+  },
+  {
+    id: 'yomikage', num: 354, name: 'ヨミカゲ', types: ['ghost', 'psychic'], base: [56, 58, 72, 118, 108, 94],
+    abilities: ['echo_guard', 'star_charge'], hidden: 'magic_guard', catchRate: 50, expYield: 196, growth: 'medium_slow', evYield: { spa: 2 },
+    style: 'special', coverage: ['fairy', 'dark'], habitat: ['cave'], rarity: 'rare',
+    eggMoves: ['kagenui_no_ya', 'hoshi_no_kakera', 'sakasama_heya', 'yurameku_hidama', 'sutezerifu'],
+    dex: { category: 'よみかげモンスター', height: 1.3, weight: 14.0, text: 'ふるい ふみから うまれた かげの ぎょうじゃ。 じぶんの わざの よいんで みえない かべを はる。' },
+    art: 'A floating spectral scroll-keeper spirit wrapped in ink-violet ribbons and glowing silver calligraphy runes, serene hollow mask.',
+  },
+  {
+    id: 'hoshiryu', num: 355, name: 'ホシリュウ', types: ['dragon', 'psychic'], base: [78, 88, 82, 112, 94, 96],
+    abilities: ['star_charge', 'terrain_breaker'], hidden: 'levitate', catchRate: 45, expYield: 228, growth: 'slow', evYield: { spa: 2 },
+    style: 'special', coverage: ['fairy', 'fire'], habitat: ['sky', 'mountain'], rarity: 'rare',
+    eggMoves: ['hoshi_no_kakera', 'niwa_kuzushi', 'ryuu_todoroki', 'kazamuki_gaeshi', 'hitoyasumi'],
+    dex: { category: 'ほしりゅうモンスター', height: 2.2, weight: 92.0, text: 'ほしぞらを およぐ ぎんいろの りゅう。 ひかりを ためた ひとふりで ばの きまりを ぬりかえる。' },
+    art: 'A graceful celestial astral dragon with midnight-blue scales dusted in gold starlight, translucent crystal wings, and orbiting pearl spheres.',
+  },
+  {
+    id: 'yamiryu', num: 356, name: 'ヤミリュウ', types: ['dragon', 'dark'], base: [82, 110, 84, 108, 80, 86],
+    abilities: ['late_bloom', 'dual_craft'], hidden: 'intimidate', catchRate: 45, expYield: 228, growth: 'slow', evYield: { atk: 1, spa: 1 },
+    style: 'mixed', coverage: ['fire', 'steel'], habitat: ['cave', 'mountain'], rarity: 'rare',
+    eggMoves: ['uraomote_giri', 'okure_uchi', 'nitou_no_mai', 'mochimono_otoshi', 'ryuu_todoroki'],
+    dex: { category: 'やみりゅうモンスター', height: 2.3, weight: 138.0, text: 'ふかい よるに めざめる くろい りゅう。 たたかいが ながびく ほど ぶつりも とくしゅも さえわたる。' },
+    art: 'A brooding obsidian-and-crimson twilight dragon with jagged crescent horns, dark plum wing membranes, and glowing amber eyes.',
+  },
+  // 残り 16 個性派単発枠
+  {
+    id: 'kanamori', num: 357, name: 'カナモリ', types: ['steel', 'rock'], base: [48, 94, 146, 54, 108, 40],
+    abilities: ['iron_core', 'stone_memory'], hidden: 'sturdy', catchRate: 60, expYield: 186, growth: 'medium_slow', evYield: { def: 2 },
+    style: 'defensive', coverage: ['ground', 'fighting'], habitat: ['cave', 'mountain'], rarity: 'uncommon',
+    eggMoves: ['tetsudaku_yari', 'ishibotoke_noroi', 'dosshiri_press', 'ukiishi_wana', 'okure_uchi'],
+    dex: { category: 'かなもりモンスター', height: 1.4, weight: 295.0, text: 'てつと いわが かさなりあった かたい まもりがみ。 たいりょくは ひくいが よろいは 鉄壁。' },
+    art: 'A compact fortress-like bronze-and-granite sentinel golem with layered interlocking shield plates and calm glowing amber eyes.',
+  },
+  {
+    id: 'yugedori', num: 358, name: 'ユゲドリ', types: ['water', 'flying'], base: [72, 68, 76, 102, 94, 94],
+    abilities: ['steam_veil', 'wind_keeper'], hidden: 'rain_dish', catchRate: 70, expYield: 188, growth: 'medium_fast', evYield: { spa: 1, spe: 1 },
+    style: 'special', coverage: ['ice', 'fire'], habitat: ['river', 'sky'], rarity: 'uncommon',
+    eggMoves: ['yuge_bakuhatsu', 'shizuku_uchi', 'hane_tatamu', 'kazamuki_gaeshi', 'kururin_turn'],
+    dex: { category: 'ゆげどりモンスター', height: 1.2, weight: 26.0, text: 'おんせんの ゆげに のって そらを まう しろい とり。 あつい きりを まとって ほのおを いなす。' },
+    art: 'An elegant white-and-teal hot-spring crane wrapped in swirling warm steam plumes with vermilion crown markings and serene poise.',
+  },
+  {
+    id: 'sabiwaka', num: 359, name: 'サビワカ', types: ['water', 'steel'], base: [58, 94, 106, 94, 84, 74],
+    abilities: ['rust_coat', 'dual_craft'], hidden: 'water_veil', catchRate: 65, expYield: 190, growth: 'medium_slow', evYield: { def: 1, atk: 1 },
+    style: 'mixed', coverage: ['ice', 'ground'], habitat: ['sea'], rarity: 'uncommon',
+    eggMoves: ['tetsudaku_yari', 'shizuku_uchi', 'suigin_shower', 'kururin_turn', 'uraomote_giri'],
+    dex: { category: 'さびわっかモンスター', height: 1.1, weight: 78.0, text: 'うみべの ふるい いかりに いのちが やどった。 さびた よろいで ぶつりと とくしゅを うけとめる。' },
+    art: 'A weathered sea-anchor automaton creature with oxidized copper-and-steel armor, barnacle accents, and flowing aquamarine water ribbons.',
+  },
+  {
+    id: 'tsuchikaze', num: 360, name: 'ツチカゼ', types: ['normal', 'ground'], base: [76, 100, 86, 62, 76, 86],
+    abilities: ['terrain_breaker', 'mire_step'], hidden: 'sand_force', catchRate: 75, expYield: 180, growth: 'medium_fast', evYield: { atk: 2 },
+    style: 'physical', coverage: ['rock', 'fighting'], habitat: ['field', 'mountain'], rarity: 'uncommon',
+    eggMoves: ['niwa_kuzushi', 'nukarumi_maki', 'ukiishi_wana', 'isami_mai', 'mikiri_step'],
+    dex: { category: 'つちかぜモンスター', height: 1.3, weight: 62.0, text: 'だいちを けって つちけむりを まきあげる のうさぎ。 フィールドごと けりくずして みちを ひらく。' },
+    art: 'A sandy-ochre and cream desert jackrabbit warrior with wide earthen-armored feet, wind-swept long ears, and energetic runner pose.',
+  },
+  {
+    id: 'kazeori', num: 361, name: 'カゼオリ', types: ['flying', 'fairy'], base: [55, 62, 68, 100, 96, 104],
+    abilities: ['wind_keeper', 'clean_exit'], hidden: 'serene_grace', catchRate: 70, expYield: 184, growth: 'fast', evYield: { spe: 2 },
+    style: 'special', coverage: ['psychic', 'electric'], habitat: ['sky', 'field'], rarity: 'uncommon',
+    eggMoves: ['kazamuki_gaeshi', 'hoshi_no_kakera', 'soyokaze_march', 'hane_tatamu', 'sora_souji'],
+    dex: { category: 'かぜおりモンスター', height: 0.9, weight: 11.0, text: 'そよかぜを リボンの ように あみこむ ようせいどり。 おいかぜを のこして かるく ひきさがる。' },
+    art: 'A delicate sky-blue and rose-white sylph bird with ribbon-like woven wind streamers trailing from its wings and bright cheerful eyes.',
+  },
+  {
+    id: 'mizuhasu', num: 362, name: 'ミズハス', types: ['grass', 'water'], base: [82, 74, 84, 96, 96, 78],
+    abilities: ['second_bloom', 'deep_root'], hidden: 'swift_swim', catchRate: 70, expYield: 190, growth: 'medium_slow', evYield: { spd: 1, spa: 1 },
+    style: 'special', coverage: ['ice', 'fairy'], habitat: ['river'], rarity: 'uncommon',
+    eggMoves: ['amagomori', 'shizuku_uchi', 'suitori_tane', 'hinata_gochisou', 'wakaba_niwa'],
+    dex: { category: 'みずはすモンスター', height: 1.2, weight: 38.0, text: 'きれいな いけに うかぶ はすの せいれい。 はなびらが ちっても すぐに にどざきの めが ひらく。' },
+    art: 'A serene pond-lotus kappa-spirit wearing a wide dew-glistening lotus leaf hat with blooming pink petals and gentle aqua body.',
+  },
+  {
+    id: 'dorogamo', num: 363, name: 'ドロガモ', types: ['ground', 'water'], base: [64, 92, 82, 92, 78, 84],
+    abilities: ['mire_step', 'dual_craft'], hidden: 'storm_drain', catchRate: 75, expYield: 182, growth: 'medium_fast', evYield: { atk: 1, spa: 1 },
+    style: 'mixed', coverage: ['ice', 'rock'], habitat: ['river', 'field'], rarity: 'uncommon',
+    eggMoves: ['nukarumi_maki', 'shizuku_uchi', 'kururin_turn', 'uraomote_giri', 'amagomori'],
+    dex: { category: 'どろがもモンスター', height: 1.0, weight: 32.0, text: 'ぬかるんだ かわべを すべるように すすむ かも。 どろと みずを まぜて わざを くりだす。' },
+    art: 'A cheerful mud-boots teal-and-umber wild duck creature with sleek water-repellent feathers, clay-splashed bill, and lively stride.',
+  },
+  {
+    id: 'kamakaze', num: 364, name: 'カマカゼ', types: ['bug', 'flying'], base: [50, 114, 62, 68, 66, 105],
+    abilities: ['thin_skin', 'molt_escape'], hidden: 'technician', catchRate: 65, expYield: 178, growth: 'medium_fast', evYield: { atk: 2 },
+    style: 'physical', coverage: ['fighting', 'dark'], habitat: ['forest', 'field'], rarity: 'uncommon',
+    eggMoves: ['kamikuiba', 'nukegara_gaeri', 'hirahira_gaeri', 'mikiri_step', 'inochi_kakehiki'],
+    dex: { category: 'かまかぜモンスター', height: 1.2, weight: 26.0, text: 'うすい はねと するどい かまで かぜを きる かまきり。 まもりを すてて いちげきに すべてを かける。' },
+    art: 'A razor-sleek emerald-and-ivory wind mantis with translucent swept scythe wings and coiled lightning-fast striking blades.',
+  },
+  {
+    id: 'hyousui', num: 365, name: 'ヒョウスイ', types: ['ice', 'water'], base: [60, 72, 76, 108, 96, 88],
+    abilities: ['frost_venom', 'steam_veil'], hidden: 'slush_rush', catchRate: 65, expYield: 188, growth: 'medium_slow', evYield: { spa: 2 },
+    style: 'special', coverage: ['poison', 'psychic'], habitat: ['snow', 'sea'], rarity: 'uncommon',
+    eggMoves: ['koori_tsubute', 'koori_dokubari', 'shizuku_uchi', 'yuge_bakuhatsu', 'amagomori'],
+    dex: { category: 'ひょうすいモンスター', height: 1.1, weight: 36.0, text: 'りゅうひょうの うみに すむ こおりの くらげ。 つめたい しぶきに かすかな どくを まぜて 放つ。' },
+    art: 'A luminous glacial-crystal sea-angel jellyfish with iridescent ice-cyan bell, trailing frosty violet filaments, and serene beauty.',
+  },
+  {
+    id: 'nekkogami', num: 366, name: 'ネッコガミ', types: ['grass', 'ground'], base: [62, 100, 108, 84, 92, 64],
+    abilities: ['deep_root', 'hazard_bloom'], hidden: 'sap_sipper', catchRate: 60, expYield: 192, growth: 'medium_slow', evYield: { def: 2 },
+    style: 'defensive', coverage: ['rock', 'poison'], habitat: ['forest'], rarity: 'rare',
+    eggMoves: ['nukarumi_maki', 'suitori_tane', 'ukiishi_wana', 'igaiga_baramaki', 'hinata_gochisou'],
+    dex: { category: 'ねっこがみモンスター', height: 1.6, weight: 140.0, text: 'ふるい もりの ねっこが あつまって うまれた まもりがみ。 わなを まくたび にわの ちからが めぶく。' },
+    art: 'A gnarled ancient root-spirit stag with dark cedar-bark antlers tangled in glowing moss, emerald lantern-heart, and earthy aura.',
+  },
+  {
+    id: 'fumibato', num: 367, name: 'フミバト', types: ['normal', 'psychic'], base: [60, 56, 68, 82, 82, 92],
+    abilities: ['clean_exit', 'first_guard'], hidden: 'natural_cure', catchRate: 90, expYield: 158, growth: 'fast', evYield: { spe: 2 },
+    style: 'special', coverage: ['fairy', 'flying'], habitat: ['village', 'sky'], rarity: 'uncommon',
+    eggMoves: ['kazamuki_gaeshi', 'hoshi_no_kakera', 'sutezerifu', 'hane_tatamu', 'ouen_yell'],
+    dex: { category: 'ふみばとモンスター', height: 0.7, weight: 9.5, text: 'とおくの まちへ てがみを とどける かしこい はと。 ようじを すませると さっと ひきかえす。' },
+    art: 'A tidy pearl-white and soft-indigo messenger pigeon carrying a tiny ribbon-tied scroll satchel with sparkling wise eyes.',
+  },
+  {
+    id: 'kurokobu', num: 368, name: 'クロコブ', types: ['fighting', 'dark'], base: [76, 112, 84, 62, 76, 86],
+    abilities: ['late_bloom', 'bold_stance'], hidden: 'defiant', catchRate: 60, expYield: 190, growth: 'medium_slow', evYield: { atk: 2 },
+    style: 'physical', coverage: ['steel', 'rock'], habitat: ['mountain', 'cave'], rarity: 'uncommon',
+    eggMoves: ['okure_uchi', 'mikiri_step', 'chikara_kurabe', 'mochimono_otoshi', 'kitae_naoshi'],
+    dex: { category: 'くろこぶしモンスター', height: 1.5, weight: 72.0, text: 'よるの どうじょうで きたえた くろい くまの ぶどうか。 あとから くりだす いちげきほど おもい。' },
+    art: 'A sturdy charcoal-and-crimson moon-bear fighter with white crescent chest mark, bandaged claws, and composed heavyweight boxing posture.',
+  },
+  {
+    id: 'kamenko', num: 369, name: 'カメンコ', types: ['normal', 'ghost'], base: [46, 70, 74, 88, 73, 84],
+    abilities: ['first_guard', 'echo_guard'], hidden: 'prankster', catchRate: 85, expYield: 156, growth: 'fast', evYield: { spa: 1, spe: 1 },
+    style: 'special', coverage: ['dark', 'fairy'], habitat: ['village', 'cave'], rarity: 'rare',
+    eggMoves: ['kagenui_no_ya', 'hikikomi_wave', 'sutezerifu', 'yurameku_hidama', 'madowashi_akari'],
+    dex: { category: 'おめんモンスター', height: 0.6, weight: 3.5, text: 'まつりの おめんに いたずらごころが やどった。 さいしょの いちげきは おめんで かるく うけながす。' },
+    art: 'A whimsical floating fox-festival ceramic mask spirit trailing white paper-shide ribbons and pale lavender ghostly hands.',
+  },
+  {
+    id: 'akagane', num: 370, name: 'アカガネ', types: ['steel', 'fire'], base: [72, 102, 102, 102, 78, 78],
+    abilities: ['rust_coat', 'iron_core'], hidden: 'flash_fire', catchRate: 50, expYield: 204, growth: 'medium_slow', evYield: { atk: 1, spa: 1 },
+    style: 'mixed', coverage: ['ground', 'rock'], habitat: ['volcano', 'cave'], rarity: 'rare',
+    eggMoves: ['tetsudaku_yari', 'hinoko_bashiri', 'yuge_bakuhatsu', 'uraomote_giri', 'dosshiri_press'],
+    dex: { category: 'あかがねモンスター', height: 1.6, weight: 190.0, text: 'あかく やけた どうの よろいを まとった かじやの せいれい。 たたかれるほど かたく あつくなる。' },
+    art: 'A glowing forged-copper and iron furnace knight creature with molten gold visor slits, anvil-like shoulder guards, and billowing ember sparks.',
+  },
+  {
+    id: 'suiryuu', num: 371, name: 'スイリュウ', types: ['water', 'dragon'], base: [98, 74, 96, 94, 82, 101],
+    abilities: ['first_guard', 'steam_veil'], hidden: 'swift_swim', catchRate: 45, expYield: 235, growth: 'slow', evYield: { hp: 1, spe: 1 },
+    style: 'special', coverage: ['ice', 'fairy'], habitat: ['sea', 'river'], rarity: 'rare',
+    eggMoves: ['shizuku_uchi', 'amagomori', 'yuge_bakuhatsu', 'ryuu_todoroki', 'kururin_turn'],
+    dex: { category: 'すいりゅうモンスター', height: 2.2, weight: 118.0, text: 'おおかわを さかのぼる すみきった みずの りゅう。 かたい うろこと はやさで どんな あらしも きりぬける。' },
+    art: 'A streamlined azure-and-pearl river serpent dragon with crystalline water-fin mane, swift agile curves, and calm regal expression.',
+  },
+  {
+    id: 'ginhime', num: 372, name: 'ギンヒメ', types: ['steel', 'fairy'], base: [92, 96, 98, 70, 87, 102],
+    abilities: ['bold_stance', 'iron_core'], hidden: 'star_charge', catchRate: 45, expYield: 235, growth: 'medium_slow', evYield: { def: 1, spe: 1 },
+    style: 'physical', coverage: ['fighting', 'ground'], habitat: ['mountain', 'sky'], rarity: 'rare',
+    eggMoves: ['tetsudaku_yari', 'mikiri_step', 'hoshi_no_kakera', 'tsukiyo_iyashi', 'isami_mai'],
+    dex: { category: 'ぎんひめモンスター', height: 1.5, weight: 64.0, text: 'ぎんの つるぎを たずさえる けだかい せいれい。 しなやかな はやさと かたい よろいで しょうめんから いどむ。' },
+    art: 'A noble silver-valkyrie fairy knight in sleek pearl-steel armor with pastel-rose cape ribbons and a slender crystalline rapier; graceful anime-cool.',
+  },
+
+  // ───────── 四季の準伝説 4 種（BST 580・フロンティア通常ルール出撃可）─────────
+  {
+    id: 'harukaze', num: 373, name: 'ハルカゼ', types: ['flying', 'fairy'], base: [104, 72, 102, 100, 92, 110],
+    abilities: ['wind_keeper'], hidden: 'first_guard', catchRate: 3, expYield: 261, growth: 'slow', evYield: { spe: 3 },
+    style: 'special', coverage: ['psychic', 'grass'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['kazamuki_gaeshi', 'hoshi_no_kakera', 'soyokaze_march', 'hane_tatamu', 'tsukiyo_iyashi'],
+    dex: { category: 'はるかぜモンスター', height: 2.0, weight: 58.0, text: 'トコハルに はるを はこぶ かぜの まもりがみ。 やわらかな そよかぜで まわりを まもりつづける。' },
+    art: 'A radiant spring wind deity shaped like a soaring sakura-and-ivory phoenix-deer with flowing pastel-pink breeze ribbons and golden antlers.',
+  },
+  {
+    id: 'natsuboshi', num: 374, name: 'ナツボシ', types: ['fire', 'electric'], base: [96, 106, 98, 96, 74, 110],
+    abilities: ['star_charge'], hidden: 'dual_craft', catchRate: 3, expYield: 261, growth: 'slow', evYield: { spe: 3 },
+    style: 'mixed', coverage: ['fighting', 'steel'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['hinoko_bashiri', 'raika_no_tsuchi', 'inazuma_gaeri', 'uraomote_giri', 'nitou_no_mai'],
+    dex: { category: 'なつぼしモンスター', height: 2.1, weight: 96.0, text: 'まなつの らいうんと ともに あらわれる ほしの しし。 ほのおと いなずまを かわるがわる まとって かける。' },
+    art: 'A blazing summer storm-lion deity with solar-crimson mane crackling with golden lightning arcs, star-etched bronze pauldrons, dynamic anime-cool.',
+  },
+  {
+    id: 'akitsuyu', num: 375, name: 'アキツユ', types: ['water', 'poison'], base: [106, 74, 104, 96, 94, 106],
+    abilities: ['steam_veil'], hidden: 'frost_venom', catchRate: 3, expYield: 261, growth: 'slow', evYield: { hp: 2, spe: 1 },
+    style: 'special', coverage: ['ice', 'grass'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['shizuku_uchi', 'amagomori', 'suigin_shower', 'yuge_bakuhatsu', 'kururin_turn'],
+    dex: { category: 'あきつゆモンスター', height: 1.9, weight: 74.0, text: 'あきの あさぎりを まとって かわを めぐる しずくの かみ。 きよらかな みずと どくの つゆを あやつる。' },
+    art: 'An enigmatic autumn mist-serpent deity draped in deep indigo-and-amethyst dew robes, translucent water veil, and crimson maple-crest fins.',
+  },
+  {
+    id: 'fuyugane', num: 376, name: 'フユガネ', types: ['ice', 'steel'], base: [96, 108, 118, 92, 86, 80],
+    abilities: ['iron_core'], hidden: 'rust_coat', catchRate: 3, expYield: 261, growth: 'slow', evYield: { def: 3 },
+    style: 'mixed', coverage: ['ground', 'fighting'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['koori_tsubute', 'tetsudaku_yari', 'dosshiri_press', 'okure_uchi', 'koori_wari_no_tsuno'],
+    dex: { category: 'ふゆがねモンスター', height: 2.4, weight: 280.0, text: 'いてつく ゆきやまを まもる こおりと はがねの きょじん。 どんな ほのおにも ゆるがない じくを もつ。' },
+    art: 'A monumental winter-iron stag-colossus forged of glacial diamond ice and matte silver steel plates, frosty mist rising from its shoulders.',
+  },
+
+  // ───────── 看板伝説 2 種（BST 680・フロンティア無制限枠）─────────
+  {
+    id: 'tokoharuo', num: 377, name: 'トコハル', types: ['grass', 'dragon'], base: [112, 116, 108, 116, 112, 116],
+    abilities: ['second_bloom'], hidden: 'deep_root', catchRate: 3, expYield: 306, growth: 'slow', evYield: { spa: 2, spe: 1 },
+    style: 'mixed', coverage: ['fairy', 'fire'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['niwa_kuzushi', 'nitou_no_mai', 'uraomote_giri', 'hinata_gochisou', 'ryuu_todoroki'],
+    dex: { category: 'とこはるモンスター', height: 3.4, weight: 240.0, text: 'とわの はるを よびこむ せいめいの おおりゅう。 かれた だいちも ひとたび とべば はなが さきみだれる。' },
+    art: 'A breathtaking colossal emerald-and-gold eternal-spring dragon deity with blossoming cherry-branch antlers, luminous jade wings, and swirling petal aura.',
+  },
+  {
+    id: 'meguriboshi', num: 378, name: 'メグリホシ', types: ['steel', 'psychic'], base: [108, 102, 122, 128, 114, 106],
+    abilities: ['star_charge'], hidden: 'iron_core', catchRate: 3, expYield: 306, growth: 'slow', evYield: { spa: 3 },
+    style: 'special', coverage: ['electric', 'fairy'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['hoshi_no_kakera', 'tetsudaku_yari', 'kazamuki_gaeshi', 'niwa_kuzushi', 'sakasama_heya'],
+    dex: { category: 'めぐりほしモンスター', height: 3.2, weight: 310.0, text: 'ほしの めぐりと ときの わを つかさどる てんたいの まもりがみ。 ぎんの わっかが うちゅうの ひかりを あつめる。' },
+    art: 'A majestic celestial armillary-sphere dragon-automaton deity of polished platinum, sapphire star-core chest, and concentric rotating golden orbit rings.',
+  },
+
+  // ───────── 幻・異界枠 4 種（BST 600・フロンティア無制限枠）─────────
+  {
+    id: 'utsurigi', num: 379, name: 'ウツリギ', types: ['ghost', 'normal'], base: [100, 100, 100, 100, 100, 100],
+    abilities: ['echo_guard'], hidden: 'clean_exit', catchRate: 3, expYield: 270, growth: 'medium_slow', evYield: { hp: 3 },
+    style: 'mixed', coverage: ['fairy', 'psychic'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['kagenui_no_ya', 'kazamuki_gaeshi', 'sutezerifu', 'uraomote_giri', 'hikikomi_wave'],
+    dex: { category: 'うつろいモンスター', height: 1.0, weight: 12.0, text: 'うつろいの いせきの おくに ひそむ まぼろしの せいれい。 すべての わざの よいんを まもりに かえる。' },
+    art: 'A mysterious small floating porcelain-and-mist spirit guardian wearing a pale gold crescent halo, drifting ribbon sleeves, and luminous violet eyes.',
+  },
+  {
+    id: 'kageroi', num: 380, name: 'カゲロイ', types: ['fire', 'ice'], base: [72, 114, 76, 122, 92, 124],
+    abilities: ['steam_veil'], hidden: 'thin_skin', catchRate: 3, expYield: 270, growth: 'slow', evYield: { spe: 3 },
+    style: 'mixed', coverage: ['electric', 'psychic'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['hinoko_bashiri', 'koori_tsubute', 'yuge_bakuhatsu', 'uraomote_giri', 'inochi_kakehiki'],
+    dex: { category: 'かげろうモンスター', height: 1.7, weight: 48.0, text: 'ほのおと こおりが まじわる はざまに あらわれる げんそうの とり。 あつい ゆげで すがたを くらます。' },
+    art: 'An ethereal twin-element mirage phoenix with one wing of crimson solar flame and the other of translucent glacier crystal, shrouded in shimmering silver steam.',
+  },
+  {
+    id: 'suigetsu', num: 381, name: 'スイゲツ', types: ['water', 'ghost'], base: [102, 74, 104, 112, 100, 108],
+    abilities: ['first_guard'], hidden: 'echo_guard', catchRate: 3, expYield: 270, growth: 'slow', evYield: { spa: 2, spe: 1 },
+    style: 'special', coverage: ['ice', 'fairy'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['shizuku_uchi', 'kagenui_no_ya', 'amagomori', 'tsukiyo_iyashi', 'kururin_turn'],
+    dex: { category: 'すいげつモンスター', height: 1.6, weight: 32.0, text: 'みなもに うつる つきから うまれた まぼろしの れいじゅう。 さいしょの いちげきは みなものように すりぬける。' },
+    art: 'A luminous moonlit water-fox spirit with liquid silver-blue reflection fur, floating pale crescent moon mirror behind its neck, and serene astral gaze.',
+  },
+  {
+    id: 'kotowari', num: 382, name: 'コトワリ', types: ['fighting', 'psychic'], base: [90, 116, 94, 116, 88, 96],
+    abilities: ['dual_craft'], hidden: 'terrain_breaker', catchRate: 3, expYield: 270, growth: 'slow', evYield: { atk: 1, spa: 2 },
+    style: 'mixed', coverage: ['dark', 'steel'], habitat: ['special'], rarity: 'special',
+    eggMoves: ['shinkuu_no_ya', 'niwa_kuzushi', 'nitou_no_mai', 'mikiri_step', 'chikara_kurabe'],
+    dex: { category: 'ことわりモンスター', height: 1.8, weight: 76.0, text: 'たたかいの ことわりを きわめた いせきの けんじゃ。 ぶつりと とくしゅを ひとつの ながれとして うちだす。' },
+    art: 'A composed floating martial-sage construct robed in ivory, indigo, and gold geometric bands, twin glowing energy gauntlets balanced in tranquil symmetry.',
+  },
+];

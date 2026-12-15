@@ -6,6 +6,7 @@
  * 出現の 抽選に まぜるのは overworld/fieldEncounter.ts。
  */
 import { SPECIES } from '../data/species';
+import { TOKOHARU_RIFT_BASE_SPECIES } from '../data/tokoharuObtain';
 import { currentClock } from '../game/clock';
 import { dailyRandom } from '../game/weather';
 import type { SaveData } from '../save/save';
@@ -26,6 +27,8 @@ export interface Outbreak {
 
 /** 出現の うち 大量発生の 種族に なる わりあい */
 export const OUTBREAK_SHARE = 0.5;
+/** トコハルの 裂け目（クリア後・日替わり）の 出現わりあい */
+export const TOKOHARU_RIFT_SHARE = 0.3;
 /** 2 か所に なる 日の わりあい */
 const TWO_SITES = 0.4;
 
@@ -138,4 +141,48 @@ export function outbreakNames(save: SaveData, now?: Date): { place: string; name
     place: hasMap(o.map) ? getMapDef(o.map).name : o.map,
     name: SPECIES[o.species]?.name ?? o.species,
   }));
+}
+
+/**
+ * その 日の「トコハルの 裂け目」（第 3 地方の 珍しい たね・単発種族が ミハテの どこか 1 か所に 迷いこむ）。
+ * 証 8 こ（または クリア後）から 発生。既存の ミハテ大量発生（dailyOutbreaks）には 影響しない。
+ */
+export function dailyTokoharuOutbreak(day: number, areas: readonly MihateArea[] = MIHATE_AREAS): Outbreak | null {
+  const cands = outbreakCandidates(8, areas);
+  if (!cands.length || !TOKOHARU_RIFT_BASE_SPECIES.length) return null;
+  const c = cands[Math.floor(dailyRandom(day, 'tokoharu:map') * cands.length)];
+  const sp = TOKOHARU_RIFT_BASE_SPECIES[Math.floor(dailyRandom(day, 'tokoharu:sp') * TOKOHARU_RIFT_BASE_SPECIES.length)];
+  const min = Math.max(18, Math.min(...c.slots.map((r) => r.min)));
+  const max = Math.max(min + 4, Math.max(...c.slots.map((r) => r.max)));
+  return { map: c.map, species: sp, place: c.place, min, max };
+}
+
+/** きょうの トコハルの 裂け目（ミハテ編で 証 8 こ 以上 または クリア後） */
+export function todaysTokoharuOutbreak(save: SaveData, now: Date = new Date()): Outbreak | null {
+  if (save.campaign !== 'mihate') return null;
+  if (save.badges.length < 8 && !save.flags.mh_game_clear) return null;
+  return dailyTokoharuOutbreak(currentClock(save, now).day);
+}
+
+/** その マップの トコハルの 裂け目（なければ null） */
+export function tokoharuOutbreakOn(save: SaveData, mapId: string, now?: Date): Outbreak | null {
+  const o = todaysTokoharuOutbreak(save, now);
+  return o && o.map === mapId ? o : null;
+}
+
+/** トコハルの 裂け目 抽選（table に いなくても 迷いこみ枠として 出現する） */
+export function rollTokoharuOutbreak(o: Outbreak | null, place: OutbreakPlace, rng: () => number = Math.random):
+  { species: string; level: number } | null {
+  if (!o || o.place !== place) return null;
+  if (rng() >= TOKOHARU_RIFT_SHARE) return null;
+  return { species: o.species, level: o.min + Math.floor(rng() * (o.max - o.min + 1)) };
+}
+
+/** トコハルの 裂け目 告知文 */
+export function tokoharuOutbreakLine(save: SaveData, now?: Date): string | null {
+  const o = todaysTokoharuOutbreak(save, now);
+  if (!o) return null;
+  const place = hasMap(o.map) ? getMapDef(o.map).name : o.map;
+  const name = SPECIES[o.species]?.name ?? o.species;
+  return `${place}に とおくの ちほうの\n${name}が まよいこんで いる らしい`;
 }

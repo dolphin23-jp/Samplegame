@@ -57,6 +57,15 @@ export interface Volatile {
   balloonPopped?: boolean;
   /** まわりだす: 自分の 風技による とくこう +1 を この 場出しで 使ったか */
   mawaridasuUsed?: boolean;
+  /** トコハル: りょうとうづかい（直前の攻撃分類）/ ほしあつめ / おくれざき / みきりステップ / 影縫い / ひきこみ / 薄い殻 / うつせみ待機 */
+  lastCat?: 'phys' | 'spec';
+  starCharged?: boolean;
+  lateHit?: boolean;
+  parryPrio?: boolean;
+  noPrio?: number;
+  delayed?: boolean;
+  shellGuard?: boolean;
+  moltPending?: boolean;
 }
 
 export function freshVolatile(): Volatile {
@@ -91,8 +100,8 @@ export interface SideState {
   active: Combatant | null;
   /** 場の モンスター（シングルは 1 つ、ダブルは 2 つ。あいた 場所は null） */
   slots: (Combatant | null)[];
-  /** crack: ひびわれのち（本編。engine/mihate.ts）、web: ねばねばネット */
-  hazards: { rocks: boolean; spikes: number; tspikes: number; crack?: boolean; web?: boolean };
+  /** crack: ひびわれのち（本編。engine/mihate.ts）、web: ねばねばネット、mire: ぬかるみ（トコハル） */
+  hazards: { rocks: boolean; spikes: number; tspikes: number; crack?: boolean; web?: boolean; mire?: boolean };
   reflect: number;
   lightScreen: number;
   tailwind: number;
@@ -105,6 +114,10 @@ export interface SideState {
   /** 第 3 幕の 場の 状態（まもりのしめなわ・こころのちず。engine/mihateAct3.ts） */
   shimenawa?: number;
   mindMap?: number;
+  /** トコハル: ひきぎわ（次の交代先の設置無効）/ ぬけがらがえりの殻 / かぜよみ延長回数 */
+  cleanExit?: boolean;
+  shellGuardNext?: boolean;
+  windKept?: number;
 }
 
 /** いまの フィールド（画面は Battle.terrain をそのまま 表示する） */

@@ -6,6 +6,7 @@
  */
 import type { SpeciesData } from './schema';
 import { MIHATE_SPECIES_LIST } from './speciesMihate';
+import { TOKOHARU_SPECIES_LIST } from './speciesTokoharu';
 
 export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 最初の 3 匹（さとやまの村の研究所）─────────
@@ -101,7 +102,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kororin', num: 13, name: 'コロリン', types: ['normal'], base: [50, 48, 42, 35, 42, 68],
     abilities: ['pickup', 'run_away'], hidden: 'thick_fat', catchRate: 255, expYield: 52, growth: 'medium_fast', evYield: { spe: 1 },
-    evo: [{ to: 'nebukuro', level: 20 }], style: 'physical', coverage: ['grass'], habitat: ['village', 'field'], rarity: 'common',
+    evo: [{ to: 'nebukuro', level: 20 }, { to: 'mayudokoro', item: 'moon_stone', campaign: 'mihate' }], style: 'physical', coverage: ['grass'], habitat: ['village', 'field'], rarity: 'common',
     dex: { category: 'おむすびモンスター', height: 0.2, weight: 1.2, text: 'おむすびが だいすき。 ころがる おむすびを おいかけて あなに とびこむ すがたが よく みられる。' },
     art: 'A round little dormouse with fluffy beige fur, oversized round ears, a curled fluffy tail and huge sleepy eyes, hugging a tiny rice ball. Very cute.',
   },
@@ -170,7 +171,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'moguta', num: 22, name: 'モグタ', types: ['ground'], base: [55, 65, 55, 30, 35, 45],
     abilities: ['sand_rush', 'hyper_cutter'], hidden: 'tough_claws', catchRate: 210, expYield: 56, growth: 'medium_fast', evYield: { atk: 1 },
-    evo: [{ to: 'kuwamogu', level: 26 }], style: 'physical', coverage: ['normal', 'rock'], habitat: ['field', 'cave'], rarity: 'common',
+    evo: [{ to: 'kuwamogu', level: 26 }, { to: 'yukimogura', item: 'ice_stone', campaign: 'mihate' }], style: 'physical', coverage: ['normal', 'rock'], habitat: ['field', 'cave'], rarity: 'common',
     dex: { category: 'もぐらモンスター', height: 0.3, weight: 5.0, text: 'はたけの したに トンネルを ほる。 ときどき かおを だしては まぶしそうに めを ほそめる。' },
     art: 'A plump little mole with velvety brown fur, a pink star-shaped nose, big shovel paws and tiny squinting eyes under round goggles. Cute and earthy.',
   },
@@ -200,7 +201,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'henoheno', num: 26, name: 'ヘノヘノ', types: ['grass', 'ghost'], base: [82, 62, 92, 126, 98, 45],
     abilities: ['insomnia', 'own_tempo'], hidden: 'tinted_lens', catchRate: 45, expYield: 175, growth: 'medium_fast', evYield: { spa: 2 },
-    style: 'special', coverage: ['dark', 'psychic'], habitat: ['field', 'village'], rarity: 'rare',
+    evo: [{ to: 'kuchihate', item: 'dusk_stone', campaign: 'mihate' }], style: 'special', coverage: ['dark', 'psychic'], habitat: ['field', 'village'], rarity: 'rare',
     eggMoves: ['sakasama_heya', 'hisohiso_sakusen', 'suitori_tane', 'hitodama_asobi', 'yurameku_hidama'],
     dex: { category: 'かかしモンスター', height: 1.6, weight: 8.0, text: 'ゆうぐれの たんぼに たつ かかしに やどった。 かおの らくがきが かわると きもちも かわるらしい。' },
     art: 'A spooky-cute scarecrow with a straw-stuffed body, a patched kimono, a round cloth face with a simple doodled smile and a straw hat, floating slightly among ghostly blue wisps. Straw yellow, indigo and pale blue; whimsical.',
@@ -209,14 +210,14 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'komaneki', num: 27, name: 'コマネキ', types: ['normal'], base: [50, 45, 45, 55, 50, 45],
     abilities: ['pickup', 'technician'], hidden: 'super_luck', catchRate: 190, expYield: 56, growth: 'fast', evYield: { spa: 1 },
-    evo: [{ to: 'fukumaneki', friendship: 220 }], style: 'special', coverage: ['fairy'], habitat: ['city', 'village'], rarity: 'common',
+    evo: [{ to: 'fukumaneki', friendship: 220 }, { to: 'kagegatana', item: 'dusk_stone', campaign: 'mihate' }], style: 'special', coverage: ['fairy'], habitat: ['city', 'village'], rarity: 'common',
     dex: { category: 'まねきモンスター', height: 0.3, weight: 2.0, text: 'みせさきで かたてを あげて おきゃくを よぶ。 よばれた ひとは なぜか ついつい かいものを する。' },
     art: 'A small round white kitten with calico patches, one paw raised in a beckoning wave, a red collar with a little golden bell and big round eyes. Lucky-charm cute.',
   },
   {
     id: 'fukumaneki', num: 28, name: 'フクマネキ', types: ['normal', 'fairy'], base: [95, 50, 75, 92, 95, 48],
     abilities: ['technician', 'prankster'], hidden: 'super_luck', catchRate: 45, expYield: 220, growth: 'fast', evYield: { spa: 2 },
-    prevo: 'komaneki', style: 'special', coverage: ['electric', 'psychic'], habitat: ['city'], rarity: 'rare',
+    evo: [{ to: 'oofuku', item: 'shiny_stone', campaign: 'mihate' }], prevo: 'komaneki', style: 'special', coverage: ['electric', 'psychic'], habitat: ['city'], rarity: 'rare',
     eggMoves: ['bikkuri_pachin', 'mouichido', 'wakeaikko', 'anshin_kane', 'sakasama_heya'],
     dex: { category: 'しょうふくモンスター', height: 0.9, weight: 12.0, text: 'もちあげた てを ふると こがねいろの ひかりが ふりそそぐ。 この モンスターが いる みせは はんじょうする。' },
     art: 'A plump, regal calico cat sitting upright with a raised beckoning paw, a golden oval coin charm, a red bib with a big bell and a gentle smile. White, red and gold palette; lucky and cute.',
@@ -329,7 +330,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'itomaki', num: 43, name: 'イトマキ', types: ['bug'], base: [52, 55, 52, 40, 42, 44],
     abilities: ['swarm', 'insomnia'], hidden: 'sniper', catchRate: 200, expYield: 54, growth: 'medium_fast', evYield: { atk: 1 },
-    evo: [{ to: 'ayatori', level: 24 }], style: 'physical', coverage: ['dark', 'poison'], habitat: ['forest'], rarity: 'common',
+    evo: [{ to: 'ayatori', level: 24 }, { to: 'hiitomaki', item: 'fire_stone', campaign: 'mihate' }], style: 'physical', coverage: ['dark', 'poison'], habitat: ['forest'], rarity: 'common',
     dex: { category: 'いとまきモンスター', height: 0.2, weight: 0.6, text: 'おしりから だした いとを くるくる まきとって ボールに する。 その いとだまで あそぶのが すき。' },
     art: 'A tiny round spider with a fuzzy lilac body striped like a wound thread spool, six short legs, a ball of silver thread and big curious eyes. Cute.',
   },
@@ -406,7 +407,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'jariko', num: 53, name: 'ジャリコ', types: ['rock'], base: [50, 60, 70, 25, 35, 40],
     abilities: ['sturdy', 'rock_head'], hidden: 'sand_force', catchRate: 200, expYield: 55, growth: 'medium_slow', evYield: { def: 1 },
-    evo: [{ to: 'kiraseki', level: 22 }], style: 'physical', coverage: ['ground', 'electric'], habitat: ['cave', 'mountain'], rarity: 'common',
+    evo: [{ to: 'kiraseki', level: 22 }, { to: 'iouseki', item: 'dusk_stone', campaign: 'mihate' }], style: 'physical', coverage: ['ground', 'electric'], habitat: ['cave', 'mountain'], rarity: 'common',
     dex: { category: 'じゃりモンスター', height: 0.3, weight: 15.0, text: 'こうどうの すみで じゃりに まぎれて ねむる。 ふまれても へっちゃらで ころころ わらう。' },
     art: 'A small round grey pebble creature with a few tiny glittering crystal flecks, stubby arms, a sleepy face and dust on its head. Cute.',
   },
@@ -608,7 +609,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'horafuki', num: 79, name: 'ホラフキ', types: ['normal', 'rock'], base: [92, 55, 115, 128, 80, 35],
     abilities: ['sturdy', 'mega_launcher'], hidden: 'competitive', catchRate: 75, expYield: 175, growth: 'medium_fast', evYield: { def: 1, spa: 1 },
-    style: 'special', coverage: ['water', 'ground'], habitat: ['beach'], rarity: 'uncommon',
+    evo: [{ to: 'oobora', item: 'water_stone', campaign: 'mihate' }], style: 'special', coverage: ['water', 'ground'], habitat: ['beach'], rarity: 'uncommon',
     eggMoves: ['uzumaki_hadou', 'touki_hadou', 'yamiiro_wave', 'hibikiwataru_koe', 'ukiishi_wana'],
     dex: { category: 'ほらがいモンスター', height: 0.8, weight: 30.0, text: 'かいがらを ふいて おおきな おとを ならし じぶんは うみの おうだと いいはる。 じつは こわがり。' },
     art: 'A hermit creature living in a large spiral conch shell, with a puffed-up chest, a big boastful grin and sound waves blasting from the shell horn. Sand beige, coral and pearl; comedic and cute.',
@@ -882,7 +883,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   {
     id: 'kohakubane', num: 114, name: 'コハクバネ', types: ['rock', 'bug'], base: [66, 122, 82, 48, 64, 118],
     abilities: ['compound_eyes', 'sniper'], hidden: 'tinted_lens', catchRate: 45, expYield: 185, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
-    style: 'physical', coverage: ['flying', 'ground'], habitat: ['ruins'], rarity: 'special',
+    evo: [{ to: 'kohakuou', item: 'sun_stone', campaign: 'mihate' }], style: 'physical', coverage: ['flying', 'ground'], habitat: ['ruins'], rarity: 'special',
     eggMoves: ['hirahira_gaeri', 'iwadama_rensha', 'ookabuto_zuki', 'ukiishi_wana', 'isami_mai'],
     dex: { category: 'こはくモンスター', height: 1.6, weight: 45.0, text: 'こはくに とじこめられて いた おおむかしの むし。 こはくいろの はねで くうちゅうを すいすい すべる。' },
     art: 'A giant prehistoric dragonfly with four amber-glass wings veined with gold, a rock-armored segmented body, large faceted eyes and a slender tail. Amber, gold and stone brown; anime-cool.',
@@ -1179,6 +1180,6 @@ export const SPECIES_LIST: SpeciesData[] = [
 ];
 
 /** 体験版（SPECIES_LIST）と 本編の 新しい 種族・地方の姿（speciesMihate.ts）を あわせた 全部 */
-export const ALL_SPECIES_LIST: SpeciesData[] = [...SPECIES_LIST, ...MIHATE_SPECIES_LIST];
+export const ALL_SPECIES_LIST: SpeciesData[] = [...SPECIES_LIST, ...MIHATE_SPECIES_LIST, ...TOKOHARU_SPECIES_LIST];
 
 export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(ALL_SPECIES_LIST.map((s) => [s.id, s]));

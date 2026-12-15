@@ -120,6 +120,8 @@ export class Battle {
   caughtMon: Monster | null = null;
   /** 戦闘中にレベルが上がったモンスター（進化の確認用） */
   readonly leveled = new Set<string>();
+  /** 1 戦闘に 1 度だけの トコハル特性（うつせみ・かえりざき）の使用済み記録 */
+  readonly tokoharuUsed = new Set<string>();
   // ---- ここから 下は 内部の 状態（分けた ファイル turn.ts などからも さわる。format を のぞき、外からは つかわない）
   /** 相手 1 匹ずつ、その相手と戦った味方（経験値の分配用） */
   participants = new Set<number>();

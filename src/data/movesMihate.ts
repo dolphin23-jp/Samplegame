@@ -13,6 +13,7 @@ import { MOVES_MIHATE_ACT1 } from './movesMihateAct1';
 import { MOVES_MIHATE_ACT2 } from './movesMihateAct2';
 import { MOVES_MIHATE_ACT3 } from './movesMihateAct3';
 import { MOVES_MIHATE_SHARED } from './movesMihateShared';
+import { MOVES_TOKOHARU } from './movesTokoharu';
 import type { MoveData } from './schema';
 
 export const MOVES_V2: MoveData[] = [
@@ -73,4 +74,6 @@ export const MOVES_V2: MoveData[] = [
   ...MOVES_MIHATE_SHARED,
   // 第 3 幕と クリア後（霧の群島・天のふち高地・消された島・うつろいの遺跡・伝説と幻）
   ...MOVES_MIHATE_ACT3,
+  // 第 3 地方（トコハル）の 新しい 技（25 種。すべて extraOnly: true）
+  ...MOVES_TOKOHARU,
 ];

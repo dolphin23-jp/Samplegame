@@ -10,6 +10,7 @@ import { boost, damage, heal, setStatus, TERRAIN_END, tryStatus, WEATHER_END } f
 import { checkFaints } from './faint';
 import { endSideV2, endTurnV2, SAND_IMMUNE_V2 } from './mihate';
 import type { Combatant, Side } from './state';
+import { endTurnTokoharu, keepsSideTimersTokoharu } from './tokoharu';
 
 export function endOfTurn(b: Battle): void {
   b.acting = null;
@@ -94,6 +95,7 @@ export function endOfTurn(b: Battle): void {
     }
     if (c.v.roost) { c.v.roost = false; c.types = [...speciesOf(c.mon).types]; }
     endTurnV2(b, c);
+    endTurnTokoharu(b, c);
     c.v.protect = false;
     c.v.endure = false;
     if (c.v.lastMove && !['protect', 'endure', 'spread_guard'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;
@@ -103,9 +105,11 @@ export function endOfTurn(b: Battle): void {
   for (const s of [0, 1] as Side[]) {
     const sd = b.sides[s];
     sd.spreadGuard = false;
-    if (sd.reflect > 0 && --sd.reflect === 0) b.msg(`${b.sideName(s)}の ぶつりの かべが きえた。`);
-    if (sd.lightScreen > 0 && --sd.lightScreen === 0) b.msg(`${b.sideName(s)}の とくしゅの かべが きえた。`);
-    if (sd.tailwind > 0 && --sd.tailwind === 0) b.msg(`${b.sideName(s)}の おいかぜが やんだ。`);
+    if (!keepsSideTimersTokoharu(b, s)) {
+      if (sd.reflect > 0 && --sd.reflect === 0) b.msg(`${b.sideName(s)}の ぶつりの かべが きえた。`);
+      if (sd.lightScreen > 0 && --sd.lightScreen === 0) b.msg(`${b.sideName(s)}の とくしゅの かべが きえた。`);
+      if (sd.tailwind > 0 && --sd.tailwind === 0) b.msg(`${b.sideName(s)}の おいかぜが やんだ。`);
+    }
     endSideV2(b, s);
   }
   if (b.field.trickRoom > 0 && --b.field.trickRoom === 0) b.msg('ゆがんだ くうかんが もとに もどった！');

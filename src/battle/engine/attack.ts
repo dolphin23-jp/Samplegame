@@ -15,6 +15,7 @@ import { checkFaints } from './faint';
 import { beforeAttack, chanceOf, hitRange, keepsItem, onHit } from './mihate';
 import { freshBoosts, type Combatant } from './state';
 import { switchTo } from './switching';
+import { absorbsTokoharu, contactTokoharu, onHitTokoharu } from './tokoharu';
 
 const CONTACT_PUNISH = new Set(['rough_skin', 'iron_barbs']);
 
@@ -167,6 +168,7 @@ function absorbs(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: Type
   if (type === 'poison' && ab === 'dokumi') return catchIt({ spa: 1 });
   if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
   if (mv.flags?.includes('sound') && ab === 'soundproof') { b.reveal(t); b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return true; }
+  if (absorbsTokoharu(b, t, mv, type)) return true;
   return false;
 }
 
@@ -203,7 +205,10 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
   if (!multi) recoilAndOrb(b, c, mv, dealt);
   // 接触の特性・持ち物（みがわりに 吸われた ときは 起きない）
   if (directDealt > 0 && mv.flags?.includes('contact') && !isFainted(c.mon)) contactEffects(b, c, t);
-  if (directDealt > 0) onHit(b, c, t, mv, directDealt);
+  if (directDealt > 0) {
+    onHit(b, c, t, mv, directDealt);
+    onHitTokoharu(b, c, t, mv, directDealt);
+  }
   // 受けたときの特性
   if (directDealt > 0 && !isFainted(t.mon)) {
     if (t.ability === 'weak_armor' && mv.cat === 'phys') { b.reveal(t); boost(b, t, { def: -1, spe: 2 }, true); }
@@ -240,6 +245,7 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
     case 'recharge':
     case 'explosion':
     case 'pivot':
+    case 'shell_pivot':
       if (!multi) userSpecial(b, c, mv);
       break;
     case 'fake_out': {
@@ -248,11 +254,17 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
       break;
     }
   }
+  // うつせみ: 致死攻撃を耐えたあとに即控えと交代
+  if (t.v.moltPending) {
+    t.v.moltPending = false;
+    if (!isFainted(t.mon)) triggerPivot(b, t);
+  }
   if (!multi) checkFaints(b, c, t);
 }
 
-/** 交代技（とんぼ返り・すてゼリフ）の 交代処理 */
+/** 交代技（とんぼ返り・すてゼリフ・ぬけがらがえり・うつせみ）の 交代処理 */
 export function triggerPivot(b: Battle, c: Combatant): void {
+  if (c.ability === 'clean_exit') { b.reveal(c); b.sides[c.side].cleanExit = true; }
   if (b.isDouble) {
     if (isFainted(c.mon) || !b.benchOf(c.side, c.slot).length) return;
     if (c.side === 0 && !b.isPartnerMon(c)) { b.pendingPivot = 0; b.pivotSlot = c.slot; } else {
@@ -276,8 +288,8 @@ function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
     case 'rapid_spin':
       if (!isFainted(c.mon)) {
         const h = b.sides[c.side].hazards;
-        if (h.rocks || h.spikes || h.tspikes || h.crack || h.web || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
-        h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; h.web = false; c.v.leechSeed = false;
+        if (h.rocks || h.spikes || h.tspikes || h.crack || h.web || h.mire || c.v.leechSeed) b.msg(`${b.nameOf(c)}は まわりの ものを はらいのけた！`);
+        h.rocks = false; h.spikes = 0; h.tspikes = 0; h.crack = false; h.web = false; h.mire = false; c.v.leechSeed = false;
         boost(b, c, { spe: 1 }, true);
       }
       break;
@@ -289,6 +301,12 @@ function userSpecial(b: Battle, c: Combatant, mv: MoveData): void {
       break;
     case 'pivot':
       triggerPivot(b, c);
+      break;
+    case 'shell_pivot':
+      if (!isFainted(c.mon)) {
+        b.sides[c.side].shellGuardNext = true;
+        triggerPivot(b, c);
+      }
       break;
   }
 }
@@ -332,6 +350,7 @@ function contactEffects(b: Battle, c: Combatant, t: Combatant): void {
     if (ok) b.reveal(t);
   }
   if (ab === 'stamina' && !isFainted(t.mon)) { b.reveal(t); boost(b, t, { def: 1 }, true); }
+  contactTokoharu(b, c, t);
 }
 
 function secondary(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
