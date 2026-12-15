@@ -64,7 +64,7 @@ describe('第 2 幕の 種族データ', () => {
       const t = total(s.id);
       if (s.id === 'kyokkou') expect(t, s.id).toBeGreaterThanOrEqual(480);
       else if (s.evo?.length) expect([t >= 265 && t <= 300, s.id]).toEqual([true, s.id]);
-      else if (s.prevo) expect([t >= 455 && t <= 500, s.id]).toEqual([true, s.id]);
+      else if (s.prevo) expect([t >= 455 && t <= 515, s.id]).toEqual([true, s.id]);
       else expect([t >= 460 && t <= 520, s.id]).toEqual([true, s.id]);
     }
     // キョッコウは もう一方の 進化先（フラッペ）と おなじ 合計

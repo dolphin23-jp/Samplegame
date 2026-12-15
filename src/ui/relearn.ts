@@ -7,7 +7,7 @@
 import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
-import { learnsetOf } from '../data/learnsets';
+import { eggMovesOf, learnsetOf } from '../data/learnsets';
 import { MOVES } from '../data/moves';
 import { displayName, maxPp, speciesOf, type Monster } from '../game/monster';
 import { LearnMoveScene } from './learnMove';
@@ -34,7 +34,7 @@ export function relearnableMoves(m: Monster, opts: { allLevels?: boolean } = {})
     if ((!opts.allLevels && lv > m.level) || known.has(id) || out.includes(id) || !MOVES[id]) continue;
     out.push(id);
   }
-  for (const id of sp.eggMoves ?? []) {
+  for (const id of eggMovesOf(sp)) {
     if (known.has(id) || out.includes(id) || !MOVES[id]) continue;
     out.push(id);
   }

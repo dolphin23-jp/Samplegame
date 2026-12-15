@@ -4,7 +4,7 @@ import {
 } from '../src/data/facility';
 import { expForLevel } from '../src/data/growth';
 import { ITEMS } from '../src/data/items';
-import { canLearnTm, learnsetOf } from '../src/data/learnsets';
+import { canLearnTm, eggMovesOf, learnsetOf } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
 import { SPECIES } from '../src/data/species';
@@ -42,7 +42,7 @@ describe('バトル施設: データ', () => {
       expect(NATURE_BY_ID[s.nature], `${s.species} ${s.nature}`).toBeTruthy();
       expect(s.moves.length).toBe(4);
       expect(new Set(s.moves).size).toBe(4);
-      const learn = new Set(learnsetOf(sp).map(([, m]) => m));
+      const learn = new Set([...learnsetOf(sp).map(([, m]) => m), ...eggMovesOf(sp)]);
       for (const m of s.moves) {
         expect(MOVES[m], m).toBeTruthy();
         expect(learn.has(m) || canLearnTm(sp, m), `${s.species} は ${m} を おぼえない`).toBe(true);
