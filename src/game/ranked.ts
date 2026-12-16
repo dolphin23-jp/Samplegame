@@ -7,21 +7,27 @@
  */
 import { EV_SPREADS } from '../data/facility';
 import { MOVES } from '../data/moves';
-import { RANKED_TEAMS, type RankedMember, type RankedOpponentTeam } from '../data/rankedTeams';
+import {
+  ALL_RANKED_TEAMS,
+  RANKED_SAMPLE_PARTIES,
+  type RankedMember,
+  type RankedOpponentTeam,
+} from '../data/rankedTeams';
 import { SPECIES } from '../data/species';
 import { effectiveness, type TypeId } from '../data/types';
-import type { SaveData } from '../save/save';
+import { BOX_SIZE, type SaveData } from '../save/save';
 import type { TrainerDef } from '../world/types';
 import {
   FACILITY_RULES,
   flatLevelCopy,
   getFacility,
+  monsterFromSet,
   seededRng,
   validateTeam,
   type FacilityOpponent,
   type FacilityRules,
 } from './facility';
-import { isEgg, speciesOf, type Monster } from './monster';
+import { fullHeal, isEgg, speciesOf, type Monster } from './monster';
 
 export type RankTierId = 'bronze' | 'silver' | 'gold' | 'platinum' | 'master';
 
@@ -130,6 +136,52 @@ export function validateRankedSelection(selected: Monster[], rules: FacilityRule
   return validateTeam(selected, rules).ok;
 }
 
+// ------------------------------------------------------------ サンプル 6 体構築セット
+/** 全 24 構築（16 構築＋公式サンプル 8 構築）から id またはトレーナー名で検索 */
+export function findRankedTeam(idOrName: string): RankedOpponentTeam | undefined {
+  return ALL_RANKED_TEAMS.find((t) => t.id === idOrName || t.name === idOrName || t.archetype === idOrName);
+}
+
+/** 公式サンプル 8 構築から id・トレーナー名・構築名で検索 */
+export function findSampleParty(idOrName: string): RankedOpponentTeam | undefined {
+  return RANKED_SAMPLE_PARTIES.find((t) => t.id === idOrName || t.name === idOrName || t.archetype === idOrName);
+}
+
+/** 6 体構築データから Lv50 フル育成の Monster[6] 実体を作成する（手持ち非破壊のレンタル／即戦用） */
+export function buildSampleRoster(team: RankedOpponentTeam, seed = 1): Monster[] {
+  return team.team.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 97) >>> 0) || 1));
+}
+
+export interface LoadSamplePartyResult {
+  ok: boolean;
+  monsters?: Monster[];
+  stashedCount?: number;
+  error?: string;
+}
+
+/**
+ * サンプル 6 体構築を現在の手持ちへ安全にロードする。
+ * 元の手持ちモンスターはすべて全回復してボックスの空き枠へ退避する（空き不足なら何も変更せずエラーを返す）。
+ */
+export function loadSamplePartyIntoSave(save: SaveData, team: RankedOpponentTeam): LoadSamplePartyResult {
+  const freeSlots = save.boxes.reduce((sum, b) => sum + Math.max(0, BOX_SIZE - b.length), 0);
+  if (save.party.length > freeSlots) {
+    return {
+      ok: false,
+      error: `元の手持ち ${save.party.length}匹を退避するボックス空きが足りません（空き ${freeSlots}枠）`,
+    };
+  }
+  const stashed = [...save.party];
+  for (const prev of stashed) {
+    fullHeal(prev);
+    const box = save.boxes.find((b) => b.length < BOX_SIZE);
+    box?.push(prev);
+  }
+  const monsters = buildSampleRoster(team, Date.now() >>> 0);
+  save.party = monsters;
+  return { ok: true, monsters, stashedCount: stashed.length };
+}
+
 // ------------------------------------------------------------ マッチング
 /** 現在レートに応じて対戦相手を 1 チーム抽選する（前回と同じ相手を避ける） */
 export function pickRankedOpponent(
@@ -138,8 +190,8 @@ export function pickRankedOpponent(
   lastOpponentId?: string,
 ): RankedOpponentTeam {
   const rng = seededRng((seed >>> 0) || 1);
-  const candidates = RANKED_TEAMS.filter((t) => t.id !== lastOpponentId);
-  const pool = candidates.length ? candidates : [...RANKED_TEAMS];
+  const candidates = ALL_RANKED_TEAMS.filter((t) => t.id !== lastOpponentId);
+  const pool = candidates.length ? candidates : [...ALL_RANKED_TEAMS];
 
   // プレイヤーレートに近い構築ほど当たりやすく、かつ上位帯にも挑戦できる重みづけ
   const target = Math.max(1550, Math.min(1920, playerRating + 40));

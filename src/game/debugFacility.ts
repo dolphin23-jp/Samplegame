@@ -324,13 +324,30 @@ export function attachFacilityDebugApi(game: Game & { debug?: Record<string, unk
     addBp(amount = 500): number {
       return grantDebugBp(game.save, amount);
     },
-    async rankedBattle(teamId?: string, rated = false): Promise<unknown> {
-      const [{ RANKED_TEAMS }, { runRankedMatch }] = await Promise.all([
-        import('../data/rankedTeams'),
+    async listSampleParties() {
+      const { RANKED_SAMPLE_PARTIES } = await import('../data/rankedTeams');
+      return RANKED_SAMPLE_PARTIES.map((t) => ({
+        id: t.id,
+        archetype: t.archetype,
+        concept: t.concept ?? '',
+        members: t.team.map((m) => m.species),
+      }));
+    },
+    async loadSampleParty(idOrName: string) {
+      const { findSampleParty, loadSamplePartyIntoSave } = await import('./ranked');
+      const team = findSampleParty(idOrName);
+      if (!team) return { ok: false, error: `unknown sample party: ${idOrName}` };
+      return loadSamplePartyIntoSave(game.save, team);
+    },
+    async rankedBattle(teamId?: string, rated = false, samplePartyId?: string): Promise<unknown> {
+      const [{ buildSampleRoster, findRankedTeam, findSampleParty }, { runRankedMatch }] = await Promise.all([
+        import('./ranked'),
         import('../script/ranked'),
       ]);
-      const opponent = teamId ? RANKED_TEAMS.find((t) => t.id === teamId || t.name === teamId) : undefined;
-      return runRankedMatch(game, { opponent, rated, allowRelaxedRoster: true });
+      const opponent = teamId ? findRankedTeam(teamId) : undefined;
+      const sample = samplePartyId ? findSampleParty(samplePartyId) : undefined;
+      const playerRoster = sample ? buildSampleRoster(sample, Date.now() >>> 0) : undefined;
+      return runRankedMatch(game, { opponent, playerRoster, rated, allowRelaxedRoster: true });
     },
   };
   game.debug = { ...(game.debug ?? {}), ...api };

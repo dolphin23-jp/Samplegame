@@ -5,11 +5,15 @@ import { ITEMS } from '../src/data/items';
 import { canLearnTm, eggMovesOf, learnsetOf } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
-import { RANKED_TEAMS } from '../src/data/rankedTeams';
+import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../src/data/rankedTeams';
 import { SPECIES } from '../src/data/species';
 import {
   buildRankedOpponent,
+  buildSampleRoster,
+  findRankedTeam,
+  findSampleParty,
   getRanked,
+  loadSamplePartyIntoSave,
   pickRankedOpponent,
   preparePlayerRoster,
   RANKED_INIT_RATING,
@@ -18,17 +22,19 @@ import {
   recordRankedResult,
   selectCpuThree,
 } from '../src/game/ranked';
-import { createMonster } from '../src/game/monster';
-import { newSave } from '../src/save/save';
+import { createMonster, maxHp } from '../src/game/monster';
+import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 16 構築（96 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
+  it('全 24 構築（既存 16 ＋公式サンプル 8 ＝ 144 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
     expect(RANKED_TEAMS.length).toBe(16);
+    expect(RANKED_SAMPLE_PARTIES.length).toBe(8);
+    expect(ALL_RANKED_TEAMS.length).toBe(24);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 
-    for (const t of RANKED_TEAMS) {
+    for (const t of ALL_RANKED_TEAMS) {
       expect(ids.has(t.id), `duplicate team id ${t.id}`).toBe(false);
       ids.add(t.id);
       expect(t.team.length).toBe(6);
@@ -52,6 +58,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
 
         expect(NATURE_BY_ID[m.nature], `${t.id}: unknown nature ${m.nature}`).toBeTruthy();
         expect(m.moves.length).toBe(4);
+        expect(new Set(m.moves).size, `${t.id}: ${m.species} dup moves`).toBe(4);
         const learnable = new Set([
           ...learnsetOf(sp).map(([, id]) => id),
           ...eggMovesOf(sp),
@@ -65,6 +72,44 @@ describe('6→3 ランクバトル（みせあい）', () => {
     }
   });
 
+  it('公式サンプル 8 構築は即戦ロスター生成および安全な手持ちロード（元手持ちのボックス退避）ができる', () => {
+    for (const sample of RANKED_SAMPLE_PARTIES) {
+      expect(findSampleParty(sample.id)?.id).toBe(sample.id);
+      expect(findRankedTeam(sample.id)?.id).toBe(sample.id);
+      const roster = buildSampleRoster(sample, 42);
+      expect(roster.length).toBe(6);
+      expect(roster.every((m) => m.level === 50 && m.hp === maxHp(m))).toBe(true);
+      expect(preparePlayerRoster(roster).ok).toBe(true);
+    }
+
+    // 元のストーリー手持ちを全回復してボックスへ安全退避したうえで 6 体をロードする
+    const save = newSave();
+    const storyMon1 = createMonster('ponha', 12);
+    const storyMon2 = createMonster('hokuchi', 14);
+    storyMon1.hp = 1;
+    save.party.push(storyMon1, storyMon2);
+
+    const res = loadSamplePartyIntoSave(save, RANKED_SAMPLE_PARTIES[2]); // 雪＆毒氷しもやけ
+    expect(res.ok).toBe(true);
+    expect(res.stashedCount).toBe(2);
+    expect(save.party.length).toBe(6);
+    expect(save.party[0].species).toBe('akitsuyu');
+    expect(save.party.every((m) => m.level === 50)).toBe(true);
+    expect(save.boxes[0]).toContain(storyMon1);
+    expect(save.boxes[0]).toContain(storyMon2);
+    expect(storyMon1.hp).toBe(maxHp(storyMon1));
+
+    // ボックス空き不足時は元手持ちを消さずに安全にエラーを返す
+    const fullSave = newSave();
+    fullSave.party.push(createMonster('ponha', 10), createMonster('hokuchi', 10));
+    for (const box of fullSave.boxes) {
+      while (box.length < BOX_SIZE) box.push(createMonster('kororin', 5));
+    }
+    const fail = loadSamplePartyIntoSave(fullSave, RANKED_SAMPLE_PARTIES[0]);
+    expect(fail.ok).toBe(false);
+    expect(fullSave.party[0].species).toBe('ponha');
+  });
+
   it('CPU 6→3 選出 AI は相手 6 体に応じた 3 体を選び、AI レベル 3 の対戦相手を構築する', () => {
     const playerRoster = [
       createMonster('oobake', 50, { item: 'moss' }),
@@ -75,7 +120,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
       createMonster('kagurabi', 50, { item: 'endure_sash' }),
     ];
 
-    for (const team of RANKED_TEAMS) {
+    for (const team of ALL_RANKED_TEAMS) {
       const picked = selectCpuThree(team, playerRoster, 42, 1850);
       expect(picked.length).toBe(3);
       expect(new Set(picked.map((x) => x.species)).size).toBe(3);

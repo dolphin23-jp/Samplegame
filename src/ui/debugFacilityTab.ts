@@ -8,7 +8,7 @@
 import { ABILITIES } from '../data/abilities';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
-import { RANKED_TEAMS } from '../data/rankedTeams';
+import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../data/rankedTeams';
 import { SPECIES } from '../data/species';
 import { TOURNAMENT_CUPS, type CupId } from '../data/tournament';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
@@ -36,7 +36,7 @@ import {
   type FacilityRuleset,
 } from '../game/facility';
 import { displayName, isEgg, type Monster } from '../game/monster';
-import { getRanked, rankTierOf } from '../game/ranked';
+import { buildSampleRoster, getRanked, loadSamplePartyIntoSave, rankTierOf } from '../game/ranked';
 import { spriteOf } from '../data/forms';
 
 export interface FacilityTabContext {
@@ -56,6 +56,8 @@ interface FacilityTabState {
   cup: CupId;
   entrantId: string;
   archetypeId: string;
+  /** 自軍に使う公式サンプル 6 体構築 ID（'' = 現在の手持ちを使用） */
+  samplePartyId: string;
   rankedTeamId: string; // '' = auto matchmaking
   rankedRated: boolean;
   useRental: boolean;
@@ -80,7 +82,8 @@ function initState(game: Game): FacilityTabState {
     cup: 'champions',
     entrantId: TOURNAMENT_CUPS[2].entrants[0].id,
     archetypeId: allDoublesArchetypes()[0].id,
-    rankedTeamId: RANKED_TEAMS[0].id,
+    samplePartyId: RANKED_SAMPLE_PARTIES[0].id,
+    rankedTeamId: '',
     rankedRated: false,
     useRental: false,
     rentalPool: buildDebugRentalPool(seed, 21, 'single'),
@@ -293,7 +296,7 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
     // モード切替
     const modeChips = el('div', 'dbg-chips');
     for (const [m, label] of [
-      ['ranked', 'ランク戦 6→3 (16構築)'],
+      ['ranked', `ランク戦 6→3 (${ALL_RANKED_TEAMS.length}構築)`],
       ['tower', '施設連戦 (1〜49戦目)'],
       ['pwt', 'PWT オールスター (24名)'],
       ['archetype', 'ダブル構築 (全8種)'],
@@ -315,20 +318,73 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
       const rk = getRanked(game.save);
       const tier = rankTierOf(rk.rating);
       cfgSec.appendChild(
-        el('div', 'dbg-hint', `現在ランク: ${tier.name} R${rk.rating}（最高 R${rk.peakRating} / ${rk.wins}勝${rk.losses}敗）— 現在の手持ち 3〜6 匹で見せ合い画面へ進みます`),
+        el('div', 'dbg-hint', `現在ランク: ${tier.name} R${rk.rating}（最高 R${rk.peakRating} / ${rk.wins}勝${rk.losses}敗）`),
       );
 
+      // 自軍チーム選択（8 種の公式サンプル 6 体構築 or 現在の手持ち）
+      cfgSec.appendChild(el('div', 'dbg-label', '自軍 6 体セット（サンプル構築を即テスト / 手持ちにロード）'));
+      const sampleSel = el('select', 'dbg-select dbg-full');
+      const ownOpt = el('option', undefined, '現在の手持ちをそのまま使う');
+      ownOpt.value = '';
+      if (st.samplePartyId === '') ownOpt.selected = true;
+      sampleSel.appendChild(ownOpt);
+      RANKED_SAMPLE_PARTIES.forEach((t, idx) => {
+        const o = el('option', undefined, `サンプル${idx + 1}: ${t.archetype}`);
+        o.value = t.id;
+        if (t.id === st.samplePartyId) o.selected = true;
+        sampleSel.appendChild(o);
+      });
+      sampleSel.onchange = () => { st.samplePartyId = sampleSel.value; render(); };
+      cfgSec.appendChild(sampleSel);
+
+      const chosenSample = st.samplePartyId ? RANKED_SAMPLE_PARTIES.find((t) => t.id === st.samplePartyId) : undefined;
+      if (chosenSample) {
+        if (chosenSample.concept) cfgSec.appendChild(el('div', 'dbg-hint', chosenSample.concept));
+        const sampleActions = el('div', 'dbg-chips');
+        const loadBtn = el('button', 'dbg-btn', 'この 6 体を手持ちにロード（元の手持ちはボックス退避）');
+        loadBtn.type = 'button';
+        loadBtn.onclick = () => {
+          const res = loadSamplePartyIntoSave(game.save, chosenSample);
+          if (!res.ok) {
+            setStatus(res.error ?? '手持ちにロードできませんでした。', true);
+            return;
+          }
+          st.selectedPartyIdx = [0, 1, 2];
+          setStatus(`「${chosenSample.archetype}」の 6 体を手持ちにロードしました（元の ${res.stashedCount ?? 0} 匹はボックスへ退避）。`);
+          render();
+        };
+        sampleActions.appendChild(loadBtn);
+        cfgSec.appendChild(sampleActions);
+      }
+
+      // 対戦相手選択（自動マッチング or 全 24 構築）
+      cfgSec.appendChild(el('div', 'dbg-label', '対戦相手 6 体構築'));
       const rkSel = el('select', 'dbg-select dbg-full');
-      const autoOpt = el('option', undefined, '自動マッチング（現在レート帯に応じて抽選）');
+      const autoOpt = el('option', undefined, '自動マッチング（現在レート帯に応じて全24構築から抽選）');
       autoOpt.value = '';
       if (st.rankedTeamId === '') autoOpt.selected = true;
       rkSel.appendChild(autoOpt);
+
+      const grpSample = el('optgroup');
+      grpSample.label = '公式サンプル・環境最先端（8構築）';
+      for (const t of RANKED_SAMPLE_PARTIES) {
+        const o = el('option', undefined, `${t.name}：${t.archetype}（R${t.rating}）`);
+        o.value = t.id;
+        if (t.id === st.rankedTeamId) o.selected = true;
+        grpSample.appendChild(o);
+      }
+      rkSel.appendChild(grpSample);
+
+      const grpBase = el('optgroup');
+      grpBase.label = 'ランク戦 16 アーキタイプ';
       for (const t of RANKED_TEAMS) {
         const o = el('option', undefined, `${t.name}：${t.archetype}（R${t.rating}）`);
         o.value = t.id;
         if (t.id === st.rankedTeamId) o.selected = true;
-        rkSel.appendChild(o);
+        grpBase.appendChild(o);
       }
+      rkSel.appendChild(grpBase);
+
       rkSel.onchange = () => { st.rankedTeamId = rkSel.value; render(); };
       cfgSec.appendChild(rkSel);
 
@@ -341,12 +397,11 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
       cfgSec.appendChild(ratedLbl);
       rightCol.appendChild(cfgSec);
 
-      const chosenTeam = st.rankedTeamId ? RANKED_TEAMS.find((t) => t.id === st.rankedTeamId) : undefined;
-      if (chosenTeam) {
-        const oppSec = el('div', 'dbg-sec');
-        oppSec.appendChild(el('div', 'dbg-sec-title', `相手 6 体構築: ${chosenTeam.cls} ${chosenTeam.name} — ${chosenTeam.archetype} (R${chosenTeam.rating})`));
-        const oppGrid = el('div', 'dbg-opp-grid');
-        for (const s of chosenTeam.team) {
+      const renderTeamCards = (title: string, team: typeof RANKED_SAMPLE_PARTIES[number]['team']) => {
+        const sec = el('div', 'dbg-sec');
+        sec.appendChild(el('div', 'dbg-sec-title', title));
+        const grid6 = el('div', 'dbg-opp-grid');
+        for (const s of team) {
           const sp = SPECIES[s.species];
           const card = el('div', 'dbg-opp-card');
           const img = el('img', 'dbg-chip-img');
@@ -367,28 +422,40 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
           const moves = el('div', 'dbg-opp-moves', s.moves.map((id) => MOVES[id]?.name ?? id).join('・'));
           info.append(head, detail, moves);
           card.append(img, info);
-          oppGrid.appendChild(card);
+          grid6.appendChild(card);
         }
-        oppSec.appendChild(oppGrid);
-        rightCol.appendChild(oppSec);
+        sec.appendChild(grid6);
+        rightCol.appendChild(sec);
+      };
+
+      if (chosenSample) {
+        renderTeamCards(`自軍サンプル 6 体: ${chosenSample.archetype}`, chosenSample.team);
+      }
+
+      const chosenTeam = st.rankedTeamId ? ALL_RANKED_TEAMS.find((t) => t.id === st.rankedTeamId) : undefined;
+      if (chosenTeam) {
+        renderTeamCards(`相手 6 体構築: ${chosenTeam.cls} ${chosenTeam.name} — ${chosenTeam.archetype} (R${chosenTeam.rating})`, chosenTeam.team);
       }
 
       const aliveCount = game.save.party.filter((m) => !isEgg(m)).length;
+      const canStart = !!chosenSample || aliveCount >= 3;
+      const selfLabel = chosenSample ? `サンプル「${chosenSample.archetype}」` : `手持ち ${Math.min(6, aliveCount)}匹`;
       const startRkBtn = el(
         'button',
         'dbg-btn dbg-btn-primary',
-        aliveCount >= 3
-          ? `6→3 見せ合い対戦を開始（手持ち ${Math.min(6, aliveCount)}匹 / ${st.rankedRated ? 'レート戦' : '練習戦'}）`
-          : '6→3 対戦には手持ちに 3 匹以上必要です',
+        canStart
+          ? `6→3 見せ合い対戦を開始（${selfLabel} / ${st.rankedRated ? 'レート戦' : '練習戦'}）`
+          : 'サンプル構築を選ぶか、手持ちに 3 匹以上用意してください',
       );
       startRkBtn.type = 'button';
-      startRkBtn.disabled = aliveCount < 3;
+      startRkBtn.disabled = !canStart;
       startRkBtn.onclick = () => {
         const oppTeam = chosenTeam;
         const rated = st.rankedRated;
+        const playerRoster = chosenSample ? buildSampleRoster(chosenSample, Date.now() >>> 0) : undefined;
         close();
         void import('../script/ranked').then(({ runRankedMatch }) =>
-          runRankedMatch(game, { opponent: oppTeam, rated, allowRelaxedRoster: true }),
+          runRankedMatch(game, { opponent: oppTeam, playerRoster, rated, allowRelaxedRoster: true }),
         ).then((out) => {
           if (out.error) game.toast(out.error);
           else if (out.cancelled) return;

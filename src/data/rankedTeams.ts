@@ -20,6 +20,8 @@ export interface RankedOpponentTeam {
   name: string;
   /** 構築アーキタイプ名（試合後やデバッグで表示） */
   archetype: string;
+  /** 構築コンセプトの短い説明（サンプル構築選択・デバッグ用） */
+  concept?: string;
   /** 見た目スプライト */
   sprite: string;
   bgm: string;
@@ -377,3 +379,189 @@ export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [
     ],
   },
 ];
+
+/**
+ * プレイヤーがレンタル／デバッグ検証で即試せる公式サンプル 6 体構築セット（全 8 構築）。
+ * そのまま 6→3 ランクバトルの対戦相手プール（RANKED_TEAMS）にも合流し、使う側・戦う側の両方で検証できる。
+ */
+export const RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = [
+  // サンプル 1: 王道対面×サイクル BIG6 グッドスタッフ
+  {
+    id: 'sample_big6',
+    cls: 'サンプル構築 1',
+    name: 'ソウタ',
+    archetype: 'BIG6 グッドスタッフ',
+    concept: '単体性能とタイプ補完を極めた王道スタン。対面3枚・サイクル3枚のどちらでも戦える。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: '6ひき すべてが エースきゅう！\nおうどう スタン の そこぢから を みてくれ！',
+    lose: 'おうどう を しょうめん から うわまわられたか…… みごとだ！',
+    team: [
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'kagurabi', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['hisohiso_sakusen', 'obake_dama', 'tsukiakari_hou', 'homura_ibuki']),
+      M('wall', 'nagiuta', 'sumikae', 'battle_vest', 'ひかえめ', 'HC', ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'shizuku_uchi']),
+      M('pivot', 'hibasami', 'flash_fire', 'spike_helmet', 'いじっぱり', 'HA', ['hane_tatamu', 'ookabuto_zuki', 'hirahira_gaeri', 'mochimono_otoshi']),
+      M('lead', 'oboromusha', 'mold_breaker', 'endure_sash', 'ようき', 'AS', ['zenryoku_randa', 'shinobiyori', 'mochimono_otoshi', 'isami_mai']),
+      M('sweeper', 'tsuchihime', 'tough_claws', 'one_scarf', 'ようき', 'AS', ['ooyure', 'otenba_rush', 'kaen_kobushi', 'togari_iwa']),
+    ],
+  },
+
+  // サンプル 2: 偽装スイッチ雨 × 虫鋼ホシヨミ裏選出
+  {
+    id: 'sample_switch_rain',
+    cls: 'サンプル構築 2',
+    name: 'ミズホ',
+    archetype: '偽装スイッチ雨×ホシヨミ',
+    concept: '雨で草・水・特殊受けを選出誘導し、裏のヒバサミ＋ミナソコ＋ホシヨミで刈り取る2軸構築。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1860,
+    intro: 'あめ を だす か、 うら で いく か……\nみせあい で よみきれる かしら？',
+    lose: 'うら せんしゅつ まで 読まれて いたのね…… まいったわ！',
+    team: [
+      M('weather', 'raiun', 'drizzle', 'amaoto_rock', 'おくびょう', 'CS', ['inazuma_gaeri', 'ookaze_uzu', 'ooikazuchi', 'hane_tatamu']),
+      M('sweeper', 'suiryuu', 'swift_swim', 'one_glasses', 'おくびょう', 'CS', ['suiryuu_hou', 'ryuu_todoroki', 'uminari_ikari', 'reiki_beam']),
+      M('sweeper', 'narukamo', 'swift_swim', 'power_orb', 'おくびょう', 'CS', ['uminari_ikari', 'ooikazuchi', 'shimikomu_reiki', 'inazuma_gaeri']),
+      M('breaker', 'hibasami', 'flash_fire', 'one_band', 'いじっぱり', 'HA', ['hagane_dekopin', 'hirahira_gaeri', 'mochimono_otoshi', 'chikara_kagiri']),
+      M('lead', 'minasoko', 'regenerator', 'spike_helmet', 'わんぱく', 'HB', ['ooyure', 'mizukiri_yaiba', 'kururin_turn', 'ukiishi_wana']),
+      M('sweeper', 'hoshiyomi', 'tensoku', 'endure_sash', 'おくびょう', 'CS', ['yozora_no_shirube', 'fushigina_katamari', 'yakiharai', 'hisohiso_sakusen']),
+    ],
+  },
+
+  // サンプル 3: 雪＆毒氷『しもやけ』鋼貫通サイクル
+  {
+    id: 'sample_frost_venom',
+    cls: 'サンプル構築 3',
+    name: 'ツララ',
+    archetype: '雪＆毒氷『しもやけ』',
+    concept: '鋼貫通のしもやけ毒＋毒相手へ氷1.4倍＋くろがねのしんフユガネで鋼サイクルも受けも貫く。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1840,
+    intro: 'はがね さえ つらぬく どく と こおり の れんけい、\nこごえて もらうわ！',
+    lose: 'しもやけ の てんかい を たちきる なんて…… すごいわね！',
+    team: [
+      M('lead', 'akitsuyu', 'frost_venom', 'heavy_boots', 'おくびょう', 'CS', ['suigin_shower', 'oonami_zabun', 'reiki_beam', 'moudoku_shizuku']),
+      M('sweeper', 'hyoudoku', 'frost_venom', 'endure_sash', 'おくびょう', 'CS', ['doku_togemaki', 'suigin_shower', 'yuki_ooarashi', 'shimikomu_reiki']),
+      M('weather', 'ginsetsu', 'snow_warning', 'yukimuro_rock', 'おくびょう', 'CS', ['kokoro_oonami', 'shimikomu_reiki', 'tsukiakari_hou', 'fukai_kokyuu']),
+      M('wall', 'fuyugane', 'iron_core', 'battle_vest', 'いじっぱり', 'HA', ['tetsukabuto_zutsuki', 'hyouga_otoshi', 'ooyure', 'okure_uchi']),
+      M('pivot', 'mizutomoshi', 'levitate', 'one_scarf', 'ひかえめ', 'CS', ['ikazuchi_ya', 'oonami_zabun', 'torikaekko', 'inazuma_gaeri']),
+      M('wall', 'tsuchihime', 'regenerator', 'moss', 'いじっぱり', 'HA', ['ooyure', 'otenba_rush', 'kaen_kobushi', 'togari_iwa']),
+    ],
+  },
+
+  // サンプル 4: 6T セキヒメ捨て台詞トリル × 弱保チソウリュウ
+  {
+    id: 'sample_switch_tr',
+    cls: 'サンプル構築 4',
+    name: 'ミカゲ',
+    archetype: '6T セキヒメ捨て台詞トリル',
+    concept: '6ターン化したトリルをセキヒメの捨て台詞で起動し、弱保ちそうチソウリュウ＆ダイスネブクロで制圧。',
+    sprite: 'scientist',
+    bgm: 'champion_battle',
+    rating: 1830,
+    intro: '6ターン の さかさま くうかん！\nおそい もの こそ さいきょう の じだい だ！',
+    lose: 'トリル の 6ターン を しのぎきる とは…… たいしたものだ！',
+    team: [
+      M('lead', 'sekihime', 'levitate', 'mental_herb', 'ずぶとい', 'HB', ['sakasama_heya', 'sutezerifu', 'ishibotoke_noroi', 'kagenui_no_ya']),
+      M('breaker', 'chisouryuu', 'chisou_no_yoroi', 'weakness_policy', 'ゆうかん', 'HA', ['dansou_zure', 'ooyure', 'ten_ni_noboru_mai', 'dosshiri_press']),
+      M('breaker', 'nebukuro_mihate', 'huge_power', 'loaded_dice', 'ゆうかん', 'HA', ['tsurara_renda', 'subayai_tsurara', 'ikitsugi_punch', 'hitoyasumi']),
+      M('breaker', 'oobora', 'mega_launcher', 'power_orb', 'れいせい', 'HC', ['touki_hadou', 'yamiiro_wave', 'houseki_beam', 'okure_uchi']),
+      M('lead', 'kintsugi', 'regenerator', 'spike_helmet', 'れいせい', 'HC', ['sakasama_heya', 'daichi_unari', 'tsukiakari_hou', 'ukiishi_wana']),
+      M('sweeper', 'kagurabi', 'competitive', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
+    ],
+  },
+
+  // サンプル 5: 『かぜよみ』無期限壁 × 星集め積みリレー
+  {
+    id: 'sample_wind_wall',
+    cls: 'サンプル構築 5',
+    name: 'フウカ',
+    archetype: '『かぜよみ』無期限壁積み',
+    concept: '両壁＋捨て台詞から、かぜよみで壁ターンを固定するハルカゼ＆クモエイ、ほしあつめカガリガで全抜き。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1850,
+    intro: 'かぜよみ の かべ は きえない！\nつみあげた ほし の ちから を うけて みて！',
+    lose: 'かべ ごし に うちぬかれる なんて…… おみごとね！',
+    team: [
+      M('lead', 'kageegitsune', 'prankster', 'long_clay', 'おくびょう', 'CS', ['kagami_tobari', 'nijiiro_tobari', 'sutezerifu', 'obake_dama']),
+      M('wall', 'harukaze', 'wind_keeper', 'moss', 'おくびょう', 'CS', ['tsukiakari_hou', 'ookaze_uzu', 'kokoro_oonami', 'hane_tatamu']),
+      M('sweeper', 'kumoei', 'wind_keeper', 'weakness_policy', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'fukai_kokyuu', 'hane_tatamu']),
+      M('sweeper', 'kagariga', 'star_charge', 'heavy_boots', 'おくびょう', 'CS', ['habataki_mai', 'homura_ibuki', 'bunbun_chorus', 'kagerou_yurashi']),
+      M('sweeper', 'unryu', 'pixilate', 'power_orb', 'ようき', 'AS', ['masshigura', 'ryuu_tsumeato', 'hane_tatamu', 'ten_ni_noboru_mai']),
+      M('breaker', 'natsuboshi', 'dual_craft', 'eject_pack', 'むじゃき', 'CS', ['raika_no_tsuchi', 'hidaruma_tackle', 'kazan_ikari', 'uraomote_giri']),
+    ],
+  },
+
+  // サンプル 6: S138 ねばねばネット × 『うつせみ』対面操作
+  {
+    id: 'sample_web_molt',
+    cls: 'サンプル構築 6',
+    name: 'セツナ',
+    archetype: 'S138 ネット×うつせみ対面',
+    concept: '最速ネット＋致死攻撃を耐えて交代するうつせみカマカゼで、高火力エースを上から押し付ける。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1820,
+    intro: 'ネット で あし を とめ、 うつせみ で かわす！\n1ターン の すき も あたえない ぜ！',
+    lose: 'うつせみ の テンポ を くずされたか…… たのしかった ぜ！',
+    team: [
+      M('lead', 'sakigake', 'tough_claws', 'endure_sash', 'ようき', 'AS', ['nebaneba_ami', 'ookabuto_zuki', 'hagane_dekopin', 'hirahira_gaeri']),
+      M('pivot', 'kamakaze', 'molt_escape', 'heavy_boots', 'ようき', 'AS', ['kamikuiba', 'hayabusa_otoshi', 'hirahira_gaeri', 'mikiri_step']),
+      M('sweeper', 'ryuuken', 'bold_stance', 'clear_amulet', 'ようき', 'AS', ['zenryoku_randa', 'ryuu_tosshin', 'mikiri_step', 'uraomote_giri']),
+      M('sweeper', 'kagegatana', 'technician', 'power_orb', 'ようき', 'AS', ['tetsudaku_yari', 'mochimono_otoshi', 'uraomote_giri', 'mikiri_step']),
+      M('sweeper', 'takiwatari', 'dual_craft', 'white_herb', 'むじゃき', 'AS', ['nitou_no_mai', 'masshigura', 'uminari_ikari', 'shimikomu_reiki']),
+      M('breaker', 'arashiwashi', 'lightning_rod', 'one_band', 'ようき', 'AS', ['sakamaku_taki', 'hayabusa_otoshi', 'ooyure', 'togari_iwa']),
+    ],
+  },
+
+  // サンプル 7: 攻め駒入り「現代版受けループ」
+  {
+    id: 'sample_modern_stall',
+    cls: 'サンプル構築 7',
+    name: 'タエ',
+    archetype: '攻め駒入り現代版受けループ',
+    concept: '受け5枚の鉄壁サイクルに高速スカーフのヒメイカヅチを添え、受け2＋締め1で詰ませる現代型。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1870,
+    intro: 'すべて の こうげき を うけとめ、 さいご に ひとふり で しめる。\nそれが げんだい の うけ ですわ。',
+    lose: 'うけ も しめ も うちやぶられる とは…… すばらしい こうちく ね！',
+    team: [
+      M('wall', 'mochihime', 'natural_cure', 'moss', 'ずぶとい', 'HB', ['hitoyasumi', 'moudoku_shizuku', 'oozora_nage', 'anshin_kane']),
+      M('wall', 'minasoko', 'regenerator', 'heavy_boots', 'わんぱく', 'HB', ['ooyure', 'mizukiri_yaiba', 'kururin_turn', 'ukiishi_wana']),
+      M('wall', 'shiroganezuru', 'iron_barbs', 'spike_helmet', 'わんぱく', 'HB', ['hayabusa_otoshi', 'kanazuchi_uchi', 'hane_tatamu', 'ukiishi_wana']),
+      M('wall', 'ibaragane', 'deep_root', 'covert_cloak', 'わんぱく', 'HB', ['tetsudaku_yari', 'taiboku_otoshi', 'suitori_tane', 'hinata_gochisou']),
+      M('wall', 'ryuugane', 'iron_core', 'battle_vest', 'ひかえめ', 'HC', ['suigin_shower', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
+      M('sweeper', 'himeikazuchi', 'volt_absorb', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'komorebi_dama']),
+    ],
+  },
+
+  // サンプル 8: 砂偽装スナハヤテ × 天候奪取＆地形破壊アンチメタ
+  {
+    id: 'sample_sand_antimeta',
+    cls: 'サンプル構築 8',
+    name: 'ゲンブ',
+    archetype: '砂偽装×天候奪取アンチメタ',
+    concept: 'すなかきスナハヤテの型誤認に、対雨雪エンザン・対フィールドホシリュウ・対積みヤドツカサを完備。',
+    sprite: 'oldman',
+    bgm: 'champion_battle',
+    rating: 1890,
+    intro: 'かんきょう の じょうしき を うらがえす……\nそれが メタゲーム の だいごみ じゃよ！',
+    lose: 'ほっほ…… わし の わな を すべて くぐりぬける とはな！',
+    team: [
+      M('weather', 'haniwaou', 'sand_stream', 'sunadokei_rock', 'わんぱく', 'HB', ['ukiishi_wana', 'ooyure', 'dosshiri_press', 'hitoyasumi']),
+      M('sweeper', 'sunahayate', 'sand_rush', 'power_orb', 'いじっぱり', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'ten_ni_noboru_mai']),
+      M('breaker', 'ginhime', 'iron_core', 'clear_amulet', 'ようき', 'AS', ['tetsudaku_yari', 'otenba_rush', 'kanazuchi_uchi', 'tsukiyo_iyashi']),
+      M('weather', 'enzan', 'drought', 'battle_vest', 'いじっぱり', 'HA', ['hidaruma_tackle', 'ooyure', 'togari_iwa', 'kaen_kobushi']),
+      M('breaker', 'hoshiryu', 'terrain_breaker', 'one_glasses', 'おくびょう', 'CS', ['ryuu_todoroki', 'kokoro_oonami', 'fushigina_katamari', 'niwa_kuzushi']),
+      M('wall', 'yadotsukasa', 'unaware', 'moss', 'ずぶとい', 'HB', ['hitoyasumi', 'dosshiri_press', 'oonami_zabun', 'moudoku_shizuku']),
+    ],
+  },
+];
+
+/** 既存の 16 構築＋サンプル 8 構築（計 24 構築）を統合したランク対戦全プール */
+export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES];
+
