@@ -27,10 +27,10 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 36 構築（既存 16 ＋公式サンプル 20 ＝ 216 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
-    expect(RANKED_TEAMS.length).toBe(16);
+  it('全 64 構築（ラダー 44 ＋公式サンプル 20 ＝ 384 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
+    expect(RANKED_TEAMS.length).toBe(44);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(ALL_RANKED_TEAMS.length).toBe(36);
+    expect(ALL_RANKED_TEAMS.length).toBe(64);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 
@@ -193,14 +193,41 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(rk.losses).toBe(1);
     expect(rk.history.length).toBe(2);
 
-    // マッチングは前回と同じ相手を連続で避ける
+    // マッチングは前回・直近の相手を連続で避ける
     const nextOpp = pickRankedOpponent(rk.rating, 999, opp.id);
     expect(nextOpp.id).not.toBe(opp.id);
+    const recent = [ALL_RANKED_TEAMS[0].id, ALL_RANKED_TEAMS[1].id, ALL_RANKED_TEAMS[2].id];
+    const nextNonRecent = pickRankedOpponent(1880, 12345, recent[0], recent);
+    expect(recent).not.toContain(nextNonRecent.id);
 
     // ランク帯昇格の確認
     expect(rankTierOf(1800).id).toBe('master');
     expect(rankTierOf(1650).id).toBe('platinum');
     expect(rankTierOf(1550).id).toBe('gold');
+  });
+
+  it('パーティ多様性・型バリエーション: 6体完全一致構築がなく、高採用率モンスターは複数の型を持つ', () => {
+    const rosterSigs = new Set<string>();
+    const spStats = new Map<string, { count: number; sets: Set<string>; items: Set<string> }>();
+    for (const t of ALL_RANKED_TEAMS) {
+      const sig = t.team.map((m) => m.species).sort().join('|');
+      expect(rosterSigs.has(sig), `duplicate 6-mon roster in ${t.id}`).toBe(false);
+      rosterSigs.add(sig);
+      for (const m of t.team) {
+        if (!spStats.has(m.species)) spStats.set(m.species, { count: 0, sets: new Set(), items: new Set() });
+        const st = spStats.get(m.species)!;
+        st.count++;
+        st.sets.add(`${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`);
+        st.items.add(m.item);
+      }
+    }
+    // 6 回以上採用されるトップメタ常連は最低 3 種類以上の異なる型（技・持ち物・特性・振り）を持つ
+    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 6);
+    expect(topStaples.length).toBeGreaterThanOrEqual(8);
+    for (const [id, st] of topStaples) {
+      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(3);
+      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it('かざしるべの館ロビーにランクバトル専用受付（desk_ranked）が配置されている', () => {
