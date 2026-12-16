@@ -357,16 +357,16 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
         cfgSec.appendChild(sampleActions);
       }
 
-      // 対戦相手選択（自動マッチング or 全 24 構築）
-      cfgSec.appendChild(el('div', 'dbg-label', '対戦相手 6 体構築'));
+      // 対戦相手選択（自動マッチング or 全 36 構築）
+      cfgSec.appendChild(el('div', 'dbg-label', '対戦相手 6 体構築（AI レベル 4）'));
       const rkSel = el('select', 'dbg-select dbg-full');
-      const autoOpt = el('option', undefined, '自動マッチング（現在レート帯に応じて全24構築から抽選）');
+      const autoOpt = el('option', undefined, `自動マッチング（現在レート帯に応じて全${ALL_RANKED_TEAMS.length}構築から抽選）`);
       autoOpt.value = '';
       if (st.rankedTeamId === '') autoOpt.selected = true;
       rkSel.appendChild(autoOpt);
 
       const grpSample = el('optgroup');
-      grpSample.label = '公式サンプル・環境最先端（8構築）';
+      grpSample.label = `公式サンプル・環境＆新鋭構築（${RANKED_SAMPLE_PARTIES.length}構築）`;
       for (const t of RANKED_SAMPLE_PARTIES) {
         const o = el('option', undefined, `${t.name}：${t.archetype}（R${t.rating}）`);
         o.value = t.id;

@@ -66,8 +66,8 @@ export interface BattleOpts {
   playerName: string;
   /** トレーナー名（「たんけんか ユウ」など） */
   trainerName?: string;
-  /** 0: でたらめ 1: 相性を見る 2: かしこい 3: 試練の主・最終戦 */
-  aiLevel?: 0 | 1 | 2 | 3;
+  /** 0: でたらめ 1: 相性を見る 2: かしこい 3: 試練の主・最終戦 4: ランク戦マスター（型・選出・交代読み） */
+  aiLevel?: 0 | 1 | 2 | 3 | 4;
   rng?: () => number;
   /** 戦っていない仲間にも経験値（がくしゅうのわ） */
   expShare?: boolean;
@@ -106,6 +106,8 @@ export interface BattleOpts {
   partner?: PartnerOpts;
   /** 野生が にげる（うろつく 準伝説。ねむり・こおり で なければ さいしょの ターンに にげだす。shingle だけ） */
   wildFlee?: boolean;
+  /** 6→3 見せ合いで公開済みの種族一覧（[0] = プレイヤー側, [1] = 相手側）。AI レベル 4 が控え候補・構築傾向をフェアに読むために使用 */
+  previewRoster?: [readonly string[], readonly string[]];
 }
 
 export { accMult, roundHalfDown, stageMult } from './calc';
@@ -151,8 +153,9 @@ export class Battle {
   /** 相手に はたきおとされた・うばわれた・いれかえられた 味方の持ち物（戦闘後に戻す） */
   restoreItems = new Map<string, string | null>();
   private enemyItems: string[];
-  /** 相手に 知られた 特性・技・モンスター（uid ごと。AI は これだけを 見る） */
+  /** 相手に 知られた 特性・技・モンスター・持ち物（uid ごと。AI は これだけを 見る） */
   private shownAbility = new Set<string>();
+  private shownItem = new Set<string>();
   shownMoves = new Map<string, Set<string>>();
   shownMons = new Set<string>();
 
@@ -271,6 +274,10 @@ export class Battle {
   knownMoves(m: Monster): string[] { return [...(this.shownMoves.get(m.uid) ?? [])]; }
   /** 場に 出たことが あるか（相手に 見えたか） */
   wasSeen(m: Monster): boolean { return this.shownMons.has(m.uid); }
+  /** 持ち物が 相手にも わかったか（発動・トリック・拘りロック等） */
+  itemKnown(m: Monster): boolean { return this.shownItem.has(m.uid); }
+  /** 見せ合いで 公開されていた 種族一覧（なければ空） */
+  previewSpecies(side: Side): readonly string[] { return this.opts.previewRoster?.[side] ?? []; }
 
   start(): BattleEvent[] {
     return turn.start(this);
@@ -448,6 +455,11 @@ export class Battle {
   /** 特性が 相手にも わかった（はたらいて 見えた） */
   reveal(c: Combatant): void {
     this.shownAbility.add(c.mon.uid);
+  }
+
+  /** 持ち物が 相手にも わかった（発動して 見えた） */
+  revealItem(c: Combatant): void {
+    this.shownItem.add(c.mon.uid);
   }
 
   sideName(s: Side): string {

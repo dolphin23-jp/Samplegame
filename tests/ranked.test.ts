@@ -27,10 +27,10 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 24 構築（既存 16 ＋公式サンプル 8 ＝ 144 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
+  it('全 36 構築（既存 16 ＋公式サンプル 20 ＝ 216 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
     expect(RANKED_TEAMS.length).toBe(16);
-    expect(RANKED_SAMPLE_PARTIES.length).toBe(8);
-    expect(ALL_RANKED_TEAMS.length).toBe(24);
+    expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
+    expect(ALL_RANKED_TEAMS.length).toBe(36);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 
@@ -72,7 +72,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
     }
   });
 
-  it('公式サンプル 8 構築は即戦ロスター生成および安全な手持ちロード（元手持ちのボックス退避）ができる', () => {
+  it('公式サンプル 20 構築は即戦ロスター生成および安全な手持ちロード（元手持ちのボックス退避）ができる', () => {
     for (const sample of RANKED_SAMPLE_PARTIES) {
       expect(findSampleParty(sample.id)?.id).toBe(sample.id);
       expect(findRankedTeam(sample.id)?.id).toBe(sample.id);
@@ -110,7 +110,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(fullSave.party[0].species).toBe('ponha');
   });
 
-  it('CPU 6→3 選出 AI は相手 6 体に応じた 3 体を選び、AI レベル 3 の対戦相手を構築する', () => {
+  it('CPU 6→3 選出 AI v2 は相手 6 体に応じた 3 体を選び、AI レベル 4 の対戦相手を構築する', () => {
     const playerRoster = [
       createMonster('oobake', 50, { item: 'moss' }),
       createMonster('hibanagiri', 50, { item: 'power_orb' }),
@@ -126,7 +126,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
       expect(new Set(picked.map((x) => x.species)).size).toBe(3);
 
       const opp = buildRankedOpponent(team, picked);
-      expect(opp.trainer.ai).toBe(3);
+      expect(opp.trainer.ai).toBe(4);
       expect(opp.trainer.party.length).toBe(3);
       expect(opp.sets.length).toBe(3);
     }

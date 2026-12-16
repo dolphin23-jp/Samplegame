@@ -7,12 +7,19 @@ import type { Game } from '../engine/scene';
 import { withFacilityParty, type FacilityFormat, type FacilityOpponent } from '../game/facility';
 import type { Monster } from '../game/monster';
 import { markSeen } from '../game/state';
+import type { BattleOpts } from './engine/battle';
 import { buildTrainerParty, startBattle } from './launch';
 
 /** 戦闘背景（public/sprites/battle/facility.png） */
 export const FACILITY_BG = 'facility';
 
-export async function startFacilityBattle(game: Game, opp: FacilityOpponent, team: Monster[], format: FacilityFormat = 'single'): Promise<'win' | 'lose'> {
+export async function startFacilityBattle(
+  game: Game,
+  opp: FacilityOpponent,
+  team: Monster[],
+  format: FacilityFormat = 'single',
+  extraOpts?: Partial<BattleOpts>,
+): Promise<'win' | 'lose'> {
   const enemy = buildTrainerParty(opp.trainer);
   for (const m of enemy) markSeen(game.save, m.species);
   const r = await withFacilityParty(game.save, team, () => startBattle(game, {
@@ -24,7 +31,7 @@ export async function startFacilityBattle(game: Game, opp: FacilityOpponent, tea
     canLose: true,
     place: 'other',
     weather: null,
-    opts: { time: 'day' },
+    opts: { time: 'day', ...extraOpts },
     facility: true,
     format,
   }));

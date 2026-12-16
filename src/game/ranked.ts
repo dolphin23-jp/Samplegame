@@ -209,7 +209,7 @@ export function pickRankedOpponent(
   return weighted[weighted.length - 1].t;
 }
 
-// ------------------------------------------------------------ 高レベル CPU 6→3 見せ合い選出 AI
+// ------------------------------------------------------------ 高レベル CPU 6→3 見せ合い選出 AI v2
 function abilityTypeImmunity(ability: string, moveType: TypeId): number {
   if (moveType === 'ground' && ability === 'levitate') return 0;
   if (moveType === 'fire' && ability === 'flash_fire') return 0;
@@ -228,15 +228,33 @@ function defensiveMult(member: RankedMember, atkType: TypeId): number {
   return effectiveness(atkType, sp.types) * abilityTypeImmunity(member.ability, atkType);
 }
 
-/** CPU の 1 体がプレイヤーの 1 体へ与える最大攻撃圧力 */
-function offensivePressure(cpu: RankedMember, targetTypes: readonly TypeId[]): number {
+/** 図鑑の公開特性一覧（フェアに見せ合い情報のみ参照） */
+function publicAbilitiesOf(speciesId: string): string[] {
+  const sp = SPECIES[speciesId];
+  if (!sp) return [];
+  const out = [...sp.abilities];
+  if (sp.hidden && !out.includes(sp.hidden)) out.push(sp.hidden);
+  return out;
+}
+
+/** CPU の 1 体が相手種族 1 体へ与える最大攻撃圧力（図鑑の公開無効特性リスクも考慮） */
+function offensivePressure(cpu: RankedMember, targetSpeciesId: string): number {
+  const targetSp = SPECIES[targetSpeciesId];
+  if (!targetSp) return 0.6;
+  const targetTypes = targetSp.types;
+  const targetAbs = publicAbilitiesOf(targetSpeciesId);
   let best = 0.6;
   const sp = SPECIES[cpu.species];
   for (const id of cpu.moves) {
     const mv = MOVES[id];
     if (!mv || mv.cat === 'status' || !mv.power) continue;
-    const eff = effectiveness(mv.type, targetTypes);
+    let eff = effectiveness(mv.type, targetTypes);
     if (eff <= 0) continue;
+    // 相手の公開特性に無効系が含まれる場合のリスク割引
+    if (cpu.ability !== 'mold_breaker' && targetAbs.length > 0) {
+      const immHits = targetAbs.filter((ab) => abilityTypeImmunity(ab, mv.type) === 0).length;
+      if (immHits > 0) eff *= 1 - (immHits / targetAbs.length) * 0.7;
+    }
     const stab = sp?.types.includes(mv.type) ? 1.35 : 1.0;
     const score = eff * stab * Math.min(1.4, mv.power / 80);
     if (score > best) best = score;
@@ -244,73 +262,228 @@ function offensivePressure(cpu: RankedMember, targetTypes: readonly TypeId[]): n
   return best;
 }
 
-/** 3 体の組み合わせ（＋先発インデックス）をプレイヤーの 6 体に対して採点する */
+interface PreviewMeta {
+  speciesIds: string[];
+  weights: number[];
+  stabTypes: TypeId[];
+  rainThreat: boolean;
+  sunThreat: boolean;
+  sandThreat: boolean;
+  snowThreat: boolean;
+  stallThreat: boolean;
+  fastGrounded: number;
+  fastCount: number;
+  physBias: number;
+  specBias: number;
+}
+
+/** プレイヤーの見せ合い 6 体（公開図鑑情報のみ）から相手の構築傾向と予想選出重みを算出 */
+function analyzePreviewMeta(
+  playerRoster: readonly Monster[],
+  cpuMembers: readonly RankedMember[],
+): PreviewMeta {
+  const speciesIds = playerRoster.map((m) => m.species);
+  const absList = speciesIds.map((id) => publicAbilitiesOf(id));
+  const hasAnyAb = (ab: string) => absList.some((a) => a.includes(ab));
+
+  const rainThreat = hasAnyAb('drizzle') && (hasAnyAb('swift_swim') || speciesIds.filter((id) => SPECIES[id]?.types.includes('water')).length >= 2);
+  const sunThreat = hasAnyAb('drought');
+  const sandThreat = hasAnyAb('sand_stream') && hasAnyAb('sand_rush');
+  const snowThreat = hasAnyAb('snow_warning') && (hasAnyAb('slush_rush') || hasAnyAb('yukidourou'));
+
+  let bulkyCount = 0;
+  let fastGrounded = 0;
+  let fastCount = 0;
+  let physBias = 0;
+  let specBias = 0;
+  const stabSet = new Set<TypeId>();
+
+  // 相手 6 体それぞれが「こちら 6 体に対してどれだけ出しやすいか」を予想選出スコア化
+  const pickScores = speciesIds.map((id, idx) => {
+    const sp = SPECIES[id];
+    if (!sp) return { idx, sc: 0 };
+    const [hp, atk, def, spa, spd, spe] = sp.base;
+    const abs = absList[idx];
+    for (const t of sp.types) stabSet.add(t);
+    if (hp + Math.max(def, spd) >= 195) bulkyCount++;
+    if (spe >= 95) fastCount++;
+    if (spe >= 82 && !sp.types.includes('flying') && !abs.includes('levitate')) fastGrounded++;
+    if (atk >= spa + 8) physBias++;
+    else if (spa >= atk + 8) specBias++;
+    else { physBias += 0.5; specBias += 0.5; }
+
+    let sc = sp.base.reduce((a, b) => a + b, 0) / 100;
+    // こちらの 6 体にタイプ一致抜群をいくつ突けるか
+    for (const cm of cpuMembers) {
+      const hit = Math.max(...sp.types.map((t) => defensiveMult(cm, t)));
+      if (hit >= 2) sc += 0.7;
+      else if (hit <= 0.5) sc -= 0.25;
+    }
+    if (rainThreat && (abs.includes('drizzle') || abs.includes('swift_swim'))) sc += 2.2;
+    if (sandThreat && (abs.includes('sand_stream') || abs.includes('sand_rush'))) sc += 2.0;
+    if (snowThreat && (abs.includes('snow_warning') || abs.includes('slush_rush'))) sc += 2.0;
+    if (sunThreat && (abs.includes('drought') || abs.includes('chlorophyll'))) sc += 1.8;
+    return { idx, sc };
+  });
+
+  // 上位 3 体（予想本命選出）を重み 1.35、4 番手を 1.0、残り 2 体を 0.6 で重み付け
+  const sorted = [...pickScores].sort((a, b) => b.sc - a.sc);
+  const weights = new Array<number>(speciesIds.length).fill(1.0);
+  sorted.forEach((entry, rank) => {
+    weights[entry.idx] = rank < 3 ? 1.35 : rank === 3 ? 1.0 : 0.6;
+  });
+
+  return {
+    speciesIds,
+    weights,
+    stabTypes: [...stabSet],
+    rainThreat,
+    sunThreat,
+    sandThreat,
+    snowThreat,
+    stallThreat: bulkyCount >= 3,
+    fastGrounded,
+    fastCount,
+    physBias,
+    specBias,
+  };
+}
+
+const isSetupMember = (m: RankedMember): boolean =>
+  m.moves.some((id) => {
+    const mv = MOVES[id];
+    return !!mv && mv.cat === 'status' && !!(mv.boostSelf || mv.target === 'self') && !!mv.boosts;
+  });
+
+const isScreenMember = (m: RankedMember): boolean =>
+  m.moves.includes('kagami_tobari') || m.moves.includes('nijiiro_tobari');
+
+const isWallbreakerOrAntiStall = (m: RankedMember): boolean =>
+  isSetupMember(m)
+  || m.ability === 'frost_venom'
+  || m.moves.includes('moudoku_shizuku')
+  || m.moves.includes('mochimono_otoshi')
+  || m.item === 'one_band'
+  || m.item === 'one_glasses';
+
+/** 3 体の組み合わせ（＋先発インデックス）を相手 6 体のメタ解析に対して採点する */
 function scoreCpuTrio(
   trio: readonly [RankedMember, RankedMember, RankedMember],
-  playerTypesList: readonly (readonly TypeId[])[],
-  playerSpeeds: readonly number[],
+  meta: PreviewMeta,
+  teamHasTrCore: boolean,
 ): number {
   let score = 0;
 
-  // 1. 攻撃カバレッジ: プレイヤー 6 体それぞれに対し「最良の突破役」の圧力を集計（偏りを防ぐ）
-  for (const pTypes of playerTypesList) {
+  // 1. 攻撃カバレッジ: 予想本命選出に重み付けしつつ全 6 体への突破力を評価
+  for (let i = 0; i < meta.speciesIds.length; i++) {
+    const targetId = meta.speciesIds[i];
+    const w = meta.weights[i];
     let best = 0;
     let second = 0;
     for (const c of trio) {
-      const p = offensivePressure(c, pTypes);
+      const p = offensivePressure(c, targetId);
       if (p > best) { second = best; best = p; }
       else if (p > second) second = p;
     }
-    score += best * 10 + second * 3.5;
+    score += (best * 10 + second * 3.5) * w;
   }
 
-  // 2. 防御・タイプ補完: プレイヤーの一致タイプごとに「受け出せる駒」の有無と弱点一貫をチェック
-  const playerStabTypes = [...new Set(playerTypesList.flat())];
-  for (const t of playerStabTypes) {
+  // 2. 防御・タイプ補完: 相手一致タイプへの受け出しと弱点一貫回避
+  for (const t of meta.stabTypes) {
     const mults = trio.map((c) => defensiveMult(c, t));
     const resists = mults.filter((m) => m <= 0.5).length;
     const weak = mults.filter((m) => m >= 2).length;
     if (resists > 0) score += 4.5;
     if (weak >= 2) score -= (weak - 1) * 7.5;
-    if (weak === 3) score -= 12; // 一貫しすぎを強く回避
+    if (weak === 3) score -= 14;
   }
 
-  // 3. シナジー評価（天候・トリル・ネット・物理特殊バランス）
+  // 3. 自軍戦術パッケージ整合性（天候・トリル・壁・ネット・毒菱開花・物理特殊バランス）
   const abilities = trio.map((c) => c.ability);
   const movesAll = trio.flatMap((c) => c.moves);
-  if (abilities.includes('drizzle') && abilities.includes('swift_swim')) score += 16;
-  if (abilities.includes('drought') && (abilities.includes('chlorophyll') || trio.some((c) => SPECIES[c.species]?.types.includes('fire') && c.ability !== 'drought'))) score += 14;
-  if (abilities.includes('sand_stream') && abilities.includes('sand_rush')) score += 16;
-  if (abilities.includes('snow_warning') && abilities.includes('slush_rush')) score += 16;
-  if (movesAll.includes('sakasama_heya')) {
-    const slowCount = trio.filter((c) => (SPECIES[c.species]?.base[5] ?? 80) <= 65).length;
-    score += slowCount >= 2 ? 14 : -4;
+  const lead = trio[0];
+
+  // 天候シナジー & 天候依存エースの単独選出防止
+  const hasDrizzle = abilities.includes('drizzle');
+  const hasDrought = abilities.includes('drought');
+  const hasSand = abilities.includes('sand_stream');
+  const hasSnow = abilities.includes('snow_warning');
+  if (hasDrizzle && abilities.includes('swift_swim')) score += 20;
+  else if (!hasDrizzle && abilities.includes('swift_swim')) score -= 12;
+  if (hasDrought && (abilities.includes('chlorophyll') || trio.some((c) => SPECIES[c.species]?.types.includes('fire') && c.ability !== 'drought'))) score += 17;
+  else if (!hasDrought && abilities.includes('chlorophyll')) score -= 12;
+  if (hasSand && abilities.includes('sand_rush')) score += 20;
+  else if (!hasSand && abilities.includes('sand_rush')) score -= 14;
+  if (hasSnow && (abilities.includes('slush_rush') || abilities.includes('yukidourou'))) score += 20;
+  else if (!hasSnow && abilities.includes('slush_rush')) score -= 14;
+
+  // トリル構築整合性（始動役先発＋鈍足 2 枚を強く優遇、始動役なし鈍足選出を回避）
+  const hasTrSetter = movesAll.includes('sakasama_heya');
+  const slowCount = trio.filter((c) => (SPECIES[c.species]?.base[5] ?? 80) <= 65 && !c.moves.includes('sakasama_heya')).length;
+  if (hasTrSetter) {
+    if (slowCount >= 2) score += lead.moves.includes('sakasama_heya') ? 26 : 14;
+    else if (slowCount === 1) score += 6;
+    else score -= 8;
+  } else if (teamHasTrCore && slowCount >= 2) {
+    score -= 18;
   }
-  if (trio[0].moves.includes('nebaneba_ami')) {
-    const fastOpps = playerSpeeds.filter((s) => s >= 95).length;
-    score += fastOpps >= 2 ? 12 : 4;
+
+  // 壁＋かぜよみ／積みリレー整合性
+  if (isScreenMember(lead)) {
+    const hasWindKeeper = trio.slice(1).some((c) => c.ability === 'wind_keeper');
+    const hasSetup = trio.slice(1).some(isSetupMember);
+    if (hasWindKeeper) score += 22;
+    else if (hasSetup) score += 14;
+    if (lead.moves.includes('nijiiro_tobari') && meta.specBias >= 3) score += 10;
+    if (lead.moves.includes('kagami_tobari') && meta.physBias >= 3) score += 10;
   }
+
+  // ねばねばネット先発適性
+  if (lead.moves.includes('nebaneba_ami')) {
+    score += meta.fastGrounded >= 2 ? 18 : meta.fastGrounded >= 1 ? 8 : -4;
+  }
+
+  // 毒菱／設置罠×ひかりごけ／しもやけシナジー
+  const hasHazardSetter = movesAll.includes('doku_togemaki') || movesAll.includes('ukiishi_wana') || abilities.includes('doku_no_hanabira');
+  const hasHazardBeneficiary = abilities.includes('hazard_bloom') || abilities.includes('frost_venom');
+  if (hasHazardSetter && hasHazardBeneficiary) score += 16;
+
+  // 4. 対メタ選出（相手の雨・天候・受け・高速対面に対するカウンター優遇）
+  if (meta.rainThreat) {
+    if (hasDrought || hasSand || hasSnow) score += 24;
+    if (trio.some((c) => abilityTypeImmunity(c.ability, 'water') === 0)) score += 16;
+    if (trio.some((c) => abilityTypeImmunity(c.ability, 'electric') === 0 || SPECIES[c.species]?.types.includes('ground'))) score += 10;
+    if (trio.some((c) => c.moves.includes('nijiiro_tobari') || c.ev === 'HD' || c.item === 'battle_vest')) score += 10;
+  }
+  if (meta.sunThreat && (hasDrizzle || hasSand || hasSnow)) score += 18;
+  if (meta.sandThreat && (hasDrizzle || hasDrought || hasSnow)) score += 18;
+  if (meta.snowThreat && (hasDrizzle || hasDrought || hasSand)) score += 18;
+  if (meta.stallThreat) {
+    const breakers = trio.filter(isWallbreakerOrAntiStall).length;
+    score += Math.min(20, breakers * 8);
+  }
+  if (meta.fastCount >= 3) {
+    if (trio.some((c) => c.item === 'one_scarf' || c.item === 'endure_sash')) score += 8;
+  }
+
   // 物理・特殊が極端に偏らない加点
   const physCount = trio.filter((c) => c.ev === 'AS' || c.ev === 'HA').length;
   const specCount = trio.filter((c) => c.ev === 'CS' || c.ev === 'HC').length;
   if (physCount >= 1 && specCount >= 1) score += 5;
 
-  // 4. 先発（trio[0]）適性
-  const lead = trio[0];
+  // 5. 先発（trio[0]）適性
   if (lead.role === 'lead' || lead.role === 'weather') score += 9;
-  else if (lead.role === 'pivot') score += 5;
-  // 先発が相手全体から弱点を突かれすぎる場合は減点
-  const leadWeakTypes = playerStabTypes.filter((t) => defensiveMult(lead, t) >= 2).length;
-  score -= leadWeakTypes * 2.5;
-  // ステロ・天候・ねばねばネット先発ボーナス
-  if (lead.moves.includes('ukiishi_wana') || lead.moves.includes('nebaneba_ami')) score += 6;
+  else if (lead.role === 'pivot') score += 6;
+  const leadWeakTypes = meta.stabTypes.filter((t) => defensiveMult(lead, t) >= 2).length;
+  score -= leadWeakTypes * 2.2;
+  if (lead.moves.includes('ukiishi_wana') || lead.moves.includes('nebaneba_ami') || lead.moves.includes('doku_togemaki')) score += 6;
 
   return score;
 }
 
 /**
- * 見せ合い 6→3 選出 AI: CPU の 6 体からプレイヤーの 6 体に対する最適な 3 体（先発含む）を選ぶ。
- * 上位候補からレートに応じた鋭さで選出するため、毎回同じ選出になりすぎず実戦的な読み合いになる。
+ * 見せ合い 6→3 選出 AI v2: CPU の 6 体からプレイヤーの 6 体に対する最適な 3 体（先発含む）を選ぶ。
+ * 相手のアーキタイプ（天候・受け・高速・物理特殊比）と予想選出を読み、自軍シナジー・対メタ駒を加味して選出する。
  */
 export function selectCpuThree(
   cpuTeam: RankedOpponentTeam,
@@ -318,9 +491,10 @@ export function selectCpuThree(
   seed: number,
   playerRating = RANKED_INIT_RATING,
 ): [RankedMember, RankedMember, RankedMember] {
-  const playerTypesList = playerRoster.map((m) => speciesOf(m).types);
-  const playerSpeeds = playerRoster.map((m) => speciesOf(m).base[5]);
   const members = cpuTeam.team;
+  const meta = analyzePreviewMeta(playerRoster, members);
+  const teamHasTrCore = members.some((m) => m.moves.includes('sakasama_heya'))
+    && members.filter((m) => (SPECIES[m.species]?.base[5] ?? 80) <= 60).length >= 2;
 
   const candidates: { trio: [RankedMember, RankedMember, RankedMember]; score: number }[] = [];
   for (let i = 0; i < members.length; i++) {
@@ -333,7 +507,7 @@ export function selectCpuThree(
           const trio: [RankedMember, RankedMember, RankedMember] = [subset[lead], rest[0], rest[1]];
           candidates.push({
             trio,
-            score: scoreCpuTrio(trio, playerTypesList, playerSpeeds),
+            score: scoreCpuTrio(trio, meta, teamHasTrCore),
           });
         }
       }
@@ -346,7 +520,7 @@ export function selectCpuThree(
   const topK = playerRating >= 1750 ? 2 : playerRating >= 1550 ? 3 : 4;
   const top = candidates.slice(0, Math.min(topK, candidates.length));
   const bestScore = top[0].score;
-  const temp = playerRating >= 1750 ? 4 : 7;
+  const temp = playerRating >= 1750 ? 2.5 : 6;
   const weights = top.map((c) => Math.exp((c.score - bestScore) / temp));
   const sum = weights.reduce((a, b) => a + b, 0);
   let r = rng() * sum;
@@ -357,7 +531,7 @@ export function selectCpuThree(
   return top[0].trio;
 }
 
-/** 選出した CPU の 3 体から startFacilityBattle に渡せる FacilityOpponent を構築する（常に AI レベル 3） */
+/** 選出した CPU の 3 体から startFacilityBattle に渡せる FacilityOpponent を構築する（ランク戦専用 AI レベル 4） */
 export function buildRankedOpponent(
   team: RankedOpponentTeam,
   selectedThree: readonly [RankedMember, RankedMember, RankedMember],
@@ -368,7 +542,7 @@ export function buildRankedOpponent(
     name: team.name,
     sprite: team.sprite,
     bgm: team.bgm,
-    ai: 3,
+    ai: 4,
     prize: 0,
     intro: team.intro,
     lose: team.lose,

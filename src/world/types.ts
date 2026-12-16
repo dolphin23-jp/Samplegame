@@ -592,8 +592,8 @@ export interface TrainerDef {
    * （無ければ party）。むずかしさの 補正は 段を えらんだ あとに かける（battle/party.ts の buildTrainerParty）
    */
   tiers?: Record<number, TrainerMon[]>;
-  /** 0〜3（ai.ts） */
-  ai?: 0 | 1 | 2 | 3;
+  /** 0〜4（ai.ts / aiTactical.ts） */
+  ai?: 0 | 1 | 2 | 3 | 4;
   /** 賞金の基準（最後の 1 匹のレベル × これ） */
   prize?: number;
   /** 目が合ったとき／話しかけたときの言葉 */

@@ -85,7 +85,7 @@ export const EXTREME_SHARE_MIHATE = 0.4;
 export function trainerBattleOpts(tr: Pick<TrainerDef, 'id' | 'ai'>, d: Difficulty, settings: Pick<Settings, 'battleStyle'>, campaign?: string): Partial<BattleOpts> {
   const ai = tr.ai ?? 1;
   return {
-    aiLevel: (d === 'extreme' ? Math.min(3, ai + 1) : ai) as 0 | 1 | 2 | 3,
+    aiLevel: (ai >= 4 ? 4 : d === 'extreme' ? Math.min(3, ai + 1) : ai) as 0 | 1 | 2 | 3 | 4,
     shift: battleStyleFree(d) && settings.battleStyle === 'shift',
     noItems: d === 'extreme' && (isBossTrainer(tr) || isTrialTrainer(tr)),
     expShareRate: expShareRate(d, campaign),
