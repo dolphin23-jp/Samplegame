@@ -935,8 +935,8 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'An empty suit of samurai armor animated by blue ghost-fire, with lacquered indigo plates, a horned helmet hiding a dark void with two glowing eyes and a spectral blade. Indigo, iron and ghostly blue; anime-cool.',
   },
   {
-    id: 'oboromusha', num: 121, name: 'オボロムシャ', types: ['ghost', 'fighting'], base: [84, 138, 96, 72, 96, 114],
-    abilities: ['inner_focus', 'sturdy'], hidden: 'justified', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
+    id: 'oboromusha', num: 121, name: 'オボロムシャ', types: ['ghost', 'fighting'], base: [88, 132, 98, 72, 98, 112],
+    abilities: ['inner_focus', 'mold_breaker'], hidden: 'justified', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
     prevo: 'karamusha', style: 'physical', coverage: ['steel', 'dark'], habitat: ['ruins'], rarity: 'rare',
     eggMoves: ['shinobiyori', 'shunkan_jab', 'mochimono_otoshi', 'isami_mai', 'kitae_naoshi'],
     dex: { category: 'おぼろむしゃモンスター', height: 2.2, weight: 180.0, text: 'おぼろづきの よるに あらわれる よろいの せんし。 その かたなは かたちの ない ものさえ きりさくと いう。' },
@@ -959,7 +959,7 @@ export const SPECIES_LIST: SpeciesData[] = [
   },
   {
     id: 'shinkaiou', num: 124, name: 'シンカイオウ', types: ['water', 'dark'], base: [104, 134, 96, 84, 92, 90],
-    abilities: ['swift_swim', 'intimidate'], hidden: 'strong_jaw', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
+    abilities: ['water_veil', 'intimidate'], hidden: 'strong_jaw', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
     prevo: 'yamianko', style: 'physical', coverage: ['ice', 'poison'], habitat: ['deepsea'], rarity: 'rare',
     eggMoves: ['shibuki_dash', 'garigari_kajiri', 'uzushio_kiba', 'kururin_turn', 'ten_ni_noboru_mai'],
     dex: { category: 'しんかいおうモンスター', height: 5.5, weight: 650.0, text: 'しんかいの やみを おさめる おう。 あたまの ひかりの かんむりが かがやくと うみの そこが ひるの ように あかるくなる。' },
@@ -981,7 +981,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A slender serpentine young dragon with sky-blue scales, trailing cloud wisps along its body, a short mane of white cloud fluff and curious golden eyes. Sky blue, white and soft gold; anime-cool.',
   },
   {
-    id: 'unryu', num: 127, name: 'ウンリュウ', types: ['dragon', 'fairy'], base: [98, 132, 90, 116, 92, 72],
+    id: 'unryu', num: 127, name: 'ウンリュウ', types: ['dragon', 'fairy'], base: [98, 124, 90, 108, 92, 88],
     abilities: ['inner_focus', 'marvel_scale'], hidden: 'pixilate', catchRate: 45, expYield: 270, growth: 'slow', evYield: { atk: 3 },
     prevo: 'kumotatsu', style: 'mixed', coverage: ['flying', 'electric'], habitat: ['sky'], rarity: 'rare',
     eggMoves: ['hibikiwataru_koe', 'masshigura', 'ten_ni_noboru_mai', 'hane_tatamu', 'fukai_kokyuu'],
@@ -1143,9 +1143,9 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A towering ancient bronze guardian with a round polished bronze mirror set in its chest, a halo of floating rune rings, stately armor with verdigris patina and serene glowing eyes. Bronze, verdigris and cyan rune light; solemn anime-cool.',
   },
   {
-    id: 'kumoei', num: 147, name: 'クモエイ', types: ['flying', 'psychic'], base: [92, 62, 82, 128, 108, 108],
+    id: 'kumoei', num: 147, name: 'クモエイ', types: ['flying', 'psychic'], base: [92, 58, 82, 128, 108, 112],
     eggGroups: ['none'],
-    abilities: ['pressure'], hidden: 'magic_guard', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 1, spd: 2 },
+    abilities: ['wind_keeper'], hidden: 'magic_guard', catchRate: 3, expYield: 300, growth: 'slow', evYield: { spa: 1, spd: 2 },
     style: 'special', coverage: ['electric', 'water'], habitat: ['special'], rarity: 'special',
     eggMoves: ['hane_tatamu', 'fukai_kokyuu', 'sora_souji', 'hisohiso_sakusen', 'kasanegake_power'],
     dex: { category: 'うんかいモンスター', height: 6.0, weight: 300.0, text: 'うんかいを ゆったりと およぐ そらの まもりて。 つばさを ひろげると アマツシマに やさしい かぜが ふく。' },

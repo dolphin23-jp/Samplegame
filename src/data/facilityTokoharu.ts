@@ -38,10 +38,10 @@ export const TOKOHARU_FACILITY_SETS: FacilitySet[] = [
   S(4, 'oobora', 'mega_launcher', 'wise_glasses', 'ひかえめ', 'HC', ['touki_hadou', 'yamiiro_wave', 'houseki_beam', 'okure_uchi']),
   S(4, 'yadotsukasa', 'sumikae', 'moss', 'わんぱく', 'HB', ['shizuku_uchi', 'dosshiri_press', 'amagomori', 'hitoyasumi']),
   // ---- ランク 5（600 族 2 種・四季の準伝説 4 種）
-  S(5, 'ryuugane', 'iron_core', 'moss', 'ひかえめ', 'HC', ['tetsudaku_yari', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
+  S(5, 'ryuugane', 'iron_core', 'moss', 'ひかえめ', 'HC', ['suigin_shower', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
   S(5, 'ryuuken', 'bold_stance', 'clear_amulet', 'ようき', 'AS', ['zenryoku_randa', 'ryuu_tsumeato', 'mikiri_step', 'shinkuu_no_ya']),
   S(5, 'harukaze', 'wind_keeper', 'heavy_boots', 'おくびょう', 'CS', ['hoshi_no_kakera', 'tsukiakari_hou', 'ookaze_uzu', 'kazamuki_gaeshi']),
-  S(5, 'fuyugane', 'iron_core', 'clear_amulet', 'いじっぱり', 'HA', ['tetsudaku_yari', 'hyouga_otoshi', 'ooyure', 'okure_uchi']),
+  S(5, 'fuyugane', 'iron_core', 'clear_amulet', 'いじっぱり', 'HA', ['tetsukabuto_zutsuki', 'hyouga_otoshi', 'ooyure', 'okure_uchi']),
 ];
 
 /** トコハル新種族のダブル構成（ランク 3〜5・6 セット。すべて fitsDoubles を満たす） */

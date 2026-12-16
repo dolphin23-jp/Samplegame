@@ -52,9 +52,9 @@ export function clearFog(b: Battle): boolean {
 }
 
 // ------------------------------------------------------------ 威力・ダメージ・急所
-/** 特性の 威力の 倍率（てんそく: 夜は 1.2 倍） */
+/** 特性の 威力の 倍率（てんそく: 常時 1.1 倍・夜は 1.25 倍） */
 export function powerModAct3(b: Battle, c: Combatant): number {
-  return c.ability === 'tensoku' && battleTime(b) === 'night' ? 1.2 : 1;
+  return c.ability === 'tensoku' ? (battleTime(b) === 'night' ? 1.25 : 1.1) : 1;
 }
 
 /** うける ダメージの 倍率（あとかたなし: 霧の あいだ こうかばつぐんを 0.75 倍） */

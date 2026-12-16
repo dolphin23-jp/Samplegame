@@ -151,7 +151,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A small metallic beetle with long legs, big curved jaws and iridescent spots, posed mid-dash and glancing back over its shoulder. Metallic green, red and gold spots; cute.',
   },
   {
-    id: 'sakigake', num: 168, name: 'サキガケ', types: ['bug', 'steel'], base: [64, 124, 70, 38, 61, 138],
+    id: 'sakigake', num: 168, name: 'サキガケ', types: ['bug', 'steel'], base: [72, 116, 70, 38, 61, 138],
     abilities: ['run_away', 'hustle'], hidden: 'tough_claws', catchRate: 60, expYield: 175, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
     prevo: 'hashiriko', style: 'physical', coverage: ['rock', 'dark'], habitat: ['mountain'], rarity: 'uncommon',
     eggMoves: ['hagane_dekopin', 'hirahira_gaeri', 'isami_mai', 'mochimono_otoshi'],
@@ -167,7 +167,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A leggy wild foal with a short wind-tossed mane, a star on its forehead and a fluffy tail, bucking playfully. Chestnut, cream and a green scarf-like mane; cute.',
   },
   {
-    id: 'ashinami', num: 170, name: 'アシナミ', types: ['normal'], base: [76, 120, 64, 42, 63, 145],
+    id: 'ashinami', num: 170, name: 'アシナミ', types: ['normal'], base: [76, 112, 72, 42, 63, 145],
     abilities: ['run_away', 'mure_no_kizuna'], hidden: 'reckless', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
     prevo: 'hanekoma', style: 'physical', coverage: ['ground', 'fighting', 'dark'], habitat: ['field'], rarity: 'uncommon',
     eggMoves: ['masshigura', 'hayate_gotoku', 'hirahira_gaeri', 'bikkuri_pachin', 'isami_mai'],

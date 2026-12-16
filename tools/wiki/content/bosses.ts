@@ -178,7 +178,7 @@ const B: Record<string, string[]> = {
     'ツキミヤの しれんの ぬし（{tp:ghost}・{lv:leader_miko}）。 {tp:dark}・{tp:ghost}が ききます。 {sp:kageegitsune}は {ab:prankster}・{item:one_glasses}。 {sp:koumorigasa}の {move:madowashi_akari}で こんらんさせて くる。 {sp:tsukigane}（{tp:steel}/{tp:ghost}）は {tp:fire}・{tp:ground}・{tp:ghost}・{tp:dark}。 {sp:yomiakari}（{tp:ghost}/{tp:fire}）は {tp:water}・{tp:ground}・{tp:rock}・{tp:ghost}・{tp:dark}で。',
   ],
   ruins_shigure: [
-    'だいいせきの シグレ（{lv:ruins_shigure}）。 あめパーティー。 {sp:shinkaiou}（{tp:water}/{tp:dark}）は {ab:swift_swim}と {move:isami_mai}で つよく なる。 {tp:electric}・{tp:grass}で。 {sp:dengasa}は {ab:volt_absorb}で でんきわざを うけて かいふく する ので {tp:ground}で。',
+    'だいいせきの シグレ（{lv:ruins_shigure}）。 あめパーティー。 {sp:shinkaiou}（{tp:water}/{tp:dark}）は {ab:intimidate}と {move:isami_mai}で つよく なる。 {tp:electric}・{tp:grass}で。 {sp:dengasa}は {ab:volt_absorb}で でんきわざを うけて かいふく する ので {tp:ground}で。',
   ],
   ruins_tsumuji: [
     'だいいせきの ツムジ（{lv:ruins_tsumuji}）。 {tp:flying}ばかりなので {tp:electric}・{tp:rock}・{tp:ice}。 {move:soyokaze_march}で すばやさが 2ばいに なるので、 さきに うごかれる つもりで かたい モンスターを。',

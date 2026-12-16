@@ -66,10 +66,11 @@ export interface Volatile {
   delayed?: boolean;
   shellGuard?: boolean;
   moltPending?: boolean;
-  /** 戦術もちもの第2弾・ダブル拡張: リズムメトロ連続技 / ひきかえしパック待機 / れんけいアタック直前対象 */
+  /** 戦術もちもの第2弾・ダブル拡張: リズムメトロ連続技 / ひきかえしパック待機・交代先1ターン保護 / れんけいアタック直前対象 */
   metronomeMove?: string;
   metronomeCount?: number;
   ejectPackPending?: boolean;
+  ejectGuard?: boolean;
   allyHitTarget?: Pos | null;
 }
 
@@ -120,9 +121,10 @@ export interface SideState {
   /** 第 3 幕の 場の 状態（まもりのしめなわ・こころのちず。engine/mihateAct3.ts） */
   shimenawa?: number;
   mindMap?: number;
-  /** トコハル: ひきぎわ（次の交代先の設置無効）/ ぬけがらがえりの殻 / かぜよみ延長回数 */
+  /** トコハル: ひきぎわ（次の交代先の設置無効）/ ぬけがらがえりの殻 / かぜよみ延長回数 / ひきかえしパック保護 */
   cleanExit?: boolean;
   shellGuardNext?: boolean;
+  ejectGuardNext?: boolean;
   windKept?: number;
 }
 

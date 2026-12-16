@@ -16,7 +16,7 @@ export const MOVES_MIHATE_ACT1: MoveData[] = [
   // ── どく ──
   { id: 'dokumi_no_saezuri', name: 'どくみのさえずり', type: 'poison', cat: 'spec', power: 70, acc: 100, pp: 15, flags: ['sound'], special: 'venoshock', exclusive: true, desc: 'けいこくの うたを うたう。あいてが どくなら いりょく 2ばい。' },
   // ── じめん ──
-  { id: 'dansou_zure', name: 'だんそうずれ', type: 'ground', cat: 'phys', power: 120, acc: 85, pp: 5, target: 'all', flags: ['quake'], boosts: { spe: -1 }, boostSelf: true, exclusive: true, desc: 'だいちの そうを ずらす。うったあと じぶんの すばやさが さがる。' },
+  { id: 'dansou_zure', name: 'だんそうずれ', type: 'ground', cat: 'phys', power: 120, acc: 92, pp: 5, target: 'all', flags: ['quake'], boosts: { spe: -1 }, boostSelf: true, exclusive: true, desc: 'だいちの そうを ずらす。うったあと じぶんの すばやさが さがる。' },
   { id: 'hibiware_no_chi', name: 'ひびわれのち', type: 'ground', cat: 'status', power: 0, acc: 0, pp: 20, target: 'foeSide', special: 'crack', extraOnly: true, desc: 'あいての ばの じめんを ひびわれさせ でてきた あいてを きずつける。' },
   // ── ひこう ──
   { id: 'takoito_giri', name: 'たこいとぎり', type: 'flying', cat: 'phys', power: 85, acc: 100, pp: 10, flags: ['slice'], crit: 1, exclusive: true, desc: 'ガラスを まぶした いとで きりつける。きゅうしょに あたりやすい。' },

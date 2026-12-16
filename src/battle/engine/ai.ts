@@ -496,7 +496,7 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
       return (ctx.foeAlive >= 2 ? 36 - foeSide.hazards.spikes * 8 : 2) * Math.max(0.4, safety) * survive;
     case 'toxic_spikes':
       if (foeSide.hazards.tspikes >= 2) return -1;
-      return (ctx.foeAlive >= 2 ? 30 - foeSide.hazards.tspikes * 10 : 2) * Math.max(0.4, safety) * survive;
+      return (ctx.foeAlive >= 2 ? 44 - foeSide.hazards.tspikes * 14 + (b.field.turn <= 2 ? 12 : 0) : 2) * Math.max(0.4, safety) * survive;
     case 'reflect':
     case 'light_screen': {
       const up = mv.special === 'reflect' ? mySide.reflect : mySide.lightScreen;
@@ -510,7 +510,8 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
     case 'trick_room': {
       const slower = b.speedOf(me) < b.speedOf(foe);
       if (b.field.trickRoom > 0) return slower ? -1 : 30 * survive;
-      return slower ? 45 * survive : -1;
+      if (!slower) return -1;
+      return (68 + (ctx.myAlive >= 2 ? 10 : 0)) * survive;
     }
     case 'focus_energy': return me.v.focusEnergy ? -1 : 8 * safety;
     case 'belly_drum':
@@ -534,7 +535,8 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
     }
     case 'parting_shot': {
       if (ctx.myAlive < 2 || (foe.v.subHp ?? 0) > 0) return -1;
-      return 32 * acc * survive;
+      const trActive = b.field.trickRoom > 0 && me.mon.moves.some((s) => MOVES[s.id]?.special === 'trick_room');
+      return (trActive ? 68 : 32) * acc * survive;
     }
     case 'taunt': {
       if (foe.v.taunt > 0) return -1;

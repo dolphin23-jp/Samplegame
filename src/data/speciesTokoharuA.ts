@@ -168,7 +168,7 @@ export const TOKOHARU_SPECIES_A: SpeciesData[] = [
     art: 'A tiny frosted hornet with translucent ice-blue wings, violet-and-white striped crystal thorax, and a sharp icicle stinger.',
   },
   {
-    id: 'hyoudoku', num: 254, name: 'ヒョウドク', types: ['ice', 'poison'], base: [58, 88, 68, 102, 84, 98],
+    id: 'hyoudoku', num: 254, name: 'ヒョウドク', types: ['ice', 'poison'], base: [60, 88, 68, 112, 84, 104],
     abilities: ['frost_venom', 'shield_dust'], hidden: 'thin_skin', catchRate: 60, expYield: 188, growth: 'medium_fast', evYield: { spa: 1, spe: 1 },
     prevo: 'tsurarabachi', style: 'mixed', coverage: ['bug', 'dark'], habitat: ['snow'], rarity: 'rare',
     eggMoves: ['koori_dokubari', 'koori_tsubute', 'shimikomu_reiki', 'doku_togemaki', 'suigin_shower'],
@@ -183,10 +183,10 @@ export const TOKOHARU_SPECIES_A: SpeciesData[] = [
     art: 'A small moss-covered roadside stone jizo figurine with a floating pale blue spirit flame hovering above its carved head and gentle closed eyes.',
   },
   {
-    id: 'sekihime', num: 256, name: 'セキヒメ', types: ['ghost', 'rock'], base: [52, 84, 132, 88, 124, 38],
+    id: 'sekihime', num: 256, name: 'セキヒメ', types: ['ghost', 'rock'], base: [72, 84, 132, 88, 124, 38],
     abilities: ['stone_memory', 'sturdy'], hidden: 'levitate', catchRate: 45, expYield: 195, growth: 'medium_slow', evYield: { def: 1, spd: 1 },
     prevo: 'kokebotoke', style: 'defensive', coverage: ['psychic', 'ground'], habitat: ['ruins'], rarity: 'rare',
-    eggMoves: ['ishibotoke_noroi', 'inochi_kakehiki', 'wakeaikko', 'ukiishi_wana', 'yurameku_hidama'],
+    eggMoves: ['ishibotoke_noroi', 'inochi_kakehiki', 'wakeaikko', 'ukiishi_wana', 'yurameku_hidama', 'sutezerifu'],
     dex: { category: 'せきひモンスター', height: 1.6, weight: 185.0, text: 'たおれた なかまの おもいを いしに きざんで かたく なる。 ひくい たいりょくでも くずれない。' },
     art: 'A serene ancient carved stone shrine-maiden statue draped in glowing spectral ribbons and emerald moss, flanked by floating lantern-stones; solemn granite and ghost-cyan palette.',
   },
@@ -260,7 +260,7 @@ export const TOKOHARU_SPECIES_A: SpeciesData[] = [
     art: 'A round purple-glazed ceramic pot creature bubbling with luminous violet venom and sprouting small glowing lichen.',
   },
   {
-    id: 'utsubodoku', num: 266, name: 'ウツボドク', types: ['poison'], base: [60, 76, 118, 92, 112, 50],
+    id: 'utsubodoku', num: 266, name: 'ウツボドク', types: ['poison'], base: [82, 76, 118, 92, 112, 50],
     abilities: ['hazard_bloom', 'poison_point'], hidden: 'regenerator', catchRate: 60, expYield: 188, growth: 'medium_fast', evYield: { def: 1, spd: 1 },
     prevo: 'dokutsubo', style: 'defensive', coverage: ['dark', 'ground'], habitat: ['river'], rarity: 'uncommon',
     eggMoves: ['suigin_shower', 'doku_togemaki', 'wakeaikko', 'kuroi_kiri_dama', 'hitoyasumi'],
@@ -276,7 +276,7 @@ export const TOKOHARU_SPECIES_A: SpeciesData[] = [
   },
   {
     id: 'haniwaou', num: 268, name: 'ハニワオウ', types: ['ground'], base: [94, 108, 104, 70, 76, 63],
-    abilities: ['bold_stance', 'sand_force'], hidden: 'stamina', catchRate: 60, expYield: 186, growth: 'medium_fast', evYield: { atk: 1, def: 1 },
+    abilities: ['bold_stance', 'sand_force'], hidden: 'sand_stream', catchRate: 60, expYield: 186, growth: 'medium_fast', evYield: { atk: 1, def: 1 },
     prevo: 'dobekko', style: 'physical', coverage: ['rock', 'fighting'], habitat: ['cave'], rarity: 'uncommon',
     eggMoves: ['nukarumi_maki', 'ukiishi_wana', 'dosshiri_press', 'okure_uchi', 'hitoyasumi'],
     dex: { category: 'はにわおうモンスター', height: 1.8, weight: 162.0, text: 'さきに うてば つよく あとから うければ かたい つちの おう。 ぬかるみで あいてを とめる。' },

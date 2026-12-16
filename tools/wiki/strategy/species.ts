@@ -52,9 +52,14 @@ const DEF_ABILITY: Record<string, { mult: Partial<Record<string, number>>; note?
   hatsunetsu: { mult: { ice: 0 }, note: 'うけると HP 1/4 かいふく' }, dokumi: { mult: { poison: 0 }, note: 'うけると とくこう+1' },
   thick_fat: { mult: { fire: 0.5, ice: 0.5 } },
   solid_rock: { mult: {}, note: 'ばつぐんの ダメージ 0.75ばい' }, rune_ward: { mult: {}, note: 'ばつぐんの ダメージ 0.75ばい' },
+  chisou_no_yoroi: { mult: {}, note: 'ばつぐんの ダメージ 0.85ばい・ぼうぎょ/とくぼう+1' },
   multiscale: { mult: {}, note: 'HP まんたんの とき ダメージ はんぶん' },
   atokata_nashi: { mult: {}, note: 'きりの とき ばつぐんの ダメージ 0.75ばい' },
   soundproof: { mult: {}, note: 'おとの わざを うけない' },
+  steam_veil: { mult: { water: 0 }, note: 'うけると とくこう+1・はれで ぼうぎょ+15%' },
+  echo_guard: { mult: {}, note: 'おとの わざを うけず とくこう+1' },
+  first_guard: { mult: {}, note: 'ばに でた 1ターンめ ダメージ 0.65ばい' },
+  deep_root: { mult: {}, note: 'HP はんぶんいかで ばつぐん 0.65ばい' },
 };
 
 export function defChart(s: SpeciesData) {
@@ -174,9 +179,12 @@ const ABILITY_VALUE: Record<string, number> = {
   flash_fire: 0.04, sap_sipper: 0.04, storm_drain: 0.04, lightning_rod: 0.04, dry_skin: 0.02, solid_rock: 0.04, rune_ward: 0.04,
   natural_cure: 0.03, poison_heal: 0.05, guts: 0.04, marvel_scale: 0.03, rough_skin: 0.03, iron_barbs: 0.03, stamina: 0.04,
   defiant: 0.03, competitive: 0.03, serene_grace: 0.04, tinted_lens: 0.08, sniper: 0.02, super_luck: 0.02, no_guard: 0.03,
-  mold_breaker: 0.03, shed_skin: 0.03, gale_wings: 0.04, fukitsu: 0.04, chisou_no_yoroi: 0.05, ishizue: 0.03, gyouja: 0.03,
+  mold_breaker: 0.03, shed_skin: 0.03, gale_wings: 0.04, fukitsu: 0.04, chisou_no_yoroi: 0.06, ishizue: 0.03, gyouja: 0.03,
   hidokei: 0.04, takuwae_kobu: 0.04, kageutsushi: 0.03, mure_no_kizuna: 0.02, sumikae: 0.02, hinatakabe: 0.02, atooi: 0.04, kanmon: 0.03,
-  insomnia: 0.02, immunity: 0.02, limber: 0.01, inner_focus: 0.01, clear_body: 0.02, hakushi: 0.03, tensoku: 0.04,
+  insomnia: 0.02, immunity: 0.02, limber: 0.01, inner_focus: 0.01, clear_body: 0.02, hakushi: 0.03, tensoku: 0.06,
+  dual_craft: 0.06, thin_skin: 0.04, first_guard: 0.05, molt_escape: 0.05, frost_venom: 0.05, steam_veil: 0.06, rust_coat: 0.04,
+  stone_memory: 0.04, iron_core: 0.05, hazard_bloom: 0.04, late_bloom: 0.04, bold_stance: 0.05, clean_exit: 0.05, mire_step: 0.04,
+  terrain_breaker: 0.04, star_charge: 0.05, second_bloom: 0.05, echo_guard: 0.04, wind_keeper: 0.04, deep_root: 0.04,
 };
 
 /** 攻撃の 補正が いちばん 大きい 特性（分析の 目安） */
@@ -261,7 +269,7 @@ export function ruleBuilds(s: SpeciesData, opts: { filter?: (id: string) => bool
   const item = (...xs: string[]) => xs.find(has) ?? '';
   const abs = opts.abilities ?? [...new Set([...s.abilities, ...(s.hidden ? [s.hidden] : [])])];
   const out: Build[] = [];
-  const sp = s.base[5];
+  const [h, , d, , sd, sp] = s.base;
   const utils = utilityMoves(s, filter);
   for (const ab of abs) {
     const all = attackMoves(s, ab, filter);
@@ -290,19 +298,40 @@ export function ruleBuilds(s: SpeciesData, opts: { filter?: (id: string) => bool
       return out2;
     };
     // こうげき 4 つ
-    const four = fillUp(pickAttacks(pool, 4).map((m) => m.id));
-    if (sp >= 60 && sp <= 105 && has('one_scarf')) out.push(mk('scarf', pickAttacks(pool, 4).map((m) => m.id), 'one_scarf', natureFor(lean, true), ev));
+    const pureFour = pickAttacks(pool, 4).map((m) => m.id);
+    const four = fillUp(pureFour);
+    if (sp >= 60 && sp <= 105 && has('one_scarf')) out.push(mk('scarf', pureFour, 'one_scarf', natureFor(lean, true), ev));
     out.push(mk('attack', four, lean === 'phys' ? item('one_band', 'power_orb', charm) : item('one_glasses', 'power_orb', charm), natureFor(lean, sp >= 70), ev));
+    // 戦術もちもの候補（ベスト・たすき・ダイス・のどスプレー・なぐりのてぶくろ・しろいハーブ）
+    if (pureFour.length === 4 && h * (d + sd) >= 13000 && has('battle_vest')) {
+      out.push(mk('attack', pureFour, 'battle_vest', natureFor(lean, false), lean === 'phys' ? 'HA' : 'HC'));
+    }
+    if (sp >= 95 && h * Math.min(d, sd) < 6500 && has('endure_sash')) {
+      out.push(mk('attack', four, 'endure_sash', natureFor(lean, true), ev));
+    }
+    if (ab !== 'skill_link' && pureFour.some((id) => (MOVES[id]?.hits?.[1] ?? 0) >= 5) && has('loaded_dice')) {
+      out.push(mk('attack', four, 'loaded_dice', natureFor(lean, sp >= 70), ev));
+    }
+    if (lean === 'spec' && pureFour.some((id) => MOVES[id]?.flags?.includes('sound')) && has('throat_spray')) {
+      out.push(mk('attack', four, 'throat_spray', natureFor('spec', sp >= 70), 'CS'));
+    }
+    if (lean === 'phys' && pureFour.filter((id) => MOVES[id]?.flags?.includes('punch')).length >= 2 && has('punch_glove')) {
+      out.push(mk('attack', four, 'punch_glove', natureFor('phys', sp >= 70), 'AS'));
+    }
+    if (pureFour.some((id) => MOVES[id]?.boostSelf && Object.values(MOVES[id].boosts ?? {}).some((v) => v < 0)) && has('white_herb')) {
+      out.push(mk('attack', four, 'white_herb', natureFor(lean, sp >= 70), ev));
+    }
     // つみわざ
     const setup = [...(utils.get('setup') ?? []), ...(utils.get('speedup') ?? [])].map((m) => ({ m, v: setupValue(m, lean) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v)[0];
     if (setup) {
       const three = fillUp(pickAttacks(pool, 3).map((m) => m.id), 3);
       const bulkySetup = (setup.m.boosts?.def ?? 0) + (setup.m.boosts?.spd ?? 0) > 0 && sp < 80;
-      out.push(mk('setup', [setup.m.id, ...three], item('power_orb', charm), natureFor(lean, sp >= 60 && !bulkySetup), bulkySetup ? (lean === 'phys' ? 'HA' : 'HC') : ev));
+      const setupDrops = setup.m.boostSelf && Object.values(setup.m.boosts ?? {}).some((v) => v < 0);
+      const setupItem = setupDrops && has('white_herb') ? 'white_herb' : item('power_orb', charm);
+      out.push(mk('setup', [setup.m.id, ...three], setupItem, natureFor(lean, sp >= 60 && !bulkySetup), bulkySetup ? (lean === 'phys' ? 'HA' : 'HC') : ev));
     }
     // かたい まもり（かいふく ＋ じょうたいいじょう か しかけ ＋ こうげき 2）
     const rec = (utils.get('recover') ?? []).sort((a, b) => (b.heal ?? 0.5) - (a.heal ?? 0.5))[0];
-    const [h, , d, , sd] = s.base;
     if (rec && h * Math.max(d, sd) >= 6500) {
       const st = (utils.get('status') ?? []).sort((a, b) => STATUS_PREF.indexOf(a.id) - STATUS_PREF.indexOf(b.id))[0] ?? (utils.get('hazard') ?? [])[0] ?? (utils.get('leech') ?? [])[0];
       const two = pickAttacks(pool, st ? 2 : 3).map((m) => m.id);

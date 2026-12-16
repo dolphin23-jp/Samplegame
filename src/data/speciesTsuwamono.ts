@@ -42,7 +42,7 @@ export const TSUWAMONO_SPECIES_LIST: SpeciesData[] = [
     learnset: [[1, 'shibuki_dash'], [20, 'doromizu_nagashi'], [28, 'kururin_turn'], [32, 'mizukiri_yaiba'], [36, 'ukiishi_wana'], [40, 'ooyure'], [44, 'hitoyasumi'], [48, 'togari_iwa'], [52, 'hyouga_otoshi']],
   },
   {
-    id: 'kagurabi', num: 386, name: 'カグラビ', types: ['ghost', 'fairy'], base: [72, 55, 72, 134, 95, 126],
+    id: 'kagurabi', num: 386, name: 'カグラビ', types: ['ghost', 'fairy'], base: [74, 55, 74, 126, 95, 122],
     abilities: ['competitive', 'star_charge'], hidden: 'magic_guard', catchRate: 15, expYield: 270, growth: 'slow', evYield: { spa: 2, spe: 1 },
     style: 'special', coverage: ['fire', 'psychic'], habitat: ['ruins'], rarity: 'rare',
     eggMoves: ['yurameku_hidama', 'akkanbee', 'hitodama_asobi', 'yumeiro_hikari', 'kagerou_yurashi'],
@@ -51,7 +51,7 @@ export const TSUWAMONO_SPECIES_LIST: SpeciesData[] = [
     learnset: [[1, 'hoshi_no_kakera'], [20, 'obake_dama'], [28, 'tsukiakari_hou'], [34, 'hisohiso_sakusen'], [40, 'homura_ibuki'], [44, 'kokoro_oonami'], [48, 'shakunetsu_hou'], [52, 'tsukiyo_iyashi']],
   },
   {
-    id: 'sunahayate', num: 387, name: 'スナハヤテ', types: ['ground', 'flying'], base: [90, 128, 88, 50, 84, 108],
+    id: 'sunahayate', num: 387, name: 'スナハヤテ', types: ['ground', 'flying'], base: [90, 120, 88, 54, 86, 104],
     abilities: ['multiscale', 'sand_rush'], hidden: 'moxie', catchRate: 15, expYield: 270, growth: 'slow', evYield: { atk: 2, spe: 1 },
     style: 'physical', coverage: ['rock', 'steel'], habitat: ['sky'], rarity: 'rare',
     eggMoves: ['isami_mai', 'gake_kuzushi', 'sora_souji', 'guruguru_drill', 'dashinuki_attack'],

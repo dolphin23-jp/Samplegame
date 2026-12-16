@@ -98,6 +98,7 @@ export function endOfTurn(b: Battle): void {
     endTurnTokoharu(b, c);
     c.v.protect = false;
     c.v.endure = false;
+    c.v.ejectGuard = false;
     if (c.v.lastMove && !['protect', 'endure', 'spread_guard', 'fast_guard'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;
     checkFaints(b, c);
     if (b.ended) return;

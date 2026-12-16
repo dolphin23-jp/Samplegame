@@ -50,7 +50,7 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'homura_ibuki', name: 'ほむらのいぶき', type: 'fire', cat: 'spec', power: 90, acc: 100, pp: 15, status: 'brn', statusChance: 10, tm: 4, desc: 'あつい ほのおの いきを ふきかける。ときどき やけどに する。' },
   { id: 'hidaruma_tackle', name: 'ひだるまタックル', type: 'fire', cat: 'phys', power: 120, acc: 100, pp: 15, flags: ['contact', 'thaw'], recoil: 0.33, status: 'brn', statusChance: 10, desc: 'ほのおに つつまれて とっしんする。はんどうを うけるが ときどき やけどに する。' },
   { id: 'shakunetsu_hou', name: 'しゃくねつほう', type: 'fire', cat: 'spec', power: 130, acc: 90, pp: 5, boosts: { spa: -2 }, boostSelf: true, tm: 5, desc: 'ありったけの ねつを うちだす。じぶんの とくこうが がくっと さがる。' },
-  { id: 'kazan_ikari', name: 'かざんのいかり', type: 'fire', cat: 'spec', power: 150, acc: 100, pp: 5, target: 'foes', special: 'eruption', desc: 'かざんのように ほのおを ふきあげる。じぶんの HPが おおいほど つよい。' },
+  { id: 'kazan_ikari', name: 'かざんのいかり', type: 'fire', cat: 'spec', power: 125, acc: 100, pp: 5, target: 'foes', special: 'eruption', desc: 'かざんのように ほのおを ふきあげる。じぶんの HPが おおいほど つよい。' },
   { id: 'yurameku_hidama', name: 'ゆらめくひだま', type: 'fire', cat: 'status', power: 0, acc: 85, pp: 15, status: 'brn', desc: 'ゆらゆら もえる ふしぎな ひだまで あいてを やけどに する。' },
   { id: 'ohisama_inori', name: 'おひさまのいのり', type: 'fire', cat: 'status', power: 0, acc: 0, pp: 5, target: 'field', weather: 'sun', desc: 'おひさまに いのって 5ターンの あいだ てんきを はれに する。' },
 
@@ -64,7 +64,7 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'mizukiri_yaiba', name: 'みずきりのやいば', type: 'water', cat: 'phys', power: 85, acc: 100, pp: 10, flags: ['contact', 'slice'], boosts: { def: -1 }, boostSelf: false, boostChance: 20, tm: 6, desc: 'みずを まとった やいばで きる。ときどき あいての ぼうぎょを さげる。' },
   { id: 'oonami_zabun', name: 'おおなみざぶん', type: 'water', cat: 'spec', power: 90, acc: 100, pp: 15, target: 'all', tm: 7, desc: 'おおきな なみを ざぶんと おこして あいてを のみこむ。' },
   { id: 'suiryuu_hou', name: 'すいりゅうほう', type: 'water', cat: 'spec', power: 110, acc: 80, pp: 5, desc: 'すさまじい いきおいの みずを うちだす。めいちゅうは ひくい。' },
-  { id: 'uminari_ikari', name: 'うみなりのいかり', type: 'water', cat: 'spec', power: 150, acc: 100, pp: 5, target: 'foes', special: 'eruption', desc: 'うみなりのような おおなみを おこす。じぶんの HPが おおいほど つよい。' },
+  { id: 'uminari_ikari', name: 'うみなりのいかり', type: 'water', cat: 'spec', power: 125, acc: 100, pp: 5, target: 'foes', special: 'eruption', desc: 'うみなりのような おおなみを おこす。じぶんの HPが おおいほど つよい。' },
   { id: 'amagumo_inori', name: 'あまぐものいのり', type: 'water', cat: 'status', power: 0, acc: 0, pp: 5, target: 'field', weather: 'rain', desc: 'あまぐもを よんで 5ターンの あいだ てんきを あめに する。' },
 
   // ── くさ ──
@@ -73,7 +73,7 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'nekko_suiage', name: 'ねっこのすいあげ', type: 'grass', cat: 'spec', power: 75, acc: 100, pp: 10, drain: 0.5, desc: 'ねっこを のばして げんきを すいあげる。ダメージの はんぶんを かいふく。' },
   { id: 'donguri_hou', name: 'どんぐりほう', type: 'grass', cat: 'phys', power: 80, acc: 100, pp: 15, flags: ['bullet'], desc: 'かたい どんぐりを いきおいよく うちだして ぶつける。' },
   { id: 'midori_yaiba', name: 'みどりのやいば', type: 'grass', cat: 'phys', power: 90, acc: 100, pp: 15, flags: ['contact', 'slice'], crit: 1, desc: 'するどい はっぱの やいばで きりつける。きゅうしょに あたりやすい。' },
-  { id: 'komorebi_dama', name: 'こもれびだま', type: 'grass', cat: 'spec', power: 90, acc: 100, pp: 10, flags: ['bullet'], boosts: { spd: -1 }, boostSelf: false, boostChance: 10, tm: 8, desc: 'こもれびを あつめた たまを うつ。ときどき あいての とくぼうを さげる。' },
+  { id: 'komorebi_dama', name: 'こもれびだま', type: 'grass', cat: 'spec', power: 95, acc: 100, pp: 10, flags: ['bullet'], boosts: { spd: -1 }, boostSelf: false, boostChance: 10, tm: 8, desc: 'こもれびを あつめた たまを うつ。ときどき あいての とくぼうを さげる。' },
   { id: 'taiboku_otoshi', name: 'たいぼくおとし', type: 'grass', cat: 'phys', power: 120, acc: 100, pp: 15, flags: ['contact'], recoil: 0.33, desc: 'ふとい みきを たたきつける。じぶんも はんどうを うける。' },
   { id: 'hidamari_hou', name: 'ひだまりほう', type: 'grass', cat: 'spec', power: 120, acc: 100, pp: 10, special: 'solar_beam', tm: 9, desc: '1ターン ひかりを ためて うつ。はれの ときは すぐに うてる。' },
   { id: 'kusabana_arashi', name: 'くさばなあらし', type: 'grass', cat: 'spec', power: 130, acc: 90, pp: 5, boosts: { spa: -2 }, boostSelf: true, desc: 'くさばなの あらしを まきおこす。じぶんの とくこうが がくっと さがる。' },
@@ -116,7 +116,7 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'dotanba_gaeshi', name: 'どたんばがえし', type: 'fighting', cat: 'phys', power: 0, acc: 100, pp: 15, flags: ['contact'], special: 'reversal', desc: 'どたんばで ちからを ふりしぼる。じぶんの HPが すくないほど つよい。' },
   { id: 'oozora_nage', name: 'おおぞらなげ', type: 'fighting', cat: 'phys', power: 0, acc: 100, pp: 20, flags: ['contact'], special: 'fixed_level', desc: 'あいてを おおぞらへ なげとばす。じぶんの レベルと おなじ ダメージ。' },
   { id: 'ukete_kaeshi', name: 'うけてかえし', type: 'fighting', cat: 'phys', power: 0, acc: 100, pp: 20, prio: -5, flags: ['contact'], special: 'counter', desc: 'うけた ぶつりこうげきの ダメージを 2ばいに して かえす。かならず あとに うごく。' },
-  { id: 'zenryoku_randa', name: 'ぜんりょくらんだ', type: 'fighting', cat: 'phys', power: 120, acc: 100, pp: 5, flags: ['contact'], boosts: { def: -1, spd: -1 }, boostSelf: true, desc: 'まもりを すてて うちまくる。じぶんの ぼうぎょと とくぼうが さがる。' },
+  { id: 'zenryoku_randa', name: 'ぜんりょくらんだ', type: 'fighting', cat: 'phys', power: 115, acc: 100, pp: 5, flags: ['contact'], boosts: { def: -1, spd: -1 }, boostSelf: true, desc: 'まもりを すてて うちまくる。じぶんの ぼうぎょと とくぼうが さがる。' },
   { id: 'chikara_kagiri', name: 'ちからのかぎり', type: 'fighting', cat: 'phys', power: 120, acc: 100, pp: 5, flags: ['contact'], boosts: { atk: -1, def: -1 }, boostSelf: true, desc: 'ちからの かぎり こうげきする。じぶんの こうげきと ぼうぎょが さがる。' },
   { id: 'kitae_naoshi', name: 'きたえなおし', type: 'fighting', cat: 'status', power: 0, acc: 0, pp: 20, target: 'self', boosts: { atk: 1, def: 1 }, boostSelf: true, desc: 'からだを きたえなおして こうげきと ぼうぎょを あげる。' },
 
@@ -127,7 +127,7 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'doku_kagizume', name: 'どくのかぎづめ', type: 'poison', cat: 'phys', power: 70, acc: 100, pp: 20, flags: ['contact', 'slice'], crit: 1, status: 'psn', statusChance: 10, desc: 'どくの かぎづめで きりさく。きゅうしょに あたりやすく ときどき どくに する。' },
   { id: 'murasaki_hari', name: 'むらさきのはり', type: 'poison', cat: 'phys', power: 80, acc: 100, pp: 20, flags: ['contact'], status: 'psn', statusChance: 30, desc: 'どくの ある はりで つきさす。ときどき どくに する。' },
   { id: 'doku_dango', name: 'どくだんご', type: 'poison', cat: 'spec', power: 90, acc: 100, pp: 10, flags: ['bullet'], status: 'psn', statusChance: 30, tm: 16, desc: 'どくを まるめた だんごを なげつける。ときどき どくに する。' },
-  { id: 'doku_oonadare', name: 'どくのおおなだれ', type: 'poison', cat: 'phys', power: 120, acc: 80, pp: 5, status: 'psn', statusChance: 30, desc: 'どくの おおなだれを あびせる。あたりにくいが ときどき どくに する。' },
+  { id: 'doku_oonadare', name: 'どくのおおなだれ', type: 'poison', cat: 'phys', power: 120, acc: 85, pp: 5, status: 'psn', statusChance: 30, desc: 'どくの おおなだれを あびせる。あたりにくいが ときどき どくに する。' },
   { id: 'moudoku_shizuku', name: 'もうどくのしずく', type: 'poison', cat: 'status', power: 0, acc: 90, pp: 10, status: 'tox', tm: 17, desc: 'もうどくの しずくを たらす。どくの ダメージが ターンごとに ふえていく。' },
   { id: 'doku_togemaki', name: 'どくのとげまき', type: 'poison', cat: 'status', power: 0, acc: 0, pp: 20, target: 'foeSide', special: 'toxic_spikes', desc: 'あいての ばに どくの とげを まく。でてきた あいてを どくに する。' },
 
@@ -159,9 +159,9 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'kasanegake_power', name: 'かさねがけパワー', type: 'psychic', cat: 'spec', power: 20, acc: 100, pp: 10, special: 'stored_power', desc: 'じぶんの のうりょくが あがっているほど いりょくが あがる。' },
   { id: 'yuragi_nenpa', name: 'ゆらぎのねんぱ', type: 'psychic', cat: 'spec', power: 50, acc: 100, pp: 25, confuse: 10, desc: 'ゆらめく ねんぱを あてる。ときどき あいてを こんらんさせる。' },
   { id: 'rune_hikari', name: 'ルーンのひかり', type: 'psychic', cat: 'spec', power: 70, acc: 100, pp: 15, boosts: { spd: -1 }, boostSelf: false, boostChance: 20, desc: 'ルーンもじの ひかりを あてる。ときどき あいての とくぼうを さげる。' },
-  { id: 'fushigina_katamari', name: 'ふしぎなかたまり', type: 'psychic', cat: 'spec', power: 80, acc: 100, pp: 10, special: 'psyshock', tm: 22, desc: 'ねんの ちからを かたまりに して ぶつける。あいての ぼうぎょで ダメージが きまる。' },
+  { id: 'fushigina_katamari', name: 'ふしぎなかたまり', type: 'psychic', cat: 'spec', power: 90, acc: 100, pp: 10, special: 'psyshock', tm: 22, desc: 'ねんの ちからを かたまりに して ぶつける。あいての ぼうぎょで ダメージが きまる。' },
   { id: 'hirameki_zutsuki', name: 'ひらめきずつき', type: 'psychic', cat: 'phys', power: 80, acc: 90, pp: 15, flags: ['contact'], flinch: 20, desc: 'ひらめきの ちからを あたまに こめて ずつき。ときどき あいてを ひるませる。' },
-  { id: 'kokoro_oonami', name: 'こころのおおなみ', type: 'psychic', cat: 'spec', power: 90, acc: 100, pp: 10, boosts: { spd: -1 }, boostSelf: false, boostChance: 10, tm: 23, desc: 'つよい ねんの なみを ぶつける。ときどき あいての とくぼうを さげる。' },
+  { id: 'kokoro_oonami', name: 'こころのおおなみ', type: 'psychic', cat: 'spec', power: 95, acc: 100, pp: 10, boosts: { spd: -1 }, boostSelf: false, boostChance: 15, tm: 23, desc: 'つよい ねんの なみを ぶつける。ときどき あいての とくぼうを さげる。' },
   { id: 'yume_tsumamigui', name: 'ゆめのつまみぐい', type: 'psychic', cat: 'spec', power: 100, acc: 100, pp: 15, drain: 0.5, special: 'dream_eater', desc: 'ねむっている あいての ゆめを たべる。ダメージの はんぶんを かいふくする。' },
   { id: 'kagami_gaeshi', name: 'かがみがえし', type: 'psychic', cat: 'spec', power: 0, acc: 100, pp: 20, prio: -5, special: 'mirror_coat', desc: 'うけた とくしゅこうげきの ダメージを 2ばいに して かえす。かならず あとに うごく。' },
   { id: 'torikaekko', name: 'とりかえっこ', type: 'psychic', cat: 'status', power: 0, acc: 100, pp: 10, special: 'trick', desc: 'すばやく じぶんと あいての もちものを とりかえる。' },
@@ -171,7 +171,7 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'kagami_tobari', name: 'かがみのとばり', type: 'psychic', cat: 'status', power: 0, acc: 0, pp: 20, target: 'allySide', special: 'reflect', tm: 25, desc: 'ふしぎな かがみで 5ターンの あいだ ぶつりこうげきの ダメージを へらす。' },
   { id: 'nijiiro_tobari', name: 'にじいろのとばり', type: 'psychic', cat: 'status', power: 0, acc: 0, pp: 30, target: 'allySide', special: 'light_screen', tm: 26, desc: 'にじいろの まくで 5ターンの あいだ とくしゅこうげきの ダメージを へらす。' },
   { id: 'yumeutsutsu_niwa', name: 'ゆめうつつのにわ', type: 'psychic', cat: 'status', power: 0, acc: 0, pp: 10, target: 'field', terrain: 'psychic', tm: 43, desc: 'ふしぎな ちからを ひろげる。5ターン エスパーの わざが つよまり さきに だす わざを ふせぐ。' },
-  { id: 'sakasama_heya', name: 'さかさまのへや', type: 'psychic', cat: 'status', power: 0, acc: 0, pp: 5, prio: -7, target: 'field', special: 'trick_room', desc: '5ターンの あいだ おそい モンスターから さきに うごく ふしぎな へやを つくる。' },
+  { id: 'sakasama_heya', name: 'さかさまのへや', type: 'psychic', cat: 'status', power: 0, acc: 0, pp: 5, prio: -7, target: 'field', special: 'trick_room', desc: 'おそい モンスターから さきに うごく ふしぎな へやを つくる（シングル6・ダブル5ターン）。' },
 
   // ── むし ──
   { id: 'hari_ame', name: 'はりのあめ', type: 'bug', cat: 'phys', power: 25, acc: 95, pp: 20, hits: [2, 5], desc: 'ほそい はりを あめのように 2〜5かい うちこむ。' },
@@ -190,9 +190,9 @@ export const MOVE_LIST: MoveData[] = [
   { id: 'ishikoro_nage', name: 'いしころなげ', type: 'rock', cat: 'phys', power: 50, acc: 90, pp: 15, desc: 'いしころを ひろって あいてに なげつける。' },
   { id: 'ishi_manazashi', name: 'いしのまなざし', type: 'rock', cat: 'spec', power: 60, acc: 100, pp: 15, boosts: { acc: -1 }, boostSelf: false, boostChance: 30, desc: 'いしのように つめたい まなざしで にらむ。ときどき あいての めいちゅうを さげる。' },
   { id: 'iwa_ori', name: 'いわのおり', type: 'rock', cat: 'phys', power: 60, acc: 95, pp: 15, boosts: { spe: -1 }, boostSelf: false, desc: 'いわを つみあげて とじこめる。あいての すばやさを さげる。' },
-  { id: 'gake_kuzushi', name: 'がけくずし', type: 'rock', cat: 'phys', power: 75, acc: 90, pp: 10, target: 'foes', flinch: 30, desc: 'がけを くずして いわを おとす。ときどき あいてを ひるませる。' },
-  { id: 'houseki_beam', name: 'ほうせきビーム', type: 'rock', cat: 'spec', power: 80, acc: 100, pp: 20, desc: 'ほうせきのように きらめく ひかりを はなって こうげきする。' },
-  { id: 'togari_iwa', name: 'とがりいわ', type: 'rock', cat: 'phys', power: 100, acc: 80, pp: 5, crit: 1, tm: 29, desc: 'とがった いわで つきさす。きゅうしょに あたりやすい。' },
+  { id: 'gake_kuzushi', name: 'がけくずし', type: 'rock', cat: 'phys', power: 85, acc: 95, pp: 10, target: 'foes', flinch: 30, desc: 'がけを くずして いわを おとす。ときどき あいてを ひるませる。' },
+  { id: 'houseki_beam', name: 'ほうせきビーム', type: 'rock', cat: 'spec', power: 90, acc: 100, pp: 20, desc: 'ほうせきのように きらめく ひかりを はなって こうげきする。' },
+  { id: 'togari_iwa', name: 'とがりいわ', type: 'rock', cat: 'phys', power: 100, acc: 85, pp: 5, crit: 1, tm: 29, desc: 'とがった いわで つきさす。きゅうしょに あたりやすい。' },
   { id: 'inochigake_zutsuki', name: 'いのちがけずつき', type: 'rock', cat: 'phys', power: 150, acc: 80, pp: 5, flags: ['contact'], recoil: 0.5, desc: 'いのちがけの ずつきを する。じぶんも おおきな はんどうを うける。' },
   { id: 'ukiishi_wana', name: 'うきいしのわな', type: 'rock', cat: 'status', power: 0, acc: 0, pp: 20, target: 'foeSide', special: 'stealth_rock', tm: 30, desc: 'あいての ばに うかぶ いしを しかける。でてきた あいてに ダメージ。' },
   { id: 'sunakaze_inori', name: 'すなかぜのいのり', type: 'rock', cat: 'status', power: 0, acc: 0, pp: 10, target: 'field', weather: 'sand', desc: 'すなかぜを よんで 5ターンの あいだ てんきを すなあらしに する。' },

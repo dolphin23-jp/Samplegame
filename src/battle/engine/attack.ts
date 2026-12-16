@@ -316,6 +316,7 @@ export function flushEjectPack(b: Battle): void {
         : b.sides[c.side].party.some((m, i) => !isFainted(m) && i !== c.index);
       if (!hasBench) continue;
       c.mon.item = null;
+      b.sides[c.side].ejectGuardNext = true;
       b.msg(`${b.nameOf(c)}は ひきかえしパックで さがった！`);
       triggerPivot(b, c);
       return;

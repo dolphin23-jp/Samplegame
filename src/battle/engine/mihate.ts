@@ -148,7 +148,9 @@ export function speedModV2(b: Battle, c: Combatant): number {
 
 /** うける ダメージの 倍率（calc.ts の calcDamage の その他の 補正。相手の 特性を 無視する ときは よばない） */
 export function defenseModV2(b: Battle, t: Combatant, eff: number): number {
-  return defenseModAct3(b, t, eff);
+  let m = defenseModAct3(b, t, eff);
+  if (t.ability === 'chisou_no_yoroi' && eff > 1) m *= 0.85;
+  return m;
 }
 
 /** 急所ランクの 上乗せ（calc.ts の rollCrit） */

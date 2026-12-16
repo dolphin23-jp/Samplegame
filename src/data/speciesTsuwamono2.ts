@@ -17,7 +17,7 @@ import type { SpeciesData } from './schema';
 export const TSUWAMONO2_SPECIES_LIST: SpeciesData[] = [
   {
     id: 'mochihime', num: 388, name: 'モチヒメ', types: ['normal', 'fairy'], base: [240, 10, 30, 70, 135, 55],
-    abilities: ['natural_cure', 'regenerator'], hidden: 'serene_grace', catchRate: 15, expYield: 270, growth: 'slow', evYield: { hp: 2, spd: 1 },
+    abilities: ['natural_cure', 'own_tempo'], hidden: 'serene_grace', catchRate: 15, expYield: 270, growth: 'slow', evYield: { hp: 2, spd: 1 },
     style: 'defensive', coverage: ['ghost', 'fire'], habitat: ['field'], rarity: 'rare',
     eggMoves: ['nijiiro_tobari', 'oiharai_koe', 'hiebie_kiri', 'wakeaikko', 'tsukiyo_iyashi'],
     dex: { category: 'もちはだモンスター', height: 1.2, weight: 95.0, text: 'つきたての もちの ような からだ。 どんな こうげきも ふんわり うけとめて しばらく すると もとの かたちに もどる。' },
@@ -25,8 +25,8 @@ export const TSUWAMONO2_SPECIES_LIST: SpeciesData[] = [
     learnset: [[1, 'yumeiro_hikari'], [20, 'hibikiwataru_koe'], [28, 'hitoyasumi'], [32, 'yoru_maboroshi'], [36, 'moudoku_shizuku'], [40, 'yurameku_hidama'], [44, 'anshin_kane'], [48, 'oozora_nage'], [52, 'reiki_beam']],
   },
   {
-    id: 'himeikazuchi', num: 389, name: 'ヒメイカヅチ', types: ['electric', 'fairy'], base: [78, 55, 75, 122, 100, 110],
-    abilities: ['volt_absorb', 'competitive'], hidden: 'tinted_lens', catchRate: 15, expYield: 270, growth: 'slow', evYield: { spa: 2, spe: 1 },
+    id: 'himeikazuchi', num: 389, name: 'ヒメイカヅチ', types: ['electric', 'fairy'], base: [78, 55, 75, 118, 100, 110],
+    abilities: ['volt_absorb', 'competitive'], hidden: 'lightning_rod', catchRate: 15, expYield: 270, growth: 'slow', evYield: { spa: 2, spe: 1 },
     style: 'special', coverage: ['ice', 'grass'], habitat: ['mountain'], rarity: 'rare',
     eggMoves: ['hisohiso_sakusen', 'tsukiyo_iyashi', 'akkanbee', 'torikaekko', 'nijiiro_tobari'],
     dex: { category: 'ひめいかづちモンスター', height: 1.1, weight: 18.0, text: 'かみなりぐもの うえで うまれる。 まえがみの ほしから ちいさな いなずまを とばし あらしの よるを あかるく する。' },

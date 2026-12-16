@@ -283,7 +283,7 @@ export const TRAINER_LIST: TrainerDef[] = [
       b('koumorigasa', 65, 'おくびょう', 'h252 s252 d4', ['kagami_tobari', 'nijiiro_tobari', 'obake_dama', 'madowashi_akari'], 'long_clay', 'unaware'),
       b('gangaze', 66, 'いじっぱり', 'h4 a252 s252', ['amagumo_inori', 'mizukiri_yaiba', 'doku_oonadare', 'guruguru_drill'], 'amaoto_rock', 'swift_swim'),
       b('dengasa', 66, 'ひかえめ', 'h252 c252 d4', ['ooikazuchi', 'doku_dango', 'oonami_zabun', 'inazuma_gaeri'], 'battle_vest', 'volt_absorb'),
-      b('shinkaiou', 67, 'いじっぱり', 'h4 a252 s252', ['isami_mai', 'mizukiri_yaiba', 'sakatedori', 'hyouga_otoshi'], 'full_berry', 'swift_swim'),
+      b('shinkaiou', 67, 'いじっぱり', 'h4 a252 s252', ['isami_mai', 'mizukiri_yaiba', 'sakatedori', 'hyouga_otoshi'], 'full_berry', 'intimidate'),
     ],
     intro: 'しずかに ふる あめの ように\nあなたを しずめて あげる。',
     lose: '……あめが やんだ。',
