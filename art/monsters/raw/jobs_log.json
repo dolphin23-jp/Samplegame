@@ -647,5 +647,36 @@
  "mon_hitoyojima": {
   "job_id": "39c3f25a-8ece-4cce-a0af-475e8d41e3ed",
   "source": "higgsfield"
+ },
+ "mon_nagiuta": {
+  "job_id": "1986b112-def0-4649-ac95-0b74f9abf618",
+  "source": "higgsfield"
+ },
+ "mon_minasoko": {
+  "job_id": "b696ba0f-ebed-4829-9a53-774107299aca",
+  "source": "higgsfield",
+  "previous": [
+   "f7b1ceec-85f9-4124-9b32-77f4ac9a7b20"
+  ],
+  "regenerated": true,
+  "note": "1回目は 4 体 描かれたので 2 体だけに して 再生成"
+ },
+ "mon_kagurabi": {
+  "job_id": "7a3d22ce-4b0b-42a2-a8d0-7c95be7a4bd0",
+  "source": "higgsfield",
+  "previous": [
+   "45db8011-5f73-499a-863c-24ad73cde736"
+  ],
+  "regenerated": true,
+  "note": "1回目は まわりの ひかりが 切り抜きに のこるので かきなおし"
+ },
+ "mon_sunahayate": {
+  "job_id": "a55fa514-ff0e-4f62-9dba-697cc035b127",
+  "source": "higgsfield"
+ },
+ "mon_shiroganezuru": {
+  "job_id": "8823835f-1161-4a79-9c4e-c8fc16012a7a",
+  "source": "higgsfield",
+  "note": "1回目は 安全フィルタの 誤判定で 失敗（刃・剣の 語を のぞいて 再生成）"
  }
 }
