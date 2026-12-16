@@ -6,6 +6,7 @@
  */
 import type { EvSpread, FacilitySet } from './facility';
 import { RANKED_EXTRA_TEAMS } from './rankedTeamsExtra';
+import { buildRankedLadderPool } from './rankedLadderGen';
 
 export type RankedRole = 'lead' | 'sweeper' | 'wall' | 'pivot' | 'weather' | 'breaker';
 
@@ -827,10 +828,20 @@ export const RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = [
   },
 ];
 
-/** 既存 16 構築＋多様化拡張 28 構築（計 44 構築）のラダー対戦相手プール */
+/** 代表ラダー 44 構築（既存 16 ＋拡張 28） */
 export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_CORE_TEAMS, ...RANKED_EXTRA_TEAMS];
 export { RANKED_EXTRA_TEAMS };
 
-/** ラダー 44 構築＋公式サンプル 20 構築（計 64 構築）を統合したランク対戦全プール */
-export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES];
+/** 多様化ラダープール 220 構築（決定論的生成・高採用率モンスターの多彩な型バリエーション） */
+export const RANKED_LADDER_POOL: readonly RankedOpponentTeam[] = buildRankedLadderPool([
+  ...RANKED_TEAMS,
+  ...RANKED_SAMPLE_PARTIES,
+]);
+
+/** 代表ラダー 44 ＋公式サンプル 20 ＋多様化ラダー 220（計 284 構築）を統合したランク対戦全プール */
+export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [
+  ...RANKED_TEAMS,
+  ...RANKED_SAMPLE_PARTIES,
+  ...RANKED_LADDER_POOL,
+];
 

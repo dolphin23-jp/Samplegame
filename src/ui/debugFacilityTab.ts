@@ -8,7 +8,7 @@
 import { ABILITIES } from '../data/abilities';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
-import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../data/rankedTeams';
+import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../data/rankedTeams';
 import { SPECIES } from '../data/species';
 import { TOURNAMENT_CUPS, type CupId } from '../data/tournament';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
@@ -376,7 +376,7 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
       rkSel.appendChild(grpSample);
 
       const grpBase = el('optgroup');
-      grpBase.label = 'ランク戦 16 アーキタイプ';
+      grpBase.label = `代表ラダー構築（${RANKED_TEAMS.length}構築）`;
       for (const t of RANKED_TEAMS) {
         const o = el('option', undefined, `${t.name}：${t.archetype}（R${t.rating}）`);
         o.value = t.id;
@@ -384,6 +384,16 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
         grpBase.appendChild(o);
       }
       rkSel.appendChild(grpBase);
+
+      const grpPool = el('optgroup');
+      grpPool.label = `多様化ラダープール（${RANKED_LADDER_POOL.length}構築）`;
+      for (const t of RANKED_LADDER_POOL) {
+        const o = el('option', undefined, `${t.name}：${t.archetype}（R${t.rating}）`);
+        o.value = t.id;
+        if (t.id === st.rankedTeamId) o.selected = true;
+        grpPool.appendChild(o);
+      }
+      rkSel.appendChild(grpPool);
 
       rkSel.onchange = () => { st.rankedTeamId = rkSel.value; render(); };
       cfgSec.appendChild(rkSel);

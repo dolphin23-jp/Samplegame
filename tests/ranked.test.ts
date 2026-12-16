@@ -5,7 +5,8 @@ import { ITEMS } from '../src/data/items';
 import { canLearnTm, eggMovesOf, learnsetOf } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
-import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../src/data/rankedTeams';
+import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../src/data/rankedTeams';
+import { EXTRA_COMPETITIVE_SETS } from '../src/data/rankedSets';
 import { SPECIES } from '../src/data/species';
 import {
   buildRankedOpponent,
@@ -27,12 +28,30 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 64 構築（ラダー 44 ＋公式サンプル 20 ＝ 384 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
+  it('全 284 構築（代表 44 ＋公式サンプル 20 ＋多様化ラダー 220 ＝ 1,704 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
     expect(RANKED_TEAMS.length).toBe(44);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(ALL_RANKED_TEAMS.length).toBe(64);
+    expect(RANKED_LADDER_POOL.length).toBe(220);
+    expect(ALL_RANKED_TEAMS.length).toBe(284);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
+
+    // 拡張セットライブラリ単体の合法性も検証
+    for (const m of EXTRA_COMPETITIVE_SETS) {
+      const sp = SPECIES[m.species];
+      expect(sp, `extraSet: unknown species ${m.species}`).toBeTruthy();
+      expect(banned.has(m.species), `extraSet: banned ${m.species}`).toBe(false);
+      expect(ITEMS[m.item], `extraSet: unknown item ${m.item}`).toBeTruthy();
+      const validAbilities = [...sp.abilities, ...(sp.hidden ? [sp.hidden] : [])];
+      expect(validAbilities, `extraSet: ${m.species} cannot have ${m.ability}`).toContain(m.ability);
+      expect(NATURE_BY_ID[m.nature], `extraSet: unknown nature ${m.nature}`).toBeTruthy();
+      expect(new Set(m.moves).size, `extraSet: ${m.species} dup moves`).toBe(4);
+      const learnable = new Set([...learnsetOf(sp).map(([, id]) => id), ...eggMovesOf(sp)]);
+      for (const mv of m.moves) {
+        expect(MOVES[mv], `extraSet: unknown move ${mv}`).toBeTruthy();
+        expect(learnable.has(mv) || canLearnTm(sp, mv), `extraSet: ${m.species} cannot learn ${mv}`).toBe(true);
+      }
+    }
 
     for (const t of ALL_RANKED_TEAMS) {
       expect(ids.has(t.id), `duplicate team id ${t.id}`).toBe(false);
@@ -206,13 +225,20 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(rankTierOf(1550).id).toBe('gold');
   });
 
-  it('パーティ多様性・型バリエーション: 6体完全一致構築がなく、高採用率モンスターは複数の型を持つ', () => {
-    const rosterSigs = new Set<string>();
+  it('パーティ多様性・型バリエーション: 完全クローン構築がなく、高採用率モンスターは多彩な型を持つ', () => {
+    const exactSigs = new Set<string>();
+    const rosterCounts = new Map<string, number>();
     const spStats = new Map<string, { count: number; sets: Set<string>; items: Set<string> }>();
     for (const t of ALL_RANKED_TEAMS) {
-      const sig = t.team.map((m) => m.species).sort().join('|');
-      expect(rosterSigs.has(sig), `duplicate 6-mon roster in ${t.id}`).toBe(false);
-      rosterSigs.add(sig);
+      const exactSig = t.team
+        .map((m) => `${m.species}|${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`)
+        .sort()
+        .join('##');
+      expect(exactSigs.has(exactSig), `duplicate exact 6-set team in ${t.id}`).toBe(false);
+      exactSigs.add(exactSig);
+      const rSig = t.team.map((m) => m.species).sort().join('|');
+      rosterCounts.set(rSig, (rosterCounts.get(rSig) ?? 0) + 1);
+      expect(rosterCounts.get(rSig)!, `too many identical 6-species rosters: ${rSig}`).toBeLessThanOrEqual(2);
       for (const m of t.team) {
         if (!spStats.has(m.species)) spStats.set(m.species, { count: 0, sets: new Set(), items: new Set() });
         const st = spStats.get(m.species)!;
@@ -221,12 +247,12 @@ describe('6→3 ランクバトル（みせあい）', () => {
         st.items.add(m.item);
       }
     }
-    // 6 回以上採用されるトップメタ常連は最低 3 種類以上の異なる型（技・持ち物・特性・振り）を持つ
-    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 6);
-    expect(topStaples.length).toBeGreaterThanOrEqual(8);
+    // 25 回以上採用されるトップメタ常連は最低 5 種類以上の異なる型・3 種類以上の持ち物を持つ
+    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 25);
+    expect(topStaples.length).toBeGreaterThanOrEqual(10);
     for (const [id, st] of topStaples) {
-      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(3);
-      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(2);
+      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(5);
+      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(3);
     }
   });
 

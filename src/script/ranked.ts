@@ -6,7 +6,7 @@
  */
 import type { Game } from '../engine/scene';
 import { startFacilityBattle } from '../battle/facilityLaunch';
-import { RANKED_SAMPLE_PARTIES, RANKED_TEAMS, type RankedOpponentTeam } from '../data/rankedTeams';
+import { RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS, type RankedOpponentTeam } from '../data/rankedTeams';
 import { SPECIES } from '../data/species';
 import type { Monster } from '../game/monster';
 import {
@@ -66,7 +66,7 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
   }
   const rk = getRanked(game.save);
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
-  const recentIds = rk.history.slice(0, 3).map((h) => h.opponentId);
+  const recentIds = rk.history.slice(0, 8).map((h) => h.opponentId);
   const oppTeam = opts.opponent ?? pickRankedOpponent(rk.rating, seed, rk.lastOpponentId, recentIds);
 
   const picked = await new Promise<Monster[] | null>((resolve) => {
@@ -256,16 +256,22 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
       ];
       const group = await s.choose('どの 構築グループと れんしゅう しますか？', [
         ...groups.map((g) => g.label),
+        `多様化ラダーから おまかせ抽選（${RANKED_LADDER_POOL.length}構築）`,
         'やめる',
       ]);
-      if (group < 0 || group >= groups.length) continue;
-      const slice = groups[group].teams;
-      const pickIdx = await s.choose(
-        'たいせん する あいてを えらんで ください（レート変動なし）。',
-        [...slice.map((t) => `${t.name}：${t.archetype} (R${t.rating})`), 'やめる'],
-      );
-      if (pickIdx < 0 || pickIdx >= slice.length) continue;
-      const target = slice[pickIdx];
+      if (group < 0 || group > groups.length) continue;
+      let target: RankedOpponentTeam;
+      if (group === groups.length) {
+        target = RANKED_LADDER_POOL[Math.floor(Math.random() * RANKED_LADDER_POOL.length)];
+      } else {
+        const slice = groups[group].teams;
+        const pickIdx = await s.choose(
+          'たいせん する あいてを えらんで ください（レート変動なし）。',
+          [...slice.map((t) => `${t.name}：${t.archetype} (R${t.rating})`), 'やめる'],
+        );
+        if (pickIdx < 0 || pickIdx >= slice.length) continue;
+        target = slice[pickIdx];
+      }
       const out = await s.ext(({ game: g }) => runRankedMatch(g, { opponent: target, playerRoster: activeRoster, rated: false }));
       if (out.error) { await s.say(out.error, RANKED_DESK); continue; }
       if (out.cancelled) continue;

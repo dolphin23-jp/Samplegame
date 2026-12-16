@@ -20,7 +20,7 @@ import { FACILITY_EXCHANGE } from '../../src/data/facility';
 import { MOVES_DOUBLES } from '../../src/data/movesDoubles';
 import { TOURNAMENT_CUPS } from '../../src/data/tournament';
 import { RIBBON_LIST } from '../../src/game/ribbons';
-import { RANKED_SAMPLE_PARTIES, RANKED_TEAMS, type RankedOpponentTeam, type RankedRole } from '../../src/data/rankedTeams';
+import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS, type RankedOpponentTeam, type RankedRole } from '../../src/data/rankedTeams';
 import { RANK_TIERS, RANKED_LOSE_BP } from '../../src/game/ranked';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
@@ -234,12 +234,34 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
   out.rankTeams = {
     head: ['あいて', '*めやすの レート', '6ひき（やくわり）'],
     rows: teamRows(RANKED_TEAMS),
-    note: 'じぶんの レートに ちかい あいてほど でやすい。 もちもの・わざは たたかうまで わからない。',
+    note: `代表 ${RANKED_TEAMS.length}こうちく の ほか、おなじ モンスターの 型ちがい を ふくむ 多様化ラダー ${RANKED_LADDER_POOL.length}こうちく（計 ${ALL_RANKED_TEAMS.length}こうちく）から レートに 応じて 抽選される。`,
   };
   out.rankRental = {
     head: ['こうちく（もちぬし）', '*めやすの レート', '6ひき（やくわり）'],
     rows: teamRows(RANKED_SAMPLE_PARTIES),
     note: 'レンタルで そのまま つかえる 6ひき。 レート戦では あいてとしても でて くる。',
+  };
+  const spUse = new Map<string, { n: number; sets: Set<string>; items: Set<string> }>();
+  for (const t of ALL_RANKED_TEAMS) {
+    for (const m of t.team) {
+      if (!spUse.has(m.species)) spUse.set(m.species, { n: 0, sets: new Set(), items: new Set() });
+      const u = spUse.get(m.species)!;
+      u.n++;
+      u.sets.add(`${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`);
+      u.items.add(m.item);
+    }
+  }
+  const topUse = [...spUse.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 20);
+  out.rankMeta = {
+    head: ['モンスター', '*さいようすう', '*そうぐうりつ', '*型の かず', '*もちもの種'],
+    rows: topUse.map(([sp, u]) => [
+      `{sp:${sp}}`,
+      String(u.n),
+      `${((u.n / ALL_RANKED_TEAMS.length) * 100).toFixed(1)}%`,
+      String(u.sets.size),
+      String(u.items.size),
+    ]),
+    note: `全 ${ALL_RANKED_TEAMS.length}こうちく（登場 ${spUse.size}しゅぞく）の 集計。 つよい 定番ほど 遭遇率が たかく、 パーティごとに 型も かわる。`,
   };
   return out;
 }
