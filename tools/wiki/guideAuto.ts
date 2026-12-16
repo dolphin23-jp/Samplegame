@@ -14,8 +14,12 @@ import { HOSHI_SPOTS } from '../../src/world/mihate/postgame2/hoshiyomi';
 import type { EncSlot, MapDef } from '../../src/world/types';
 import { tokoharuInfo } from '../dex/tokoharu';
 import { TOKOHARU_OBTAIN } from '../../src/data/tokoharuObtain';
-import { TSUWAMONO_FACILITY_SETS } from '../../src/data/facilityTsuwamono';
-import { TSUWAMONO2_FACILITY_SETS } from '../../src/data/facilityTsuwamono2';
+import { TSUWAMONO_FACILITY_DOUBLE_SETS, TSUWAMONO_FACILITY_SETS } from '../../src/data/facilityTsuwamono';
+import { TSUWAMONO2_FACILITY_DOUBLE_SETS, TSUWAMONO2_FACILITY_SETS } from '../../src/data/facilityTsuwamono2';
+import { FACILITY_EXCHANGE } from '../../src/data/facility';
+import { MOVES_DOUBLES } from '../../src/data/movesDoubles';
+import { TOURNAMENT_CUPS } from '../../src/data/tournament';
+import { RIBBON_LIST } from '../../src/game/ribbons';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -181,6 +185,38 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     head: ['モンスター', 'とくせい', 'もちもの', 'わざ'],
     rows: [...TSUWAMONO_FACILITY_SETS, ...TSUWAMONO2_FACILITY_SETS].map((b) => [`{sp:${b.species}}`, `{ab:${b.ability}}`, `{item:${b.item}}`, b.moves.map((m) => `{move:${m}}`).join(' ')]),
     note: 'バトルしせつ（かざしるべの やかた）の トレーナーも つかう 型。 うえが こうげきの 型、 したが うけ・つみの 型。',
+  };
+  out.twDouble = {
+    head: ['モンスター', 'とくせい', 'もちもの', 'わざ'],
+    rows: [...TSUWAMONO_FACILITY_DOUBLE_SETS, ...TSUWAMONO2_FACILITY_DOUBLE_SETS].map((b) => [`{sp:${b.species}}`, `{ab:${b.ability}}`, `{item:${b.item}}`, b.moves.map((m) => `{move:${m}}`).join(' ')]),
+    note: 'ダブルの トレーナーが つかう 型。 あいて ふたりに あたる わざと {move:gacchiri_guard}が きほん。',
+  };
+  // オールスターとうぎじょう（3 つの カップ）
+  out.cups = {
+    head: ['カップ', 'でる ひと', '*ゆうしょうの BP', 'リボン'],
+    rows: TOURNAMENT_CUPS.map((c) => [c.name, c.subtitle, String(c.bpReward), RIBBON_LIST.find((r) => r.id === c.ribbon)?.name ?? '']),
+  };
+  out.cupEntrants = {
+    head: ['カップ', 'あいて', 'とくちょう', 'シングルの 3びき', 'ダブルの 4ひき'],
+    rows: TOURNAMENT_CUPS.flatMap((c) => c.entrants.map((e) => [c.name, `${e.cls} ${e.name}`, e.hint, e.single.map((b) => `{sp:${b.species}}`).join(' '), e.double.map((b) => `{sp:${b.species}}`).join(' ')])),
+    note: 'カップごとに 8にんから 3にんと じゅんばんに たたかう（トーナメント）。 たたかう まえに あいての とくちょうが みられる。',
+  };
+  out.ribbons = {
+    head: ['リボン', 'もらえる とき'],
+    rows: RIBBON_LIST.map((r) => [r.name, r.desc]),
+    note: 'しゅぞくごとに きろくされる。 つよさの がめん・ずかんで みられる。',
+  };
+  // BP で こうかん できる もちもの（せんじゅつの もちもの）
+  const ex = FACILITY_EXCHANGE.flatMap((t) => t.items);
+  const NEW_HELD = ['eject_button', 'eject_pack', 'red_card', 'white_herb', 'power_herb', 'throat_spray', 'room_service', 'iron_ball', 'metronome_item', 'punch_glove', 'shell_bell', 'resist_fire', 'resist_water', 'resist_ice', 'resist_ground', 'resist_fighting', 'resist_fairy'];
+  out.tacticItems = {
+    head: ['もちもの', '*BP', 'こうか'],
+    rows: NEW_HELD.filter((id) => ITEMS[id]).map((id) => [`{item:${id}}`, String(ex.find((x) => x.id === id)?.cost ?? '—'), ITEMS[id].desc]),
+  };
+  out.dblMoves = {
+    head: ['わざ', 'タイプ', 'こうか'],
+    rows: MOVES_DOUBLES.map((m) => [`{move:${m.id}}`, `{tp:${m.type}}`, m.desc]),
+    note: 'しぜんには おぼえない。 まきもの・きたえやで おぼえさせる。',
   };
   return out;
 }
