@@ -66,7 +66,7 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
   }
   const rk = getRanked(game.save);
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
-  const recentIds = rk.history.slice(0, 8).map((h) => h.opponentId);
+  const recentIds = rk.history.slice(0, 12).map((h) => h.opponentId);
   const oppTeam = opts.opponent ?? pickRankedOpponent(rk.rating, seed, rk.lastOpponentId, recentIds);
 
   const picked = await new Promise<Monster[] | null>((resolve) => {
@@ -242,16 +242,17 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
     }
 
     if (c === 2) {
-      // フリーマッチ: 全 64 構築を 7 グループから選択して練習
+      // フリーマッチ: 代表 72 構築＋多様化ラダー 428 構築おまかせ抽選（計 500 構築）
       const core = RANKED_TEAMS.slice(0, 16);
       const extra = RANKED_TEAMS.slice(16);
       const groups: { label: string; teams: readonly RankedOpponentTeam[] }[] = [
         { label: `公式サンプル・王道＆環境最先端（${RANKED_SAMPLE_PARTIES.slice(0, 8).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(0, 8) },
         { label: `公式サンプル・新鋭＆特性シナジー（${RANKED_SAMPLE_PARTIES.slice(8, 14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(8, 14) },
         { label: `公式サンプル・重装＆サイクル軸（${RANKED_SAMPLE_PARTIES.slice(14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(14) },
+        { label: `対環境トップ・アンチメタ構築（${extra.slice(28).length}構築）`, teams: extra.slice(28) },
         { label: `マスター・王道スタン＆役割集中（${extra.slice(0, 8).length}構築）`, teams: extra.slice(0, 8) },
         { label: `異戦術・脱出・毒菱・トリル・起点系（${extra.slice(8, 16).length}構築）`, teams: extra.slice(8, 16) },
-        { label: `新天候・フィールド・未開拓エース＆中堅（${extra.slice(16).length}構築）`, teams: extra.slice(16) },
+        { label: `新天候・フィールド・未開拓エース＆中堅（${extra.slice(16, 28).length}構築）`, teams: extra.slice(16, 28) },
         { label: `基本アーキタイプ 16 構築（${core.length}構築）`, teams: core },
       ];
       const group = await s.choose('どの 構築グループと れんしゅう しますか？', [

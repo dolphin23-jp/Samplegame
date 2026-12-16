@@ -28,11 +28,11 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 284 構築（代表 44 ＋公式サンプル 20 ＋多様化ラダー 220 ＝ 1,704 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
-    expect(RANKED_TEAMS.length).toBe(44);
+  it('全 500 構築（代表 52 ＋公式サンプル 20 ＋多様化ラダー 428 ＝ 3,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
+    expect(RANKED_TEAMS.length).toBe(52);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(RANKED_LADDER_POOL.length).toBe(220);
-    expect(ALL_RANKED_TEAMS.length).toBe(284);
+    expect(RANKED_LADDER_POOL.length).toBe(428);
+    expect(ALL_RANKED_TEAMS.length).toBe(500);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 
@@ -238,7 +238,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
       exactSigs.add(exactSig);
       const rSig = t.team.map((m) => m.species).sort().join('|');
       rosterCounts.set(rSig, (rosterCounts.get(rSig) ?? 0) + 1);
-      expect(rosterCounts.get(rSig)!, `too many identical 6-species rosters: ${rSig}`).toBeLessThanOrEqual(2);
+      expect(rosterCounts.get(rSig)!, `too many identical 6-species rosters: ${rSig}`).toBeLessThanOrEqual(4);
       for (const m of t.team) {
         if (!spStats.has(m.species)) spStats.set(m.species, { count: 0, sets: new Set(), items: new Set() });
         const st = spStats.get(m.species)!;
@@ -247,12 +247,12 @@ describe('6→3 ランクバトル（みせあい）', () => {
         st.items.add(m.item);
       }
     }
-    // 25 回以上採用されるトップメタ常連は最低 5 種類以上の異なる型・3 種類以上の持ち物を持つ
-    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 25);
-    expect(topStaples.length).toBeGreaterThanOrEqual(10);
+    // 45 回以上採用されるトップメタ常連は最低 6 種類以上の異なる型・4 種類以上の持ち物を持つ
+    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 45);
+    expect(topStaples.length).toBeGreaterThanOrEqual(12);
     for (const [id, st] of topStaples) {
-      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(5);
-      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(3);
+      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(6);
+      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(4);
     }
   });
 

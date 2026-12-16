@@ -651,4 +651,184 @@ export const RANKED_EXTRA_TEAMS: readonly RankedOpponentTeam[] = [
       M('pivot', 'hibasami', 'flash_fire', 'heavy_boots', 'いじっぱり', 'HA', ['hagane_dekopin', 'hirahira_gaeri', 'mochimono_otoshi', 'hane_tatamu']),
     ],
   },
+
+  // ====================================================================
+  // E. 対環境トップ専用アンチメタ構築（8構築 / R1890–1940）
+  // ====================================================================
+
+  // 45. 対シマクジラ・高耐久サイクル粉砕（挑発×毒氷＆色眼鏡）
+  {
+    id: 'anti_cycle_taunt_breaker',
+    cls: 'メタハンター',
+    name: 'クオン',
+    archetype: '対高耐久サイクル粉砕（挑発×しもやけ×色眼鏡）',
+    concept: 'シマクジラ・ナギウタ・リュウガネ・モチヒメの上位受けサイクルを、しもやけアキツユ・色眼鏡鉢巻コハクオウ・挑発はたき型破りオボロムシャ・眼鏡ヒメイカヅチで粉砕する。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1930,
+    intro: 'かたい サイクル も、 くずし に とっか した 6ひき の まえ じゃ もろい ぜ！',
+    lose: 'サイクル ぶれいく を しのぎきる とは…… ほんもの だ！',
+    team: [
+      M('sweeper', 'akitsuyu', 'frost_venom', 'power_orb', 'おくびょう', 'CS', ['bugaku_no_mai', 'suigin_shower', 'reiki_beam', 'oonami_zabun']),
+      M('breaker', 'kohakuou', 'tinted_lens', 'one_band', 'ようき', 'AS', ['inochigake_zutsuki', 'ookabuto_zuki', 'hirahira_gaeri', 'togari_iwa']),
+      M('breaker', 'oboromusha', 'mold_breaker', 'endure_sash', 'ようき', 'AS', ['akkanbee', 'mochimono_otoshi', 'zenryoku_randa', 'urameshi_konbou']),
+      M('breaker', 'himeikazuchi', 'competitive', 'one_glasses', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'inazuma_gaeri']),
+      M('wall', 'fuyugane', 'iron_core', 'battle_vest', 'いじっぱり', 'HA', ['tetsudaku_yari', 'hyouga_otoshi', 'subayai_tsurara', 'ooyure']),
+      M('pivot', 'hibasami', 'flash_fire', 'spike_helmet', 'わんぱく', 'HB', ['hane_tatamu', 'mochimono_otoshi', 'hirahira_gaeri', 'hagane_dekopin']),
+    ],
+  },
+
+  // 46. 対BIG6＆王道スタン・逆張り型誤認メタ
+  {
+    id: 'anti_big6_mirror_trap',
+    cls: 'グランドマスター',
+    name: 'レイジ',
+    archetype: '対BIG6逆張りメタ（風船リュウガネ×半減実ヒバサミ）',
+    concept: 'BIG6常連のスナハヤテ・ツチヒメを風船鉄壁リュウガネで完封し、カグラビの炎技をひよけのみ剣舞ヒバサミで返り討ちにする上位スタンキラー。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1940,
+    intro: 'おうどう スタン の 6ひき、 ぜんぶ メタりきって あるぜ！',
+    lose: 'メタ の うら を かかれたか…… すごい よみ だ！',
+    team: [
+      M('wall', 'ryuugane', 'iron_core', 'air_balloon', 'ずぶとい', 'HB', ['kachikochi_body', 'dosshiri_press', 'suigin_shower', 'ryuu_todoroki']),
+      M('sweeper', 'hibasami', 'technician', 'resist_fire', 'いじっぱり', 'HA', ['isami_mai', 'hagane_dekopin', 'mochimono_otoshi', 'hirahira_gaeri']),
+      M('breaker', 'oboromusha', 'mold_breaker', 'one_band', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'shinobiyori', 'mochimono_otoshi']),
+      M('sweeper', 'kagurabi', 'star_charge', 'covert_cloak', 'おくびょう', 'CS', ['fukai_kokyuu', 'tsukiyo_iyashi', 'tsukiakari_hou', 'obake_dama']),
+      M('sweeper', 'shinkaiou', 'strong_jaw', 'one_scarf', 'ようき', 'AS', ['garigari_kajiri', 'uzushio_kiba', 'hyouga_otoshi', 'kururin_turn']),
+      M('pivot', 'nagiuta', 'regenerator', 'battle_vest', 'ひかえめ', 'HC', ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'kururin_turn']),
+    ],
+  },
+
+  // 47. 対多層設置＆壁積み・かざむきがえしカウンター
+  {
+    id: 'anti_hazard_court_change',
+    cls: 'メタハンター',
+    name: 'フウジン',
+    archetype: '対設置＆壁・かざむきがえしカウンター',
+    concept: '勝率上位の多層設置・両壁構築を、かざむきがえし（コートチェンジ）搭載のハルカゼ＆ホシリュウで丸ごと奪い返し、厚底ブーツ組で押し切るメタ構築。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1910,
+    intro: 'せっち も かべ も、 ぜんぶ そっくり そのまま おかえし するわ！',
+    lose: 'かざむき を よみきられた か…… あっぱれね！',
+    team: [
+      M('pivot', 'harukaze', 'wind_keeper', 'heavy_boots', 'おくびょう', 'CS', ['kazamuki_gaeshi', 'tsukiakari_hou', 'ookaze_uzu', 'hane_tatamu']),
+      M('sweeper', 'hoshiryu', 'levitate', 'one_scarf', 'おくびょう', 'CS', ['kazamuki_gaeshi', 'ryuu_todoroki', 'fushigina_katamari', 'torikaekko']),
+      M('sweeper', 'sunahayate', 'multiscale', 'clear_amulet', 'ようき', 'AS', ['ten_ni_noboru_mai', 'ooyure', 'hayate_gotoku', 'hane_tatamu']),
+      M('pivot', 'yugedori', 'steam_veil', 'moss', 'おくびょう', 'CS', ['kazamuki_gaeshi', 'yuge_bakuhatsu', 'hane_tatamu', 'kururin_turn']),
+      M('sweeper', 'kagariga', 'star_charge', 'power_orb', 'おくびょう', 'CS', ['habataki_mai', 'homura_ibuki', 'bunbun_chorus', 'kagerou_yurashi']),
+      M('breaker', 'oboromusha', 'mold_breaker', 'endure_sash', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'shinobiyori', 'mochimono_otoshi']),
+    ],
+  },
+
+  // 48. 対カグラビ・ウンリュウ・ナギウタ「鋼毒フェアリーハンター」
+  {
+    id: 'anti_fairy_dragon_steel',
+    cls: 'メタハンター',
+    name: 'ハガネ',
+    archetype: '対妖龍メタ・鋼毒フェアリーハンター',
+    concept: '使用率最上位のカグラビ・ナギウタ・ウンリュウ・ヒメイカヅチ・スナハヤテを、鉢巻フユガネ・チョッキアカガネ・しもやけアキツユ・スカーフヒバナギリで徹底狩り。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1920,
+    intro: 'フェアリー も ドラゴン も、 はがね と どく の まえ じゃ むりょく だ！',
+    lose: 'はがね ぐんだん を やぶる とは…… つよいな！',
+    team: [
+      M('breaker', 'fuyugane', 'iron_core', 'one_band', 'いじっぱり', 'HA', ['tetsukabuto_zutsuki', 'hyouga_otoshi', 'subayai_tsurara', 'ooyure']),
+      M('wall', 'akagane', 'iron_core', 'battle_vest', 'いじっぱり', 'HA', ['tetsudaku_yari', 'hidaruma_tackle', 'ooyure', 'hagane_dekopin']),
+      M('sweeper', 'akitsuyu', 'frost_venom', 'power_orb', 'おくびょう', 'CS', ['bugaku_no_mai', 'suigin_shower', 'reiki_beam', 'oonami_zabun']),
+      M('breaker', 'ryuugane', 'iron_core', 'air_balloon', 'おくびょう', 'CS', ['hoshifuru_ryuu', 'giniro_beam', 'suna_kaminari', 'inazuma_gaeri']),
+      M('sweeper', 'hibanagiri', 'flash_fire', 'one_scarf', 'ようき', 'AS', ['hidaruma_tackle', 'tetsukabuto_zutsuki', 'mochimono_otoshi', 'hagane_dekopin']),
+      M('wall', 'shimakujira', 'regenerator', 'moss', 'おだやか', 'HD', ['oonami_zabun', 'kusabana_arashi', 'kururin_turn', 'suitori_tane']),
+    ],
+  },
+
+  // 49. 対再生力＆受けループ「はたき＋トリック＋クリアスモッグ崩し」
+  {
+    id: 'anti_regen_knock_stallbreak',
+    cls: 'ブレイク マスター',
+    name: 'キリコ',
+    archetype: '対受けループ特化・はたき＆トリック崩し',
+    concept: '再生力＆受けループの要である道具と積み技を、はたきカゲガタナ・スカーフトリックホシヨミ・眼鏡トリックカグラビ・クリアスモッグアキツユで徹底破壊する。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1910,
+    intro: 'もちもの を はたいて、 トリック で しばれば、 うけループ は おしまい よ！',
+    lose: 'くずし の プラン を ぜんぶ しのぎきられた わ……！',
+    team: [
+      M('sweeper', 'kagegatana', 'technician', 'endure_sash', 'ようき', 'AS', ['mochimono_otoshi', 'hagane_dekopin', 'dashinuki_attack', 'tetsudaku_yari']),
+      M('pivot', 'hoshiyomi', 'tensoku', 'one_scarf', 'おくびょう', 'CS', ['yozora_no_shirube', 'fushigina_katamari', 'torikaekko', 'sutezerifu']),
+      M('breaker', 'kagurabi', 'competitive', 'one_glasses', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'torikaekko']),
+      M('lead', 'akitsuyu', 'steam_veil', 'spike_helmet', 'ずぶとい', 'HB', ['doku_togemaki', 'kuroi_kiri_dama', 'oonami_zabun', 'amagomori']),
+      M('breaker', 'oboromusha', 'mold_breaker', 'one_band', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'mochimono_otoshi', 'shinobiyori']),
+      M('wall', 'sunahayate', 'multiscale', 'moss', 'わんぱく', 'HB', ['hane_tatamu', 'ooyure', 'hayate_gotoku', 'ukiishi_wana']),
+    ],
+  },
+
+  // 50. 対積みHO＆先制ビート「サイコ×天然×威嚇カウンター」
+  {
+    id: 'anti_offense_unaware_wall',
+    cls: 'カウンター マスター',
+    name: 'ゲンゾウ',
+    archetype: '対積み＆先制ビート・天然×サイコ×威嚇要塞',
+    concept: '先制技ビートをサイコメイカーダイキチで封じ、積みエースを天然ヤドツカサ・威嚇脱出ジャオドリ・おいはらいモチヒメで無力化する対攻め特化構築。',
+    sprite: 'oldman',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'せんせい わざ も つみ わざ も、 わし の まえ では つうよう せんぞ！',
+    lose: 'ほっほ…… わし の たいさく を こえて くる とは あっぱれじゃ！',
+    team: [
+      M('lead', 'daikichi', 'psychic_surge', 'endure_sash', 'おくびょう', 'CS', ['tsukiakari_hou', 'fushigina_katamari', 'mouichido', 'torikaekko']),
+      M('wall', 'yadotsukasa', 'unaware', 'spike_helmet', 'ずぶとい', 'HB', ['hitoyasumi', 'oonami_zabun', 'kuroi_kiri_dama', 'moudoku_shizuku']),
+      M('pivot', 'jaodori', 'intimidate', 'eject_button', 'わんぱく', 'HB', ['bikkuri_pachin', 'sutezerifu', 'hayate_gotoku', 'hitoyasumi']),
+      M('wall', 'mochihime', 'natural_cure', 'red_card', 'ずぶとい', 'HB', ['hitoyasumi', 'oozora_nage', 'shibire_nami', 'moudoku_shizuku']),
+      M('wall', 'shiroganezuru', 'iron_barbs', 'heavy_boots', 'わんぱく', 'HB', ['ukiishi_wana', 'hayabusa_otoshi', 'kanazuchi_uchi', 'hane_tatamu']),
+      M('sweeper', 'kagurabi', 'competitive', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
+    ],
+  },
+
+  // 51. 対天候＆フィールド万能アンチメタ
+  {
+    id: 'anti_weather_cloud_breaker',
+    cls: 'メタハンター',
+    name: 'ソラヤ',
+    archetype: '対天候＆フィールド万能破壊メタ',
+    concept: '雨・雪・エレキ・グラスの上位展開を、みずけむりフントウ・日照りエンザン・にわくずしホシリュウ・蓄電ヒメイカヅチ・しもよけスナハヤテでまとめて切り返す。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1890,
+    intro: 'あめ でも ゆき でも にわ でも、 ぜんぶ うばって こわして やるぜ！',
+    lose: 'てんこう なし でも まっしょうめん で かつ とは……！',
+    team: [
+      M('pivot', 'funtou', 'steam_veil', 'heavy_boots', 'ひかえめ', 'HC', ['yuge_bakuhatsu', 'shakunetsu_hou', 'kururin_turn', 'kuroi_kiri_dama']),
+      M('weather', 'enzan', 'drought', 'battle_vest', 'いじっぱり', 'HA', ['hidaruma_tackle', 'ooyure', 'togari_iwa', 'kaen_kobushi']),
+      M('breaker', 'hoshiryu', 'terrain_breaker', 'one_glasses', 'おくびょう', 'CS', ['ryuu_todoroki', 'fushigina_katamari', 'niwa_kuzushi', 'kokoro_oonami']),
+      M('pivot', 'himeikazuchi', 'volt_absorb', 'moss', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'inazuma_gaeri']),
+      M('sweeper', 'sunahayate', 'multiscale', 'resist_ice', 'ようき', 'AS', ['ten_ni_noboru_mai', 'ooyure', 'hayabusa_otoshi', 'hayate_gotoku']),
+      M('breaker', 'ginhime', 'iron_core', 'one_band', 'ようき', 'AS', ['tetsudaku_yari', 'otenba_rush', 'hagane_dekopin', 'kanazuchi_uchi']),
+    ],
+  },
+
+  // 52. 対サイクル＆ミラー専用「身代わり×アンコール×高火力詰め」
+  {
+    id: 'anti_meta_sub_encore_mirror',
+    cls: 'グランドマスター',
+    name: 'カズマ',
+    archetype: '身代わり×アンコール・最上位ミラーメタ',
+    concept: '低速クッションや補助技の前で身代わりを残すマジガカグラビ＆マルスケスナハヤテに、アンコ電磁波ハルカゼ・スカーフヒメイカヅチ・鉢巻ヒバサミを添えた最上位メタ構築。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1930,
+    intro: 'みがわり と アンコール で、 1ターン の すき も ゆるさない ぜ！',
+    lose: 'みがわり の まえ に きれいに たいおう されたな…… みごとだ！',
+    team: [
+      M('sweeper', 'kagurabi', 'magic_guard', 'moss', 'おくびょう', 'CS', ['migawari_ningyou', 'hisohiso_sakusen', 'obake_dama', 'tsukiakari_hou']),
+      M('sweeper', 'sunahayate', 'multiscale', 'clear_amulet', 'ようき', 'AS', ['migawari_ningyou', 'ten_ni_noboru_mai', 'ooyure', 'hayate_gotoku']),
+      M('pivot', 'harukaze', 'wind_keeper', 'heavy_boots', 'おくびょう', 'CS', ['mouichido', 'shibire_nami', 'tsukiakari_hou', 'hane_tatamu']),
+      M('sweeper', 'himeikazuchi', 'competitive', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'inazuma_gaeri']),
+      M('breaker', 'hibasami', 'flash_fire', 'one_band', 'いじっぱり', 'HA', ['hagane_dekopin', 'hirahira_gaeri', 'mochimono_otoshi', 'chikara_kagiri']),
+      M('pivot', 'shinkaiou', 'intimidate', 'battle_vest', 'いじっぱり', 'HA', ['kururin_turn', 'mizukiri_yaiba', 'mochimono_otoshi', 'shibuki_dash']),
+    ],
+  },
 ];

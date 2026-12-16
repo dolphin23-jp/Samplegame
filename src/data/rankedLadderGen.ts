@@ -1,11 +1,10 @@
 /**
- * 6→3 見せ合いランク対戦の「多様化ラダープール（220 構築 → 全体 284 構築）」決定論的ジェネレーター。
- * - 既存 64 構築＋競技セットライブラリ（EXTRA_COMPETITIVE_SETS）から、アーキタイプ別の設計図に従って
- *   合理的な 6 体構築を固定シードで生成する（ランタイムランダム性なし・毎回完全一致）。
- * - 勝率と実績の高いモンスター・戦術ほど採用ウェイトが高く、実戦ランクマに近い遭遇分布を再現。
- * - 重複種族なし／重複もちものなし／タイプ弱点偏り制限（同弱点 4 体以上禁止）／物理特殊バランス／
- *   素早さ管理／完全クローン排除をすべて自動検証する。
- * - 将来 500〜1000 構築へ拡張する場合も、LADDER_BLUEPRINTS の count を増やすだけでスケール可能。
+ * 6→3 見せ合いランク対戦の「多様化ラダープール（428 構築 → 全体 500 構築）」決定論的ジェネレーター。
+ * - 既存 72 代表構築（代表 52＋サンプル 20）＋競技セットライブラリ（EXTRA_COMPETITIVE_SETS）から、
+ *   1) 既存上位構築に酷似しつつ型（持ち物・特性・努力値・技）を差し替えた「微妙な型違い派生」30 構築
+ *   2) 勝率・人気・アンチメタ比率に基づく 21 アーキタイプ設計図からの 398 構築
+ *   を固定シードで決定論的に生成する（計 428 構築 → 全体 500 構築・3,000 体）。
+ * - 将来 1,000 構築以上へ拡張する場合も、LADDER_BLUEPRINTS の count を増やすだけでスケール可能。
  */
 import { MOVES } from './moves';
 import { SPECIES } from './species';
@@ -704,12 +703,12 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
     ],
   },
 
-  // 19. シルバー〜ゴールド帯・王道入門スタン＆サイクル（10 構築）
+  // 19. シルバー〜ゴールド帯・王道入門スタン＆サイクル
   {
     id: 'ld_mid',
     group: '中堅帯・王道入門スタン＆サイクル',
     archetypes: ['ゴールド帯・バランススタン', 'シルバー帯・対面ビート', '中堅帯・タイプ補完サイクル'],
-    count: 10,
+    count: 8,
     ratingMin: 1560,
     ratingMax: 1730,
     cls: 'ゴールドランカー',
@@ -732,6 +731,154 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
       S_FLEX_TOP,
     ],
   },
+
+  // 20. 対環境トップ・アンチメタハンター（対高耐久・対妖龍・対設置＆壁）
+  {
+    id: 'ld_antimeta',
+    group: '対上位アンチメタ（サイクル破壊・妖龍狩り・コートチェンジ）',
+    archetypes: ['対高耐久サイクル粉砕メタ', '対BIG6逆張りハンター', '対妖龍・鋼毒メタ', '対設置＆壁コートチェンジ軸'],
+    count: 26,
+    ratingMin: 1840,
+    ratingMax: 1940,
+    cls: 'メタハンター',
+    bgm: 'champion_battle',
+    sprites: ['ace_m', 'ace_f'],
+    intros: [
+      'じょうい かんきょう の じょうしき、 ぜんぶ メタりきって あるぜ！',
+      'サイクル も せっち も フェアリー も、 まとめて くずして みせるわ！',
+    ],
+    loses: [
+      'メタ の うえ を いく プレイング か…… あっぱれだ！',
+      'たいさく の さら に うら を かかれた わね……！',
+    ],
+    slots: [
+      [
+        { sp: 'akitsuyu', w: 16 },
+        { sp: 'kohakuou', w: 14 },
+        { sp: 'harukaze', w: 12, filter: hasMove('kazamuki_gaeshi') },
+        { sp: 'hoshiryu', w: 10, filter: hasAnyMove(['kazamuki_gaeshi', 'niwa_kuzushi']) },
+        { sp: 'daikichi', w: 8 },
+        { sp: 'funtou', w: 8 },
+      ],
+      [
+        { sp: 'oboromusha', w: 18 },
+        { sp: 'fuyugane', w: 16 },
+        { sp: 'akagane', w: 10 },
+        { sp: 'hibanagiri', w: 10 },
+        { sp: 'kagegatana', w: 12 },
+      ],
+      [
+        { sp: 'ryuugane', w: 16 },
+        { sp: 'hibasami', w: 16 },
+        { sp: 'ginhime', w: 10 },
+        { sp: 'shiroganezuru', w: 10 },
+      ],
+      [
+        { sp: 'himeikazuchi', w: 16 },
+        { sp: 'kagurabi', w: 16 },
+        { sp: 'hoshiyomi', w: 14 },
+      ],
+      [
+        { sp: 'shinkaiou', w: 14 },
+        { sp: 'nagiuta', w: 14 },
+        { sp: 'shimakujira', w: 12 },
+        { sp: 'yadotsukasa', w: 10 },
+        { sp: 'minasoko', w: 10 },
+      ],
+      [
+        { sp: 'sunahayate', w: 18 },
+        { sp: 'tsuchihime', w: 14 },
+        { sp: 'arashiwashi', w: 12 },
+        { sp: 'unryu', w: 10 },
+        { sp: 'ryuuken', w: 10 },
+      ],
+    ],
+  },
+
+  // 21. 身代わり×アンコール・最上位ミラー対策スタン
+  {
+    id: 'ld_sub_encore',
+    group: '身代わり×アンコール最上位ミラー対策',
+    archetypes: ['身代わり×アンコール上位メタ', '挑発＆身代わりサイクル崩し', '半減実＆隠密マント上位スタン'],
+    count: 18,
+    ratingMin: 1830,
+    ratingMax: 1940,
+    cls: 'グランドマスター',
+    bgm: 'champion_battle',
+    sprites: ['ace_m', 'ace_f'],
+    intros: [
+      'みがわり と アンコール で、 うけ にも ミラー にも ゆうり を とる ぜ！',
+      'ちょこざいな ほじょ わざ は、 ぜんぶ みがわり の きてん よ！',
+    ],
+    loses: [
+      'みがわり の まえ でも ぶれない たちまわり…… みごとだ！',
+    ],
+    slots: [
+      [
+        { sp: 'kagurabi', w: 20, filter: hasAnyMove(['migawari_ningyou', 'akkanbee', 'mouichido', 'torikaekko']) },
+        { sp: 'sunahayate', w: 18, filter: hasAnyMove(['migawari_ningyou', 'kazamuki_gaeshi', 'sutezerifu', 'ukiishi_wana']) },
+        { sp: 'harukaze', w: 14, filter: hasAnyMove(['mouichido', 'kazamuki_gaeshi']) },
+      ],
+      [
+        { sp: 'oboromusha', w: 16 },
+        { sp: 'hibasami', w: 16 },
+        { sp: 'himeikazuchi', w: 16 },
+        { sp: 'hoshiyomi', w: 14 },
+      ],
+      S_BULKY_WATER_GRASS,
+      S_STEEL_ANCHOR,
+      S_PHYS,
+      S_SPEC,
+    ],
+  },
+];
+
+/**
+ * 500 構築環境（代表 52 ＋サンプル 20 ＋微妙な型違い派生 30 ＋設計図 398 ＝ 計 500）のアーキタイプ別生成数。
+ * 将来 1,000 構築へ拡張する場合も、この表の数を増やすだけで一貫してスケールできる。
+ */
+export const LADDER_MIRROR_VARIANT_COUNT = 30;
+export const LADDER_COUNTS: Readonly<Record<string, number>> = {
+  ld_stan: 46,
+  ld_cycle: 38,
+  ld_antimeta: 26,
+  ld_voltturn: 26,
+  ld_ho: 26,
+  ld_overload: 22,
+  ld_rain: 22,
+  ld_hazard: 22,
+  ld_snow: 20,
+  ld_sub_encore: 18,
+  ld_stall: 18,
+  ld_disrupt: 16,
+  ld_sun: 14,
+  ld_sand: 14,
+  ld_tr: 14,
+  ld_terrain: 14,
+  ld_screens: 10,
+  ld_eject: 8,
+  ld_web: 8,
+  ld_poison_rust: 8,
+  ld_mid: 8,
+};
+
+/** 既存上位構築の「微妙な型違い（同じ 6 体 or 5 体一致＋持ち物/技/特性変更）」の元ネタ 15 構築 */
+const MIRROR_SEED_IDS: readonly string[] = [
+  'mid_silver_cycle',
+  'bulky_balance',
+  'stan_physical_overload',
+  'sample_big6',
+  'stan_priority_beat',
+  'ace_kohakuou_tinted',
+  'stan_special_overload',
+  'tactic_trick_encore_lock',
+  'stan_royal',
+  'weather_snow_veil_offense',
+  'stan_tsuwamono',
+  'rain_tempest',
+  'stan_shinkaiou_intimidate',
+  'stan_balance_bulky',
+  'pivot_voltturn',
 ];
 
 function abilityTypeMult(ability: string, atk: TypeId): number {
@@ -750,8 +897,8 @@ function setKey(m: RankedMember): string {
   return `${m.species}|${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`;
 }
 
-function isRationalTeam(team: readonly RankedMember[], bp: LadderBlueprint): boolean {
-  const maxSameWeak = bp.maxSameWeak ?? 3;
+function isRationalTeam(team: readonly RankedMember[], bp?: Pick<LadderBlueprint, 'maxSameWeak' | 'minPhys' | 'minSpec' | 'skipSpeedCheck'>): boolean {
+  const maxSameWeak = bp?.maxSameWeak ?? 3;
   // 1) 同タイプ弱点の偏りチェック（4 体以上同じタイプに弱い構成は弾く）
   for (const atk of TYPES) {
     let weak = 0;
@@ -794,18 +941,18 @@ function isRationalTeam(team: readonly RankedMember[], bp: LadderBlueprint): boo
       speedCtrl++;
     }
   }
-  const minPhys = bp.minPhys ?? 2;
-  const minSpec = bp.minSpec ?? 2;
+  const minPhys = bp?.minPhys ?? 2;
+  const minSpec = bp?.minSpec ?? 2;
   if (phys < minPhys || spec < minSpec) return false;
-  if (!bp.skipSpeedCheck && speedCtrl < 2) return false;
+  if (!bp?.skipSpeedCheck && speedCtrl < 2) return false;
   return true;
 }
 
 /**
- * 既存 64 構築＋拡張セットライブラリから、220 構築の多様化ラダープールを決定論的に生成する。
+ * 既存 72 構築＋拡張セットライブラリから、428 構築の多様化ラダープールを決定論的に生成する（計 500 構築）。
  */
 export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]): RankedOpponentTeam[] {
-  // 1) 既存 64 構築＋EXTRA_COMPETITIVE_SETS から全有効セットを種族別に収集（重複排除）
+  // 1) 既存 72 構築＋EXTRA_COMPETITIVE_SETS から全有効セットを種族別に収集（重複排除）
   const bySpecies = new Map<string, RankedMember[]>();
   const seenSetKey = new Set<string>();
   const register = (m: RankedMember) => {
@@ -842,12 +989,86 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
     return list[list.length - 1];
   };
 
+  // 2) フェーズ1: 既存上位 15 構築の「微妙な型違い」派生（各 2 パターン＝30 構築）
+  //    同じ 6 体（または 5 体一致＋1 枠差し替え）のまま、2〜5 体の持ち物・特性・努力値・技構成を変える
+  const baseById = new Map(baseTeams.map((t) => [t.id, t]));
+  const mirrorTargets = MIRROR_SEED_IDS.map((id) => baseById.get(id)).filter((t): t is RankedOpponentTeam => Boolean(t));
+  let mirrorMade = 0;
+  for (let pass = 0; pass < 4 && mirrorMade < LADDER_MIRROR_VARIANT_COUNT; pass++) {
+    for (const src of mirrorTargets) {
+      if (mirrorMade >= LADDER_MIRROR_VARIANT_COUNT) break;
+      let built = false;
+      for (let att = 0; att < 120 && !built; att++) {
+        const picked: RankedMember[] = [];
+        const usedSp = new Set<string>();
+        const usedItems = new Set<string>();
+        // 30% の確率で 1 枠だけ上位メタの近縁枠へ差し替え、70% は完全同一 6 種族の型違いにする
+        const swapSlot = rng() < 0.3 ? Math.floor(rng() * 6) : -1;
+        let ok = true;
+        let changedSets = 0;
+
+        for (let idx = 0; idx < 6; idx++) {
+          const orig = src.team[idx];
+          let candSpecies = orig.species;
+          if (idx === swapSlot) {
+            const availPeers = S_FLEX_TOP.filter((c) => !usedSp.has(c.sp) && !src.team.some((x) => x.species === c.sp));
+            if (availPeers.length) candSpecies = pickWeighted(availPeers).sp;
+          }
+          const pool = (bySpecies.get(candSpecies) ?? []).filter((s) => !usedItems.has(s.item));
+          if (!pool.length) { ok = false; break; }
+          // 元と違うセットを優先的に選ぶ（型違いを生み出す）
+          const origKey = setKey(orig);
+          const diffSets = pool.filter((s) => setKey(s) !== origKey);
+          const chooseDiff = diffSets.length > 0 && (changedSets < 3 || rng() < 0.65);
+          const choices = chooseDiff ? diffSets : pool;
+          const set = choices[Math.floor(rng() * choices.length)];
+          if (setKey(set) !== origKey) changedSets++;
+          usedSp.add(set.species);
+          usedItems.add(set.item);
+          picked.push(set);
+        }
+        if (!ok || picked.length !== 6 || changedSets < 2) continue;
+        if (!isRationalTeam(picked, { maxSameWeak: 3, minPhys: 1, minSpec: 1 })) continue;
+
+        const exactSig = picked.map(setKey).sort().join('##');
+        if (usedExactSigs.has(exactSig)) continue;
+        const rSig = picked.map((m) => m.species).sort().join('|');
+        const curRosterCount = rosterCounts.get(rSig) ?? 0;
+        if (curRosterCount >= 4) continue;
+
+        usedExactSigs.add(exactSig);
+        rosterCounts.set(rSig, curRosterCount + 1);
+        mirrorMade++;
+        const num = String(mirrorMade).padStart(2, '0');
+        const rating = Math.max(1820, Math.min(1940, src.rating + (rng() < 0.5 ? -10 : 10)));
+        const trainerName = TRAINER_NAMES[nameIdx % TRAINER_NAMES.length];
+        nameIdx++;
+        out.push({
+          id: `ld_mirror_${num}`,
+          cls: rating >= 1900 ? 'グランドマスター' : 'マスターランカー',
+          name: trainerName,
+          archetype: `${src.archetype}（異型）`,
+          concept: `「${src.archetype}」の型違い派生（${changedSets}体の型を変更）`,
+          sprite: src.sprite,
+          bgm: 'champion_battle',
+          rating,
+          intro: 'おなじ ならび に みえても、 なかみ の 型 は ぜんぜん ちがう ぜ！',
+          lose: 'かた の ちがい まで しっかり みぬかれた な…… みごとだ！',
+          team: picked as unknown as RankedOpponentTeam['team'],
+        });
+        built = true;
+      }
+    }
+  }
+
+  // 3) フェーズ2: 21 アーキタイプ設計図から計 398 構築を生成
   for (const bp of LADDER_BLUEPRINTS) {
+    const targetCount = LADDER_COUNTS[bp.id] ?? bp.count;
     let made = 0;
     let attempts = 0;
-    const maxAttempts = bp.count * 80;
+    const maxAttempts = targetCount * 100;
 
-    while (made < bp.count && attempts < maxAttempts) {
+    while (made < targetCount && attempts < maxAttempts) {
       attempts++;
       const picked: RankedMember[] = [];
       const usedSp = new Set<string>();
@@ -855,7 +1076,6 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
       let ok = true;
 
       for (const slot of bp.slots) {
-        // このスロットで選べる（未重複種族＋利用可能セットが存在する）候補だけ抽出
         const avail: { pick: CandidatePick; sets: RankedMember[]; w: number }[] = [];
         for (const c of slot) {
           if (usedSp.has(c.sp)) continue;
@@ -881,10 +1101,10 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
       const exactSig = picked.map(setKey).sort().join('##');
       if (usedExactSigs.has(exactSig)) continue;
 
-      // 同じ 6 種族構成は最大 2 パターンまで許容（型違いバリエーションとして自然）
+      // 同じ 6 種族構成は最大 4 パターンまで許容（型違いバリエーションとして自然）
       const rSig = picked.map((m) => m.species).sort().join('|');
       const curRosterCount = rosterCounts.get(rSig) ?? 0;
-      if (curRosterCount >= 2) continue;
+      if (curRosterCount >= 4) continue;
 
       usedExactSigs.add(exactSig);
       rosterCounts.set(rSig, curRosterCount + 1);
