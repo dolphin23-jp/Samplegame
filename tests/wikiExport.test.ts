@@ -110,9 +110,50 @@ describe('こうりゃく ずかんの データ（tools/wiki/collect.ts）', ()
     for (const p of v) expect(ptScripts, `${p.id} → ${p.verified}`).toContain(p.verified);
   });
 
-  it('あたらしい トークン（g・tp・num）の ラベルが でる', () => {
+  it('あたらしい トークン（g・tp・num・char）の ラベルが でる', () => {
     expect(d.labels['g:catch']).toBeTruthy();
     expect(d.labels['tp:fire']).toBeTruthy();
     expect(d.labels['num:hoshiLevel']).toBeTruthy();
+    expect(d.labels['char:kei']).toBeTruthy();
+  });
+
+  it('サウンドトラック（BGM・かんきょうおん・ジングル）が そろい、昼夜ペアも とじる', () => {
+    expect(d.music.tracks.filter((t) => t.kind === 'bgm').length).toBeGreaterThanOrEqual(80);
+    expect(d.music.tracks.filter((t) => t.kind === 'amb').length).toBeGreaterThanOrEqual(6);
+    expect(d.music.jingles.length).toBeGreaterThanOrEqual(9);
+    const ids = new Set(d.music.tracks.map((t) => t.id));
+    for (const t of d.music.tracks) {
+      expect(t.title, t.id).toBeTruthy();
+      expect(t.loopEnd, t.id).toBeGreaterThan(0);
+      if (t.pair) expect(ids.has(t.pair), `${t.id} -> ${t.pair}`).toBe(true);
+    }
+  });
+
+  it('キャラクターいちらんは 重複がなく、ミハテ主要キャラに 顔絵・表情が ひもづく', () => {
+    const ids = new Set<string>();
+    expect(d.content.characters.length).toBeGreaterThanOrEqual(40);
+    for (const ch of d.content.characters) {
+      expect(ids.has(ch.id), ch.id).toBe(false);
+      ids.add(ch.id);
+      const m = d.charMedia[ch.id];
+      expect(m, ch.id).toBeTruthy();
+      expect(Boolean(m.face || m.trainer || m.char), `${ch.id} sprite`).toBe(true);
+    }
+    expect(d.charMedia.kei.faces.length).toBeGreaterThanOrEqual(5);
+    expect(d.charMedia.bokashi.faces.length).toBeGreaterThanOrEqual(5);
+    expect(d.charMedia.bokashi.spoilerFaces?.length).toBeGreaterThanOrEqual(5);
+    expect(d.trainerToChar.mh_kuga_final).toBe('kuga');
+    expect(d.trainerToChar.mh_kei1_b).toBe('kei');
+  });
+
+  it('ストーリーしょうさい（ミハテ・体験版）の 年表・幕・伝説が そろっている', () => {
+    for (const c of ['mihate', 'trial'] as const) {
+      const st = d.content.storyArchive[c];
+      expect(st.themes.length, c).toBeGreaterThanOrEqual(2);
+      expect(st.timeline.length, c).toBeGreaterThanOrEqual(3);
+      expect(st.acts.length, c).toBeGreaterThanOrEqual(4);
+      expect(st.legends.length, c).toBeGreaterThanOrEqual(3);
+    }
+    expect(d.content.storyArchive.mihate.loreGroups?.flatMap((g) => g.nums).length).toBe(d.lore.length);
   });
 });

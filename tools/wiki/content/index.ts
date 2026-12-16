@@ -1,11 +1,13 @@
 /** 攻略ページの 手で 書いた 文の まとめ（形は types.ts） */
 import { BOSS_NOTES } from './bosses';
+import { CHARACTERS } from './characters';
 import { FAQ_MORE, GLOSSARY } from './faq';
 import { GUIDE } from './guide';
 import { GUIDES } from './guides';
 import { AREA_NOTES, COLLECT_NOTES, FACILITY_NOTES, FAQ, LORE, TRAINER_WHERE, TRIALS } from './misc';
 import { PUZZLES } from './puzzles';
 import { CHAPTER_EXTRA, MAP_NOTES, QUEST_NOTES } from './route';
+import { STORY_ARCHIVE } from './storyDetail';
 import type { Chapter, Content } from './types';
 import { GOAL_NOTES, WALK_MIHATE, WALK_TRIAL } from './walk';
 import { WORLD_GUIDES } from './world';
@@ -33,6 +35,8 @@ export const CONTENT: Content = {
   bossNotes: BOSS_NOTES,
   mapNotes: MAP_NOTES,
   questNotes: QUEST_NOTES,
+  characters: CHARACTERS,
+  storyArchive: STORY_ARCHIVE,
 };
 
 /** 章の くわしい 手引きの キー（tests が 章と あうか しらべる） */

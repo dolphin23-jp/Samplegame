@@ -12,11 +12,11 @@ import { runnerImport, type Plugin, type ResolvedConfig } from 'vite';
 type CollectModule = typeof import('./collect');
 type StrategyModule = typeof import('./strategy/collect');
 
-export async function buildWikiData(root: string, opts: { dexHref?: string } = {}) {
+export async function buildWikiData(root: string, opts: { dexHref?: string; assetBase?: string } = {}) {
   const { module } = await runnerImport<CollectModule>(path.join(root, 'tools/wiki/collect.ts'), {
     root, configFile: false, logLevel: 'error', server: { watch: null },
   });
-  return module.collectWiki(opts);
+  return module.collectWiki({ ...opts, root, fs });
 }
 
 /** ふかい じょうほうの JSON（strat/*.json → 中身）。シミュの 結果は tools/wiki/strategy/simcache.json から */
@@ -28,7 +28,7 @@ export async function buildStrategyData(root: string, wiki: Awaited<ReturnType<t
 }
 
 /** ページが あとから よむ 部品（tools/wiki/ui/ → ui/。map.css・map.js は index.html に うめこむ ので ここには 入れない） */
-const UI_MODULES = ['dmg.js', 'strategy.js', 'tools.js'];
+const UI_MODULES = ['dmg.js', 'strategy.js', 'tools.js', 'archive.js'];
 export function wikiUiFiles(root: string): string[] {
   return UI_MODULES.filter((f) => fs.existsSync(path.join(root, 'tools/wiki/ui', f)));
 }
