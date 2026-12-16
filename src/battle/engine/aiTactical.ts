@@ -637,6 +637,12 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
   }
   if (mv.boostSelf && mv.boosts && Object.values(mv.boosts).some((x) => (x ?? 0) < 0) && effMyKo < 0.95) {
     val -= 0.16;
+    // こだわり系で 自分の 能力が 下がる 技に 縛られると、弱った 技しか 出せなくなる
+    const held = me.mon.item ? ITEMS[me.mon.item]?.held : undefined;
+    if (held?.startsWith('choice') && ctx.foeAlive >= 2) val -= 0.3 * (1 - effMyKo);
+    // すでに 下がっている 能力を さらに 下げる（しゃくねつほう連打など）
+    const dropKey = mv.cat === 'phys' ? 'atk' : 'spa';
+    if ((mv.boosts[dropKey] ?? 0) < 0 && me.boosts[dropKey] <= -2) val -= 0.12 * Math.min(3, -me.boosts[dropKey] / 2);
   }
   if (mv.boostSelf && mv.boosts && Object.values(mv.boosts).every((x) => (x ?? 0) >= 0)) {
     val += ((mv.boostChance ?? 100) / 100) * 0.18 * myActsProb;
@@ -985,7 +991,12 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
           + (reply.kind === 'switch' ? 0.55 : 0)
           + (ctx.foeAlive >= 2 ? 0.16 : 0)
           + (me.ability === 'star_charge' && !me.v.starCharged ? 0.22 : 0);
-        if (mySide.reflect > 0 || mySide.lightScreen > 0) setupVal += 0.18;
+        if (mySide.reflect > 0 || mySide.lightScreen > 0) {
+          const foePhysMain = ctx.foePhysThreat >= ctx.foeSpecThreat;
+          const matching = foePhysMain ? mySide.reflect > 0 : mySide.lightScreen > 0;
+          const both = mySide.reflect > 0 && mySide.lightScreen > 0;
+          setupVal += both ? 0.4 : matching ? 0.32 : 0.12;
+        }
         if (ctx.foeMoves.some((m) => m.special === 'haze' || m.special === 'roar')) setupVal *= 0.25;
         bestVal = Math.max(bestVal, setupVal * myActsProb - hpCost * defMit - lowHpPenalty);
       }
@@ -1033,6 +1044,16 @@ function evalSwitchPair(ctx: SimCtx, ally: { index: number; c: Combatant }, repl
     const ld = ctx.myAtt.get(lmv.id) ?? damageRange(b, me, foe, lmv);
     const imm = immunityRisk(b, me, ctx.foeRaw, lmv, b.moveType(me, lmv));
     if (ld.avg <= 0 || ld.eff <= 0.25 || imm >= 0.75) selfLockEscape = 0.75;
+    // 能力が 下がる 技に 縛られ、すでに 下がっている（しゃくねつほう ロック）
+    const dk = lmv.cat === 'phys' ? 'atk' : 'spa';
+    if (lmv.boostSelf && (lmv.boosts?.[dk] ?? 0) < 0 && me.boosts[dk] <= -2 && koChance(ld, foe, lmv) < 0.5) {
+      selfLockEscape = Math.max(selfLockEscape, 0.3 + 0.1 * Math.min(4, -me.boosts[dk]));
+    }
+  }
+  // 主力の 攻撃能力が 大きく 下がっているなら、交代で 元に もどす 価値
+  const mainKey = ctx.phys ? 'atk' : 'spa';
+  if (!selfLockEscape && me.boosts[mainKey] <= -2 && ctx.myMatchup < 0.35) {
+    selfLockEscape = 0.12 * Math.min(4, -me.boosts[mainKey]);
   }
 
   // 交代元（me）のバフ破棄コスト・再生力回復ボーナス

@@ -151,7 +151,7 @@ export const MIHATE_SPECIES_LIST: SpeciesData[] = [
     art: 'A small metallic beetle with long legs, big curved jaws and iridescent spots, posed mid-dash and glancing back over its shoulder. Metallic green, red and gold spots; cute.',
   },
   {
-    id: 'sakigake', num: 168, name: 'サキガケ', types: ['bug', 'steel'], base: [72, 116, 70, 38, 61, 138],
+    id: 'sakigake', num: 168, name: 'サキガケ', types: ['bug', 'steel'], base: [76, 118, 75, 38, 65, 138],
     abilities: ['run_away', 'hustle'], hidden: 'tough_claws', catchRate: 60, expYield: 175, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
     prevo: 'hashiriko', style: 'physical', coverage: ['rock', 'dark'], habitat: ['mountain'], rarity: 'uncommon',
     eggMoves: ['hagane_dekopin', 'hirahira_gaeri', 'isami_mai', 'mochimono_otoshi'],

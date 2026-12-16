@@ -522,7 +522,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small round drum creature with a taut cream drumhead belly, red lacquered sides, tiny drumstick arms and little sparks around it. Cheerful and cute.',
   },
   {
-    id: 'naridaiko', num: 68, name: 'ナリダイコ', types: ['electric', 'fighting'], base: [95, 126, 86, 110, 68, 25],
+    id: 'naridaiko', num: 68, name: 'ナリダイコ', types: ['electric', 'fighting'], base: [100, 130, 90, 90, 75, 30],
     abilities: ['static', 'soundproof'], hidden: 'electric_surge', catchRate: 45, expYield: 220, growth: 'medium_fast', evYield: { atk: 1, spa: 1 },
     prevo: 'dontsuku', style: 'mixed', coverage: ['normal', 'ground'], habitat: ['city', 'mountain'], rarity: 'uncommon',
     eggMoves: ['shunkan_jab', 'inazuma_gaeri', 'biribiri_punch', 'touki_hadou', 'hibikiwataru_koe', 'kitae_naoshi'],
@@ -1019,7 +1019,7 @@ export const SPECIES_LIST: SpeciesData[] = [
     art: 'A small puffy grey storm-cloud creature with a round fluffy body, tiny raindrop feet, a little lightning-bolt tuft on top and grumpy-cute eyes. Grey, white and electric yellow.',
   },
   {
-    id: 'raiun', num: 132, name: 'ライウン', types: ['electric', 'flying'], base: [74, 52, 68, 120, 86, 105],
+    id: 'raiun', num: 132, name: 'ライウン', types: ['electric', 'flying'], base: [80, 52, 73, 112, 86, 102],
     abilities: ['static', 'levitate'], hidden: 'drizzle', catchRate: 45, expYield: 225, growth: 'medium_fast', evYield: { spa: 2 },
     prevo: 'mokumoku', style: 'special', coverage: ['water', 'ice'], habitat: ['sky'], rarity: 'uncommon',
     eggMoves: ['inazuma_gaeri', 'ookaze_uzu', 'ooikazuchi', 'hane_tatamu', 'sora_souji'],

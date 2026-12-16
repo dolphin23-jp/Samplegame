@@ -68,7 +68,7 @@ export const TOKOHARU_SPECIES_A: SpeciesData[] = [
     art: 'A nimble adolescent otter standing upright with rippling indigo-and-white fur, twin water-stream scarves trailing from its wrists, sporty anime silhouette.',
   },
   {
-    id: 'takiwatari', num: 241, name: 'タキワタリ', types: ['water', 'normal'], base: [82, 100, 78, 100, 82, 88],
+    id: 'takiwatari', num: 241, name: 'タキワタリ', types: ['water', 'normal'], base: [86, 108, 80, 100, 82, 94],
     abilities: ['torrent'], hidden: 'dual_craft', catchRate: 45, expYield: 265, growth: 'medium_slow', evYield: { atk: 1, spa: 1, spe: 1 },
     prevo: 'nagarekawa', style: 'mixed', coverage: ['ice', 'fighting'], habitat: ['river'], rarity: 'special',
     eggMoves: ['shizuku_uchi', 'amagomori', 'kururin_turn', 'nitou_no_mai', 'bikkuri_pachin'],

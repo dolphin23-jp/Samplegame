@@ -91,7 +91,7 @@ export const TOKOHARU_SPECIES_B: SpeciesData[] = [
     art: 'A hovering polished bronze-and-steel shrine bell creature with floating ring ornaments and tiny gleaming cyan slit eyes.',
   },
   {
-    id: 'magatetsu', num: 294, name: 'マガテツ', types: ['steel'], base: [56, 86, 135, 84, 105, 68],
+    id: 'magatetsu', num: 294, name: 'マガテツ', types: ['steel'], base: [56, 86, 116, 84, 100, 68],
     abilities: ['iron_core', 'rust_coat'], hidden: 'clear_body', catchRate: 50, expYield: 205, growth: 'medium_slow', evYield: { def: 2, spd: 1 },
     prevo: 'suzukane', style: 'defensive', coverage: ['rock', 'electric'], habitat: ['cave', 'mountain'], rarity: 'rare',
     eggMoves: ['tetsudaku_yari', 'suigin_shower', 'dosshiri_press', 'ukiishi_wana', 'satetsu_no_yoroi'],
