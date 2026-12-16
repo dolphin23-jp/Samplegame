@@ -1,0 +1,470 @@
+/**
+ * デバッグオーバーレイ内の「施設バトル検証」タブ。
+ * - 施設連戦（5ルール × シングル／ダブル、1〜49戦目＋銀・金あるじ）、PWT 全24名、ダブル構築 全8種を
+ *   相手チーム構成を事前確認しながら 1 クリックで実戦 Lv50 テストできる。
+ * - 手持ちから出場メンバーを選ぶか、レンタルバトルの 6 匹ドラフトを抽選してそのまま試せる。
+ * - ストーリー中から「かざしるべの館ロビー」へ直行ワープ／元の場所へ帰還、BP +500 にも対応。
+ */
+import { ABILITIES } from '../data/abilities';
+import { ITEMS } from '../data/items';
+import { MOVES } from '../data/moves';
+import { SPECIES } from '../data/species';
+import { TOURNAMENT_CUPS, type CupId } from '../data/tournament';
+import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
+import { url } from '../engine/assets';
+import type { Game } from '../engine/scene';
+import {
+  allDoublesArchetypes,
+  BATTLE_NO_PRESETS,
+  buildDebugFacilityOpponent,
+  buildDebugFacilityTeam,
+  buildDebugRentalPool,
+  grantDebugBp,
+  hasFacilityReturnSpot,
+  returnFromFacilityLobby,
+  runDebugFacilityBattle,
+  warpToFacilityLobby,
+  type DebugFacilityMode,
+  type DebugFacilityOpponentSpec,
+} from '../game/debugFacility';
+import {
+  FORMAT_NAME,
+  getFacility,
+  RULESET_NAME,
+  type FacilityFormat,
+  type FacilityRuleset,
+} from '../game/facility';
+import { displayName, isEgg, type Monster } from '../game/monster';
+import { spriteOf } from '../data/forms';
+
+export interface FacilityTabContext {
+  game: Game;
+  close: () => void;
+  setStatus: (msg: string, isError?: boolean) => void;
+}
+
+interface FacilityTabState {
+  mode: DebugFacilityMode;
+  ruleset: FacilityRuleset;
+  format: FacilityFormat;
+  battleNo: number;
+  seed: number;
+  cup: CupId;
+  entrantId: string;
+  archetypeId: string;
+  useRental: boolean;
+  rentalPool: Monster[];
+  selectedPartyIdx: number[];
+  selectedRentalIdx: number[];
+}
+
+/** テスト戦のあとに F9 で開き直しても直前の設定を引き継げるように保持 */
+let persisted: FacilityTabState | null = null;
+
+function initState(game: Game): FacilityTabState {
+  if (persisted) return persisted;
+  const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+  const nonEgg = game.save.party.map((m, i) => (isEgg(m) ? -1 : i)).filter((i) => i >= 0);
+  persisted = {
+    mode: 'tower',
+    ruleset: 'open',
+    format: 'single',
+    battleNo: 21,
+    seed,
+    cup: 'champions',
+    entrantId: TOURNAMENT_CUPS[2].entrants[0].id,
+    archetypeId: allDoublesArchetypes()[0].id,
+    useRental: false,
+    rentalPool: buildDebugRentalPool(seed, 21, 'single'),
+    selectedPartyIdx: nonEgg.slice(0, 3),
+    selectedRentalIdx: [0, 1, 2],
+  };
+  return persisted;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function spriteUrl(id: string): string {
+  return url(`sprites/monsters/${id}_front.png`);
+}
+
+/** 施設バトル検証タブを container に描画する */
+export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContext): void {
+  const { game, close, setStatus } = ctx;
+  const st = initState(game);
+
+  const rerollRental = () => {
+    const fmt: FacilityFormat = st.mode === 'archetype' ? 'double' : st.format;
+    st.rentalPool = buildDebugRentalPool(st.seed, st.battleNo, fmt);
+    const want = fmt === 'double' ? 4 : 3;
+    st.selectedRentalIdx = st.rentalPool.slice(0, want).map((_, i) => i);
+  };
+
+  const currentSpec = (): DebugFacilityOpponentSpec => {
+    if (st.mode === 'pwt') {
+      return { kind: 'pwt', cup: st.cup, entrantId: st.entrantId, format: st.format };
+    }
+    if (st.mode === 'archetype') {
+      return { kind: 'archetype', archetypeId: st.archetypeId };
+    }
+    return {
+      kind: 'tower',
+      ruleset: st.ruleset,
+      format: st.format,
+      battleNo: st.battleNo,
+      seed: st.seed,
+    };
+  };
+
+  const syncSelectionSize = (want: number) => {
+    const validParty = game.save.party.map((m, i) => (isEgg(m) ? -1 : i)).filter((i) => i >= 0);
+    st.selectedPartyIdx = st.selectedPartyIdx.filter((i) => validParty.includes(i));
+    if (!st.selectedPartyIdx.length && validParty.length) {
+      st.selectedPartyIdx = validParty.slice(0, want);
+    }
+  };
+
+  const render = () => {
+    container.innerHTML = '';
+    const preview = buildDebugFacilityOpponent(currentSpec());
+    const want = preview.rules.teamSize;
+    syncSelectionSize(want);
+
+    const grid = el('div', 'dbg-fac-grid');
+    const leftCol = el('div', 'dbg-fac-col');
+    const rightCol = el('div', 'dbg-fac-col');
+    grid.append(leftCol, rightCol);
+    container.appendChild(grid);
+
+    // ============================================================ 左カラム: 出場チーム + ロビー操作
+    const teamSec = el('div', 'dbg-sec');
+    teamSec.appendChild(el('div', 'dbg-sec-title', `出場チーム（自動 Lv50・規定 ${want} 匹 / 元の手持ちは無傷）`));
+
+    const sourceTabs = el('div', 'dbg-chips');
+    const mkSrcBtn = (label: string, rental: boolean) => {
+      const b = el('button', 'dbg-chip' + (st.useRental === rental ? ' on' : ''), label);
+      b.type = 'button';
+      b.onclick = () => {
+        st.useRental = rental;
+        if (rental && !st.rentalPool.length) rerollRental();
+        render();
+      };
+      sourceTabs.appendChild(b);
+    };
+    mkSrcBtn('現在の手持ちから選ぶ', false);
+    mkSrcBtn('レンタル6匹ドラフトを使う', true);
+    if (st.useRental) {
+      const rerollBtn = el('button', 'dbg-mini-btn', 'レンタル再抽選');
+      rerollBtn.type = 'button';
+      rerollBtn.onclick = () => {
+        st.seed = ((st.seed + 1013904223) >>> 0) || 1;
+        rerollRental();
+        render();
+      };
+      sourceTabs.appendChild(rerollBtn);
+    }
+    teamSec.appendChild(sourceTabs);
+
+    const pool = st.useRental ? st.rentalPool : game.save.party;
+    const selList = st.useRental ? st.selectedRentalIdx : st.selectedPartyIdx;
+    const teamList = el('div', 'dbg-fac-team');
+
+    if (!pool.length) {
+      teamList.appendChild(el('div', 'dbg-empty', '手持ちが空です。「モンスター生成」タブで生成するか、レンタルドラフトを使用してください。'));
+    } else {
+      pool.forEach((m, idx) => {
+        const pickedPos = selList.indexOf(idx);
+        const picked = pickedPos >= 0;
+        const card = el('button', 'dbg-fac-mon' + (picked ? ' on' : ''));
+        card.type = 'button';
+        card.disabled = isEgg(m);
+
+        const img = el('img', 'dbg-chip-img');
+        img.src = spriteUrl(spriteOf(m));
+        img.alt = '';
+        img.onerror = () => { img.style.visibility = 'hidden'; };
+
+        const info = el('div', 'dbg-fac-mon-info');
+        const itemLabel = m.item && ITEMS[m.item] ? ITEMS[m.item].name : 'もちものなし';
+        const top = el('div', 'dbg-fac-mon-top');
+        top.append(
+          el('span', 'dbg-fac-order', picked ? `${pickedPos + 1}番手` : '控え'),
+          el('span', 'dbg-chip-name', `${displayName(m)}`),
+          el('span', 'dbg-chip-sub', `Lv.${m.level}→50`),
+        );
+        const movesTxt = m.moves.map((x) => MOVES[x.id]?.name ?? x.id).join(' / ');
+        info.append(
+          top,
+          el('div', 'dbg-chip-sub', `${ABILITIES[m.ability]?.name ?? m.ability} ・ ${itemLabel}`),
+          el('div', 'dbg-chip-sub', movesTxt),
+        );
+
+        card.append(img, info);
+        card.onclick = () => {
+          if (picked) {
+            selList.splice(pickedPos, 1);
+          } else {
+            if (selList.length >= want) selList.shift();
+            selList.push(idx);
+          }
+          render();
+        };
+        teamList.appendChild(card);
+      });
+    }
+    teamSec.appendChild(teamList);
+
+    const built = buildDebugFacilityTeam(pool, selList, preview.rules);
+    const ruleBanner = el(
+      'div',
+      'dbg-rule-badge ' + (built.ruleOk ? 'ok' : 'warn'),
+      built.ruleOk
+        ? `✓ ${preview.rules.label ?? FORMAT_NAME[preview.format]} の本番ルールに適合`
+        : `⚠ 本番ルール差異: ${built.issueLabels.join(' / ')}（デバッグ戦はそのまま実行可能）`,
+    );
+    teamSec.appendChild(ruleBanner);
+    leftCol.appendChild(teamSec);
+
+    // ロビー直行＆BP 操作
+    const lobbySec = el('div', 'dbg-sec');
+    const bpNow = getFacility(game.save).points;
+    lobbySec.appendChild(el('div', 'dbg-sec-title', `施設ロビー直行・BP 操作（現在 ${bpNow} BP）`));
+    lobbySec.appendChild(
+      el('div', 'dbg-hint', 'ストーリー中でも「かざしるべの館ロビー」へ直接移動し、きたえや・チーム保存・本番受付・PWT受付・BP交換を検証できます。'),
+    );
+    const lobbyBtns = el('div', 'dbg-chips');
+
+    const warpBtn = el('button', 'dbg-btn', 'かざしるべの館ロビーへワープ');
+    warpBtn.type = 'button';
+    warpBtn.onclick = () => {
+      close();
+      void warpToFacilityLobby(game).then((ok) => {
+        if (ok) game.toast('かざしるべの やかた ロビーへ 移動しました');
+        else game.toast('フィールド画面で じっこうしてください');
+      });
+    };
+    lobbyBtns.appendChild(warpBtn);
+
+    if (hasFacilityReturnSpot()) {
+      const retBtn = el('button', 'dbg-btn', '元のストーリー地点へ戻る');
+      retBtn.type = 'button';
+      retBtn.onclick = () => {
+        close();
+        void returnFromFacilityLobby(game).then((ok) => {
+          if (ok) game.toast('もとの ばしょへ もどりました');
+        });
+      };
+      lobbyBtns.appendChild(retBtn);
+    }
+
+    const bpBtn = el('button', 'dbg-btn', 'BP +500');
+    bpBtn.type = 'button';
+    bpBtn.onclick = () => {
+      const next = grantDebugBp(game.save, 500);
+      setStatus(`BP を +500 加算しました（現在 ${next} BP）。`);
+      render();
+    };
+    lobbyBtns.appendChild(bpBtn);
+
+    lobbySec.appendChild(lobbyBtns);
+    leftCol.appendChild(lobbySec);
+
+    // ============================================================ 右カラム: 対戦相手選択・プレビュー・開始
+    const cfgSec = el('div', 'dbg-sec');
+    cfgSec.appendChild(el('div', 'dbg-sec-title', '対戦モード・相手設定'));
+
+    // モード切替
+    const modeChips = el('div', 'dbg-chips');
+    for (const [m, label] of [
+      ['tower', '施設連戦 (1〜49戦目)'],
+      ['pwt', 'PWT オールスター (24名)'],
+      ['archetype', 'ダブル構築 (全8種)'],
+    ] as [DebugFacilityMode, string][]) {
+      const b = el('button', 'dbg-chip' + (st.mode === m ? ' on' : ''), label);
+      b.type = 'button';
+      b.onclick = () => {
+        st.mode = m;
+        if (m === 'archetype') st.format = 'double';
+        render();
+      };
+      modeChips.appendChild(b);
+    }
+    cfgSec.appendChild(modeChips);
+
+    // 形式（シングル／ダブル）
+    if (st.mode !== 'archetype') {
+      const fmtChips = el('div', 'dbg-chips');
+      for (const f of ['single', 'double'] as FacilityFormat[]) {
+        const b = el('button', 'dbg-chip' + (st.format === f ? ' on' : ''), `${FORMAT_NAME[f]}（${f === 'double' ? 4 : 3}匹）`);
+        b.type = 'button';
+        b.onclick = () => {
+          st.format = f;
+          const nextWant = f === 'double' ? 4 : 3;
+          const validParty = game.save.party.map((m, i) => (isEgg(m) ? -1 : i)).filter((i) => i >= 0);
+          if (st.selectedPartyIdx.length > nextWant) st.selectedPartyIdx = st.selectedPartyIdx.slice(0, nextWant);
+          else if (st.selectedPartyIdx.length < nextWant) {
+            for (const idx of validParty) {
+              if (!st.selectedPartyIdx.includes(idx) && st.selectedPartyIdx.length < nextWant) st.selectedPartyIdx.push(idx);
+            }
+          }
+          if (st.useRental) rerollRental();
+          render();
+        };
+        fmtChips.appendChild(b);
+      }
+      cfgSec.appendChild(fmtChips);
+    }
+
+    // モード別詳細コントロール
+    if (st.mode === 'tower') {
+      const rulesRow = el('div', 'dbg-chips');
+      for (const rs of ['open', 'standard', 'mihate', 'ubers', 'factory'] as FacilityRuleset[]) {
+        const b = el('button', 'dbg-chip' + (st.ruleset === rs ? ' on' : ''), RULESET_NAME[rs]);
+        b.type = 'button';
+        b.onclick = () => {
+          st.ruleset = rs;
+          if (rs === 'factory' && !st.useRental) {
+            st.useRental = true;
+            rerollRental();
+          }
+          render();
+        };
+        rulesRow.appendChild(b);
+      }
+      cfgSec.appendChild(rulesRow);
+
+      const battleRow = el('div', 'dbg-lv-row');
+      battleRow.appendChild(el('span', 'dbg-label', '通算戦数'));
+      const numInp = el('input', 'dbg-num');
+      numInp.type = 'number';
+      numInp.min = '1';
+      numInp.max = '999';
+      numInp.value = String(st.battleNo);
+      numInp.onchange = () => {
+        st.battleNo = Math.max(1, Math.min(999, Math.floor(Number(numInp.value)) || 1));
+        render();
+      };
+
+      const rerollOpp = el('button', 'dbg-btn', '別の相手を抽選');
+      rerollOpp.type = 'button';
+      rerollOpp.onclick = () => {
+        st.seed = ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1;
+        render();
+      };
+      battleRow.append(numInp, rerollOpp);
+      cfgSec.appendChild(battleRow);
+
+      const bPresets = el('div', 'dbg-chips');
+      for (const p of BATTLE_NO_PRESETS) {
+        const b = el('button', 'dbg-chip' + (st.battleNo === p.battleNo ? ' on' : ''), p.label);
+        b.type = 'button';
+        b.onclick = () => { st.battleNo = p.battleNo; render(); };
+        bPresets.appendChild(b);
+      }
+      cfgSec.appendChild(bPresets);
+    } else if (st.mode === 'pwt') {
+      const cupChips = el('div', 'dbg-chips');
+      for (const cup of TOURNAMENT_CUPS) {
+        const b = el('button', 'dbg-chip' + (st.cup === cup.id ? ' on' : ''), cup.name);
+        b.type = 'button';
+        b.onclick = () => {
+          st.cup = cup.id;
+          st.entrantId = cup.entrants[0].id;
+          render();
+        };
+        cupChips.appendChild(b);
+      }
+      cfgSec.appendChild(cupChips);
+
+      const curCup = TOURNAMENT_CUPS.find((c) => c.id === st.cup) ?? TOURNAMENT_CUPS[0];
+      const entSel = el('select', 'dbg-select dbg-full');
+      for (const e of curCup.entrants) {
+        const o = el('option', undefined, `${e.cls} ${e.name} — ${e.hint}`);
+        o.value = e.id;
+        if (e.id === st.entrantId) o.selected = true;
+        entSel.appendChild(o);
+      }
+      entSel.onchange = () => { st.entrantId = entSel.value; render(); };
+      cfgSec.appendChild(entSel);
+    } else {
+      const archSel = el('select', 'dbg-select dbg-full');
+      for (const a of allDoublesArchetypes()) {
+        const o = el('option', undefined, `[Tier ${a.tier}] ${a.name} (${a.id})`);
+        o.value = a.id;
+        if (a.id === st.archetypeId) o.selected = true;
+        archSel.appendChild(o);
+      }
+      archSel.onchange = () => { st.archetypeId = archSel.value; render(); };
+      cfgSec.appendChild(archSel);
+    }
+    rightCol.appendChild(cfgSec);
+
+    // 相手チームプレビュー
+    const oppSec = el('div', 'dbg-sec');
+    const tr = preview.opponent.trainer;
+    oppSec.appendChild(el('div', 'dbg-sec-title', `対戦相手: ${tr.cls} ${tr.name}（${preview.subtitle}）`));
+    const oppGrid = el('div', 'dbg-opp-grid');
+    for (const s of preview.opponent.sets) {
+      const sp = SPECIES[s.species];
+      const card = el('div', 'dbg-opp-card');
+      const img = el('img', 'dbg-chip-img');
+      img.src = spriteUrl(s.species);
+      img.alt = '';
+      img.onerror = () => { img.style.visibility = 'hidden'; };
+
+      const info = el('div', 'dbg-opp-info');
+      const head = el('div', 'dbg-opp-head');
+      head.appendChild(el('span', 'dbg-chip-name', sp?.name ?? s.species));
+      for (const t of sp?.types ?? []) {
+        const badge = el('span', 'dbg-type', TYPE_NAMES[t]);
+        badge.style.background = TYPE_COLORS[t];
+        head.appendChild(badge);
+      }
+      const abName = ABILITIES[s.ability]?.name ?? s.ability;
+      const itName = ITEMS[s.item]?.name ?? s.item;
+      const detail = el('div', 'dbg-chip-sub', `${abName} / ${itName} / ${s.nature} (${s.ev})`);
+      const moves = el('div', 'dbg-opp-moves', s.moves.map((id) => MOVES[id]?.name ?? id).join('・'));
+      info.append(head, detail, moves);
+      card.append(img, info);
+      oppGrid.appendChild(card);
+    }
+    oppSec.appendChild(oppGrid);
+    rightCol.appendChild(oppSec);
+
+    // テスト戦開始ボタン
+    const startBtn = el(
+      'button',
+      'dbg-btn dbg-btn-primary',
+      built.team.length
+        ? `この施設バトルを開始（${FORMAT_NAME[preview.format]} / 自軍 ${built.team.length}匹 vs ${tr.name}）`
+        : '出場モンスターを 1 匹以上選んでください',
+    );
+    startBtn.type = 'button';
+    startBtn.disabled = built.team.length === 0 || (preview.format === 'double' && built.team.length < 2);
+    if (preview.format === 'double' && built.team.length === 1) {
+      startBtn.textContent = 'ダブルバトルには 2 匹以上選んでください';
+    }
+    startBtn.onclick = () => {
+      const opp = preview.opponent;
+      const team = built.team;
+      const fmt = preview.format;
+      close();
+      void runDebugFacilityBattle(game, opp, team, fmt).then(
+        (res) => game.toast(res === 'win' ? `施設テスト戦（${tr.name}）: しょうり！` : `施設テスト戦（${tr.name}）: はいぼく…`),
+        (err) => game.toast(`テスト戦エラー: ${(err as Error).message}`),
+      );
+    };
+    rightCol.appendChild(startBtn);
+  };
+
+  render();
+}

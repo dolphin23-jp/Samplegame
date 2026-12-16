@@ -38,6 +38,7 @@ import {
 } from '../game/debugSpawn';
 import { calcStats, displayName, isEgg, maxHp, speciesOf, STAT_KEYS } from '../game/monster';
 import { healParty } from '../game/state';
+import { renderFacilityTab } from './debugFacilityTab';
 import { EV_PRESETS, type EvPresetKey } from './trainingDesk';
 
 const STAT_SHORT: Record<StatKeyHp, string> = {
@@ -82,7 +83,9 @@ interface SpawnerState {
   activePartySlot: number | null;
 }
 
+export type DebugPanelTab = 'spawn' | 'facility';
 let activeClose: (() => void) | null = null;
+let lastTab: DebugPanelTab = 'spawn';
 
 /** 現在開いているデバッグ生成オーバーレイを閉じる */
 export function closeDebugSpawner(): void {
@@ -125,8 +128,8 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/** デバッグ検証用モンスター生成パネルを開く */
-export function openDebugSpawner(game: Game): Promise<void> {
+/** デバッグ検証パネルを開く（モンスター生成 / 施設バトル検証） */
+export function openDebugSpawner(game: Game, initialTab?: DebugPanelTab): Promise<void> {
   if (activeClose) {
     activeClose();
     return Promise.resolve();
@@ -202,9 +205,16 @@ export function openDebugSpawner(game: Game): Promise<void> {
     // ヘッダ
     const header = el('div', 'dbg-header');
     const titleWrap = el('div', 'dbg-title-wrap');
+    const tabsWrap = el('div', 'dbg-tabs');
+    const tabSpawnBtn = el('button', 'dbg-tab', 'モンスター生成');
+    tabSpawnBtn.type = 'button';
+    const tabFacBtn = el('button', 'dbg-tab', '施設バトル検証');
+    tabFacBtn.type = 'button';
+    tabsWrap.append(tabSpawnBtn, tabFacBtn);
     titleWrap.append(
-      el('span', 'dbg-title', 'デバッグ検証：モンスター生成'),
+      el('span', 'dbg-title', 'デバッグ検証'),
       el('span', 'dbg-badge', `全 ${ALL_SPECIES_LIST.length} 種`),
+      tabsWrap,
     );
     const headerActions = el('div', 'dbg-header-actions');
     const healBtn = el('button', 'dbg-btn', '手持ち全回復');
@@ -227,11 +237,12 @@ export function openDebugSpawner(game: Game): Promise<void> {
     const benchTools = el('div', 'dbg-bench-tools');
     benchSection.append(benchSlots, benchTools);
 
-    // 本体（2 カラム: 左＝検索＆一覧、右＝設定＆生成）
+    // 本体（モンスター生成 2 カラム）＋ 施設バトル検証ペイン
     const body = el('div', 'dbg-body');
     const leftPane = el('div', 'dbg-left');
     const rightPane = el('div', 'dbg-right');
     body.append(leftPane, rightPane);
+    const facilityPane = el('div', 'dbg-fac-pane');
 
     // 左ペイン: 検索とフィルタ
     const filterBox = el('div', 'dbg-filters');
@@ -287,7 +298,7 @@ export function openDebugSpawner(game: Game): Promise<void> {
     const speciesListEl = el('div', 'dbg-list');
     leftPane.append(filterBox, speciesListEl);
 
-    panel.append(header, benchSection, body, statusBar);
+    panel.append(header, benchSection, body, facilityPane, statusBar);
     document.body.appendChild(wrap);
 
     // ---- 閉じる処理
@@ -318,9 +329,32 @@ export function openDebugSpawner(game: Game): Promise<void> {
       if (e.target === wrap) close();
     });
 
+    let currentTab: DebugPanelTab = initialTab ?? lastTab;
+    const applyTab = (tab: DebugPanelTab) => {
+      currentTab = tab;
+      lastTab = tab;
+      tabSpawnBtn.classList.toggle('on', tab === 'spawn');
+      tabFacBtn.classList.toggle('on', tab === 'facility');
+      const isSpawn = tab === 'spawn';
+      benchSection.style.display = isSpawn ? '' : 'none';
+      body.style.display = isSpawn ? '' : 'none';
+      facilityPane.style.display = isSpawn ? 'none' : '';
+      if (isSpawn) {
+        renderBench();
+        renderRight();
+        setStatus('ストーリー検証用: 左から種族を選び、レベルや技を設定して生成できます。');
+      } else {
+        renderFacilityTab(facilityPane, { game, close, setStatus });
+        setStatus('施設バトル検証: 1〜49戦目（銀・金あるじ）・PWT全24名・ダブル構築を即座にテストできます。');
+      }
+    };
+    tabSpawnBtn.onclick = () => applyTab('spawn');
+    tabFacBtn.onclick = () => applyTab('facility');
+
     healBtn.onclick = () => {
       healParty(game.save);
-      renderBench();
+      if (currentTab === 'spawn') renderBench();
+      else renderFacilityTab(facilityPane, { game, close, setStatus });
       setStatus('手持ち全員の HP・状態異常・PP を全回復しました。');
     };
 
@@ -885,8 +919,7 @@ export function openDebugSpawner(game: Game): Promise<void> {
     sortSel.onchange = () => { state.sort = sortSel.value as SpeciesSortKey; renderList(); };
 
     // 初回描画
-    renderBench();
     renderList();
-    renderRight();
+    applyTab(currentTab);
   });
 }

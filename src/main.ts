@@ -17,6 +17,7 @@ import { questHooks } from './game/quests';
 import { worldEnv } from './game/weather';
 import { currentClock } from './game/clock';
 import { attachDebugApi, isDebugMode } from './game/debugSpawn';
+import { attachFacilityDebugApi } from './game/debugFacility';
 import { closeDebugSpawner, isDebugSpawnerOpen, openDebugSpawner } from './ui/debugSpawner';
 
 // 依頼の 時間帯・天気・日替わりの 条件は フィールドの とけいと 天気で（game/quests.ts の questHooks）
@@ -130,8 +131,9 @@ async function boot(): Promise<void> {
   };
   requestAnimationFrame(loop);
   (window as unknown as { __game: Game }).__game = game;
-  // デバッグ検証用モンスター生成 API（__game.debug.openSpawner / spawn / heal / setLevel / enable / disable）
+  // デバッグ検証用モンスター生成・施設バトル検証 API
   attachDebugApi(game as Game & { debug?: Record<string, unknown> }, () => { void openDebugSpawner(game); });
+  attachFacilityDebugApi(game as Game & { debug?: Record<string, unknown> });
   // デバッグモード中は F9 キーでいつでもモンスター生成パネルを開閉（ストーリー進行中）
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'F9' || !isDebugMode()) return;
