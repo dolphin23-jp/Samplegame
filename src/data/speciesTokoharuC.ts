@@ -88,7 +88,7 @@ export const TOKOHARU_SPECIES_C: SpeciesData[] = [
   },
   // 2. komaneki + dusk_stone -> kagegatana (dark/steel)
   {
-    id: 'kagegatana', num: 343, name: 'カゲガタナ', types: ['dark', 'steel'], base: [64, 106, 86, 78, 74, 97],
+    id: 'kagegatana', num: 343, name: 'カゲガタナ', types: ['dark', 'steel'], base: [70, 114, 90, 70, 74, 100],
     abilities: ['technician', 'rust_coat'], hidden: 'super_luck', catchRate: 60, expYield: 192, growth: 'medium_fast', evYield: { atk: 1, spe: 1 },
     prevo: 'komaneki', style: 'physical', coverage: ['fighting', 'fairy'], habitat: ['village', 'cave'], rarity: 'rare',
     eggMoves: ['tetsudaku_yari', 'mochimono_otoshi', 'uraomote_giri', 'sutezerifu', 'mikiri_step'],

@@ -52,7 +52,7 @@ export const TSUWAMONO2_SPECIES_LIST: SpeciesData[] = [
     learnset: [[1, 'shibuki_dash'], [20, 'sakamaku_taki'], [28, 'mizukiri_yaiba'], [34, 'hane_tatamu'], [40, 'hayabusa_otoshi'], [44, 'ooyure'], [48, 'togari_iwa'], [52, 'ten_ni_noboru_mai']],
   },
   {
-    id: 'hibasami', num: 392, name: 'ヒバサミ', types: ['bug', 'steel'], base: [70, 130, 100, 55, 80, 65],
+    id: 'hibasami', num: 392, name: 'ヒバサミ', types: ['bug', 'steel'], base: [76, 120, 100, 64, 80, 60],
     abilities: ['flash_fire', 'technician'], hidden: 'tough_claws', catchRate: 15, expYield: 270, growth: 'slow', evYield: { atk: 2, def: 1 },
     style: 'physical', coverage: ['dark', 'fighting'], habitat: ['volcano'], rarity: 'rare',
     eggMoves: ['mochimono_otoshi', 'kaen_kobushi', 'shunkan_jab', 'giragira_tsubasa', 'ukiishi_wana'],

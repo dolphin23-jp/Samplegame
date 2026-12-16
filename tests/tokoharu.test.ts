@@ -283,6 +283,7 @@ describe('トコハル新特性 20 種・新技 25 種: 実戦闘エンジン検
     const b1 = fixedBattle([rust], [atk]);
     b1.submit({ kind: 'move', slot: 0 });
     expect(b1.enemy!.boosts.def).toBe(-1);
+    expect(b1.enemy!.boosts.spe).toBe(-1);
 
     const mire = mkMon('kagedoro', { ability: 'mire_step', moves: ['ooyure'] });
     const fast = mkMon('monorisu', { ability: 'sturdy', moves: ['isami_mai'] });
@@ -290,6 +291,22 @@ describe('トコハル新特性 20 種・新技 25 種: 実戦闘エンジン検
     b2.enemy!.boosts.spe = 2;
     b2.submit({ kind: 'move', slot: 0 });
     expect(b2.enemy!.boosts.spe).toBe(-1);
+  });
+
+  it('いしのきおく（stone_memory）: ひんしの味方がいると 与えるダメージも増える', () => {
+    const run = (allyFainted: boolean): number => {
+      const me = mkMon('iwamori', { ability: 'stone_memory', moves: ['ooyure'] });
+      const ally = mkMon('monorisu', { ability: 'sturdy', moves: ['isami_mai'] });
+      if (allyFainted) ally.hp = 0;
+      const foe = mkMon('magatetsu', { ability: 'iron_core', moves: ['ukiishi_wana'] });
+      const b = fixedBattle([me, ally], [foe]);
+      const hp = b.enemy!.mon.hp;
+      b.submit({ kind: 'move', slot: 0 });
+      return hp - b.enemy!.mon.hp;
+    };
+    const base = run(false);
+    expect(base).toBeGreaterThan(0);
+    expect(run(true)).toBeGreaterThan(base);
   });
 
   it('ひきぎわ（clean_exit）: 交代技で出る味方のステルスロックを 1 回防ぐ', () => {

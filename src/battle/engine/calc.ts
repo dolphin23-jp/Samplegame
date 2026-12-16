@@ -175,10 +175,10 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     if (t.ability === 'thick_fat' && (type === 'fire' || type === 'ice')) power *= 0.5;
     if (t.ability === 'dry_skin' && type === 'fire') power *= 1.25;
   }
-  // フィールド: 地面に いる 側の 技が 1.3 倍。あさもやは ドラゴンの技、わかばは 地面を ゆらす技を 半分に
+  // フィールド: 地面に いる 側の 技が 1.4 倍。あさもやは ドラゴンの技、わかばは 地面を ゆらす技を 半分に
   const terr = b.field.terrain?.id;
   if (terr) {
-    if (TERRAIN_TYPE[terr] === type && grounded(c)) power *= 1.3;
+    if (TERRAIN_TYPE[terr] === type && grounded(c)) power *= 1.4;
     if (terr === 'misty' && type === 'dragon' && grounded(t)) power *= 0.5;
     if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(t)) power *= 0.5;
   }
@@ -215,6 +215,7 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     if (item?.held === 'choice_band' && phys) A = Math.floor(A * 1.5);
     if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
     A = Math.floor(A * statMultV2(b, c, atkKey));
+    A = Math.floor(A * statMultTokoharu(b, c, atkKey));
   }
   const tItem = mv.special === 'ignore_item' ? undefined : (t.mon.item ? ITEMS[t.mon.item] : undefined);
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
