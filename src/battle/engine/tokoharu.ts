@@ -46,10 +46,10 @@ export function basePowerTokoharu(b: Battle, c: Combatant, t: Combatant, mv: Mov
 export function powerModTokoharu(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeId): number {
   let m = 1;
   const ab = c.ability;
-  // りょうとうづかい: 初回攻撃 1.1 倍、物理と特殊を交互に出すと 1.4 倍
+  // りょうとうづかい: 初回攻撃 1.15 倍、物理と特殊を交互に出すと 1.45 倍
   if (ab === 'dual_craft' && mv.cat !== 'status') {
-    if (c.v.lastCat && c.v.lastCat !== mv.cat) m *= 1.4;
-    else if (!c.v.lastCat) m *= 1.1;
+    if (c.v.lastCat && c.v.lastCat !== mv.cat) m *= 1.45;
+    else if (!c.v.lastCat) m *= 1.15;
   }
   // うすかわ: 最大 HP が相手より低いと 1.25 倍
   if (ab === 'thin_skin' && c.stats.hp < t.stats.hp) m *= 1.25;
@@ -61,8 +61,16 @@ export function powerModTokoharu(b: Battle, c: Combatant, t: Combatant, mv: Move
   if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.5;
   // じばくずし: フィールドがあれば 1.4 倍
   if (ab === 'terrain_breaker' && b.field.terrain) m *= 1.4;
-  // ほしあつめ: 変化技の次のターン 攻撃技 1.5 倍
-  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.5;
+  // ほしあつめ: 変化技の次のターン 攻撃技 1.65 倍
+  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.65;
+  // ひかりごけ: どちらかの場に設置技があれば攻撃技 1.25 倍
+  if (ab === 'hazard_bloom' && mv.cat !== 'status') {
+    const hasHaz = ([0, 1] as Side[]).some((s) => {
+      const h = b.sides[s].hazards;
+      return !!(h.rocks || h.spikes || h.tspikes || h.crack || h.web || h.mire);
+    });
+    if (hasHaz) m *= 1.25;
+  }
   // ぬかるみ: 自分の場にぬかるみがあると交代技 0.5 倍
   if (b.sides[c.side].hazards.mire && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 0.5;
   return m;
@@ -72,10 +80,14 @@ export function powerModTokoharu(b: Battle, c: Combatant, t: Combatant, mv: Move
 export function statMultTokoharu(b: Battle, c: Combatant, key: StatKey): number {
   // みずけむり: はれのとき ぼうぎょ 1.15 倍
   if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.15;
-  // いしのきおく: ひんしの味方 1 体につき ぼうぎょ・とくぼう +12%（最大 +36%）
-  if (c.ability === 'stone_memory' && (key === 'def' || key === 'spd')) {
+  // いしのきおく: ひんしの味方 1 体につき ぼうぎょ・とくぼう +18%、こうげき・とくこう +12%（最大 3 体）
+  if (c.ability === 'stone_memory') {
     const fainted = b.sides[c.side].party.filter((m) => isFainted(m)).length;
-    if (fainted > 0) return 1 + Math.min(3, fainted) * 0.12;
+    if (fainted > 0) {
+      const n = Math.min(3, fainted);
+      if (key === 'def' || key === 'spd') return 1 + n * 0.18;
+      if (key === 'atk' || key === 'spa') return 1 + n * 0.12;
+    }
   }
   return 1;
 }
@@ -86,8 +98,8 @@ export function defenseModTokoharu(c: Combatant, t: Combatant, eff: number): num
   // ぬけがらがえりで受け取った薄い殻（1 ターン 0.75 倍）
   if (t.v.shellGuard) m *= 0.75;
   if (!ignoresAbility(c, t)) {
-    // かたがわり: 場に出た最初のターンだけ 0.65 倍
-    if (t.ability === 'first_guard' && t.v.turnsOut === 0) m *= 0.65;
+    // かたがわり: 場に出た最初のターンだけ 0.55 倍
+    if (t.ability === 'first_guard' && t.v.turnsOut === 0) m *= 0.55;
     // まえのめり: 後攻（自分がまだ動いていない）なら被ダメ 0.85 倍
     if (t.ability === 'bold_stance' && !t.v.moved) m *= 0.85;
     // しぶといねっこ: HP 半分以下で こうかばつぐん 0.65 倍
@@ -130,9 +142,9 @@ export function absorbsTokoharu(b: Battle, t: Combatant, mv: MoveData, type: Typ
 export function contactTokoharu(b: Battle, c: Combatant, t: Combatant): void {
   if (t.ability === 'rust_coat' && !isFainted(c.mon)) {
     b.reveal(t);
-    boost(b, c, { def: -1 }, false, t);
+    boost(b, c, { def: -1, spe: -1 }, false, t);
     if (c.ability !== 'magic_guard' && !isFainted(c.mon)) {
-      damage(b, c, Math.max(1, Math.floor(c.stats.hp / 12)));
+      damage(b, c, Math.max(1, Math.floor(c.stats.hp / 10)));
       b.msg(`${b.nameOf(c)}は さびつきで ダメージを うけた！`);
     }
   }
@@ -273,13 +285,13 @@ export function mireHazardTokoharu(b: Battle, c: Combatant): void {
 /** ターン終了時の トコハル新特性・状態更新（turnEnd.ts から） */
 export function endTurnTokoharu(b: Battle, c: Combatant): void {
   if (!isFainted(c.mon)) {
-    // ひかりごけ: どちらかの場に設置技があれば毎ターン HP 1/12 回復
+    // ひかりごけ: どちらかの場に設置技があれば毎ターン HP 1/10 回復
     if (c.ability === 'hazard_bloom') {
       const hasHaz = ([0, 1] as Side[]).some((s) => {
         const h = b.sides[s].hazards;
         return !!(h.rocks || h.spikes || h.tspikes || h.crack || h.web || h.mire);
       });
-      if (hasHaz && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 12)))) {
+      if (hasHaz && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 10)))) {
         b.reveal(c);
         b.msg(`${b.nameOf(c)}は ひかりごけで かいふくした！`);
       }

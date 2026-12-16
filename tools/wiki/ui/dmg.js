@@ -155,15 +155,22 @@ function powerModTokoharu(b, c, t, mv, type) {
   let m = 1;
   const ab = c.ability;
   if (ab === 'dual_craft' && mv.cat !== 'status') {
-    if (c.v.lastCat && c.v.lastCat !== mv.cat) m *= 1.4;
-    else if (!c.v.lastCat) m *= 1.1;
+    if (c.v.lastCat && c.v.lastCat !== mv.cat) m *= 1.45;
+    else if (!c.v.lastCat) m *= 1.15;
   }
   if (ab === 'thin_skin' && c.stats.hp < t.stats.hp) m *= 1.25;
   if (ab === 'frost_venom' && type === 'ice' && (t.mon.status === 'psn' || t.mon.status === 'tox')) m *= 1.4;
   if (ab === 'bold_stance' && !t.v.moved) m *= 1.2;
   if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.5;
   if (ab === 'terrain_breaker' && b.field.terrain) m *= 1.4;
-  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.5;
+  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.65;
+  if (ab === 'hazard_bloom' && mv.cat !== 'status') {
+    const hasHaz = [0, 1].some((s) => {
+      const h = b.sides[s]?.hazards;
+      return !!(h && (h.rocks || h.spikes || h.tspikes || h.crack || h.web || h.mire));
+    });
+    if (hasHaz) m *= 1.25;
+  }
   if (b.sides[c.side]?.hazards?.mire && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 0.5;
   return m;
 }
@@ -183,10 +190,14 @@ function statMult(b, c, key) {
 
 function statMultTokoharu(b, c, key) {
   if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.15;
-  if (c.ability === 'stone_memory' && (key === 'def' || key === 'spd')) {
+  if (c.ability === 'stone_memory') {
     const party = b.sides[c.side]?.party;
     const fainted = party ? party.filter((m) => m.hp <= 0).length : 0;
-    if (fainted > 0) return 1 + Math.min(3, fainted) * 0.12;
+    if (fainted > 0) {
+      const n = Math.min(3, fainted);
+      if (key === 'def' || key === 'spd') return 1 + n * 0.18;
+      if (key === 'atk' || key === 'spa') return 1 + n * 0.12;
+    }
   }
   return 1;
 }
@@ -195,7 +206,7 @@ function defenseModTokoharu(c, t, eff) {
   let m = 1;
   if (t.v.shellGuard) m *= 0.75;
   if (!ignoresAbility(c, t)) {
-    if (t.ability === 'first_guard' && t.v.turnsOut === 0) m *= 0.65;
+    if (t.ability === 'first_guard' && t.v.turnsOut === 0) m *= 0.55;
     if (t.ability === 'bold_stance' && !t.v.moved) m *= 0.85;
     if (t.ability === 'deep_root' && eff > 1 && t.mon.hp * 2 <= t.stats.hp) m *= 0.65;
   }
@@ -244,7 +255,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   }
   const terr = b.field.terrain?.id;
   if (terr) {
-    if (TERRAIN_TYPE[terr] === type && grounded(L, c)) power *= 1.3;
+    if (TERRAIN_TYPE[terr] === type && grounded(L, c)) power *= 1.4;
     if (terr === 'misty' && type === 'dragon' && grounded(L, t)) power *= 0.5;
     if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(L, t)) power *= 0.5;
   }
@@ -280,6 +291,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
     if (item?.held === 'choice_band' && phys) A = Math.floor(A * 1.5);
     if (item?.held === 'choice_specs' && !phys) A = Math.floor(A * 1.5);
     A = Math.floor(A * statMult(b, c, atkKey));
+    A = Math.floor(A * statMultTokoharu(b, c, atkKey));
   }
   const tItem = mv.special === 'ignore_item' ? undefined : heldOf(L, t);
   if (defKey === 'def' && t.ability === 'marvel_scale' && t.mon.status && !ignoresAbility(c, t)) D = Math.floor(D * 1.5);
