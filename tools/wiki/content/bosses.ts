@@ -169,7 +169,7 @@ const B: Record<string, string[]> = {
     'ヨイヤミだんの かんぶ シグレ（{lv:shigure1}）。 {move:amagumo_inori}で あめを よび、 {sp:yamianko}が {ab:swift_swim}で はやく なる。 {sp:koumorigasa}は {move:kagami_tobari}・{move:nijiiro_tobari}で かべを はる ので、 かべが ある あいだは むりを しない。 {tp:ground}は {sp:dengasa}・{sp:gangaze}に よく ききます。',
   ],
   leader_kagari: [
-    'ホムラの しれんの ぬし（{tp:fire}・{lv:leader_kagari}）。 {sp:tamahanabi}が {move:ohisama_inori}で ひざしを つよく し（{item:kagerou_rock}で 8ターン）、 ほのおわざが 1.5ばいに なる。 {tp:water}・{tp:rock}・{tp:ground}で。 ひざしの あいだは みずわざが はんぶんに なるので、 {tp:rock}・{tp:ground}を よういして おく。 {sp:hikeri}は {ab:speed_boost}で まいターン はやく なる。',
+    'ホムラの しれんの ぬし（{tp:fire}・{lv:leader_kagari}）。 {sp:tamahanabi}が {move:ohisama_inori}で ひざしを つよく し（{item:kagerou_rock}で 6ターン）、 ほのおわざが 1.5ばいに なる。 {tp:water}・{tp:rock}・{tp:ground}で。 ひざしの あいだは みずわざが はんぶんに なるので、 {tp:rock}・{tp:ground}を よういして おく。 {sp:hikeri}は {ab:speed_boost}で まいターン はやく なる。',
   ],
   rival3_a: [
     'ツキミヤへの みちで まつ {rival}（{lv:rival3_a}）。 {sp:hikarimai}（{tp:bug}/{tp:electric}）が くわわり、 {move:habataki_mai}で つよく なる。 {tp:fire}・{tp:rock}・{tp:flying}で はやめに。 のこりは まえと おなじ ならび。',
@@ -196,7 +196,7 @@ const B: Record<string, string[]> = {
     'てんくうの とうの {rival}（{lv:rival4_a}）。 もちものが ほんきに なる: {sp:kuwamogu}の {item:one_band}、 {sp:hikarimai}の {item:one_glasses}、 {sp:kamakenpou}の {item:endure_sash}。 {item:one_band}・{item:one_glasses}は おなじ わざしか だせない ので、 その わざを うけられる モンスターに こうたいする。',
   ],
   elite_hyoka: [
-    'してんのう ヒョウカ（{tp:ice}・{lv:elite_hyoka}）。 {sp:ginyoku}の {move:yukigumo_inori}で ゆき（{item:yukimuro_rock}で 8ターン）。 {ab:slush_rush}の {sp:tsuraragi}・{sp:fubukimashira}が はやく なる。 {tp:fire}・{tp:fighting}・{tp:steel}・{tp:rock}。 ゆきの あいだは こおりの ぼうぎょが あがる ので とくしゅわざで。',
+    'してんのう ヒョウカ（{tp:ice}・{lv:elite_hyoka}）。 {sp:ginyoku}の {move:yukigumo_inori}で ゆき（{item:yukimuro_rock}で 6ターン）。 {ab:slush_rush}の {sp:tsuraragi}・{sp:fubukimashira}が はやく なる。 {tp:fire}・{tp:fighting}・{tp:steel}・{tp:rock}。 ゆきの あいだは こおりの ぼうぎょが あがる ので とくしゅわざで。',
   ],
   elite_gouki: [
     'してんのう ゴウキ（{tp:fighting}・{lv:elite_gouki}）。 {tp:psychic}・{tp:flying}・{tp:fairy}。 {sp:oboromusha}（{tp:ghost}/{tp:fighting}）には {tp:flying}・{tp:psychic}・{tp:ghost}・{tp:fairy}。 {sp:hikeri}は {item:endure_sash}・{ab:speed_boost}。 {sp:kanabou}は {item:one_band}。',
