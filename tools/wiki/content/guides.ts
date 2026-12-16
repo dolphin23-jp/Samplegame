@@ -215,7 +215,7 @@ export const GUIDES: Guide[] = [
         list: [
           '{item:full_berry}: HPが はんぶん いかで 4ぶんの1 かいふく。 どの モンスターにも あう',
           'タイプの おまもり（{item:charm_fire} など）: その タイプの わざが すこし つよく なる。 エースに',
-          '{item:power_band}・{item:wise_glasses}: ぶつり・とくしゅの わざが すこし つよく なる',
+          '{item:power_band}・{item:wise_glasses}: ぶつり・とくしゅの わざが 1.15ばい',
           '{item:moss}: まいターン すこし かいふく。 かたい モンスターに',
           '{item:endure_sash}: HPが まんたんなら いちげきで たおれない',
           '{item:learn_egg}: そだてる こに。 けいけんち 1.5ばい',
@@ -283,7 +283,7 @@ export const GUIDES: Guide[] = [
         id: 'prio', title: 'さきに うごく わざ',
         text: [
           '{move:shunkan_jab}・{move:subayai_tsurara}・{move:hayate_gotoku} など「かならず さきに」の わざは すばやさに かかわらず さきに うごく。 {move:dashinuki_attack}は あいてが こうげき する ときだけ せいこう。',
-          '{ab:prankster}は へんかわざが さきに でる。 {move:sakasama_heya}の あいだは おそい じゅんに うごく（5ターン）。 {move:soyokaze_march}は 4ターン みかたの すばやさ 2ばい。',
+          '{ab:prankster}は へんかわざが さきに でる。 {move:sakasama_heya}の あいだは おそい じゅんに うごく（シングル 6ターン・ダブル 5ターン）。 {move:soyokaze_march}は 4ターン みかたの すばやさ 2ばい。',
         ],
       },
       {
@@ -309,7 +309,7 @@ export const GUIDES: Guide[] = [
           'ゆき: {tp:ice}の ぼうぎょ 1.5ばい',
           'きり（ミハテ）: {tp:ghost}・{tp:fairy}の わざ 1.2ばい。 ばに しかける わざの ダメージ はんぶん。 {move:kiri_no_shizuku}は 2ばい',
           'フィールドの てんきは そのまま たたかいにも つづく（あめ・あらし → あめ、 ゆき・ふぶき → ゆき、 すなあらし、 ひざし、 きり）',
-          'わざで よぶ てんきは 5ターン。 {item:amaoto_rock}など てんきの いしで 8ターン',
+          'わざで よぶ てんきは 5ターン。 {item:amaoto_rock}など てんきの いしで 6ターン',
         ],
         text: [],
       },
