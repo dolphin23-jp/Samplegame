@@ -8,6 +8,7 @@
 import { ABILITIES } from '../data/abilities';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
+import { RANKED_TEAMS } from '../data/rankedTeams';
 import { SPECIES } from '../data/species';
 import { TOURNAMENT_CUPS, type CupId } from '../data/tournament';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
@@ -35,6 +36,7 @@ import {
   type FacilityRuleset,
 } from '../game/facility';
 import { displayName, isEgg, type Monster } from '../game/monster';
+import { getRanked, rankTierOf } from '../game/ranked';
 import { spriteOf } from '../data/forms';
 
 export interface FacilityTabContext {
@@ -43,8 +45,10 @@ export interface FacilityTabContext {
   setStatus: (msg: string, isError?: boolean) => void;
 }
 
+type TabBattleMode = DebugFacilityMode | 'ranked';
+
 interface FacilityTabState {
-  mode: DebugFacilityMode;
+  mode: TabBattleMode;
   ruleset: FacilityRuleset;
   format: FacilityFormat;
   battleNo: number;
@@ -52,6 +56,8 @@ interface FacilityTabState {
   cup: CupId;
   entrantId: string;
   archetypeId: string;
+  rankedTeamId: string; // '' = auto matchmaking
+  rankedRated: boolean;
   useRental: boolean;
   rentalPool: Monster[];
   selectedPartyIdx: number[];
@@ -66,7 +72,7 @@ function initState(game: Game): FacilityTabState {
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
   const nonEgg = game.save.party.map((m, i) => (isEgg(m) ? -1 : i)).filter((i) => i >= 0);
   persisted = {
-    mode: 'tower',
+    mode: 'ranked',
     ruleset: 'open',
     format: 'single',
     battleNo: 21,
@@ -74,6 +80,8 @@ function initState(game: Game): FacilityTabState {
     cup: 'champions',
     entrantId: TOURNAMENT_CUPS[2].entrants[0].id,
     archetypeId: allDoublesArchetypes()[0].id,
+    rankedTeamId: RANKED_TEAMS[0].id,
+    rankedRated: false,
     useRental: false,
     rentalPool: buildDebugRentalPool(seed, 21, 'single'),
     selectedPartyIdx: nonEgg.slice(0, 3),
@@ -285,20 +293,117 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
     // モード切替
     const modeChips = el('div', 'dbg-chips');
     for (const [m, label] of [
+      ['ranked', 'ランク戦 6→3 (16構築)'],
       ['tower', '施設連戦 (1〜49戦目)'],
       ['pwt', 'PWT オールスター (24名)'],
       ['archetype', 'ダブル構築 (全8種)'],
-    ] as [DebugFacilityMode, string][]) {
+    ] as [TabBattleMode, string][]) {
       const b = el('button', 'dbg-chip' + (st.mode === m ? ' on' : ''), label);
       b.type = 'button';
       b.onclick = () => {
         st.mode = m;
         if (m === 'archetype') st.format = 'double';
+        if (m === 'ranked') st.format = 'single';
         render();
       };
       modeChips.appendChild(b);
     }
     cfgSec.appendChild(modeChips);
+
+    // ---- 6→3 見せ合いランク戦モード
+    if (st.mode === 'ranked') {
+      const rk = getRanked(game.save);
+      const tier = rankTierOf(rk.rating);
+      cfgSec.appendChild(
+        el('div', 'dbg-hint', `現在ランク: ${tier.name} R${rk.rating}（最高 R${rk.peakRating} / ${rk.wins}勝${rk.losses}敗）— 現在の手持ち 3〜6 匹で見せ合い画面へ進みます`),
+      );
+
+      const rkSel = el('select', 'dbg-select dbg-full');
+      const autoOpt = el('option', undefined, '自動マッチング（現在レート帯に応じて抽選）');
+      autoOpt.value = '';
+      if (st.rankedTeamId === '') autoOpt.selected = true;
+      rkSel.appendChild(autoOpt);
+      for (const t of RANKED_TEAMS) {
+        const o = el('option', undefined, `${t.name}：${t.archetype}（R${t.rating}）`);
+        o.value = t.id;
+        if (t.id === st.rankedTeamId) o.selected = true;
+        rkSel.appendChild(o);
+      }
+      rkSel.onchange = () => { st.rankedTeamId = rkSel.value; render(); };
+      cfgSec.appendChild(rkSel);
+
+      const ratedLbl = el('label', 'dbg-check');
+      const ratedChk = el('input');
+      ratedChk.type = 'checkbox';
+      ratedChk.checked = st.rankedRated;
+      ratedChk.onchange = () => { st.rankedRated = ratedChk.checked; render(); };
+      ratedLbl.append(ratedChk, document.createTextNode('レート＆BP をセーブに反映する（OFF＝フリー練習戦）'));
+      cfgSec.appendChild(ratedLbl);
+      rightCol.appendChild(cfgSec);
+
+      const chosenTeam = st.rankedTeamId ? RANKED_TEAMS.find((t) => t.id === st.rankedTeamId) : undefined;
+      if (chosenTeam) {
+        const oppSec = el('div', 'dbg-sec');
+        oppSec.appendChild(el('div', 'dbg-sec-title', `相手 6 体構築: ${chosenTeam.cls} ${chosenTeam.name} — ${chosenTeam.archetype} (R${chosenTeam.rating})`));
+        const oppGrid = el('div', 'dbg-opp-grid');
+        for (const s of chosenTeam.team) {
+          const sp = SPECIES[s.species];
+          const card = el('div', 'dbg-opp-card');
+          const img = el('img', 'dbg-chip-img');
+          img.src = spriteUrl(s.species);
+          img.alt = '';
+          img.onerror = () => { img.style.visibility = 'hidden'; };
+          const info = el('div', 'dbg-opp-info');
+          const head = el('div', 'dbg-opp-head');
+          head.appendChild(el('span', 'dbg-chip-name', sp?.name ?? s.species));
+          for (const t of sp?.types ?? []) {
+            const badge = el('span', 'dbg-type', TYPE_NAMES[t]);
+            badge.style.background = TYPE_COLORS[t];
+            head.appendChild(badge);
+          }
+          const abName = ABILITIES[s.ability]?.name ?? s.ability;
+          const itName = ITEMS[s.item]?.name ?? s.item;
+          const detail = el('div', 'dbg-chip-sub', `${abName} / ${itName} / ${s.nature} (${s.ev})`);
+          const moves = el('div', 'dbg-opp-moves', s.moves.map((id) => MOVES[id]?.name ?? id).join('・'));
+          info.append(head, detail, moves);
+          card.append(img, info);
+          oppGrid.appendChild(card);
+        }
+        oppSec.appendChild(oppGrid);
+        rightCol.appendChild(oppSec);
+      }
+
+      const aliveCount = game.save.party.filter((m) => !isEgg(m)).length;
+      const startRkBtn = el(
+        'button',
+        'dbg-btn dbg-btn-primary',
+        aliveCount >= 3
+          ? `6→3 見せ合い対戦を開始（手持ち ${Math.min(6, aliveCount)}匹 / ${st.rankedRated ? 'レート戦' : '練習戦'}）`
+          : '6→3 対戦には手持ちに 3 匹以上必要です',
+      );
+      startRkBtn.type = 'button';
+      startRkBtn.disabled = aliveCount < 3;
+      startRkBtn.onclick = () => {
+        const oppTeam = chosenTeam;
+        const rated = st.rankedRated;
+        close();
+        void import('../script/ranked').then(({ runRankedMatch }) =>
+          runRankedMatch(game, { opponent: oppTeam, rated, allowRelaxedRoster: true }),
+        ).then((out) => {
+          if (out.error) game.toast(out.error);
+          else if (out.cancelled) return;
+          else if (out.result) {
+            const r = out.result;
+            const sign = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
+            game.toast(`ランク戦 ${r.won ? 'しょうり！' : 'はいぼく…'} R${r.ratingAfter} (${sign}) / +${r.bp}BP`);
+          } else if (out.opponent) {
+            game.toast(`6→3練習戦（${out.opponent.name}）: ${out.won ? 'しょうり！' : 'はいぼく…'}`);
+          }
+        });
+      };
+      rightCol.appendChild(startRkBtn);
+      return;
+    }
 
     // 形式（シングル／ダブル）
     if (st.mode !== 'archetype') {

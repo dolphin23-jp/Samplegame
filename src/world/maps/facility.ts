@@ -84,6 +84,7 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
 
   const pwtDesk: Script = async (s) => (await import('../../script/tournament')).pwtDeskScript(s);
   const teamDesk: Script = async (s) => (await import('../../script/tournament')).teamDeskScript(s);
+  const rankedDesk: Script = async (s) => (await import('../../script/ranked')).rankedDeskScript(s);
 
   // ------------------------------------------------------------ ロビー
   const LOBBY: MapDef = {
@@ -103,6 +104,7 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
     objects: [
       { kind: 'npc', id: 'desk', x: 4, y: 2, sprite: 'clerk', facing: 'down', move: 'still', script: desk },
       { kind: 'npc', id: 'desk_pwt', x: 5, y: 2, sprite: 'ace_f', facing: 'down', move: 'still', script: pwtDesk },
+      { kind: 'npc', id: 'desk_ranked', x: 8, y: 3, sprite: 'ace_m', facing: 'down', move: 'still', script: rankedDesk },
       { kind: 'npc', id: 'team_desk', x: 10, y: 2, sprite: 'clerk', facing: 'down', move: 'still', script: teamDesk },
       { kind: 'npc', id: 'clerk', x: 11, y: 2, sprite: 'lass', facing: 'down', move: 'still', script: clerk },
       { kind: 'npc', id: 'trainer_desk', x: 12, y: 2, sprite: 'oldman', facing: 'down', move: 'still', script: trainerDesk },

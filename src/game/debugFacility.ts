@@ -324,6 +324,14 @@ export function attachFacilityDebugApi(game: Game & { debug?: Record<string, unk
     addBp(amount = 500): number {
       return grantDebugBp(game.save, amount);
     },
+    async rankedBattle(teamId?: string, rated = false): Promise<unknown> {
+      const [{ RANKED_TEAMS }, { runRankedMatch }] = await Promise.all([
+        import('../data/rankedTeams'),
+        import('../script/ranked'),
+      ]);
+      const opponent = teamId ? RANKED_TEAMS.find((t) => t.id === teamId || t.name === teamId) : undefined;
+      return runRankedMatch(game, { opponent, rated, allowRelaxedRoster: true });
+    },
   };
   game.debug = { ...(game.debug ?? {}), ...api };
 }
