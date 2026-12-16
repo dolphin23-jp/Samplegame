@@ -47,7 +47,7 @@ export function endOfTurn(b: Battle): void {
     const it = c.mon.item ? ITEMS[c.mon.item] : undefined;
     // わかばのにわ: 地面に いる モンスターは 1/16 かいふく
     if (b.field.terrain?.id === 'grassy' && grounded(c) && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 16)))) b.msg(`${b.nameOf(c)}は わかばの めぐみで かいふくした！`);
-    if (it?.held === 'leftovers' && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 16)))) b.msg(`${b.nameOf(c)}は いやしのこけで すこし かいふくした。`);
+    if (it?.held === 'leftovers' && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 16)))) { b.revealItem(c); b.msg(`${b.nameOf(c)}は いやしのこけで すこし かいふくした。`); }
     // やどりぎ
     if (c.v.leechSeed) {
       const fs = b.fielded(other(c.side));
@@ -90,8 +90,8 @@ export function endOfTurn(b: Battle): void {
     if (!isFainted(c.mon)) {
       if (c.ability === 'speed_boost' && c.v.turnsOut > 0) { b.reveal(c); boost(b, c, { spe: 1 }, true); }
       if (c.ability === 'shed_skin' && c.mon.status && b.rng() < 1 / 3) { b.reveal(c); setStatus(b, c, null); b.msg(`${b.nameOf(c)}は ぬけがわって げんきに なった！`); }
-      if (it?.held === 'flame_orb' && !c.mon.status) tryStatus(b, c, c, 'brn', true);
-      if (it?.held === 'toxic_orb' && !c.mon.status) tryStatus(b, c, c, 'tox', true);
+      if (it?.held === 'flame_orb' && !c.mon.status) { b.revealItem(c); tryStatus(b, c, c, 'brn', true); }
+      if (it?.held === 'toxic_orb' && !c.mon.status) { b.revealItem(c); tryStatus(b, c, c, 'tox', true); }
     }
     if (c.v.roost) { c.v.roost = false; c.types = [...speciesOf(c.mon).types]; }
     endTurnV2(b, c);

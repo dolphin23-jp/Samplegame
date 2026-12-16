@@ -381,13 +381,14 @@ function recoilAndOrb(b: Battle, c: Combatant, mv: MoveData, dealt: number): voi
   }
   // ちからのほうじゅ
   if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'life_orb' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
+    b.revealItem(c);
     damage(b, c, Math.max(1, Math.floor(c.stats.hp / 10)));
     b.msg(`${b.nameOf(c)}は いのちを すこし けずった！`);
   }
   // かいがらのすず
   if (dealt > 0 && c.mon.item && ITEMS[c.mon.item]?.held === 'shell_bell' && !isFainted(c.mon)) {
     const amt = Math.max(1, Math.floor(dealt / 8));
-    if (heal(b, c, amt)) b.msg(`${b.nameOf(c)}は かいがらのすずで すこし かいふくした！`);
+    if (heal(b, c, amt)) { b.revealItem(c); b.msg(`${b.nameOf(c)}は かいがらのすずで すこし かいふくした！`); }
   }
 }
 
@@ -405,6 +406,7 @@ function contactEffects(b: Battle, c: Combatant, t: Combatant): void {
     b.msg(`${b.nameOf(c)}は ${ABILITIES[ab].name}で きずついた！`);
   }
   if (t.mon.item && ITEMS[t.mon.item]?.held === 'rocky_helmet' && c.ability !== 'magic_guard' && !isFainted(c.mon)) {
+    b.revealItem(t);
     damage(b, c, Math.max(1, Math.floor(c.stats.hp / 6)));
     b.msg(`${b.nameOf(c)}は とげとげかぶとで きずついた！`);
   }

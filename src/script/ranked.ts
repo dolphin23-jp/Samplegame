@@ -82,7 +82,9 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
   // CPU もプレイヤーの 6 体を見せ合いで評価して最適な 3 体＋先発を選出
   const cpuThree = selectCpuThree(oppTeam, roster, seed, rk.rating);
   const opp = buildRankedOpponent(oppTeam, cpuThree);
-  const res = await startFacilityBattle(game, opp, picked, 'single');
+  const res = await startFacilityBattle(game, opp, picked, 'single', {
+    previewRoster: [roster.map((m) => m.species), oppTeam.team.map((m) => m.species)],
+  });
   const won = res === 'win';
   const cpuPickedNames = cpuThree.map((m) => SPECIES[m.species]?.name ?? m.species);
 
@@ -94,14 +96,26 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
   return { opponent: oppTeam, cpuPickedNames, won };
 }
 
-/** レンタルサンプル 6 体構築を 1 つ選ぶ（やめたら null） */
+/** レンタルサンプル 6 体構築を 1 つ選ぶ（20 構築をカテゴリ別に選択。やめたら null） */
 async function chooseSampleParty(s: ScriptCtx): Promise<RankedOpponentTeam | null> {
+  const cat = await s.choose('どの カテゴリの サンプル構築を えらびますか？', [
+    '王道・環境最先端（サンプル 1〜8）',
+    'トコハル新鋭・特性シナジー（サンプル 9〜14）',
+    '重装・壁積み・サイクル軸（サンプル 15〜20）',
+    'やめる',
+  ]);
+  if (cat < 0 || cat > 2) return null;
+  const slice = cat === 0
+    ? RANKED_SAMPLE_PARTIES.slice(0, 8)
+    : cat === 1
+      ? RANKED_SAMPLE_PARTIES.slice(8, 14)
+      : RANKED_SAMPLE_PARTIES.slice(14);
   const idx = await s.choose(
     'どの サンプル 6体構築を つかいますか？',
-    [...RANKED_SAMPLE_PARTIES.map((t, i) => `${i + 1}. ${t.archetype}`), 'やめる'],
+    [...slice.map((t) => `${t.cls.replace('サンプル構築 ', '')}. ${t.archetype}`), 'やめる'],
   );
-  if (idx < 0 || idx >= RANKED_SAMPLE_PARTIES.length) return null;
-  const chosen = RANKED_SAMPLE_PARTIES[idx];
+  if (idx < 0 || idx >= slice.length) return null;
+  const chosen = slice[idx];
   const members = chosen.team.map((m) => SPECIES[m.species]?.name ?? m.species).join('・');
   await s.say(`「${chosen.archetype}」\n${chosen.concept ?? ''}\nメンバー: ${members}`, RANKED_DESK);
   return chosen;
@@ -120,7 +134,7 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
   for (;;) {
     const c = await s.choose('どの メニューを えらびますか？', [
       'ランクマッチ（レート戦）',
-      'レンタル 6体構築で ランク戦（8構築）',
+      `レンタル 6体構築で ランク戦（${RANKED_SAMPLE_PARTIES.length}構築）`,
       'フリーマッチ（構築を選んで練習）',
       'ランク きろく を みる',
       'せつめいを きく',
@@ -227,19 +241,25 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
     }
 
     if (c === 2) {
-      // フリーマッチ: 24 構築を 3 グループから選択して練習
+      // フリーマッチ: 全 36 構築を 5 グループから選択して練習
       const group = await s.choose('どの 構築グループと れんしゅう しますか？', [
-        '公式サンプル・環境最先端（8構築）',
+        '公式サンプル・王道＆環境最先端（8構築）',
+        '公式サンプル・新鋭＆特性シナジー（6構築）',
+        '公式サンプル・重装＆サイクル軸（6構築）',
         'マスター・スタン・サイクル系（8構築）',
         '天候・トリル・フィールド・特殊系（8構築）',
         'やめる',
       ]);
-      if (group < 0 || group > 2) continue;
+      if (group < 0 || group > 4) continue;
       const slice = group === 0
-        ? [...RANKED_SAMPLE_PARTIES]
+        ? RANKED_SAMPLE_PARTIES.slice(0, 8)
         : group === 1
-          ? [RANKED_TEAMS[0], RANKED_TEAMS[1], RANKED_TEAMS[6], RANKED_TEAMS[8], RANKED_TEAMS[9], RANKED_TEAMS[14], RANKED_TEAMS[15], RANKED_TEAMS[7]]
-          : [RANKED_TEAMS[2], RANKED_TEAMS[3], RANKED_TEAMS[4], RANKED_TEAMS[5], RANKED_TEAMS[10], RANKED_TEAMS[11], RANKED_TEAMS[12], RANKED_TEAMS[13]];
+          ? RANKED_SAMPLE_PARTIES.slice(8, 14)
+          : group === 2
+            ? RANKED_SAMPLE_PARTIES.slice(14)
+            : group === 3
+              ? [RANKED_TEAMS[0], RANKED_TEAMS[1], RANKED_TEAMS[6], RANKED_TEAMS[8], RANKED_TEAMS[9], RANKED_TEAMS[14], RANKED_TEAMS[15], RANKED_TEAMS[7]]
+              : [RANKED_TEAMS[2], RANKED_TEAMS[3], RANKED_TEAMS[4], RANKED_TEAMS[5], RANKED_TEAMS[10], RANKED_TEAMS[11], RANKED_TEAMS[12], RANKED_TEAMS[13]];
       const pickIdx = await s.choose(
         'たいせん する あいてを えらんで ください（レート変動なし）。',
         [...slice.map((t) => `${t.name}：${t.archetype} (R${t.rating})`), 'やめる'],

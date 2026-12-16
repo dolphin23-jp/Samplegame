@@ -20,11 +20,12 @@ import type { BoostKey, MajorStatus, MoveData, Terrain, Weather } from '../../da
 import { effectiveness, type TypeId } from '../../data/types';
 import { movesAtLevel } from '../../data/learnsets';
 import { isFainted, speciesOf } from '../../game/monster';
+import { chooseActionTactical, chooseReplacementTactical } from './aiTactical';
 import type { Battle } from './battle';
 import { aiStatusV2 } from './mihate';
 import type { Action, Combatant, Side } from './state';
 
-export type AiLevel = 0 | 1 | 2 | 3;
+export type AiLevel = 0 | 1 | 2 | 3 | 4;
 
 /** その戦いの 相手側の AI レベル */
 export function aiLevel(b: Battle): AiLevel {
@@ -801,6 +802,7 @@ export interface ChooseOpts {
 /** side の 行動を えらぶ（プレイヤーが このターンに えらんだ行動は 見ない） */
 export function chooseAction(b: Battle, side: Side, opts: ChooseOpts = {}): Action {
   const lv = opts.level ?? (side === 1 ? aiLevel(b) : 2);
+  if (lv >= 4) return chooseActionTactical(b, side, opts);
   const me = b.sides[side].active!;
   const slots = me.mon.moves.map((_, i) => i).filter((i) => b.canUseMove(me, i));
   if (!slots.length) return { kind: 'move', slot: -1 };
@@ -857,6 +859,7 @@ export function chooseReplacement(b: Battle, side: Side, pivot = false, level?: 
   const cands = party.map((_, i) => i).filter((i) => !isFainted(party[i]) && !(pivot && i === cur));
   if (!cands.length) return -1;
   const lv = level ?? (side === 1 ? aiLevel(b) : 2);
+  if (lv >= 4) return chooseReplacementTactical(b, side, pivot);
   const foeRaw = b.sides[otherSide(side)].active;
   if (lv < 2 || !foeRaw || isFainted(foeRaw.mon)) return cands[0];
   const foe = viewOf(b, side, foeRaw);
