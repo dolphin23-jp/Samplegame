@@ -98,13 +98,14 @@ export function endOfTurn(b: Battle): void {
     endTurnTokoharu(b, c);
     c.v.protect = false;
     c.v.endure = false;
-    if (c.v.lastMove && !['protect', 'endure', 'spread_guard'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;
+    if (c.v.lastMove && !['protect', 'endure', 'spread_guard', 'fast_guard'].includes(MOVES[c.v.lastMove]?.special ?? '')) c.v.protectChain = 0;
     checkFaints(b, c);
     if (b.ended) return;
   }
   for (const s of [0, 1] as Side[]) {
     const sd = b.sides[s];
     sd.spreadGuard = false;
+    sd.fastGuard = false;
     if (!keepsSideTimersTokoharu(b, s)) {
       if (sd.reflect > 0 && --sd.reflect === 0) b.msg(`${b.sideName(s)}の ぶつりの かべが きえた。`);
       if (sd.lightScreen > 0 && --sd.lightScreen === 0) b.msg(`${b.sideName(s)}の とくしゅの かべが きえた。`);

@@ -14,6 +14,7 @@ import { TIME_NAME } from '../game/clock';
 import {
   pointsToNext, RESEARCH_MAX, RESEARCH_REVEAL, researchLevel, researchOf, type ResearchKey,
 } from '../game/research';
+import { RIBBONS, ribbonsOf } from '../game/ribbons';
 import { hasItem } from '../game/state';
 import { WEATHER_NAME } from '../game/weather';
 import { wildItemOf } from '../game/wildItems';
@@ -444,7 +445,19 @@ export class DexScene extends Scene {
     } else {
       f.draw(ctx, 'すみか', x, 136, UI.dim);
       const places = sp.habitat.map((h) => HABITAT_NAMES[h] ?? h).join('・') || 'ふめい';
-      f.wrap(places, W - 252 - 40).slice(0, 2).forEach((line, i) => f.draw(ctx, line, x, 160 + i * 22, UI.text, UI.shadow));
+      f.wrap(places, W - 252 - 40).slice(0, 2).forEach((line, i) => f.draw(ctx, line, x, 158 + i * 20, UI.text, UI.shadow));
+      const ribs = ribbonsOf(g.save, sp.id);
+      if (ribs.length) {
+        f.draw(ctx, 'あかし', x, 200, UI.dim);
+        let rx = x + 56;
+        for (const id of ribs.slice(0, 6)) {
+          const def = RIBBONS[id];
+          ctx.fillStyle = def.color;
+          ctx.fillRect(rx, 198, 42, 18);
+          f.drawCenter(ctx, def.short, rx + 21, 199, '#ffffff');
+          rx += 46;
+        }
+      }
     }
     for (const b of DETAIL_BTNS) {
       if (this.study && b.id === 'cry') continue;

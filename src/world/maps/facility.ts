@@ -82,6 +82,9 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
     ],
   };
 
+  const pwtDesk: Script = async (s) => (await import('../../script/tournament')).pwtDeskScript(s);
+  const teamDesk: Script = async (s) => (await import('../../script/tournament')).teamDeskScript(s);
+
   // ------------------------------------------------------------ ロビー
   const LOBBY: MapDef = {
     id: id('kazashirube_lobby'), name: FACILITY_NAME, theme: 'indoor', bgm: 'facility', indoor: true, onEnter: lobbyEnter,
@@ -99,6 +102,8 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
     ],
     objects: [
       { kind: 'npc', id: 'desk', x: 4, y: 2, sprite: 'clerk', facing: 'down', move: 'still', script: desk },
+      { kind: 'npc', id: 'desk_pwt', x: 5, y: 2, sprite: 'ace_f', facing: 'down', move: 'still', script: pwtDesk },
+      { kind: 'npc', id: 'team_desk', x: 10, y: 2, sprite: 'clerk', facing: 'down', move: 'still', script: teamDesk },
       { kind: 'npc', id: 'clerk', x: 11, y: 2, sprite: 'lass', facing: 'down', move: 'still', script: clerk },
       { kind: 'npc', id: 'trainer_desk', x: 12, y: 2, sprite: 'oldman', facing: 'down', move: 'still', script: trainerDesk },
       { kind: 'decor', x: 7, y: 2, sprite: 'sign_board', solid: true, script: makeBoard(mihate) },
@@ -110,7 +115,7 @@ export function facilityMaps(prefix: string, exit: { to: string; x: number; y: n
       { kind: 'decor', x: 14, y: 3, sprite: 'plant', solid: true },
       { kind: 'decor', x: 6, y: 5, sprite: 'rug' },
       { kind: 'decor', x: 1, y: 7, sprite: 'sofa', solid: true },
-      { kind: 'npc', x: 11, y: 6, sprite: 'ace_m', facing: 'left', move: 'look', text: 'みぎの カウンターの きたえや さんは\nどりょくちや わざを ただで ちょうせい して くれるんだ。' },
+      { kind: 'npc', x: 11, y: 6, sprite: 'ace_m', facing: 'left', move: 'look', text: 'みぎの カウンターでは チームほぞん・BPこうかん・\nきたえやさんの もちもの そうびまで ぜんぶ できるんだ！' },
     ],
     warps: [{ x: 7, y: 8, to: id('kazashirube'), tx: 12, ty: 11, facing: 'down' }],
   };

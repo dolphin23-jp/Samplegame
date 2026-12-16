@@ -8,7 +8,7 @@ import { isFainted } from '../../game/monster';
 import { triggerPivot } from './attack';
 import type { Battle } from './battle';
 import { ignoresAbility, other, selfTargeted, terrainBlocks } from './calc';
-import { boost, confuse, damage, heal, mentalHerbCheck, pos, rememberItem, setHp, setStatus, setTerrain, setWeather, tryStatus } from './effects';
+import { boost, checkRoomService, confuse, damage, heal, mentalHerbCheck, pos, rememberItem, setHp, setStatus, setTerrain, setWeather, tryStatus } from './effects';
 import { finish } from './faint';
 import { boostsOf, keepsItem, restSleep, statusMoveV2 } from './mihate';
 import { anchored, clearFog } from './mihateAct3';
@@ -98,6 +98,65 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       } else { c.v.protectChain = 0; fail(); }
       return;
     }
+    case 'fast_guard': {
+      const p = c.v.protectChain === 0 ? 1 : 1 / Math.pow(3, c.v.protectChain);
+      if (b.rng() < p && b.queue.length > 0) {
+        b.sides[c.side].fastGuard = true;
+        b.msg(`${b.sideName(c.side)}は はやわざガードの かまえを とった！`);
+        c.v.protectChain++;
+      } else { c.v.protectChain = 0; fail(); }
+      return;
+    }
+    case 'ally_switch': {
+      if (!b.isDouble) return fail();
+      const sd = b.sides[c.side];
+      const otherSlot = c.slot === 0 ? 1 : 0;
+      const ally = sd.slots[otherSlot];
+      sd.slots[otherSlot] = c;
+      sd.slots[c.slot] = ally;
+      c.slot = otherSlot;
+      if (ally) ally.slot = otherSlot === 0 ? 1 : 0;
+      sd.active = sd.slots[0];
+      b.msg(`${b.nameOf(c)}は たちいちを いれかえた！`);
+      return;
+    }
+    case 'coaching':
+      if (!b.isDouble || t.side !== c.side || t === c || isFainted(t.mon)) return fail();
+      boost(b, t, { atk: 1, def: 1 }, true);
+      return;
+    case 'life_dew': {
+      let anyHeal = false;
+      for (const m of b.isDouble ? b.fielded(c.side) : [c]) {
+        if (heal(b, m, Math.max(1, Math.floor(m.stats.hp / 4)))) anyHeal = true;
+      }
+      if (!anyHeal) return fail();
+      b.msg(`${b.sideName(c.side)}の たいりょくが いのちのしずくで かいふくした！`);
+      return;
+    }
+    case 'after_you': {
+      if (!b.isDouble || t.side !== c.side || t === c || isFainted(t.mon) || t.v.moved) return fail();
+      const idx = b.queue.findIndex((q) => q.c === t);
+      if (idx < 0) return fail();
+      const [item] = b.queue.splice(idx, 1);
+      b.queue.unshift(item);
+      b.msg(`${b.nameOf(t)}に じゅんばんを ゆずった！`);
+      return;
+    }
+    case 'psych_up_ally': {
+      if (!b.isDouble || t.side !== c.side || t === c || isFainted(t.mon)) return fail();
+      let copied = false;
+      for (const k of ['atk', 'def', 'spa', 'spd', 'spe'] as const) {
+        if (t.boosts[k] > c.boosts[k]) {
+          const delta = t.boosts[k] - c.boosts[k];
+          c.boosts[k] = t.boosts[k];
+          b.ev.push({ t: 'boost', ...pos(c), stat: k, delta });
+          copied = true;
+        }
+      }
+      if (!copied) return fail();
+      b.msg(`${b.nameOf(c)}は ${b.nameOf(t)}の あがった のうりょくを きょうゆうした！`);
+      return;
+    }
     case 'ally_cheer':
       if (!b.isDouble || t.side !== c.side || t === c || isFainted(t.mon) || t.v.moved) return fail();
       t.v.cheer = true;
@@ -177,7 +236,11 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     }
     case 'trick_room':
       if (b.field.trickRoom > 0) { b.field.trickRoom = 0; b.msg('ゆがんだ くうかんが もとに もどった！'); }
-      else { b.field.trickRoom = 5; b.msg('くうかんが ゆがんで おそい ものから うごくように なった！'); }
+      else {
+        b.field.trickRoom = 5;
+        b.msg('くうかんが ゆがんで おそい ものから うごくように なった！');
+        for (const s of [0, 1] as Side[]) for (const x of b.fielded(s)) checkRoomService(b, x);
+      }
       return;
     case 'haze':
       for (const s of [0, 1] as Side[]) for (const x of b.sides[s].slots) if (x) x.boosts = freshBoosts();

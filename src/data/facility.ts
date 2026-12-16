@@ -6,6 +6,7 @@
  * しくみ（えらび方・れんしょうの きろく）は src/game/facility.ts、画面は src/ui/facilityMenu.ts、マップは src/world/maps/facility.ts。
  * ここの 種族は src/world/maps に 書かないので、tests/coverage.test.ts の「手に入るか」には かぞえない。
  */
+import { EXTRA_DOUBLE_SETS } from './facilityDoubles';
 import type { Stats } from './schema';
 import { TOKOHARU_BANNED_LEGENDS } from './speciesTokoharu';
 import { TOKOHARU_FACILITY_DOUBLE_SETS, TOKOHARU_FACILITY_SETS, TOKOHARU_FACILITY_UBER_SETS } from './facilityTokoharu';
@@ -338,6 +339,7 @@ export const FACILITY_DOUBLE_SETS: FacilitySet[] = [
   S(5, 'chisouryuu', 'chisou_no_yoroi', 'clear_amulet', 'いじっぱり', 'HA', ['ooyure', 'dansou_zure', 'gake_kuzushi', 'gacchiri_guard']),
   S(5, 'hoshiyomi', 'tensoku', 'covert_cloak', 'おくびょう', 'CS', ['yozora_no_shirube', 'kokoro_oonami', 'sutezerifu', 'gacchiri_guard']),
   ...TOKOHARU_FACILITY_DOUBLE_SETS,
+  ...EXTRA_DOUBLE_SETS,
 ];
 
 /**
@@ -527,6 +529,12 @@ export const FACILITY_EXCHANGE: ExchangeTab[] = [
     items: [
       { id: 'heavy_boots', cost: 24 }, { id: 'clear_amulet', cost: 24 }, { id: 'covert_cloak', cost: 24 }, { id: 'weakness_policy', cost: 24 },
       { id: 'loaded_dice', cost: 24 }, { id: 'air_balloon', cost: 16 }, { id: 'mental_herb', cost: 16 },
+      { id: 'eject_button', cost: 24 }, { id: 'eject_pack', cost: 24 }, { id: 'red_card', cost: 24 },
+      { id: 'white_herb', cost: 16 }, { id: 'power_herb', cost: 16 }, { id: 'throat_spray', cost: 16 },
+      { id: 'room_service', cost: 16 }, { id: 'iron_ball', cost: 12 }, { id: 'metronome_item', cost: 20 },
+      { id: 'punch_glove', cost: 24 }, { id: 'shell_bell', cost: 20 },
+      { id: 'resist_fire', cost: 8 }, { id: 'resist_water', cost: 8 }, { id: 'resist_ice', cost: 8 },
+      { id: 'resist_ground', cost: 8 }, { id: 'resist_fighting', cost: 8 }, { id: 'resist_fairy', cost: 8 },
       { id: 'one_band', cost: 32 }, { id: 'one_glasses', cost: 32 }, { id: 'one_scarf', cost: 32 }, { id: 'power_orb', cost: 32 },
       { id: 'moss', cost: 32 }, { id: 'battle_vest', cost: 28 }, { id: 'endure_sash', cost: 24 }, { id: 'super_belt', cost: 24 },
       { id: 'spike_helmet', cost: 24 }, { id: 'future_shard', cost: 24 }, { id: 'crit_lens', cost: 16 }, { id: 'wide_lens', cost: 16 },
@@ -549,6 +557,8 @@ export const FACILITY_EXCHANGE: ExchangeTab[] = [
       { id: 'tm_sub', cost: 12 }, { id: 'tm_encore', cost: 12 }, { id: 'tm_parting', cost: 16 }, { id: 'tm_clearsmog', cost: 12 },
       { id: 'tm_web', cost: 16 }, { id: 'tm_tailwind', cost: 16 }, { id: 'tm_trickroom', cost: 16 }, { id: 'tm_defog', cost: 12 },
       { id: 'tm_wisp', cost: 12 }, { id: 'tm_twave', cost: 12 },
+      { id: 'tm_allyswitch', cost: 16 }, { id: 'tm_fastguard', cost: 16 }, { id: 'tm_coaching', cost: 16 }, { id: 'tm_lifedew', cost: 16 },
+      { id: 'tm_pollenpuff', cost: 16 }, { id: 'tm_afteryou', cost: 16 }, { id: 'tm_psychup', cost: 16 }, { id: 'tm_focusfire', cost: 16 },
       { id: 'tm01', cost: 24 }, { id: 'tm11', cost: 24 }, { id: 'tm40', cost: 24 }, { id: 'tm37', cost: 24 }, { id: 'tm09', cost: 16 },
       { id: 'tm14', cost: 16 }, { id: 'tm15', cost: 16 }, { id: 'tm16', cost: 16 }, { id: 'tm28', cost: 16 }, { id: 'tm35', cost: 16 },
       { id: 'tm38', cost: 16 }, { id: 'tm39', cost: 16 }, { id: 'tm25', cost: 12 }, { id: 'tm20', cost: 12 },

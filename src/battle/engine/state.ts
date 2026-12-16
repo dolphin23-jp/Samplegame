@@ -66,6 +66,11 @@ export interface Volatile {
   delayed?: boolean;
   shellGuard?: boolean;
   moltPending?: boolean;
+  /** 戦術もちもの第2弾・ダブル拡張: リズムメトロ連続技 / ひきかえしパック待機 / れんけいアタック直前対象 */
+  metronomeMove?: string;
+  metronomeCount?: number;
+  ejectPackPending?: boolean;
+  allyHitTarget?: Pos | null;
 }
 
 export function freshVolatile(): Volatile {
@@ -105,8 +110,9 @@ export interface SideState {
   reflect: number;
   lightScreen: number;
   tailwind: number;
-  /** ダブル: このターン まとめて ねらう 技を ふせぐ */
+  /** ダブル: このターン まとめて ねらう 技を ふせぐ / せんせいわざを ふせぐ */
   spreadGuard: boolean;
+  fastGuard?: boolean;
   /** 本編の 場の 状態の のこり ターン（ちずをひろげる・しるべいし・しおだまり。engine/mihate.ts） */
   survey?: number;
   guidepost?: number;

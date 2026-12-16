@@ -17,6 +17,7 @@ import {
   EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_MASTER_MIHATE, FACILITY_MASTER_UBERS,
   FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS, FACILITY_UBER_SETS, MIHATE_RULE_BANNED, type FacilitySet,
 } from '../data/facility';
+import { DOUBLES_ARCHETYPES } from '../data/facilityDoubles';
 import { MIHATE_DEX } from '../data/dexMihate';
 import { expForLevel } from '../data/growth';
 import { isSpread, MOVES, targetOf } from '../data/moves';
@@ -281,7 +282,10 @@ const SETTER_ABILITY: Record<string, string> = {
   misty_surge: 'terrain', grassy_surge: 'terrain', electric_surge: 'terrain', psychic_surge: 'terrain',
 };
 /** ダブルで はたらく 技（場の 2 体を たすける・まもる・すばやさを かえる・かべ） */
-const DOUBLES_SPECIAL = new Set(['protect', 'tailwind', 'trick_room', 'fake_out', 'ally_cheer', 'draw_fire', 'spread_guard', 'reflect', 'light_screen']);
+const DOUBLES_SPECIAL = new Set([
+  'protect', 'tailwind', 'trick_room', 'fake_out', 'ally_cheer', 'draw_fire', 'spread_guard', 'reflect', 'light_screen',
+  'ally_switch', 'fast_guard', 'coaching', 'life_dew', 'pollen_puff', 'after_you', 'psych_up_ally', 'focus_fire',
+]);
 
 /**
  * シングルの くみあわせを ダブルでも つかうか: まとめて あたる 攻撃（威力 60 いじょう、または 相手 2 体の 能力を さげる もの）・
@@ -351,10 +355,32 @@ function candidates(tier: number, rules: FacilityRules): { v: FacilitySet; w: nu
  * ダブルは さらに doubleRoles が かさならないように（どうしても なければ かさなって よい）
  */
 function pickTeam(rng: () => number, tier: number, used: Set<string>, rules: FacilityRules): FacilitySet[] {
+  const dbl = rules.format === 'double';
+  if (dbl && tier >= 3 && rules.teamSize === 4 && rng() < 0.35) {
+    const banned = new Set(rules.banned);
+    const fitsArch = (s: FacilitySet) => {
+      if (banned.has(s.species)) return false;
+      if (rules.allowed && !rules.allowed.has(s.species)) return false;
+      if (rules.maxBst != null) {
+        const sp = SPECIES[s.species];
+        if (!sp) return false;
+        const bst = sp.base.reduce((a, b) => a + b, 0);
+        if (bst > rules.maxBst) return false;
+      }
+      return true;
+    };
+    const legal = DOUBLES_ARCHETYPES.filter((a) => (a.tier === tier || a.tier === tier - 1)
+      && a.sets.every(fitsArch)
+      && a.sets.every((s) => !used.has(s.species)));
+    if (legal.length) {
+      const arch = pickWeighted(rng, legal.map((v) => ({ v, w: v.tier === tier ? 3 : 1 })));
+      for (const s of arch.sets) used.add(s.species);
+      return [...arch.sets];
+    }
+  }
   const all = candidates(tier, rules);
   const team: FacilitySet[] = [];
   const roles = new Set<string>();
-  const dbl = rules.format === 'double';
   for (let k = 0; k < rules.teamSize; k++) {
     const fits = (c: FacilitySet, avoidUsed: boolean, avoidRoles: boolean) => !team.some((t) => t.species === c.species || t.item === c.item)
       && (!avoidUsed || !used.has(c.species)) && (!avoidRoles || !doubleRoles(c).some((r) => roles.has(r)));
@@ -566,6 +592,12 @@ export interface FacilitySave {
   extra?: Partial<Record<ExtraRuleset, Record<FacilityFormat, FacilityRecord>>>;
   /** ちょうせんの とちゅう（どれか 1 つ） */
   challenge: FacilityChallenge | null;
+  /** バトルチームプリセット（最大 8 チーム。src/game/battleTeams.ts） */
+  teams?: ({ name: string; format: FacilityFormat; members: string[] } | null)[];
+  /** 種族別リボン記録（種族 id -> RibbonId[]。src/game/ribbons.ts） */
+  ribbons?: Record<string, string[]>;
+  /** オールスターとうぎじょう（PWT）の記録（src/game/tournament.ts） */
+  pwt?: Record<string, { single: number; double: number }>;
 }
 
 const newRecord = (): FacilityRecord => ({ best: 0, last: 0, master: { silver: { wins: 0, losses: 0 }, gold: { wins: 0, losses: 0 } } });
@@ -665,7 +697,20 @@ export function recordWin(save: SaveData, rules: FacilityRules): WinResult {
   const m = masterAt(battleNo);
   const firstMasterWin = !!m && rec.master[m].wins === 0;
   if (m) rec.master[m].wins++;
-  return { ...pts, battleNo, roundClear: battleNo % rules.roundLength === 0, masterKind: m, firstMasterWin, newBest };
+  const roundClear = battleNo % rules.roundLength === 0;
+  // ラウンド制覇・あるじ撃破時に出場種族へリボンを刻印
+  if (roundClear || m) {
+    const rs = ch.ruleset ?? 'open';
+    const rib = rs === 'open' ? (ch.format === 'double' ? 'open_double' : 'open_single')
+      : rs === 'mihate' ? (ch.format === 'double' ? 'mihate_double' : 'mihate_single')
+      : rs;
+    const map = (f.ribbons ??= {});
+    for (const mon of ch.team) {
+      const list = (map[mon.species] ??= []);
+      if (!list.includes(rib)) list.push(rib);
+    }
+  }
+  return { ...pts, battleNo, roundClear, masterKind: m, firstMasterWin, newBest };
 }
 
 export interface EndResult {

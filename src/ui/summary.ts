@@ -20,6 +20,7 @@ import {
   type Monster,
 } from '../game/monster';
 import { drawSpriteAt, fitScale, monsterSprite } from '../game/sprites';
+import { RIBBONS, ribbonsOf } from '../game/ribbons';
 import { STAT_NAMES, STATUS_NAMES } from '../game/useItem';
 import { drawCursor, drawWindow, hit, UI } from './window';
 
@@ -483,10 +484,19 @@ export class SummaryScene extends Scene {
     f.drawRight(ctx, String(expToNext(m)), XR, PAGE.y + 218, UI.text, UI.shadow);
     f.draw(ctx, 'EXP', X0, PAGE.y + 240, '#3878c8', UI.shadow);
     drawBar(ctx, X0 + 32, PAGE.y + 245, XR - X0 - 32, 6, expProgress(m), '#48a0f0');
-    // であい
+    // であい＋しゅぞくリボン
     ctx.fillStyle = UI.fillShade;
     ctx.fillRect(X0, PAGE.y + 262, XR - X0, 1);
     f.draw(ctx, `Lv${m.metLevel}で なかまに なった。`, X0, PAGE.y + 270, UI.text, UI.shadow);
+    const ribs = ribbonsOf(this.game.save, m.species);
+    if (ribs.length) {
+      let rx = XR - Math.min(4, ribs.length) * 44;
+      for (const id of ribs.slice(0, 4)) {
+        const def = RIBBONS[id];
+        drawBadge(ctx, f, def.short, rx, PAGE.y + 269, 40, def.color);
+        rx += 44;
+      }
+    }
   }
 
   /** 2 ページ目: のうりょく（能力値と どりょくち） */

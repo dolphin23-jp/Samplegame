@@ -6,10 +6,10 @@ import { ITEMS } from '../../data/items';
 import { isSpread, MOVES, targetOf } from '../../data/moves';
 import type { MoveData } from '../../data/schema';
 import { isFainted } from '../../game/monster';
-import { attack, attackMulti } from './attack';
+import { attack, attackMulti, flushEjectPack } from './attack';
 import type { Battle } from './battle';
 import { confusionDamage, grounded, hits, ignoresAbility, moveType, other, priorityOf, targetsFoe } from './calc';
-import { damage, faintUser, pos, setStatus } from './effects';
+import { boost, damage, faintUser, pos, setStatus } from './effects';
 import { checkFaints } from './faint';
 import type { Combatant, Pos, Side } from './state';
 import { afterUse } from './mihate';
@@ -113,20 +113,44 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     return;
   }
 
-  // ---- ためる技（1 ターン目）
+  // ---- ためる技（1 ターン目。ちからハーブがあれば即発動）
   if (!charging && (mv.special === 'charge_turn' || (mv.special === 'solar_beam' && b.field.weather !== 'sun'))) {
-    announce(b, c, mv);
-    c.v.lastMove = mv.id;
-    if (slot >= 0) spendPp(b, c, slot);
-    c.v.charging = mv.id;
-    if (b.isDouble) c.v.aim = aim ?? null;
-    if (mv.special === 'charge_turn') {
-      c.v.semi = true;
-      b.msg(mv.type === 'ground' ? `${b.nameOf(c)}は じめんに もぐった！` : `${b.nameOf(c)}は そらたかく とびあがった！`);
-    } else b.msg(`${b.nameOf(c)}は ひかりを あつめている！`);
-    return;
+    if (c.mon.item && ITEMS[c.mon.item]?.held === 'power_herb') {
+      c.mon.item = null;
+      b.msg(`${b.nameOf(c)}は ちからハーブで ちからが みなぎった！`);
+    } else {
+      announce(b, c, mv);
+      c.v.lastMove = mv.id;
+      if (slot >= 0) spendPp(b, c, slot);
+      c.v.charging = mv.id;
+      if (b.isDouble) c.v.aim = aim ?? null;
+      if (mv.special === 'charge_turn') {
+        c.v.semi = true;
+        b.msg(mv.type === 'ground' ? `${b.nameOf(c)}は じめんに もぐった！` : `${b.nameOf(c)}は そらたかく とびあがった！`);
+      } else b.msg(`${b.nameOf(c)}は ひかりを あつめている！`);
+      return;
+    }
   }
   if (charging) { c.v.charging = null; c.v.semi = false; } else if (slot >= 0) spendPp(b, c, slot);
+  const finishUse = () => {
+    afterUse(b, c, mv);
+    afterUseTokoharu(c, mv);
+    // リズムメトロ: 同じ技を連続で使うとカウント増加
+    if (mv.cat !== 'status') {
+      if (c.v.metronomeMove === mv.id) c.v.metronomeCount = Math.min(5, (c.v.metronomeCount ?? 0) + 1);
+      else { c.v.metronomeMove = mv.id; c.v.metronomeCount = 1; }
+    } else {
+      c.v.metronomeMove = undefined;
+      c.v.metronomeCount = 0;
+    }
+    // のどスプレー: 音技使用後に特攻 +1
+    if (mv.flags?.includes('sound') && !isFainted(c.mon) && c.mon.item && ITEMS[c.mon.item]?.held === 'throat_spray') {
+      c.mon.item = null;
+      b.msg(`${b.nameOf(c)}は のどスプレーを つかった！`);
+      boost(b, c, { spa: 1 }, true);
+    }
+    flushEjectPack(b);
+  };
   if (b.isDouble) {
     const targets = resolveTargets(b, c, mv, aim ?? c.v.aim);
     c.v.aim = null;
@@ -134,8 +158,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     c.v.lastMove = mv.id;
     if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
     executeDouble(b, c, mv, targets);
-    afterUse(b, c, mv);
-    afterUseTokoharu(c, mv);
+    finishUse();
     return;
   }
   announce(b, c, mv);
@@ -149,7 +172,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
       b.msg(`${b.nameOf(t)}は まもりを かためている！`);
       return;
     }
-    if (t.v.parryPrio && priorityOf(c, mv, b) > 0) {
+    if ((t.v.parryPrio || b.sides[t.side].fastGuard) && priorityOf(c, mv, b) > 0) {
       b.msg(`${b.nameOf(t)}は せんせいわざを みきって かわした！`);
       return;
     }
@@ -170,6 +193,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     if (!checkSpecialPrecondition(b, c, t, mv)) return;
     if (!hits(b, c, t, mv)) {
       b.msg(`しかし ${b.nameOf(t)}には あたらなかった！`);
+      c.v.metronomeMove = undefined; c.v.metronomeCount = 0;
       if (mv.special === 'explosion') faintUser(b, c);
       return;
     }
@@ -177,8 +201,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
 
   if (mv.cat === 'status') statusMove(b, c, t, mv);
   else attack(b, c, t, mv);
-  afterUse(b, c, mv);
-  afterUseTokoharu(c, mv);
+  finishUse();
 }
 
 /**
@@ -235,6 +258,10 @@ function executeDouble(b: Battle, c: Combatant, mv: MoveData, targets: Combatant
     if (isFainted(t.mon)) continue;
     const foe = t.side !== c.side;
     if (t.v.protect && mv.special !== 'roar') { b.msg(`${b.nameOf(t)}は まもりを かためている！`); continue; }
+    if (foe && (t.v.parryPrio || b.sides[t.side].fastGuard) && priorityOf(c, mv, b) > 0) {
+      b.msg(`${b.nameOf(t)}は せんせいわざを みきって かわした！`);
+      continue;
+    }
     if (spread && b.sides[t.side].spreadGuard) { b.msg(`${b.nameOf(t)}は いわの かべに まもられている！`); continue; }
     if (foe && b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv, b) > 0) {
       b.msg(`${b.nameOf(t)}は ふしぎな ちからに まもられている！`);

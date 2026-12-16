@@ -220,6 +220,14 @@ const TACTICAL_TM_TYPES: Record<string, readonly TypeId[]> = {
   sora_souji: ['flying', 'psychic', 'ghost', 'fairy', 'bug'],
   yurameku_hidama: ['fire', 'ghost', 'psychic'],
   shibire_nami: ['electric', 'psychic', 'fairy', 'steel', 'normal'],
+  bashogae: ['psychic', 'ghost', 'fairy', 'dark', 'normal'],
+  hayawaza_guard: ['fighting', 'flying', 'bug', 'electric', 'steel'],
+  kakegoe_coach: ['fighting', 'normal', 'dragon', 'steel'],
+  inochi_shizuku: ['water', 'grass', 'fairy', 'psychic', 'ice'],
+  osusowake_dama: ['bug', 'grass', 'fairy', 'poison'],
+  sakiyuzuri: ['normal', 'fairy', 'psychic', 'flying', 'electric'],
+  te_wo_toriau: ['fairy', 'psychic', 'normal', 'ghost'],
+  renkei_attack: ['normal', 'fighting', 'dark', 'bug', 'flying', 'dragon'],
 };
 
 /** わざのまきもの（tm がある技）を覚えられるか */

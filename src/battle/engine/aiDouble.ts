@@ -37,6 +37,11 @@ interface Opt {
   /** 味方を まきこむ ぶんの 減点（もう 1 体が まもるなら なし） */
   allyCost: number;
   kind: 'attack' | 'spread' | 'protect' | 'cheer' | 'lure' | 'guard' | 'status' | 'switch' | 'item';
+  /** ダブル連携評価用の補助メタ情報 */
+  special?: string;
+  isSetup?: boolean;
+  isPhysical?: boolean;
+  slowAlly?: boolean;
 }
 
 const scaled = (d: DmgRange, k: number): DmgRange => ({ ...d, min: Math.floor(d.min * k), max: Math.floor(d.max * k), avg: d.avg * k });
@@ -105,6 +110,23 @@ function guardValue(b: Battle, side: Side, c: Combatant, ctxs: Ctx[]): number {
   return v > 0 ? v : -1;
 }
 
+/** はやわざガードの 価値（相手が 先制技を もっていそうなら） */
+function fastGuardValue(b: Battle, side: Side, c: Combatant, ctxs: Ctx[]): number {
+  if (c.v.protectChain > 0) return 1;
+  let v = 0;
+  for (const ctx of ctxs) {
+    const known = new Set(b.knownMoves(ctx.foeRaw.mon));
+    for (const m of movesSeenBy(b, side, ctx.foeRaw)) {
+      if ((m.prio ?? 0) <= 0 || m.cat === 'status') continue;
+      if (m.special === 'fake_out' && ctx.foeRaw.v.turnsOut > 0) continue;
+      const w = known.has(m.id) ? 1 : 0.45;
+      const base = m.special === 'fake_out' ? 48 : 34;
+      v = Math.max(v, base * w);
+    }
+  }
+  return v > 0 ? v : -1;
+}
+
 /** 自分の 1 体の 候補（行動と 点数） */
 function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readonly string[] | undefined): Opt[] {
   const foes = b.fielded(otherSide(side));
@@ -120,23 +142,32 @@ function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readon
   if (!slots.length) return [{ action: { kind: 'move', slot: -1 }, score: 1, hits: [], allyCost: 0, kind: 'attack' }];
   const out: Opt[] = [];
   const pos = (x: Combatant): Pos => ({ side: x.side, slot: x.slot });
-  // タッグの 味方トレーナーは となりの プレイヤーの モンスターを まきこむのを うんと きらう（プレイヤーが いやがる）
   const allyCare = b.isPartnerMon(c) ? PARTNER_ALLY_CARE : 1;
+  const maxFoeSpe = Math.max(...foes.map((f) => b.speedOf(f)));
+  const mySlow = b.field.trickRoom > 0 ? b.speedOf(c) > maxFoeSpe : b.speedOf(c) < maxFoeSpe;
+  const allySlow = !!ally && (b.field.trickRoom > 0 ? b.speedOf(ally) > maxFoeSpe : b.speedOf(ally) < maxFoeSpe);
+  const myFasterThanAlly = !!ally && (b.field.trickRoom > 0 ? b.speedOf(c) < b.speedOf(ally) : b.speedOf(c) > b.speedOf(ally));
   for (const i of slots) {
     const mv = MOVES[c.mon.moves[i].id];
     if (!mv) continue;
     const tg = targetOf(mv);
     const move = (aim?: Pos): Action => (aim ? { kind: 'move', slot: i, aim } : { kind: 'move', slot: i });
     if (mv.cat !== 'status') {
+      // おすそわけだま: 味方が大きく削れていれば回復選択肢も候補に追加
+      if (mv.special === 'pollen_puff' && ally && !isFainted(ally.mon) && ally.mon.hp < ally.stats.hp) {
+        const missing = 1 - ally.mon.hp / ally.stats.hp;
+        const healScore = missing >= 0.45 ? 38 + missing * 55 : missing >= 0.25 ? 16 : -1;
+        out.push({ action: move(pos(ally)), score: healScore, hits: [], allyCost: 0, kind: 'status', special: 'pollen_puff_heal' });
+      }
       if (isSpread(tg)) {
         const r = spreadScore(b, ctxs, c, mv, ally);
-        out.push({ action: move(), score: r.score - r.allyCost * allyCare, hits: r.hits, allyCost: r.allyCost, kind: 'spread' });
+        out.push({ action: move(), score: r.score - r.allyCost * allyCare, hits: r.hits, allyCost: r.allyCost, kind: 'spread', special: mv.special, isPhysical: mv.cat === 'phys' });
         continue;
       }
       if (tg === 'randomFoe') {
         const ss = ctxs.map((x) => scoreMove(x, mv));
         const hits = ctxs.map((x) => { const d = damageRange(b, c, x.foe, mv); return { slot: x.foeRaw.slot, avg: (d.avg * d.acc) / ctxs.length, ko: koChance(d, x.foe, mv) / ctxs.length, hp: x.foe.mon.hp }; });
-        out.push({ action: move(), score: ss.reduce((a, x) => a + x, 0) / ss.length, hits, allyCost: 0, kind: 'attack' });
+        out.push({ action: move(), score: ss.reduce((a, x) => a + x, 0) / ss.length, hits, allyCost: 0, kind: 'attack', special: mv.special, isPhysical: mv.cat === 'phys' });
         continue;
       }
       for (const ctx of ctxs) {
@@ -145,41 +176,78 @@ function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readon
         const real = ctxs.find((x) => x.foeRaw === to) ?? ctx;
         const d = damageRange(b, c, real.foe, mv);
         const s = scoreMove(real, mv);
-        out.push({ action: move(pos(ctx.foeRaw)), score: s, hits: [{ slot: real.foeRaw.slot, avg: d.avg * d.acc, ko: koChance(d, real.foe, mv), hp: real.foe.mon.hp }], allyCost: 0, kind: 'attack' });
+        out.push({
+          action: move(pos(ctx.foeRaw)), score: s,
+          hits: [{ slot: real.foeRaw.slot, avg: d.avg * d.acc, ko: koChance(d, real.foe, mv), hp: real.foe.mon.hp }],
+          allyCost: 0, kind: 'attack', special: mv.special, isPhysical: mv.cat === 'phys', slowAlly: mySlow,
+        });
       }
       continue;
     }
     // ---- 変化技
     switch (mv.special) {
       case 'ally_cheer':
-        // 味方が 攻撃する ときだけ 意味が ある（組みあわせで 足す）。レベル 1 は 少しだけ
-        out.push({ action: move(ally ? pos(ally) : undefined), score: !ally ? -1 : lv <= 1 ? 12 : 0, hits: [], allyCost: 0, kind: 'cheer' });
+        out.push({ action: move(ally ? pos(ally) : undefined), score: !ally ? -1 : lv <= 1 ? 12 : 0, hits: [], allyCost: 0, kind: 'cheer', special: 'ally_cheer' });
         continue;
       case 'draw_fire':
-        out.push({ action: move(), score: !ally ? -1 : c.mon.hp * 3 < c.stats.hp ? 2 : 10, hits: [], allyCost: 0, kind: 'lure' });
+        out.push({ action: move(), score: !ally ? -1 : c.mon.hp * 3 < c.stats.hp ? 2 : 12, hits: [], allyCost: 0, kind: 'lure', special: 'draw_fire' });
         continue;
       case 'spread_guard':
-        out.push({ action: move(), score: guardValue(b, side, c, ctxs), hits: [], allyCost: 0, kind: 'guard' });
+        out.push({ action: move(), score: guardValue(b, side, c, ctxs), hits: [], allyCost: 0, kind: 'guard', special: 'spread_guard' });
         continue;
+      case 'fast_guard':
+        out.push({ action: move(), score: fastGuardValue(b, side, c, ctxs), hits: [], allyCost: 0, kind: 'guard', special: 'fast_guard' });
+        continue;
+      case 'coaching': {
+        const ok = !!ally && !isFainted(ally.mon) && ally.boosts.atk < 4;
+        const s = !ok ? -1 : ally!.stats.atk >= ally!.stats.spa ? 28 : 8;
+        out.push({ action: move(ally ? pos(ally) : undefined), score: s, hits: [], allyCost: 0, kind: 'status', special: 'coaching' });
+        continue;
+      }
+      case 'life_dew': {
+        const myMiss = 1 - c.mon.hp / c.stats.hp;
+        const alMiss = ally && !isFainted(ally.mon) ? 1 - ally.mon.hp / ally.stats.hp : 0;
+        const total = myMiss + alMiss;
+        const s = total >= 0.65 ? 30 + total * 35 : total >= 0.35 ? 14 : -1;
+        out.push({ action: move(), score: s, hits: [], allyCost: 0, kind: 'status', special: 'life_dew' });
+        continue;
+      }
+      case 'after_you': {
+        const s = ally && !isFainted(ally.mon) && myFasterThanAlly && allySlow ? 14 : -1;
+        out.push({ action: move(ally ? pos(ally) : undefined), score: s, hits: [], allyCost: 0, kind: 'status', special: 'after_you', slowAlly: allySlow });
+        continue;
+      }
+      case 'psych_up_ally': {
+        if (!ally || isFainted(ally.mon)) { out.push({ action: move(), score: -1, hits: [], allyCost: 0, kind: 'status' }); continue; }
+        let gain = 0;
+        for (const k of ['atk', 'def', 'spa', 'spd', 'spe'] as const) gain += Math.max(0, ally.boosts[k] - c.boosts[k]);
+        out.push({ action: move(pos(ally)), score: gain >= 2 ? 22 + gain * 14 : -1, hits: [], allyCost: 0, kind: 'status', special: 'psych_up_ally' });
+        continue;
+      }
+      case 'ally_switch': {
+        const s = ally && !isFainted(ally.mon) && c.mon.hp * 2 >= c.stats.hp && c.v.lastMove !== mv.id ? 14 : -1;
+        out.push({ action: move(), score: s, hits: [], allyCost: 0, kind: 'status', special: 'ally_switch' });
+        continue;
+      }
     }
     if (picksTarget(tg)) {
-      for (const ctx of ctxs) out.push({ action: move(pos(ctx.foeRaw)), score: scoreMove(ctx, mv), hits: [], allyCost: 0, kind: 'status' });
+      for (const ctx of ctxs) out.push({ action: move(pos(ctx.foeRaw)), score: scoreMove(ctx, mv), hits: [], allyCost: 0, kind: 'status', special: mv.special });
       continue;
     }
     if (tg === 'foes' || tg === 'all') {
       const ss = ctxs.map((x) => scoreMove(x, mv)).filter((x) => x > 0);
-      out.push({ action: move(), score: ss.length ? ss.reduce((a, x) => a + x, 0) * 0.85 : -1, hits: [], allyCost: 0, kind: 'status' });
+      out.push({ action: move(), score: ss.length ? ss.reduce((a, x) => a + x, 0) * 0.85 : -1, hits: [], allyCost: 0, kind: 'status', special: mv.special });
       continue;
     }
     let s = scoreMove(main, mv);
     let kind: Opt['kind'] = 'status';
     if (mv.special === 'protect') {
       kind = 'protect';
-      // 2 体に ねらわれて 倒されそうなら まもって ようすを 見る
       const kp = 1 - ctxs.reduce((a, x) => a * (1 - x.threat.koP * x.threat.actP), 1);
       if (lv >= 2 && c.v.protectChain === 0 && kp > 0.5) s = Math.max(s, 18 + 20 * kp);
     }
-    out.push({ action: move(), score: s, hits: [], allyCost: 0, kind });
+    const isSetup = !!(mv.special === 'trick_room' || mv.special === 'tailwind' || (mv.boostSelf && mv.boosts && Object.values(mv.boosts).some((v) => (v ?? 0) > 0)));
+    out.push({ action: move(), score: s, hits: [], allyCost: 0, kind, special: mv.special, isSetup });
   }
   if (lv >= 2 && !b.isWild) {
     const sw = switchOption(main);
@@ -192,7 +260,7 @@ function optionsFor(b: Battle, side: Side, lv: number, c: Combatant, bag: readon
   return out;
 }
 
-/** 2 体の 組みあわせの 上乗せ（集中攻撃・倒しすぎ・おうえん・ひきつけ・まもりで 味方を まきこむ 心配が ない） */
+/** 2 体の 組みあわせの 上乗せ（集中攻撃・倒しすぎ・おうえん・ひきつけ・ねこだまし展開・コーチ・さきゆずり・れんけい） */
 function synergy(a: Opt, p: Opt, lv: number, foesAlive: number): number {
   let v = 0;
   if (a.allyCost > 0 && p.kind === 'protect') v += a.allyCost;
@@ -200,11 +268,19 @@ function synergy(a: Opt, p: Opt, lv: number, foesAlive: number): number {
     const attack = p.kind === 'attack' || p.kind === 'spread';
     v += attack && p.score > 0 ? Math.min(60, 0.45 * p.score) : -20;
   }
-  if (a.kind === 'lure') v += p.kind === 'status' || p.kind === 'cheer' || p.kind === 'switch' ? 22 : 6;
+  if (a.kind === 'lure') v += p.isSetup ? 36 : p.kind === 'status' || p.kind === 'cheer' || p.kind === 'switch' ? 22 : 6;
+  // びっくりパチン（ねこだまし）＋味方のトリル／おいかぜ／積み技
+  if (a.special === 'fake_out' && p.isSetup) v += 32;
+  // かけごえコーチ＋味方の物理攻撃
+  if (a.special === 'coaching' && p.isPhysical && (p.kind === 'attack' || p.kind === 'spread')) v += 24;
+  // さきゆずり＋鈍足味方の高火力攻撃
+  if (a.special === 'after_you' && (p.kind === 'attack' || p.kind === 'spread') && p.score > 25) v += 34;
   // 集中攻撃（a を 基準に 1 回だけ 数える）
   for (const h of a.hits) {
     const q = p.hits.find((x) => x.slot === h.slot);
     if (!q) continue;
+    // れんけいアタックが同じ相手を狙うときの追加ボーナス
+    if (a.special === 'focus_fire' || p.special === 'focus_fire') v += 22;
     if (h.ko < 0.5 && q.ko < 0.5 && h.avg + q.avg >= h.hp) v += lv >= 3 ? 45 : 30;
     else if (foesAlive >= 2 && a.hits.length === 1 && p.hits.length === 1 && Math.max(h.ko, q.ko) >= 0.9) v -= 0.5 * Math.min(a.score, p.score);
   }
