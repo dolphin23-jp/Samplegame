@@ -156,4 +156,15 @@ describe('こうりゃく ずかんの データ（tools/wiki/collect.ts）', ()
     }
     expect(d.content.storyArchive.mihate.loreGroups?.flatMap((g) => g.nums).length).toBe(d.lore.length);
   });
+
+  it('ランクバトル 500 構築・25,000 戦の大規模実測データが Wiki に統合されている', () => {
+    expect(d.rankedSim.meta.totalTeams).toBe(500);
+    expect(d.rankedSim.meta.totalMatches).toBeGreaterThanOrEqual(25000);
+    expect(d.rankedSim.meta.matchesPerTeam).toBeGreaterThanOrEqual(100);
+    expect(d.rankedSim.tierRows.length).toBeGreaterThanOrEqual(50);
+    expect(Object.keys(d.rankedSim.species).length).toBeGreaterThanOrEqual(100);
+    for (const k of ['rankOverview', 'rankMeta', 'rankArchetypes', 'rankMatchups', 'rankTopBuilds', 'rankPairs', 'rankTopPairsWr', 'rankItems', 'rankAbilities', 'rankMoves', 'rankTeams', 'rankRental']) {
+      expect(d.guideAuto[k]?.rows.length, k).toBeGreaterThan(0);
+    }
+  });
 });

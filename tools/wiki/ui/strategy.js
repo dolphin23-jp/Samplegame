@@ -140,11 +140,38 @@ ${m.fin ? `<h3>しせつ むけの 型 ${calcBadge}</h3>
 <div class="party">${setBox(N, TN, id, f.set)}</div>${f.n ? `<p style="margin:6px 0 0">1 たい 1 の かちわり ${winText(f.w, f.n)}</p>` : '<p class="dim">シミュ まだ</p>'}</div>`).join('')}</div>
 <h3>しせつの ティア ${calcBadge}</h3>
 ${tiers.length ? W.table(['ルール', 'ティア', '*かちわり', '95%の はば', '*しあい'], tiers.map(([r, t]) => [`<a href="#/ranks/tier-${r}">${esc(RSN[r] ?? r)}</a>`, tierHtml(t.tier), pct(t.wr), ciText(t.lo, t.hi), t.g])) + '<p class="note">3 たい 3 で でたらめに くんだ チームどうしを たくさん たたかわせ、この モンスターが いた チームの かちわり（S 60%〜・A 55%〜・B 50%〜・C 45%〜・D それより 下）。</p>' : '<p class="dim">ルールで だせない か シミュ まだ</p>'}
+${rankedMonSection(D, N, TN, id)}
 <h3>あいぼう（しせつ むけ） ${calcBadge}</h3>
 ${m.partners.length ? `<div class="grid">${m.partners.map((p) => `<div class="card">${monA(p.sp, 40)}<ul class="note" style="margin:6px 0 0">${p.why.map((w) => `<li>${esc(w)}</li>`).join('') || '<li>しせつで つよい</li>'}</ul></div>`).join('')}</div><p class="note">あいしょう（たがいの じゃくてんを うけあう）と しせつの かちわりで えらんだ。</p>` : '<p class="dim">—</p>'}` : ''}
 <p class="note">この ページは ゲームの データから 自動で つくっています（バランスが かわると こうしんされます）。「けいさん」の ついた ところは きまりや シミュレーションの 目安です。</p>`;
   return html;
 });
+function rankedMonSection(D, N, TN, id) {
+  const rs = D.rankedSim?.species?.[id];
+  if (!rs) return '';
+  const meta = D.rankedSim.meta;
+  const dec = rs.wins + rs.losses;
+  const pctOf = (n) => `${Math.round((n / Math.max(1, rs.picked)) * 100)}%`;
+  const items = rs.topItems.map(([it, n]) => `<span class="tag">${esc(itN(N, it))} ${pctOf(n)}</span>`).join(' ');
+  const abs = rs.topAbilities.map(([ab, n]) => `<span class="tag">${esc(abN(N, ab))} ${pctOf(n)}</span>`).join(' ');
+  const mvs = rs.topMoves.map(([mv, n]) => `${mvTag(N, TN, mv)}<small class="dim">${pctOf(n)}</small>`).join(' ');
+  const parts = rs.partners?.length
+    ? `<p style="margin:8px 0 0"><b>よく 組まれる 相棒（同時選出）:</b> ${rs.partners.map((p) => `${monA(p.sp, 24)} <small class="dim">(${p.picked}戦・勝率${p.wr.toFixed(1)}%)</small>`).join(' ／ ')}</p>`
+    : '';
+  return `<h3>ランクバトル実戦データ（6→3・500構築） ${calcBadge}</h3>
+<div class="card">
+<p style="margin:0 0 8px">${tierHtml(rs.tier)} <b>選出数 ${rs.rank}位</b> ／ 採用 <b>${rs.teams}/${meta.totalTeams}</b>構築（遭遇率 ${((rs.teams / meta.totalTeams) * 100).toFixed(1)}%） ／ 型バリエーション <b>${rs.sets}種</b> ／ <a href="#/g/ranked">全 500 構築データベースを見る ▶</a></p>
+<dl class="kv">
+<dt>実戦選出率</dt><dd><b>${rs.pickRate.toFixed(1)}%</b> <small class="dim">（${rs.picked.toLocaleString()} / ${rs.offered.toLocaleString()} 戦）</small></dd>
+<dt>先発選出率</dt><dd><b>${rs.leadRate.toFixed(1)}%</b> <small class="dim">（先発 ${rs.leads.toLocaleString()} 回）</small></dd>
+<dt>選出時勝率</dt><dd>${dec ? winText(rs.wins, dec) : '—'}</dd>
+<dt>人気もちもの</dt><dd>${items || '—'}</dd>
+<dt>人気とくせい</dt><dd>${abs || '—'}</dd>
+<dt>人気わざ</dt><dd>${mvs || '—'}</dd>
+</dl>${parts}
+<p class="note" style="margin:8px 0 0">現行 500 構築環境における AI4 大規模リーグ（全 ${meta.totalMatches.toLocaleString()} 試合・各構築 ${meta.matchesPerTeam} 戦）の実測統計。</p>
+</div>`;
+}
 let stageNames = {};
 const stageNameOf = (id) => stageNames[id] ?? ({ m0: 'じょしょう〜モトイ', m1: 'だい1まく', m2: 'ちゅうばん', m3: 'だい2まく', m4: 'だい3まく', m5: 'やまば', m6: 'しゅうしょう', m7: 'クリアご', t0: 'じょしょう', t1: 'だい1しょう', t2: 'だい2しょう', t3: 'だい3しょう' })[id] ?? id;
 
@@ -272,19 +299,28 @@ ${['open', 'mihate', 'standard', 'ubers'].map((k) => `<td class="s">${r.tiers[k]
 R.ranks = (arg) => withData(['meta'], (Me) => {
   if (S.story?.d) for (const s of S.story.d.stages) stageNames[s.id] = s.name; else load('story');
   const tierRs = arg?.startsWith('tier-') ? arg.slice(5) : null;
-  const seg = `<div class="seg" style="margin:0 0 12px"><a href="#/ranks"${!tierRs ? ' aria-current="page"' : ''}>ひょう</a>${['mihate', 'open', 'standard', 'ubers', 'factory'].map((r) => `<a href="#/ranks/tier-${r}"${r === tierRs ? ' aria-current="page"' : ''}>${esc(Me.rsName[r])}</a>`).join('')}</div>`;
+  const hasRanked = !!W.D.rankedSim?.tierRows?.length;
+  const seg = `<div class="seg" style="margin:0 0 12px"><a href="#/ranks"${!tierRs ? ' aria-current="page"' : ''}>ひょう</a>${hasRanked ? `<a href="#/ranks/tier-ranked"${tierRs === 'ranked' ? ' aria-current="page"' : ''}>ランク6→3（500構築）</a>` : ''}${['mihate', 'open', 'standard', 'ubers', 'factory'].map((r) => `<a href="#/ranks/tier-${r}"${r === tierRs ? ' aria-current="page"' : ''}>${esc(Me.rsName[r])}</a>`).join('')}</div>`;
   const stale = Me.sim.fresh ? '' : '<p class="note" style="color:var(--red)">シミュレーションの 結果が いまの データより ふるい（目安）。</p>';
+  if (tierRs === 'ranked' && hasRanked) return `<h2>ティアひょう（ランク6→3・500構築 25,000戦）</h2>${seg}${rankedTierHtmlFull(W.D.rankedSim, Me.N)}`;
   if (tierRs) return `<h2>ティアひょう（${esc(Me.rsName[tierRs])}）</h2>${seg}${stale}${tierHtmlFull(Me, tierRs)}`;
   queueMicrotask(bindRanks);
   const roles = [...new Set(Me.rows.map((r) => r.role))].sort();
   return `<h2>ランキング</h2>${seg}${stale}
-<div class="card"><p style="margin:0">みだしを おすと ならびかえ。 ティア（S〜D）と かちわりは しせつの シミュ ${calcBadge}（Lv50・3 たい 3）。 「1たい1」は いちばん よい 型で やかたの つよい あいて 40 ぴきと たたかった かちわり。 「ものがたり」は ミハテで いちばん じゅんいが 上だった ステージと じゅんい。</p></div>
+<div class="card"><p style="margin:0">みだしを おすと ならびかえ。 ティア（S〜D）と かちわりは しせつの シミュ ${calcBadge}（Lv50・3 たい 3）。 「1たい1」は いちばん よい 型で やかたの つよい あいて 40 ぴきと たたかった かちわり。 「ものがたり」は ミハテで いちばん じゅんいが 上だった ステージと じゅんい。${hasRanked ? ' ／ <a href="#/ranks/tier-ranked">ランク6→3（500構築・25,000戦）ティア表 ▶</a> ・ <a href="#/g/ranked">環境データベース ▶</a>' : ''}</p></div>
 <div class="sx-filters"><input type="search" id="rkq" placeholder="なまえで しぼる" value="${esc(rk.q)}" aria-label="なまえで しぼる">
 <select id="rkt" aria-label="タイプ"><option value="">タイプ ぜんぶ</option>${Object.entries(Me.TN).map(([t, n]) => `<option value="${t}"${t === rk.type ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
 <select id="rkr" aria-label="やくわり"><option value="">やくわり ぜんぶ</option>${roles.map((r) => `<option${r === rk.role ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>
 <label><input type="checkbox" id="rkf"${rk.fin ? ' checked' : ''}> さいごの すがただけ</label></div>
 <div class="scroll"><table id="rktab"><thead><tr>${COLS.map(([k, h]) => `<th class="sx-sort${h.startsWith('*') ? ' s' : ''}" data-k="${k}"${rk.sort === k ? ` aria-sort="${rk.dir < 0 ? 'descending' : 'ascending'}"` : ''} tabindex="0">${esc(h.replace(/^\*/, ''))}${rk.sort === k ? (rk.dir < 0 ? '▼' : '▲') : ''}</th>`).join('')}</tr></thead><tbody>${rankRows(Me)}</tbody></table></div>`;
 });
+function rankedTierHtmlFull(RS, N) {
+  const by = { S: [], A: [], B: [], C: [], D: [] };
+  for (const x of RS.tierRows) by[x.tier].push(x);
+  const m = RS.meta;
+  return `<div class="card"><p style="margin:0">現行 <b>${m.totalTeams} 構築</b>・AI4 大規模リーグ（全 <b>${m.totalMatches.toLocaleString()} 試合</b>／各構築 ${m.matchesPerTeam} 戦／延べ ${m.totalPicks.toLocaleString()} 体選出）で 200 戦以上実戦選出された ${RS.tierRows.length} 種の選出時勝率ティア表 ${calcBadge}。 S 56%〜・A 52%〜・B 48%〜・C 44%〜・D 44%未満。 アイコンにカーソルを合わせると選出率・先発率・最多持ち物が確認できます。 <a href="#/g/ranked">相性表・人気型・最強構築の詳細データを見る ▶</a></p></div>
+<div class="sx-tiers">${Object.entries(by).map(([t, xs]) => `${tierHtml(t)}<div>${xs.map((x) => `<a class="sx-tm" href="#/mon/${esc(x.sp)}" title="${esc(spName(x.sp))} 選出勝率${x.wr.toFixed(1)}%（${x.picked.toLocaleString()}選出 / 採用${x.teams}構築 / 選出率${x.pickRate.toFixed(1)}% / 先発率${x.leadRate.toFixed(1)}% / 型${x.sets}種${x.topItem ? ` / 最多:${itN(N, x.topItem)}` : ''}）">${sprite(x.sp, 40)}<span>${esc(spName(x.sp))}</span><small class="dim">${x.wr.toFixed(1)}%</small></a>`).join('') || '<span class="dim">—</span>'}</div>`).join('')}</div>`;
+}
 function bindRanks() {
   const tab = document.getElementById('rktab'); if (!tab) return;
   const Me = S.meta.d;
