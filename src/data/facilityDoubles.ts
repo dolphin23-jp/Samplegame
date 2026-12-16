@@ -139,7 +139,7 @@ export const DOUBLES_ARCHETYPES: readonly DoublesArchetype[] = [
       S(5, 'harukaze', 'wind_keeper', 'heavy_boots', 'おくびょう', 'CS', ['soyokaze_march', 'tsukiakari_hou', 'hoshi_no_kakera', 'gacchiri_guard']),
       S(5, 'natsuboshi', 'star_charge', 'clear_amulet', 'おくびょう', 'CS', ['raika_no_tsuchi', 'hinoko_bashiri', 'ooikazuchi', 'gacchiri_guard']),
       S(5, 'akitsuyu', 'steam_veil', 'moss', 'ひかえめ', 'HC', ['oonami_zabun', 'suigin_shower', 'inochi_shizuku', 'gacchiri_guard']),
-      S(5, 'fuyugane', 'iron_core', 'resist_fire', 'いじっぱり', 'HA', ['tetsudaku_yari', 'hyouga_otoshi', 'ooyure', 'gacchiri_guard']),
+      S(5, 'fuyugane', 'iron_core', 'resist_fire', 'いじっぱり', 'HA', ['tetsukabuto_zutsuki', 'hyouga_otoshi', 'ooyure', 'gacchiri_guard']),
     ],
   },
 ];

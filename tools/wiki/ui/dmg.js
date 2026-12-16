@@ -84,7 +84,7 @@ export function moveEffectiveness(L, b, c, t, mv, type = moveType(L, b, c, mv)) 
     if (mv.special === 'freeze_dry' && d === 'water') m = 2;
     if (mv.special === 'steam_hit' && d === 'water' && m < 1) m = 1;
     if (mv.special === 'corrode_steel' && d === 'steel' && m < 1) m = 1;
-    if (c.ability === 'frost_venom' && b.field.weather === 'snow' && type === 'poison' && d === 'steel' && m === 0) m = 1;
+    if (c.ability === 'frost_venom' && type === 'poison' && d === 'steel' && m === 0) m = 1;
     e *= m;
   }
   if (mv.dualType) e *= L.eff(mv.dualType, t.types);
@@ -111,7 +111,7 @@ export function basePower(L, b, c, t, mv) {
   switch (mv.special) {
     case 'facade': if (c.mon.status) p *= 2; break;
     case 'hex': if (t.mon.status) p *= 2; break;
-    case 'knock_off': if (t.mon.item) p = Math.floor(p * 1.5); break;
+    case 'knock_off': if (t.mon.item) p = Math.floor(p * 1.3); break;
     case 'venoshock': if (t.mon.status === 'psn' || t.mon.status === 'tox') p *= 2; break;
     case 'brine': if (t.mon.hp * 2 <= t.stats.hp) p *= 2; break;
     case 'acrobatics': if (!c.mon.item) p *= 2; break;
@@ -121,7 +121,7 @@ export function basePower(L, b, c, t, mv) {
     case 'solar_beam': if (b.field.weather && b.field.weather !== 'sun') p = Math.floor(p / 2); break;
     case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
     case 'gyro_ball': p = Math.min(150, Math.floor((25 * speedOf(L, b, t)) / Math.max(1, speedOf(L, b, c))) + 1); break;
-    case 'eruption': p = Math.max(1, Math.floor((150 * c.mon.hp) / c.stats.hp)); break;
+    case 'eruption': p = Math.max(1, Math.floor((125 * c.mon.hp) / c.stats.hp)); break;
     case 'reversal': {
       const x = Math.floor((48 * c.mon.hp) / c.stats.hp);
       p = x <= 1 ? 200 : x <= 4 ? 150 : x <= 9 ? 100 : x <= 16 ? 80 : x <= 32 ? 40 : 20;
@@ -147,20 +147,23 @@ function abilityPowerMod(b, c, t, mv, type) {
   if (c.ability === 'noborikaze' && ty === 'flying' && b.field.weather === 'sun') m *= 1.5;
   if (c.ability === 'sunatsumuji' && mv.flags?.includes('wind')) m *= 1.3;
   if (c.ability === 'kyokkou' && b.field.weather === 'snow' && (type === 'electric' || type === 'ice')) m *= 1.3;
-  if (c.ability === 'tensoku' && battleTime(b) === 'night') m *= 1.2;
+  if (c.ability === 'tensoku') m *= battleTime(b) === 'night' ? 1.25 : 1.1;
   return m;
 }
 
 function powerModTokoharu(b, c, t, mv, type) {
   let m = 1;
   const ab = c.ability;
-  if (ab === 'dual_craft' && c.v.lastCat && mv.cat !== 'status' && c.v.lastCat !== mv.cat) m *= 1.3;
+  if (ab === 'dual_craft' && mv.cat !== 'status') {
+    if (c.v.lastCat && c.v.lastCat !== mv.cat) m *= 1.4;
+    else if (!c.v.lastCat) m *= 1.1;
+  }
   if (ab === 'thin_skin' && c.stats.hp < t.stats.hp) m *= 1.25;
-  if (ab === 'frost_venom' && type === 'ice' && (t.mon.status === 'psn' || t.mon.status === 'tox')) m *= 1.5;
+  if (ab === 'frost_venom' && type === 'ice' && (t.mon.status === 'psn' || t.mon.status === 'tox')) m *= 1.4;
   if (ab === 'bold_stance' && !t.v.moved) m *= 1.2;
-  if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.35;
+  if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.5;
   if (ab === 'terrain_breaker' && b.field.terrain) m *= 1.4;
-  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.35;
+  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.5;
   if (b.sides[c.side]?.hazards?.mire && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 0.5;
   return m;
 }
@@ -179,7 +182,7 @@ function statMult(b, c, key) {
 }
 
 function statMultTokoharu(b, c, key) {
-  if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.3;
+  if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.15;
   if (c.ability === 'stone_memory' && (key === 'def' || key === 'spd')) {
     const party = b.sides[c.side]?.party;
     const fainted = party ? party.filter((m) => m.hp <= 0).length : 0;
@@ -227,9 +230,10 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   power *= abilityPowerMod(b, c, t, mv, type);
   power *= powerModTokoharu(b, c, t, mv, type);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
-  if (item?.held === 'muscle_band' && phys) power *= 1.1;
-  if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
-  if (item?.held === 'punch_glove' && mv.flags?.includes('punch')) power *= 1.15;
+  if (item?.held === 'muscle_band' && phys) power *= 1.15;
+  if (item?.held === 'wise_glasses' && !phys) power *= 1.15;
+  if (item?.held === 'punch_glove' && mv.flags?.includes('punch')) power *= 1.2;
+  if (item?.held === 'throat_spray' && mv.flags?.includes('sound')) power *= 1.1;
   const low = c.mon.hp * 3 <= c.stats.hp;
   if (low && ((ab === 'overgrow' && type === 'grass') || (ab === 'blaze' && type === 'fire') || (ab === 'torrent' && type === 'water') || (ab === 'swarm' && type === 'bug'))) power *= 1.5;
   if (c.v.flashFire && type === 'fire') power *= 1.5;
@@ -307,12 +311,15 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
     if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
     other *= t.ability === 'atokata_nashi' && b.field.weather === 'fog' && eff > 1 ? 0.75 : 1;
+    if (t.ability === 'chisou_no_yoroi' && eff > 1) other *= 0.85;
   }
   other *= defenseModTokoharu(c, t, eff);
+  if (t.v.ejectGuard) other *= 0.85;
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
-  if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
+  if (item?.held === 'expert_belt' && eff > 1) other *= 1.25;
   if (item?.held === 'life_orb') other *= 1.3;
   if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type) other *= 0.5;
+  if (eff > 1 && tItem?.held === 'weakness_policy') other *= 0.85;
   dmg = roundHalfDown(dmg * other);
   return { damage: Math.max(1, dmg), eff };
 }

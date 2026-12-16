@@ -8,7 +8,7 @@ import type { TypeId } from '../../data/types';
 import { isFainted } from '../../game/monster';
 import type { Battle } from './battle';
 import { grounded, ignoresAbility, other } from './calc';
-import { boost, heal, setStatus, TERRAIN_END } from './effects';
+import { boost, damage, heal, setStatus, TERRAIN_END } from './effects';
 import type { Combatant, Side } from './state';
 
 /** おかまいなし（mold_breaker）で無視される トコハルの 守りの 特性 */
@@ -46,20 +46,23 @@ export function basePowerTokoharu(b: Battle, c: Combatant, t: Combatant, mv: Mov
 export function powerModTokoharu(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeId): number {
   let m = 1;
   const ab = c.ability;
-  // りょうとうづかい: 物理と特殊を交互に出すと 2 発目から 1.3 倍
-  if (ab === 'dual_craft' && c.v.lastCat && mv.cat !== 'status' && c.v.lastCat !== mv.cat) m *= 1.3;
+  // りょうとうづかい: 初回攻撃 1.1 倍、物理と特殊を交互に出すと 1.4 倍
+  if (ab === 'dual_craft' && mv.cat !== 'status') {
+    if (c.v.lastCat && c.v.lastCat !== mv.cat) m *= 1.4;
+    else if (!c.v.lastCat) m *= 1.1;
+  }
   // うすかわ: 最大 HP が相手より低いと 1.25 倍
   if (ab === 'thin_skin' && c.stats.hp < t.stats.hp) m *= 1.25;
-  // しもやけ: どく状態の相手に こおり技が 1.5 倍
-  if (ab === 'frost_venom' && type === 'ice' && (t.mon.status === 'psn' || t.mon.status === 'tox')) m *= 1.5;
+  // しもやけ: どく状態の相手に こおり技が 1.4 倍
+  if (ab === 'frost_venom' && type === 'ice' && (t.mon.status === 'psn' || t.mon.status === 'tox')) m *= 1.4;
   // まえのめり: 先攻（相手がまだ動いていない）なら 1.2 倍
   if (ab === 'bold_stance' && !t.v.moved) m *= 1.2;
-  // ひきぎわ: 交代技の威力 1.35 倍
-  if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.35;
+  // ひきぎわ: 交代技の威力 1.5 倍
+  if (ab === 'clean_exit' && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 1.5;
   // じばくずし: フィールドがあれば 1.4 倍
   if (ab === 'terrain_breaker' && b.field.terrain) m *= 1.4;
-  // ほしあつめ: 変化技の次のターン 攻撃技 1.35 倍
-  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.35;
+  // ほしあつめ: 変化技の次のターン 攻撃技 1.5 倍
+  if (ab === 'star_charge' && c.v.starCharged && mv.cat !== 'status') m *= 1.5;
   // ぬかるみ: 自分の場にぬかるみがあると交代技 0.5 倍
   if (b.sides[c.side].hazards.mire && (mv.special === 'pivot' || mv.special === 'shell_pivot')) m *= 0.5;
   return m;
@@ -67,8 +70,8 @@ export function powerModTokoharu(b: Battle, c: Combatant, t: Combatant, mv: Move
 
 /** トコハル新特性の ステータス倍率（calc.ts の calcDamage の A / D から） */
 export function statMultTokoharu(b: Battle, c: Combatant, key: StatKey): number {
-  // みずけむり: はれのとき ぼうぎょ 1.3 倍
-  if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.3;
+  // みずけむり: はれのとき ぼうぎょ 1.15 倍
+  if (c.ability === 'steam_veil' && key === 'def' && b.field.weather === 'sun') return 1.15;
   // いしのきおく: ひんしの味方 1 体につき ぼうぎょ・とくぼう +12%（最大 +36%）
   if (c.ability === 'stone_memory' && (key === 'def' || key === 'spd')) {
     const fainted = b.sides[c.side].party.filter((m) => isFainted(m)).length;
@@ -94,13 +97,13 @@ export function defenseModTokoharu(c: Combatant, t: Combatant, eff: number): num
 }
 
 /** 単タイプ相性の特例（こおり/どく・ゆげばくはつ・すいぎんシャワー） */
-export function typeEffOverrideTokoharu(b: Battle, c: Combatant, mv: MoveData, type: TypeId, defType: TypeId, m: number): number {
+export function typeEffOverrideTokoharu(_b: Battle, c: Combatant, mv: MoveData, type: TypeId, defType: TypeId, m: number): number {
   // ゆげばくはつ: みずタイプにも等倍
   if (mv.special === 'steam_hit' && defType === 'water' && m < 1) return 1;
   // すいぎんシャワー: はがねタイプにも等倍
   if (mv.special === 'corrode_steel' && defType === 'steel' && m < 1) return 1;
-  // しもやけ: ゆきのとき どく技が はがねタイプにも等倍
-  if (c.ability === 'frost_venom' && b.field.weather === 'snow' && type === 'poison' && defType === 'steel' && m === 0) return 1;
+  // しもやけ: 常時 どく技が はがねタイプにも等倍
+  if (c.ability === 'frost_venom' && type === 'poison' && defType === 'steel' && m === 0) return 1;
   return m;
 }
 
@@ -128,6 +131,10 @@ export function contactTokoharu(b: Battle, c: Combatant, t: Combatant): void {
   if (t.ability === 'rust_coat' && !isFainted(c.mon)) {
     b.reveal(t);
     boost(b, c, { def: -1 }, false, t);
+    if (c.ability !== 'magic_guard' && !isFainted(c.mon)) {
+      damage(b, c, Math.max(1, Math.floor(c.stats.hp / 12)));
+      b.msg(`${b.nameOf(c)}は さびつきで ダメージを うけた！`);
+    }
   }
 }
 
@@ -196,14 +203,14 @@ export function afterUseTokoharu(c: Combatant, mv: MoveData): void {
 /** 被ダメージ後の 緊急発動（effects.ts の berryCheck のすぐあとに呼ぶ） */
 export function postDamageTokoharu(b: Battle, c: Combatant): void {
   if (isFainted(c.mon)) return;
-  // かえりざき: HP 半分以下で 1 戦闘に 1 度だけ状態異常回復＋HP 1/4 回復
-  if (c.ability === 'second_bloom' && c.mon.hp * 2 <= c.stats.hp) {
+  // かえりざき: HP 60% 以下で 1 戦闘に 1 度だけ状態異常回復＋HP 1/3 回復
+  if (c.ability === 'second_bloom' && c.mon.hp * 5 <= c.stats.hp * 3) {
     const key = `bloom:${c.mon.uid}`;
     if (!b.tokoharuUsed.has(key)) {
       b.tokoharuUsed.add(key);
       b.reveal(c);
       if (c.mon.status) setStatus(b, c, null);
-      heal(b, c, Math.max(1, Math.floor(c.stats.hp / 4)));
+      heal(b, c, Math.max(1, Math.floor(c.stats.hp / 3)));
       b.msg(`${b.nameOf(c)}は かえりざきで げんきを とりもどした！`);
     }
   }

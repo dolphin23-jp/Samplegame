@@ -212,6 +212,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
       }
       if (restored) {
         c.mon.item = null;
+        heal(b, c, Math.max(1, Math.floor(c.stats.hp / 8)));
         b.msg(`${b.nameOf(c)}は しろいハーブで さがった のうりょくを もどした！`);
       }
     } else if (held === 'eject_pack') {
@@ -231,12 +232,12 @@ export function checkRoomService(b: Battle, c: Combatant | null): void {
   }
 }
 
-/** 天気を変える（5 ターン。天気を のばす 持ち物なら 8 ターン）。fromMove は 技（失敗の言葉を出す） */
+/** 天気を変える（5 ターン。天気を のばす 持ち物なら 6 ターン）。fromMove は 技（失敗の言葉を出す） */
 export function setWeather(b: Battle, w: Weather, by: Combatant | null, fromMove: boolean): void {
   if (b.field.weather === w) { if (fromMove) b.msg('しかし うまく きまらなかった！'); return; }
   const rock = !!by?.mon.item && !!WEATHER_ROCK[w] && ITEMS[by.mon.item]?.held === WEATHER_ROCK[w];
   b.field.weather = w;
-  b.field.weatherTurns = rock ? 8 : 5;
+  b.field.weatherTurns = rock ? 6 : 5;
   b.ev.push({ t: 'weather', weather: w });
   b.msg(WEATHER_START[w]);
 }

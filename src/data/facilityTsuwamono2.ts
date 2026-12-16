@@ -15,7 +15,7 @@ const S = (
 ): FacilitySet => ({ tier, species, ability, item, nature, ev, moves });
 
 export const TSUWAMONO2_FACILITY_SETS: FacilitySet[] = [
-  S(5, 'mochihime', 'regenerator', 'moss', 'ずぶとい', 'HB', ['hitoyasumi', 'moudoku_shizuku', 'yoru_maboroshi', 'yurameku_hidama']),
+  S(5, 'mochihime', 'own_tempo', 'moss', 'ずぶとい', 'HB', ['hitoyasumi', 'moudoku_shizuku', 'yoru_maboroshi', 'yurameku_hidama']),
   S(4, 'mochihime', 'natural_cure', 'moss', 'ずぶとい', 'HB', ['hitoyasumi', 'moudoku_shizuku', 'oozora_nage', 'anshin_kane']),
   S(5, 'himeikazuchi', 'volt_absorb', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'komorebi_dama']),
   S(4, 'himeikazuchi', 'competitive', 'moss', 'おくびょう', 'CS', ['tsukiyo_iyashi', 'tsukiakari_hou', 'ikazuchi_ya', 'reiki_beam']),
@@ -31,14 +31,14 @@ export const TSUWAMONO2_FACILITY_SETS: FacilitySet[] = [
 
 /** つわもの 第2陣の ダブル構成（ランク 4〜5・12 セット）。全体わざと がっちりガード */
 export const TSUWAMONO2_FACILITY_DOUBLE_SETS: FacilitySet[] = [
-  S(4, 'mochihime', 'regenerator', 'mental_herb', 'ずぶとい', 'HB', ['hibikiwataru_koe', 'yurameku_hidama', 'hitoyasumi', 'gacchiri_guard']),
+  S(4, 'mochihime', 'own_tempo', 'mental_herb', 'ずぶとい', 'HB', ['hibikiwataru_koe', 'yurameku_hidama', 'hitoyasumi', 'gacchiri_guard']),
   S(5, 'himeikazuchi', 'volt_absorb', 'covert_cloak', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'susukinami', 'gacchiri_guard']),
   S(5, 'tsuchihime', 'tough_claws', 'clear_amulet', 'ようき', 'AS', ['ooyure', 'gake_kuzushi', 'otenba_rush', 'gacchiri_guard']),
   S(5, 'arashiwashi', 'lightning_rod', 'covert_cloak', 'ようき', 'AS', ['sakamaku_taki', 'hayabusa_otoshi', 'gake_kuzushi', 'gacchiri_guard']),
   S(4, 'hibasami', 'flash_fire', 'endure_sash', 'いじっぱり', 'HA', ['hagane_dekopin', 'ookabuto_zuki', 'chikara_kagiri', 'gacchiri_guard']),
   S(4, 'mizutomoshi', 'levitate', 'mental_herb', 'ひかえめ', 'HC', ['oonami_zabun', 'ikazuchi_ya', 'susukinami', 'gacchiri_guard']),
   S(5, 'mochihime', 'natural_cure', 'moss', 'おだやか', 'HD', ['hibikiwataru_koe', 'moudoku_shizuku', 'hitoyasumi', 'gacchiri_guard']),
-  S(4, 'himeikazuchi', 'tinted_lens', 'one_glasses', 'ひかえめ', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'susukinami', 'reiki_beam']),
+  S(4, 'himeikazuchi', 'competitive', 'one_glasses', 'ひかえめ', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'susukinami', 'reiki_beam']),
   S(4, 'tsuchihime', 'regenerator', 'one_scarf', 'ようき', 'AS', ['ooyure', 'gake_kuzushi', 'otenba_rush', 'kaen_kobushi']),
   S(4, 'arashiwashi', 'intimidate', 'one_band', 'ようき', 'AS', ['sakamaku_taki', 'hayabusa_otoshi', 'gake_kuzushi', 'ooyure']),
   S(5, 'hibasami', 'flash_fire', 'clear_amulet', 'いじっぱり', 'HA', ['hagane_dekopin', 'hirahira_gaeri', 'chikara_kagiri', 'gacchiri_guard']),

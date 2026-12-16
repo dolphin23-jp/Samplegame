@@ -237,7 +237,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
     case 'trick_room':
       if (b.field.trickRoom > 0) { b.field.trickRoom = 0; b.msg('ゆがんだ くうかんが もとに もどった！'); }
       else {
-        b.field.trickRoom = 5;
+        b.field.trickRoom = b.isDouble ? 5 : 6;
         b.msg('くうかんが ゆがんで おそい ものから うごくように なった！');
         for (const s of [0, 1] as Side[]) for (const x of b.fielded(s)) checkRoomService(b, x);
       }

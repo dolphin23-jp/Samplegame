@@ -128,9 +128,19 @@ export function effPower(m: MoveData): number {
   return Math.round(m.power * (lo === hi ? lo : lo === 2 && hi === 5 ? 3.1 : (lo + hi) / 2));
 }
 
+/** バランス調整で威力を変えた技も、自動生成の習得レベル帯・並び順がずれないよう元の基準威力で分類する */
+const LEARNSET_POWER_BAND: Record<string, number> = {
+  kazan_ikari: 150, uminari_ikari: 150, komorebi_dama: 90, zenryoku_randa: 120,
+  fushigina_katamari: 80, kokoro_oonami: 90, gake_kuzushi: 75, houseki_beam: 80,
+};
+const sortPower = (m: MoveData): number => LEARNSET_POWER_BAND[m.id] ?? effPower(m);
+
 function damaging(types: TypeId[], lean: 'phys' | 'spec' | 'mixed', min: number, max: number, pool: MoveData[] = MOVE_LIST): MoveData[] {
-  return pool.filter((m) => usable(m) && m.cat !== 'status' && types.includes(m.type) && effPower(m) >= min && effPower(m) <= max
-    && (lean === 'mixed' || m.cat === lean) && !m.special?.match(/explosion|recharge|charge_turn|solar_beam|fixed_level|half_hp|super_fang|counter|mirror_coat|dream_eater/));
+  return pool.filter((m) => {
+    const p = sortPower(m);
+    return usable(m) && m.cat !== 'status' && types.includes(m.type) && p >= min && p <= max
+      && (lean === 'mixed' || m.cat === lean) && !m.special?.match(/explosion|recharge|charge_turn|solar_beam|fixed_level|half_hp|super_fang|counter|mirror_coat|dream_eater/);
+  });
 }
 
 function statusMoves(types: TypeId[], pool: MoveData[] = MOVE_LIST): MoveData[] {
@@ -158,8 +168,8 @@ export function learnsetOf(s: SpeciesData): [number, string][] {
     used.add(m.id);
     out.push([lv, m.id]);
   };
-  const strongest = (a: MoveData[]) => [...a].sort((x, y) => effPower(y) - effPower(x));
-  const weakest = (a: MoveData[]) => [...a].sort((x, y) => effPower(x) - effPower(y));
+  const strongest = (a: MoveData[]) => [...a].sort((x, y) => sortPower(y) - sortPower(x));
+  const weakest = (a: MoveData[]) => [...a].sort((x, y) => sortPower(x) - sortPower(y));
 
   // Lv1: 体当たり系の基本技と、相手の能力を下げる技
   add(1, MOVES['wata_atari'] && lean !== 'spec' ? MOVES['wata_atari'] : pick(dmg(['normal'], lean, 35, 50)) ?? MOVES['wata_atari']);

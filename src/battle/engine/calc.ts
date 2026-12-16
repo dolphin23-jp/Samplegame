@@ -113,7 +113,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
   switch (mv.special) {
     case 'facade': if (c.mon.status) p *= 2; break;
     case 'hex': if (t.mon.status) p *= 2; break;
-    case 'knock_off': if (t.mon.item) p = Math.floor(p * 1.5); break;
+    case 'knock_off': if (t.mon.item) p = Math.floor(p * 1.3); break;
     case 'venoshock': if (t.mon.status === 'psn' || t.mon.status === 'tox') p *= 2; break;
     case 'brine': if (t.mon.hp * 2 <= t.stats.hp) p *= 2; break;
     case 'acrobatics': if (!c.mon.item) p *= 2; break;
@@ -124,7 +124,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
     case 'solar_beam': if (b.field.weather && b.field.weather !== 'sun') p = Math.floor(p / 2); break;
     case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
     case 'gyro_ball': p = Math.min(150, Math.floor((25 * speedOf(b, t)) / Math.max(1, speedOf(b, c))) + 1); break;
-    case 'eruption': p = Math.max(1, Math.floor((150 * c.mon.hp) / c.stats.hp)); break;
+    case 'eruption': p = Math.max(1, Math.floor((125 * c.mon.hp) / c.stats.hp)); break;
     case 'reversal': {
       const x = Math.floor((48 * c.mon.hp) / c.stats.hp);
       p = x <= 1 ? 200 : x <= 4 ? 150 : x <= 9 ? 100 : x <= 16 ? 80 : x <= 32 ? 40 : 20;
@@ -159,9 +159,10 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   power *= abilityPowerMod(c, t, mv, b, type);
   power *= powerModTokoharu(b, c, t, mv, type);
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
-  if (item?.held === 'muscle_band' && phys) power *= 1.1;
-  if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
-  if (item?.held === 'punch_glove' && mv.flags?.includes('punch')) power *= 1.15;
+  if (item?.held === 'muscle_band' && phys) power *= 1.15;
+  if (item?.held === 'wise_glasses' && !phys) power *= 1.15;
+  if (item?.held === 'punch_glove' && mv.flags?.includes('punch')) power *= 1.2;
+  if (item?.held === 'throat_spray' && mv.flags?.includes('sound')) power *= 1.1;
   if (mv.special === 'focus_fire' && b.isDouble) {
     const ally = b.allyOf(c);
     if (ally?.v.allyHitTarget && ally.v.allyHitTarget.side === t.side && ally.v.allyHitTarget.slot === t.slot) power *= 1.3;
@@ -251,13 +252,15 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
     other *= defenseModV2(b, t, eff);
   }
   other *= defenseModTokoharu(c, t, eff);
+  if (t.v.ejectGuard) other *= 0.85;
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
-  if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
+  if (item?.held === 'expert_belt' && eff > 1) other *= 1.25;
   if (item?.held === 'life_orb') other *= 1.3;
   if (item?.held === 'metronome' && c.v.metronomeMove === mv.id && (c.v.metronomeCount ?? 0) > 0) {
     other *= 1 + 0.2 * Math.min(5, c.v.metronomeCount!);
   }
   if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type) other *= 0.5;
+  if (eff > 1 && tItem?.held === 'weakness_policy') other *= 0.85;
   dmg = roundHalfDown(dmg * other);
   return { damage: Math.max(1, dmg), eff };
 }

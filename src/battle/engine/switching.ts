@@ -3,6 +3,7 @@
  */
 import { ABILITIES } from '../../data/abilities';
 import { spriteOf } from '../../data/forms';
+import { ITEMS } from '../../data/items';
 import type { Terrain, Weather } from '../../data/schema';
 import { effectiveness } from '../../data/types';
 import { calcStats, displayName, expProgress, isFainted, speciesOf } from '../../game/monster';
@@ -32,6 +33,11 @@ export function sendOut(b: Battle, side: Side, index: number, effects = true, sl
     b.sides[side].shellGuardNext = false;
     c.v.shellGuard = true;
     b.msg(`${displayName(c.mon)}は うすい からに つつまれた！`);
+  }
+  if (b.sides[side].ejectGuardNext) {
+    b.sides[side].ejectGuardNext = false;
+    c.v.ejectGuard = true;
+    b.msg(`${displayName(c.mon)}は おいかぜの まもりに つつまれた！`);
   }
   b.shownMons.add(c.mon.uid);
   if (b.isDouble) markParticipants(b);
@@ -97,14 +103,16 @@ function hazardDamage(b: Battle, c: Combatant): void {
   const h = sd.hazards;
   if (hazardsV2(b, c)) return;
   const fogMod = b.field.weather === 'fog' ? 0.5 : 1;
+  const cloakMod = c.mon.item && ITEMS[c.mon.item]?.held === 'covert_cloak' ? 0.5 : 1;
+  const hazMod = fogMod * cloakMod;
   if (h.rocks && c.ability !== 'magic_guard') {
     const mult = effectiveness('rock', c.types);
-    damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult * fogMod) / 8)));
+    damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult * hazMod) / 8)));
     b.msg(`${b.nameOf(c)}に とがった いわが くいこんだ！`);
   }
   if (h.spikes && c.ability !== 'magic_guard' && grounded(c) && !isFainted(c.mon)) {
     const frac = h.spikes === 1 ? 1 / 8 : h.spikes === 2 ? 1 / 6 : 1 / 4;
-    damage(b, c, Math.max(1, Math.floor(c.stats.hp * frac * fogMod)));
+    damage(b, c, Math.max(1, Math.floor(c.stats.hp * frac * hazMod)));
     b.msg(`${b.nameOf(c)}は とげを ふんで しまった！`);
   }
   if (h.tspikes && grounded(c) && !isFainted(c.mon)) {

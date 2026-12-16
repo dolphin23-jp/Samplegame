@@ -473,7 +473,7 @@ describe('ダブルの トレーナー（world/trainers/doubles.ts）', () => {
       }
       // ずっと 強い 相手との ダブルが 最後まで すすむ
       const r = seeded(5);
-      const strong = ['hibanagiri', 'narukamo', 'oobake'].map((sp) => createMonster(sp, 90, { shinyChance: 0, rng: r }));
+      const strong = ['hibanagiri', 'narukamo', 'oobake'].map((sp) => createMonster(sp, 95, { shinyChance: 0, rng: r }));
       const res = simulateBattle(strong, party, { rng: seeded(7), levelA: 2, levelB: t.ai ?? 0, maxTurns: 200, battle: { format: 'double' } });
       expect(res.battle.phase).toBe('end');
       expect(res.winner).toBe(0);

@@ -16,8 +16,15 @@ import { TSUWAMONO2_FACILITY_DOUBLE_SETS, TSUWAMONO2_FACILITY_SETS } from './fac
 /** 施設の なまえ（会話・看板・トレーナーカード） */
 export const FACILITY_NAME = 'かざしるべの やかた';
 
-/** 出せない 種族（ちからが ずばぬけた 伝説・幻。ほかの 伝説・準伝説は 出せる） */
-export const FACILITY_BANNED: readonly string[] = ['amakakeru', 'tsuchinomiya', 'kakehashi', ...TOKOHARU_BANNED_LEGENDS];
+/** ミハテ図鑑の 禁止伝説・幻 3 種（標準ルール・ミハテルール共通で出禁） */
+export const MIHATE_RULE_BANNED: readonly string[] = ['hitoyojima', 'ishibumi', 'amanoseki'];
+
+/** 出せない 種族（ちからが ずばぬけた 伝説・幻 12 種。ほかの 伝説・準伝説は 出せる） */
+export const FACILITY_BANNED: readonly string[] = [
+  'amakakeru', 'tsuchinomiya', 'kakehashi',
+  ...MIHATE_RULE_BANNED,
+  ...TOKOHARU_BANNED_LEGENDS,
+];
 
 /** どりょくちの ふりかた（H=HP A=こうげき B=ぼうぎょ C=とくこう D=とくぼう S=すばやさ。252+252+4） */
 export type EvSpread = 'AS' | 'CS' | 'HA' | 'HC' | 'HB' | 'HD';
@@ -180,7 +187,7 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(5, 'raiseki', 'rock_head', 'spike_helmet', 'ゆうかん', 'HA', ['inochigake_zutsuki', 'raikou_tosshin', 'ooyure', 'shibire_nami']),
   S(5, 'tsurugiuo', 'inner_focus', 'one_scarf', 'ようき', 'AS', ['zenryoku_randa', 'mizukiri_yaiba', 'kururin_turn', 'hyouga_otoshi']),
   S(5, 'shiokaze', 'swift_swim', 'one_scarf', 'おくびょう', 'CS', ['hoshifuru_ryuu', 'uminari_ikari', 'shimikomu_reiki', 'reiki_beam']),
-  S(5, 'oboromusha', 'sturdy', 'endure_sash', 'ようき', 'AS', ['zenryoku_randa', 'shinobiyori', 'mochimono_otoshi', 'isami_mai']),
+  S(5, 'oboromusha', 'mold_breaker', 'endure_sash', 'ようき', 'AS', ['zenryoku_randa', 'shinobiyori', 'mochimono_otoshi', 'isami_mai']),
   S(5, 'oboromusha', 'justified', 'one_scarf', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'mochimono_otoshi', 'tetsukabuto_zutsuki']),
   S(5, 'shinkaiou', 'intimidate', 'full_berry', 'ようき', 'AS', ['mizukiri_yaiba', 'mochimono_otoshi', 'shibuki_dash', 'ten_ni_noboru_mai']),
   S(5, 'shinkaiou', 'strong_jaw', 'one_scarf', 'ようき', 'AS', ['garigari_kajiri', 'uzushio_kiba', 'mizukiri_yaiba', 'kururin_turn']),
@@ -197,7 +204,7 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(5, 'kagamimori', 'justified', 'endure_sash', 'いじっぱり', 'HA', ['hagane_dekopin', 'otenba_rush', 'dosshiri_press', 'isami_mai']),
   S(5, 'kagamimori', 'clear_body', 'wide_lens', 'いじっぱり', 'HA', ['nagareboshi_punch', 'otenba_rush', 'togari_iwa', 'hirameki_zutsuki']),
   S(5, 'kumoei', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'hane_tatamu', 'fukai_kokyuu']),
-  S(5, 'kumoei', 'pressure', 'one_scarf', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'oonami_zabun', 'hibikiwataru_koe']),
+  S(5, 'kumoei', 'wind_keeper', 'one_scarf', 'おくびょう', 'CS', ['kokoro_oonami', 'ookaze_uzu', 'oonami_zabun', 'hibikiwataru_koe']),
   // ---- ミハテ勢・戦闘特化セット（ランク 2〜5）
   S(3, 'nebukuro_mihate', 'huge_power', 'heavy_boots', 'いじっぱり', 'HA', ['subayai_tsurara', 'bikkuri_pachin', 'ikitsugi_punch', 'isami_mai']),
   S(2, 'shiomachi', 'guts', 'ember_orb', 'ようき', 'AS', ['mizukiri_yaiba', 'shunkan_jab', 'ooyure', 'isami_mai']),
@@ -241,7 +248,7 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(4, 'nebukuro_mihate', 'huge_power', 'loaded_dice', 'いじっぱり', 'HA', ['tsurara_renda', 'subayai_tsurara', 'ikitsugi_punch', 'hitoyasumi']),
   S(5, 'chisouryuu', 'chisou_no_yoroi', 'weakness_policy', 'いじっぱり', 'HA', ['dansou_zure', 'ooyure', 'ten_ni_noboru_mai', 'dosshiri_press']),
   S(5, 'chisouryuu', 'rough_skin', 'clear_amulet', 'ようき', 'AS', ['dansou_zure', 'ooyure', 'yakeishi_nage', 'isami_mai']),
-  S(5, 'hoshiyomi', 'tensoku', 'covert_cloak', 'おくびょう', 'CS', ['yozora_no_shirube', 'kokoro_oonami', 'hisohiso_sakusen', 'fukai_kokyuu']),
+  S(5, 'hoshiyomi', 'tensoku', 'endure_sash', 'おくびょう', 'CS', ['yozora_no_shirube', 'fushigina_katamari', 'yakiharai', 'hisohiso_sakusen']),
   S(5, 'kenkadako', 'aerilate', 'one_scarf', 'ようき', 'AS', ['masshigura', 'zenryoku_randa', 'iwahada_keri', 'mochimono_otoshi']),
   ...TOKOHARU_FACILITY_SETS,
   ...TSUWAMONO_FACILITY_SETS,
@@ -457,7 +464,6 @@ export const FACILITY_MASTER = {
  * あいては FACILITY_SETS・FACILITY_DOUBLE_SETS の うち ミハテ図鑑に いる 種族の もの。あるじ ミカゼの てもちも ミハテの 種族で くみなおす
  * （どれも 上の くみあわせと おなじ もの。わざは tests/facility.test.ts で たしかめる）。
  */
-export const MIHATE_RULE_BANNED: readonly string[] = ['hitoyojima', 'ishibumi', 'amanoseki'];
 export const FACILITY_MASTER_MIHATE = {
   silver: [
     S(5, 'raiun', 'drizzle', 'moss', 'ひかえめ', 'CS', ['ooikazuchi', 'oonami_zabun', 'ookaze_uzu', 'hane_tatamu']),

@@ -323,12 +323,12 @@ describe('第 3 幕の 特性', () => {
     expect(anchored(b, b.player)).toBe(false);
   });
 
-  it('てんそく: 夜は わざが 1.2 倍、めいちゅうが さがらない', () => {
+  it('てんそく: 常時 1.1 倍・夜は 1.25 倍、めいちゅうが さがらない', () => {
     const n = battle([mon('hoshiyomi', 50, ['nokake'], { ability: 'tensoku' })], [mon('kayane', 30, ['nokake'])], { time: 'night' });
-    expect(abilityPowerMod(n.player, n.enemy, MOVES.nokake, n, 'normal')).toBeCloseTo(1.2);
+    expect(abilityPowerMod(n.player, n.enemy, MOVES.nokake, n, 'normal')).toBeCloseTo(1.25);
     expect(boost(n, n.player, { acc: -1 }, false, n.enemy)).toBe(false);
     const d = battle([mon('hoshiyomi', 50, ['nokake'], { ability: 'tensoku' })], [mon('kayane', 30, ['nokake'])], { time: 'day' });
-    expect(abilityPowerMod(d.player, d.enemy, MOVES.nokake, d, 'normal')).toBe(1);
+    expect(abilityPowerMod(d.player, d.enemy, MOVES.nokake, d, 'normal')).toBeCloseTo(1.1);
   });
 
   it('かんもん: 相手が 交代で 出てくると その すばやさ -1（戦闘の はじめは なし）', () => {

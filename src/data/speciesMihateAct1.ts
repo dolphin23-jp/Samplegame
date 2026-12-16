@@ -95,7 +95,7 @@ export const MIHATE_SPECIES_ACT1: SpeciesData[] = [
   },
   // ───────── 体験版の 系統の 新しい 進化（§2.5）─────────
   {
-    id: 'kenkadako', num: 215, name: 'ケンカダコ', types: ['flying', 'fighting'], base: [72, 126, 72, 52, 78, 130],
+    id: 'kenkadako', num: 215, name: 'ケンカダコ', types: ['flying', 'fighting'], base: [80, 118, 72, 52, 78, 130],
     abilities: ['inner_focus', 'limber'], hidden: 'aerilate', catchRate: 45, expYield: 230, growth: 'medium_fast', evYield: { atk: 2, spe: 1 },
     prevo: 'yakkodako', style: 'physical', coverage: ['rock', 'dark'], habitat: ['field', 'sky'], rarity: 'rare',
     eggMoves: ['bikkuri_pachin', 'subashiko_attack', 'masshigura', 'iwahada_keri', 'isami_mai'],

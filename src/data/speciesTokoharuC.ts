@@ -24,7 +24,7 @@ export const TOKOHARU_SPECIES_C: SpeciesData[] = [
     art: 'A sturdy armored adolescent dragon with layered gunmetal-and-silver scales, glowing blue chest forge-core, and confident horned crest.',
   },
   {
-    id: 'ryuugane', num: 335, name: 'リュウガネ', types: ['dragon', 'steel'], base: [84, 106, 118, 108, 96, 88],
+    id: 'ryuugane', num: 335, name: 'リュウガネ', types: ['dragon', 'steel'], base: [90, 96, 118, 116, 96, 84],
     abilities: ['iron_core', 'rust_coat'], hidden: 'clear_body', catchRate: 45, expYield: 270, growth: 'slow', evYield: { def: 2, spa: 1 },
     prevo: 'kaganeryu', style: 'mixed', coverage: ['ground', 'electric'], habitat: ['mountain', 'cave'], rarity: 'rare',
     eggMoves: ['tetsudaku_yari', 'suigin_shower', 'ryuu_todoroki', 'nitou_no_mai', 'dosshiri_press'],
@@ -350,7 +350,7 @@ export const TOKOHARU_SPECIES_C: SpeciesData[] = [
     art: 'A radiant spring wind deity shaped like a soaring sakura-and-ivory phoenix-deer with flowing pastel-pink breeze ribbons and golden antlers.',
   },
   {
-    id: 'natsuboshi', num: 374, name: 'ナツボシ', types: ['fire', 'electric'], base: [96, 106, 98, 96, 74, 110],
+    id: 'natsuboshi', num: 374, name: 'ナツボシ', types: ['fire', 'electric'], base: [92, 114, 90, 108, 70, 106],
     abilities: ['star_charge'], hidden: 'dual_craft', catchRate: 3, expYield: 261, growth: 'slow', evYield: { spe: 3 },
     style: 'mixed', coverage: ['fighting', 'steel'], habitat: ['special'], rarity: 'special',
     eggMoves: ['hinoko_bashiri', 'raika_no_tsuchi', 'inazuma_gaeri', 'uraomote_giri', 'nitou_no_mai'],
