@@ -218,6 +218,15 @@ const BASE: ItemData[] = [
   I({ id: 'tm_defog', name: 'まきもの そらそうじ', pocket: 'tm', price: 3000, tmMove: 'sora_souji', desc: 'そらそうじを おぼえさせる まきもの。 しかけと かべと きりを はらう。' }),
   I({ id: 'tm_wisp', name: 'まきもの ゆらめくひだま', pocket: 'tm', price: 3000, tmMove: 'yurameku_hidama', desc: 'ゆらめくひだまを おぼえさせる まきもの。 あいてを やけどに する。' }),
   I({ id: 'tm_twave', name: 'まきもの しびれなみ', pocket: 'tm', price: 3000, tmMove: 'shibire_nami', desc: 'しびれなみを おぼえさせる まきもの。 あいてを まひに する。' }),
+  // ---- ダブル戦術 まきもの
+  I({ id: 'tm_allyswitch', name: 'まきもの ばしょがえ', pocket: 'tm', price: 3000, tmMove: 'bashogae', desc: 'ばしょがえを おぼえさせる まきもの。 ダブルで みかたと たちいちを いれかえる。' }),
+  I({ id: 'tm_fastguard', name: 'まきもの はやわざガード', pocket: 'tm', price: 3000, tmMove: 'hayawaza_guard', desc: 'はやわざガードを おぼえさせる まきもの。 みかたへの せんせいわざを ふせぐ。' }),
+  I({ id: 'tm_coaching', name: 'まきもの かけごえコーチ', pocket: 'tm', price: 3000, tmMove: 'kakegoe_coach', desc: 'かけごえコーチを おぼえさせる まきもの。 みかたの こうげきと ぼうぎょを あげる。' }),
+  I({ id: 'tm_lifedew', name: 'まきもの いのちのしずく', pocket: 'tm', price: 3000, tmMove: 'inochi_shizuku', desc: 'いのちのしずくを おぼえさせる まきもの。 じぶんと みかたの HPを かいふく。' }),
+  I({ id: 'tm_pollenpuff', name: 'まきもの おすそわけだま', pocket: 'tm', price: 3000, tmMove: 'osusowake_dama', desc: 'おすそわけだまを おぼえさせる まきもの。 あいてに こうげき、みかたは かいふく。' }),
+  I({ id: 'tm_afteryou', name: 'まきもの さきゆずり', pocket: 'tm', price: 3000, tmMove: 'sakiyuzuri', desc: 'さきゆずりを おぼえさせる まきもの。 みかたを すぐ うごかせる。' }),
+  I({ id: 'tm_psychup', name: 'まきもの てをとりあう', pocket: 'tm', price: 3000, tmMove: 'te_wo_toriau', desc: 'てをとりあうを おぼえさせる まきもの。 みかたの のうりょくアップを きょうゆう。' }),
+  I({ id: 'tm_focusfire', name: 'まきもの れんけいアタック', pocket: 'tm', price: 3000, tmMove: 'renkei_attack', desc: 'れんけいアタックを おぼえさせる まきもの。 みかたと しゅうちゅうこうげきで 1.3ばい。' }),
 ];
 
 /** タイプ強化の持ち物（そのタイプの技が 1.2 倍） */

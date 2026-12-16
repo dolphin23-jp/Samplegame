@@ -4,6 +4,7 @@
  */
 import { displayName, isFainted } from '../../game/monster';
 import { throwBall, tryRun, useItemInBattle } from './actions';
+import { flushEjectPack } from './attack';
 import { chooseEnemyAction, chooseEnemyReplacement } from './ai';
 import { chooseDoubleActions, choosePartnerActions, chooseReplacementDouble } from './aiDouble';
 import type { Battle } from './battle';
@@ -102,6 +103,7 @@ function submitDouble(b: Battle, acts: (Action | null)[]): BattleEvent[] {
   const list: { side: Side; action: Action; c: Combatant }[] = [];
   for (const side of [0, 1] as Side[]) {
     b.sides[side].spreadGuard = false;
+    b.sides[side].fastGuard = false;
     b.sides[side].slots.forEach((c, slot) => {
       if (!c || isFainted(c.mon)) return;
       const pick = side === 1 ? foeActs[slot] : partnerActs && b.slotOwner(0, slot) === 1 ? partnerActs[slot] : acts[slot];
@@ -112,6 +114,7 @@ function submitDouble(b: Battle, acts: (Action | null)[]): BattleEvent[] {
       c.v.flinch = false;
       c.v.cheer = false;
       c.v.drawFire = false;
+      c.v.allyHitTarget = null;
       c.v.turnsOut++;
       list.push({ side, action, c });
     });
@@ -236,6 +239,7 @@ function doAction(b: Battle, side: Side, a: Action, c: Combatant = b.sides[side]
     case 'switch':
       if (b.isDouble && !b.benchOf(side, c.slot).includes(a.to)) return; // もう 場に いる・たおれた・ほかの トレーナーの モンスター
       switchTo(b, side, a.to, true, false, c.slot);
+      flushEjectPack(b);
       return;
     case 'run':
       if (side === 1) { // うろつく 野生が にげる（wildFleeAction）

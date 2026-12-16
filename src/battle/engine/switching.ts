@@ -8,7 +8,7 @@ import { effectiveness } from '../../data/types';
 import { calcStats, displayName, expProgress, isFainted, speciesOf } from '../../game/monster';
 import type { Battle } from './battle';
 import { grounded, hasAirBalloon, other } from './calc';
-import { boost, damage, pos, pushHp, setTerrain, setWeather, tryStatus } from './effects';
+import { boost, checkRoomService, damage, pos, pushHp, setTerrain, setWeather, tryStatus } from './effects';
 import { checkFaints } from './faint';
 import { entryV2, hazardsV2 } from './mihate';
 import { foeEntryAct3 } from './mihateAct3';
@@ -149,6 +149,7 @@ export function entryEffectsOf(b: Battle, c: Combatant | null): void {
     case 'pressure': b.reveal(c); b.msg(`${b.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
     default: entryV2(b, c);
   }
+  checkRoomService(b, c);
 }
 
 /** 相手（場に いて たおれていない。シングルは 正面の 1 体） */
