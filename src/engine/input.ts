@@ -39,6 +39,10 @@ export class Input {
 
   constructor() {
     window.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable || target.closest?.('.dbg-wrap, .dlg-wrap'))) {
+        return;
+      }
       const b = KEYMAP[e.code];
       if (!b) return;
       e.preventDefault();

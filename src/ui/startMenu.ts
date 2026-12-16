@@ -26,8 +26,10 @@ import { MapScene } from './regionMap';
 import { campaignQuests, goalsNow, goalText } from '../script/quests';
 import { CAMPAIGNS } from '../world';
 import { wrapText } from './summary';
+import { isDebugMode, setDebugMode } from '../game/debugSpawn';
+import { openDebugSpawner } from './debugSpawner';
 
-type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'map' | 'quests' | 'card' | 'report' | 'settings' | 'data' | 'close';
+type EntryId = 'dex' | 'party' | 'box' | 'bag' | 'map' | 'quests' | 'card' | 'report' | 'settings' | 'data' | 'debug' | 'close';
 interface Entry { id: EntryId; label: string }
 
 /** 前に選んだ項目（次に開いたとき、そこにカーソルを置く） */
@@ -38,6 +40,9 @@ export class StartMenu extends Scene {
   private entries: Entry[] = [];
   /** レポートを書くかたずねている間は、左上に記録の内容を出す */
   private reportInfo = false;
+  /** 時計バッジの連続タップ回数（iPad 等で URL を触らずデバッグモードを切替するための隠しトグル） */
+  private clockTaps = 0;
+  private lastClockTapFrame = -999;
 
   constructor(game: Game, private field: FieldScene) {
     super(game);
@@ -63,8 +68,9 @@ export class StartMenu extends Scene {
       { id: 'report', label: 'レポート' },
       { id: 'settings', label: 'せってい' },
       { id: 'data', label: 'データ' },
-      { id: 'close', label: 'とじる' },
     );
+    if (isDebugMode()) list.push({ id: 'debug', label: 'デバッグ' });
+    list.push({ id: 'close', label: 'とじる' });
     const want = keep ?? this.entries[this.cursor]?.id;
     this.entries = list;
     this.cursor = Math.max(0, list.findIndex((e) => e.id === want));
@@ -74,14 +80,34 @@ export class StartMenu extends Scene {
     this.refresh();
   }
 
+  /** デバッグ項目で 12 行になるときだけ少し詰めて 360px の画面に収める */
+  private rowH(): number {
+    return this.entries.length > 11 ? 27 : MENU_ROW;
+  }
+
   private box() {
     const w = Math.max(160, ...this.entries.map((e) => this.game.font.measure(e.label) + 48));
-    return { x: W - w - 8, y: 8, w, h: MENU_ROW * this.entries.length + 16 };
+    return { x: W - w - 8, y: 8, w, h: this.rowH() * this.entries.length + 16 };
   }
 
   private close(): void {
     this.game.audio.sfx('cancel');
     this.game.scenes.pop();
+  }
+
+  private tapClockBadge(): void {
+    const g = this.game;
+    if (g.frame - this.lastClockTapFrame > 180) this.clockTaps = 0;
+    this.lastClockTapFrame = g.frame;
+    this.clockTaps++;
+    if (this.clockTaps >= 5) {
+      this.clockTaps = 0;
+      const next = !isDebugMode();
+      setDebugMode(next);
+      g.audio.sfx('confirm');
+      g.toast(next ? 'デバッグモード ON（メニューから モンスターせいせい 可）' : 'デバッグモード OFF');
+      this.refresh();
+    }
   }
 
   update(): void {
@@ -98,6 +124,12 @@ export class StartMenu extends Scene {
     if (inp.pressed('a')) { this.choose(this.entries[this.cursor].id); return; }
     const b = this.box();
     g.hits.add('menu:box', b, { highlight: false, tap: () => undefined });
+    if (!this.reportInfo) {
+      g.hits.add('menu:clock', { x: Math.max(8, b.x - 168), y: b.y, w: 164, h: 36 }, {
+        highlight: false,
+        tap: () => this.tapClockBadge(),
+      });
+    }
     for (let i = 0; i < n; i++) {
       g.hits.add(`menu:${this.entries[i].id}`, this.row(i), {
         tap: () => selectOrConfirm(g, i, this.cursor, (k) => { this.cursor = k; }, (k) => this.choose(this.entries[k].id)),
@@ -108,7 +140,8 @@ export class StartMenu extends Scene {
 
   private row(i: number) {
     const b = this.box();
-    return { x: b.x + 6, y: b.y + 8 + i * MENU_ROW, w: b.w - 12, h: MENU_ROW };
+    const rh = this.rowH();
+    return { x: b.x + 6, y: b.y + 8 + i * rh, w: b.w - 12, h: rh };
   }
 
   private say(text: string, onDone?: () => void): void {
@@ -130,6 +163,7 @@ export class StartMenu extends Scene {
       case 'report': this.report(); break;
       case 'settings': g.scenes.push(new SettingsScene(g, this.field)); break;
       case 'data': this.dataDialog(); break;
+      case 'debug': void openDebugSpawner(g).then(() => this.refresh()); break;
       case 'close': g.scenes.pop(); break;
     }
   }
@@ -189,9 +223,10 @@ export class StartMenu extends Scene {
     const f = this.game.font;
     const b = this.box();
     drawWindow(ctx, b.x, b.y, b.w, b.h);
+    const textOffset = this.rowH() < MENU_ROW ? 5 : 6;
     this.entries.forEach((e, i) => {
-      const y = this.row(i).y + 6;
-      f.draw(ctx, e.label, b.x + 30, y, UI.text, UI.shadow);
+      const y = this.row(i).y + textOffset;
+      f.draw(ctx, e.label, b.x + 30, y, e.id === 'debug' ? UI.accent : UI.text, UI.shadow);
       if (i === this.cursor) drawCursor(ctx, b.x + 14, y);
     });
     if (this.reportInfo) this.drawReportInfo(ctx);

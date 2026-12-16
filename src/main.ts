@@ -16,6 +16,8 @@ import { APP_BUILD, check, hardReload, onUpdateReady, startUpdates } from './eng
 import { questHooks } from './game/quests';
 import { worldEnv } from './game/weather';
 import { currentClock } from './game/clock';
+import { attachDebugApi, isDebugMode } from './game/debugSpawn';
+import { closeDebugSpawner, isDebugSpawnerOpen, openDebugSpawner } from './ui/debugSpawner';
 
 // 依頼の 時間帯・天気・日替わりの 条件は フィールドの とけいと 天気で（game/quests.ts の questHooks）
 questHooks.time = () => worldEnv().time;
@@ -70,9 +72,10 @@ async function boot(): Promise<void> {
   for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) document.addEventListener(ev, unlock, { capture: true });
 
   // 画面のタッチ → ゲーム座標のジェスチャー。ゲーム画面の外（レターボックス）も 会話を送るなどに使う。
-  // 画面の操作ボタンとダイアログの上は のぞく
+  // 画面の操作ボタンとダイアログ・デバッグ画面の上は のぞく
   const toGame = (e: PointerEvent) => clientToGame(e.clientX, e.clientY, canvas.getBoundingClientRect(), W, H);
-  const skip = (e: PointerEvent) => !!(e.target as Element | null)?.closest?.('.touch-root, .dlg-wrap');
+  const skip = (e: PointerEvent) => !!(e.target as Element | null)?.closest?.('.touch-root, .dlg-wrap, .dbg-wrap');
+  const inDebugOverlay = (e: Event) => !!(e.target as Element | null)?.closest?.('.dbg-wrap');
   window.addEventListener('pointerdown', (e) => {
     if (skip(e) || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const p = toGame(e);
@@ -82,10 +85,10 @@ async function boot(): Promise<void> {
   window.addEventListener('pointermove', (e) => { const p = toGame(e); input.pointerMove(e.pointerId, p.x, p.y); });
   window.addEventListener('pointerup', (e) => { const p = toGame(e); input.pointerUp(e.pointerId, p.x, p.y); });
   window.addEventListener('pointercancel', (e) => { input.pointerUp(e.pointerId, 0, 0, true); });
-  // iOS のピンチ拡大・ダブルタップ拡大・スクロールを防ぐ
+  // iOS のピンチ拡大・ダブルタップ拡大・スクロールを防ぐ（デバッグ生成パネル内はスクロールを許可）
   document.addEventListener('gesturestart', (e) => e.preventDefault());
-  document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
-  document.addEventListener('dblclick', (e) => e.preventDefault());
+  document.addEventListener('touchmove', (e) => { if (!inDebugOverlay(e)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', (e) => { if (!inDebugOverlay(e)) e.preventDefault(); });
 
   audio.preload(['wild_battle', 'route1']);
   game.scenes.push(new TitleScene(game));
@@ -127,6 +130,16 @@ async function boot(): Promise<void> {
   };
   requestAnimationFrame(loop);
   (window as unknown as { __game: Game }).__game = game;
+  // デバッグ検証用モンスター生成 API（__game.debug.openSpawner / spawn / heal / setLevel / enable / disable）
+  attachDebugApi(game as Game & { debug?: Record<string, unknown> }, () => { void openDebugSpawner(game); });
+  // デバッグモード中は F9 キーでいつでもモンスター生成パネルを開閉（ストーリー進行中）
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'F9' || !isDebugMode()) return;
+    if (game.scenes.bottom instanceof TitleScene) return;
+    e.preventDefault();
+    if (isDebugSpawnerOpen()) closeDebugSpawner();
+    else void openDebugSpawner(game);
+  });
   // 更新の しらべ（tools/dev/updatecheck.mjs・こまった ときの コンソール用）
   (window as unknown as { __update: object }).__update = { build: APP_BUILD, check, hardReload };
   // 開発サーバーの ときだけ: 大きな 試しの マップに 入る（src/dev/bigMap.ts。本番の ビルドには 入らない）

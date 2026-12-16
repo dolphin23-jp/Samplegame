@@ -166,7 +166,8 @@ export function installTimeDebug(game: Game): void {
       return f ? { day: f.time.day, minute: f.time.minute, ...worldEnv(), area: f.map?.def.area ?? null } : null;
     },
   };
-  (game as Game & { debug?: typeof debug }).debug = debug;
+  const g = game as Game & { debug?: Record<string, unknown> };
+  g.debug = { ...(g.debug ?? {}), ...debug };
   try {
     const q = new URLSearchParams(location.search);
     const time = q.get('time')?.match(/^(\d{1,2}):?(\d{2})?$/);
