@@ -598,6 +598,22 @@ export interface FacilitySave {
   ribbons?: Record<string, string[]>;
   /** オールスターとうぎじょう（PWT）の記録（src/game/tournament.ts） */
   pwt?: Record<string, { single: number; double: number }>;
+  /** 6→3 見せ合いランクバトルの記録（src/game/ranked.ts） */
+  ranked?: {
+    rating: number;
+    peakRating: number;
+    wins: number;
+    losses: number;
+    lastOpponentId?: string;
+    history: {
+      opponentId: string;
+      opponentName: string;
+      archetype: string;
+      won: boolean;
+      delta: number;
+      ratingAfter: number;
+    }[];
+  };
 }
 
 const newRecord = (): FacilityRecord => ({ best: 0, last: 0, master: { silver: { wins: 0, losses: 0 }, gold: { wins: 0, losses: 0 } } });

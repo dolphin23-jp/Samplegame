@@ -240,5 +240,52 @@ html, body {
   .dbg-panel { height: 96vh; }
   .dbg-body { grid-template-columns: 1fr; grid-template-rows: minmax(190px, 38%) 1fr; }
   .dbg-left { border-right: none; border-bottom: 1px solid #2b334c; }
-  .dbg-two-col, .dbg-moves-preview, .dbg-custom-moves { grid-template-columns: 1fr; }
+  .dbg-two-col, .dbg-moves-preview, .dbg-custom-moves, .dbg-fac-grid, .dbg-opp-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- デバッグ：タブ＆施設バトル検証 ---- */
+.dbg-tabs { display: flex; gap: 4px; margin-left: 6px; }
+.dbg-tab {
+  appearance: none; border: 1px solid #3f4e78; background: #161b2a; color: #b8c6e8;
+  border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: bold; cursor: pointer;
+}
+.dbg-tab:hover { background: #232c46; }
+.dbg-tab.on { background: #2f72d6; border-color: #6ea5fa; color: #fff; }
+
+.dbg-fac-pane {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 12px 14px;
+}
+.dbg-fac-grid { display: grid; grid-template-columns: minmax(280px, 44%) 1fr; gap: 12px; align-items: start; }
+.dbg-fac-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dbg-fac-team { display: flex; flex-direction: column; gap: 5px; }
+.dbg-fac-mon {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: #141928; border: 1px solid #2d3856; border-radius: 8px;
+  padding: 6px 8px; color: #eceff8; cursor: pointer;
+}
+.dbg-fac-mon:hover:not(:disabled) { background: #1e2740; }
+.dbg-fac-mon.on { background: #22345a; border-color: #66a0ff; }
+.dbg-fac-mon:disabled { opacity: 0.45; cursor: default; }
+.dbg-fac-mon-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dbg-fac-mon-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dbg-fac-order {
+  font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 999px;
+  background: #2b3859; color: #cfe0ff;
+}
+.dbg-fac-mon.on .dbg-fac-order { background: #2f72d6; color: #fff; }
+
+.dbg-rule-badge {
+  font-size: 11px; padding: 6px 9px; border-radius: 7px; font-weight: bold;
+}
+.dbg-rule-badge.ok { background: #163329; color: #8ff0c2; border: 1px solid #2a6e54; }
+.dbg-rule-badge.warn { background: #362816; color: #ffd48a; border: 1px solid #745526; }
+
+.dbg-opp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.dbg-opp-card {
+  display: flex; align-items: flex-start; gap: 7px;
+  background: #131826; border: 1px solid #2c3654; border-radius: 8px; padding: 6px 8px;
+}
+.dbg-opp-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dbg-opp-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.dbg-opp-moves { font-size: 10px; color: #c4d2f2; line-height: 1.35; }
