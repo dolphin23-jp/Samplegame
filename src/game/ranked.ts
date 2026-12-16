@@ -183,14 +183,20 @@ export function loadSamplePartyIntoSave(save: SaveData, team: RankedOpponentTeam
 }
 
 // ------------------------------------------------------------ マッチング
-/** 現在レートに応じて対戦相手を 1 チーム抽選する（前回と同じ相手を避ける） */
+/** 現在レートに応じて対戦相手を 1 チーム抽選する（直近対戦した相手を避ける） */
 export function pickRankedOpponent(
   playerRating: number,
   seed: number,
   lastOpponentId?: string,
+  recentOpponentIds?: readonly string[],
 ): RankedOpponentTeam {
   const rng = seededRng((seed >>> 0) || 1);
-  const candidates = ALL_RANKED_TEAMS.filter((t) => t.id !== lastOpponentId);
+  const avoid = new Set<string>(recentOpponentIds ?? []);
+  if (lastOpponentId) avoid.add(lastOpponentId);
+  let candidates = ALL_RANKED_TEAMS.filter((t) => !avoid.has(t.id));
+  if (!candidates.length && lastOpponentId) {
+    candidates = ALL_RANKED_TEAMS.filter((t) => t.id !== lastOpponentId);
+  }
   const pool = candidates.length ? candidates : [...ALL_RANKED_TEAMS];
 
   // プレイヤーレートに近い構築ほど当たりやすく、かつ上位帯にも挑戦できる重みづけ

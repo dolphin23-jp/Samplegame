@@ -5,6 +5,7 @@
  * - CPU はプレイヤーの 6 体を見せ合いで見たうえで、この 6 体から相性補完・シナジー・先発適性を評価して最適な 3 体を選出する。
  */
 import type { EvSpread, FacilitySet } from './facility';
+import { RANKED_EXTRA_TEAMS } from './rankedTeamsExtra';
 
 export type RankedRole = 'lead' | 'sweeper' | 'wall' | 'pivot' | 'weather' | 'breaker';
 
@@ -42,7 +43,7 @@ const M = (
   moves: string[],
 ): RankedMember => ({ tier: 5, role, species, ability, item, nature, ev, moves });
 
-export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [
+export const RANKED_CORE_TEAMS: readonly RankedOpponentTeam[] = [
   // 1. 王道対面スタン（マスター帯）
   {
     id: 'stan_royal',
@@ -826,6 +827,10 @@ export const RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = [
   },
 ];
 
-/** 既存の 16 構築＋公式サンプル 20 構築（計 36 構築）を統合したランク対戦全プール */
+/** 既存 16 構築＋多様化拡張 28 構築（計 44 構築）のラダー対戦相手プール */
+export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_CORE_TEAMS, ...RANKED_EXTRA_TEAMS];
+export { RANKED_EXTRA_TEAMS };
+
+/** ラダー 44 構築＋公式サンプル 20 構築（計 64 構築）を統合したランク対戦全プール */
 export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES];
 

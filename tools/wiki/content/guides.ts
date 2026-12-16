@@ -700,7 +700,7 @@ export const GUIDES: Guide[] = [
         ],
         text: [],
       },
-      { id: 'teams', title: 'レート戦の あいて', text: ['ランクマッチで であう 16の こうちく。'], auto: 'rankTeams' },
+      { id: 'teams', title: 'レート戦の あいて', text: ['ランクマッチで であう 44の こうちく（下の レンタル 20こうちくと あわせて ぜんぶで 64こうちく）。 つよい モンスターほど であう ことが おおく、 パーティに あわせて もちものや わざの 型も かわる。'], auto: 'rankTeams' },
       { id: 'rental', title: 'レンタル 6たい こうちく', text: ['かりて つかえる こうちく。 どれも あいてとしても でて くる。'], auto: 'rankRental' },
     ],
   },

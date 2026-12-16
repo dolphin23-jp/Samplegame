@@ -66,7 +66,8 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
   }
   const rk = getRanked(game.save);
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
-  const oppTeam = opts.opponent ?? pickRankedOpponent(rk.rating, seed, rk.lastOpponentId);
+  const recentIds = rk.history.slice(0, 3).map((h) => h.opponentId);
+  const oppTeam = opts.opponent ?? pickRankedOpponent(rk.rating, seed, rk.lastOpponentId, recentIds);
 
   const picked = await new Promise<Monster[] | null>((resolve) => {
     game.scenes.push(new TeamPreviewScene(game, {
@@ -241,25 +242,24 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
     }
 
     if (c === 2) {
-      // フリーマッチ: 全 36 構築を 5 グループから選択して練習
+      // フリーマッチ: 全 64 構築を 7 グループから選択して練習
+      const core = RANKED_TEAMS.slice(0, 16);
+      const extra = RANKED_TEAMS.slice(16);
+      const groups: { label: string; teams: readonly RankedOpponentTeam[] }[] = [
+        { label: `公式サンプル・王道＆環境最先端（${RANKED_SAMPLE_PARTIES.slice(0, 8).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(0, 8) },
+        { label: `公式サンプル・新鋭＆特性シナジー（${RANKED_SAMPLE_PARTIES.slice(8, 14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(8, 14) },
+        { label: `公式サンプル・重装＆サイクル軸（${RANKED_SAMPLE_PARTIES.slice(14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(14) },
+        { label: `マスター・王道スタン＆役割集中（${extra.slice(0, 8).length}構築）`, teams: extra.slice(0, 8) },
+        { label: `異戦術・脱出・毒菱・トリル・起点系（${extra.slice(8, 16).length}構築）`, teams: extra.slice(8, 16) },
+        { label: `新天候・フィールド・未開拓エース＆中堅（${extra.slice(16).length}構築）`, teams: extra.slice(16) },
+        { label: `基本アーキタイプ 16 構築（${core.length}構築）`, teams: core },
+      ];
       const group = await s.choose('どの 構築グループと れんしゅう しますか？', [
-        '公式サンプル・王道＆環境最先端（8構築）',
-        '公式サンプル・新鋭＆特性シナジー（6構築）',
-        '公式サンプル・重装＆サイクル軸（6構築）',
-        'マスター・スタン・サイクル系（8構築）',
-        '天候・トリル・フィールド・特殊系（8構築）',
+        ...groups.map((g) => g.label),
         'やめる',
       ]);
-      if (group < 0 || group > 4) continue;
-      const slice = group === 0
-        ? RANKED_SAMPLE_PARTIES.slice(0, 8)
-        : group === 1
-          ? RANKED_SAMPLE_PARTIES.slice(8, 14)
-          : group === 2
-            ? RANKED_SAMPLE_PARTIES.slice(14)
-            : group === 3
-              ? [RANKED_TEAMS[0], RANKED_TEAMS[1], RANKED_TEAMS[6], RANKED_TEAMS[8], RANKED_TEAMS[9], RANKED_TEAMS[14], RANKED_TEAMS[15], RANKED_TEAMS[7]]
-              : [RANKED_TEAMS[2], RANKED_TEAMS[3], RANKED_TEAMS[4], RANKED_TEAMS[5], RANKED_TEAMS[10], RANKED_TEAMS[11], RANKED_TEAMS[12], RANKED_TEAMS[13]];
+      if (group < 0 || group >= groups.length) continue;
+      const slice = groups[group].teams;
       const pickIdx = await s.choose(
         'たいせん する あいてを えらんで ください（レート変動なし）。',
         [...slice.map((t) => `${t.name}：${t.archetype} (R${t.rating})`), 'やめる'],
