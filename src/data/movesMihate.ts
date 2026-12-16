@@ -14,6 +14,7 @@ import { MOVES_MIHATE_ACT2 } from './movesMihateAct2';
 import { MOVES_MIHATE_ACT3 } from './movesMihateAct3';
 import { MOVES_MIHATE_SHARED } from './movesMihateShared';
 import { MOVES_TOKOHARU } from './movesTokoharu';
+import { MOVES_DOUBLES } from './movesDoubles';
 import type { MoveData } from './schema';
 
 export const MOVES_V2: MoveData[] = [
@@ -76,4 +77,5 @@ export const MOVES_V2: MoveData[] = [
   ...MOVES_MIHATE_ACT3,
   // 第 3 地方（トコハル）の 新しい 技（25 種。すべて extraOnly: true）
   ...MOVES_TOKOHARU,
+  ...MOVES_DOUBLES,
 ];

@@ -34,6 +34,7 @@ export function hasAirBalloon(L, c) {
 }
 const floating = (c) => (c.v.float ?? 0) > 0;
 export function grounded(L, c) {
+  if (c.mon.item && L.items[c.mon.item]?.held === 'iron_ball') return true;
   if (c.types.includes('flying') || floating(c) || hasAirBalloon(L, c)) return false;
   if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
   return true;
@@ -99,6 +100,7 @@ export function speedOf(L, b, c) {
     || (c.ability === 'sand_rush' && w === 'sand') || (c.ability === 'slush_rush' && w === 'snow')) s *= 2;
   s *= c.ability === 'kiri_oyogi' && w === 'fog' ? 2 : 1;
   if (c.mon.item && L.items[c.mon.item]?.held === 'choice_scarf') s = Math.floor(s * 1.5);
+  if (c.mon.item && L.items[c.mon.item]?.held === 'iron_ball') s = Math.floor(s * 0.5);
   if (b.sides[c.side].tailwind > 0) s *= 2;
   if (c.mon.status === 'par') s = Math.floor(s / 2);
   return s;
@@ -227,6 +229,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   if (item?.held === 'type_boost' && item.heldType === type) power *= 1.2;
   if (item?.held === 'muscle_band' && phys) power *= 1.1;
   if (item?.held === 'wise_glasses' && !phys) power *= 1.1;
+  if (item?.held === 'punch_glove' && mv.flags?.includes('punch')) power *= 1.15;
   const low = c.mon.hp * 3 <= c.stats.hp;
   if (low && ((ab === 'overgrow' && type === 'grass') || (ab === 'blaze' && type === 'fire') || (ab === 'torrent' && type === 'water') || (ab === 'swarm' && type === 'bug'))) power *= 1.5;
   if (c.v.flashFire && type === 'fire') power *= 1.5;
@@ -309,6 +312,7 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.2;
   if (item?.held === 'life_orb') other *= 1.3;
+  if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type) other *= 0.5;
   dmg = roundHalfDown(dmg * other);
   return { damage: Math.max(1, dmg), eff };
 }

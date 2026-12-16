@@ -177,6 +177,7 @@ export function confuse(b: Battle, t: Combatant): boolean {
 /** 能力ランクを変える。変化があれば true */
 export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, number>>, self: boolean, src?: Combatant): boolean {
   let any = false;
+  let dropped = false;
   for (const [k, d0] of Object.entries(bs) as [BoostKey, number][]) {
     let d = d0;
     if (!d) continue;
@@ -193,6 +194,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
     if (d === 0) { b.msg(`${b.nameOf(c)}の ${STAT_NAMES[k]}は もう ${d0 > 0 ? 'あがらない' : 'さがらない'}！`); continue; }
     c.boosts[k] = next;
     any = true;
+    if (d < 0) dropped = true;
     b.ev.push({ t: 'boost', ...pos(c), stat: k, delta: d });
     const deg = Math.abs(d) >= 3 ? 'ものすごく ' : Math.abs(d) === 2 ? 'ぐんと ' : '';
     b.msg(`${b.nameOf(c)}の ${STAT_NAMES[k]}が ${deg}${d > 0 ? 'あがった！' : 'さがった！'}`);
@@ -201,7 +203,32 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
       if (c.ability === 'competitive') { b.reveal(c); boost(b, c, { spa: 2 }, true); }
     }
   }
+  if (dropped && !isFainted(c.mon) && c.mon.item) {
+    const held = ITEMS[c.mon.item]?.held;
+    if (held === 'white_herb') {
+      let restored = false;
+      for (const k of Object.keys(c.boosts) as BoostKey[]) {
+        if (c.boosts[k] < 0) { c.boosts[k] = 0; restored = true; }
+      }
+      if (restored) {
+        c.mon.item = null;
+        b.msg(`${b.nameOf(c)}は しろいハーブで さがった のうりょくを もどした！`);
+      }
+    } else if (held === 'eject_pack') {
+      c.v.ejectPackPending = true;
+    }
+  }
   return any;
+}
+
+/** さかさまベル: さかさまのへやが 有効なら 消費して すばやさ -1 */
+export function checkRoomService(b: Battle, c: Combatant | null): void {
+  if (!c || isFainted(c.mon) || b.field.trickRoom <= 0) return;
+  if (c.mon.item && ITEMS[c.mon.item]?.held === 'room_service') {
+    c.mon.item = null;
+    b.msg(`${b.nameOf(c)}の さかさまベルが なった！`);
+    boost(b, c, { spe: -1 }, true);
+  }
 }
 
 /** 天気を変える（5 ターン。天気を のばす 持ち物なら 8 ターン）。fromMove は 技（失敗の言葉を出す） */
