@@ -5,7 +5,9 @@ import { ITEMS } from '../src/data/items';
 import { canLearnTm, eggMovesOf, learnsetOf } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
-import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../src/data/rankedTeams';
+import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../src/data/rankedTeams';
+import { RANKED_EMPIRICAL_RATINGS } from '../src/data/rankedRatings';
+import { EXTRA_COMPETITIVE_SETS } from '../src/data/rankedSets';
 import { SPECIES } from '../src/data/species';
 import {
   buildRankedOpponent,
@@ -18,6 +20,9 @@ import {
   preparePlayerRoster,
   RANKED_INIT_RATING,
   RANKED_LOSE_BP,
+  rankedAiLevelOf,
+  rankedNeutralIntro,
+  rankedNeutralTitle,
   rankTierOf,
   recordRankedResult,
   selectCpuThree,
@@ -27,12 +32,30 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 64 構築（ラダー 44 ＋公式サンプル 20 ＝ 384 体）が標準シングルルール・習得可能技・特性・もちもの重複なしをすべて満たす', () => {
-    expect(RANKED_TEAMS.length).toBe(44);
+  it('全 500 構築（代表 52 ＋公式サンプル 20 ＋多様化ラダー 428 ＝ 3,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
+    expect(RANKED_TEAMS.length).toBe(52);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(ALL_RANKED_TEAMS.length).toBe(64);
+    expect(RANKED_LADDER_POOL.length).toBe(428);
+    expect(ALL_RANKED_TEAMS.length).toBe(500);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
+
+    // 拡張セットライブラリ単体の合法性も検証
+    for (const m of EXTRA_COMPETITIVE_SETS) {
+      const sp = SPECIES[m.species];
+      expect(sp, `extraSet: unknown species ${m.species}`).toBeTruthy();
+      expect(banned.has(m.species), `extraSet: banned ${m.species}`).toBe(false);
+      expect(ITEMS[m.item], `extraSet: unknown item ${m.item}`).toBeTruthy();
+      const validAbilities = [...sp.abilities, ...(sp.hidden ? [sp.hidden] : [])];
+      expect(validAbilities, `extraSet: ${m.species} cannot have ${m.ability}`).toContain(m.ability);
+      expect(NATURE_BY_ID[m.nature], `extraSet: unknown nature ${m.nature}`).toBeTruthy();
+      expect(new Set(m.moves).size, `extraSet: ${m.species} dup moves`).toBe(4);
+      const learnable = new Set([...learnsetOf(sp).map(([, id]) => id), ...eggMovesOf(sp)]);
+      for (const mv of m.moves) {
+        expect(MOVES[mv], `extraSet: unknown move ${mv}`).toBeTruthy();
+        expect(learnable.has(mv) || canLearnTm(sp, mv), `extraSet: ${m.species} cannot learn ${mv}`).toBe(true);
+      }
+    }
 
     for (const t of ALL_RANKED_TEAMS) {
       expect(ids.has(t.id), `duplicate team id ${t.id}`).toBe(false);
@@ -110,7 +133,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(fullSave.party[0].species).toBe('ponha');
   });
 
-  it('CPU 6→3 選出 AI v2 は相手 6 体に応じた 3 体を選び、AI レベル 4 の対戦相手を構築する', () => {
+  it('CPU 6→3 選出 AI v2 は相手 6 体に応じた 3 体を選び、レート帯別 AI とネタバレ防止を適用する', () => {
     const playerRoster = [
       createMonster('oobake', 50, { item: 'moss' }),
       createMonster('hibanagiri', 50, { item: 'power_orb' }),
@@ -125,14 +148,36 @@ describe('6→3 ランクバトル（みせあい）', () => {
       expect(picked.length).toBe(3);
       expect(new Set(picked.map((x) => x.species)).size).toBe(3);
 
-      const opp = buildRankedOpponent(team, picked);
+      const opp = buildRankedOpponent(team, picked, { playerRating: 1850, hideSpoiler: true });
       expect(opp.trainer.ai).toBe(4);
       expect(opp.trainer.party.length).toBe(3);
       expect(opp.sets.length).toBe(3);
     }
 
-    // 雨パはマスター帯で雨始動（raiun）＋すいすいエースのシナジー選出を高評価する
+    // レート帯別 AI 強度（ブロンズ〜シルバー下位 AI2 / シルバー〜ゴールド AI3 / プラチナ〜マスター AI4）
+    expect(rankedAiLevelOf(1400)).toBe(2);
+    expect(rankedAiLevelOf(1499)).toBe(2);
+    expect(rankedAiLevelOf(1500)).toBe(3);
+    expect(rankedAiLevelOf(1649)).toBe(3);
+    expect(rankedAiLevelOf(1650)).toBe(4);
+    expect(rankedAiLevelOf(1900)).toBe(4);
+
+    // 試合前ネタバレ排除: 天候やトリルの肩書・開戦台詞が隠され、階級ベースの汎用肩書＆汎用台詞になる
     const rainTeam = RANKED_TEAMS.find((t) => t.id === 'rain_tempest')!;
+    const rainPicked = selectCpuThree(rainTeam, playerRoster, 1, 1850);
+    const hiddenOpp = buildRankedOpponent(rainTeam, rainPicked, { playerRating: 1520, hideSpoiler: true });
+    expect(hiddenOpp.trainer.ai).toBe(3);
+    expect(hiddenOpp.trainer.cls).toBe(`${rankedNeutralTitle(rainTeam.rating)} (R${rainTeam.rating})`);
+    expect(hiddenOpp.trainer.cls).not.toContain('てんこう');
+    expect(hiddenOpp.trainer.intro).toBe(rankedNeutralIntro(rainTeam.id));
+    expect(hiddenOpp.trainer.intro).not.toContain('あめ');
+
+    const bronzeOpp = buildRankedOpponent(rainTeam, rainPicked, { playerRating: 1420, hideSpoiler: false });
+    expect(bronzeOpp.trainer.ai).toBe(2);
+    expect(bronzeOpp.trainer.cls).toContain(rainTeam.cls);
+    expect(bronzeOpp.trainer.intro).toBe(rainTeam.intro);
+
+    // 雨パはマスター帯で雨始動（raiun）＋すいすいエースのシナジー選出を高評価する
     const fireHeavyPlayer = [
       createMonster('hibanagiri', 50),
       createMonster('enzan', 50),
@@ -141,9 +186,9 @@ describe('6→3 ランクバトル（みせあい）', () => {
       createMonster('hibanryu', 50),
       createMonster('yuagari', 50),
     ];
-    const rainPicked = selectCpuThree(rainTeam, fireHeavyPlayer, 1, 1850);
-    expect(rainPicked.some((m) => m.species === 'raiun')).toBe(true);
-    expect(rainPicked.some((m) => m.ability === 'swift_swim')).toBe(true);
+    const rainPickedVsFire = selectCpuThree(rainTeam, fireHeavyPlayer, 1, 1850);
+    expect(rainPickedVsFire.some((m) => m.species === 'raiun')).toBe(true);
+    expect(rainPickedVsFire.some((m) => m.ability === 'swift_swim')).toBe(true);
   });
 
   it('プレイヤーの 6 体登録チェックは元手持ちを汚さず Lv50 コピーを返し、ルール違反を検出する', () => {
@@ -206,13 +251,20 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(rankTierOf(1550).id).toBe('gold');
   });
 
-  it('パーティ多様性・型バリエーション: 6体完全一致構築がなく、高採用率モンスターは複数の型を持つ', () => {
-    const rosterSigs = new Set<string>();
+  it('パーティ多様性・型バリエーション: 完全クローン構築がなく、高採用率モンスターは多彩な型を持つ', () => {
+    const exactSigs = new Set<string>();
+    const rosterCounts = new Map<string, number>();
     const spStats = new Map<string, { count: number; sets: Set<string>; items: Set<string> }>();
     for (const t of ALL_RANKED_TEAMS) {
-      const sig = t.team.map((m) => m.species).sort().join('|');
-      expect(rosterSigs.has(sig), `duplicate 6-mon roster in ${t.id}`).toBe(false);
-      rosterSigs.add(sig);
+      const exactSig = t.team
+        .map((m) => `${m.species}|${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`)
+        .sort()
+        .join('##');
+      expect(exactSigs.has(exactSig), `duplicate exact 6-set team in ${t.id}`).toBe(false);
+      exactSigs.add(exactSig);
+      const rSig = t.team.map((m) => m.species).sort().join('|');
+      rosterCounts.set(rSig, (rosterCounts.get(rSig) ?? 0) + 1);
+      expect(rosterCounts.get(rSig)!, `too many identical 6-species rosters: ${rSig}`).toBeLessThanOrEqual(4);
       for (const m of t.team) {
         if (!spStats.has(m.species)) spStats.set(m.species, { count: 0, sets: new Set(), items: new Set() });
         const st = spStats.get(m.species)!;
@@ -221,13 +273,38 @@ describe('6→3 ランクバトル（みせあい）', () => {
         st.items.add(m.item);
       }
     }
-    // 6 回以上採用されるトップメタ常連は最低 3 種類以上の異なる型（技・持ち物・特性・振り）を持つ
-    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 6);
-    expect(topStaples.length).toBeGreaterThanOrEqual(8);
+    // 45 回以上採用されるトップメタ常連は最低 6 種類以上の異なる型・4 種類以上の持ち物を持つ
+    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 45);
+    expect(topStaples.length).toBeGreaterThanOrEqual(12);
     for (const [id, st] of topStaples) {
-      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(3);
-      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(2);
+      expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(6);
+      expect(st.items.size, `${id} (${st.count}回採用) の持ち物バリエーションが少なすぎる`).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  it('全 500 構築が実測 Elo キャリブレーション済みで、5 階級すべてに分布し、対戦履歴は最大 30 件保持される', () => {
+    const tierCounts = new Map<string, number>();
+    for (const t of ALL_RANKED_TEAMS) {
+      const cal = RANKED_EMPIRICAL_RATINGS[t.id];
+      expect(cal, `missing empirical rating for ${t.id}`).toBeDefined();
+      expect(t.rating).toBe(cal);
+      expect(t.rating).toBeGreaterThanOrEqual(1420);
+      expect(t.rating).toBeLessThanOrEqual(2020);
+      const tier = rankTierOf(t.rating).id;
+      tierCounts.set(tier, (tierCounts.get(tier) ?? 0) + 1);
+    }
+    expect(tierCounts.get('bronze') ?? 0).toBeGreaterThanOrEqual(5);
+    expect(tierCounts.get('silver') ?? 0).toBeGreaterThanOrEqual(20);
+    expect(tierCounts.get('gold') ?? 0).toBeGreaterThanOrEqual(50);
+    expect(tierCounts.get('platinum') ?? 0).toBeGreaterThanOrEqual(100);
+    expect(tierCounts.get('master') ?? 0).toBeGreaterThanOrEqual(60);
+
+    // 対戦履歴が 12 件以上（最大 30 件）保持されることを確認
+    const save = newSave();
+    for (let i = 0; i < 35; i++) {
+      recordRankedResult(save, ALL_RANKED_TEAMS[i], i % 2 === 0);
+    }
+    expect(getRanked(save).history.length).toBe(30);
   });
 
   it('かざしるべの館ロビーにランクバトル専用受付（desk_ranked）が配置されている', () => {

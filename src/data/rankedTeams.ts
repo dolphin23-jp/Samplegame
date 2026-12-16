@@ -6,6 +6,8 @@
  */
 import type { EvSpread, FacilitySet } from './facility';
 import { RANKED_EXTRA_TEAMS } from './rankedTeamsExtra';
+import { buildRankedLadderPool } from './rankedLadderGen';
+import { RANKED_EMPIRICAL_RATINGS } from './rankedRatings';
 
 export type RankedRole = 'lead' | 'sweeper' | 'wall' | 'pivot' | 'weather' | 'breaker';
 
@@ -385,7 +387,7 @@ export const RANKED_CORE_TEAMS: readonly RankedOpponentTeam[] = [
  * プレイヤーがレンタル／デバッグ検証で即試せる公式サンプル 6 体構築セット（全 8 構築）。
  * そのまま 6→3 ランクバトルの対戦相手プール（RANKED_TEAMS）にも合流し、使う側・戦う側の両方で検証できる。
  */
-export const RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = [
+const RANKED_SAMPLE_PARTIES_RAW: readonly RankedOpponentTeam[] = [
   // サンプル 1: 王道対面×サイクル BIG6 グッドスタッフ
   {
     id: 'sample_big6',
@@ -827,10 +829,36 @@ export const RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = [
   },
 ];
 
-/** 既存 16 構築＋多様化拡張 28 構築（計 44 構築）のラダー対戦相手プール */
-export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_CORE_TEAMS, ...RANKED_EXTRA_TEAMS];
+/** 実測 AI4 リーグ（5,000 戦）で算出したキャリブレーションレートを各構築へ適用する */
+function applyEmpiricalRating(team: RankedOpponentTeam): RankedOpponentTeam {
+  const calibrated = RANKED_EMPIRICAL_RATINGS[team.id];
+  return calibrated !== undefined && calibrated !== team.rating
+    ? { ...team, rating: calibrated }
+    : team;
+}
+
+const RAW_RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = RANKED_SAMPLE_PARTIES_RAW;
+export const RANKED_SAMPLE_PARTIES: readonly RankedOpponentTeam[] = RAW_RANKED_SAMPLE_PARTIES.map(applyEmpiricalRating);
+
+/** 代表ラダー 52 構築（既存 16 ＋拡張 28 ＋対上位アンチメタ 8・実測 Elo 適用済み） */
+export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [
+  ...RANKED_CORE_TEAMS,
+  ...RANKED_EXTRA_TEAMS,
+].map(applyEmpiricalRating);
 export { RANKED_EXTRA_TEAMS };
 
-/** ラダー 44 構築＋公式サンプル 20 構築（計 64 構築）を統合したランク対戦全プール */
-export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES];
+/** 多様化ラダープール 428 構築（決定論的生成・既存上位の微妙な型違い 30 ＋ 21 設計図 398・実測 Elo 適用済み） */
+export const RANKED_LADDER_POOL: readonly RankedOpponentTeam[] = buildRankedLadderPool([
+  ...RANKED_CORE_TEAMS,
+  ...RANKED_EXTRA_TEAMS,
+  ...RAW_RANKED_SAMPLE_PARTIES,
+]).map(applyEmpiricalRating);
+
+/** 代表ラダー 52 ＋公式サンプル 20 ＋多様化ラダー 428（計 500 構築）を統合したランク対戦全プール */
+export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [
+  ...RANKED_TEAMS,
+  ...RANKED_SAMPLE_PARTIES,
+  ...RANKED_LADDER_POOL,
+];
+
 
