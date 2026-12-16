@@ -15,6 +15,7 @@ import type { EncSlot, MapDef } from '../../src/world/types';
 import { tokoharuInfo } from '../dex/tokoharu';
 import { TOKOHARU_OBTAIN } from '../../src/data/tokoharuObtain';
 import { TSUWAMONO_FACILITY_SETS } from '../../src/data/facilityTsuwamono';
+import { TSUWAMONO2_FACILITY_SETS } from '../../src/data/facilityTsuwamono2';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -170,15 +171,15 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       return e ? [[`{sp:${o.from}}`, `{sp:${sp}}`, evoText(e, areaName)]] : [];
     }),
   };
-  // つわもの（#383〜）: いせきで でる かいと、バトル施設の いちばん つよい 型
+  // つわもの（#383〜#393）: いせきで でる かいと、バトル施設の いちばん つよい 型
   out.twList = {
     head: ['モンスター', 'げんちちょうたつ', 'もちこみ', '*ごうけい'],
     rows: tk.tsuwamono.map((sp) => [`{sp:${sp}}`, fl(sp, 'genchi'), fl(sp, 'motikomi'), String(SPECIES[sp].base.reduce((a, b) => a + b, 0))]),
-    note: 'つわもの枠は 1かいに 1しゅ だけ（5しゅの うち どれが でるかは いせきの かたちで きまる）。 でる わりあいは ひくい。',
+    note: '40かいから 第1陣（5しゅの うち 1しゅ）、50かいから 第2陣（6しゅの うち 1しゅ）が べつの 枠で 1しゅ ずつ でる。 でる わりあいは ひくい。',
   };
   out.twSets = {
     head: ['モンスター', 'とくせい', 'もちもの', 'わざ'],
-    rows: TSUWAMONO_FACILITY_SETS.map((b) => [`{sp:${b.species}}`, `{ab:${b.ability}}`, `{item:${b.item}}`, b.moves.map((m) => `{move:${m}}`).join(' ')]),
+    rows: [...TSUWAMONO_FACILITY_SETS, ...TSUWAMONO2_FACILITY_SETS].map((b) => [`{sp:${b.species}}`, `{ab:${b.ability}}`, `{item:${b.item}}`, b.moves.map((m) => `{move:${m}}`).join(' ')]),
     note: 'バトルしせつ（かざしるべの やかた）の トレーナーも つかう 型。 うえが こうげきの 型、 したが うけ・つみの 型。',
   };
   return out;

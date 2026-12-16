@@ -11,6 +11,7 @@ import type { Stats } from './schema';
 import { TOKOHARU_BANNED_LEGENDS } from './speciesTokoharu';
 import { TOKOHARU_FACILITY_DOUBLE_SETS, TOKOHARU_FACILITY_SETS, TOKOHARU_FACILITY_UBER_SETS } from './facilityTokoharu';
 import { TSUWAMONO_FACILITY_SETS } from './facilityTsuwamono';
+import { TSUWAMONO2_FACILITY_SETS } from './facilityTsuwamono2';
 
 /** 施設の なまえ（会話・看板・トレーナーカード） */
 export const FACILITY_NAME = 'かざしるべの やかた';
@@ -244,6 +245,7 @@ export const FACILITY_SETS: FacilitySet[] = [
   S(5, 'kenkadako', 'aerilate', 'one_scarf', 'ようき', 'AS', ['masshigura', 'zenryoku_randa', 'iwahada_keri', 'mochimono_otoshi']),
   ...TOKOHARU_FACILITY_SETS,
   ...TSUWAMONO_FACILITY_SETS,
+  ...TSUWAMONO2_FACILITY_SETS,
 ];
 
 /**
