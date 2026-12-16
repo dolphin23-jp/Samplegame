@@ -465,7 +465,7 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
         const playerRoster = chosenSample ? buildSampleRoster(chosenSample, Date.now() >>> 0) : undefined;
         close();
         void import('../script/ranked').then(({ runRankedMatch }) =>
-          runRankedMatch(game, { opponent: oppTeam, playerRoster, rated, allowRelaxedRoster: true }),
+          runRankedMatch(game, { opponent: oppTeam, playerRoster, rated, allowRelaxedRoster: true, showReviewAfter: true }),
         ).then((out) => {
           if (out.error) game.toast(out.error);
           else if (out.cancelled) return;

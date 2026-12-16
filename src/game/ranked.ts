@@ -199,11 +199,11 @@ export function pickRankedOpponent(
   }
   const pool = candidates.length ? candidates : [...ALL_RANKED_TEAMS];
 
-  // プレイヤーレートに近い構築ほど当たりやすく、かつ上位帯にも挑戦できる重みづけ
-  const target = Math.max(1550, Math.min(1920, playerRating + 40));
+  // プレイヤーレートに近い構築ほど当たりやすく、かつ少し格上にも挑戦できる重みづけ
+  const target = Math.max(1440, Math.min(2000, playerRating + 35));
   const weighted = pool.map((t) => {
     const diff = Math.abs(t.rating - target);
-    const w = 1 / (1 + (diff / 140) ** 2);
+    const w = 1 / (1 + (diff / 130) ** 2);
     return { t, w };
   });
   const total = weighted.reduce((a, x) => a + x.w, 0);
@@ -537,20 +537,74 @@ export function selectCpuThree(
   return top[0].trio;
 }
 
-/** 選出した CPU の 3 体から startFacilityBattle に渡せる FacilityOpponent を構築する（ランク戦専用 AI レベル 4） */
+/** レート帯に応じた CPU の AI 強度（ブロンズ〜シルバー下位: AI2 / シルバー〜ゴールド: AI3 / プラチナ〜マスター: AI4） */
+export function rankedAiLevelOf(rating: number): 2 | 3 | 4 {
+  if (rating >= 1650) return 4;
+  if (rating >= 1500) return 3;
+  return 2;
+}
+
+/** 試合前に構築戦術をネタバレしない階級ベースの汎用肩書を返す */
+export function rankedNeutralTitle(rating: number): string {
+  if (rating >= 1920) return 'グランドマスター';
+  const tier = rankTierOf(rating);
+  switch (tier.id) {
+    case 'master': return 'マスターランカー';
+    case 'platinum': return 'プラチナランカー';
+    case 'gold': return 'ゴールドランカー';
+    case 'silver': return 'シルバーランカー';
+    default: return 'ブロンズチャレンジャー';
+  }
+}
+
+const NEUTRAL_RANKED_INTROS: readonly string[] = [
+  '6ひきの みせあい から しょうぶは はじまっている。\nさいぜんの 3ひきで いどむぜ！',
+  'よろしく おねがいします！\nじしんの 3ひきで ぜんりょく を だすわ！',
+  'どんな せんしゅつ で くるか たのしみだ。\nいい しょうぶ に しようぜ！',
+  'ここまで の けいけん を すべて ぶつける！\nいざ、 ランクバトル かいし だ！',
+  'おたがい の 6ひき、 みぬきあい ね。\n油断 せずに いくわよ！',
+  'きょう の ちょうし は ばっちり だ。\n1ターンめ から ほんき で いくぞ！',
+  'れんしゅう の せいか を みせる とき だね。\nよろしく たのむよ！',
+  'この 3ひき に すべて を たくした。\nさあ、 しょうぶ だ！',
+];
+
+/** チーム ID から決定論的にネタバレのない汎用開戦台詞を返す */
+export function rankedNeutralIntro(teamId: string): string {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < teamId.length; i++) {
+    h ^= teamId.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return NEUTRAL_RANKED_INTROS[h % NEUTRAL_RANKED_INTROS.length];
+}
+
+export interface BuildRankedOpponentOpts {
+  /** プレイヤーの現在レート（指定時はレート帯に応じて AI2〜AI4 を自動調整。省略時はチーム自身のレート基準） */
+  playerRating?: number;
+  /** true（既定）で戦術ネタバレとなる肩書・開戦台詞を隠し、試合後の答え合わせまで純粋な情報戦にする */
+  hideSpoiler?: boolean;
+}
+
+/** 選出した CPU の 3 体から startFacilityBattle に渡せる FacilityOpponent を構築する */
 export function buildRankedOpponent(
   team: RankedOpponentTeam,
   selectedThree: readonly [RankedMember, RankedMember, RankedMember],
+  opts: BuildRankedOpponentOpts = {},
 ): FacilityOpponent {
+  const ai = rankedAiLevelOf(opts.playerRating ?? team.rating);
+  const hideSpoiler = opts.hideSpoiler !== false;
+  const displayCls = hideSpoiler ? rankedNeutralTitle(team.rating) : team.cls;
+  const displayIntro = hideSpoiler ? rankedNeutralIntro(team.id) : team.intro;
+
   const trainer: TrainerDef = {
     id: `ranked_${team.id}`,
-    cls: `${team.cls} (R${team.rating})`,
+    cls: `${displayCls} (R${team.rating})`,
     name: team.name,
     sprite: team.sprite,
     bgm: team.bgm,
-    ai: 4,
+    ai,
     prize: 0,
-    intro: team.intro,
+    intro: displayIntro,
     lose: team.lose,
     after: team.lose,
     party: selectedThree.map((s) => ({
@@ -609,7 +663,7 @@ export function recordRankedResult(
     delta: ratingAfter - ratingBefore,
     ratingAfter,
   });
-  if (rk.history.length > 10) rk.history.length = 10;
+  if (rk.history.length > 30) rk.history.length = 30;
 
   const tierAfter = rankTierOf(ratingAfter);
   const bp = won ? tierAfter.winBp : RANKED_LOSE_BP;
