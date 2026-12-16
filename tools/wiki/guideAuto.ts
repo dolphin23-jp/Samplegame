@@ -21,7 +21,21 @@ import { MOVES_DOUBLES } from '../../src/data/movesDoubles';
 import { TOURNAMENT_CUPS } from '../../src/data/tournament';
 import { RIBBON_LIST } from '../../src/game/ribbons';
 import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS, type RankedOpponentTeam, type RankedRole } from '../../src/data/rankedTeams';
-import { RANK_TIERS, RANKED_LOSE_BP } from '../../src/game/ranked';
+import {
+  RANKED_ABILITY_STATS,
+  RANKED_ARCHETYPE_MATCHUPS,
+  RANKED_ARCHETYPE_STATS,
+  RANKED_ITEM_STATS,
+  RANKED_MOVE_STATS,
+  RANKED_PAIR_STATS,
+  RANKED_SIM_META,
+  RANKED_SPECIES_STATS,
+  RANKED_TEAM_STATS,
+  RANKED_TOP_BUILDS,
+  RANKED_TOP_PAIRS_BY_WR,
+  type RankedArchetypeBucketId,
+} from '../../src/data/rankedSimStats';
+import { RANK_TIERS, RANKED_LOSE_BP, rankedAiLevelOf } from '../../src/game/ranked';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -220,48 +234,185 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     rows: MOVES_DOUBLES.map((m) => [`{move:${m.id}}`, `{tp:${m.type}}`, m.desc]),
     note: 'しぜんには おぼえない。 まきもの・きたえやで おぼえさせる。',
   };
-  // ランクバトル（6→3 みせあい の レート戦）
-  out.rankTiers = {
-    head: ['ランク', '*レート', '*かった ときの BP'],
-    rows: RANK_TIERS.map((t) => [t.name, `${t.minRating}〜`, String(t.winBp)]),
-    note: `まけても さんかしょうで ${RANKED_LOSE_BP}BP。 レートは 1000〜2500 の あいだ。`,
+  // ランクバトル（6→3 みせあい の レート戦・500 構築 25,000 戦実測データベース）
+  const meta = RANKED_SIM_META;
+  out.rankOverview = {
+    head: ['こうもく', '実測データ'],
+    rows: [
+      ['対戦プール規模', `全 ${meta.totalTeams} 構築（代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length} ＝ 延べ ${(meta.totalTeams * 6).toLocaleString()} 体）`],
+      ['AI4 実測リーグ規模', `全 ${meta.totalMatches.toLocaleString()} 試合（各構築 ${meta.matchesPerTeam} 戦・延べ ${meta.totalPicks.toLocaleString()} 体選出）`],
+      ['登場モンスター種族数', `${meta.uniqueSpecies} 種`],
+      ['平均試合ターン数', `${meta.avgTurns.toFixed(1)} ターン`],
+      ['実測 Elo 5 階級分布', `ブロンズ ${meta.tierCounts.bronze} ／ シルバー ${meta.tierCounts.silver} ／ ゴールド ${meta.tierCounts.gold} ／ プラチナ ${meta.tierCounts.platinum} ／ マスター ${meta.tierCounts.master}`],
+    ],
+    note: '全 500 構築を AI4 同士で 100 戦ずつ対戦させた大規模リーグの実測値。レート・環境採用率・選出率・相性表のすべてがこの統計に基づく。',
   };
+  const tierDist: Record<string, number> = {
+    bronze: meta.tierCounts.bronze,
+    silver: meta.tierCounts.silver,
+    gold: meta.tierCounts.gold,
+    platinum: meta.tierCounts.platinum,
+    master: meta.tierCounts.master,
+  };
+  out.rankTiers = {
+    head: ['ランク', '*レート', '*勝利 BP', 'CPU AI 強度', '*500 構築の分布'],
+    rows: RANK_TIERS.map((t) => {
+      const sampleR = t.id === 'bronze' ? 1400 : t.id === 'silver' ? 1500 : t.minRating;
+      const aiLabel = t.id === 'silver' ? 'AI2（〜1499）／ AI3（1500〜）' : `AI${rankedAiLevelOf(sampleR)}`;
+      return [t.name, `${t.minRating}〜`, String(t.winBp), aiLabel, `${tierDist[t.id] ?? 0} 構築`];
+    }),
+    note: `まけても さんかしょうで ${RANKED_LOSE_BP}BP。 レートは 1000〜2500 の あいだ。 ランク帯が あがるほど 相手の 思考 AI も 段階的に 強くなる。`,
+  };
+
+  // 環境モンスター実戦ランキング（上位 40 種）
+  out.rankMeta = {
+    head: ['*順位', 'モンスター', '*採用(500中)', '*遭遇率', '*選出率', '*先発率', '*選出勝率', '*型数', '人気もちもの（上位2）', '人気わざ（上位3）'],
+    rows: RANKED_SPECIES_STATS.slice(0, 40).map((s, idx) => [
+      String(idx + 1),
+      `{sp:${s.id}}`,
+      String(s.teams),
+      `${((s.teams / meta.totalTeams) * 100).toFixed(1)}%`,
+      `${s.pickRate.toFixed(1)}%`,
+      `${s.leadRate.toFixed(1)}%`,
+      `${s.wr.toFixed(1)}%`,
+      String(s.sets),
+      s.topItems.slice(0, 2).map(([it, n]) => `{item:${it}}(${Math.round((n / Math.max(1, s.picked)) * 100)}%)`).join(' '),
+      s.topMoves.slice(0, 3).map(([mv]) => `{move:${mv}}`).join(' '),
+    ]),
+    note: `全 ${meta.totalMatches.toLocaleString()} 試合（延べ ${meta.totalPicks.toLocaleString()} 体選出・登場 ${meta.uniqueSpecies} 種）の実測ランキング。選出率＝見せ合いに入った試合で 3 体に選ばれた割合、先発率＝選出されたうち 1 番手だった割合。`,
+  };
+
+  // アーキタイプ（戦術カテゴリ）別 メタシェア＆実測勝率
+  out.rankArchetypes = {
+    head: ['戦術アーキタイプ', '*構築数', '*環境シェア', '*平均 Elo', '*実測勝率', '*平均ターン'],
+    rows: RANKED_ARCHETYPE_STATS.map((a) => [
+      a.name,
+      String(a.teams),
+      `${a.share.toFixed(1)}%`,
+      `R${a.avgRating}`,
+      `${a.wr.toFixed(1)}%`,
+      `${a.avgTurns.toFixed(1)}T`,
+    ]),
+    note: '全 500 構築を 12 の戦術系統に分類した 25,000 戦の実測集計。',
+  };
+
+  // 主要 8 アーキタイプ間の実測相性マトリクス（行が列に勝つ割合 %）
+  const topArchs = [...RANKED_ARCHETYPE_STATS].sort((a, b) => b.teams - a.teams).slice(0, 8);
+  const muLookup = new Map<string, { wr: number; n: number }>();
+  for (const m of RANKED_ARCHETYPE_MATCHUPS) {
+    muLookup.set(`${m.a}|${m.b}`, { wr: m.wrA, n: m.n });
+    muLookup.set(`${m.b}|${m.a}`, { wr: Math.round((100 - m.wrA) * 10) / 10, n: m.n });
+  }
+  const archNameMap = new Map<RankedArchetypeBucketId, string>(RANKED_ARCHETYPE_STATS.map((a) => [a.id, a.short]));
+  out.rankMatchups = {
+    head: ['行 ＼ 列', ...topArchs.map((a) => `*${a.short}`)],
+    rows: topArchs.map((rowA) => [
+      rowA.short,
+      ...topArchs.map((colB) => {
+        if (rowA.id === colB.id) return '—';
+        const cell = muLookup.get(`${rowA.id}|${colB.id}`);
+        if (!cell) return '—';
+        const mark = cell.wr >= 56 ? '◎' : cell.wr <= 44 ? '▲' : '';
+        return `${mark}${cell.wr.toFixed(0)}%`;
+      }),
+    ]),
+    note: '行の戦術が列の戦術に勝利した実測勝率（◎ 56%以上有利 ／ ▲ 44%以下不利）。上位 8 系統間の直接対決を集計。',
+  };
+
+  // 全 500 構築の実測 Elo トップ 20（多様化ラダー含む）
+  out.rankTopBuilds = {
+    head: ['*順位', '構築名（トレーナー）', '系統', '*実測 Elo', '*100戦勝敗', '*勝率', '6 ひき'],
+    rows: RANKED_TOP_BUILDS.map((b, idx) => [
+      String(idx + 1),
+      `${b.archetype}（${b.name}）`,
+      archNameMap.get(b.bucket) ?? b.bucket,
+      String(b.rating),
+      `${b.w}勝${b.l}敗`,
+      `${b.wr.toFixed(1)}%`,
+      b.species.map((sp) => `{sp:${sp}}`).join(' '),
+    ]),
+    note: '代表 72 構築＋多様化ラダー 428 構築の計 500 構築から、100 戦 Bradley-Terry Elo 上位 20 構築を抽出。',
+  };
+
+  // 定番 2 体選出コンビ Top 20 ＆ 高勝率コンビ Top 15
+  out.rankPairs = {
+    head: ['*順位', '2 体選出コンビ', '*同時選出数', '*同時選出勝率'],
+    rows: RANKED_PAIR_STATS.slice(0, 20).map((p, idx) => [
+      String(idx + 1),
+      `{sp:${p.a}} ＋ {sp:${p.b}}`,
+      p.picked.toLocaleString(),
+      `${p.wr.toFixed(1)}%`,
+    ]),
+    note: '同じ 3 体選出で同時にバトルへ送り出された 2 体コンビの使用回数トップ 20。',
+  };
+  out.rankTopPairsWr = {
+    head: ['*順位', '高勝率 2 体コンビ（250戦以上）', '*同時選出数', '*同時選出勝率'],
+    rows: RANKED_TOP_PAIRS_BY_WR.slice(0, 15).map((p, idx) => [
+      String(idx + 1),
+      `{sp:${p.a}} ＋ {sp:${p.b}}`,
+      p.picked.toLocaleString(),
+      `${p.wr.toFixed(1)}%`,
+    ]),
+    note: '同時選出 250 回以上の実戦データにおける勝率トップ 15 コンビ。',
+  };
+
+  // 人気もちもの・とくせい・わざランキング
+  out.rankItems = {
+    head: ['*順位', 'もちもの', '*構築採用数', '*実戦選出数', '*選出勝率'],
+    rows: RANKED_ITEM_STATS.slice(0, 20).map((x, idx) => [
+      String(idx + 1),
+      `{item:${x.id}}`,
+      String(x.teams),
+      x.picked.toLocaleString(),
+      `${x.wr.toFixed(1)}%`,
+    ]),
+    note: '実戦 150,000 体選出におけるもちもの使用数トップ 20 と勝率。',
+  };
+  out.rankAbilities = {
+    head: ['*順位', 'とくせい', '*構築採用数', '*実戦選出数', '*選出勝率'],
+    rows: RANKED_ABILITY_STATS.slice(0, 20).map((x, idx) => [
+      String(idx + 1),
+      `{ab:${x.id}}`,
+      String(x.teams),
+      x.picked.toLocaleString(),
+      `${x.wr.toFixed(1)}%`,
+    ]),
+    note: '実戦 150,000 体選出におけるとくせい使用数トップ 20 と勝率。',
+  };
+  out.rankMoves = {
+    head: ['*順位', 'わざ', '*構築採用数', '*実戦選出数', '*選出勝率'],
+    rows: RANKED_MOVE_STATS.slice(0, 25).map((x, idx) => [
+      String(idx + 1),
+      `{move:${x.id}}`,
+      String(x.teams),
+      x.picked.toLocaleString(),
+      `${x.wr.toFixed(1)}%`,
+    ]),
+    note: '実戦 150,000 体選出における採用わざトップ 25 と勝率。',
+  };
+
   const ROLE: Record<RankedRole, string> = { lead: 'せんぽう', sweeper: 'エース', wall: 'うけ', pivot: 'こうたい', weather: 'てんき', breaker: 'くずし' };
-  const teamRows = (list: readonly RankedOpponentTeam[]) => [...list].sort((a, b) => b.rating - a.rating).map((t) => [
-    `${t.cls} ${t.name}`, String(t.rating),
-    t.team.map((m) => `{sp:${m.species}}（${ROLE[m.role]}）`).join(' '),
-  ]);
+  const teamRows = (list: readonly RankedOpponentTeam[]) => [...list].sort((a, b) => b.rating - a.rating).map((t) => {
+    const st = RANKED_TEAM_STATS[t.id];
+    const rec = st ? `${st.w}勝${st.l}敗（${st.wr.toFixed(0)}%）` : '—';
+    const lead = st ? `{sp:${st.topLead}}` : '—';
+    return [
+      `${t.archetype}（${t.name}）`,
+      String(t.rating),
+      rec,
+      lead,
+      t.team.map((m) => `{sp:${m.species}}（${ROLE[m.role]}）`).join(' '),
+    ];
+  });
   out.rankTeams = {
-    head: ['あいて', '*めやすの レート', '6ひき（やくわり）'],
+    head: ['あいて構築（トレーナー）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
     rows: teamRows(RANKED_TEAMS),
-    note: `代表 ${RANKED_TEAMS.length}こうちく の ほか、おなじ モンスターの 型ちがい を ふくむ 多様化ラダー ${RANKED_LADDER_POOL.length}こうちく（計 ${ALL_RANKED_TEAMS.length}こうちく）から レートに 応じて 抽選される。`,
+    note: `代表 ${RANKED_TEAMS.length}こうちく の ほか、おなじ モンスターの 型ちがい を ふくむ 多様化ラダー ${RANKED_LADDER_POOL.length}こうちく（計 ${ALL_RANKED_TEAMS.length}こうちく）から 実測 Elo に 応じて 抽選される。`,
   };
   out.rankRental = {
-    head: ['こうちく（もちぬし）', '*めやすの レート', '6ひき（やくわり）'],
+    head: ['レンタル構築（もちぬし）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
     rows: teamRows(RANKED_SAMPLE_PARTIES),
     note: 'レンタルで そのまま つかえる 6ひき。 レート戦では あいてとしても でて くる。',
-  };
-  const spUse = new Map<string, { n: number; sets: Set<string>; items: Set<string> }>();
-  for (const t of ALL_RANKED_TEAMS) {
-    for (const m of t.team) {
-      if (!spUse.has(m.species)) spUse.set(m.species, { n: 0, sets: new Set(), items: new Set() });
-      const u = spUse.get(m.species)!;
-      u.n++;
-      u.sets.add(`${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`);
-      u.items.add(m.item);
-    }
-  }
-  const topUse = [...spUse.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 20);
-  out.rankMeta = {
-    head: ['モンスター', '*さいようすう', '*そうぐうりつ', '*型の かず', '*もちもの種'],
-    rows: topUse.map(([sp, u]) => [
-      `{sp:${sp}}`,
-      String(u.n),
-      `${((u.n / ALL_RANKED_TEAMS.length) * 100).toFixed(1)}%`,
-      String(u.sets.size),
-      String(u.items.size),
-    ]),
-    note: `全 ${ALL_RANKED_TEAMS.length}こうちく（登場 ${spUse.size}しゅぞく）の 集計。 つよい 定番ほど 遭遇率が たかく、 パーティごとに 型も かわる。`,
   };
   return out;
 }

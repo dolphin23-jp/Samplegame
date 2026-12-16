@@ -1,0 +1,688 @@
+/**
+ * 500 構築環境 大規模 AI4 6→3 対戦シミュレーション（25,000 試合 ＝ 各構築 100 戦 ／ 延べ 150,000 体選出）。
+ *
+ * 出力ファイル:
+ * - `src/data/rankedRatings.ts`   : 全 500 構築の Bradley-Terry / Elo 実測キャリブレーションレート
+ * - `src/data/rankedSimStats.ts`  : 環境メタ統計（全種族 選出率・先発率・選出勝率・人気持ち物/特性/技、
+ *                                   アーキタイプ別勝率＆相性マトリクス、最強2体コンビ、持ち物/特性/技ランキング、
+ *                                   全 500 構築の実測勝敗・平均ターン・最多先発・最多選出3体）
+ *
+ * 実行方法:
+ *   npx rolldown tools/dev/sim_ranked_500.mts --platform=node --format=esm -o /tmp/sim_ranked_500.mjs && node /tmp/sim_ranked_500.mjs
+ */
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { simulateBattle } from '../../src/battle/engine/sim';
+import {
+  ALL_RANKED_TEAMS,
+  RANKED_SAMPLE_PARTIES,
+  RANKED_TEAMS,
+  type RankedOpponentTeam,
+} from '../../src/data/rankedTeams';
+import { SPECIES } from '../../src/data/species';
+import { monsterFromSet, seededRng } from '../../src/game/facility';
+import { buildSampleRoster, selectCpuThree } from '../../src/game/ranked';
+
+// 50 unique strides in [1, 246] (s1 + s2 <= 492 < 500) =>
+// Every single one of the 500 teams plays 100 distinct opponents (50 as Side A, 50 as Side B) = 25,000 unique AI4 battles.
+const STRIDES: readonly number[] = Array.from({ length: 50 }, (_, k) => 1 + k * 5);
+
+export type ArchetypeBucketId =
+  | 'stan'
+  | 'cycle'
+  | 'offense'
+  | 'antimeta'
+  | 'rain'
+  | 'snow'
+  | 'sun_sand'
+  | 'hazard_screens'
+  | 'stall'
+  | 'disrupt_poison'
+  | 'terrain'
+  | 'tr';
+
+const BUCKET_META: readonly { id: ArchetypeBucketId; name: string; short: string }[] = [
+  { id: 'stan', name: '王道スタン・対面', short: 'スタン' },
+  { id: 'cycle', name: 'サイクル・バランス', short: 'サイクル' },
+  { id: 'offense', name: 'ハイパーオフェンス・役割集中', short: '攻め集中' },
+  { id: 'antimeta', name: 'アンチメタ・身代わり崩し', short: '対上位メタ' },
+  { id: 'rain', name: '雨展開', short: '雨' },
+  { id: 'snow', name: '雪・しもやけ', short: '雪/毒氷' },
+  { id: 'sun_sand', name: '晴れ・砂・スチーム', short: '晴/砂' },
+  { id: 'hazard_screens', name: '設置・壁積み・ネット', short: '設置/壁' },
+  { id: 'stall', name: '現代版受けループ', short: '受け' },
+  { id: 'disrupt_poison', name: '妨害・トリック・毒菱', short: '妨害/毒' },
+  { id: 'terrain', name: 'フィールド展開', short: 'フィールド' },
+  { id: 'tr', name: 'トリックルーム', short: 'トリル' },
+];
+
+function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
+  const id = t.id;
+  const ar = t.archetype;
+  if (id.startsWith('anti_') || id.startsWith('ld_antimeta') || id.startsWith('ld_sub_encore')) return 'antimeta';
+  if (id.startsWith('ld_rain') || id.startsWith('rain_') || id.startsWith('weather_rain') || id === 'sample_switch_rain') return 'rain';
+  if (id.startsWith('ld_snow') || id.startsWith('snow_') || id.startsWith('weather_snow') || id === 'sample_frost_venom' || id === 'sample_mihate_snow_cycle') return 'snow';
+  if (id.startsWith('ld_sun') || id.startsWith('ld_sand') || id.startsWith('sun_') || id.startsWith('sand_') || id.startsWith('weather_dual') || id === 'sample_steam_fwg' || id === 'sample_sand_antimeta' || id === 'sample_stone_fortress') return 'sun_sand';
+  if (id.startsWith('ld_tr') || id.startsWith('trick_room') || id === 'sample_switch_tr' || id.startsWith('tactic_switch_tr')) return 'tr';
+  if (id.startsWith('ld_stall') || id === 'sample_modern_stall') return 'stall';
+  if (id.startsWith('ld_terrain') || id.startsWith('terrain_')) return 'terrain';
+  if (id.startsWith('ld_hazard') || id.startsWith('ld_screens') || id.startsWith('ld_web') || id.startsWith('hazard_') || id.startsWith('sticky_web') || id.startsWith('tactic_hazard') || id === 'sample_hazard_bloom' || id === 'sample_wind_wall' || id === 'sample_web_molt') return 'hazard_screens';
+  if (id.startsWith('ld_disrupt') || id.startsWith('ld_poison_rust') || id.startsWith('status_') || id.startsWith('tactic_tspikes') || id.startsWith('tactic_trick') || id.startsWith('tactic_redcard') || id.startsWith('tactic_status') || id === 'sample_rust_steel_poison') return 'disrupt_poison';
+  if (id.startsWith('ld_ho') || id.startsWith('ld_overload') || id === 'hyper_offense' || id === 'stan_dragmag_overload' || id === 'stan_priority_beat' || id === 'stan_special_overload' || id === 'stan_physical_overload' || id === 'tactic_tailwind_hyper') return 'offense';
+  if (id.startsWith('ld_cycle') || id.startsWith('ld_voltturn') || id.startsWith('ld_eject') || id === 'stan_tsuwamono' || id === 'stan_shinkaiou_intimidate' || id === 'stan_balance_bulky' || id === 'bulky_balance' || id === 'pivot_voltturn' || id === 'tactic_eject_pivot' || id === 'mid_silver_cycle' || id === 'sample_firstguard_pivot' || id === 'sample_late_bloom_bulky') return 'cycle';
+  // ld_mirror 等はアーキタイプ名から分類
+  if (ar.includes('雨')) return 'rain';
+  if (ar.includes('雪') || ar.includes('しもやけ')) return 'snow';
+  if (ar.includes('トリル')) return 'tr';
+  if (ar.includes('受けループ')) return 'stall';
+  if (ar.includes('アンチメタ') || ar.includes('逆張りメタ') || ar.includes('対妖龍') || ar.includes('身代わり')) return 'antimeta';
+  if (ar.includes('フィールド')) return 'terrain';
+  if (ar.includes('晴れ') || ar.includes('砂') || ar.includes('スチーム')) return 'sun_sand';
+  if (ar.includes('設置') || ar.includes('壁') || ar.includes('ネット') || ar.includes('ステロ')) return 'hazard_screens';
+  if (ar.includes('毒菱') || ar.includes('トリック') || ar.includes('おいはらい') || ar.includes('状態異常')) return 'disrupt_poison';
+  if (ar.includes('役割集中') || ar.includes('ハイパー') || ar.includes('先制技')) return 'offense';
+  if (ar.includes('サイクル') || ar.includes('バランス') || ar.includes('脱出') || ar.includes('とんボル')) return 'cycle';
+  return 'stan';
+}
+
+interface CompactMatch {
+  a: number;
+  b: number;
+  scoreA: number; // 1 | 0 | 0.5
+  turns: number;
+  pickA: [number, number, number]; // indices into teamA.team (0..5), pickA[0] is lead
+  pickB: [number, number, number]; // indices into teamB.team (0..5), pickB[0] is lead
+}
+
+if (!isMainThread && parentPort) {
+  const { startIdx, endIdx, workerId } = workerData as { startIdx: number; endIdx: number; workerId: number };
+  const total = ALL_RANKED_TEAMS.length;
+  const rosters = ALL_RANKED_TEAMS.map((t, i) => buildSampleRoster(t, 100 + i * 17));
+  const records: CompactMatch[] = [];
+  const tStart = Date.now();
+
+  for (let i = startIdx; i < endIdx; i++) {
+    const teamA = ALL_RANKED_TEAMS[i];
+    for (let sIdx = 0; sIdx < STRIDES.length; sIdx++) {
+      const j = (i + STRIDES[sIdx]) % total;
+      const teamB = ALL_RANKED_TEAMS[j];
+      const seed = (((i + 1) * 73856093) ^ ((j + 1) * 19349663) ^ ((sIdx + 1) * 83492791)) >>> 0 || 1;
+      const pickA = selectCpuThree(teamA, rosters[j], seed ^ 0x1111, 1880);
+      const pickB = selectCpuThree(teamB, rosters[i], seed ^ 0x2222, 1880);
+      const monsA = pickA.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 31) >>> 0) || 1));
+      const monsB = pickB.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 73 + 9) >>> 0) || 1));
+      const res = simulateBattle(monsA, monsB, {
+        levelA: 4,
+        levelB: 4,
+        maxTurns: 60,
+        rng: seededRng(seed ^ 0x3333),
+        battle: {
+          noExp: true,
+          noPrize: true,
+          time: 'day',
+          previewRoster: [teamA.team.map((m) => m.species), teamB.team.map((m) => m.species)],
+        },
+      });
+      const scoreA = res.winner === 0 ? 1 : res.winner === 1 ? 0 : 0.5;
+      const idxA: [number, number, number] = [
+        teamA.team.findIndex((m) => m.species === pickA[0].species),
+        teamA.team.findIndex((m) => m.species === pickA[1].species),
+        teamA.team.findIndex((m) => m.species === pickA[2].species),
+      ];
+      const idxB: [number, number, number] = [
+        teamB.team.findIndex((m) => m.species === pickB[0].species),
+        teamB.team.findIndex((m) => m.species === pickB[1].species),
+        teamB.team.findIndex((m) => m.species === pickB[2].species),
+      ];
+      records.push({ a: i, b: j, scoreA, turns: res.turns, pickA: idxA, pickB: idxB });
+    }
+    if ((i - startIdx + 1) % 50 === 0) {
+      const done = (i - startIdx + 1) * STRIDES.length;
+      const sec = ((Date.now() - tStart) / 1000).toFixed(1);
+      console.log(`[worker ${workerId}] ${i - startIdx + 1}/${endIdx - startIdx} teams (${done} matches) in ${sec}s`);
+    }
+  }
+  parentPort.postMessage(records);
+} else {
+  const t0 = Date.now();
+  const total = ALL_RANKED_TEAMS.length;
+  const nWorkers = Math.max(1, Math.min(os.cpus().length, 8));
+  const chunk = Math.ceil(total / nWorkers);
+  const allMatches: CompactMatch[] = [];
+
+  console.log(`Starting 500-build mega AI4 simulation: ${total} teams × ${STRIDES.length * 2} games/team = ${total * STRIDES.length} battles on ${nWorkers} workers...`);
+
+  const promises: Promise<void>[] = [];
+  for (let w = 0; w < nWorkers; w++) {
+    const startIdx = w * chunk;
+    const endIdx = Math.min(total, startIdx + chunk);
+    if (startIdx >= endIdx) break;
+    promises.push(new Promise((resolve, reject) => {
+      const wk = new Worker(new URL(import.meta.url), { workerData: { startIdx, endIdx, workerId: w } });
+      wk.on('message', (recs: CompactMatch[]) => {
+        allMatches.push(...recs);
+        resolve();
+      });
+      wk.on('error', reject);
+    }));
+  }
+
+  await Promise.all(promises);
+  const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(`\nCompleted ${allMatches.length.toLocaleString()} AI4 matches across ${total} teams in ${elapsedSec}s!`);
+
+  // 1) Team-level stats + Bradley-Terry / Elo solver
+  const oppList: { opp: number; score: number }[][] = Array.from({ length: total }, () => []);
+  const teamWins = new Array<number>(total).fill(0);
+  const teamLosses = new Array<number>(total).fill(0);
+  const teamDraws = new Array<number>(total).fill(0);
+  const teamTurns = new Array<number>(total).fill(0);
+  const teamLeadCounts: Map<string, number>[] = Array.from({ length: total }, () => new Map());
+  const teamTrioCounts: Map<string, number>[] = Array.from({ length: total }, () => new Map());
+
+  // 2) Species, Item, Ability, Move, Pair, Archetype & Matchup stats
+  const teamBuckets: ArchetypeBucketId[] = ALL_RANKED_TEAMS.map(classifyTeam);
+  interface SpAgg {
+    teams: number;
+    sets: Set<string>;
+    offered: number;
+    picked: number;
+    leads: number;
+    wins: number;
+    losses: number;
+    items: Map<string, number>;
+    abilities: Map<string, number>;
+    moves: Map<string, number>;
+  }
+  const spAgg = new Map<string, SpAgg>();
+  const ensureSp = (id: string): SpAgg => {
+    let s = spAgg.get(id);
+    if (!s) {
+      s = { teams: 0, sets: new Set(), offered: 0, picked: 0, leads: 0, wins: 0, losses: 0, items: new Map(), abilities: new Map(), moves: new Map() };
+      spAgg.set(id, s);
+    }
+    return s;
+  };
+  const itemTeams = new Map<string, number>();
+  const abTeams = new Map<string, number>();
+  const mvTeams = new Map<string, number>();
+  for (const t of ALL_RANKED_TEAMS) {
+    for (const m of t.team) {
+      const s = ensureSp(m.species);
+      s.teams++;
+      s.sets.add(`${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`);
+      itemTeams.set(m.item, (itemTeams.get(m.item) ?? 0) + 1);
+      abTeams.set(m.ability, (abTeams.get(m.ability) ?? 0) + 1);
+      for (const mv of m.moves) mvTeams.set(mv, (mvTeams.get(mv) ?? 0) + 1);
+    }
+  }
+
+  const itemAgg = new Map<string, { picked: number; wins: number; losses: number }>();
+  const abAgg = new Map<string, { picked: number; wins: number; losses: number }>();
+  const mvAgg = new Map<string, { picked: number; wins: number; losses: number }>();
+  const pairAgg = new Map<string, { a: string; b: string; picked: number; wins: number; losses: number }>();
+  const archAgg = new Map<ArchetypeBucketId, { teams: number; wins: number; losses: number; draws: number; turns: number }>();
+  for (const b of BUCKET_META) archAgg.set(b.id, { teams: 0, wins: 0, losses: 0, draws: 0, turns: 0 });
+  for (const bk of teamBuckets) archAgg.get(bk)!.teams++;
+
+  const matchupAgg = new Map<string, { a: ArchetypeBucketId; b: ArchetypeBucketId; wA: number; wB: number; d: number }>();
+  let totalTurns = 0;
+
+  const bump = (map: Map<string, { picked: number; wins: number; losses: number }>, key: string, win: boolean, lose: boolean) => {
+    let e = map.get(key);
+    if (!e) { e = { picked: 0, wins: 0, losses: 0 }; map.set(key, e); }
+    e.picked++;
+    if (win) e.wins++;
+    else if (lose) e.losses++;
+  };
+
+  const recordSide = (
+    teamIdx: number,
+    pickIdx: [number, number, number],
+    score: number,
+    turns: number,
+  ) => {
+    const t = ALL_RANKED_TEAMS[teamIdx];
+    const win = score === 1;
+    const lose = score === 0;
+    if (win) teamWins[teamIdx]++;
+    else if (lose) teamLosses[teamIdx]++;
+    else teamDraws[teamIdx]++;
+    teamTurns[teamIdx] += turns;
+
+    const bk = archAgg.get(teamBuckets[teamIdx])!;
+    if (win) bk.wins++;
+    else if (lose) bk.losses++;
+    else bk.draws++;
+    bk.turns += turns;
+
+    for (const m of t.team) ensureSp(m.species).offered++;
+
+    const pickedMembers = pickIdx.map((idx) => t.team[idx]);
+    const leadSp = pickedMembers[0].species;
+    teamLeadCounts[teamIdx].set(leadSp, (teamLeadCounts[teamIdx].get(leadSp) ?? 0) + 1);
+    const trioKey = pickedMembers.map((m) => m.species).sort().join('|');
+    teamTrioCounts[teamIdx].set(trioKey, (teamTrioCounts[teamIdx].get(trioKey) ?? 0) + 1);
+
+    for (let pos = 0; pos < 3; pos++) {
+      const m = pickedMembers[pos];
+      const sp = ensureSp(m.species);
+      sp.picked++;
+      if (pos === 0) sp.leads++;
+      if (win) sp.wins++;
+      else if (lose) sp.losses++;
+      sp.items.set(m.item, (sp.items.get(m.item) ?? 0) + 1);
+      sp.abilities.set(m.ability, (sp.abilities.get(m.ability) ?? 0) + 1);
+      for (const mv of m.moves) sp.moves.set(mv, (sp.moves.get(mv) ?? 0) + 1);
+
+      bump(itemAgg, m.item, win, lose);
+      bump(abAgg, m.ability, win, lose);
+      for (const mv of m.moves) bump(mvAgg, mv, win, lose);
+    }
+
+    // 3 pairs inside picked trio
+    const spIds = pickedMembers.map((m) => m.species);
+    for (let p = 0; p < 3; p++) {
+      for (let q = p + 1; q < 3; q++) {
+        const [x, y] = spIds[p] < spIds[q] ? [spIds[p], spIds[q]] : [spIds[q], spIds[p]];
+        const pk = `${x}|${y}`;
+        let pe = pairAgg.get(pk);
+        if (!pe) { pe = { a: x, b: y, picked: 0, wins: 0, losses: 0 }; pairAgg.set(pk, pe); }
+        pe.picked++;
+        if (win) pe.wins++;
+        else if (lose) pe.losses++;
+      }
+    }
+  };
+
+  for (const m of allMatches) {
+    totalTurns += m.turns;
+    oppList[m.a].push({ opp: m.b, score: m.scoreA });
+    oppList[m.b].push({ opp: m.a, score: 1 - m.scoreA });
+    recordSide(m.a, m.pickA, m.scoreA, m.turns);
+    recordSide(m.b, m.pickB, 1 - m.scoreA, m.turns);
+
+    const bA = teamBuckets[m.a];
+    const bB = teamBuckets[m.b];
+    if (bA !== bB) {
+      const [first, second, swapped] = bA < bB ? [bA, bB, false] : [bB, bA, true];
+      const mk = `${first}|${second}`;
+      let me = matchupAgg.get(mk);
+      if (!me) { me = { a: first, b: second, wA: 0, wB: 0, d: 0 }; matchupAgg.set(mk, me); }
+      const sFirst = swapped ? 1 - m.scoreA : m.scoreA;
+      if (sFirst === 1) me.wA++;
+      else if (sFirst === 0) me.wB++;
+      else me.d++;
+    }
+  }
+
+  // Bradley-Terry / Elo solver (regularized prior = 6 virtual draws at 1700 on 100-game sample)
+  const PRIOR_CENTER = 1700;
+  const PRIOR_GAMES = 6;
+  const SCALE = 400 / Math.LN10;
+  const elo = new Array<number>(total).fill(PRIOR_CENTER);
+  for (let iter = 0; iter < 80; iter++) {
+    const next = elo.slice();
+    for (let i = 0; i < total; i++) {
+      let actual = 0.5 * PRIOR_GAMES;
+      const p0 = 1 / (1 + 10 ** ((PRIOR_CENTER - elo[i]) / 400));
+      let expected = PRIOR_GAMES * p0;
+      let info = PRIOR_GAMES * p0 * (1 - p0);
+      for (const e of oppList[i]) {
+        const p = 1 / (1 + 10 ** ((elo[e.opp] - elo[i]) / 400));
+        actual += e.score;
+        expected += p;
+        info += p * (1 - p);
+      }
+      const step = SCALE * ((actual - expected) / Math.max(1e-6, info));
+      next[i] = elo[i] + 0.7 * step;
+    }
+    const mean = next.reduce((a, b) => a + b, 0) / total;
+    for (let i = 0; i < total; i++) elo[i] = next[i] - (mean - PRIOR_CENTER);
+  }
+
+  const rawMin = Math.min(...elo);
+  const rawMax = Math.max(...elo);
+  const rawMean = elo.reduce((a, b) => a + b, 0) / total;
+  const rawStd = Math.sqrt(elo.reduce((a, x) => a + (x - rawMean) ** 2, 0) / total);
+  const TARGET_MEAN = 1700;
+  const TARGET_STD = 120;
+
+  const calibratedRatings: number[] = [];
+  for (let i = 0; i < total; i++) {
+    const z = rawStd > 1e-6 ? (elo[i] - rawMean) / rawStd : 0;
+    calibratedRatings.push(Math.max(1420, Math.min(2020, Math.round((TARGET_MEAN + z * TARGET_STD) / 10) * 10)));
+  }
+
+  const tierCounts = {
+    bronze: calibratedRatings.filter((r) => r < 1450).length,
+    silver: calibratedRatings.filter((r) => r >= 1450 && r < 1550).length,
+    gold: calibratedRatings.filter((r) => r >= 1550 && r < 1650).length,
+    platinum: calibratedRatings.filter((r) => r >= 1650 && r < 1800).length,
+    master: calibratedRatings.filter((r) => r >= 1800).length,
+  };
+
+  console.log(`Raw BT Elo (100g/team): min=${rawMin.toFixed(1)}, max=${rawMax.toFixed(1)}, std=${rawStd.toFixed(1)}`);
+  console.log('Calibrated Tier Distribution:', tierCounts);
+
+  // Build sorted summaries
+  const topMap = (m: Map<string, number>, n: number): [string, number][] =>
+    [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+
+  const speciesStats = [...spAgg.entries()]
+    .map(([id, s]) => {
+      const dec = s.wins + s.losses;
+      return {
+        id,
+        teams: s.teams,
+        sets: s.sets.size,
+        offered: s.offered,
+        picked: s.picked,
+        leads: s.leads,
+        wins: s.wins,
+        losses: s.losses,
+        pickRate: s.offered ? Math.round((s.picked / s.offered) * 1000) / 10 : 0,
+        leadRate: s.picked ? Math.round((s.leads / s.picked) * 1000) / 10 : 0,
+        wr: dec ? Math.round((s.wins / dec) * 1000) / 10 : 0,
+        topItems: topMap(s.items, 3),
+        topAbilities: topMap(s.abilities, 2),
+        topMoves: topMap(s.moves, 4),
+      };
+    })
+    .sort((a, b) => b.picked - a.picked || b.teams - a.teams);
+
+  const archStats = BUCKET_META.map((b) => {
+    const st = archAgg.get(b.id)!;
+    const dec = st.wins + st.losses;
+    const g = dec + st.draws;
+    const ratings = ALL_RANKED_TEAMS
+      .map((_, i) => (teamBuckets[i] === b.id ? calibratedRatings[i] : -1))
+      .filter((r) => r >= 0);
+    const avgRating = ratings.length ? Math.round(ratings.reduce((a, x) => a + x, 0) / ratings.length) : 1700;
+    return {
+      id: b.id,
+      name: b.name,
+      short: b.short,
+      teams: st.teams,
+      share: Math.round((st.teams / total) * 1000) / 10,
+      avgRating,
+      wins: st.wins,
+      losses: st.losses,
+      wr: dec ? Math.round((st.wins / dec) * 1000) / 10 : 50,
+      avgTurns: g ? Math.round((st.turns / g) * 10) / 10 : 0,
+    };
+  }).sort((a, b) => b.wr - a.wr);
+
+  const matchupRows = [...matchupAgg.values()]
+    .filter((x) => x.wA + x.wB >= 40)
+    .map((x) => ({
+      a: x.a,
+      b: x.b,
+      wA: x.wA,
+      wB: x.wB,
+      n: x.wA + x.wB,
+      wrA: Math.round((x.wA / (x.wA + x.wB)) * 1000) / 10,
+    }))
+    .sort((a, b) => b.n - a.n);
+
+  const pairStats = [...pairAgg.values()]
+    .filter((p) => p.picked >= 250)
+    .map((p) => {
+      const dec = p.wins + p.losses;
+      return {
+        a: p.a,
+        b: p.b,
+        picked: p.picked,
+        wins: p.wins,
+        wr: dec ? Math.round((p.wins / dec) * 1000) / 10 : 0,
+      };
+    })
+    .sort((a, b) => b.picked - a.picked)
+    .slice(0, 25);
+
+  const topPairsByWr = [...pairAgg.values()]
+    .filter((p) => p.picked >= 250)
+    .map((p) => {
+      const dec = p.wins + p.losses;
+      return {
+        a: p.a,
+        b: p.b,
+        picked: p.picked,
+        wins: p.wins,
+        wr: dec ? Math.round((p.wins / dec) * 1000) / 10 : 0,
+      };
+    })
+    .sort((a, b) => b.wr - a.wr || b.picked - a.picked)
+    .slice(0, 20);
+
+  const itemStats = [...itemAgg.entries()]
+    .map(([id, st]) => {
+      const dec = st.wins + st.losses;
+      return { id, teams: itemTeams.get(id) ?? 0, picked: st.picked, wr: dec ? Math.round((st.wins / dec) * 1000) / 10 : 0 };
+    })
+    .sort((a, b) => b.picked - a.picked)
+    .slice(0, 25);
+
+  const abilityStats = [...abAgg.entries()]
+    .map(([id, st]) => {
+      const dec = st.wins + st.losses;
+      return { id, teams: abTeams.get(id) ?? 0, picked: st.picked, wr: dec ? Math.round((st.wins / dec) * 1000) / 10 : 0 };
+    })
+    .sort((a, b) => b.picked - a.picked)
+    .slice(0, 25);
+
+  const moveStats = [...mvAgg.entries()]
+    .map(([id, st]) => {
+      const dec = st.wins + st.losses;
+      return { id, teams: mvTeams.get(id) ?? 0, picked: st.picked, wr: dec ? Math.round((st.wins / dec) * 1000) / 10 : 0 };
+    })
+    .sort((a, b) => b.picked - a.picked)
+    .slice(0, 30);
+
+  const teamStatsMap: Record<string, { w: number; l: number; d: number; wr: number; avgTurns: number; bucket: ArchetypeBucketId; topLead: string; topTrio: [string, string, string] }> = {};
+  for (let i = 0; i < total; i++) {
+    const t = ALL_RANKED_TEAMS[i];
+    const w = teamWins[i];
+    const l = teamLosses[i];
+    const d = teamDraws[i];
+    const dec = w + l;
+    const g = dec + d;
+    const topLead = topMap(teamLeadCounts[i], 1)[0]?.[0] ?? t.team[0].species;
+    const topTrioRaw = topMap(teamTrioCounts[i], 1)[0]?.[0] ?? t.team.slice(0, 3).map((m) => m.species).join('|');
+    const trioParts = topTrioRaw.split('|');
+    teamStatsMap[t.id] = {
+      w,
+      l,
+      d,
+      wr: dec ? Math.round((w / dec) * 1000) / 10 : 50,
+      avgTurns: g ? Math.round((teamTurns[i] / g) * 10) / 10 : 0,
+      bucket: teamBuckets[i],
+      topLead,
+      topTrio: [trioParts[0], trioParts[1], trioParts[2]],
+    };
+  }
+
+  const topBuilds = ALL_RANKED_TEAMS
+    .map((t, i) => ({
+      id: t.id,
+      name: t.name,
+      archetype: t.archetype,
+      bucket: teamBuckets[i],
+      rating: calibratedRatings[i],
+      w: teamWins[i],
+      l: teamLosses[i],
+      wr: teamStatsMap[t.id].wr,
+      avgTurns: teamStatsMap[t.id].avgTurns,
+      species: t.team.map((m) => m.species),
+    }))
+    .sort((a, b) => b.rating - a.rating || b.wr - a.wr)
+    .slice(0, 20);
+
+  // Print concise executive summary to stdout
+  console.log('\n=== Top 15 Species by Real 3v3 Picks (25,000 AI4 battles / 150,000 picks) ===');
+  for (const s of speciesStats.slice(0, 15)) {
+    console.log(`  ${String(s.picked).padStart(5)}p (${String(s.pickRate).padStart(4)}% pick, ${String(s.leadRate).padStart(4)}% lead) | WR ${String(s.wr).padStart(4)}% | ${String(s.teams).padStart(3)}/500 | ${s.id.padEnd(15)} (${SPECIES[s.id]?.name})`);
+  }
+  console.log('\n=== Archetype Meta Share & Win Rates ===');
+  for (const a of archStats) {
+    console.log(`  ${a.wr.toFixed(1).padStart(5)}% WR | R${a.avgRating} | ${String(a.teams).padStart(3)} teams (${a.share.toFixed(1).padStart(4)}%) | T:${a.avgTurns.toFixed(1)} | ${a.name}`);
+  }
+  console.log('\n=== Top 15 Builds Across All 500 ===');
+  for (const b of topBuilds.slice(0, 15)) {
+    console.log(`  R${b.rating} | ${b.wr.toFixed(1).padStart(5)}% (${b.w}W/${b.l}L) | ${b.id.padEnd(28)} ${b.archetype}`);
+  }
+
+  const root = process.cwd();
+  // Write src/data/rankedRatings.ts
+  const ratingLines: string[] = [
+    '/**',
+    ` * 500 構築 AI4 大規模リーグ（${allMatches.length.toLocaleString()} 試合・各構築 ${STRIDES.length * 2} 戦・Bradley-Terry / Elo 推定）による実測キャリブレーションレート。`,
+    ` * 分布: ブロンズ(<1450): ${tierCounts.bronze} / シルバー(1450-1540): ${tierCounts.silver} / ゴールド(1550-1640): ${tierCounts.gold} / プラチナ(1650-1790): ${tierCounts.platinum} / マスター(1800+): ${tierCounts.master}`,
+    ' */',
+    'export const RANKED_EMPIRICAL_RATINGS: Readonly<Record<string, number>> = {',
+  ];
+  for (let i = 0; i < total; i++) {
+    ratingLines.push(`  '${ALL_RANKED_TEAMS[i].id}': ${calibratedRatings[i]},`);
+  }
+  ratingLines.push('};', '');
+  fs.writeFileSync(path.join(root, 'src/data/rankedRatings.ts'), ratingLines.join('\n'), 'utf8');
+
+  // Write src/data/rankedSimStats.ts
+  const simMeta = {
+    totalMatches: allMatches.length,
+    matchesPerTeam: STRIDES.length * 2,
+    totalTeams: total,
+    totalPicks: allMatches.length * 6,
+    uniqueSpecies: speciesStats.length,
+    avgTurns: Math.round((totalTurns / allMatches.length) * 10) / 10,
+    tierCounts,
+  };
+
+  const statsTs = [
+    '/**',
+    ` * 500 構築環境・大規模 AI4 6→3 シミュレーション（${simMeta.totalMatches.toLocaleString()} 試合・各構築 ${simMeta.matchesPerTeam} 戦・延べ ${simMeta.totalPicks.toLocaleString()} 体選出）の実測統計データ。`,
+    ' * 生成スクリプト: tools/dev/sim_ranked_500.mts',
+    ' */',
+    '',
+    'export type RankedArchetypeBucketId =',
+    "  | 'stan' | 'cycle' | 'offense' | 'antimeta' | 'rain' | 'snow'",
+    "  | 'sun_sand' | 'hazard_screens' | 'stall' | 'disrupt_poison' | 'terrain' | 'tr';",
+    '',
+    'export interface RankedSimMeta {',
+    '  totalMatches: number;',
+    '  matchesPerTeam: number;',
+    '  totalTeams: number;',
+    '  totalPicks: number;',
+    '  uniqueSpecies: number;',
+    '  avgTurns: number;',
+    '  tierCounts: { bronze: number; silver: number; gold: number; platinum: number; master: number };',
+    '}',
+    '',
+    'export interface RankedSpeciesSimStat {',
+    '  id: string;',
+    '  teams: number;',
+    '  sets: number;',
+    '  offered: number;',
+    '  picked: number;',
+    '  leads: number;',
+    '  wins: number;',
+    '  losses: number;',
+    '  pickRate: number;',
+    '  leadRate: number;',
+    '  wr: number;',
+    '  topItems: [string, number][];',
+    '  topAbilities: [string, number][];',
+    '  topMoves: [string, number][];',
+    '}',
+    '',
+    'export interface RankedArchetypeSimStat {',
+    '  id: RankedArchetypeBucketId;',
+    '  name: string;',
+    '  short: string;',
+    '  teams: number;',
+    '  share: number;',
+    '  avgRating: number;',
+    '  wins: number;',
+    '  losses: number;',
+    '  wr: number;',
+    '  avgTurns: number;',
+    '}',
+    '',
+    'export interface RankedMatchupSimStat {',
+    '  a: RankedArchetypeBucketId;',
+    '  b: RankedArchetypeBucketId;',
+    '  wA: number;',
+    '  wB: number;',
+    '  n: number;',
+    '  wrA: number;',
+    '}',
+    '',
+    'export interface RankedPairSimStat {',
+    '  a: string;',
+    '  b: string;',
+    '  picked: number;',
+    '  wins: number;',
+    '  wr: number;',
+    '}',
+    '',
+    'export interface RankedUsageSimStat {',
+    '  id: string;',
+    '  teams: number;',
+    '  picked: number;',
+    '  wr: number;',
+    '}',
+    '',
+    'export interface RankedTeamSimStat {',
+    '  w: number;',
+    '  l: number;',
+    '  d: number;',
+    '  wr: number;',
+    '  avgTurns: number;',
+    '  bucket: RankedArchetypeBucketId;',
+    '  topLead: string;',
+    '  topTrio: [string, string, string];',
+    '}',
+    '',
+    'export interface RankedTopBuildStat {',
+    '  id: string;',
+    '  name: string;',
+    '  archetype: string;',
+    '  bucket: RankedArchetypeBucketId;',
+    '  rating: number;',
+    '  w: number;',
+    '  l: number;',
+    '  wr: number;',
+    '  avgTurns: number;',
+    '  species: string[];',
+    '}',
+    '',
+    `export const RANKED_SIM_META: RankedSimMeta = ${JSON.stringify(simMeta)};`,
+    `export const RANKED_SPECIES_STATS: readonly RankedSpeciesSimStat[] = ${JSON.stringify(speciesStats)};`,
+    `export const RANKED_ARCHETYPE_STATS: readonly RankedArchetypeSimStat[] = ${JSON.stringify(archStats)};`,
+    `export const RANKED_ARCHETYPE_MATCHUPS: readonly RankedMatchupSimStat[] = ${JSON.stringify(matchupRows)};`,
+    `export const RANKED_PAIR_STATS: readonly RankedPairSimStat[] = ${JSON.stringify(pairStats)};`,
+    `export const RANKED_TOP_PAIRS_BY_WR: readonly RankedPairSimStat[] = ${JSON.stringify(topPairsByWr)};`,
+    `export const RANKED_ITEM_STATS: readonly RankedUsageSimStat[] = ${JSON.stringify(itemStats)};`,
+    `export const RANKED_ABILITY_STATS: readonly RankedUsageSimStat[] = ${JSON.stringify(abilityStats)};`,
+    `export const RANKED_MOVE_STATS: readonly RankedUsageSimStat[] = ${JSON.stringify(moveStats)};`,
+    `export const RANKED_TOP_BUILDS: readonly RankedTopBuildStat[] = ${JSON.stringify(topBuilds)};`,
+    `export const RANKED_TEAM_STATS: Readonly<Record<string, RankedTeamSimStat>> = ${JSON.stringify(teamStatsMap)};`,
+    '',
+  ].join('\n');
+
+  fs.writeFileSync(path.join(root, 'src/data/rankedSimStats.ts'), statsTs, 'utf8');
+  console.log(`\nWrote src/data/rankedRatings.ts (${total} teams) & src/data/rankedSimStats.ts (${(statsTs.length / 1024).toFixed(1)} KB).`);
+
+  // Also print Representative 72 top & bottom for report
+  const repIds = new Set([...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES].map((t) => t.id));
+  const repRows = ALL_RANKED_TEAMS
+    .map((t, i) => ({ id: t.id, arch: t.archetype, rating: calibratedRatings[i], w: teamWins[i], l: teamLosses[i], wr: teamStatsMap[t.id].wr }))
+    .filter((r) => repIds.has(r.id))
+    .sort((a, b) => b.rating - a.rating || b.wr - a.wr);
+  console.log('\n=== Representative 72 Top 12 (100 AI4 games each) ===');
+  for (const r of repRows.slice(0, 12)) {
+    console.log(`  R${r.rating} | ${r.wr.toFixed(1).padStart(5)}% (${r.w}W/${r.l}L) | ${r.id.padEnd(28)} ${r.arch}`);
+  }
+}

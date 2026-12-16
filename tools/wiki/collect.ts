@@ -64,6 +64,14 @@ import { reliefFloor } from '../../src/game/relief';
 import { CAST } from '../../src/world/mihate/cast';
 import { HOSHIYOMI_LEVEL } from '../../src/world/mihate/postgame2/hoshiyomi';
 import { collectMusic, type FsLike, type MusicData } from './music';
+import {
+  RANKED_PAIR_STATS,
+  RANKED_SIM_META,
+  RANKED_SPECIES_STATS,
+  RANKED_TOP_PAIRS_BY_WR,
+  type RankedSimMeta,
+  type RankedSpeciesSimStat,
+} from '../../src/data/rankedSimStats';
 
 // ------------------------------------------------------------ 小さな 道具
 const tn = (t: string) => TYPE_NAMES[t as keyof typeof TYPE_NAMES] ?? t;
@@ -496,6 +504,12 @@ export interface WikiData {
   charMedia: Record<string, CharMedia>;
   /** トレーナー id → キャラクター id の 逆引き */
   trainerToChar: Record<string, string>;
+  /** ランクバトル 500 構築・25,000 戦実測データ（個別ページ＆6→3 ティア表用） */
+  rankedSim: {
+    meta: RankedSimMeta;
+    species: Record<string, RankedSpeciesSimStat & { rank: number; tier: 'S' | 'A' | 'B' | 'C' | 'D'; partners: { sp: string; picked: number; wr: number }[] }>;
+    tierRows: { sp: string; tier: 'S' | 'A' | 'B' | 'C' | 'D'; wr: number; picked: number; pickRate: number; leadRate: number; teams: number; sets: number; topItem?: string; topMove?: string }[];
+  };
 }
 
 /** 手がきの 文を ぜんぶ たどる */
@@ -784,6 +798,40 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
   const mihateTrainers = camps.find((c) => c.id === 'mihate')!.trainers;
   const gAuto = guideAuto(CAMPAIGNS.mihate.maps, camps.find((c) => c.id === 'mihate')!.areas, mihateTrainers);
   const labels = tokenLabels(camps, badges, nums, Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), gAuto, musicIds);
+  const rankedTierOf = (wr: number): 'S' | 'A' | 'B' | 'C' | 'D' =>
+    wr >= 56 ? 'S' : wr >= 52 ? 'A' : wr >= 48 ? 'B' : wr >= 44 ? 'C' : 'D';
+  const partnerBySp = new Map<string, Map<string, { sp: string; picked: number; wr: number }>>();
+  for (const p of [...RANKED_PAIR_STATS, ...RANKED_TOP_PAIRS_BY_WR]) {
+    const add = (me: string, other: string) => {
+      if (!partnerBySp.has(me)) partnerBySp.set(me, new Map());
+      partnerBySp.get(me)!.set(other, { sp: other, picked: p.picked, wr: p.wr });
+    };
+    add(p.a, p.b);
+    add(p.b, p.a);
+  }
+  const rankedSpeciesMap: WikiData['rankedSim']['species'] = {};
+  RANKED_SPECIES_STATS.forEach((s, idx) => {
+    const partners = [...(partnerBySp.get(s.id)?.values() ?? [])]
+      .sort((a, b) => b.picked - a.picked || b.wr - a.wr)
+      .slice(0, 4);
+    rankedSpeciesMap[s.id] = { ...s, rank: idx + 1, tier: rankedTierOf(s.wr), partners };
+  });
+  const rankedTierRows: WikiData['rankedSim']['tierRows'] = RANKED_SPECIES_STATS
+    .filter((s) => s.picked >= 200)
+    .map((s) => ({
+      sp: s.id,
+      tier: rankedTierOf(s.wr),
+      wr: s.wr,
+      picked: s.picked,
+      pickRate: s.pickRate,
+      leadRate: s.leadRate,
+      teams: s.teams,
+      sets: s.sets,
+      topItem: s.topItems[0]?.[0],
+      topMove: s.topMoves[0]?.[0],
+    }))
+    .sort((a, b) => b.wr - a.wr || b.picked - a.picked);
+
   return {
     built: new Date().toISOString(),
     dexHref: opts.dexHref ?? '../dex/',
@@ -806,6 +854,11 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
     music,
     charMedia,
     trainerToChar,
+    rankedSim: {
+      meta: RANKED_SIM_META,
+      species: rankedSpeciesMap,
+      tierRows: rankedTierRows,
+    },
   };
 }
 
