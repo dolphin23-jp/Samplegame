@@ -678,5 +678,23 @@
   "job_id": "8823835f-1161-4a79-9c4e-c8fc16012a7a",
   "source": "higgsfield",
   "note": "1回目は 安全フィルタの 誤判定で 失敗（刃・剣の 語を のぞいて 再生成）"
+ },
+ "mon_mochihime": {
+  "source": "antigravity_generate_image"
+ },
+ "mon_himeikazuchi": {
+  "source": "antigravity_generate_image"
+ },
+ "mon_tsuchihime": {
+  "source": "antigravity_generate_image"
+ },
+ "mon_arashiwashi": {
+  "source": "antigravity_generate_image"
+ },
+ "mon_hibasami": {
+  "source": "antigravity_generate_image"
+ },
+ "mon_mizutomoshi": {
+  "source": "antigravity_generate_image"
  }
 }

@@ -26,3 +26,17 @@ export const TSUWAMONO_FACILITY_SETS: FacilitySet[] = [
   S(5, 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
   S(4, 'sunahayate', 'multiscale', 'power_orb', 'ようき', 'AS', ['ten_ni_noboru_mai', 'ooyure', 'hayabusa_otoshi', 'hayate_gotoku']),
 ];
+
+/** つわものの ダブル構成（ランク 4〜5・10 セット）。全体わざ（ひびきわたるこえ・がけくずし・どろみずながし・やきはらい・おおゆれ）と がっちりガード */
+export const TSUWAMONO_FACILITY_DOUBLE_SETS: FacilitySet[] = [
+  S(5, 'nagiuta', 'sumikae', 'covert_cloak', 'ひかえめ', 'HC', ['hibikiwataru_koe', 'oonami_zabun', 'reiki_beam', 'gacchiri_guard']),
+  S(4, 'shiroganezuru', 'iron_barbs', 'clear_amulet', 'ようき', 'AS', ['gake_kuzushi', 'hayabusa_otoshi', 'kanazuchi_uchi', 'gacchiri_guard']),
+  S(5, 'minasoko', 'regenerator', 'moss', 'いじっぱり', 'HA', ['doromizu_nagashi', 'gake_kuzushi', 'mizukiri_yaiba', 'gacchiri_guard']),
+  S(5, 'kagurabi', 'competitive', 'endure_sash', 'おくびょう', 'CS', ['yakiharai', 'tsukiakari_hou', 'obake_dama', 'gacchiri_guard']),
+  S(4, 'sunahayate', 'multiscale', 'mental_herb', 'ようき', 'AS', ['ooyure', 'gake_kuzushi', 'hayabusa_otoshi', 'gacchiri_guard']),
+  S(4, 'nagiuta', 'regenerator', 'moss', 'おだやか', 'HD', ['oonami_zabun', 'tsukiakari_hou', 'tsukiyo_iyashi', 'gacchiri_guard']),
+  S(5, 'shiroganezuru', 'iron_barbs', 'one_scarf', 'ようき', 'AS', ['gake_kuzushi', 'hayabusa_otoshi', 'kanazuchi_uchi', 'ooyure']),
+  S(4, 'minasoko', 'rough_skin', 'battle_vest', 'いじっぱり', 'HA', ['doromizu_nagashi', 'ooyure', 'mizukiri_yaiba', 'togari_iwa']),
+  S(4, 'kagurabi', 'magic_guard', 'one_glasses', 'ひかえめ', 'CS', ['yakiharai', 'tsukiakari_hou', 'obake_dama', 'kokoro_oonami']),
+  S(5, 'sunahayate', 'moxie', 'one_band', 'ようき', 'AS', ['ooyure', 'gake_kuzushi', 'hayabusa_otoshi', 'togari_iwa']),
+];
