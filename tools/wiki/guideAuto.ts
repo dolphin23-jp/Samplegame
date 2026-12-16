@@ -20,6 +20,8 @@ import { FACILITY_EXCHANGE } from '../../src/data/facility';
 import { MOVES_DOUBLES } from '../../src/data/movesDoubles';
 import { TOURNAMENT_CUPS } from '../../src/data/tournament';
 import { RIBBON_LIST } from '../../src/game/ribbons';
+import { RANKED_SAMPLE_PARTIES, RANKED_TEAMS, type RankedOpponentTeam, type RankedRole } from '../../src/data/rankedTeams';
+import { RANK_TIERS, RANKED_LOSE_BP } from '../../src/game/ranked';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -217,6 +219,27 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     head: ['わざ', 'タイプ', 'こうか'],
     rows: MOVES_DOUBLES.map((m) => [`{move:${m.id}}`, `{tp:${m.type}}`, m.desc]),
     note: 'しぜんには おぼえない。 まきもの・きたえやで おぼえさせる。',
+  };
+  // ランクバトル（6→3 みせあい の レート戦）
+  out.rankTiers = {
+    head: ['ランク', '*レート', '*かった ときの BP'],
+    rows: RANK_TIERS.map((t) => [t.name, `${t.minRating}〜`, String(t.winBp)]),
+    note: `まけても さんかしょうで ${RANKED_LOSE_BP}BP。 レートは 1000〜2500 の あいだ。`,
+  };
+  const ROLE: Record<RankedRole, string> = { lead: 'せんぽう', sweeper: 'エース', wall: 'うけ', pivot: 'こうたい', weather: 'てんき', breaker: 'くずし' };
+  const teamRows = (list: readonly RankedOpponentTeam[]) => [...list].sort((a, b) => b.rating - a.rating).map((t) => [
+    `${t.cls} ${t.name}`, String(t.rating),
+    t.team.map((m) => `{sp:${m.species}}（${ROLE[m.role]}）`).join(' '),
+  ]);
+  out.rankTeams = {
+    head: ['あいて', '*めやすの レート', '6ひき（やくわり）'],
+    rows: teamRows(RANKED_TEAMS),
+    note: 'じぶんの レートに ちかい あいてほど でやすい。 もちもの・わざは たたかうまで わからない。',
+  };
+  out.rankRental = {
+    head: ['こうちく（もちぬし）', '*めやすの レート', '6ひき（やくわり）'],
+    rows: teamRows(RANKED_SAMPLE_PARTIES),
+    note: 'レンタルで そのまま つかえる 6ひき。 レート戦では あいてとしても でて くる。',
   };
   return out;
 }
