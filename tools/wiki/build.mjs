@@ -17,7 +17,8 @@ const server = await createServer({ root, configFile: false, logLevel: 'error', 
 try {
   const { buildWikiData, buildStrategyData, wikiUiFiles, wikiHtml } = await server.ssrLoadModule('/tools/wiki/plugin.ts');
   const { buildDexData } = await server.ssrLoadModule('/tools/dex/plugin.ts');
-  const wiki = await buildWikiData(root, { dexHref: 'dex/' });
+  const assetBase = path.relative(out, path.join(root, 'public')).replace(/\\/g, '/') + '/';
+  const wiki = await buildWikiData(root, { dexHref: 'dex/', assetBase });
   const dex = await buildDexData(root, { dir: '../sprites/monsters/' });
   // 絵: 図鑑の 種族 ぜんぶを 1 枚に
   const ids = dex.species.map((s) => s.id);

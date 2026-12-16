@@ -7,6 +7,8 @@
  * 数（レベル・ねだん）は 手で 書かずに {lv:…}・{price:…} で データから ひく。
  */
 import type { IceSpec } from '../solve';
+import type { CharacterDef } from './characters';
+import type { StoryArchive } from './storyDetail';
 
 export type Camp = 'trial' | 'mihate';
 
@@ -105,4 +107,8 @@ export interface Content {
   mapNotes: Record<string, string[]>;
   /** 依頼の コツ（依頼の id） */
   questNotes: Record<string, string[]>;
+  /** キャラクターいちらん（characters.ts） */
+  characters: CharacterDef[];
+  /** ストーリー詳細アーカイブ（storyDetail.ts） */
+  storyArchive: Record<Camp, StoryArchive>;
 }

@@ -35,6 +35,7 @@ import { UKIIWA_FLOW } from '../../src/game/ukiiwa';
 import * as ut from '../../src/game/utsuroi';
 import { WEATHER_NAME } from '../../src/game/weather';
 import { WILD_ITEM_CHANCE } from '../../src/game/wildItems';
+import { ambienceIdsOf } from '../../src/world/ambience';
 import { BUILDINGS } from '../../src/world/assets';
 import { CAMPAIGNS, type CampaignDef } from '../../src/world/index';
 import { MAPS as TRIAL_CH0 } from '../../src/world/maps/ch0';
@@ -60,7 +61,9 @@ import { EV_MAX, EV_TOTAL, IV } from '../../src/game/monster';
 import { MAX_LEVEL } from '../../src/data/growth';
 import { ITEM_MAX, PARTY_MAX } from '../../src/game/state';
 import { reliefFloor } from '../../src/game/relief';
+import { CAST } from '../../src/world/mihate/cast';
 import { HOSHIYOMI_LEVEL } from '../../src/world/mihate/postgame2/hoshiyomi';
+import { collectMusic, type FsLike, type MusicData } from './music';
 
 // ------------------------------------------------------------ 小さな 道具
 const tn = (t: string) => TYPE_NAMES[t as keyof typeof TYPE_NAMES] ?? t;
@@ -199,6 +202,8 @@ function trainerRow(t: TrainerDef) {
   return {
     id: t.id, cls: t.cls, name: t.name, sprite: t.sprite, ai: t.ai ?? 1, prize: t.prize ?? null, double: t.format === 'double',
     boss: isBossTrainer(t), trial: isTrialTrainer(t), items: (t.items ?? []).map((i) => ITEMS[i]?.name ?? i),
+    ...(t.bgm ? { bgm: t.bgm } : {}),
+    ...(t.eyeBgm ? { eyeBgm: t.eyeBgm } : {}),
     party: t.party.map(monRow),
     tiers: t.tiers ? Object.entries(t.tiers).map(([b, p]) => ({ b: Number(b), party: p.map(monRow) })).sort((a, b) => a.b - b.b) : null,
     intro: t.intro.replace(/\n/g, ''),
@@ -314,6 +319,8 @@ async function mapRow(def: MapDef, campaign: 'trial' | 'mihate', area: string, c
     id: def.id, name: def.name, c: campaign, area, theme: def.theme, indoor: !!def.indoor || def.theme === 'indoor',
     w: Math.max(...def.rows.map((r) => r.length)), h: def.rows.length, rows: def.rows,
     weather: def.weather ?? null, wArea: def.area ?? null, dark: !!(def.dark || def.darkness),
+    bgm: def.bgm ?? null, bgmNight: def.bgmNight ?? null,
+    amb: ambienceIdsOf(def),
     fly: !!def.fly, mapIf: def.mapIf ?? null, noRide: !!def.noRide,
     links: linksOf(def), warps: [...(def.warps ?? []).map((w) => ({ x: w.x, y: w.y, to: w.to, tx: w.tx, ty: w.ty, ...(w.when ? { when: [join(w.when.time, TIME_JA), join(w.when.weather, WEATHER_JA)].filter(Boolean).join('・') } : {}) })), ...(def.dives ?? []).map((d) => ({ x: d.x, y: d.y, to: d.to, dive: d.up ? 'up' : 'down' }))],
     buildings, items, trainers: trainerObjs, npcs, signs, symbols, landmarks: [...landmarks.values()],
@@ -439,10 +446,20 @@ function itemRows() {
   }));
 }
 
+export interface CharMedia {
+  face?: string;
+  faces: { label: string; file: string }[];
+  spoilerFaces?: { label: string; file: string }[];
+  trainer?: string;
+  char?: string;
+}
+
 // ------------------------------------------------------------ まとめ
 export interface WikiData {
   built: string;
   dexHref: string;
+  /** 音声・顔絵・トレーナー絵の 置き場所（dist/wiki/ からは '../'） */
+  assetBase: string;
   sprites: { dir: string } | { atlas: string; cols: number; index: Record<string, number> };
   species: ReturnType<typeof speciesMini>;
   items: ReturnType<typeof itemRows>;
@@ -466,13 +483,19 @@ export interface WikiData {
   auto: AutoPuzzle[];
   content: Content;
   lore: { n: number; title: string; where: string; phrase: string; map: string | null }[];
-  /** 手がきの {種類:id} の ことば（lv・price・num・move・ab） */
+  /** 手がきの {種類:id} の ことば（lv・price・num・move・ab・char） */
   labels: Record<string, string>;
   /** 手がきの {種類:id} で 見つからなかった もの（tests/wikiExport.test.ts で 0 か しらべる） */
   missing: string[];
   puzzleIce: Record<string, { label: string; text: string; path: [number, number][] }[]>;
   /** ガイドの データの 表（content/types.ts の Section.auto。guideAuto.ts） */
   guideAuto: Record<string, AutoTable>;
+  /** サウンドトラック（BGM・環境音・ジングル） */
+  music: MusicData;
+  /** キャラクターごとの 顔絵・表情・戦闘絵・歩く絵 */
+  charMedia: Record<string, CharMedia>;
+  /** トレーナー id → キャラクター id の 逆引き */
+  trainerToChar: Record<string, string>;
 }
 
 /** 手がきの 文を ぜんぶ たどる */
@@ -488,7 +511,14 @@ export function contentStrings(c: Content): string[] {
 }
 
 /** {種類:id} を しらべて ことばに する */
-function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums: Record<string, number | string>, extra: string[] = [], autoKeys: Record<string, unknown> = {}) {
+function tokenLabels(
+  camps: WikiData['camps'],
+  badges: WikiData['badges'],
+  nums: Record<string, number | string>,
+  extra: string[] = [],
+  autoKeys: Record<string, unknown> = {},
+  musicIds: Set<string> = new Set(),
+) {
   const labels: Record<string, string> = {};
   const missing: string[] = [];
   const maps = new Set(camps.flatMap((c) => c.maps.map((m) => m.id)));
@@ -498,6 +528,7 @@ function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums:
   const puzzles = new Set(CONTENT.puzzles.map((p) => p.id));
   const badgeIds = new Set(badges.map((b) => b.id));
   const guides = new Set(CONTENT.guides.map((g) => g.id));
+  const chars = new Map(CONTENT.characters.map((ch) => [ch.id, ch] as const));
   for (const str of [...contentStrings(CONTENT), ...extra]) {
     for (const [, kind, id] of str.matchAll(/\{(\w+):([^}]+)\}/g)) {
       const key = `${kind}:${id}`;
@@ -511,6 +542,7 @@ function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums:
         case 'badge': ok = badgeIds.has(id); break;
         case 'goal': ok = goals.has(id); break;
         case 'pz': ok = puzzles.has(id); break;
+        case 'char': ok = chars.has(id); if (ok) labels[key] = chars.get(id)!.name; break;
         case 'move': ok = !!MOVES[id]; if (ok) labels[key] = MOVES[id].name; break;
         case 'ab': ok = !!ABILITIES[id]; if (ok) labels[key] = ABILITIES[id].name; break;
         case 'price': ok = !!ITEMS[id]?.price; if (ok) labels[key] = `${ITEMS[id].price.toLocaleString()}リン`; break;
@@ -559,10 +591,82 @@ function tokenLabels(camps: WikiData['camps'], badges: WikiData['badges'], nums:
     const [c, a] = k.split(':');
     if (!camps.find((x) => x.id === c)?.areas.some((x) => x.id === a)) missing.push(`areaNote:${k}`);
   }
+  // キャラクター・ストーリー詳細の id 検証
+  for (const ch of CONTENT.characters) {
+    if (ch.badge && !badgeIds.has(ch.badge)) missing.push(`charBadge:${ch.id}:${ch.badge}`);
+    for (const m of ch.maps ?? []) if (!maps.has(m)) missing.push(`charMap:${ch.id}:${m}`);
+    for (const t of ch.trainers ?? []) if (!trainers.has(t)) missing.push(`charTr:${ch.id}:${t}`);
+    for (const s of ch.signature ?? []) if (!SPECIES[s]) missing.push(`charSp:${ch.id}:${s}`);
+    for (const b of ch.bgm ?? []) if (musicIds.size && !musicIds.has(b)) missing.push(`charBgm:${ch.id}:${b}`);
+    for (const r of ch.relations ?? []) if (!chars.has(r.to)) missing.push(`charRel:${ch.id}:${r.to}`);
+  }
+  for (const st of Object.values(CONTENT.storyArchive)) {
+    for (const f of st.factions) for (const m of f.members) if (!chars.has(m)) missing.push(`storyMember:${m}`);
+    for (const a of st.acts) {
+      for (const sp of a.legends ?? []) if (!SPECIES[sp]) missing.push(`storyLegend:${sp}`);
+      for (const ev of a.events) {
+        if (ev.where && !maps.has(ev.where)) missing.push(`storyMap:${ev.where}`);
+        for (const c of ev.chars ?? []) if (!chars.has(c)) missing.push(`storyChar:${c}`);
+        if (ev.bgm && musicIds.size && !musicIds.has(ev.bgm)) missing.push(`storyBgm:${ev.bgm}`);
+      }
+    }
+    for (const lg of st.legends) {
+      if (!SPECIES[lg.sp]) missing.push(`storyLegend:${lg.sp}`);
+      if (!maps.has(lg.where)) missing.push(`storyLegendMap:${lg.where}`);
+    }
+    for (const ar of st.artifacts) if (ar.item && !ITEMS[ar.item]) missing.push(`storyItem:${ar.item}`);
+  }
   return { labels, missing: [...new Set(missing)] };
 }
 
-export async function collectWiki(opts: { dexHref?: string } = {}): Promise<WikiData> {
+function buildCharMedia(root: string, fs: FsLike): { charMedia: Record<string, CharMedia>; trainerToChar: Record<string, string> } {
+  const base = root.replace(/\/$/, '');
+  const faceDir = `${base}/public/sprites/faces`;
+  const trDir = `${base}/public/sprites/trainers`;
+  const chDir = `${base}/public/sprites/field/chars`;
+  const hasFile = (dir: string, id: string | undefined) => !!id && fs.existsSync(`${dir}/${id}.png`);
+  const collectExprs = (castId: keyof typeof CAST | undefined) => {
+    if (!castId) return [] as { label: string; file: string }[];
+    const cm = CAST[castId];
+    if (!cm || !('face' in cm) || !cm.face || !('expr' in cm) || !cm.expr) return [];
+    const seen = new Set<string>();
+    const out: { label: string; file: string }[] = [];
+    for (const [label, suffix] of Object.entries(cm.expr)) {
+      const file = `${cm.face}_${suffix}`;
+      if (seen.has(file) || !hasFile(faceDir, file)) continue;
+      seen.add(file);
+      out.push({ label, file });
+    }
+    return out;
+  };
+  const charMedia: Record<string, CharMedia> = {};
+  const trainerToChar: Record<string, string> = {};
+  for (const ch of CONTENT.characters) {
+    const cm = ch.castId ? CAST[ch.castId] : undefined;
+    const spoilerFaces = ch.spoilerCastId ? collectExprs(ch.spoilerCastId) : undefined;
+    const spoilerSet = new Set((spoilerFaces ?? []).map((x) => x.file));
+    const faces = collectExprs(ch.castId).filter((x) => !spoilerSet.has(x.file));
+    const trId = ch.trainerSprite ?? cm?.trainer;
+    const chId = ch.charSprite ?? cm?.char;
+    charMedia[ch.id] = {
+      ...(faces[0] ? { face: faces[0].file } : {}),
+      faces,
+      ...(spoilerFaces?.length ? { spoilerFaces } : {}),
+      ...(hasFile(trDir, trId) ? { trainer: trId } : {}),
+      ...(hasFile(chDir, chId) ? { char: chId } : {}),
+    };
+    for (const tid of ch.trainers ?? []) {
+      trainerToChar[tid] = ch.id;
+      if (tid.endsWith('_a')) {
+        trainerToChar[tid.slice(0, -2) + '_b'] = ch.id;
+        trainerToChar[tid.slice(0, -2) + '_c'] = ch.id;
+      }
+    }
+  }
+  return { charMedia, trainerToChar };
+}
+
+export async function collectWiki(opts: { dexHref?: string; assetBase?: string; root?: string; fs?: FsLike } = {}): Promise<WikiData> {
   const camps: WikiData['camps'] = [];
   /** フラグ → ことば（目あて・依頼・トレーナー）。しかけの 文や 条件に つかう */
   const allFlagText = new Map<string, string>();
@@ -671,12 +775,19 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     shareHard: pc(expShareRate('hard', 'mihate')), shareExtremeTrial: pc(expShareRate('extreme', 'soratsugi')),
     deltaNormal: trainerLevelDelta('normal', { id: 'mh_x' }), deltaExtremeTrial: `+${trainerLevelDelta('extreme')}`,
   };
+  const root = opts.root ?? decodeURIComponent(new URL('../..', import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1').replace(/\/$/, '');
+  const loadNode = (m: string) => import(/* @vite-ignore */ m);
+  const fs: FsLike = opts.fs ?? await loadNode('node:fs').then((m) => (m.default ?? m) as FsLike);
+  const music = collectMusic(root, CAMPAIGNS, fs);
+  const { charMedia, trainerToChar } = buildCharMedia(root, fs);
+  const musicIds = new Set(music.tracks.map((t) => t.id));
   const mihateTrainers = camps.find((c) => c.id === 'mihate')!.trainers;
   const gAuto = guideAuto(CAMPAIGNS.mihate.maps, camps.find((c) => c.id === 'mihate')!.areas, mihateTrainers);
-  const labels = tokenLabels(camps, badges, nums, Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), gAuto);
+  const labels = tokenLabels(camps, badges, nums, Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), gAuto, musicIds);
   return {
     built: new Date().toISOString(),
     dexHref: opts.dexHref ?? '../dex/',
+    assetBase: opts.assetBase ?? '../',
     sprites: { dir: '../sprites/monsters/' },
     fieldArt: { dir: '../sprites/field/' },
     species: speciesMini(),
@@ -692,6 +803,9 @@ export async function collectWiki(opts: { dexHref?: string } = {}): Promise<Wiki
     missing: labels.missing,
     puzzleIce,
     guideAuto: gAuto,
+    music,
+    charMedia,
+    trainerToChar,
   };
 }
 
