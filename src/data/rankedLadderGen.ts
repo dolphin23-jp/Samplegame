@@ -1,10 +1,9 @@
 /**
- * 6→3 見せ合いランク対戦の「多様化ラダープール（428 構築 → 全体 500 構築）」決定論的ジェネレーター。
- * - 既存 72 代表構築（代表 52＋サンプル 20）＋競技セットライブラリ（EXTRA_COMPETITIVE_SETS）から、
- *   1) 既存上位構築に酷似しつつ型（持ち物・特性・努力値・技）を差し替えた「微妙な型違い派生」30 構築
- *   2) 勝率・人気・アンチメタ比率に基づく 21 アーキタイプ設計図からの 398 構築
- *   を固定シードで決定論的に生成する（計 428 構築 → 全体 500 構築・3,000 体）。
- * - 将来 1,000 構築以上へ拡張する場合も、LADDER_BLUEPRINTS の count を増やすだけでスケール可能。
+ * 6→3 見せ合いランク対戦の「多様化ラダープール（912 構築 → 全体 1,000 構築）」決定論的ジェネレーター。
+ * - 既存 88 代表構築（代表 68＋公式サンプル 20）＋競技セットライブラリ（EXTRA_COMPETITIVE_SETS）から、
+ *   1) 既存上位・リベンジ構築に酷似しつつ型（持ち物・特性・努力値・技）を微修正した「微妙な型違い派生」120 構築
+ *   2) 勝率・人気・アンチメタ比率に基づく 21 アーキタイプ設計図からの 792 構築
+ *   を固定シードで決定論的に生成する（計 912 構築 → 全体 1,000 構築・6,000 体）。
  */
 import { MOVES } from './moves';
 import { SPECIES } from './species';
@@ -67,6 +66,10 @@ const TRAINER_NAMES: readonly string[] = [
   'スバル', 'ナツキ', 'トモヤ', 'ユリカ', 'ユウジ', 'クルミ', 'ケイタ', 'アンナ', 'ヒデキ', 'レイナ',
   'ミツル', 'サトミ', 'ノブ', 'チサト', 'ユキヤ', 'ミドリコ', 'タカシ', 'アヤカ', 'シゲル', 'ユウコ',
   'ヒロト', 'ナナ', 'カズヤ', 'ミキ', 'コウジ', 'エリカ', 'マサキ', 'ユミ', 'ジュン', 'カオリ',
+  'アオイ', 'ソウマ', 'メグミ', 'ユウタ', 'シオリ', 'レンヤ', 'ハルナ', 'キョウスケ', 'サナエ', 'トモキ',
+  'マオ', 'ヨシキ', 'チアキ', 'カツヤ', 'リホ', 'シュウジ', 'ナツミ', 'アキラ', 'モエカ', 'テツオ',
+  'ミク', 'ケンタ', 'ユキノ', 'リョウタ', 'スミレ', 'ダイゴ', 'アヤネ', 'タクミ', 'カスミ', 'マモル',
+  'ヒカリ', 'ノボル', 'ユリエ', 'サトル', 'マユミ', 'コタロウ', 'アヤメ', 'シンヤ', 'キョウコ', 'ハジメ',
 ];
 
 const hasMove = (mv: string) => (m: RankedMember) => m.moves.includes(mv);
@@ -381,9 +384,9 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
     ],
     slots: [
       [{ sp: 'ginsetsu', w: 16, filter: hasAbility('snow_warning') }, { sp: 'yomiakari_mihate', w: 16, filter: hasAbility('snow_warning') }, { sp: 'muhyouka', w: 10, filter: hasAbility('snow_warning') }],
-      [{ sp: 'fuyugane', w: 20 }, { sp: 'kitaboshi', w: 14 }, { sp: 'nebukuro_mihate', w: 12 }, { sp: 'matsuryu_mihate', w: 10 }],
-      [{ sp: 'akitsuyu', w: 14 }, { sp: 'hyoudoku', w: 10 }, { sp: 'nagiuta', w: 12 }, { sp: 'arashiwashi', w: 12 }, { sp: 'suiryuu', w: 10 }],
-      [{ sp: 'tsuchihime', w: 14 }, { sp: 'sunahayate', w: 14 }, { sp: 'minasoko', w: 12 }, { sp: 'mizutomoshi', w: 10 }],
+      [{ sp: 'fuyugane', w: 18 }, { sp: 'kamakuran', w: 15 }, { sp: 'kitaboshi', w: 13 }, { sp: 'nebukuro_mihate', w: 12 }, { sp: 'matsuryu_mihate', w: 10 }],
+      [{ sp: 'akitsuyu', w: 14 }, { sp: 'hyoudoku', w: 10 }, { sp: 'nagiuta', w: 12 }, { sp: 'arashiwashi', w: 12 }, { sp: 'suiryuu', w: 10 }, { sp: 'kamakuran_mihate', w: 10 }],
+      [{ sp: 'tsuchihime', w: 14 }, { sp: 'sunahayate', w: 14 }, { sp: 'minasoko', w: 12 }, { sp: 'mizutomoshi', w: 10 }, { sp: 'tamategame', w: 10 }],
       S_SPEC,
       S_FLEX_TOP,
     ],
@@ -417,6 +420,8 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
         { sp: 'tsuchihime', w: 12, filter: isHazardMove },
         { sp: 'iouseki', w: 8, filter: isHazardMove },
         { sp: 'akitsuyu', w: 12, filter: isHazardMove },
+        { sp: 'haniwaou', w: 10, filter: isHazardMove },
+        { sp: 'kuwamogu', w: 10, filter: isHazardMove },
       ],
       [{ sp: 'unryu', w: 14 }, { sp: 'kagariga', w: 12 }, { sp: 'kagurabi', w: 14 }, { sp: 'arashiwashi', w: 12 }, { sp: 'shibireku', w: 8 }, { sp: 'akitsuyu', w: 10 }],
       S_STEEL_ANCHOR,
@@ -481,7 +486,7 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
         { sp: 'hoshiyomi', w: 15, filter: hasAnyMove(['torikaekko', 'mouichido', 'sutezerifu']) },
         { sp: 'kagurabi', w: 16, filter: hasAnyMove(['torikaekko', 'mouichido', 'yurameku_hidama']) },
         { sp: 'himeikazuchi', w: 14, filter: hasAnyMove(['shibire_nami', 'mouichido']) },
-        { sp: 'harukaze', w: 12, filter: hasAnyMove(['shibire_nami', 'mouichido']) },
+        { sp: 'harukaze', w: 12, filter: hasAnyMove(['shibire_nami', 'mouichido', 'nenne_kona', 'torikaekko']) },
       ],
       [{ sp: 'mochihime', w: 14 }, { sp: 'shimakujira', w: 12 }, { sp: 'nagiuta', w: 14 }, { sp: 'kagegatana', w: 12, filter: hasAbility('rust_coat') }, { sp: 'mizutomoshi', w: 10 }],
       [{ sp: 'sunahayate', w: 18 }, { sp: 'chisouryuu', w: 12 }, { sp: 'shinkaiou', w: 12 }, { sp: 'unryu', w: 12 }, { sp: 'shiokaze', w: 10 }],
@@ -541,7 +546,7 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
     ],
     slots: [
       [{ sp: 'haniwaou', w: 22, filter: hasAbility('sand_stream') }, { sp: 'sunagumo', w: 12, filter: hasAbility('sand_stream') }],
-      [{ sp: 'sunahayate', w: 18, filter: hasAbility('sand_rush') }, { sp: 'kuwamogu', w: 16, filter: hasAbility('sand_rush') }, { sp: 'hanasakainu', w: 10, filter: hasAbility('sand_rush') }],
+      [{ sp: 'sunahayate', w: 18, filter: hasAbility('sand_rush') }, { sp: 'kuwamogu', w: 16, filter: hasAbility('sand_rush') }, { sp: 'kuwamogu', w: 12, filter: hasAbility('tough_claws') }, { sp: 'hanasakainu', w: 10, filter: hasAbility('sand_rush') }],
       [{ sp: 'shiroganezuru', w: 14 }, { sp: 'ryuugane', w: 14 }, { sp: 'ginhime', w: 12 }, { sp: 'fuyugane', w: 12 }, { sp: 'hibasami', w: 12 }],
       S_BULKY_WATER_GRASS,
       [{ sp: 'kagurabi', w: 14 }, { sp: 'himeikazuchi', w: 14 }, { sp: 'hoshiryu', w: 10 }, { sp: 'hoshiyomi', w: 12 }],
@@ -626,12 +631,12 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
       'だっしゅつ の タイミング まで よみきられた か……！',
     ],
     slots: [
-      [{ sp: 'jaodori', w: 22, filter: hasItem('eject_button') }],
-      [{ sp: 'ryuugane', w: 18, filter: hasItem('eject_pack') }, { sp: 'natsuboshi', w: 14, filter: hasItem('eject_pack') }, { sp: 'kageryuu', w: 14, filter: hasItem('eject_pack') }],
-      [{ sp: 'shinkaiou', w: 15 }, { sp: 'oboromusha', w: 15 }, { sp: 'sunahayate', w: 18 }, { sp: 'unryu', w: 14 }],
-      [{ sp: 'kagurabi', w: 18 }, { sp: 'himeikazuchi', w: 16 }, { sp: 'hoshiyomi', w: 14 }],
-      [{ sp: 'nagiuta', w: 16 }, { sp: 'shimakujira', w: 14 }, { sp: 'minasoko', w: 14 }, { sp: 'arashiwashi', w: 12 }],
-      [{ sp: 'hibasami', w: 16 }, { sp: 'tsuchihime', w: 15 }, { sp: 'fuyugane', w: 12 }, { sp: 'ryuuken', w: 12 }],
+      [{ sp: 'jaodori', w: 18, filter: hasItem('eject_button') }, { sp: 'hibasami', w: 16, filter: hasItem('eject_button') }],
+      [{ sp: 'ryuugane', w: 16, filter: hasItem('eject_pack') }, { sp: 'natsuboshi', w: 12, filter: hasItem('eject_pack') }, { sp: 'kageryuu', w: 12, filter: hasItem('eject_pack') }, { sp: 'jaodori', w: 12, filter: hasItem('eject_pack') }, { sp: 'sunahayate', w: 12, filter: hasItem('eject_pack') }, { sp: 'himeikazuchi', w: 12, filter: hasItem('eject_pack') }],
+      [{ sp: 'shinkaiou', w: 15 }, { sp: 'oboromusha', w: 15 }, { sp: 'sunahayate', w: 16 }, { sp: 'unryu', w: 14 }, { sp: 'fuyugane', w: 12 }],
+      [{ sp: 'kagurabi', w: 18 }, { sp: 'himeikazuchi', w: 16 }, { sp: 'hoshiyomi', w: 14 }, { sp: 'suiryuu', w: 10 }],
+      [{ sp: 'nagiuta', w: 16 }, { sp: 'shimakujira', w: 14 }, { sp: 'minasoko', w: 14 }, { sp: 'arashiwashi', w: 12 }, { sp: 'tamategame', w: 10 }],
+      [{ sp: 'hibasami', w: 14 }, { sp: 'tsuchihime', w: 15 }, { sp: 'fuyugane', w: 12 }, { sp: 'ryuuken', w: 12 }, { sp: 'sabiwaka', w: 10 }],
     ],
   },
 
@@ -848,39 +853,52 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
 ];
 
 /**
- * 500 構築環境（代表 60 ＋サンプル 20 ＋微妙な型違い派生 30 ＋設計図 390 ＝ 計 500）のアーキタイプ別生成数。
- * 将来 1,000 構築へ拡張する場合も、この表の数を増やすだけで一貫してスケールできる。
+ * 1,000 構築環境（代表 68 ＋サンプル 20 ＋微妙な型違い派生 120 ＋設計図 792 ＝ 計 1,000）のアーキタイプ別生成数。
+ * 既存構築の微修正（持ち物・特性・技のマイナーチェンジ）120 構築と 21 アーキタイプ設計図 792 構築で 912 構築を生成。
  */
-export const LADDER_MIRROR_VARIANT_COUNT = 30;
+export const LADDER_MIRROR_VARIANT_COUNT = 120;
 export const LADDER_COUNTS: Readonly<Record<string, number>> = {
-  ld_stan: 44,
-  ld_cycle: 36,
-  ld_antimeta: 26,
-  ld_voltturn: 26,
-  ld_ho: 24,
-  ld_overload: 20,
-  ld_rain: 22,
-  ld_hazard: 22,
-  ld_snow: 20,
-  ld_sub_encore: 18,
-  ld_stall: 18,
-  ld_disrupt: 16,
-  ld_sun: 14,
-  ld_sand: 14,
-  ld_tr: 14,
-  ld_terrain: 14,
-  ld_screens: 10,
-  ld_eject: 8,
-  ld_web: 8,
-  ld_poison_rust: 8,
-  ld_mid: 8,
+  ld_stan: 92,
+  ld_cycle: 76,
+  ld_antimeta: 54,
+  ld_voltturn: 52,
+  ld_ho: 48,
+  ld_overload: 42,
+  ld_rain: 44,
+  ld_hazard: 42,
+  ld_snow: 40,
+  ld_sub_encore: 36,
+  ld_stall: 34,
+  ld_disrupt: 32,
+  ld_sun: 30,
+  ld_sand: 30,
+  ld_tr: 26,
+  ld_terrain: 28,
+  ld_screens: 20,
+  ld_eject: 18,
+  ld_web: 16,
+  ld_poison_rust: 16,
+  ld_mid: 16,
 };
 
-/** 既存上位構築の「微妙な型違い（同じ 6 体 or 5 体一致＋持ち物/技/特性変更）」の元ネタ 15 構築 */
+/** 既存上位・未開拓・リベンジ構築の「微妙な型違い（同じ 6 体 or 5 体一致＋持ち物/技/特性変更）」元ネタ 30 構築 */
 const MIRROR_SEED_IDS: readonly string[] = [
   'sleeper_dokugasa_kamakuran_sun',
   'sleeper_sabiwaka_dengasa_tenkuu',
   'sleeper_yamibi_gokousou_tamate',
+  'sleeper_dengasa_kamakuran_ice',
+  'sleeper_gokousou_yuagari_sun',
+  'sleeper_tamate_tenkuu_fortress',
+  'sleeper_hauchiwa_mizusashi_volt',
+  'sleeper_mine_kine_bugaku_beat',
+  'revenge_snow_anti_sun',
+  'revenge_kuwamogu_sand_claws',
+  'revenge_suiryuu_steam_dragon',
+  'revenge_harukaze_hoshiryu_star',
+  'revenge_jaodori_kagegatana_prio',
+  'revenge_matsuryu_tamate_regen',
+  'revenge_sabiwaka_kineusa_core',
+  'revenge_terrain_misty_tokowaka',
   'mid_silver_cycle',
   'bulky_balance',
   'sample_big6',
@@ -893,6 +911,8 @@ const MIRROR_SEED_IDS: readonly string[] = [
   'rain_tempest',
   'stan_balance_bulky',
   'anti_big6_mirror_trap',
+  'anti_stall_toxic_breaker',
+  'anti_fairy_dragon_steel',
 ];
 
 function abilityTypeMult(ability: string, atk: TypeId): number {
@@ -963,10 +983,10 @@ function isRationalTeam(team: readonly RankedMember[], bp?: Pick<LadderBlueprint
 }
 
 /**
- * 既存 72 構築＋拡張セットライブラリから、428 構築の多様化ラダープールを決定論的に生成する（計 500 構築）。
+ * 既存 88 構築＋拡張セットライブラリから、912 構築の多様化ラダープールを決定論的に生成する（計 1,000 構築）。
  */
 export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]): RankedOpponentTeam[] {
-  // 1) 既存 72 構築＋EXTRA_COMPETITIVE_SETS から全有効セットを種族別に収集（重複排除）
+  // 1) 既存 88 構築＋EXTRA_COMPETITIVE_SETS から全有効セットを種族別に収集（重複排除）
   const bySpecies = new Map<string, RankedMember[]>();
   const seenSetKey = new Set<string>();
   const register = (m: RankedMember) => {
@@ -988,7 +1008,7 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
     rosterCounts.set(rSig, (rosterCounts.get(rSig) ?? 0) + 1);
   }
 
-  const rng = makeRng(20261216);
+  const rng = makeRng(20261217);
   const out: RankedOpponentTeam[] = [];
   let nameIdx = 0;
 
@@ -1003,20 +1023,20 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
     return list[list.length - 1];
   };
 
-  // 2) フェーズ1: 既存上位 15 構築の「微妙な型違い」派生（各 2 パターン＝30 構築）
-  //    同じ 6 体（または 5 体一致＋1 枠差し替え）のまま、2〜5 体の持ち物・特性・努力値・技構成を変える
+  // 2) フェーズ1: 既存上位・未開拓・リベンジ 30 構築の「微妙な型違い」派生（計 120 構築）
+  //    同じ 6 体（または 5 体一致＋1 枠差し替え）のまま、1〜4 体の持ち物・特性・努力値・技構成を微調整
   const baseById = new Map(baseTeams.map((t) => [t.id, t]));
   const mirrorTargets = MIRROR_SEED_IDS.map((id) => baseById.get(id)).filter((t): t is RankedOpponentTeam => Boolean(t));
   let mirrorMade = 0;
-  for (let pass = 0; pass < 4 && mirrorMade < LADDER_MIRROR_VARIANT_COUNT; pass++) {
+  for (let pass = 0; pass < 10 && mirrorMade < LADDER_MIRROR_VARIANT_COUNT; pass++) {
     for (const src of mirrorTargets) {
       if (mirrorMade >= LADDER_MIRROR_VARIANT_COUNT) break;
       let built = false;
-      for (let att = 0; att < 120 && !built; att++) {
+      for (let att = 0; att < 180 && !built; att++) {
         const picked: RankedMember[] = [];
         const usedSp = new Set<string>();
         const usedItems = new Set<string>();
-        // 30% の確率で 1 枠だけ上位メタの近縁枠へ差し替え、70% は完全同一 6 種族の型違いにする
+        // 30% の確率で 1 枠だけ上位メタの近縁枠へ差し替え、70% は完全同一 6 種族の微細型違いにする
         const swapSlot = rng() < 0.3 ? Math.floor(rng() * 6) : -1;
         let ok = true;
         let changedSets = 0;
@@ -1030,10 +1050,10 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
           }
           const pool = (bySpecies.get(candSpecies) ?? []).filter((s) => !usedItems.has(s.item));
           if (!pool.length) { ok = false; break; }
-          // 元と違うセットを優先的に選ぶ（型違いを生み出す）
+          // 元と違うセットを優先的に選ぶ（1〜4 体の型・持ち物マイナーチェンジを生み出す）
           const origKey = setKey(orig);
           const diffSets = pool.filter((s) => setKey(s) !== origKey);
-          const chooseDiff = diffSets.length > 0 && (changedSets < 3 || rng() < 0.65);
+          const chooseDiff = diffSets.length > 0 && (changedSets < 2 || rng() < 0.55);
           const choices = chooseDiff ? diffSets : pool;
           const set = choices[Math.floor(rng() * choices.length)];
           if (setKey(set) !== origKey) changedSets++;
@@ -1041,19 +1061,19 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
           usedItems.add(set.item);
           picked.push(set);
         }
-        if (!ok || picked.length !== 6 || changedSets < 2) continue;
+        if (!ok || picked.length !== 6 || changedSets < 1) continue;
         if (!isRationalTeam(picked, { maxSameWeak: 3, minPhys: 1, minSpec: 1 })) continue;
 
         const exactSig = picked.map(setKey).sort().join('##');
         if (usedExactSigs.has(exactSig)) continue;
         const rSig = picked.map((m) => m.species).sort().join('|');
         const curRosterCount = rosterCounts.get(rSig) ?? 0;
-        if (curRosterCount >= 4) continue;
+        if (curRosterCount >= 6) continue;
 
         usedExactSigs.add(exactSig);
         rosterCounts.set(rSig, curRosterCount + 1);
         mirrorMade++;
-        const num = String(mirrorMade).padStart(2, '0');
+        const num = String(mirrorMade).padStart(3, '0');
         const rating = Math.max(1820, Math.min(1940, src.rating + (rng() < 0.5 ? -10 : 10)));
         const trainerName = TRAINER_NAMES[nameIdx % TRAINER_NAMES.length];
         nameIdx++;
@@ -1075,12 +1095,12 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
     }
   }
 
-  // 3) フェーズ2: 21 アーキタイプ設計図から計 398 構築を生成
+  // 3) フェーズ2: 21 アーキタイプ設計図から計 792 構築を生成
   for (const bp of LADDER_BLUEPRINTS) {
     const targetCount = LADDER_COUNTS[bp.id] ?? bp.count;
     let made = 0;
     let attempts = 0;
-    const maxAttempts = targetCount * 100;
+    const maxAttempts = targetCount * 180;
 
     while (made < targetCount && attempts < maxAttempts) {
       attempts++;
@@ -1115,10 +1135,10 @@ export function buildRankedLadderPool(baseTeams: readonly RankedOpponentTeam[]):
       const exactSig = picked.map(setKey).sort().join('##');
       if (usedExactSigs.has(exactSig)) continue;
 
-      // 同じ 6 種族構成は最大 4 パターンまで許容（型違いバリエーションとして自然）
+      // 同じ 6 種族構成は最大 6 パターンまで許容（1,000 構築環境における微細な型違いバリエーション）
       const rSig = picked.map((m) => m.species).sort().join('|');
       const curRosterCount = rosterCounts.get(rSig) ?? 0;
-      if (curRosterCount >= 4) continue;
+      if (curRosterCount >= 6) continue;
 
       usedExactSigs.add(exactSig);
       rosterCounts.set(rSig, curRosterCount + 1);

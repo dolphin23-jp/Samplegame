@@ -32,11 +32,11 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 500 構築（代表 60 ＋公式サンプル 20 ＋多様化ラダー 420 ＝ 3,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
-    expect(RANKED_TEAMS.length).toBe(60);
+  it('全 1,000 構築（代表 68 ＋公式サンプル 20 ＋多様化ラダー 912 ＝ 6,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
+    expect(RANKED_TEAMS.length).toBe(68);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(RANKED_LADDER_POOL.length).toBe(420);
-    expect(ALL_RANKED_TEAMS.length).toBe(500);
+    expect(RANKED_LADDER_POOL.length).toBe(912);
+    expect(ALL_RANKED_TEAMS.length).toBe(1000);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 
@@ -264,7 +264,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
       exactSigs.add(exactSig);
       const rSig = t.team.map((m) => m.species).sort().join('|');
       rosterCounts.set(rSig, (rosterCounts.get(rSig) ?? 0) + 1);
-      expect(rosterCounts.get(rSig)!, `too many identical 6-species rosters: ${rSig}`).toBeLessThanOrEqual(4);
+      expect(rosterCounts.get(rSig)!, `too many identical 6-species rosters: ${rSig}`).toBeLessThanOrEqual(6);
       for (const m of t.team) {
         if (!spStats.has(m.species)) spStats.set(m.species, { count: 0, sets: new Set(), items: new Set() });
         const st = spStats.get(m.species)!;
@@ -273,8 +273,8 @@ describe('6→3 ランクバトル（みせあい）', () => {
         st.items.add(m.item);
       }
     }
-    // 45 回以上採用されるトップメタ常連は最低 6 種類以上の異なる型・4 種類以上の持ち物を持つ
-    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 45);
+    // 80 回以上採用されるトップメタ常連は最低 6 種類以上の異なる型・4 種類以上の持ち物を持つ
+    const topStaples = [...spStats.entries()].filter(([, st]) => st.count >= 80);
     expect(topStaples.length).toBeGreaterThanOrEqual(12);
     for (const [id, st] of topStaples) {
       expect(st.sets.size, `${id} (${st.count}回採用) の型バリエーションが少なすぎる`).toBeGreaterThanOrEqual(6);
@@ -282,7 +282,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
     }
   });
 
-  it('全 500 構築が実測 Elo キャリブレーション済みで、5 階級すべてに分布し、対戦履歴は最大 30 件保持される', () => {
+  it('全 1,000 構築が実測 Elo キャリブレーション済みで、5 階級すべてに分布し、対戦履歴は最大 30 件保持される', () => {
     const tierCounts = new Map<string, number>();
     for (const t of ALL_RANKED_TEAMS) {
       const cal = RANKED_EMPIRICAL_RATINGS[t.id];
@@ -293,11 +293,11 @@ describe('6→3 ランクバトル（みせあい）', () => {
       const tier = rankTierOf(t.rating).id;
       tierCounts.set(tier, (tierCounts.get(tier) ?? 0) + 1);
     }
-    expect(tierCounts.get('bronze') ?? 0).toBeGreaterThanOrEqual(5);
-    expect(tierCounts.get('silver') ?? 0).toBeGreaterThanOrEqual(20);
-    expect(tierCounts.get('gold') ?? 0).toBeGreaterThanOrEqual(50);
-    expect(tierCounts.get('platinum') ?? 0).toBeGreaterThanOrEqual(100);
-    expect(tierCounts.get('master') ?? 0).toBeGreaterThanOrEqual(60);
+    expect(tierCounts.get('bronze') ?? 0).toBeGreaterThanOrEqual(10);
+    expect(tierCounts.get('silver') ?? 0).toBeGreaterThanOrEqual(40);
+    expect(tierCounts.get('gold') ?? 0).toBeGreaterThanOrEqual(100);
+    expect(tierCounts.get('platinum') ?? 0).toBeGreaterThanOrEqual(200);
+    expect(tierCounts.get('master') ?? 0).toBeGreaterThanOrEqual(120);
 
     // 対戦履歴が 12 件以上（最大 30 件）保持されることを確認
     const save = newSave();
