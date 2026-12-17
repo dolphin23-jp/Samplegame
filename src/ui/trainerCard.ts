@@ -11,6 +11,7 @@ import { playerLook } from '../game/playerLook';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { facilitySymbol, type FacilityFormat, type MasterKind } from '../game/facility';
+import { RANKED_MASTER_RATING, rankedStandingOf, rankTierOf } from '../game/ranked';
 import { hasBadge, hasItem, playTime } from '../game/state';
 import { TYPE_COLORS, type TypeId } from '../data/types';
 import type { SaveData } from '../save/save';
@@ -127,11 +128,17 @@ export function badgeMotif(key: string): string[] | undefined {
 
 const CARD = { x: 36, y: 20, w: 568, h: 320 };
 
-/** カードの 左の 記録の 行（なまえ・おかね・ずかん・プレイじかん・称号） */
+/** カードの 左の 記録の 行（なまえ・おかね・ずかん・プレイじかん・ランクバトル・称号） */
 export function cardRows(s: SaveData): [string, string][] {
   const rows: [string, string][] = [['なまえ', s.name], ['おかね', `${s.money}リン`]];
   if (hasItem(s, 'dex')) rows.push(['ずかん', `${s.caught.length}ひき`]);
   rows.push(['プレイじかん', playTime(s)]);
+  const rk = s.facility?.ranked;
+  if (rk && (rk.wins + rk.losses) > 0) {
+    const tier = rankTierOf(rk.rating);
+    const st = rankedStandingOf(rk.rating);
+    rows.push(['ランク戦', `${tier.name} R${rk.rating} (${st.rank}い)`]);
+  }
   // 称号（うつろいの いせきの 深さ・霧守 など。save.title）
   if (s.title) rows.push(['しょうごう', s.title]);
   return rows;
@@ -208,15 +215,16 @@ export class TrainerCardScene extends Scene {
     f.draw(ctx, 'トレーナーカード', x + 20, y + 11, UI.textLight, '#203060');
     f.drawRight(ctx, 'タップで とじる', x + w - 18, y + 11, '#c8d8f8');
 
-    // 左: 記録。5 行（称号つき）の ときは 行の あいだを すこし つめる
+    // 左: 記録。行数が多いときは 行間を すこし つめる
     const rows = cardRows(s);
-    const step = rows.length > 4 ? 30 : 34;
+    const step = rows.length >= 6 ? 25 : rows.length > 4 ? 30 : 34;
+    const startY = rows.length >= 6 ? y + 48 : y + 52;
     rows.forEach(([k, v], i) => {
-      const ry = y + 52 + i * step;
+      const ry = startY + i * step;
       f.draw(ctx, k, x + 26, ry, '#604828');
       f.drawRight(ctx, v, x + 374, ry, UI.text, '#e8d0a0');
       ctx.fillStyle = '#d8b880';
-      ctx.fillRect(x + 24, ry + 22, 352, 1);
+      ctx.fillRect(x + 24, ry + 21, 352, 1);
     });
 
     // 右: 主人公の絵
@@ -238,6 +246,10 @@ export class TrainerCardScene extends Scene {
     if (sym) drawFacilitySymbol(ctx, px + 116, py + 24, sym, 16);
     const symD = facilitySymbol(s, 'double');
     if (symD) drawFacilitySymbol(ctx, px + 116, py + 62, symD, 16, 'double');
+    // ランクバトル マスター到達紋章（左上に紫金の冠マーク）
+    if ((s.facility?.ranked?.peakRating ?? 0) >= RANKED_MASTER_RATING) {
+      drawMasterRankCrest(ctx, px + 24, py + 24, 15);
+    }
 
     // 下: バッジ
     const by = y + 206;
@@ -251,6 +263,20 @@ export class TrainerCardScene extends Scene {
       drawBadge(ctx, cx, by + 58, b.type, b.owned, (this.t + i * 23) % 180, b.motif);
     });
   }
+}
+
+/** ランクバトル マスター到達紋章（紫のメダルに金の王冠） */
+function drawMasterRankCrest(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  disc(ctx, cx + 1, cy + 2, r, 'rgba(40,32,24,0.35)');
+  disc(ctx, cx, cy, r, '#4c2478');
+  disc(ctx, cx, cy, r - 2, '#9a54e0');
+  disc(ctx, cx - Math.round(r * 0.25), cy - Math.round(r * 0.3), Math.round(r * 0.32), '#d8a8ff');
+  // 金の王冠シルエット
+  ctx.fillStyle = '#ffd858';
+  ctx.fillRect(cx - 7, cy + 1, 14, 5);
+  ctx.fillRect(cx - 7, cy - 4, 3, 5);
+  ctx.fillRect(cx - 2, cy - 6, 4, 7);
+  ctx.fillRect(cx + 4, cy - 4, 3, 5);
 }
 
 /** 点で描く円盤（にじまない） */

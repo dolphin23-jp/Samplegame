@@ -67,7 +67,7 @@ export function damage(b: Battle, c: Combatant, amount: number, mv?: MoveData): 
       b.msg(`${b.nameOf(c)}は うつせみで からを ぬぎすてて たえた！`);
       return dmg;
     }
-    if (sash) { dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; postDamageTokoharu(b, c); return dmg; }
+    if (sash) { b.revealItem(c); dmg = c.mon.hp - 1; c.mon.hp -= dmg; pushHp(b, c, c.mon.hp); b.msg(`${b.nameOf(c)}は こらえのたすきで もちこたえた！`); c.mon.item = null; postDamageTokoharu(b, c); return dmg; }
   }
   c.mon.hp -= dmg;
   pushHp(b, c, c.mon.hp);
@@ -95,6 +95,7 @@ function berryCheck(b: Battle, c: Combatant): void {
   if (!it || isFainted(c.mon)) return;
   if ((it.held === 'berry_10' || it.held === 'berry_quarter') && c.mon.hp * 2 <= c.stats.hp) {
     const amt = it.held === 'berry_10' ? 10 : Math.floor(c.stats.hp / 4);
+    b.revealItem(c);
     c.mon.item = null;
     heal(b, c, amt);
     b.msg(`${b.nameOf(c)}は ${it.name}を たべて かいふくした！`);
@@ -139,6 +140,7 @@ export function tryStatus(b: Battle, src: Combatant, t: Combatant, s: MajorStatu
 function lumCheck(b: Battle, c: Combatant): void {
   const it = c.mon.item ? ITEMS[c.mon.item] : undefined;
   if (it?.held === 'berry_cure' && c.mon.status) {
+    b.revealItem(c);
     c.mon.item = null;
     setStatus(b, c, null);
     b.msg(`${b.nameOf(c)}は ${it.name}で げんきに なった！`);
@@ -158,6 +160,7 @@ export function mentalHerbCheck(b: Battle, c: Combatant): boolean {
   c.v.taunt = 0;
   c.v.encore = undefined;
   c.v.confusion = 0;
+  b.revealItem(c);
   c.mon.item = null;
   b.msg(`${b.nameOf(c)}は ${it.name}で しょうきに もどった！`);
   return true;
@@ -182,7 +185,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
     let d = d0;
     if (!d) continue;
     if (d < 0 && !self && src && src.side !== c.side) {
-      if (c.mon.item && ITEMS[c.mon.item]?.held === 'clear_amulet') { b.msg(`${b.nameOf(c)}の クリアチャームが のうりょくを まもった！`); continue; }
+      if (c.mon.item && ITEMS[c.mon.item]?.held === 'clear_amulet') { b.revealItem(c); b.msg(`${b.nameOf(c)}の クリアチャームが のうりょくを まもった！`); continue; }
       const ign = ignoresAbility(src, c);
       if (!ign && (c.ability === 'clear_body' || c.ability === 'rune_ward' || c.ability === 'ishizue')) { b.reveal(c); b.msg(`${b.nameOf(c)}の のうりょくは さがらなかった！`); continue; }
       if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { b.reveal(c); b.msg(`${b.nameOf(c)}の こうげきは さがらなかった！`); continue; }
@@ -211,6 +214,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
         if (c.boosts[k] < 0) { c.boosts[k] = 0; restored = true; }
       }
       if (restored) {
+        b.revealItem(c);
         c.mon.item = null;
         heal(b, c, Math.max(1, Math.floor(c.stats.hp / 8)));
         b.msg(`${b.nameOf(c)}は しろいハーブで さがった のうりょくを もどした！`);
@@ -226,6 +230,7 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
 export function checkRoomService(b: Battle, c: Combatant | null): void {
   if (!c || isFainted(c.mon) || b.field.trickRoom <= 0) return;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'room_service') {
+    b.revealItem(c);
     c.mon.item = null;
     b.msg(`${b.nameOf(c)}の さかさまベルが なった！`);
     boost(b, c, { spe: -1 }, true);

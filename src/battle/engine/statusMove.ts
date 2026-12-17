@@ -298,6 +298,8 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       if (t !== c && keepsItem(b, t)) return;
       if (b.opts.kind === 'trainer' || c.side === 1) rememberItem(b, c.side === 0 ? c.mon : t.mon);
       const a = c.mon.item; c.mon.item = t.mon.item; t.mon.item = a;
+      if (c.mon.item) b.revealItem(c);
+      if (t.mon.item) b.revealItem(t);
       b.msg('おたがいの もちものを いれかえた！');
       return;
     }

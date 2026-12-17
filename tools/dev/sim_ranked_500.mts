@@ -1,11 +1,11 @@
 /**
- * 1,000 構築環境 大規模 AI4 6→3 対戦シミュレーション（50,000 試合 ＝ 各構築 100 戦 ／ 延べ 300,000 体選出）。
+ * 1,200 構築環境 大規模 AI4 6→3 対戦シミュレーション（60,000 試合 ＝ 各構築 100 戦 ／ 延べ 360,000 体選出）。
  *
  * 出力ファイル:
- * - `src/data/rankedRatings.ts`   : 全 1,000 構築の Bradley-Terry / Elo 実測キャリブレーションレート
+ * - `src/data/rankedRatings.ts`   : 全 1,200 構築の Bradley-Terry / Elo 実測キャリブレーションレート
  * - `src/data/rankedSimStats.ts`  : 環境メタ統計（全種族 選出率・先発率・選出勝率・人気持ち物/特性/技、
  *                                   アーキタイプ別勝率＆相性マトリクス、最強2体コンビ、持ち物/特性/技ランキング、
- *                                   全 1,000 構築の実測勝敗・平均ターン・最多先発・最多選出3体）
+ *                                   全 1,200 構築の実測勝敗・平均ターン・最多先発・最多選出3体）
  *
  * 実行方法:
  *   npx rolldown tools/dev/sim_ranked_500.mts --platform=node --format=esm -o /tmp/sim_ranked_500.mjs && node /tmp/sim_ranked_500.mjs
@@ -25,8 +25,8 @@ import { SPECIES } from '../../src/data/species';
 import { monsterFromSet, seededRng } from '../../src/game/facility';
 import { buildSampleRoster, selectCpuThree } from '../../src/game/ranked';
 
-// 50 unique strides in [1, 442] (s1 + s2 <= 884 < 1000) =>
-// Every single one of the 1,000 teams plays 100 distinct opponents (50 as Side A, 50 as Side B) = 50,000 unique AI4 battles.
+// 50 unique strides in [1, 442] (s1 + s2 <= 884 < 1200) =>
+// Every single one of the 1,200 teams plays 100 distinct opponents (50 as Side A, 50 as Side B) = 60,000 unique AI4 battles.
 const STRIDES: readonly number[] = Array.from({ length: 50 }, (_, k) => 1 + k * 9);
 
 export type ArchetypeBucketId =
@@ -61,6 +61,16 @@ const BUCKET_META: readonly { id: ArchetypeBucketId; name: string; short: string
 function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   const id = t.id;
   const ar = t.archetype;
+  if (id.startsWith('ld_apex_stan_')) return 'stan';
+  if (id.startsWith('ld_apex_cycle_')) return 'cycle';
+  if (id.startsWith('ld_apex_offense_')) return 'offense';
+  if (id.startsWith('ld_apex_antimeta_')) return 'antimeta';
+  if (id.startsWith('ld_apex_weather_')) {
+    const sp0 = t.team[0]?.species;
+    if (sp0 === 'raiun') return 'rain';
+    if (sp0 === 'ginsetsu') return 'snow';
+    return 'sun_sand';
+  }
   if (id === 'revenge_snow_anti_sun') return 'snow';
   if (id === 'revenge_kuwamogu_sand_claws') return 'sun_sand';
   if (id === 'revenge_suiryuu_steam_dragon' || id === 'revenge_matsuryu_tamate_regen' || id === 'revenge_sabiwaka_kineusa_core') return 'cycle';
@@ -80,7 +90,7 @@ function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   if (id.startsWith('ld_disrupt') || id.startsWith('ld_poison_rust') || id.startsWith('status_') || id.startsWith('tactic_tspikes') || id.startsWith('tactic_trick') || id.startsWith('tactic_redcard') || id.startsWith('tactic_status') || id === 'sample_rust_steel_poison') return 'disrupt_poison';
   if (id.startsWith('ld_ho') || id.startsWith('ld_overload') || id === 'hyper_offense' || id === 'stan_dragmag_overload' || id === 'stan_priority_beat' || id === 'stan_special_overload' || id === 'stan_physical_overload' || id === 'tactic_tailwind_hyper') return 'offense';
   if (id.startsWith('ld_cycle') || id.startsWith('ld_voltturn') || id.startsWith('ld_eject') || id === 'stan_tsuwamono' || id === 'stan_shinkaiou_intimidate' || id === 'stan_balance_bulky' || id === 'bulky_balance' || id === 'pivot_voltturn' || id === 'tactic_eject_pivot' || id === 'mid_silver_cycle' || id === 'sample_firstguard_pivot' || id === 'sample_late_bloom_bulky') return 'cycle';
-  // ld_mirror 等はアーキタイプ名から分類
+  // ld_mirror / ld_challenger 等はアーキタイプ名から分類
   if (ar.includes('雨')) return 'rain';
   if (ar.includes('雪') || ar.includes('しもやけ')) return 'snow';
   if (ar.includes('トリル')) return 'tr';
@@ -355,13 +365,13 @@ if (!isMainThread && parentPort) {
   const rawMax = Math.max(...elo);
   const rawMean = elo.reduce((a, b) => a + b, 0) / total;
   const rawStd = Math.sqrt(elo.reduce((a, x) => a + (x - rawMean) ** 2, 0) / total);
-  const TARGET_MEAN = 1700;
-  const TARGET_STD = 120;
+  const TARGET_MEAN = 1660;
+  const TARGET_STD = 150;
 
   const calibratedRatings: number[] = [];
   for (let i = 0; i < total; i++) {
     const z = rawStd > 1e-6 ? (elo[i] - rawMean) / rawStd : 0;
-    calibratedRatings.push(Math.max(1420, Math.min(2020, Math.round((TARGET_MEAN + z * TARGET_STD) / 10) * 10)));
+    calibratedRatings.push(Math.max(1350, Math.min(2100, Math.round((TARGET_MEAN + z * TARGET_STD) / 10) * 10)));
   }
 
   const tierCounts = {
@@ -371,9 +381,10 @@ if (!isMainThread && parentPort) {
     platinum: calibratedRatings.filter((r) => r >= 1650 && r < 1800).length,
     master: calibratedRatings.filter((r) => r >= 1800).length,
   };
+  const gm1950 = calibratedRatings.filter((r) => r >= 1950).length;
 
   console.log(`Raw BT Elo (100g/team): min=${rawMin.toFixed(1)}, max=${rawMax.toFixed(1)}, std=${rawStd.toFixed(1)}`);
-  console.log('Calibrated Tier Distribution:', tierCounts);
+  console.log('Calibrated Tier Distribution:', { ...tierCounts, gm1950Plus: gm1950 });
 
   // Build sorted summaries
   const topMap = (m: Map<string, number>, n: number): [string, number][] =>

@@ -7,6 +7,7 @@
 import type { EvSpread, FacilitySet } from './facility';
 import { RANKED_EXTRA_TEAMS } from './rankedTeamsExtra';
 import { buildRankedLadderPool } from './rankedLadderGen';
+import { buildRankedExpansionTeams } from './rankedExpansion';
 import { RANKED_EMPIRICAL_RATINGS } from './rankedRatings';
 
 export type RankedRole = 'lead' | 'sweeper' | 'wall' | 'pivot' | 'weather' | 'breaker';
@@ -854,11 +855,17 @@ export const RANKED_LADDER_POOL: readonly RankedOpponentTeam[] = buildRankedLadd
   ...RAW_RANKED_SAMPLE_PARTIES,
 ]).map(applyEmpiricalRating);
 
-/** 代表ラダー 68 ＋公式サンプル 20 ＋多様化ラダー 912（計 1,000 構築）を統合したランク対戦全プール */
+/** 階層厚み増強・カスタムEV最上位プール 200 構築（チャレンジャー中堅 100 ＋ カスタムEV最上位 100・実測 Elo 適用済み） */
+export const RANKED_EXPANSION_TEAMS: readonly RankedOpponentTeam[] = buildRankedExpansionTeams([
+  ...RANKED_TEAMS,
+  ...RANKED_SAMPLE_PARTIES,
+  ...RANKED_LADDER_POOL,
+]).map(applyEmpiricalRating);
+
+/** 代表ラダー 68 ＋公式サンプル 20 ＋多様化ラダー 912 ＋階層増強＆カスタムEV 200（計 1,200 構築）を統合したランク対戦全プール */
 export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [
   ...RANKED_TEAMS,
   ...RANKED_SAMPLE_PARTIES,
   ...RANKED_LADDER_POOL,
+  ...RANKED_EXPANSION_TEAMS,
 ];
-
-

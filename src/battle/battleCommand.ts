@@ -11,12 +11,25 @@ import { H, W } from '../engine/screen';
 import { displayName, isFainted } from '../game/monster';
 import { addItem, removeItem } from '../game/state';
 import { BagScene, PartyScene, type BagPick } from '../ui/menus';
+import { BattleIntelScene } from '../ui/battleIntel';
+import { ChoiceScene } from '../ui/choice';
 import { MSG_BOX } from '../ui/message';
 import type { BattleScene } from './battleScene';
 import {
-  ALLY, ALLY_BOX, BACK_BTN, cmdRect, dBox, DRAW_ORDER, ENEMY, ENEMY_BOX, INFO_ORDER, moveRect, posOf, sideOf, slotOf,
+  ALLY, ALLY_BOX, BACK_BTN, cmdRect, dBox, DRAW_ORDER, ENEMY, ENEMY_BOX, INFO_ORDER, INTEL_BTN_CMD, INTEL_BTN_MOVES, moveRect, posOf, sideOf, slotOf,
 } from './battleLayout';
 import type { Action, Combatant } from './engine/state';
+
+function openIntel(s: BattleScene, returnMode: 'command' | 'moves'): void {
+  s.game.audio.sfx('confirm');
+  s.hud.info = null;
+  s.hud.detail = null;
+  s.peekTouch = false;
+  s.mode = 'wait';
+  s.game.scenes.push(new BattleIntelScene(s.game, s.b, () => {
+    s.mode = returnMode;
+  }));
+}
 
 /** わざの長押しで くわしい窓が出ると 一度でも知ったか（知るまでは「ながおしで せつめい」を出す） */
 let peekLearned = false;
@@ -141,6 +154,8 @@ export function updateCommand(s: BattleScene): void {
   const inp = s.game.input;
   s.msg.update();
   if (updateInfo(s)) return;
+  const hasIntel = s.b.previewSpecies(1).length > 0;
+  if (hasIntel && inp.pressed('start')) { openIntel(s, 'command'); return; }
   const prev = s.cursor;
   if (inp.repeat('right') && s.cursor % 2 === 0) s.cursor++;
   if (inp.repeat('left') && s.cursor % 2 === 1) s.cursor--;
@@ -151,10 +166,13 @@ export function updateCommand(s: BattleScene): void {
   // ダブルの 2 体目: B・もどるで 1 体目へ
   const canBack = prevChooser(s) >= 0;
   let back = canBack && inp.pressed('b');
+  let wantIntel = false;
   touchTargets(s);
   for (let i = 0; i < 4; i++) s.game.hits.add(`bt:cmd:${i}`, cmdRect(i), { tap: () => { s.cursor = i; chosen = i; } });
   if (canBack) s.game.hits.add('bt:back', BACK_BTN, { tap: () => { back = true; } });
+  else if (hasIntel) s.game.hits.add('bt:intel', INTEL_BTN_CMD, { tap: () => { wantIntel = true; } });
   s.game.hits.dispatch(inp);
+  if (wantIntel) { openIntel(s, 'command'); return; }
   if (back && undoChoice(s)) return;
   if (chosen < 0) return;
   s.game.audio.sfx('confirm');
@@ -203,6 +221,24 @@ export function updateCommand(s: BattleScene): void {
       }));
       return;
     case 3:
+      if (b.canForfeit()) {
+        s.mode = 'wait';
+        s.game.scenes.push(new ChoiceScene(
+          s.game,
+          'この しょうぶに こうさん しますか？\n（はいぼく あつかい に なります）',
+          ['こうさんする', 'つづける'],
+          (c) => {
+            if (c === 0) {
+              s.mode = 'steps';
+              s.play(b.forfeit());
+            } else {
+              openCommand(s);
+            }
+          },
+          false,
+        ));
+        return;
+      }
       if (!b.canRun()) {
         s.mode = 'steps';
         s.queue(s.say(b.isWild ? 'にげられない！' : 'だめだ！ トレーナーとの しょうぶから\nにげる ことは できない！'), s.call(() => openCommand(s)));
@@ -239,6 +275,8 @@ export function updateMoves(s: BattleScene): void {
   const me = s.chooserMon();
   const n = me.mon.moves.length;
   if (updateInfo(s)) return;
+  const hasIntel = b.previewSpecies(1).length > 0;
+  if (hasIntel && inp.pressed('start')) { openIntel(s, 'moves'); return; }
   // タッチの長押しで出した くわしい窓は、指を はなしたら閉じる
   if (s.peekTouch && !inp.pointer.down) { s.peekTouch = false; s.hud.detail = null; }
   const prev = s.moveCursor;
@@ -260,9 +298,11 @@ export function updateMoves(s: BattleScene): void {
   if (inp.pressed('b') && s.hud.detail !== null) { s.hud.detail = null; s.peekTouch = false; s.game.audio.sfx('cancel'); return; }
   let back = inp.pressed('b');
   let chosen = inp.pressed('a') ? s.moveCursor : -1;
+  let wantIntel = false;
   const hits = s.game.hits;
   touchTargets(s);
   hits.add('bt:back', BACK_BTN, { tap: () => { back = true; } });
+  if (hasIntel) hits.add('bt:intel', INTEL_BTN_MOVES, { tap: () => { wantIntel = true; } });
   for (let i = 0; i < n; i++) {
     hits.add(`bt:move:${i}`, moveRect(i), {
       tap: () => { chosen = i; s.moveCursor = i; },
@@ -276,6 +316,7 @@ export function updateMoves(s: BattleScene): void {
     });
   }
   hits.dispatch(inp);
+  if (wantIntel) { openIntel(s, 'moves'); return; }
   if (back) { s.game.audio.sfx('cancel'); openCommand(s); return; }
   if (chosen >= 0) s.hud.detail = null;
   if (chosen < 0) return;

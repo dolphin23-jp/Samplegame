@@ -5,8 +5,9 @@
  * - CPU はプレイヤーの 6 体を見せ合いで見たうえで、全 20 通りの 3 体組合せ × 3 通りの先発（60 候補）を
  *   攻撃範囲・受け相性・天候/トリル/ネット等のシナジー・先発適性でスコアリングし、最適な 3 体を選出する。
  */
-import { EV_SPREADS } from '../data/facility';
+import { resolveSetEvs } from '../data/facility';
 import { MOVES } from '../data/moves';
+import { RANKED_SPECIES_STATS } from '../data/rankedSimStats';
 import {
   ALL_RANKED_TEAMS,
   RANKED_SAMPLE_PARTIES,
@@ -28,6 +29,7 @@ import {
   type FacilityRules,
 } from './facility';
 import { fullHeal, isEgg, speciesOf, type Monster } from './monster';
+import { awardRibbons } from './ribbons';
 
 export type RankTierId = 'bronze' | 'silver' | 'gold' | 'platinum' | 'master';
 
@@ -50,7 +52,24 @@ export const RANK_TIERS: readonly RankTier[] = [
 export const RANKED_INIT_RATING = 1500;
 export const RANKED_MIN_RATING = 1000;
 export const RANKED_MAX_RATING = 2500;
+export const RANKED_MASTER_RATING = 1800;
 export const RANKED_LOSE_BP = 2;
+
+export interface RankedStanding {
+  /** 1-indexed 仮想順位（1 位がトップ） */
+  rank: number;
+  /** 仮想ラダー総人数（全ラダー構築数 + プレイヤー 1 名） */
+  total: number;
+}
+
+/** 現在のレートが全ラダー構築＋プレイヤーの中で何位に相当するかを求める */
+export function rankedStandingOf(rating: number): RankedStanding {
+  let higher = 0;
+  for (const t of ALL_RANKED_TEAMS) {
+    if (t.rating > rating) higher++;
+  }
+  return { rank: higher + 1, total: ALL_RANKED_TEAMS.length + 1 };
+}
 
 export interface RankedHistoryEntry {
   opponentId: string;
@@ -59,6 +78,9 @@ export interface RankedHistoryEntry {
   won: boolean;
   delta: number;
   ratingAfter: number;
+  opponentRating?: number;
+  cpuPickedSpecies?: string[];
+  playerPickedSpecies?: string[];
 }
 
 export interface RankedSave {
@@ -200,7 +222,7 @@ export function pickRankedOpponent(
   const pool = candidates.length ? candidates : [...ALL_RANKED_TEAMS];
 
   // プレイヤーレートに近い構築ほど当たりやすく、かつ少し格上にも挑戦できる重みづけ
-  const target = Math.max(1440, Math.min(2000, playerRating + 35));
+  const target = Math.max(1360, Math.min(2100, playerRating + 35));
   const weighted = pool.map((t) => {
     const diff = Math.abs(t.rating - target);
     const w = 1 / (1 + (diff / 130) ** 2);
@@ -216,6 +238,11 @@ export function pickRankedOpponent(
 }
 
 // ------------------------------------------------------------ 高レベル CPU 6→3 見せ合い選出 AI v2
+/** 実測環境データから種族ごとの選出率・先発率（0..1）を引く事前知識テーブル */
+const SPECIES_PICK_PRIOR = new Map<string, { pickRate: number; leadRate: number }>(
+  RANKED_SPECIES_STATS.map((s) => [s.id, { pickRate: s.pickRate / 100, leadRate: s.leadRate / 100 }]),
+);
+
 function abilityTypeImmunity(ability: string, moveType: TypeId): number {
   if (moveType === 'ground' && ability === 'levitate') return 0;
   if (moveType === 'fire' && ability === 'flash_fire') return 0;
@@ -319,6 +346,9 @@ function analyzePreviewMeta(
     else { physBias += 0.5; specBias += 0.5; }
 
     let sc = sp.base.reduce((a, b) => a + b, 0) / 100;
+    // 環境統計上の選出率・先発率を事前知識として加味
+    const prior = SPECIES_PICK_PRIOR.get(id);
+    if (prior) sc += prior.pickRate * 1.6 + prior.leadRate * 0.5;
     // こちらの 6 体にタイプ一致抜群をいくつ突けるか
     for (const cm of cpuMembers) {
       const hit = Math.max(...sp.types.map((t) => defensiveMult(cm, t)));
@@ -614,7 +644,7 @@ export function buildRankedOpponent(
       item: s.item,
       ability: s.ability,
       nature: s.nature,
-      evs: { ...EV_SPREADS[s.ev] },
+      evs: resolveSetEvs(s),
     })),
   };
   return { battleNo: 50, master: null, sets: [...selectedThree], trainer };
@@ -631,18 +661,32 @@ export interface RankedMatchResult {
   promoted: boolean;
   newPeak: boolean;
   bp: number;
+  rankBefore: number;
+  rankAfter: number;
+  totalPlayers: number;
+  /** 今回新しく「マスターランク しょうめい証」が刻印された種族 ID */
+  newRibbons: string[];
 }
 
-/** ランク対戦の 1 戦結果を反映し、レート・階級・BP・直近履歴を更新する */
+export interface RecordRankedResultExtra {
+  cpuPickedSpecies?: readonly string[];
+  playerPickedSpecies?: readonly string[];
+  /** 自前ロスターの種族 ID 一覧（レンタル時は省略しリボン対象外にする） */
+  ribbonSpecies?: readonly string[];
+}
+
+/** ランク対戦の 1 戦結果を反映し、レート・階級・仮想順位・BP・リボン・直近履歴を更新する */
 export function recordRankedResult(
   save: SaveData,
   opponent: RankedOpponentTeam,
   won: boolean,
+  extra: RecordRankedResultExtra = {},
 ): RankedMatchResult {
   const fac = getFacility(save);
   const rk = getRanked(save);
   const ratingBefore = rk.rating;
   const tierBefore = rankTierOf(ratingBefore);
+  const standingBefore = rankedStandingOf(ratingBefore);
 
   const expected = 1 / (1 + 10 ** ((opponent.rating - ratingBefore) / 400));
   const rawDelta = Math.round(32 * ((won ? 1 : 0) - expected));
@@ -662,13 +706,21 @@ export function recordRankedResult(
     won,
     delta: ratingAfter - ratingBefore,
     ratingAfter,
+    opponentRating: opponent.rating,
+    ...(extra.cpuPickedSpecies?.length ? { cpuPickedSpecies: [...extra.cpuPickedSpecies] } : {}),
+    ...(extra.playerPickedSpecies?.length ? { playerPickedSpecies: [...extra.playerPickedSpecies] } : {}),
   });
   if (rk.history.length > 30) rk.history.length = 30;
 
   const tierAfter = rankTierOf(ratingAfter);
+  const standingAfter = rankedStandingOf(ratingAfter);
   const bp = won ? tierAfter.winBp : RANKED_LOSE_BP;
   fac.points += bp;
   fac.earned += bp;
+
+  const newRibbons = won && ratingAfter >= RANKED_MASTER_RATING && extra.ribbonSpecies?.length
+    ? awardRibbons(save, extra.ribbonSpecies, 'ranked_master')
+    : [];
 
   return {
     won,
@@ -680,5 +732,9 @@ export function recordRankedResult(
     promoted: tierAfter.minRating > tierBefore.minRating,
     newPeak,
     bp,
+    rankBefore: standingBefore.rank,
+    rankAfter: standingAfter.rank,
+    totalPlayers: standingAfter.total,
+    newRibbons,
   };
 }

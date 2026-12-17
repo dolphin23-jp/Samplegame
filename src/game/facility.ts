@@ -15,7 +15,7 @@
  */
 import {
   EV_SPREADS, FACILITY_BANNED, FACILITY_CLASSES, FACILITY_DOUBLE_SETS, FACILITY_MASTER, FACILITY_MASTER_MIHATE, FACILITY_MASTER_UBERS,
-  FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS, FACILITY_UBER_SETS, MIHATE_RULE_BANNED, type FacilitySet,
+  FACILITY_NAMES, FACILITY_POINTS, FACILITY_SETS, FACILITY_UBER_SETS, MIHATE_RULE_BANNED, resolveSetEvs, type FacilitySet,
 } from '../data/facility';
 import { DOUBLES_ARCHETYPES } from '../data/facilityDoubles';
 import { MIHATE_DEX } from '../data/dexMihate';
@@ -435,7 +435,7 @@ export function monsterFromSet(s: FacilitySet, level = 50, evScale = 1, seed = 1
     hidden,
     item: s.item,
     moves: [...s.moves],
-    evs: scaleEvs(EV_SPREADS[s.ev], evScale),
+    evs: scaleEvs(resolveSetEvs(s), evScale),
     shinyChance: 0,
     rng,
   });
@@ -593,7 +593,7 @@ export interface FacilitySave {
   /** ちょうせんの とちゅう（どれか 1 つ） */
   challenge: FacilityChallenge | null;
   /** バトルチームプリセット（最大 8 チーム。src/game/battleTeams.ts） */
-  teams?: ({ name: string; format: FacilityFormat; members: string[] } | null)[];
+  teams?: ({ name: string; format: FacilityFormat | 'ranked'; members: string[] } | null)[];
   /** 種族別リボン記録（種族 id -> RibbonId[]。src/game/ribbons.ts） */
   ribbons?: Record<string, string[]>;
   /** オールスターとうぎじょう（PWT）の記録（src/game/tournament.ts） */
@@ -612,6 +612,9 @@ export interface FacilitySave {
       won: boolean;
       delta: number;
       ratingAfter: number;
+      opponentRating?: number;
+      cpuPickedSpecies?: string[];
+      playerPickedSpecies?: string[];
     }[];
   };
 }

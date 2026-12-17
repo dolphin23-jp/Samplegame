@@ -17,7 +17,8 @@ export type RibbonId =
   | 'ubers'
   | 'pwt_soratsugi'
   | 'pwt_mihate'
-  | 'pwt_champions';
+  | 'pwt_champions'
+  | 'ranked_master';
 
 export interface RibbonDef {
   id: RibbonId;
@@ -38,6 +39,7 @@ export const RIBBON_LIST: readonly RibbonDef[] = [
   { id: 'pwt_soratsugi', name: 'ソラツギ杯 優勝証', short: '空杯', color: '#6366f1', desc: 'オールスターとうぎじょう「ソラツギ杯」で 優勝した 種族。' },
   { id: 'pwt_mihate', name: 'ミハテ杯 優勝証', short: '見杯', color: '#059669', desc: 'オールスターとうぎじょう「ミハテ杯」で 優勝した 種族。' },
   { id: 'pwt_champions', name: 'チャンピオンズ杯 優勝証', short: '王杯', color: '#eab308', desc: 'オールスターとうぎじょう「チャンピオンズ杯」で 優勝した 種族。' },
+  { id: 'ranked_master', name: 'マスターランク しょうめい証', short: '極位', color: '#a860e8', desc: 'ランクバトルの マスターランク（レート 1800 いじょう）で しょうりした 種族。' },
 ];
 
 export const RIBBONS: Record<RibbonId, RibbonDef> = Object.fromEntries(RIBBON_LIST.map((r) => [r.id, r])) as Record<RibbonId, RibbonDef>;

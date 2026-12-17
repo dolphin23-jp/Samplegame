@@ -131,7 +131,7 @@ function hazardDamage(b: Battle, c: Combatant): void {
 /** 場に 出たときの 特性（すごみは 場の 相手 全員に） */
 export function entryEffectsOf(b: Battle, c: Combatant | null): void {
   if (!c || isFainted(c.mon)) return;
-  if (hasAirBalloon(c)) b.msg(`${b.nameOf(c)}は ふうせんで ういている！`);
+  if (hasAirBalloon(c)) { b.revealItem(c); b.msg(`${b.nameOf(c)}は ふうせんで ういている！`); }
   const weather: Record<string, Weather> = { drought: 'sun', drizzle: 'rain', sand_stream: 'sand', snow_warning: 'snow' };
   switch (c.ability) {
     case 'intimidate': {

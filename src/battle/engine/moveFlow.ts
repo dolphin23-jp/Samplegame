@@ -116,6 +116,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
   // ---- ためる技（1 ターン目。ちからハーブがあれば即発動）
   if (!charging && (mv.special === 'charge_turn' || (mv.special === 'solar_beam' && b.field.weather !== 'sun'))) {
     if (c.mon.item && ITEMS[c.mon.item]?.held === 'power_herb') {
+      b.revealItem(c);
       c.mon.item = null;
       b.msg(`${b.nameOf(c)}は ちからハーブで ちからが みなぎった！`);
     } else {
@@ -145,6 +146,7 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
     }
     // のどスプレー: 音技使用後に特攻 +1
     if (mv.flags?.includes('sound') && !isFainted(c.mon) && c.mon.item && ITEMS[c.mon.item]?.held === 'throat_spray') {
+      b.revealItem(c);
       c.mon.item = null;
       b.msg(`${b.nameOf(c)}は のどスプレーを つかった！`);
       boost(b, c, { spa: 1 }, true);

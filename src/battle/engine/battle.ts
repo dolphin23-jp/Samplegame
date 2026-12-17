@@ -108,6 +108,8 @@ export interface BattleOpts {
   wildFlee?: boolean;
   /** 6→3 見せ合いで公開済みの種族一覧（[0] = プレイヤー側, [1] = 相手側）。AI レベル 4 が控え候補・構築傾向をフェアに読むために使用 */
   previewRoster?: [readonly string[], readonly string[]];
+  /** ランク戦等で「こうさん（降参）」を許可するか */
+  allowForfeit?: boolean;
 }
 
 export { accMult, roundHalfDown, stageMult } from './calc';
@@ -156,6 +158,7 @@ export class Battle {
   /** 相手に 知られた 特性・技・モンスター・持ち物（uid ごと。AI は これだけを 見る） */
   private shownAbility = new Set<string>();
   private shownItem = new Set<string>();
+  private shownItemId = new Map<string, string>();
   shownMoves = new Map<string, Set<string>>();
   shownMons = new Set<string>();
 
@@ -276,6 +279,8 @@ export class Battle {
   wasSeen(m: Monster): boolean { return this.shownMons.has(m.uid); }
   /** 持ち物が 相手にも わかったか（発動・トリック・拘りロック等） */
   itemKnown(m: Monster): boolean { return this.shownItem.has(m.uid); }
+  /** 判明済みの 持ち物 ID（消費済み・はたきおとし済みでも記録を返す） */
+  knownItem(m: Monster): string | null { return this.shownItemId.get(m.uid) ?? (this.shownItem.has(m.uid) ? m.item : null); }
   /** 見せ合いで 公開されていた 種族一覧（なければ空） */
   previewSpecies(side: Side): readonly string[] { return this.opts.previewRoster?.[side] ?? []; }
 
@@ -312,6 +317,23 @@ export class Battle {
 
   canRun(): boolean {
     return this.isWild && !this.opts.noRun;
+  }
+
+  /** ランク戦などで こうさん（降参）できるか */
+  canForfeit(): boolean {
+    return !!this.opts.allowForfeit && !this.ended;
+  }
+
+  /** こうさん（降参）して はいぼく で 終了する */
+  forfeit(): BattleEvent[] {
+    if (!this.canForfeit()) return [];
+    this.ev = [];
+    this.msg(`${this.opts.playerName}は しょうぶに こうさん した！`);
+    this.result = 'lose';
+    this.ended = true;
+    this.phase = 'end';
+    this.ev.push({ t: 'end', result: 'lose' });
+    return this.flush();
   }
 
   /** 反動・ため技などで、このターンの行動が決まっている */
@@ -458,8 +480,10 @@ export class Battle {
   }
 
   /** 持ち物が 相手にも わかった（発動して 見えた） */
-  revealItem(c: Combatant): void {
+  revealItem(c: Combatant, itemId?: string | null): void {
     this.shownItem.add(c.mon.uid);
+    const id = itemId ?? c.mon.item;
+    if (id) this.shownItemId.set(c.mon.uid, id);
   }
 
   sideName(s: Side): string {
