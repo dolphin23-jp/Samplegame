@@ -234,18 +234,18 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     rows: MOVES_DOUBLES.map((m) => [`{move:${m.id}}`, `{tp:${m.type}}`, m.desc]),
     note: 'しぜんには おぼえない。 まきもの・きたえやで おぼえさせる。',
   };
-  // ランクバトル（6→3 みせあい の レート戦・500 構築 25,000 戦実測データベース）
+  // ランクバトル（6→3 みせあい の レート戦・大規模実測データベース）
   const meta = RANKED_SIM_META;
   out.rankOverview = {
     head: ['こうもく', '実測データ'],
     rows: [
-      ['対戦プール規模', `全 ${meta.totalTeams} 構築（代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length} ＝ 延べ ${(meta.totalTeams * 6).toLocaleString()} 体）`],
+      ['対戦プール規模', `全 ${meta.totalTeams.toLocaleString()} 構築（代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length} ＝ 延べ ${(meta.totalTeams * 6).toLocaleString()} 体）`],
       ['AI4 実測リーグ規模', `全 ${meta.totalMatches.toLocaleString()} 試合（各構築 ${meta.matchesPerTeam} 戦・延べ ${meta.totalPicks.toLocaleString()} 体選出）`],
       ['登場モンスター種族数', `${meta.uniqueSpecies} 種`],
       ['平均試合ターン数', `${meta.avgTurns.toFixed(1)} ターン`],
       ['実測 Elo 5 階級分布', `ブロンズ ${meta.tierCounts.bronze} ／ シルバー ${meta.tierCounts.silver} ／ ゴールド ${meta.tierCounts.gold} ／ プラチナ ${meta.tierCounts.platinum} ／ マスター ${meta.tierCounts.master}`],
     ],
-    note: '全 500 構築を AI4 同士で 100 戦ずつ対戦させた大規模リーグの実測値。レート・環境採用率・選出率・相性表のすべてがこの統計に基づく。',
+    note: `全 ${meta.totalTeams.toLocaleString()} 構築を AI4 同士で ${meta.matchesPerTeam} 戦ずつ対戦させた大規模リーグの実測値。レート・環境採用率・選出率・相性表のすべてがこの統計に基づく。`,
   };
   const tierDist: Record<string, number> = {
     bronze: meta.tierCounts.bronze,
@@ -255,7 +255,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     master: meta.tierCounts.master,
   };
   out.rankTiers = {
-    head: ['ランク', '*レート', '*勝利 BP', 'CPU AI 強度', '*500 構築の分布'],
+    head: ['ランク', '*レート', '*勝利 BP', 'CPU AI 強度', `*${meta.totalTeams.toLocaleString()} 構築の分布`],
     rows: RANK_TIERS.map((t) => {
       const sampleR = t.id === 'bronze' ? 1400 : t.id === 'silver' ? 1500 : t.minRating;
       const aiLabel = t.id === 'silver' ? 'AI2（〜1499）／ AI3（1500〜）' : `AI${rankedAiLevelOf(sampleR)}`;
@@ -266,7 +266,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
 
   // 環境モンスター実戦ランキング（上位 40 種）
   out.rankMeta = {
-    head: ['*順位', 'モンスター', '*採用(500中)', '*遭遇率', '*選出率', '*先発率', '*選出勝率', '*型数', '人気もちもの（上位2）', '人気わざ（上位3）'],
+    head: ['*順位', 'モンスター', `*採用(${meta.totalTeams.toLocaleString()}中)`, '*遭遇率', '*選出率', '*先発率', '*選出勝率', '*型数', '人気もちもの（上位2）', '人気わざ（上位3）'],
     rows: RANKED_SPECIES_STATS.slice(0, 40).map((s, idx) => [
       String(idx + 1),
       `{sp:${s.id}}`,
@@ -293,7 +293,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       `${a.wr.toFixed(1)}%`,
       `${a.avgTurns.toFixed(1)}T`,
     ]),
-    note: '全 500 構築を 12 の戦術系統に分類した 25,000 戦の実測集計。',
+    note: `全 ${meta.totalTeams.toLocaleString()} 構築を 12 の戦術系統に分類した ${meta.totalMatches.toLocaleString()} 戦の実測集計。`,
   };
 
   // 主要 8 アーキタイプ間の実測相性マトリクス（行が列に勝つ割合 %）
@@ -319,7 +319,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     note: '行の戦術が列の戦術に勝利した実測勝率（◎ 56%以上有利 ／ ▲ 44%以下不利）。上位 8 系統間の直接対決を集計。',
   };
 
-  // 全 500 構築の実測 Elo トップ 20（多様化ラダー含む）
+  // 全構築の実測 Elo トップ 20（多様化ラダー含む）
   out.rankTopBuilds = {
     head: ['*順位', '構築名（トレーナー）', '系統', '*実測 Elo', '*100戦勝敗', '*勝率', '6 ひき'],
     rows: RANKED_TOP_BUILDS.map((b, idx) => [
@@ -331,7 +331,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       `${b.wr.toFixed(1)}%`,
       b.species.map((sp) => `{sp:${sp}}`).join(' '),
     ]),
-    note: '代表 72 構築＋多様化ラダー 428 構築の計 500 構築から、100 戦 Bradley-Terry Elo 上位 20 構築を抽出。',
+    note: `代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length} の計 ${meta.totalTeams.toLocaleString()} 構築から、${meta.matchesPerTeam} 戦 Bradley-Terry Elo 上位 20 構築を抽出。`,
   };
 
   // 定番 2 体選出コンビ Top 20 ＆ 高勝率コンビ Top 15
@@ -346,14 +346,14 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     note: '同じ 3 体選出で同時にバトルへ送り出された 2 体コンビの使用回数トップ 20。',
   };
   out.rankTopPairsWr = {
-    head: ['*順位', '高勝率 2 体コンビ（250戦以上）', '*同時選出数', '*同時選出勝率'],
+    head: ['*順位', '高勝率 2 体コンビ（400戦以上）', '*同時選出数', '*同時選出勝率'],
     rows: RANKED_TOP_PAIRS_BY_WR.slice(0, 15).map((p, idx) => [
       String(idx + 1),
       `{sp:${p.a}} ＋ {sp:${p.b}}`,
       p.picked.toLocaleString(),
       `${p.wr.toFixed(1)}%`,
     ]),
-    note: '同時選出 250 回以上の実戦データにおける勝率トップ 15 コンビ。',
+    note: '同時選出 400 回以上の実戦データにおける勝率トップ 15 コンビ。',
   };
 
   // 人気もちもの・とくせい・わざランキング
@@ -366,7 +366,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       x.picked.toLocaleString(),
       `${x.wr.toFixed(1)}%`,
     ]),
-    note: '実戦 150,000 体選出におけるもちもの使用数トップ 20 と勝率。',
+    note: `実戦 ${meta.totalPicks.toLocaleString()} 体選出におけるもちもの使用数トップ 20 と勝率。`,
   };
   out.rankAbilities = {
     head: ['*順位', 'とくせい', '*構築採用数', '*実戦選出数', '*選出勝率'],
@@ -377,7 +377,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       x.picked.toLocaleString(),
       `${x.wr.toFixed(1)}%`,
     ]),
-    note: '実戦 150,000 体選出におけるとくせい使用数トップ 20 と勝率。',
+    note: `実戦 ${meta.totalPicks.toLocaleString()} 体選出におけるとくせい使用数トップ 20 と勝率。`,
   };
   out.rankMoves = {
     head: ['*順位', 'わざ', '*構築採用数', '*実戦選出数', '*選出勝率'],
@@ -388,7 +388,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       x.picked.toLocaleString(),
       `${x.wr.toFixed(1)}%`,
     ]),
-    note: '実戦 150,000 体選出における採用わざトップ 25 と勝率。',
+    note: `実戦 ${meta.totalPicks.toLocaleString()} 体選出における採用わざトップ 25 と勝率。`,
   };
 
   const ROLE: Record<RankedRole, string> = { lead: 'せんぽう', sweeper: 'エース', wall: 'うけ', pivot: 'こうたい', weather: 'てんき', breaker: 'くずし' };

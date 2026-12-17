@@ -1,11 +1,11 @@
 /**
- * 500 構築環境 大規模 AI4 6→3 対戦シミュレーション（25,000 試合 ＝ 各構築 100 戦 ／ 延べ 150,000 体選出）。
+ * 1,000 構築環境 大規模 AI4 6→3 対戦シミュレーション（50,000 試合 ＝ 各構築 100 戦 ／ 延べ 300,000 体選出）。
  *
  * 出力ファイル:
- * - `src/data/rankedRatings.ts`   : 全 500 構築の Bradley-Terry / Elo 実測キャリブレーションレート
+ * - `src/data/rankedRatings.ts`   : 全 1,000 構築の Bradley-Terry / Elo 実測キャリブレーションレート
  * - `src/data/rankedSimStats.ts`  : 環境メタ統計（全種族 選出率・先発率・選出勝率・人気持ち物/特性/技、
  *                                   アーキタイプ別勝率＆相性マトリクス、最強2体コンビ、持ち物/特性/技ランキング、
- *                                   全 500 構築の実測勝敗・平均ターン・最多先発・最多選出3体）
+ *                                   全 1,000 構築の実測勝敗・平均ターン・最多先発・最多選出3体）
  *
  * 実行方法:
  *   npx rolldown tools/dev/sim_ranked_500.mts --platform=node --format=esm -o /tmp/sim_ranked_500.mjs && node /tmp/sim_ranked_500.mjs
@@ -25,9 +25,9 @@ import { SPECIES } from '../../src/data/species';
 import { monsterFromSet, seededRng } from '../../src/game/facility';
 import { buildSampleRoster, selectCpuThree } from '../../src/game/ranked';
 
-// 50 unique strides in [1, 246] (s1 + s2 <= 492 < 500) =>
-// Every single one of the 500 teams plays 100 distinct opponents (50 as Side A, 50 as Side B) = 25,000 unique AI4 battles.
-const STRIDES: readonly number[] = Array.from({ length: 50 }, (_, k) => 1 + k * 5);
+// 50 unique strides in [1, 442] (s1 + s2 <= 884 < 1000) =>
+// Every single one of the 1,000 teams plays 100 distinct opponents (50 as Side A, 50 as Side B) = 50,000 unique AI4 battles.
+const STRIDES: readonly number[] = Array.from({ length: 50 }, (_, k) => 1 + k * 9);
 
 export type ArchetypeBucketId =
   | 'stan'
@@ -61,6 +61,11 @@ const BUCKET_META: readonly { id: ArchetypeBucketId; name: string; short: string
 function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   const id = t.id;
   const ar = t.archetype;
+  if (id === 'revenge_snow_anti_sun') return 'snow';
+  if (id === 'revenge_kuwamogu_sand_claws') return 'sun_sand';
+  if (id === 'revenge_suiryuu_steam_dragon' || id === 'revenge_matsuryu_tamate_regen' || id === 'revenge_sabiwaka_kineusa_core') return 'cycle';
+  if (id === 'revenge_harukaze_hoshiryu_star' || id === 'revenge_terrain_misty_tokowaka') return 'terrain';
+  if (id === 'revenge_jaodori_kagegatana_prio') return 'offense';
   if (id === 'sleeper_dokugasa_kamakuran_sun' || id === 'sleeper_gokousou_yuagari_sun' || id === 'sleeper_yamibi_gokousou_tamate') return 'sun_sand';
   if (id === 'sleeper_sabiwaka_dengasa_tenkuu' || id === 'sleeper_dengasa_kamakuran_ice' || id === 'sleeper_tamate_tenkuu_fortress') return 'cycle';
   if (id === 'sleeper_mine_kine_bugaku_beat' || id === 'sleeper_hauchiwa_mizusashi_volt') return 'offense';
@@ -141,7 +146,7 @@ if (!isMainThread && parentPort) {
       ];
       records.push({ a: i, b: j, scoreA, turns: res.turns, pickA: idxA, pickB: idxB });
     }
-    if ((i - startIdx + 1) % 50 === 0) {
+    if ((i - startIdx + 1) % 100 === 0) {
       const done = (i - startIdx + 1) * STRIDES.length;
       const sec = ((Date.now() - tStart) / 1000).toFixed(1);
       console.log(`[worker ${workerId}] ${i - startIdx + 1}/${endIdx - startIdx} teams (${done} matches) in ${sec}s`);
@@ -155,7 +160,7 @@ if (!isMainThread && parentPort) {
   const chunk = Math.ceil(total / nWorkers);
   const allMatches: CompactMatch[] = [];
 
-  console.log(`Starting 500-build mega AI4 simulation: ${total} teams × ${STRIDES.length * 2} games/team = ${total * STRIDES.length} battles on ${nWorkers} workers...`);
+  console.log(`Starting ${total}-build mega AI4 simulation: ${total} teams × ${STRIDES.length * 2} games/team = ${total * STRIDES.length} battles on ${nWorkers} workers...`);
 
   const promises: Promise<void>[] = [];
   for (let w = 0; w < nWorkers; w++) {
@@ -431,7 +436,7 @@ if (!isMainThread && parentPort) {
     .sort((a, b) => b.n - a.n);
 
   const pairStats = [...pairAgg.values()]
-    .filter((p) => p.picked >= 250)
+    .filter((p) => p.picked >= 400)
     .map((p) => {
       const dec = p.wins + p.losses;
       return {
@@ -446,7 +451,7 @@ if (!isMainThread && parentPort) {
     .slice(0, 25);
 
   const topPairsByWr = [...pairAgg.values()]
-    .filter((p) => p.picked >= 250)
+    .filter((p) => p.picked >= 400)
     .map((p) => {
       const dec = p.wins + p.losses;
       return {
@@ -524,24 +529,24 @@ if (!isMainThread && parentPort) {
     .slice(0, 20);
 
   // Print concise executive summary to stdout
-  console.log('\n=== Top 15 Species by Real 3v3 Picks (25,000 AI4 battles / 150,000 picks) ===');
+  console.log(`\n=== Top 15 Species by Real 3v3 Picks (${allMatches.length.toLocaleString()} AI4 battles / ${(allMatches.length * 6).toLocaleString()} picks) ===`);
   for (const s of speciesStats.slice(0, 15)) {
-    console.log(`  ${String(s.picked).padStart(5)}p (${String(s.pickRate).padStart(4)}% pick, ${String(s.leadRate).padStart(4)}% lead) | WR ${String(s.wr).padStart(4)}% | ${String(s.teams).padStart(3)}/500 | ${s.id.padEnd(15)} (${SPECIES[s.id]?.name})`);
+    console.log(`  ${String(s.picked).padStart(6)}p (${String(s.pickRate).padStart(4)}% pick, ${String(s.leadRate).padStart(4)}% lead) | WR ${String(s.wr).padStart(4)}% | ${String(s.teams).padStart(3)}/${total} | ${s.id.padEnd(15)} (${SPECIES[s.id]?.name})`);
   }
   console.log('\n=== Archetype Meta Share & Win Rates ===');
   for (const a of archStats) {
     console.log(`  ${a.wr.toFixed(1).padStart(5)}% WR | R${a.avgRating} | ${String(a.teams).padStart(3)} teams (${a.share.toFixed(1).padStart(4)}%) | T:${a.avgTurns.toFixed(1)} | ${a.name}`);
   }
-  console.log('\n=== Top 15 Builds Across All 500 ===');
+  console.log(`\n=== Top 15 Builds Across All ${total} ===`);
   for (const b of topBuilds.slice(0, 15)) {
-    console.log(`  R${b.rating} | ${b.wr.toFixed(1).padStart(5)}% (${b.w}W/${b.l}L) | ${b.id.padEnd(28)} ${b.archetype}`);
+    console.log(`  R${b.rating} | ${b.wr.toFixed(1).padStart(5)}% (${b.w}W/${b.l}L) | ${b.id.padEnd(32)} ${b.archetype}`);
   }
 
   const root = process.cwd();
   // Write src/data/rankedRatings.ts
   const ratingLines: string[] = [
     '/**',
-    ` * 500 構築 AI4 大規模リーグ（${allMatches.length.toLocaleString()} 試合・各構築 ${STRIDES.length * 2} 戦・Bradley-Terry / Elo 推定）による実測キャリブレーションレート。`,
+    ` * ${total.toLocaleString()} 構築 AI4 大規模リーグ（${allMatches.length.toLocaleString()} 試合・各構築 ${STRIDES.length * 2} 戦・Bradley-Terry / Elo 推定）による実測キャリブレーションレート。`,
     ` * 分布: ブロンズ(<1450): ${tierCounts.bronze} / シルバー(1450-1540): ${tierCounts.silver} / ゴールド(1550-1640): ${tierCounts.gold} / プラチナ(1650-1790): ${tierCounts.platinum} / マスター(1800+): ${tierCounts.master}`,
     ' */',
     'export const RANKED_EMPIRICAL_RATINGS: Readonly<Record<string, number>> = {',
@@ -565,7 +570,7 @@ if (!isMainThread && parentPort) {
 
   const statsTs = [
     '/**',
-    ` * 500 構築環境・大規模 AI4 6→3 シミュレーション（${simMeta.totalMatches.toLocaleString()} 試合・各構築 ${simMeta.matchesPerTeam} 戦・延べ ${simMeta.totalPicks.toLocaleString()} 体選出）の実測統計データ。`,
+    ` * ${total.toLocaleString()} 構築環境・大規模 AI4 6→3 シミュレーション（${simMeta.totalMatches.toLocaleString()} 試合・各構築 ${simMeta.matchesPerTeam} 戦・延べ ${simMeta.totalPicks.toLocaleString()} 体選出）の実測統計データ。`,
     ' * 生成スクリプト: tools/dev/sim_ranked_500.mts',
     ' */',
     '',
@@ -678,14 +683,18 @@ if (!isMainThread && parentPort) {
   fs.writeFileSync(path.join(root, 'src/data/rankedSimStats.ts'), statsTs, 'utf8');
   console.log(`\nWrote src/data/rankedRatings.ts (${total} teams) & src/data/rankedSimStats.ts (${(statsTs.length / 1024).toFixed(1)} KB).`);
 
-  // Also print Representative 72 top & bottom for report
+  // Also print Representative top & Revenge builds for report
   const repIds = new Set([...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES].map((t) => t.id));
   const repRows = ALL_RANKED_TEAMS
     .map((t, i) => ({ id: t.id, arch: t.archetype, rating: calibratedRatings[i], w: teamWins[i], l: teamLosses[i], wr: teamStatsMap[t.id].wr }))
     .filter((r) => repIds.has(r.id))
     .sort((a, b) => b.rating - a.rating || b.wr - a.wr);
-  console.log('\n=== Representative 72 Top 12 (100 AI4 games each) ===');
-  for (const r of repRows.slice(0, 12)) {
-    console.log(`  R${r.rating} | ${r.wr.toFixed(1).padStart(5)}% (${r.w}W/${r.l}L) | ${r.id.padEnd(28)} ${r.arch}`);
+  console.log(`\n=== Representative ${repIds.size} Top 15 (100 AI4 games each) ===`);
+  for (const r of repRows.slice(0, 15)) {
+    console.log(`  R${r.rating} | ${r.wr.toFixed(1).padStart(5)}% (${r.w}W/${r.l}L) | ${r.id.padEnd(32)} ${r.arch}`);
+  }
+  console.log('\n=== Revenge 8 Representative Builds ===');
+  for (const r of repRows.filter((x) => x.id.startsWith('revenge_'))) {
+    console.log(`  R${r.rating} | ${r.wr.toFixed(1).padStart(5)}% (${r.w}W/${r.l}L) | ${r.id.padEnd(32)} ${r.arch}`);
   }
 }

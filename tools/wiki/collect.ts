@@ -504,7 +504,7 @@ export interface WikiData {
   charMedia: Record<string, CharMedia>;
   /** トレーナー id → キャラクター id の 逆引き */
   trainerToChar: Record<string, string>;
-  /** ランクバトル 500 構築・25,000 戦実測データ（個別ページ＆6→3 ティア表用） */
+  /** ランクバトル 1,000 構築・50,000 戦実測データ（個別ページ＆6→3 ティア表用） */
   rankedSim: {
     meta: RankedSimMeta;
     species: Record<string, RankedSpeciesSimStat & { rank: number; tier: 'S' | 'A' | 'B' | 'C' | 'D'; partners: { sp: string; picked: number; wr: number }[] }>;
@@ -817,7 +817,7 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
     rankedSpeciesMap[s.id] = { ...s, rank: idx + 1, tier: rankedTierOf(s.wr), partners };
   });
   const rankedTierRows: WikiData['rankedSim']['tierRows'] = RANKED_SPECIES_STATS
-    .filter((s) => s.picked >= 200)
+    .filter((s) => s.picked >= 300)
     .map((s) => ({
       sp: s.id,
       tier: rankedTierOf(s.wr),

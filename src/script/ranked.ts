@@ -279,14 +279,15 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
     }
 
     if (c === 2) {
-      // フリーマッチ: 代表 80 構築＋多様化ラダー 420 構築おまかせ抽選（計 500 構築）
+      // フリーマッチ: 代表 88 構築＋多様化ラダー 912 構築おまかせ抽選（計 1,000 構築）
       const core = RANKED_TEAMS.slice(0, 16);
       const extra = RANKED_TEAMS.slice(16);
       const groups: { label: string; teams: readonly RankedOpponentTeam[] }[] = [
         { label: `公式サンプル・王道＆環境最先端（${RANKED_SAMPLE_PARTIES.slice(0, 8).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(0, 8) },
         { label: `公式サンプル・新鋭＆特性シナジー（${RANKED_SAMPLE_PARTIES.slice(8, 14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(8, 14) },
         { label: `公式サンプル・重装＆サイクル軸（${RANKED_SAMPLE_PARTIES.slice(14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(14) },
-        { label: `新規発掘・未開拓チャレンジャー構築（${extra.slice(36).length}構築）`, teams: extra.slice(36) },
+        { label: `低迷型リベンジ＆環境カウンター構築（${extra.slice(44).length}構築）`, teams: extra.slice(44) },
+        { label: `新規発掘・未開拓チャレンジャー構築（${extra.slice(36, 44).length}構築）`, teams: extra.slice(36, 44) },
         { label: `対環境トップ・アンチメタ構築（${extra.slice(28, 36).length}構築）`, teams: extra.slice(28, 36) },
         { label: `マスター・王道スタン＆役割集中（${extra.slice(0, 8).length}構築）`, teams: extra.slice(0, 8) },
         { label: `異戦術・脱出・毒菱・トリル・起点系（${extra.slice(8, 16).length}構築）`, teams: extra.slice(8, 16) },

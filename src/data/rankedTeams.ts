@@ -847,14 +847,14 @@ export const RANKED_TEAMS: readonly RankedOpponentTeam[] = [
 ].map(applyEmpiricalRating);
 export { RANKED_EXTRA_TEAMS };
 
-/** 多様化ラダープール 428 構築（決定論的生成・既存上位の微妙な型違い 30 ＋ 21 設計図 398・実測 Elo 適用済み） */
+/** 多様化ラダープール 912 構築（決定論的生成・既存構築の微妙な型違い 120 ＋ 21 設計図 792・実測 Elo 適用済み） */
 export const RANKED_LADDER_POOL: readonly RankedOpponentTeam[] = buildRankedLadderPool([
   ...RANKED_CORE_TEAMS,
   ...RANKED_EXTRA_TEAMS,
   ...RAW_RANKED_SAMPLE_PARTIES,
 ]).map(applyEmpiricalRating);
 
-/** 代表ラダー 52 ＋公式サンプル 20 ＋多様化ラダー 428（計 500 構築）を統合したランク対戦全プール */
+/** 代表ラダー 68 ＋公式サンプル 20 ＋多様化ラダー 912（計 1,000 構築）を統合したランク対戦全プール */
 export const ALL_RANKED_TEAMS: readonly RankedOpponentTeam[] = [
   ...RANKED_TEAMS,
   ...RANKED_SAMPLE_PARTIES,
