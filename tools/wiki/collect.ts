@@ -504,7 +504,7 @@ export interface WikiData {
   charMedia: Record<string, CharMedia>;
   /** トレーナー id → キャラクター id の 逆引き */
   trainerToChar: Record<string, string>;
-  /** ランクバトル 1,000 構築・50,000 戦実測データ（個別ページ＆6→3 ティア表用） */
+  /** ランクバトル 1,200 構築・60,000 戦実測データ（個別ページ＆6→3 ティア表用） */
   rankedSim: {
     meta: RankedSimMeta;
     species: Record<string, RankedSpeciesSimStat & { rank: number; tier: 'S' | 'A' | 'B' | 'C' | 'D'; partners: { sp: string; picked: number; wr: number }[] }>;

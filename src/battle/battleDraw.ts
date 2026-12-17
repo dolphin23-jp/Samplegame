@@ -22,7 +22,7 @@ import {
 } from './battleHud';
 import {
   ALLY, ALLY_BOX, ALLY_PLAT, BACK_BTN, CMD_BOX, cmdRect, D_ALLY, D_ALLY_RX, D_BALLS_Y, D_BOX_W, D_ENEMY, D_ENEMY_RX, dBox, DRAW_ORDER,
-  ENEMY, ENEMY_BOX, ENEMY_PLAT, INFO_ORDER, moveRect, posOf, sideOf, slotOf,
+  ENEMY, ENEMY_BOX, ENEMY_PLAT, INFO_ORDER, INTEL_BTN_CMD, INTEL_BTN_MOVES, moveRect, posOf, sideOf, slotOf,
 } from './battleLayout';
 import type { BattleScene } from './battleScene';
 
@@ -266,12 +266,16 @@ function drawAllyInfo(s: BattleScene, ctx: CanvasRenderingContext2D): void {
 
 function drawCommand(s: BattleScene, ctx: CanvasRenderingContext2D): void {
   drawWindow(ctx, CMD_BOX.x, CMD_BOX.y, CMD_BOX.w, CMD_BOX.h);
+  const canForfeit = s.b.canForfeit();
   CMD.forEach((c, i) => {
-    const dim = i === 3 && !s.b.canRun();
-    drawColorButton(ctx, s.game.font, c, cmdRect(i), CMD_COLORS[i], i === s.cursor, dim);
+    const label = i === 3 && canForfeit ? 'こうさん' : c;
+    const color = i === 3 && canForfeit ? '#785080' : CMD_COLORS[i];
+    const dim = i === 3 && !s.b.canRun() && !canForfeit;
+    drawColorButton(ctx, s.game.font, label, cmdRect(i), color, i === s.cursor, dim);
   });
-  // ダブルの 2 体目: 1 体目に もどる
+  // ダブルの 2 体目: 1 体目に もどる ／ ランク戦（見せ合いあり）: あいて 6 体確認
   if (prevChooser(s) >= 0) drawColorButton(ctx, s.game.font, 'もどる', BACK_BTN, '#707890', false);
+  else if (s.b.previewSpecies(1).length > 0) drawColorButton(ctx, s.game.font, 'あいて6たい', INTEL_BTN_CMD, '#3c6298', false);
 }
 
 /** わざの こうかの札を出すか（設定が「だす」で、たたかう前から ずかんで 見たことのある あいて。p は 表示の 番号） */
@@ -295,7 +299,10 @@ function drawMoves(s: BattleScene, ctx: CanvasRenderingContext2D): void {
   drawWindow(ctx, b.x, b.y, b.w, b.h);
   // もどるボタン（タップ用）
   drawColorButton(ctx, f, 'もどる', BACK_BTN, '#707890', false);
-  if (!isPeekLearned() && s.hud.detail === null) {
+  const hasIntel = s.b.previewSpecies(1).length > 0;
+  if (hasIntel) {
+    drawColorButton(ctx, f, 'あいて6たい', INTEL_BTN_MOVES, '#3c6298', false);
+  } else if (!isPeekLearned() && s.hud.detail === null) {
     drawChip(ctx, f, { text: 'わざを ながおしで せつめい', color: '#485070' }, BACK_BTN.x + BACK_BTN.w + 6, BACK_BTN.y + 6);
   }
   const c = s.chooserMon();

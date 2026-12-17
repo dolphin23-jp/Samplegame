@@ -13,10 +13,11 @@
 import { ITEMS } from '../../data/items';
 import { canLearnTm, eggMovesOf, learnsetOf } from '../../data/learnsets';
 import { MOVES } from '../../data/moves';
-import type { BoostKey, MajorStatus, MoveData, SpeciesData, Weather } from '../../data/schema';
+import { RANKED_SPECIES_STATS } from '../../data/rankedSimStats';
+import type { BoostKey, MajorStatus, MoveData, SpeciesData, Stats, Weather } from '../../data/schema';
 import { SPECIES } from '../../data/species';
 import { effectiveness, type TypeId } from '../../data/types';
-import { isFainted, speciesOf } from '../../game/monster';
+import { calcStat, isFainted, speciesOf } from '../../game/monster';
 import {
   damageRange,
   firstProb,
@@ -32,6 +33,110 @@ import { aiStatusV2 } from './mihate';
 import type { Action, Combatant, Side } from './state';
 
 const otherSide = (s: Side): Side => (s === 0 ? 1 : 0);
+
+// ------------------------------------------------------------ 実測環境データに基づく事前知識（O(1) キャッシュ）
+
+export interface FoeItemPriors {
+  scarfP: number;
+  sashP: number;
+  vestP: number;
+  bandP: number;
+  specsP: number;
+  orbP: number;
+}
+
+const ZERO_PRIORS: FoeItemPriors = { scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0 };
+
+interface SpeciesMetaPrior {
+  topAbility: string | null;
+  topMoves: string[];
+  items: FoeItemPriors;
+}
+
+const SPECIES_META_PRIOR = new Map<string, SpeciesMetaPrior>();
+for (const st of RANKED_SPECIES_STATS) {
+  const denom = Math.max(1, st.picked);
+  const ratio = (itemId: string): number => {
+    const hit = st.topItems.find(([id]) => id === itemId);
+    return hit ? Math.min(0.85, hit[1] / denom) : 0;
+  };
+  SPECIES_META_PRIOR.set(st.id, {
+    topAbility: st.topAbilities[0]?.[0] ?? null,
+    topMoves: st.topMoves.map(([id]) => id),
+    items: {
+      scarfP: ratio('one_scarf'),
+      sashP: ratio('endure_sash'),
+      vestP: ratio('battle_vest'),
+      bandP: ratio('one_band'),
+      specsP: ratio('one_glasses'),
+      orbP: ratio('power_orb'),
+    },
+  });
+}
+
+const fairStatsCache = new Map<string, Stats>();
+
+/**
+ * 相手の努力値・性格を覗かず、種族値とレベルのみから仮想の競技標準実数値を算出する（100% フェア）。
+ * - 高速アタッカーは AS ようき / CS おくびょう、耐久寄りは HB わんぱく / HD しんちょう、中低速火力は HA / HC を仮定。
+ */
+export function estimateFairStats(speciesId: string, level: number): Stats {
+  const key = `${speciesId}:${level}`;
+  const cached = fairStatsCache.get(key);
+  if (cached) return cached;
+  const sp = SPECIES[speciesId];
+  if (!sp) return { hp: 150, atk: 100, def: 100, spa: 100, spd: 100, spe: 100 };
+  const [hp, atk, def, spa, spd, spe] = sp.base;
+  const isPhys = atk >= spa;
+  const isFast = spe >= 86;
+  const isWall = (hp + Math.max(def, spd) >= 195) && Math.max(atk, spa) <= 95;
+
+  let nature: string;
+  let evs: Partial<Stats>;
+  if (isWall) {
+    if (def >= spd) { nature = 'わんぱく'; evs = { hp: 252, def: 252, spd: 4 }; }
+    else { nature = 'しんちょう'; evs = { hp: 252, spd: 252, def: 4 }; }
+  } else if (isFast) {
+    if (isPhys) { nature = 'ようき'; evs = { hp: 4, atk: 252, spe: 252 }; }
+    else { nature = 'おくびょう'; evs = { hp: 4, spa: 252, spe: 252 }; }
+  } else if (isPhys) {
+    nature = 'いじっぱり'; evs = { hp: 252, atk: 252, spd: 4 };
+  } else {
+    nature = 'ひかえめ'; evs = { hp: 252, spa: 252, def: 4 };
+  }
+
+  const out: Stats = {
+    hp: calcStat(sp, 'hp', level, evs.hp ?? 0, nature),
+    atk: calcStat(sp, 'atk', level, evs.atk ?? 0, nature),
+    def: calcStat(sp, 'def', level, evs.def ?? 0, nature),
+    spa: calcStat(sp, 'spa', level, evs.spa ?? 0, nature),
+    spd: calcStat(sp, 'spd', level, evs.spd ?? 0, nature),
+    spe: calcStat(sp, 'spe', level, evs.spe ?? 0, nature),
+  };
+  fairStatsCache.set(key, out);
+  return out;
+}
+
+/** 未公開の相手持ち物について、実測使用率＋戦闘中の観測事実からベイズ的に持ち物確率を推論する */
+export function inferFoeItemPriors(b: Battle, foeRaw: Combatant): FoeItemPriors {
+  if (b.itemKnown(foeRaw.mon) || !!foeRaw.v.choiceLock) return ZERO_PRIORS;
+  const base = SPECIES_META_PRIOR.get(foeRaw.mon.species)?.items;
+  if (!base) return ZERO_PRIORS;
+
+  const knownMoveIds = b.knownMoves(foeRaw.mon);
+  const usedStatus = knownMoveIds.some((id) => MOVES[id]?.cat === 'status');
+  const switchedMovesInPlace = knownMoveIds.length >= 2 && foeRaw.v.turnsOut >= 2;
+  const notFullHp = foeRaw.mon.hp < foeRaw.stats.hp;
+
+  return {
+    scarfP: switchedMovesInPlace ? 0 : base.scarfP,
+    bandP: (usedStatus || switchedMovesInPlace) ? 0 : base.bandP,
+    specsP: (usedStatus || switchedMovesInPlace) ? 0 : base.specsP,
+    vestP: usedStatus ? 0 : base.vestP,
+    sashP: notFullHp ? 0 : base.sashP,
+    orbP: base.orbP,
+  };
+}
 
 // ------------------------------------------------------------ 図鑑ベースのフェアな型・技・特性推論
 
@@ -152,6 +257,8 @@ function inferAbilityFair(b: Battle, c: Combatant): string {
   if (w && pool.includes(WEATHER_SPEED_AB[w])) return WEATHER_SPEED_AB[w];
   if (w === 'snow' && pool.includes('yukidourou')) return 'yukidourou';
   if (w === 'sun' && pool.includes('hinatakabe')) return 'hinatakabe';
+  const metaTop = SPECIES_META_PRIOR.get(c.mon.species)?.topAbility;
+  if (metaTop && pool.includes(metaTop)) return metaTop;
   for (const ab of PRIORITY_INFER_ABILITIES) {
     if (pool.includes(ab)) return ab;
   }
@@ -180,13 +287,29 @@ function immunityRisk(b: Battle, att: Combatant, foeRaw: Combatant, mv: MoveData
   return Math.min(0.75, (hits / pool.length) * 1.1);
 }
 
-/** フェアな相手ビュー（未判明持ち物は伏せ、未判明特性は公開図鑑から推論） */
+/**
+ * フェアな相手ビュー:
+ * - 未判明の持ち物は伏せる（確率推論は inferFoeItemPriors 側で行う）。
+ * - 未判明の特性は天気・環境使用率・図鑑知識からフェアに推論。
+ * - 実数値（努力値・性格・個体値）も覗かず、種族値ベースの標準配分＋公開 HP 割合で推定する。
+ */
 function inferFoeView(b: Battle, side: Side, foeRaw: Combatant): Combatant {
   if (foeRaw.side === side) return foeRaw;
   const ab = inferAbilityFair(b, foeRaw);
   const itemVisible = b.itemKnown(foeRaw.mon) || !!foeRaw.v.choiceLock;
-  const mon = itemVisible ? foeRaw.mon : { ...foeRaw.mon, item: null };
-  return { ...foeRaw, ability: ab, mon };
+  const estStats = estimateFairStats(foeRaw.mon.species, foeRaw.mon.level);
+  const hpRatio = foeRaw.mon.hp <= 0
+    ? 0
+    : foeRaw.mon.hp >= foeRaw.stats.hp
+      ? 1
+      : foeRaw.mon.hp / Math.max(1, foeRaw.stats.hp);
+  const estHp = hpRatio <= 0 ? 0 : hpRatio >= 1 ? estStats.hp : Math.max(1, Math.round(estStats.hp * hpRatio));
+  const mon = {
+    ...foeRaw.mon,
+    hp: estHp,
+    item: itemVisible ? foeRaw.mon.item : null,
+  };
+  return { ...foeRaw, ability: ab, stats: estStats, mon };
 }
 
 function inferFoeMoves(b: Battle, side: Side, foeRaw: Combatant): MoveData[] {
@@ -199,6 +322,16 @@ function inferFoeMoves(b: Battle, side: Side, foeRaw: Combatant): MoveData[] {
   if (known.length >= 4) return known;
   const ids = new Set(known.map((m) => m.id));
   const out = [...known];
+  // 1) 環境使用率上位の採用技を優先候補として追加
+  const metaMoves = SPECIES_META_PRIOR.get(foeRaw.mon.species)?.topMoves ?? [];
+  for (const id of metaMoves) {
+    const mv = MOVES[id];
+    if (mv && !ids.has(mv.id)) {
+      ids.add(mv.id);
+      out.push(mv);
+    }
+  }
+  // 2) 図鑑習得プールから不足分を補完
   const sp = speciesOf(foeRaw.mon);
   for (const mv of competitivePoolFor(sp)) {
     if (!ids.has(mv.id)) {
@@ -391,6 +524,7 @@ interface SimCtx {
   me: Combatant;
   foe: Combatant;
   foeRaw: Combatant;
+  foePriors: FoeItemPriors;
   foeMoves: MoveData[];
   foeActP: number;
   foeBestAtk: { mv: MoveData; dmg: DmgRange } | null;
@@ -408,11 +542,49 @@ interface SimCtx {
   phys: boolean;
 }
 
+/** 未判明スカーフ率を加味した先制確率 */
+function firstProbTac(b: Battle, me: Combatant, myPrio: number, foe: Combatant, foePrio: number, priors: FoeItemPriors): number {
+  if (myPrio !== foePrio) return myPrio > foePrio ? 1 : 0;
+  const base = firstProb(b, me, myPrio, foe, foePrio);
+  if (priors.scarfP <= 0.02) return base;
+  const mySpe = b.speedOf(me);
+  const scarfSpe = Math.floor(b.speedOf(foe) * 1.5);
+  const tr = b.field.trickRoom > 0;
+  const scarfFirst = mySpe === scarfSpe ? 0.5 : (mySpe > scarfSpe) !== tr ? 1 : 0;
+  return base * (1 - priors.scarfP) + scarfFirst * priors.scarfP;
+}
+
+/** 相手の未判明チョッキ率を加味した与ダメージ期待値スケール */
+function scaleOutgoingDmg(d: DmgRange, mv: MoveData, priors: FoeItemPriors): DmgRange {
+  if (mv.cat !== 'spec' || priors.vestP <= 0.02) return d;
+  const mult = 1 - priors.vestP * 0.33;
+  return { min: Math.floor(d.min * mult), max: Math.floor(d.max * mult), avg: d.avg * mult, acc: d.acc, eff: d.eff };
+}
+
+/** 相手の未判明鉢巻・眼鏡・命の珠率を加味した被ダメージ期待値スケール */
+function scaleIncomingDmg(d: DmgRange, mv: MoveData, priors: FoeItemPriors): DmgRange {
+  const boost = (mv.cat === 'phys' ? priors.bandP * 0.5 : mv.cat === 'spec' ? priors.specsP * 0.5 : 0) + priors.orbP * 0.3;
+  if (boost <= 0.02) return d;
+  const mult = 1 + boost;
+  return { min: Math.round(d.min * mult), max: Math.round(d.max * mult), avg: d.avg * mult, acc: d.acc, eff: d.eff };
+}
+
+/** 相手の未判明タスキ率を加味した撃破確率 */
+function koChanceTac(d: DmgRange, foe: Combatant, mv: MoveData, priors: FoeItemPriors): number {
+  const raw = koChance(d, foe, mv);
+  if (raw <= 0) return 0;
+  if (priors.sashP > 0.05 && foe.mon.hp === foe.stats.hp && !mv.hits && foe.mon.hp > 1) {
+    return raw * (1 - priors.sashP * 0.85);
+  }
+  return raw;
+}
+
 /** 相手の想定応答分布 B（最大 4 候補、確率和 = 1）をフェアに構築 */
 function buildFoeReplies(
   b: Battle,
   me: Combatant,
   foe: Combatant,
+  foePriors: FoeItemPriors,
   foeMoves: MoveData[],
   foeActP: number,
   myMatchup: number,
@@ -431,7 +603,7 @@ function buildFoeReplies(
       }
       continue;
     }
-    const d = damageRange(b, foe, me, mv);
+    const d = scaleIncomingDmg(damageRange(b, foe, me, mv), mv, foePriors);
     if (d.avg <= 0) continue;
     const v = d.avg * d.acc;
     if (mv.cat === 'phys') physT = Math.max(physT, v);
@@ -489,6 +661,7 @@ function buildSimCtx(b: Battle, side: Side): SimCtx {
   const me = b.sides[side].active!;
   const foeRaw = b.sides[otherSide(side)].active!;
   const foe = inferFoeView(b, side, foeRaw);
+  const foePriors = inferFoeItemPriors(b, foeRaw);
   const foeMoves = inferFoeMoves(b, side, foeRaw);
 
   let foeActP = 1;
@@ -517,7 +690,7 @@ function buildSimCtx(b: Battle, side: Side): SimCtx {
   for (const s of me.mon.moves) {
     const mv = MOVES[s.id];
     if (!mv || mv.cat === 'status') continue;
-    const d = damageRange(b, me, foe, mv);
+    const d = scaleOutgoingDmg(damageRange(b, me, foe, mv), mv, foePriors);
     myAtt.set(mv.id, d);
     if (s.pp > 0) {
       const v = d.avg * d.acc;
@@ -526,10 +699,10 @@ function buildSimCtx(b: Battle, side: Side): SimCtx {
     }
   }
 
-  const { replies, bestAtk, physT, specT } = buildFoeReplies(b, me, foe, foeMoves, foeActP, myMatchup, foeAlive, expectedSw);
+  const { replies, bestAtk, physT, specT } = buildFoeReplies(b, me, foe, foePriors, foeMoves, foeActP, myMatchup, foeAlive, expectedSw);
 
   return {
-    b, side, me, foe, foeRaw, foeMoves, foeActP,
+    b, side, me, foe, foeRaw, foePriors, foeMoves, foeActP,
     foeBestAtk: bestAtk, foePhysThreat: physT, foeSpecThreat: specT,
     myAlive, foeAlive, myMatchup, allies, bench, oppProfile, expectedSw, replies, myAtt,
     phys: physV || specV ? physV >= specV : me.stats.atk >= me.stats.spa,
@@ -539,7 +712,7 @@ function buildSimCtx(b: Battle, side: Side): SimCtx {
 /** 自分が被弾したときの期待ダメージ・致死確率（襷・頑丈・うつせみを考慮） */
 function incomingOutcome(ctx: SimCtx, reply: FoeReply, target: Combatant): { dmg: number; dieP: number } {
   if (reply.kind !== 'attack') return { dmg: 0, dieP: 0 };
-  const d = target === ctx.me ? reply.dmg : damageRange(ctx.b, ctx.foe, target, reply.mv);
+  const d = target === ctx.me ? reply.dmg : scaleIncomingDmg(damageRange(ctx.b, ctx.foe, target, reply.mv), reply.mv, ctx.foePriors);
   const expectedDmg = d.avg * d.acc * ctx.foeActP;
   const fullHp = target.mon.hp === target.stats.hp;
   const hasSash = fullHp && !!target.mon.item && ITEMS[target.mon.item]?.held === 'focus_sash' && !reply.mv.hits;
@@ -558,7 +731,7 @@ function incomingOutcome(ctx: SimCtx, reply: FoeReply, target: Combatant): { dmg
 
 /** 自分の 1 つの攻撃技 mv × 相手の 1 つの応答 reply の 1 ターン勝敗期待値（単位: 1体満タン HP = 1.0） */
 function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
-  const { b, me, foe, foeRaw } = ctx;
+  const { b, me, foe, foeRaw, foePriors } = ctx;
   const sp = mv.special;
   const myPrio = b.priorityOf(me, mv);
 
@@ -572,9 +745,9 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     return (refl / foe.stats.hp) + foeDead - (inc.dmg / me.stats.hp);
   }
 
-  const d = ctx.myAtt.get(mv.id) ?? damageRange(b, me, foe, mv);
+  const d = ctx.myAtt.get(mv.id) ?? scaleOutgoingDmg(damageRange(b, me, foe, mv), mv, foePriors);
   if (d.avg <= 0 || d.acc <= 0) return -2.5;
-  if (foe.v.semi && firstProb(b, me, myPrio, foe, 0) >= 1 && me.ability !== 'no_guard') return -2.5;
+  if (foe.v.semi && firstProbTac(b, me, myPrio, foe, 0, foePriors) >= 0.95 && me.ability !== 'no_guard') return -2.5;
 
   const type = b.moveType(me, mv);
   const immRisk = immunityRisk(b, me, foeRaw, mv, type);
@@ -602,9 +775,9 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
 
   // --- 分岐 B: 相手が居座り（攻撃 / 変化 / 行動不能） ---
   const foePrio = reply.kind === 'attack' ? b.priorityOf(foe, reply.mv) : reply.kind === 'status' ? b.priorityOf(foe, reply.mv) : 0;
-  const first = firstProb(b, me, myPrio, foe, foePrio);
+  const first = firstProbTac(b, me, myPrio, foe, foePrio, foePriors);
 
-  const myKo = koChance(d, foe, mv) * hitScale;
+  const myKo = koChanceTac(d, foe, mv, foePriors) * hitScale;
   const myDmg = Math.min(foe.mon.hp, d.avg * d.acc * hitScale);
   const inc = incomingOutcome(ctx, reply, me);
 
@@ -649,6 +822,7 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
   }
 
   // 特殊攻撃技の補正
+  const foeLikelyHasItem = !(b.itemKnown(foeRaw.mon) && !foeRaw.mon.item);
   if (sp === 'pivot' && ctx.myAlive >= 2 && myActsProb > 0.3) {
     // 交代後に最適味方へ繋ぐ価値
     let bestAllyMu = -1;
@@ -661,7 +835,7 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     val += pivotGain * 0.34 * myActsProb;
     if (me.ability === 'regenerator' && me.mon.hp < me.stats.hp * 0.85) val += 0.24 * myActsProb;
     if (me.ability === 'clean_exit') val += 0.14 * myActsProb;
-  } else if (sp === 'knock_off' && foeRaw.mon.item && effMyKo < 0.9) {
+  } else if (sp === 'knock_off' && foeLikelyHasItem && effMyKo < 0.9) {
     val += 0.18 * myActsProb;
   } else if (sp === 'rapid_spin') {
     const h = b.sides[ctx.side].hazards;

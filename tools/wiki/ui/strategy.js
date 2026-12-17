@@ -301,8 +301,8 @@ R.ranks = (arg) => withData(['meta'], (Me) => {
   const tierRs = arg?.startsWith('tier-') ? arg.slice(5) : null;
   const hasRanked = !!W.D.rankedSim?.tierRows?.length;
   const rm = W.D.rankedSim?.meta;
-  const rLabel = rm ? `${rm.totalTeams.toLocaleString()}構築` : '1,000構築';
-  const rMatches = rm ? `${rm.totalMatches.toLocaleString()}戦` : '50,000戦';
+  const rLabel = rm ? `${rm.totalTeams.toLocaleString()}構築` : '1,200構築';
+  const rMatches = rm ? `${rm.totalMatches.toLocaleString()}戦` : '60,000戦';
   const seg = `<div class="seg" style="margin:0 0 12px"><a href="#/ranks"${!tierRs ? ' aria-current="page"' : ''}>ひょう</a>${hasRanked ? `<a href="#/ranks/tier-ranked"${tierRs === 'ranked' ? ' aria-current="page"' : ''}>ランク6→3（${rLabel}）</a>` : ''}${['mihate', 'open', 'standard', 'ubers', 'factory'].map((r) => `<a href="#/ranks/tier-${r}"${r === tierRs ? ' aria-current="page"' : ''}>${esc(Me.rsName[r])}</a>`).join('')}</div>`;
   const stale = Me.sim.fresh ? '' : '<p class="note" style="color:var(--red)">シミュレーションの 結果が いまの データより ふるい（目安）。</p>';
   if (tierRs === 'ranked' && hasRanked) return `<h2>ティアひょう（ランク6→3・${rLabel} ${rMatches}）</h2>${seg}${rankedTierHtmlFull(W.D.rankedSim, Me.N)}`;

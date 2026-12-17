@@ -5,10 +5,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { chooseAction, chooseReplacement } from '../src/battle/engine/ai';
+import { estimateFairStats, inferFoeItemPriors } from '../src/battle/engine/aiTactical';
 import { Battle } from '../src/battle/engine/battle';
 import { simulateBattle } from '../src/battle/engine/sim';
 import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES } from '../src/data/rankedTeams';
+import { RANKED_SPECIES_STATS } from '../src/data/rankedSimStats';
 import { monsterFromSet, seededRng } from '../src/game/facility';
+import { maxHp } from '../src/game/monster';
 import { buildSampleRoster, selectCpuThree } from '../src/game/ranked';
 
 const moveOf = (b: Battle, side: 0 | 1, a: ReturnType<typeof chooseAction>) =>
@@ -138,5 +141,97 @@ describe('AI レベル 4（戦術 AI・Soft-Minimax）', () => {
     expect(r1.winner).not.toBeNull();
     expect(r1.winner).toBe(r2.winner);
     expect(r1.turns).toBe(r2.turns);
+  });
+
+  it('Phase 3: AI4 はプレイヤーの努力値・性格・未公開持ち物を覗かず（100% フェア）、環境使用率と観測事実から持ち物をベイズ推論する', () => {
+    const big6 = RANKED_SAMPLE_PARTIES.find((t) => t.id === 'sample_big6')!;
+    const stan = ALL_RANKED_TEAMS.find((t) => t.id === 'stan_royal')!;
+    const pA1 = big6.team.slice(0, 3).map((m, i) => monsterFromSet(m, 50, 1, 10 + i));
+    const pA2 = structuredClone(pA1);
+    // プレイヤー先発の努力値・性格・未公開持ち物を極端に変更（HP 割合のみ同じ 100%）
+    pA2[0].evs = { hp: 252, atk: 0, def: 252, spa: 0, spd: 4, spe: 0 };
+    pA2[0].nature = 'のんき';
+    pA2[0].item = 'moss';
+    pA2[0].hp = maxHp(pA2[0]);
+
+    const pB = stan.team.slice(0, 3).map((m, i) => monsterFromSet(m, 50, 1, 30 + i));
+    const b1 = new Battle({
+      player: pA1,
+      enemy: structuredClone(pB),
+      kind: 'trainer',
+      playerName: 'P',
+      trainerName: 'E',
+      aiLevel: 4,
+      rng: seededRng(2026),
+      previewRoster: [big6.team.map((m) => m.species), stan.team.map((m) => m.species)],
+    });
+    const b2 = new Battle({
+      player: pA2,
+      enemy: structuredClone(pB),
+      kind: 'trainer',
+      playerName: 'P',
+      trainerName: 'E',
+      aiLevel: 4,
+      rng: seededRng(2026),
+      previewRoster: [big6.team.map((m) => m.species), stan.team.map((m) => m.species)],
+    });
+    b1.start();
+    b2.start();
+    expect(chooseAction(b1, 1, { level: 4 })).toEqual(chooseAction(b2, 1, { level: 4 }));
+    expect(estimateFairStats('sunahayate', 50).spe).toBeGreaterThan(100);
+
+    // 使用率データに基づく持ち物推論と観測によるベイズ消去
+    const sashHost = RANKED_SPECIES_STATS.find((s) => s.topItems.some(([id]) => id === 'endure_sash'));
+    const choiceHost = RANKED_SPECIES_STATS.find((s) => s.topItems.some(([id]) => id === 'one_scarf' || id === 'one_band' || id === 'one_glasses'));
+    expect(sashHost).toBeTruthy();
+    expect(choiceHost).toBeTruthy();
+
+    const pSash = monsterFromSet(
+      { tier: 5, species: sashHost!.id, ability: 'intimidate', item: 'endure_sash', nature: 'ようき', ev: 'AS', moves: ['ooyure', 'hayabusa_otoshi', 'sutezerifu', 'hitoyasumi'] },
+      50,
+      1,
+      1,
+    );
+    const pChoice = monsterFromSet(
+      { tier: 5, species: choiceHost!.id, ability: 'intimidate', item: 'one_scarf', nature: 'ようき', ev: 'AS', moves: ['ooyure', 'hayabusa_otoshi', 'sutezerifu', 'hitoyasumi'] },
+      50,
+      1,
+      2,
+    );
+    const bPrior = new Battle({
+      player: [pSash, pChoice],
+      enemy: structuredClone(pB),
+      kind: 'trainer',
+      playerName: 'P',
+      trainerName: 'E',
+      aiLevel: 4,
+      rng: seededRng(33),
+    });
+    bPrior.start();
+
+    // 開幕 HP 満タン時はタスキ事前確率 > 0、HP が削れると即座に 0 へ消去される
+    const prFull = inferFoeItemPriors(bPrior, bPrior.player);
+    expect(prFull.sashP).toBeGreaterThan(0);
+    bPrior.player.mon.hp = Math.max(1, bPrior.player.stats.hp - 10);
+    expect(inferFoeItemPriors(bPrior, bPrior.player).sashP).toBe(0);
+
+    // 変化技（hitoyasumi）を観測するとチョッキ・鉢巻・眼鏡が 0 になる
+    const seen = new Set<string>(['hitoyasumi']);
+    bPrior.shownMoves.set(bPrior.player.mon.uid, seen);
+    const prStatus = inferFoeItemPriors(bPrior, bPrior.player);
+    expect(prStatus.vestP).toBe(0);
+    expect(prStatus.bandP).toBe(0);
+    expect(prStatus.specsP).toBe(0);
+
+    // 2 種類以上の技を場に出たまま使うとスカーフも 0 になる
+    bPrior.player.v.turnsOut = 2;
+    seen.add('ooyure');
+    expect(inferFoeItemPriors(bPrior, bPrior.player).scarfP).toBe(0);
+
+    // 持ち物公開後は全事前確率 0
+    bPrior.revealItem(bPrior.player, 'endure_sash');
+    expect(inferFoeItemPriors(bPrior, bPrior.player)).toEqual({
+      scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0,
+    });
   });
 });

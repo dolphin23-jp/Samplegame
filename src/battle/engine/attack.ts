@@ -132,6 +132,7 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
     const r = calcDamage(b, c, t, mv, type, crit, roll / 100, spread);
     eff = r.eff;
     if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type && !((t.v.subHp ?? 0) > 0 && !bypassSub)) {
+      b.revealItem(t);
       t.mon.item = null;
       b.msg(`${b.nameOf(t)}の ${tItem.name}が ばつぐんの いりょくを よわめた！`);
     }
@@ -202,12 +203,14 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
     }
     // ふうせんが 割れる
     if (!isFainted(t.mon) && hasAirBalloon(t)) {
+      b.revealItem(t);
       t.v.balloonPopped = true;
       t.mon.item = null;
       b.msg(`${b.nameOf(t)}の ふうせんが われた！`);
     }
     // じゃくてんほけん: こうかばつぐんを うけて 生きのこったら 攻撃・特攻 +2
     if (eff > 1 && !isFainted(t.mon) && t.mon.item && ITEMS[t.mon.item]?.held === 'weakness_policy') {
+      b.revealItem(t);
       t.mon.item = null;
       b.msg(`${b.nameOf(t)}の じゃくてんほけんが はつどうした！`);
       boost(b, t, { atk: 2, spa: 2 }, true);
@@ -238,6 +241,7 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
   switch (mv.special) {
     case 'knock_off':
       if (t.mon.item && !isFainted(t.mon) && directDealt > 0 && !keepsItem(b, t)) {
+        b.revealItem(t);
         b.msg(`${b.nameOf(t)}の ${ITEMS[t.mon.item]?.name ?? 'もちもの'}を はたきおとした！`);
         if (t.side === 0) rememberItem(b, t.mon);
         t.mon.item = null;
@@ -245,10 +249,12 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
       break;
     case 'thief':
       if (!c.mon.item && t.mon.item && directDealt > 0 && !keepsItem(b, t)) {
+        b.revealItem(t);
         b.msg(`${b.nameOf(c)}は ${ITEMS[t.mon.item]?.name ?? 'もちもの'}を うばいとった！`);
         if (t.side === 0) rememberItem(b, t.mon);
         else if (b.opts.kind === 'trainer') rememberItem(b, c.mon);
         c.mon.item = t.mon.item;
+        b.revealItem(c);
         t.mon.item = null;
       }
       break;
@@ -279,6 +285,7 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
         ? b.benchOf(t.side, t.slot).length > 0
         : b.sides[t.side].party.some((m, i) => !isFainted(m) && i !== t.index);
       if (hasBench) {
+        b.revealItem(t);
         t.mon.item = null;
         b.msg(`${b.nameOf(t)}の にげだしボタンが はたらいた！`);
         triggerPivot(b, t);
@@ -288,6 +295,7 @@ function afterHit(b: Battle, c: Combatant, t: Combatant, mv: MoveData, dealt: nu
         ? b.benchOf(c.side, c.slot)
         : b.sides[c.side].party.map((m, i) => (!isFainted(m) && i !== c.index ? i : -1)).filter((i) => i >= 0);
       if (bench.length) {
+        b.revealItem(t);
         t.mon.item = null;
         b.msg(`${b.nameOf(t)}は ${b.nameOf(c)}に おいはらいカードを みせた！`);
         const pick = bench[Math.floor(b.rng() * bench.length)];
@@ -315,6 +323,7 @@ export function flushEjectPack(b: Battle): void {
         ? b.benchOf(c.side, c.slot).length > 0
         : b.sides[c.side].party.some((m, i) => !isFainted(m) && i !== c.index);
       if (!hasBench) continue;
+      b.revealItem(c);
       c.mon.item = null;
       b.sides[c.side].ejectGuardNext = true;
       b.msg(`${b.nameOf(c)}は ひきかえしパックで さがった！`);

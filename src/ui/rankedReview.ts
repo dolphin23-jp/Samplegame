@@ -8,7 +8,7 @@ import type { Rect } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import { ABILITIES } from '../data/abilities';
-import type { EvSpread } from '../data/facility';
+import { formatSetEvs } from '../data/facility';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
 import type { RankedMember, RankedOpponentTeam } from '../data/rankedTeams';
@@ -19,15 +19,6 @@ import { rankTierOf, type RankedMatchResult } from '../game/ranked';
 import { drawMonIcon } from './box';
 import { CAT_NAMES, drawButton, drawMenuBg, fillRound } from './summary';
 import { drawCursor, drawWindow, UI } from './window';
-
-const EV_LABELS: Record<EvSpread, string> = {
-  AS: 'AS252 H4',
-  CS: 'CS252 H4',
-  HA: 'HA252 D4',
-  HC: 'HC252 B4',
-  HB: 'HB252 D4',
-  HD: 'HD252 B4',
-};
 
 function cardRect(i: number): Rect {
   return { x: 8 + (i % 2) * 154, y: 54 + Math.floor(i / 2) * 76, w: 150, h: 72 };
@@ -174,8 +165,9 @@ export class RankedReviewScene extends Scene {
       const itName = ITEMS[member.item]?.name ?? member.item;
       f.draw(ctx, itName.slice(0, 6), r.x + 48, r.y + 48, '#584470');
 
-      // 選出／控えバッジ
-      const tag = order === 0 ? 'せんぽう' : order > 0 ? `${order + 1}ばんめ` : 'ひかえ';
+      // 選出／控えバッジ（旧履歴で選出記録がない場合は「メンバー」）
+      const hasPicks = this.opts.cpuPicked.length > 0;
+      const tag = order === 0 ? 'せんぽう' : order > 0 ? `${order + 1}ばんめ` : hasPicks ? 'ひかえ' : 'メンバー';
       const tagBg = order === 0 ? '#e05838' : order > 0 ? '#2f72d6' : '#787288';
       const bw = f.measure(tag) + 10;
       drawCardBox(r.x + r.w - bw - 4, r.y + r.h - 20, bw, 17, tagBg, '#182440', 1);
@@ -194,7 +186,8 @@ export class RankedReviewScene extends Scene {
     drawMonIcon(ctx, selMon, DETAIL_BOX.x + 28, DETAIL_BOX.y + 42, 42);
     f.draw(ctx, selSp?.name ?? selMember.species, DETAIL_BOX.x + 54, DETAIL_BOX.y + 7, UI.text, UI.shadow);
 
-    const statusTag = selOrder === 0 ? 'せんぽう' : selOrder > 0 ? `${selOrder + 1}ばんめ` : 'みせんしゅつ';
+    const hasPicksDetail = this.opts.cpuPicked.length > 0;
+    const statusTag = selOrder === 0 ? 'せんぽう' : selOrder > 0 ? `${selOrder + 1}ばんめ` : hasPicksDetail ? 'みせんしゅつ' : 'こうちく';
     const statusBg = selOrder === 0 ? '#e05838' : selOrder > 0 ? '#2f72d6' : '#787288';
     const stW = f.measure(statusTag) + 12;
     drawCardBox(DETAIL_BOX.x + DETAIL_BOX.w - stW - 8, DETAIL_BOX.y + 7, stW, 18, statusBg, '#182440', 1);
@@ -217,7 +210,7 @@ export class RankedReviewScene extends Scene {
 
     const abName = ABILITIES[selMember.ability]?.name ?? selMember.ability;
     const itName = ITEMS[selMember.item]?.name ?? selMember.item;
-    const evText = EV_LABELS[selMember.ev] ?? selMember.ev;
+    const evText = formatSetEvs(selMember);
     f.draw(ctx, `とくせい: ${abName}`, DETAIL_BOX.x + 10, DETAIL_BOX.y + 54, '#244888');
     f.draw(ctx, `もちもの: ${itName}`, DETAIL_BOX.x + 10, DETAIL_BOX.y + 72, '#883818');
     f.draw(ctx, `せいかく: ${selMember.nature}  ／  ${evText}`, DETAIL_BOX.x + 10, DETAIL_BOX.y + 90, UI.text);
@@ -255,13 +248,13 @@ export class RankedReviewScene extends Scene {
       const sign = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
       f.draw(
         ctx,
-        `レート: ${r.ratingBefore} → ${r.ratingAfter}（${sign}）  +${r.bp}BP`,
+        `レート: ${r.ratingBefore} → ${r.ratingAfter}（${sign}）  ${r.rankAfter}い  +${r.bp}BP`,
         18,
         BOTTOM.y + 34,
         r.won ? '#206838' : '#903028',
       );
     } else {
-      f.draw(ctx, 'フリーマッチ（レート変動なし）  B / タップで とじる', 18, BOTTOM.y + 34, UI.dim);
+      f.draw(ctx, 'あいて 6ひきの 型・もちもの こたえあわせ  B / タップで とじる', 18, BOTTOM.y + 34, UI.dim);
     }
     drawButton(ctx, f, 'とじる', BTN_CLOSE, this.cursor >= this.oppMonsters.length);
   }

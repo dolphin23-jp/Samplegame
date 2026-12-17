@@ -46,7 +46,35 @@ export interface FacilitySet {
   item: string;
   nature: string;
   ev: EvSpread;
+  /** カスタム努力値配分（指定時は EV_SPREADS[ev] の代わりに使用。合計 510 以内・各 0..252） */
+  customEvs?: Partial<Stats>;
   moves: string[];
+}
+
+/** セットの実効努力値配分を返す（customEvs 優先） */
+export function resolveSetEvs(s: Pick<FacilitySet, 'ev' | 'customEvs'>): Partial<Stats> {
+  return s.customEvs ? { ...s.customEvs } : { ...EV_SPREADS[s.ev] };
+}
+
+const EV_SHORT_KEYS: readonly [keyof Stats, string][] = [
+  ['hp', 'H'], ['atk', 'A'], ['def', 'B'], ['spa', 'C'], ['spd', 'D'], ['spe', 'S'],
+];
+
+/** セットの努力値配分を表示用テキスト（例: "AS252 H4" / "H188 A252 S68"）へ整形する */
+export function formatSetEvs(s: Pick<FacilitySet, 'ev' | 'customEvs'>): string {
+  if (!s.customEvs) {
+    const map: Record<EvSpread, string> = {
+      AS: 'AS252 H4', CS: 'CS252 H4', HA: 'HA252 D4',
+      HC: 'HC252 B4', HB: 'HB252 D4', HD: 'HD252 B4',
+    };
+    return map[s.ev] ?? s.ev;
+  }
+  const parts: string[] = [];
+  for (const [k, label] of EV_SHORT_KEYS) {
+    const v = s.customEvs[k] ?? 0;
+    if (v > 0) parts.push(`${label}${v}`);
+  }
+  return parts.length ? parts.join(' ') : '無振り';
 }
 
 const S = (tier: FacilitySet['tier'], species: string, ability: string, item: string, nature: string, ev: EvSpread, moves: string[]): FacilitySet =>

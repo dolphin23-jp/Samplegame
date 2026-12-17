@@ -8,8 +8,8 @@ import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import { ITEMS } from '../data/items';
 import {
-  BATTLE_TEAM_SLOTS, deleteBattleTeam, findOwnedMonster, getBattleTeams, resolveBattleTeam, saveBattleTeam,
-  saveCurrentPartyAsTeam, TEAM_PRESET_NAMES, type BattleTeam,
+  BATTLE_TEAM_FORMAT_NAME, BATTLE_TEAM_SLOTS, deleteBattleTeam, findOwnedMonster, getBattleTeams, resolveBattleTeam,
+  resolveRankedBattleTeam, saveBattleTeam, saveCurrentPartyAsTeam, TEAM_PRESET_NAMES, type BattleTeam, type BattleTeamFormat,
 } from '../game/battleTeams';
 import { FORMAT_NAME, type FacilityRules } from '../game/facility';
 import { displayName, type Monster } from '../game/monster';
@@ -33,6 +33,8 @@ export class BattleTeamsScene extends Scene {
     private mode: 'pick' | 'manage',
     private opts: {
       rules?: FacilityRules;
+      /** true のとき 6→3 ランクバトル用の 3〜6 匹チーム選択として解決する */
+      rankedPick?: boolean;
       onPick?: (team: Monster[] | null) => void;
       onClose?: () => void;
     } = {},
@@ -56,6 +58,17 @@ export class BattleTeamsScene extends Scene {
     const g = this.game;
     const teams = getBattleTeams(g.save);
     const t = teams[i];
+    if (this.mode === 'pick' && this.opts.rankedPick) {
+      if (!t) { g.audio.sfx('bump'); this.flash('この わくには チームが とうろくされて いません。'); return; }
+      const res = resolveRankedBattleTeam(g.save, t, this.opts.rules);
+      if (!res.ready) {
+        g.audio.sfx('bump');
+        this.flash(res.reason ?? 'いまの ルールに あわない チームです。');
+        return;
+      }
+      this.close(res.roster);
+      return;
+    }
     if (this.mode === 'pick' && this.opts.rules) {
       if (!t) { g.audio.sfx('bump'); this.flash('この わくには チームが とうろくされて いません。'); return; }
       const res = resolveBattleTeam(g.save, t, this.opts.rules);
@@ -67,8 +80,8 @@ export class BattleTeamsScene extends Scene {
       this.close(res.monsters);
       return;
     }
-    // 管理モード: 空なら手持ちでシングル登録、既にあるなら形式切替 or 手持ち上書き
-    const fmt = t ? t.format : 'single';
+    // 管理モード: 空なら手持ちでランク6体（3〜6匹）登録、既にあるなら同形式で上書き
+    const fmt: BattleTeamFormat = t ? t.format : 'ranked';
     const saved = saveCurrentPartyAsTeam(g.save, i, fmt, t?.name);
     if (!saved) {
       g.audio.sfx('bump');
@@ -76,10 +89,10 @@ export class BattleTeamsScene extends Scene {
       return;
     }
     g.audio.sfx('confirm');
-    this.flash(`${saved.name}を てもちの せんとうで ほぞんした！`);
+    this.flash(`${saved.name}（${saved.members.length}ひき）を ほぞんした！`);
   }
 
-  private saveFormat(i: number, format: 'single' | 'double'): void {
+  private saveFormat(i: number, format: BattleTeamFormat): void {
     const g = this.game;
     const prev = getBattleTeams(g.save)[i];
     const saved = saveCurrentPartyAsTeam(g.save, i, format, prev?.name);
@@ -89,7 +102,7 @@ export class BattleTeamsScene extends Scene {
       return;
     }
     g.audio.sfx('confirm');
-    this.flash(`チーム${i + 1}（${FORMAT_NAME[format]}）を ほぞんした！`);
+    this.flash(`チーム${i + 1}（${BATTLE_TEAM_FORMAT_NAME[format]}・${saved.members.length}ひき）を ほぞんした！`);
   }
 
   private cycleName(i: number): void {
@@ -135,11 +148,12 @@ export class BattleTeamsScene extends Scene {
       });
     }
     if (this.mode === 'manage') {
-      g.hits.add('bt:save3', { x: 18, y: 304, w: 120, h: 36 }, { tap: () => this.saveFormat(this.cursor, 'single') });
-      g.hits.add('bt:save4', { x: 144, y: 304, w: 120, h: 36 }, { tap: () => this.saveFormat(this.cursor, 'double') });
-      g.hits.add('bt:name', { x: 270, y: 304, w: 112, h: 36 }, { tap: () => this.cycleName(this.cursor) });
-      g.hits.add('bt:del', { x: 388, y: 304, w: 100, h: 36 }, { tap: () => this.removeSlot(this.cursor) });
-      g.hits.add('bt:back', { x: W - 120, y: 304, w: 102, h: 36 }, { tap: () => this.close(null) });
+      g.hits.add('bt:save6', { x: 16, y: 304, w: 102, h: 36 }, { tap: () => this.saveFormat(this.cursor, 'ranked') });
+      g.hits.add('bt:save3', { x: 124, y: 304, w: 102, h: 36 }, { tap: () => this.saveFormat(this.cursor, 'single') });
+      g.hits.add('bt:save4', { x: 232, y: 304, w: 102, h: 36 }, { tap: () => this.saveFormat(this.cursor, 'double') });
+      g.hits.add('bt:name', { x: 340, y: 304, w: 90, h: 36 }, { tap: () => this.cycleName(this.cursor) });
+      g.hits.add('bt:del', { x: 436, y: 304, w: 84, h: 36 }, { tap: () => this.removeSlot(this.cursor) });
+      g.hits.add('bt:back', { x: W - 114, y: 304, w: 96, h: 36 }, { tap: () => this.close(null) });
     } else {
       g.hits.add('bt:pick', { x: W - 232, y: 304, w: 106, h: 36 }, { tap: () => this.actOnSlot(this.cursor) });
       g.hits.add('bt:back', { x: W - 120, y: 304, w: 102, h: 36 }, { tap: () => this.close(null) });
@@ -152,8 +166,10 @@ export class BattleTeamsScene extends Scene {
     const f = g.font;
     drawMenuBg(ctx, g.frame, '#88a8d8', '#d8e4f4');
     const title = this.mode === 'pick'
-      ? `バトルチーム よびだし（${FORMAT_NAME[this.opts.rules?.format ?? 'single']}・ボックスからも OK）`
-      : 'バトルチーム プリセット かんり（さいだい 8 チーム）';
+      ? (this.opts.rankedPick
+        ? 'バトルチーム よびだし（ランク 6→3・ボックスからも OK）'
+        : `バトルチーム よびだし（${FORMAT_NAME[this.opts.rules?.format ?? 'single']}・ボックスからも OK）`)
+      : 'バトルチーム プリセット かんり（3・4・6ひき／さいだい 8 チーム）';
     drawWindow(ctx, 8, 6, W - 16, 28);
     f.drawCenter(ctx, title, W / 2, 12, UI.accent, UI.shadow);
 
@@ -162,8 +178,11 @@ export class BattleTeamsScene extends Scene {
       const r = slotRect(i);
       const t: BattleTeam | null = teams[i];
       const sel = i === this.cursor;
-      const res = t && this.mode === 'pick' && this.opts.rules ? resolveBattleTeam(g.save, t, this.opts.rules) : null;
-      const disabled = !!res && !res.ready;
+      const disabled = t && this.mode === 'pick'
+        ? (this.opts.rankedPick
+          ? !resolveRankedBattleTeam(g.save, t, this.opts.rules).ready
+          : (!!this.opts.rules && !resolveBattleTeam(g.save, t, this.opts.rules).ready))
+        : false;
       fillRound(ctx, r.x, r.y, r.w, r.h, sel ? '#d8b050' : UI.frameOuter, 2);
       fillRound(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, disabled ? '#e2e4ec' : sel ? '#fff8dc' : UI.fill, 1);
       if (sel) drawCursor(ctx, r.x + 6, r.y + 8);
@@ -172,28 +191,46 @@ export class BattleTeamsScene extends Scene {
         continue;
       }
       f.draw(ctx, `${i + 1}. ${t.name}`, r.x + 24, r.y + 5, disabled ? UI.dim : UI.text, UI.shadow);
-      f.drawRight(ctx, FORMAT_NAME[t.format], r.x + r.w - 8, r.y + 5, UI.accent);
-      // メンバーアイコン（最大 4 匹）
-      t.members.slice(0, 4).forEach((uid, k) => {
-        const m = findOwnedMonster(g.save, uid);
-        const ix = r.x + 24 + k * 68;
-        if (m) {
-          drawMonIcon(ctx, m, ix + 14, r.y + 38, 28);
-          const itemMark = m.item ? (ITEMS[m.item]?.name.slice(0, 3) ?? '物') : '';
-          f.draw(ctx, itemMark || displayName(m).slice(0, 3), ix + 30, r.y + 32, UI.dim);
-        } else {
-          f.draw(ctx, 'なし', ix + 4, r.y + 32, '#c04040');
-        }
-      });
+      const fmtColor = t.format === 'ranked' ? '#8848c8' : UI.accent;
+      f.drawRight(ctx, BATTLE_TEAM_FORMAT_NAME[t.format], r.x + r.w - 8, r.y + 5, fmtColor);
+      // メンバーアイコン（6 体チームは 6 枠コンパクト、3/4 体チームは持ち物名つき）
+      if (t.members.length > 4 || t.format === 'ranked') {
+        t.members.slice(0, 6).forEach((uid, k) => {
+          const m = findOwnedMonster(g.save, uid);
+          const ix = r.x + 22 + k * 46;
+          if (m) {
+            drawMonIcon(ctx, m, ix + 14, r.y + 42, 28);
+            if (m.item) {
+              ctx.fillStyle = '#3870c0';
+              ctx.fillRect(ix + 24, r.y + 39, 6, 6);
+            }
+          } else {
+            f.draw(ctx, '×', ix + 10, r.y + 30, '#c04040');
+          }
+        });
+      } else {
+        t.members.slice(0, 4).forEach((uid, k) => {
+          const m = findOwnedMonster(g.save, uid);
+          const ix = r.x + 24 + k * 68;
+          if (m) {
+            drawMonIcon(ctx, m, ix + 14, r.y + 38, 28);
+            const itemMark = m.item ? (ITEMS[m.item]?.name.slice(0, 3) ?? '物') : '';
+            f.draw(ctx, itemMark || displayName(m).slice(0, 3), ix + 30, r.y + 32, UI.dim);
+          } else {
+            f.draw(ctx, 'なし', ix + 4, r.y + 32, '#c04040');
+          }
+        });
+      }
     }
 
     drawWindow(ctx, BT_BOTTOM.x, BT_BOTTOM.y, BT_BOTTOM.w, BT_BOTTOM.h);
     if (this.mode === 'manage') {
-      drawButton(ctx, f, '3ひき登録', { x: 18, y: 304, w: 120, h: 36 }, true);
-      drawButton(ctx, f, '4ひき登録', { x: 144, y: 304, w: 120, h: 36 }, true);
-      drawButton(ctx, f, 'なまえ', { x: 270, y: 304, w: 112, h: 36 }, false);
-      drawButton(ctx, f, 'けす', { x: 388, y: 304, w: 100, h: 36 }, false);
-      drawButton(ctx, f, 'もどる', { x: W - 120, y: 304, w: 102, h: 36 }, false);
+      drawButton(ctx, f, '6ひき登録', { x: 16, y: 304, w: 102, h: 36 }, true);
+      drawButton(ctx, f, '3ひき登録', { x: 124, y: 304, w: 102, h: 36 }, true);
+      drawButton(ctx, f, '4ひき登録', { x: 232, y: 304, w: 102, h: 36 }, true);
+      drawButton(ctx, f, 'なまえ', { x: 340, y: 304, w: 90, h: 36 }, false);
+      drawButton(ctx, f, 'けす', { x: 436, y: 304, w: 84, h: 36 }, false);
+      drawButton(ctx, f, 'もどる', { x: W - 114, y: 304, w: 96, h: 36 }, false);
     } else {
       const msg = this.noteTimer > 0 && this.note ? this.note : 'チームを えらぶと ボックスの こも そのまま しゅつじょう！';
       f.draw(ctx, msg, 20, 314, UI.text, UI.shadow);

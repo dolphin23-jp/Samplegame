@@ -21,6 +21,9 @@ export const ENEMY_BOX = { x: 14, y: 16, w: INFO_W, h: 60 };
 export const ALLY_BOX = { x: W - INFO_W - 12, y: 192, w: INFO_W, h: 84 };
 /** 技をえらぶときの「もどる」（タップ用。味方の HP の枠と重ならない左はし） */
 export const BACK_BTN = { x: MSG_BOX.x, y: MSG_BOX.y - 32, w: 70, h: 30 };
+/** ランク戦（見せ合い 6 体あり）の「あいて6たい」確認ボタン（コマンド画面・わざ選択画面） */
+export const INTEL_BTN_CMD = { x: MSG_BOX.x, y: MSG_BOX.y - 32, w: 116, h: 30 };
+export const INTEL_BTN_MOVES = { x: BACK_BTN.x + BACK_BTN.w + 6, y: MSG_BOX.y - 32, w: 116, h: 30 };
 export const CMD_BOX = { x: W - 266, y: MSG_BOX.y, w: 262, h: MSG_BOX.h };
 /**
  * ダブルの 配置。絵の 大きさは シングルと 同じ（1 ドット = 2px。拡大縮小は しない）ので、2 体を 横に ならべる。

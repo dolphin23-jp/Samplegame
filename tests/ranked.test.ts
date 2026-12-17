@@ -1,14 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import { Battle } from '../src/battle/engine/battle';
 import { ABILITIES } from '../src/data/abilities';
-import { FACILITY_BANNED } from '../src/data/facility';
+import { FACILITY_BANNED, formatSetEvs, resolveSetEvs } from '../src/data/facility';
 import { ITEMS } from '../src/data/items';
 import { canLearnTm, eggMovesOf, learnsetOf } from '../src/data/learnsets';
 import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
-import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../src/data/rankedTeams';
+import {
+  ALL_RANKED_TEAMS,
+  RANKED_EXPANSION_TEAMS,
+  RANKED_LADDER_POOL,
+  RANKED_SAMPLE_PARTIES,
+  RANKED_TEAMS,
+} from '../src/data/rankedTeams';
 import { RANKED_EMPIRICAL_RATINGS } from '../src/data/rankedRatings';
 import { EXTRA_COMPETITIVE_SETS } from '../src/data/rankedSets';
 import { SPECIES } from '../src/data/species';
+import { monsterFromSet } from '../src/game/facility';
+import {
+  getBattleTeams,
+  resolveRankedBattleTeam,
+  saveCurrentPartyAsTeam,
+} from '../src/game/battleTeams';
 import {
   buildRankedOpponent,
   buildSampleRoster,
@@ -20,23 +33,30 @@ import {
   preparePlayerRoster,
   RANKED_INIT_RATING,
   RANKED_LOSE_BP,
+  RANKED_MASTER_RATING,
   rankedAiLevelOf,
   rankedNeutralIntro,
   rankedNeutralTitle,
+  rankedStandingOf,
   rankTierOf,
   recordRankedResult,
   selectCpuThree,
 } from '../src/game/ranked';
 import { createMonster, maxHp } from '../src/game/monster';
+import { ribbonsOf } from '../src/game/ribbons';
 import { BOX_SIZE, newSave } from '../src/save/save';
+import { buildEnemyPreviewIntel } from '../src/ui/battleIntel';
+import { buildRatingSeries } from '../src/ui/rankedRecord';
+import { cardRows } from '../src/ui/trainerCard';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 1,000 構築（代表 68 ＋公式サンプル 20 ＋多様化ラダー 912 ＝ 6,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
+  it('全 1,200 構築（代表 68 ＋公式サンプル 20 ＋多様化ラダー 912 ＋階層増強＆カスタムEV 200 ＝ 7,200 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
     expect(RANKED_TEAMS.length).toBe(68);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
     expect(RANKED_LADDER_POOL.length).toBe(912);
-    expect(ALL_RANKED_TEAMS.length).toBe(1000);
+    expect(RANKED_EXPANSION_TEAMS.length).toBe(200);
+    expect(ALL_RANKED_TEAMS.length).toBe(1200);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 
@@ -282,22 +302,25 @@ describe('6→3 ランクバトル（みせあい）', () => {
     }
   });
 
-  it('全 1,000 構築が実測 Elo キャリブレーション済みで、5 階級すべてに分布し、対戦履歴は最大 30 件保持される', () => {
+  it('全 1,200 構築が実測 Elo キャリブレーション済みで、5 階級すべてと 1950+ 最上位帯に厚く分布し、対戦履歴は最大 30 件保持される', () => {
     const tierCounts = new Map<string, number>();
+    let gm1950 = 0;
     for (const t of ALL_RANKED_TEAMS) {
       const cal = RANKED_EMPIRICAL_RATINGS[t.id];
       expect(cal, `missing empirical rating for ${t.id}`).toBeDefined();
       expect(t.rating).toBe(cal);
-      expect(t.rating).toBeGreaterThanOrEqual(1420);
-      expect(t.rating).toBeLessThanOrEqual(2020);
+      expect(t.rating).toBeGreaterThanOrEqual(1350);
+      expect(t.rating).toBeLessThanOrEqual(2100);
+      if (t.rating >= 1950) gm1950++;
       const tier = rankTierOf(t.rating).id;
       tierCounts.set(tier, (tierCounts.get(tier) ?? 0) + 1);
     }
-    expect(tierCounts.get('bronze') ?? 0).toBeGreaterThanOrEqual(10);
-    expect(tierCounts.get('silver') ?? 0).toBeGreaterThanOrEqual(40);
-    expect(tierCounts.get('gold') ?? 0).toBeGreaterThanOrEqual(100);
-    expect(tierCounts.get('platinum') ?? 0).toBeGreaterThanOrEqual(200);
-    expect(tierCounts.get('master') ?? 0).toBeGreaterThanOrEqual(120);
+    expect(tierCounts.get('bronze') ?? 0).toBeGreaterThanOrEqual(50);
+    expect(tierCounts.get('silver') ?? 0).toBeGreaterThanOrEqual(100);
+    expect(tierCounts.get('gold') ?? 0).toBeGreaterThanOrEqual(200);
+    expect(tierCounts.get('platinum') ?? 0).toBeGreaterThanOrEqual(350);
+    expect(tierCounts.get('master') ?? 0).toBeGreaterThanOrEqual(150);
+    expect(gm1950).toBeGreaterThanOrEqual(15);
 
     // 対戦履歴が 12 件以上（最大 30 件）保持されることを確認
     const save = newSave();
@@ -312,5 +335,203 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(lobby).toBeTruthy();
     const npc = lobby?.objects?.find((o) => o.kind === 'npc' && o.id === 'desk_ranked');
     expect(npc).toBeTruthy();
+  });
+
+  it('Phase 1: ランク戦のこうさん（降参）と戦闘中あいて6たい既出インスペクタがフェアに動作する', () => {
+    const p1 = createMonster('sunahayate', 50, { item: 'one_band', moves: ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku'] });
+    const p2 = createMonster('kagurabi', 50, { item: 'one_scarf' });
+    const p3 = createMonster('nagiuta', 50, { item: 'battle_vest' });
+
+    const e1 = createMonster('raiun', 50, { item: 'air_balloon', moves: ['inazuma_gaeri', 'ookaze_uzu', 'ooikazuchi', 'hane_tatamu'] });
+    e1.ability = 'drizzle';
+    const e2 = createMonster('narukamo', 50, { item: 'one_glasses' });
+    e2.ability = 'swift_swim';
+    const e3 = createMonster('hibasami', 50, { item: 'moss' });
+    e3.ability = 'flash_fire';
+    const previewOpp = ['raiun', 'narukamo', 'hibasami', 'shiokaze', 'minasoko', 'kagurabi'];
+
+    // allowForfeit: false では降参不可
+    const noForfeitBattle = new Battle({
+      player: [p1, p2, p3],
+      enemy: [e1, e2, e3],
+      kind: 'trainer',
+      playerName: 'ソラ',
+      trainerName: 'アマギ',
+      aiLevel: 3,
+      previewRoster: [['sunahayate', 'kagurabi', 'nagiuta', 'hibasami', 'tsuchihime', 'arashiwashi'], previewOpp],
+    });
+    noForfeitBattle.start();
+    expect(noForfeitBattle.canForfeit()).toBe(false);
+    expect(noForfeitBattle.forfeit()).toEqual([]);
+
+    // allowForfeit: true のランク戦では開始直後に先発のみ判明し、未登場 5 体は選出済みでも完全秘匿される
+    const b = new Battle({
+      player: [p1, p2, p3],
+      enemy: [e1, e2, e3],
+      kind: 'trainer',
+      playerName: 'ソラ',
+      trainerName: 'アマギ',
+      aiLevel: 3,
+      allowForfeit: true,
+      previewRoster: [['sunahayate', 'kagurabi', 'nagiuta', 'hibasami', 'tsuchihime', 'arashiwashi'], previewOpp],
+    });
+    b.start();
+
+    const intel = buildEnemyPreviewIntel(b);
+    expect(intel.length).toBe(6);
+    // 先発 raiun は登場済み・あめふらし発動・ふうせん発動で公開
+    expect(intel[0].species).toBe('raiun');
+    expect(intel[0].state).toBe('active');
+    expect(intel[0].abilityId).toBe('drizzle');
+    expect(intel[0].itemId).toBe('air_balloon');
+    expect(intel[0].itemConsumed).toBe(false);
+    // 選出済み控え narukamo / hibasami は未登場なので非選出 3 体と区別できない
+    for (let i = 1; i < 6; i++) {
+      expect(intel[i].state).toBe('unseen');
+      expect(intel[i].abilityId).toBeNull();
+      expect(intel[i].itemId).toBeNull();
+      expect(intel[i].hpRatio).toBeNull();
+      expect(intel[i].knownMoves).toEqual([]);
+    }
+
+    // 降参すると lose で終了イベントが発行される
+    expect(b.canForfeit()).toBe(true);
+    const evs = b.forfeit();
+    expect(b.ended).toBe(true);
+    expect(b.result).toBe('lose');
+    expect(evs.some((e) => e.t === 'end' && e.result === 'lose')).toBe(true);
+    expect(b.canForfeit()).toBe(false);
+  });
+
+  it('Phase 1: 6 体ランク用バトルチームプリセットがボックス横断で保存・解決・検証できる', () => {
+    const save = newSave();
+    const mons = [
+      createMonster('sunahayate', 35, { item: 'one_band' }),
+      createMonster('kagurabi', 36, { item: 'one_scarf' }),
+      createMonster('nagiuta', 37, { item: 'battle_vest' }),
+      createMonster('hibasami', 38, { item: 'moss' }),
+      createMonster('tsuchihime', 39, { item: 'clear_amulet' }),
+      createMonster('arashiwashi', 40, { item: 'heavy_boots' }),
+    ];
+    save.party.push(...mons);
+
+    const saved = saveCurrentPartyAsTeam(save, 0, 'ranked', 'ランク用');
+    expect(saved).toBeTruthy();
+    expect(saved!.format).toBe('ranked');
+    expect(saved!.members.length).toBe(6);
+
+    // 手持ちからボックスへ預けても UID 解決で Lv50 の 6 体ロスターとしてそのまま出場可能
+    const moved = save.party.splice(3, 3);
+    save.boxes[0].push(...moved);
+    const loaded = getBattleTeams(save)[0]!;
+    expect(loaded.format).toBe('ranked');
+
+    const res = resolveRankedBattleTeam(save, loaded);
+    expect(res.ready).toBe(true);
+    expect(res.roster.length).toBe(6);
+    expect(res.roster.every((m) => m.level === 50)).toBe(true);
+    // 元のモンスターのレベルは汚染しない
+    expect(mons[0].level).toBe(35);
+
+    // 持ち物重複が発生した場合はルール違反として拒否される
+    mons[1].item = 'one_band';
+    expect(resolveRankedBattleTeam(save, loaded).ready).toBe(false);
+  });
+
+  it('Phase 2: 仮想順位・履歴推移・マスターランクリボン刻印・トレーナーカード連携が正しく動作する', () => {
+    const save = newSave();
+    // 未対戦時はトレーナーカードにランク戦行が出ない
+    expect(cardRows(save).some(([k]) => k === 'ランク戦')).toBe(false);
+
+    // 仮想順位の単調性と上限確認
+    const stLow = rankedStandingOf(1400);
+    const stMid = rankedStandingOf(1700);
+    const stTop = rankedStandingOf(2500);
+    expect(stTop.rank).toBe(1);
+    expect(stTop.total).toBe(ALL_RANKED_TEAMS.length + 1);
+    expect(stMid.rank).toBeLessThan(stLow.rank);
+    expect(stTop.rank).toBeLessThan(stMid.rank);
+
+    // マスター未満での勝利ではマスターランクリボンは付かない
+    const rk = getRanked(save);
+    const opp = RANKED_TEAMS[0];
+    const r1 = recordRankedResult(save, opp, true, {
+      cpuPickedSpecies: [opp.team[0].species, opp.team[1].species, opp.team[2].species],
+      playerPickedSpecies: ['sunahayate', 'kagurabi', 'nagiuta'],
+      ribbonSpecies: ['sunahayate', 'kagurabi', 'nagiuta'],
+    });
+    expect(r1.newRibbons).toEqual([]);
+    expect(ribbonsOf(save, 'sunahayate')).not.toContain('ranked_master');
+    expect(rk.history[0].cpuPickedSpecies).toEqual([opp.team[0].species, opp.team[1].species, opp.team[2].species]);
+
+    // 対戦後はトレーナーカードにランク戦行（階級・レート・順位）が表示される
+    const rows = cardRows(save);
+    const rkRow = rows.find(([k]) => k === 'ランク戦');
+    expect(rkRow).toBeTruthy();
+    expect(rkRow![1]).toContain(`R${rk.rating}`);
+    expect(rkRow![1]).toContain(`${r1.rankAfter}い`);
+
+    // レンタル（ribbonSpecies 省略）でマスター勝利してもリボンは付かない
+    rk.rating = RANKED_MASTER_RATING;
+    const rRental = recordRankedResult(save, opp, true, {
+      cpuPickedSpecies: [opp.team[0].species, opp.team[1].species, opp.team[2].species],
+    });
+    expect(rRental.newRibbons).toEqual([]);
+
+    // 自前チームでマスター勝利するとマスターランクリボン（ranked_master）が刻印される
+    const rMaster = recordRankedResult(save, opp, true, {
+      cpuPickedSpecies: [opp.team[0].species, opp.team[1].species, opp.team[2].species],
+      ribbonSpecies: ['sunahayate', 'kagurabi', 'nagiuta'],
+    });
+    expect(rMaster.newRibbons).toEqual(['sunahayate', 'kagurabi', 'nagiuta']);
+    expect(ribbonsOf(save, 'sunahayate')).toContain('ranked_master');
+
+    // レート推移配列は時系列順で末尾が現在レートに一致する
+    const series = buildRatingSeries(rk.history, rk.rating);
+    expect(series.length).toBe(rk.history.length + 1);
+    expect(series[series.length - 1]).toBe(rk.rating);
+  });
+
+  it('Phase 3: 追加 200 構築（チャレンジャー 100 ＋カスタム EV 最上位 100）の努力値調整が合法で個体生成・表記へ正確に反映される', () => {
+    const challengers = RANKED_EXPANSION_TEAMS.filter((t) => t.id.startsWith('ld_challenger_'));
+    const apex = RANKED_EXPANSION_TEAMS.filter((t) => t.id.startsWith('ld_apex_'));
+    expect(challengers.length).toBe(100);
+    expect(apex.length).toBe(100);
+
+    let customEvTeams = 0;
+    for (const t of ALL_RANKED_TEAMS) {
+      let hasCustom = false;
+      for (const m of t.team) {
+        const evs = resolveSetEvs(m);
+        const vals = [evs.hp ?? 0, evs.atk ?? 0, evs.def ?? 0, evs.spa ?? 0, evs.spd ?? 0, evs.spe ?? 0];
+        for (const v of vals) {
+          expect(Number.isInteger(v), `${t.id}:${m.species} non-integer EV`).toBe(true);
+          expect(v, `${t.id}:${m.species} EV out of bounds`).toBeGreaterThanOrEqual(0);
+          expect(v, `${t.id}:${m.species} EV > 252`).toBeLessThanOrEqual(252);
+        }
+        const sum = vals.reduce((a, b) => a + b, 0);
+        expect(sum, `${t.id}:${m.species} EV sum > 510`).toBeLessThanOrEqual(510);
+        if (m.customEvs) hasCustom = true;
+      }
+      if (hasCustom) customEvTeams++;
+    }
+    expect(customEvTeams).toBeGreaterThanOrEqual(100);
+
+    // カスタム EV 付きメンバーが monsterFromSet と formatSetEvs へ正しく反映される
+    const sampleApexMember = apex[0].team.find((m) => !!m.customEvs)!;
+    expect(sampleApexMember).toBeTruthy();
+    const mon = monsterFromSet(sampleApexMember, 50, 1, 77);
+    const resolved = resolveSetEvs(sampleApexMember);
+    expect(mon.evs).toEqual({
+      hp: resolved.hp ?? 0,
+      atk: resolved.atk ?? 0,
+      def: resolved.def ?? 0,
+      spa: resolved.spa ?? 0,
+      spd: resolved.spd ?? 0,
+      spe: resolved.spe ?? 0,
+    });
+    const formatted = formatSetEvs(sampleApexMember);
+    expect(formatted).not.toBe(sampleApexMember.ev);
+    expect(formatted).toMatch(/[HABCDS]\d+/);
   });
 });
