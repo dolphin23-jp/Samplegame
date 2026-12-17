@@ -19,6 +19,7 @@ export const BREAKABLE = new Set([
   'limber', 'water_veil', 'own_tempo', 'overcoat', 'unaware', 'soundproof', 'dry_skin', 'keen_eye', 'sky_sovereign', 'rune_ward',
   'hatsunetsu', 'dokumi', 'atokata_nashi', 'ishizue', 'hinatakabe', 'yukidourou', 'hidokei', 'chisou_no_yoroi', 'takuwae_kobu', 'gyouja',
   'first_guard', 'molt_escape', 'steam_veil', 'stone_memory', 'iron_core', 'echo_guard', 'deep_root',
+  'purifying_flame', 'golden_guard', 'earth_eater', 'contrary', 'disguise', 'magic_bounce',
 ]);
 
 export const stageMult = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -33,7 +34,8 @@ export function hasAirBalloon(L, c) {
   return !!c.mon.item && L.items[c.mon.item]?.held === 'air_balloon' && !c.v.balloonPopped;
 }
 const floating = (c) => (c.v.float ?? 0) > 0;
-export function grounded(L, c) {
+export function grounded(L, c, b) {
+  if (b && (b.field.gravity ?? 0) > 0) return true;
   if (c.mon.item && L.items[c.mon.item]?.held === 'iron_ball') return true;
   if (c.types.includes('flying') || floating(c) || hasAirBalloon(L, c)) return false;
   if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
@@ -61,7 +63,7 @@ export function moveType(L, b, c, mv) {
   if (mv.special === 'bloom_type') return !daytime(b) ? 'fairy' : 'grass';
   if (mv.special === 'terrain_pulse') {
     const tr = b.field.terrain?.id;
-    if (tr && grounded(L, c)) return TERRAIN_PULSE[tr];
+    if (tr && grounded(L, c, b)) return TERRAIN_PULSE[tr];
   }
   if (mv.special === 'weather_ball') {
     const w = b.field.weather;
@@ -81,6 +83,7 @@ export function moveEffectiveness(L, b, c, t, mv, type = moveType(L, b, c, mv)) 
   for (const d of t.types) {
     let m = L.eff(type, [d]);
     if (m === 0 && c.ability === 'scrappy' && d === 'ghost' && (type === 'normal' || type === 'fighting')) m = 1;
+    if (m === 0 && type === 'ground' && d === 'flying' && (b.field.gravity ?? 0) > 0) m = 1;
     if (mv.special === 'freeze_dry' && d === 'water') m = 2;
     if (mv.special === 'steam_hit' && d === 'water' && m < 1) m = 1;
     if (mv.special === 'corrode_steel' && d === 'steel' && m < 1) m = 1;
@@ -88,8 +91,8 @@ export function moveEffectiveness(L, b, c, t, mv, type = moveType(L, b, c, mv)) 
     e *= m;
   }
   if (mv.dualType) e *= L.eff(mv.dualType, t.types);
-  if (type === 'ground' && !grounded(L, t) && !ignoresAbility(c, t)) e = 0;
-  if (type === 'ground' && !grounded(L, t) && (t.types.includes('flying') || hasAirBalloon(L, t))) e = 0;
+  if (type === 'ground' && !grounded(L, t, b) && !ignoresAbility(c, t)) e = 0;
+  if (type === 'ground' && !grounded(L, t, b) && (t.types.includes('flying') || hasAirBalloon(L, t))) e = 0;
   return e;
 }
 
@@ -117,7 +120,7 @@ export function basePower(L, b, c, t, mv) {
     case 'acrobatics': if (!c.mon.item) p *= 2; break;
     case 'payback': if (t.v.moved) p *= 2; break;
     case 'weather_ball': if (b.field.weather) p *= 2; break;
-    case 'terrain_pulse': if (b.field.terrain && grounded(L, c)) p *= 2; break;
+    case 'terrain_pulse': if (b.field.terrain && grounded(L, c, b)) p *= 2; break;
     case 'solar_beam': if (b.field.weather && b.field.weather !== 'sun') p = Math.floor(p / 2); break;
     case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
     case 'gyro_ball': p = Math.min(150, Math.floor((25 * speedOf(L, b, t)) / Math.max(1, speedOf(L, b, c))) + 1); break;
@@ -134,6 +137,9 @@ export function basePower(L, b, c, t, mv) {
     case 'ignore_item': if (t.mon.item) p = Math.floor(p * 1.3); break;
     case 'venom_chill': if (t.mon.status === 'psn' || t.mon.status === 'tox') p = Math.floor(p * 1.5); break;
     case 'shadow_pin': if (t.v.moved) p = Math.floor(p * 1.3); break;
+    case 'venom_tide': if (t.mon.status === 'psn' || t.mon.status === 'tox') p = Math.floor(p * 1.5); break;
+    case 'electric_ice': if (b.field.terrain?.id === 'electric') p = Math.floor(p * 1.3); break;
+    case 'psychic_pulse': if (b.field.terrain?.id === 'psychic' && grounded(L, c, b)) p = Math.floor(p * 1.5); break;
   }
   if (mv.special === 'random_power') p = c.v.rollPower ?? 90;
   return mv.condPower && condMet(b, c, mv, t) ? Math.floor(p * mv.condPower) : p;
@@ -255,9 +261,9 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   }
   const terr = b.field.terrain?.id;
   if (terr) {
-    if (TERRAIN_TYPE[terr] === type && grounded(L, c)) power *= 1.4;
-    if (terr === 'misty' && type === 'dragon' && grounded(L, t)) power *= 0.5;
-    if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(L, t)) power *= 0.5;
+    if (TERRAIN_TYPE[terr] === type && grounded(L, c, b)) power *= 1.4;
+    if (terr === 'misty' && type === 'dragon' && grounded(L, t, b)) power *= 0.5;
+    if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(L, t, b)) power *= 0.5;
   }
   power = Math.max(1, Math.floor(power));
 
@@ -266,6 +272,13 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   let defKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
   if (mv.special === 'foul_play') { atkSrc = t; atkKey = 'atk'; }
   if (mv.special === 'body_press') atkKey = 'def';
+  if (mv.special === 'adaptive_cat') {
+    const aEff = c.stats.atk * stageMult(c.boosts.atk);
+    const sEff = c.stats.spa * stageMult(c.boosts.spa);
+    phys = aEff > sEff;
+    atkKey = phys ? 'atk' : 'spa';
+    defKey = phys ? 'def' : 'spd';
+  }
   if (mv.special === 'dual_edge') {
     const aEff = c.stats.atk * stageMult(c.boosts.atk);
     const sEff = c.stats.spa * stageMult(c.boosts.spa);
@@ -313,12 +326,12 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
   if (w === 'fog' && (type === 'ghost' || type === 'fairy')) dmg = roundHalfDown(dmg * 1.2);
   if (crit) dmg = Math.floor(dmg * (ab === 'sniper' ? 2.25 : 1.5));
   dmg = Math.floor(dmg * roll);
-  if (mv.special !== 'struggle' && c.types.includes(type)) dmg = roundHalfDown(dmg * (ab === 'adaptability' ? 2 : 1.5));
+  if (mv.special !== 'struggle' && (c.types.includes(type) || ab === 'protean')) dmg = roundHalfDown(dmg * (ab === 'adaptability' ? 2 : 1.5));
   dmg = Math.floor(dmg * eff);
   if (phys && c.mon.status === 'brn' && ab !== 'guts' && mv.special !== 'facade') dmg = roundHalfDown(dmg * 0.5);
   let other = 1;
   const sideT = b.sides[t.side];
-  if (!crit && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= b.isDouble ? 2732 / 4096 : 0.5;
+  if (!crit && ab !== 'infiltrator' && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= b.isDouble ? 2732 / 4096 : 0.5;
   if (!ignoresAbility(c, t)) {
     if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
@@ -326,10 +339,14 @@ export function calcDamage(L, b, c, t, mv, type, crit, roll, spread = false) {
     if (t.ability === 'chisou_no_yoroi' && eff > 1) other *= 0.85;
   }
   other *= defenseModTokoharu(c, t, eff);
+  if (!ignoresAbility(c, t) && t.ability === 'purifying_flame' && type === 'ghost') other *= 0.5;
   if (t.v.ejectGuard) other *= 0.85;
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.25;
   if (item?.held === 'life_orb') other *= 1.3;
+  if (item?.held === 'metronome' && c.v.metronomeMove === mv.id && (c.v.metronomeCount ?? 0) > 0) {
+    other *= 1 + 0.2 * Math.min(5, c.v.metronomeCount);
+  }
   if (eff > 1 && tItem?.held === 'resist_berry' && tItem.heldType === type) other *= 0.5;
   if (eff > 1 && tItem?.held === 'weakness_policy') other *= 0.85;
   dmg = roundHalfDown(dmg * other);
@@ -342,6 +359,7 @@ export function absorbedBy(L, b, c, t, mv, type) {
   const ab = t.ability;
   if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin', 'steam_veil'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
     || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')
+    || (type === 'ground' && ab === 'earth_eater')
     || (type === 'ice' && ab === 'hatsunetsu') || (type === 'poison' && ab === 'dokumi')
     || (mv.flags?.includes('sound') && (ab === 'soundproof' || ab === 'echo_guard'))) return ab;
   return null;
