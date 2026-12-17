@@ -32,10 +32,10 @@ import { BOX_SIZE, newSave } from '../src/save/save';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 500 構築（代表 52 ＋公式サンプル 20 ＋多様化ラダー 428 ＝ 3,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
-    expect(RANKED_TEAMS.length).toBe(52);
+  it('全 500 構築（代表 60 ＋公式サンプル 20 ＋多様化ラダー 420 ＝ 3,000 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
+    expect(RANKED_TEAMS.length).toBe(60);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(RANKED_LADDER_POOL.length).toBe(428);
+    expect(RANKED_LADDER_POOL.length).toBe(420);
     expect(ALL_RANKED_TEAMS.length).toBe(500);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
