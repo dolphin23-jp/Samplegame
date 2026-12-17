@@ -9,6 +9,7 @@ import { MIHATE_SPECIES_LIST } from './speciesMihate';
 import { TOKOHARU_SPECIES_LIST } from './speciesTokoharu';
 import { TSUWAMONO_SPECIES_LIST } from './speciesTsuwamono';
 import { TSUWAMONO2_SPECIES_LIST } from './speciesTsuwamono2';
+import { NEW_ERA_SPECIES_LIST } from './speciesNewEra';
 
 export const SPECIES_LIST: SpeciesData[] = [
   // ───────── 最初の 3 匹（さとやまの村の研究所）─────────
@@ -1182,6 +1183,6 @@ export const SPECIES_LIST: SpeciesData[] = [
 ];
 
 /** 体験版（SPECIES_LIST）と 本編の 新しい 種族・地方の姿（speciesMihate.ts）を あわせた 全部 */
-export const ALL_SPECIES_LIST: SpeciesData[] = [...SPECIES_LIST, ...MIHATE_SPECIES_LIST, ...TOKOHARU_SPECIES_LIST, ...TSUWAMONO_SPECIES_LIST, ...TSUWAMONO2_SPECIES_LIST];
+export const ALL_SPECIES_LIST: SpeciesData[] = [...SPECIES_LIST, ...MIHATE_SPECIES_LIST, ...TOKOHARU_SPECIES_LIST, ...TSUWAMONO_SPECIES_LIST, ...TSUWAMONO2_SPECIES_LIST, ...NEW_ERA_SPECIES_LIST];
 
 export const SPECIES: Record<string, SpeciesData> = Object.fromEntries(ALL_SPECIES_LIST.map((s) => [s.id, s]));

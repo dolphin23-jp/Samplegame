@@ -1,0 +1,70 @@
+/**
+ * 新環境（30 傑・#394〜#423）の バトル施設「かざしるべの やかた」向けセット（シングル 30 ＋ダブル 10・ランク 4〜5）。
+ */
+import type { FacilitySet } from './facility';
+
+const S = (
+  tier: FacilitySet['tier'],
+  species: string,
+  ability: string,
+  item: string,
+  nature: string,
+  ev: FacilitySet['ev'],
+  moves: string[],
+): FacilitySet => ({ tier, species, ability, item, nature, ev, moves });
+
+export const NEW_ERA_FACILITY_SETS: FacilitySet[] = [
+  S(5, 'kurageno', 'levitate', 'battle_vest', 'ひかえめ', 'HC', ['moudoku_shio', 'doku_dango', 'reiki_beam', 'shizuku_uchi']),
+  S(4, 'nobusuma', 'huge_power', 'full_berry', 'いじっぱり', 'HA', ['ichikabachika', 'shinobiyori', 'dashinuki_attack', 'ikitsugi_punch']),
+  S(5, 'wadatsumi', 'unaware', 'heavy_boots', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+  S(5, 'shikkui', 'regenerator', 'spike_helmet', 'わんぱく', 'HB', ['urameshi_konbou', 'dosshiri_press', 'yurameku_hidama', 'hitoyasumi']),
+  S(5, 'akemiko', 'purifying_flame', 'heavy_boots', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen']),
+  S(5, 'ougonki', 'golden_guard', 'one_scarf', 'おくびょう', 'CS', ['kogane_ame', 'obake_dama', 'touki_hadou', 'torikaekko']),
+  S(5, 'shidenka', 'electric_surge', 'heavy_boots', 'おくびょう', 'CS', ['inazuma_gaeri', 'raihyou_yaiba', 'ikazuchi_ya', 'koori_tsubute']),
+  S(5, 'sasorion', 'poison_heal', 'poison_orb', 'わんぱく', 'HB', ['ooyure', 'mochimono_otoshi', 'gacchiri_guard', 'migawari_ningyou']),
+  S(5, 'mahoroba', 'psychic_surge', 'one_glasses', 'ひかえめ', 'HC', ['yume_hadou', 'giniro_beam', 'tsukiakari_hou', 'touki_hadou']),
+  S(5, 'bakugan', 'earth_eater', 'one_band', 'いじっぱり', 'HA', ['togari_iwa', 'hidaruma_tackle', 'ooyure', 'ishitsubute_gatling']),
+  S(5, 'banjaku', 'gravity_field', 'moss', 'ずぶとい', 'HB', ['houseki_beam', 'daichi_unari', 'sutezerifu', 'hitoyasumi']),
+  S(5, 'tsundora', 'sheer_force', 'power_orb', 'いじっぱり', 'HA', ['daijishin_crash', 'hyouga_otoshi', 'togari_iwa', 'subayai_tsurara']),
+  S(5, 'yabusame', 'sniper', 'crit_lens', 'おくびょう', 'CS', ['neraisumashi', 'itten_nerai', 'hoshifuru_ryuu', 'reiki_beam']),
+  S(5, 'sakamaki', 'contrary', 'one_scarf', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'daichi_unari']),
+  S(4, 'gouriki', 'contrary', 'battle_vest', 'いじっぱり', 'HA', ['gyakufuu_kairiki', 'zenryoku_randa', 'mochimono_otoshi', 'dashinuki_attack']),
+  S(4, 'renbuki', 'skill_link', 'endure_sash', 'ようき', 'AS', ['tsurara_renda', 'gorengeki', 'iwadama_rensha', 'shunkan_jab']),
+  S(4, 'sazaeki', 'sturdy', 'white_herb', 'いじっぱり', 'AS', ['kara_yaburi', 'mizukiri_yaiba', 'iwadama_rensha', 'tsurara_renda']),
+  S(4, 'tsukumobina', 'disguise', 'power_orb', 'ようき', 'AS', ['isami_mai', 'otenba_rush', 'urameshi_konbou', 'shinobiyori']),
+  S(5, 'yatatori', 'magic_bounce', 'heavy_boots', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'sutezerifu', 'hane_tatamu']),
+  S(5, 'reppuu', 'speed_boost', 'power_orb', 'ひかえめ', 'CS', ['gacchiri_guard', 'bunbun_chorus', 'hoshifuru_ryuu', 'homura_ibuki']),
+  S(5, 'borudogu', 'volt_absorb', 'battle_vest', 'ようき', 'AS', ['ooyure', 'inazuma_gaeri', 'raikou_tosshin', 'hyouga_otoshi']),
+  S(5, 'aogane', 'grassy_surge', 'moss', 'わんぱく', 'HB', ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'mochimono_otoshi']),
+  S(5, 'niegama', 'water_absorb', 'battle_vest', 'ひかえめ', 'HC', ['yuge_bakuhatsu', 'oonami_zabun', 'kururin_turn', 'daichi_unari']),
+  S(5, 'torikabu', 'regenerator', 'heavy_boots', 'しんちょう', 'HD', ['mochimono_otoshi', 'doku_oonadare', 'sutezerifu', 'doku_togemaki']),
+  S(5, 'ruribana', 'snow_warning', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'shimikomu_reiki', 'tsukiakari_hou', 'mouichido']),
+  S(5, 'irodori', 'protean', 'one_scarf', 'むじゃき', 'AS', ['hirahira_gaeri', 'zenryoku_randa', 'reiki_beam', 'homura_ibuki']),
+  S(5, 'gurenou', 'multiscale', 'heavy_boots', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'ooyure', 'hane_tatamu']),
+  S(5, 'mukuroryu', 'infiltrator', 'one_glasses', 'おくびょう', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'homura_ibuki', 'hirahira_gaeri']),
+  S(5, 'kokuyou', 'sand_stream', 'battle_vest', 'いじっぱり', 'HA', ['mochimono_otoshi', 'togari_iwa', 'ooyure', 'reiki_beam']),
+  S(5, 'nuegami', 'adaptability', 'power_orb', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hisohiso_sakusen', 'hirahira_gaeri']),
+];
+
+export const NEW_ERA_FACILITY_DOUBLE_SETS: FacilitySet[] = [
+  S(5, 'kurageno', 'levitate', 'moss', 'ひかえめ', 'HC', ['moudoku_shio', 'doku_dango', 'reiki_beam', 'gacchiri_guard']),
+  S(5, 'wadatsumi', 'intimidate', 'heavy_boots', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'gacchiri_guard']),
+  S(5, 'ougonki', 'golden_guard', 'power_orb', 'おくびょう', 'CS', ['kogane_ame', 'obake_dama', 'hisohiso_sakusen', 'gacchiri_guard']),
+  S(5, 'shidenka', 'electric_surge', 'endure_sash', 'おくびょう', 'CS', ['inazuma_gaeri', 'raihyou_yaiba', 'ikazuchi_ya', 'gacchiri_guard']),
+  S(5, 'mahoroba', 'psychic_surge', 'moss', 'ひかえめ', 'HC', ['yume_hadou', 'giniro_beam', 'sakasama_heya', 'gacchiri_guard']),
+  S(5, 'banjaku', 'gravity_field', 'moss', 'ずぶとい', 'HB', ['houseki_beam', 'daichi_unari', 'sakasama_heya', 'gacchiri_guard']),
+  S(5, 'aogane', 'grassy_surge', 'moss', 'いじっぱり', 'HA', ['wakaba_slash', 'kanazuchi_uchi', 'mochimono_otoshi', 'gacchiri_guard']),
+  S(5, 'ruribana', 'snow_warning', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'yuki_ooarashi', 'tsukiakari_hou', 'gacchiri_guard']),
+  S(5, 'kokuyou', 'sand_stream', 'clear_amulet', 'いじっぱり', 'HA', ['mochimono_otoshi', 'gake_kuzushi', 'ooyure', 'gacchiri_guard']),
+  S(5, 'nuegami', 'prankster', 'endure_sash', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'sutezerifu', 'gacchiri_guard']),
+  S(4, 'akemiko', 'purifying_flame', 'covert_cloak', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'komorebi_dama', 'gacchiri_guard']),
+  S(4, 'bakugan', 'earth_eater', 'clear_amulet', 'いじっぱり', 'HA', ['gake_kuzushi', 'hidaruma_tackle', 'ooyure', 'gacchiri_guard']),
+  S(4, 'tsundora', 'sheer_force', 'power_orb', 'いじっぱり', 'HA', ['daijishin_crash', 'yuki_ooarashi', 'subayai_tsurara', 'gacchiri_guard']),
+  S(4, 'yabusame', 'sniper', 'crit_lens', 'おくびょう', 'CS', ['neraisumashi', 'itten_nerai', 'hoshifuru_ryuu', 'gacchiri_guard']),
+  S(4, 'sakamaki', 'contrary', 'covert_cloak', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'gacchiri_guard']),
+  S(4, 'tsukumobina', 'disguise', 'mental_herb', 'ようき', 'AS', ['sakasama_heya', 'otenba_rush', 'shinobiyori', 'gacchiri_guard']),
+  S(4, 'yatatori', 'magic_bounce', 'covert_cloak', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'sutezerifu', 'gacchiri_guard']),
+  S(4, 'reppuu', 'speed_boost', 'power_orb', 'ひかえめ', 'CS', ['bunbun_chorus', 'hoshifuru_ryuu', 'homura_ibuki', 'gacchiri_guard']),
+  S(5, 'gurenou', 'multiscale', 'clear_amulet', 'ようき', 'AS', ['hidaruma_tackle', 'ooyure', 'ryuu_tsumeato', 'gacchiri_guard']),
+  S(5, 'mukuroryu', 'infiltrator', 'power_orb', 'おくびょう', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'homura_ibuki', 'gacchiri_guard']),
+];

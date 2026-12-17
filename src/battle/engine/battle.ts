@@ -415,7 +415,7 @@ export class Battle {
   }
 
   grounded(c: Combatant): boolean {
-    return calc.grounded(c);
+    return calc.grounded(c, this);
   }
 
   basePower(c: Combatant, t: Combatant, mv: MoveData): number {

@@ -82,104 +82,114 @@ const isScreenMove = hasAnyMove(['kagami_tobari', 'nijiiro_tobari']);
 const isPriorityMove = hasAnyMove([
   'hayate_gotoku', 'bikkuri_pachin', 'hagane_dekopin', 'shizuku_uchi',
   'subayai_tsurara', 'shibuki_dash', 'shinobiyori', 'dashinuki_attack',
-  'shinkuu_no_ya', 'shunkan_jab',
+  'shinkuu_no_ya', 'shunkan_jab', 'ishitsubute_gatling', 'wakaba_slash',
 ]);
 
-// 共通スロット候補プール（メタ勝率・採用率に応じた重みづけ）
+// 共通スロット候補プール（メタ勝率・採用率に応じた重みづけ・新環境 30 傑統合）
 const S_PHYS: readonly CandidatePick[] = [
-  { sp: 'sunahayate', w: 18 }, { sp: 'oboromusha', w: 15 }, { sp: 'tsuchihime', w: 14 },
-  { sp: 'arashiwashi', w: 13 }, { sp: 'ryuuken', w: 12 }, { sp: 'unryu', w: 11 },
-  { sp: 'fuyugane', w: 11 }, { sp: 'shinkaiou', w: 10 }, { sp: 'hauchiwa', w: 10 },
-  { sp: 'mizusashi', w: 9 }, { sp: 'kagegatana', w: 9 }, { sp: 'chisouryuu', w: 9 },
-  { sp: 'mineoroshi', w: 8 }, { sp: 'ginhime', w: 8 }, { sp: 'ashinami', w: 8 },
-  { sp: 'kenkadako', w: 7 }, { sp: 'tonboryu', w: 7 }, { sp: 'ikariika', w: 7 },
-  { sp: 'sabiwaka', w: 7 }, { sp: 'enryuu', w: 6 }, { sp: 'kineusa', w: 6 },
-  { sp: 'hibanagiri', w: 5 }, { sp: 'takiwatari', w: 5 }, { sp: 'kohakuou', w: 5 },
+  { sp: 'sunahayate', w: 16 }, { sp: 'gurenou', w: 15 }, { sp: 'nuegami', w: 15 },
+  { sp: 'kokuyou', w: 13 }, { sp: 'mukuroryu', w: 13 }, { sp: 'oboromusha', w: 12 },
+  { sp: 'tsuchihime', w: 12 }, { sp: 'tsukumobina', w: 12 }, { sp: 'tsundora', w: 11 },
+  { sp: 'arashiwashi', w: 11 }, { sp: 'renbuki', w: 11 }, { sp: 'gouriki', w: 10 },
+  { sp: 'bakugan', w: 10 }, { sp: 'ryuuken', w: 10 }, { sp: 'unryu', w: 10 },
+  { sp: 'fuyugane', w: 10 }, { sp: 'sazaeki', w: 9 }, { sp: 'nobusuma', w: 9 },
+  { sp: 'borudogu', w: 9 }, { sp: 'irodori', w: 9 }, { sp: 'sasorion', w: 9 },
+  { sp: 'shinkaiou', w: 8 }, { sp: 'hauchiwa', w: 8 }, { sp: 'mizusashi', w: 8 },
+  { sp: 'kagegatana', w: 8 }, { sp: 'chisouryuu', w: 8 }, { sp: 'mineoroshi', w: 7 },
+  { sp: 'ginhime', w: 7 }, { sp: 'ashinami', w: 7 }, { sp: 'kenkadako', w: 6 },
+  { sp: 'tonboryu', w: 6 }, { sp: 'sabiwaka', w: 6 }, { sp: 'kohakuou', w: 5 },
 ];
 
 const S_SPEC: readonly CandidatePick[] = [
-  { sp: 'kagurabi', w: 18 }, { sp: 'himeikazuchi', w: 16 }, { sp: 'hoshiyomi', w: 13 },
-  { sp: 'ryuugane', w: 12 }, { sp: 'nagiuta', w: 12 }, { sp: 'gokousou', w: 11 },
-  { sp: 'toudaimori', w: 10 }, { sp: 'tenkuuki', w: 10 }, { sp: 'dengasa', w: 9 },
-  { sp: 'kamakuran', w: 9 }, { sp: 'suiryuu', w: 9 }, { sp: 'harukaze', w: 8 },
-  { sp: 'kagariga', w: 8 }, { sp: 'natsuboshi', w: 7 }, { sp: 'akitsuyu', w: 7 },
-  { sp: 'bugakuhime', w: 7 }, { sp: 'shiokaze', w: 6 }, { sp: 'hoshiryu', w: 6 },
-  { sp: 'kageryuu', w: 4 }, { sp: 'ichimatsu', w: 4 },
+  { sp: 'kagurabi', w: 16 }, { sp: 'nuegami', w: 16 }, { sp: 'ougonki', w: 15 },
+  { sp: 'akemiko', w: 14 }, { sp: 'mukuroryu', w: 14 }, { sp: 'himeikazuchi', w: 13 },
+  { sp: 'kurageno', w: 13 }, { sp: 'shidenka', w: 12 }, { sp: 'sakamaki', w: 12 },
+  { sp: 'yabusame', w: 12 }, { sp: 'mahoroba', w: 11 }, { sp: 'reppuu', w: 11 },
+  { sp: 'yatatori', w: 11 }, { sp: 'niegama', w: 11 }, { sp: 'hoshiyomi', w: 10 },
+  { sp: 'ryuugane', w: 10 }, { sp: 'nagiuta', w: 10 }, { sp: 'gokousou', w: 10 },
+  { sp: 'ruribana', w: 9 }, { sp: 'gurenou', w: 9 }, { sp: 'toudaimori', w: 8 },
+  { sp: 'tenkuuki', w: 8 }, { sp: 'dengasa', w: 8 }, { sp: 'kamakuran', w: 8 },
+  { sp: 'suiryuu', w: 8 }, { sp: 'harukaze', w: 7 }, { sp: 'akitsuyu', w: 7 },
+  { sp: 'shiokaze', w: 6 }, { sp: 'hoshiryu', w: 5 },
 ];
 
 const S_BULKY_WATER_GRASS: readonly CandidatePick[] = [
-  { sp: 'nagiuta', w: 17 }, { sp: 'shimakujira', w: 16 }, { sp: 'minasoko', w: 12 },
-  { sp: 'gokousou', w: 11 }, { sp: 'tamategame', w: 10 }, { sp: 'matsuryu', w: 9 },
-  { sp: 'mizutomoshi', w: 9 }, { sp: 'akitsuyu', w: 8 }, { sp: 'suiryuu', w: 8 },
-  { sp: 'sabiwaka', w: 8 }, { sp: 'shinkaiou', w: 7 }, { sp: 'kokeyama', w: 6 },
-  { sp: 'yadotsukasa', w: 5 },
+  { sp: 'wadatsumi', w: 16 }, { sp: 'kurageno', w: 15 }, { sp: 'aogane', w: 15 },
+  { sp: 'niegama', w: 13 }, { sp: 'nagiuta', w: 14 }, { sp: 'shimakujira', w: 13 },
+  { sp: 'yabusame', w: 10 }, { sp: 'sakamaki', w: 10 }, { sp: 'minasoko', w: 10 },
+  { sp: 'gokousou', w: 10 }, { sp: 'tamategame', w: 9 }, { sp: 'matsuryu', w: 8 },
+  { sp: 'mizutomoshi', w: 8 }, { sp: 'akitsuyu', w: 7 }, { sp: 'suiryuu', w: 7 },
+  { sp: 'sabiwaka', w: 7 }, { sp: 'shinkaiou', w: 6 },
 ];
 
 const S_STEEL_ANCHOR: readonly CandidatePick[] = [
-  { sp: 'hibasami', w: 17 }, { sp: 'ryuugane', w: 14 }, { sp: 'fuyugane', w: 12 },
-  { sp: 'shiroganezuru', w: 12 }, { sp: 'tenkuuki', w: 11 }, { sp: 'toudaimori', w: 11 },
-  { sp: 'sabiwaka', w: 9 }, { sp: 'kirizou', w: 8 }, { sp: 'ibaragane', w: 8 },
-  { sp: 'ginhime', w: 8 }, { sp: 'kagegatana', w: 8 }, { sp: 'ikariika', w: 7 },
-  { sp: 'kagamimori', w: 6 }, { sp: 'akagane', w: 5 },
+  { sp: 'ougonki', w: 17 }, { sp: 'aogane', w: 16 }, { sp: 'hibasami', w: 14 },
+  { sp: 'mahoroba', w: 13 }, { sp: 'ryuugane', w: 12 }, { sp: 'fuyugane', w: 11 },
+  { sp: 'shiroganezuru', w: 10 }, { sp: 'tenkuuki', w: 10 }, { sp: 'toudaimori', w: 9 },
+  { sp: 'sabiwaka', w: 8 }, { sp: 'ibaragane', w: 7 }, { sp: 'ginhime', w: 7 },
+  { sp: 'kagegatana', w: 7 },
 ];
 
 const S_SPEED_CONTROL: readonly CandidatePick[] = [
-  { sp: 'himeikazuchi', w: 16 }, { sp: 'kagurabi', w: 15 }, { sp: 'tsuchihime', w: 13 },
-  { sp: 'oboromusha', w: 12 }, { sp: 'hoshiyomi', w: 12 }, { sp: 'sunahayate', w: 12 },
-  { sp: 'hauchiwa', w: 10 }, { sp: 'mizusashi', w: 9 }, { sp: 'ashinami', w: 9 },
-  { sp: 'ryuuken', w: 9 }, { sp: 'mineoroshi', w: 8 }, { sp: 'arashiwashi', w: 8 },
-  { sp: 'kenkadako', w: 8 }, { sp: 'suiryuu', w: 7 }, { sp: 'shinkaiou', w: 7 },
-  { sp: 'harukaze', w: 6 }, { sp: 'kagegatana', w: 6 }, { sp: 'tsurugiuo', w: 5 },
+  { sp: 'nuegami', w: 16 }, { sp: 'mukuroryu', w: 16 }, { sp: 'irodori', w: 13 },
+  { sp: 'akemiko', w: 13 }, { sp: 'shidenka', w: 12 }, { sp: 'sakamaki', w: 12 },
+  { sp: 'renbuki', w: 12 }, { sp: 'ruribana', w: 11 }, { sp: 'reppuu', w: 11 },
+  { sp: 'tsukumobina', w: 11 }, { sp: 'borudogu', w: 10 }, { sp: 'himeikazuchi', w: 13 },
+  { sp: 'kagurabi', w: 13 }, { sp: 'tsuchihime', w: 11 }, { sp: 'oboromusha', w: 10 },
+  { sp: 'hoshiyomi', w: 10 }, { sp: 'sunahayate', w: 11 }, { sp: 'hauchiwa', w: 8 },
+  { sp: 'ryuuken', w: 8 }, { sp: 'arashiwashi', w: 8 }, { sp: 'kenkadako', w: 7 },
 ];
 
 const S_PIVOT: readonly CandidatePick[] = [
-  { sp: 'hibasami', w: 14, filter: isPivotMove },
-  { sp: 'nagiuta', w: 13, filter: isPivotMove },
-  { sp: 'himeikazuchi', w: 13, filter: isPivotMove },
-  { sp: 'shimakujira', w: 13, filter: isPivotMove },
-  { sp: 'minasoko', w: 11, filter: isPivotMove },
-  { sp: 'toudaimori', w: 11, filter: isPivotMove },
-  { sp: 'dengasa', w: 10, filter: isPivotMove },
-  { sp: 'tenkuuki', w: 10, filter: isPivotMove },
-  { sp: 'sabiwaka', w: 10, filter: isPivotMove },
-  { sp: 'yamibi', w: 9, filter: isPivotMove },
-  { sp: 'mizusashi', w: 9, filter: isPivotMove },
-  { sp: 'mizutomoshi', w: 9, filter: isPivotMove },
-  { sp: 'arashiwashi', w: 9, filter: isPivotMove },
-  { sp: 'shinkaiou', w: 9, filter: isPivotMove },
-  { sp: 'ryuugane', w: 9, filter: isPivotMove },
-  { sp: 'yuagari', w: 8, filter: isPivotMove },
-  { sp: 'kirizou', w: 8, filter: isPivotMove },
-  { sp: 'ikariika', w: 8, filter: isPivotMove },
-  { sp: 'suiryuu', w: 8, filter: isPivotMove },
-  { sp: 'ashinami', w: 7, filter: isPivotMove },
-  { sp: 'hauchiwa', w: 7, filter: isPivotMove },
-  { sp: 'funtou', w: 5, filter: isPivotMove },
+  { sp: 'wadatsumi', w: 14, filter: isPivotMove },
+  { sp: 'shikkui', w: 13, filter: isPivotMove },
+  { sp: 'torikabu', w: 14, filter: isPivotMove },
+  { sp: 'borudogu', w: 14, filter: isPivotMove },
+  { sp: 'niegama', w: 13, filter: isPivotMove },
+  { sp: 'yatatori', w: 13, filter: isPivotMove },
+  { sp: 'irodori', w: 13, filter: isPivotMove },
+  { sp: 'nuegami', w: 14, filter: isPivotMove },
+  { sp: 'mukuroryu', w: 13, filter: isPivotMove },
+  { sp: 'shidenka', w: 12, filter: isPivotMove },
+  { sp: 'aogane', w: 12, filter: isPivotMove },
+  { sp: 'hibasami', w: 12, filter: isPivotMove },
+  { sp: 'nagiuta', w: 11, filter: isPivotMove },
+  { sp: 'himeikazuchi', w: 11, filter: isPivotMove },
+  { sp: 'shimakujira', w: 11, filter: isPivotMove },
+  { sp: 'minasoko', w: 10, filter: isPivotMove },
+  { sp: 'toudaimori', w: 9, filter: isPivotMove },
+  { sp: 'tenkuuki', w: 9, filter: isPivotMove },
+  { sp: 'sabiwaka', w: 8, filter: isPivotMove },
+  { sp: 'ryuugane', w: 8, filter: isPivotMove },
 ];
 
 const S_WALLS: readonly CandidatePick[] = [
-  { sp: 'shimakujira', w: 16 }, { sp: 'mochihime', w: 15 }, { sp: 'minasoko', w: 13 },
-  { sp: 'shiroganezuru', w: 13 }, { sp: 'kamakuran_mihate', w: 12 }, { sp: 'tamategame', w: 11 },
-  { sp: 'tenkuuki', w: 11 }, { sp: 'ryuugane', w: 11 }, { sp: 'nagiuta', w: 11 },
-  { sp: 'toudaimori', w: 10 }, { sp: 'ibaragane', w: 10 }, { sp: 'dokugasa_mihate', w: 9 },
-  { sp: 'matsuryu', w: 9 }, { sp: 'hibasami', w: 9 }, { sp: 'yuagari', w: 8 },
-  { sp: 'yadotsukasa', w: 8 }, { sp: 'fuyugane', w: 8 }, { sp: 'kamakuran', w: 7 },
-  { sp: 'akitsuyu', w: 7 }, { sp: 'kokeyama', w: 6 },
+  { sp: 'wadatsumi', w: 16 }, { sp: 'shikkui', w: 16 }, { sp: 'aogane', w: 15 },
+  { sp: 'kurageno', w: 14 }, { sp: 'torikabu', w: 14 }, { sp: 'sasorion', w: 13 },
+  { sp: 'yatatori', w: 13 }, { sp: 'ougonki', w: 13 }, { sp: 'niegama', w: 12 },
+  { sp: 'kokuyou', w: 12 }, { sp: 'banjaku', w: 11 }, { sp: 'shimakujira', w: 13 },
+  { sp: 'mochihime', w: 12 }, { sp: 'minasoko', w: 11 }, { sp: 'shiroganezuru', w: 11 },
+  { sp: 'kamakuran_mihate', w: 10 }, { sp: 'tamategame', w: 10 }, { sp: 'tenkuuki', w: 10 },
+  { sp: 'ryuugane', w: 10 }, { sp: 'nagiuta', w: 10 }, { sp: 'toudaimori', w: 9 },
+  { sp: 'hibasami', w: 8 }, { sp: 'fuyugane', w: 8 },
 ];
 
 const S_FLEX_TOP: readonly CandidatePick[] = [
-  { sp: 'sunahayate', w: 16 }, { sp: 'kagurabi', w: 16 }, { sp: 'nagiuta', w: 13 },
-  { sp: 'hibasami', w: 13 }, { sp: 'himeikazuchi', w: 13 }, { sp: 'shimakujira', w: 12 },
-  { sp: 'tsuchihime', w: 12 }, { sp: 'oboromusha', w: 11 }, { sp: 'ryuugane', w: 11 },
-  { sp: 'gokousou', w: 10 }, { sp: 'toudaimori', w: 10 }, { sp: 'tenkuuki', w: 10 },
-  { sp: 'kamakuran_mihate', w: 10 }, { sp: 'arashiwashi', w: 10 }, { sp: 'ryuuken', w: 10 },
-  { sp: 'fuyugane', w: 9 }, { sp: 'unryu', w: 9 }, { sp: 'sabiwaka', w: 9 },
-  { sp: 'hauchiwa', w: 9 }, { sp: 'tamategame', w: 8 }, { sp: 'dengasa', w: 8 },
-  { sp: 'yamibi', w: 8 }, { sp: 'kamakuran', w: 8 }, { sp: 'mizusashi', w: 8 },
-  { sp: 'hoshiyomi', w: 8 }, { sp: 'shinkaiou', w: 8 }, { sp: 'chisouryuu', w: 8 },
-  { sp: 'kagegatana', w: 8 }, { sp: 'harukaze', w: 7 }, { sp: 'suiryuu', w: 7 },
-  { sp: 'ashinami', w: 7 }, { sp: 'mineoroshi', w: 7 }, { sp: 'akitsuyu', w: 6 },
-  { sp: 'ginhime', w: 6 }, { sp: 'matsuryu', w: 6 }, { sp: 'yuagari', w: 6 },
+  { sp: 'nuegami', w: 16 }, { sp: 'gurenou', w: 14 }, { sp: 'mukuroryu', w: 14 },
+  { sp: 'kokuyou', w: 13 }, { sp: 'wadatsumi', w: 13 }, { sp: 'ougonki', w: 13 },
+  { sp: 'aogane', w: 13 }, { sp: 'shikkui', w: 12 }, { sp: 'kurageno', w: 12 },
+  { sp: 'akemiko', w: 12 }, { sp: 'torikabu', w: 11 }, { sp: 'borudogu', w: 11 },
+  { sp: 'niegama', w: 11 }, { sp: 'yatatori', w: 11 }, { sp: 'tsukumobina', w: 11 },
+  { sp: 'shidenka', w: 10 }, { sp: 'yabusame', w: 10 }, { sp: 'sakamaki', w: 10 },
+  { sp: 'irodori', w: 10 }, { sp: 'tsundora', w: 9 }, { sp: 'gouriki', w: 9 },
+  { sp: 'renbuki', w: 9 }, { sp: 'sazaeki', w: 9 }, { sp: 'bakugan', w: 9 },
+  { sp: 'sasorion', w: 9 }, { sp: 'mahoroba', w: 9 }, { sp: 'reppuu', w: 9 },
+  { sp: 'ruribana', w: 9 }, { sp: 'nobusuma', w: 8 }, { sp: 'banjaku', w: 8 },
+  { sp: 'sunahayate', w: 14 }, { sp: 'kagurabi', w: 14 }, { sp: 'nagiuta', w: 11 },
+  { sp: 'hibasami', w: 11 }, { sp: 'himeikazuchi', w: 11 }, { sp: 'shimakujira', w: 10 },
+  { sp: 'tsuchihime', w: 10 }, { sp: 'oboromusha', w: 10 }, { sp: 'ryuugane', w: 10 },
+  { sp: 'gokousou', w: 9 }, { sp: 'tenkuuki', w: 9 }, { sp: 'arashiwashi', w: 9 },
+  { sp: 'ryuuken', w: 9 }, { sp: 'fuyugane', w: 8 }, { sp: 'unryu', w: 8 },
 ];
 
 /**
@@ -850,39 +860,170 @@ export const LADDER_BLUEPRINTS: readonly LadderBlueprint[] = [
       S_SPEC,
     ],
   },
+
+  // 22. 新環境BIG6・新600族×怪物スタン（50 構築）
+  {
+    id: 'ld_new_era_stan',
+    group: '新環境BIG6・新600族×ヌエガミスタン',
+    archetypes: ['新環境BIG6スタン', 'ヌエガミ×新600族スタンダード', '新旧融合ハイブリッドBIG6', '新環境型誤認グッドスタッフ'],
+    count: 50,
+    ratingMin: 1860,
+    ratingMax: 1960,
+    cls: 'グランドマスター',
+    bgm: 'champion_battle',
+    sprites: ['ace_m', 'ace_f'],
+    intros: [
+      'しんかんきょう の 30けつ を つかいこなす のが、 いま の おうどう だ！',
+      'ヌエガミ と しん600ぞく の ほんき を みせて あげるわ！',
+    ],
+    loses: [
+      'しんかんきょう の さいきょう じく を おしきられた…… みごとだ！',
+      'かた の よみあい で まけちゃったわ…… いい しょうぶ ね！',
+    ],
+    slots: [
+      [{ sp: 'nuegami', w: 28 }, { sp: 'gurenou', w: 16 }, { sp: 'mukuroryu', w: 16 }, { sp: 'sunahayate', w: 10 }],
+      [{ sp: 'mukuroryu', w: 20 }, { sp: 'ougonki', w: 18 }, { sp: 'akemiko', w: 16 }, { sp: 'shidenka', w: 12 }, { sp: 'kagurabi', w: 10 }],
+      [{ sp: 'wadatsumi', w: 20 }, { sp: 'kurageno', w: 18 }, { sp: 'aogane', w: 18 }, { sp: 'niegama', w: 12 }],
+      [{ sp: 'shikkui', w: 18 }, { sp: 'torikabu', w: 16 }, { sp: 'borudogu', w: 16 }, { sp: 'yatatori', w: 14 }],
+      [{ sp: 'kokuyou', w: 18 }, { sp: 'gurenou', w: 16 }, { sp: 'tsukumobina', w: 14 }, { sp: 'bakugan', w: 12 }, { sp: 'irodori', w: 12 }],
+      S_FLEX_TOP,
+    ],
+  },
+
+  // 23. 新環境要塞サイクル・妨害拒否バランス（36 構築）
+  {
+    id: 'ld_new_era_bulk',
+    group: '新環境要塞サイクル（クラゲノ×ワダツミ×シックイ×ミラー）',
+    archetypes: ['第1弾要塞サイクル', 'マジックミラー×黄金妨害拒否', 'ポイヒサソリオン×再生力サイクル', '新環境受け攻めスイッチ'],
+    count: 36,
+    ratingMin: 1840,
+    ratingMax: 1940,
+    cls: 'マスターランカー',
+    bgm: 'champion_battle',
+    sprites: ['oldman', 'ace_f', 'ace_m'],
+    intros: [
+      'うけ て ながし て、 ぼうがい は ぜんぶ はねかえす ぞ！',
+      'てっぺき の しんようさい コア、 くずせる かしら？',
+    ],
+    loses: [
+      'ようさい を まっしょうめん から ぶちぬかれた…… あっぱれじゃ！',
+    ],
+    slots: [
+      [{ sp: 'kurageno', w: 22 }, { sp: 'wadatsumi', w: 22 }, { sp: 'niegama', w: 14 }],
+      [{ sp: 'shikkui', w: 22 }, { sp: 'torikabu', w: 18 }, { sp: 'sasorion', w: 16 }],
+      [{ sp: 'yatatori', w: 20 }, { sp: 'ougonki', w: 20 }, { sp: 'aogane', w: 18 }],
+      [{ sp: 'akemiko', w: 16 }, { sp: 'borudogu', w: 16 }, { sp: 'kokuyou', w: 14 }, { sp: 'bakugan', w: 14 }],
+      S_PHYS,
+      S_SPEC,
+    ],
+  },
+
+  // 24. 重力展開（バンジャク×ツンドラ×高火力低命中エース / 26 構築）
+  {
+    id: 'ld_gravity',
+    group: '重力展開（バンジャク×ツンドラ必中大地震砕き）',
+    archetypes: ['重力バンジャク×ツンドラ必中軸', '重力トリル両立スタン', '重力×高火力必中ビート'],
+    count: 26,
+    ratingMin: 1830,
+    ratingMax: 1930,
+    cls: 'じゅうりょく せんじゅつか',
+    bgm: 'champion_battle',
+    sprites: ['scientist', 'ace_m', 'hiker'],
+    intros: [
+      'じゅうりょく の ば で は だれも うかべない！ じめん わざ が ひっちゅう だ！',
+      'おもい じゅうりょく と ひっちゅう だいじしんくだき を うけて みろ！',
+    ],
+    loses: [
+      'じゅうりょく の ターン を しのぎきられた か…… たいした ものだ！',
+    ],
+    slots: [
+      [{ sp: 'banjaku', w: 30 }],
+      [{ sp: 'tsundora', w: 26 }, { sp: 'bakugan', w: 12 }, { sp: 'borudogu', w: 10 }],
+      [{ sp: 'kurageno', w: 16 }, { sp: 'shidenka', w: 14 }, { sp: 'mahoroba', w: 12 }, { sp: 'akemiko', w: 12 }, { sp: 'ougonki', w: 12 }],
+      [{ sp: 'gurenou', w: 16 }, { sp: 'kokuyou', w: 14 }, { sp: 'mukuroryu', w: 14 }, { sp: 'nuegami', w: 14 }],
+      [{ sp: 'wadatsumi', w: 16 }, { sp: 'shikkui', w: 16 }, { sp: 'aogane', w: 14 }, { sp: 'torikabu', w: 12 }],
+      S_FLEX_TOP,
+    ],
+    maxSameWeak: 4,
+    skipSpeedCheck: true,
+  },
+
+  // 25. 急所スナイパー・あまのじゃく・連撃・からやぶ・加速変幻（28 構築）
+  {
+    id: 'ld_crit_contrary',
+    group: '新ギミック戦術（スナイパー・あまのじゃく・連撃・からやぶ・加速変幻）',
+    archetypes: ['急所スナイパーヤブサメ軸', 'あまのじゃくサカマキ×ゴウリキ軸', '連撃レンブキ×からやぶサザエキ軸', '加速レップウ×変幻イロドリ軸'],
+    count: 28,
+    ratingMin: 1830,
+    ratingMax: 1940,
+    cls: 'ぎこう の たつじん',
+    bgm: 'champion_battle',
+    sprites: ['ace_f', 'ace_m', 'scientist'],
+    intros: [
+      'きゅうしょ・あまのじゃく・れんげき・からやぶり！ ぎこう で うちぬく わ！',
+      'ふつう の じょうしき じゃ とめられない、 しんぎみっく の れんさ だ！',
+    ],
+    loses: [
+      'ぎみっく の くみたて を ぜんぶ よみきられた…… おみごとだ！',
+    ],
+    slots: [
+      [{ sp: 'yabusame', w: 18 }, { sp: 'sakamaki', w: 18 }, { sp: 'reppuu', w: 14 }, { sp: 'irodori', w: 14 }],
+      [{ sp: 'gouriki', w: 16 }, { sp: 'renbuki', w: 18 }, { sp: 'sazaeki', w: 16 }, { sp: 'nobusuma', w: 14 }],
+      [{ sp: 'tsukumobina', w: 20 }, { sp: 'ruribana', w: 16 }, { sp: 'nuegami', w: 16 }],
+      [{ sp: 'wadatsumi', w: 14 }, { sp: 'aogane', w: 14 }, { sp: 'ougonki', w: 14 }, { sp: 'torikabu', w: 14 }, { sp: 'shikkui', w: 14 }],
+      [{ sp: 'borudogu', w: 14 }, { sp: 'niegama', w: 14 }, { sp: 'yatatori', w: 14 }, { sp: 'gurenou', w: 14 }, { sp: 'mukuroryu', w: 14 }],
+      S_FLEX_TOP,
+    ],
+  },
 ];
 
 /**
- * 1,000 構築環境（代表 68 ＋サンプル 20 ＋微妙な型違い派生 120 ＋設計図 792 ＝ 計 1,000）のアーキタイプ別生成数。
- * 既存構築の微修正（持ち物・特性・技のマイナーチェンジ）120 構築と 21 アーキタイプ設計図 792 構築で 912 構築を生成。
+ * 新環境 1,000 構築（代表 80 ＋サンプル 20 ＋微妙な型違い派生 120 ＋ 25 設計図 780 ＝ 計 1,000、
+ * さらに階層増強 200 を合わせて全体 1,200 構築）のアーキタイプ別生成数。
  */
 export const LADDER_MIRROR_VARIANT_COUNT = 120;
 export const LADDER_COUNTS: Readonly<Record<string, number>> = {
-  ld_stan: 92,
-  ld_cycle: 76,
-  ld_antimeta: 54,
-  ld_voltturn: 52,
-  ld_ho: 48,
-  ld_overload: 42,
-  ld_rain: 44,
-  ld_hazard: 42,
-  ld_snow: 40,
-  ld_sub_encore: 36,
-  ld_stall: 34,
-  ld_disrupt: 32,
-  ld_sun: 30,
-  ld_sand: 30,
-  ld_tr: 26,
+  ld_stan: 68,
+  ld_new_era_stan: 50,
+  ld_cycle: 56,
+  ld_new_era_bulk: 36,
+  ld_gravity: 26,
+  ld_crit_contrary: 28,
+  ld_antimeta: 44,
+  ld_voltturn: 44,
+  ld_ho: 42,
+  ld_overload: 34,
+  ld_rain: 34,
+  ld_hazard: 34,
+  ld_snow: 36,
+  ld_sub_encore: 28,
+  ld_stall: 28,
+  ld_disrupt: 26,
+  ld_sun: 24,
+  ld_sand: 28,
+  ld_tr: 22,
   ld_terrain: 28,
-  ld_screens: 20,
-  ld_eject: 18,
-  ld_web: 16,
-  ld_poison_rust: 16,
-  ld_mid: 16,
+  ld_screens: 18,
+  ld_eject: 12,
+  ld_web: 10,
+  ld_poison_rust: 12,
+  ld_mid: 12,
 };
 
-/** 既存上位・未開拓・リベンジ構築の「微妙な型違い（同じ 6 体 or 5 体一致＋持ち物/技/特性変更）」元ネタ 30 構築 */
+/** 既存上位・新環境代表・リベンジ構築の「微妙な型違い（同じ 6 体 or 5 体一致＋持ち物/技/特性変更）」元ネタ 36 構築 */
 const MIRROR_SEED_IDS: readonly string[] = [
+  'newera_apex_nuegami',
+  'newera_gravity_tundra',
+  'newera_sniper_crit',
+  'newera_contrary_twin',
+  'newera_skilllink_smash',
+  'newera_bulky_wave1',
+  'newera_mirror_gold',
+  'newera_electric_grass',
+  'newera_speed_protean',
+  'newera_sand_obsidian',
+  'newera_snow_veil',
+  'newera_old_meets_new',
   'sleeper_dokugasa_kamakuran_sun',
   'sleeper_sabiwaka_dengasa_tenkuu',
   'sleeper_yamibi_gokousou_tamate',
@@ -899,24 +1040,18 @@ const MIRROR_SEED_IDS: readonly string[] = [
   'revenge_matsuryu_tamate_regen',
   'revenge_sabiwaka_kineusa_core',
   'revenge_terrain_misty_tokowaka',
-  'mid_silver_cycle',
   'bulky_balance',
   'sample_big6',
   'stan_priority_beat',
   'ace_kohakuou_tinted',
-  'tactic_trick_encore_lock',
   'stan_royal',
   'weather_snow_veil_offense',
   'stan_tsuwamono',
   'rain_tempest',
-  'stan_balance_bulky',
-  'anti_big6_mirror_trap',
-  'anti_stall_toxic_breaker',
-  'anti_fairy_dragon_steel',
 ];
 
 function abilityTypeMult(ability: string, atk: TypeId): number {
-  if (atk === 'ground' && ability === 'levitate') return 0;
+  if (atk === 'ground' && (ability === 'levitate' || ability === 'earth_eater')) return 0;
   if (atk === 'fire' && ability === 'flash_fire') return 0;
   if (atk === 'water' && (ability === 'water_absorb' || ability === 'dry_skin' || ability === 'storm_drain' || ability === 'steam_veil')) return 0;
   if (atk === 'electric' && (ability === 'volt_absorb' || ability === 'lightning_rod')) return 0;
@@ -924,6 +1059,7 @@ function abilityTypeMult(ability: string, atk: TypeId): number {
   if (atk === 'ice' && ability === 'hatsunetsu') return 0;
   if (atk === 'poison' && ability === 'dokumi') return 0;
   if ((atk === 'fire' || atk === 'ice') && ability === 'thick_fat') return 0.5;
+  if (atk === 'ghost' && ability === 'purifying_flame') return 0.5;
   return 1;
 }
 

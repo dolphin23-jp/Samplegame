@@ -277,7 +277,7 @@ export function targetOf(mv: MoveData): MoveTarget {
   switch (mv.special) {
     case 'stealth_rock': case 'spikes': case 'toxic_spikes': case 'sticky_web': case 'mire_trap': return 'foeSide';
     case 'reflect': case 'light_screen': case 'tailwind': case 'spread_guard': case 'fast_guard': case 'life_dew': return 'allySide';
-    case 'trick_room': case 'haze': case 'court_swap': return 'field';
+    case 'trick_room': case 'haze': case 'court_swap': case 'gravity': return 'field';
     case 'heal_bell': case 'protect': case 'endure': case 'rest': case 'focus_energy': case 'belly_drum': case 'weather_heal':
     case 'roost': case 'draw_fire': case 'moss_heal': case 'float': case 'parry_prio': case 'rain_guard_heal': case 'ally_switch': return 'self';
     case 'ally_cheer': case 'coaching': case 'after_you': case 'psych_up_ally': return 'ally';

@@ -153,6 +153,13 @@ export type SpecialEffect =
   | 'after_you' // ダブル: まだ動いていない味方を直後に動かす
   | 'psych_up_ally' // ダブル: 味方のプラスの能力ランクを自分にコピー
   | 'focus_fire' // ダブル: 同ターンに味方が攻撃した相手を狙うと 1.3 倍
+  // 新環境 30 傑の技（data/movesNewEra.ts。処理は battle/engine/newEra.ts）
+  | 'venom_tide' // 相手がどく・もうどく状態なら威力 1.5 倍
+  | 'electric_ice' // でんきフィールドなら威力 1.3 倍＋必中
+  | 'psychic_pulse' // サイコフィールドなら威力 1.3 倍
+  | 'gravity' // 5 ターン重力状態（ひこう・うかぶからだ接地＋命中 5/3 倍）
+  | 'grassy_glide' // くさフィールドなら優先度 +1
+  | 'adaptive_cat' // 自分の攻撃・特攻の高い方で物理・特殊を自動切替
   | 'ohko'; // 使わない（一撃必殺は採用しない）
 
 /**

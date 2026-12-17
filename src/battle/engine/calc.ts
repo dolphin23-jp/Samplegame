@@ -12,6 +12,9 @@ import {
   basePowerTokoharu, BREAKABLE_TOKOHARU, defenseModTokoharu, FIELD_SPECIALS_TOKOHARU, powerModTokoharu, statMultTokoharu,
   typeEffOverrideTokoharu,
 } from './tokoharu';
+import {
+  basePowerNewEra, BREAKABLE_NEW_ERA, defenseModNewEra, FIELD_SPECIALS_NEW_ERA, priorityNewEra,
+} from './newEra';
 
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
@@ -41,6 +44,8 @@ const BREAKABLE = new Set([
   'hatsunetsu', 'dokumi', 'atokata_nashi', 'ishizue', 'hinatakabe', 'yukidourou', 'hidokei', 'chisou_no_yoroi', 'takuwae_kobu', 'gyouja',
   // トコハル追加の 守りの 特性
   ...BREAKABLE_TOKOHARU,
+  // 新環境追加の 守りの 特性
+  ...BREAKABLE_NEW_ERA,
 ]);
 
 /** 相手を対象にしない（まもるで防がれず、命中判定もない）変化技 */
@@ -48,6 +53,7 @@ const FIELD_SPECIALS = new Set([
   'stealth_rock', 'spikes', 'toxic_spikes', 'sticky_web', 'reflect', 'light_screen', 'tailwind', 'trick_room', 'haze', 'heal_bell',
   'protect', 'endure', 'rest', 'focus_energy', 'belly_drum', 'weather_heal', 'roost', 'moss_heal', 'float', 'substitute',
   ...FIELD_SPECIALS_TOKOHARU,
+  ...FIELD_SPECIALS_NEW_ERA,
 ]);
 
 export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
@@ -55,7 +61,7 @@ export function moveType(b: Battle, c: Combatant, mv: MoveData): TypeId {
   if (v2) return v2;
   if (mv.special === 'terrain_pulse') {
     const tr = b.field.terrain?.id;
-    if (tr && grounded(c)) return TERRAIN_PULSE[tr];
+    if (tr && grounded(c, b)) return TERRAIN_PULSE[tr];
   }
   if (mv.special === 'weather_ball') {
     const w = b.field.weather;
@@ -75,14 +81,15 @@ export function moveEffectiveness(b: Battle, c: Combatant, t: Combatant, mv: Mov
   for (const d of t.types) {
     let m = effectiveness(type, [d]);
     if (m === 0 && c.ability === 'scrappy' && d === 'ghost' && (type === 'normal' || type === 'fighting')) m = 1;
+    if (m === 0 && type === 'ground' && d === 'flying' && (b.field.gravity ?? 0) > 0) m = 1;
     if (mv.special === 'freeze_dry' && d === 'water') m = 2;
     m = typeEffOverrideTokoharu(b, c, mv, type, d, m);
     e *= m;
   }
   // ゆうれいぶね・らいかのつち: もう 1 つの タイプの 相性も かける
   if (mv.dualType) e *= effectiveness(mv.dualType, t.types);
-  if (type === 'ground' && !grounded(t) && !ignoresAbility(c, t)) e = 0;
-  if (type === 'ground' && !grounded(t) && (t.types.includes('flying') || hasAirBalloon(t))) e = 0;
+  if (type === 'ground' && !grounded(t, b) && !ignoresAbility(c, t)) e = 0;
+  if (type === 'ground' && !grounded(t, b) && (t.types.includes('flying') || hasAirBalloon(t))) e = 0;
   return e;
 }
 
@@ -94,7 +101,8 @@ export function ignoresAbility(c: Combatant, t: Combatant): boolean {
   return c.ability === 'mold_breaker' && BREAKABLE.has(t.ability);
 }
 
-export function grounded(c: Combatant): boolean {
+export function grounded(c: Combatant, b?: Battle): boolean {
+  if (b && (b.field.gravity ?? 0) > 0) return true;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'iron_ball') return true;
   if (c.types.includes('flying') || floating(c) || hasAirBalloon(c)) return false;
   if (c.ability === 'levitate' || c.ability === 'sky_sovereign') return false;
@@ -104,7 +112,7 @@ export function grounded(c: Combatant): boolean {
 /** フィールドが その状態異常を ふせぐか（地面に いる モンスターだけ） */
 export function terrainBlocks(b: Battle, c: Combatant, s: MajorStatus): boolean {
   const tr = b.field.terrain?.id;
-  if (!tr || !grounded(c)) return false;
+  if (!tr || !grounded(c, b)) return false;
   return tr === 'misty' || (tr === 'electric' && s === 'slp');
 }
 
@@ -119,7 +127,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
     case 'acrobatics': if (!c.mon.item) p *= 2; break;
     case 'payback': if (t.v.moved) p *= 2; break;
     case 'weather_ball': if (b.field.weather) p *= 2; break;
-    case 'terrain_pulse': if (b.field.terrain && grounded(c)) p *= 2; break;
+    case 'terrain_pulse': if (b.field.terrain && grounded(c, b)) p *= 2; break;
     // ひだまりほう: あめ・すなあらし・ゆきでは 威力が 半分
     case 'solar_beam': if (b.field.weather && b.field.weather !== 'sun') p = Math.floor(p / 2); break;
     case 'stored_power': p = 20 + 20 * Object.values(c.boosts).reduce((a, v) => a + Math.max(0, v), 0); break;
@@ -132,6 +140,7 @@ export function basePower(b: Battle, c: Combatant, t: Combatant, mv: MoveData): 
     }
   }
   p = basePowerTokoharu(b, c, t, mv, p);
+  p = basePowerNewEra(b, c, t, mv, p);
   return condBasePower(b, c, mv, p, t);
 }
 
@@ -178,9 +187,9 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   // フィールド: 地面に いる 側の 技が 1.4 倍。あさもやは ドラゴンの技、わかばは 地面を ゆらす技を 半分に
   const terr = b.field.terrain?.id;
   if (terr) {
-    if (TERRAIN_TYPE[terr] === type && grounded(c)) power *= 1.4;
-    if (terr === 'misty' && type === 'dragon' && grounded(t)) power *= 0.5;
-    if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(t)) power *= 0.5;
+    if (TERRAIN_TYPE[terr] === type && grounded(c, b)) power *= 1.4;
+    if (terr === 'misty' && type === 'dragon' && grounded(t, b)) power *= 0.5;
+    if (terr === 'grassy' && mv.flags?.includes('quake') && grounded(t, b)) power *= 0.5;
   }
   power = Math.max(1, Math.floor(power));
 
@@ -190,6 +199,13 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   let defKey: StatKey = phys || mv.special === 'psyshock' ? 'def' : 'spd';
   if (mv.special === 'foul_play') { atkSrc = t; atkKey = 'atk'; }
   if (mv.special === 'body_press') atkKey = 'def';
+  if (mv.special === 'adaptive_cat') {
+    const aEff = c.stats.atk * stageMult(c.boosts.atk);
+    const sEff = c.stats.spa * stageMult(c.boosts.spa);
+    phys = aEff > sEff;
+    atkKey = phys ? 'atk' : 'spa';
+    defKey = phys ? 'def' : 'spd';
+  }
   if (mv.special === 'dual_edge') {
     const aEff = c.stats.atk * stageMult(c.boosts.atk);
     const sEff = c.stats.spa * stageMult(c.boosts.spa);
@@ -238,21 +254,22 @@ export function calcDamage(b: Battle, c: Combatant, t: Combatant, mv: MoveData, 
   if (w === 'fog' && (type === 'ghost' || type === 'fairy')) dmg = roundHalfDown(dmg * 1.2);
   if (crit) dmg = Math.floor(dmg * (ab === 'sniper' ? 2.25 : 1.5));
   dmg = Math.floor(dmg * roll);
-  // タイプ一致
-  if (mv.special !== 'struggle' && c.types.includes(type)) dmg = roundHalfDown(dmg * (ab === 'adaptability' ? 2 : 1.5));
+  // タイプ一致（へんげんじざいは常に一致扱い）
+  if (mv.special !== 'struggle' && (c.types.includes(type) || ab === 'protean')) dmg = roundHalfDown(dmg * (ab === 'adaptability' ? 2 : 1.5));
   dmg = Math.floor(dmg * eff);
   if (phys && c.mon.status === 'brn' && ab !== 'guts' && mv.special !== 'facade') dmg = roundHalfDown(dmg * 0.5);
   // その他の補正
   let other = 1;
   const sideT = b.sides[t.side];
-  // かべ: シングルは 半分、ダブルは 2/3 ほど
-  if (!crit && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= b.isDouble ? 2732 / 4096 : 0.5;
+  // かべ: シングルは 半分、ダブルは 2/3 ほど（急所・すりぬけは無視）
+  if (!crit && ab !== 'infiltrator' && ((phys && sideT.reflect > 0) || (!phys && sideT.lightScreen > 0))) other *= b.isDouble ? 2732 / 4096 : 0.5;
   if (!ignoresAbility(c, t)) {
     if (t.ability === 'multiscale' && t.mon.hp >= t.stats.hp) other *= 0.5;
     if ((t.ability === 'solid_rock' || t.ability === 'rune_ward') && eff > 1) other *= 0.75;
     other *= defenseModV2(b, t, eff);
   }
   other *= defenseModTokoharu(c, t, eff);
+  other *= defenseModNewEra(c, t, type);
   if (t.v.ejectGuard) other *= 0.85;
   if (ab === 'tinted_lens' && eff < 1) other *= 2;
   if (item?.held === 'expert_belt' && eff > 1) other *= 1.25;
@@ -286,23 +303,26 @@ export function confusionDamage(b: Battle, c: Combatant): number {
   return Math.max(1, Math.floor((base * roll) / 100));
 }
 
-/** AI 用: 予想ダメージ（乱数は中央値、急所なし） */
+/** AI 用: 予想ダメージ（乱数は中央値、確定急所は考慮） */
 export function estimate(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number {
   if (mv.cat === 'status') return 0;
   const type = moveType(b, c, mv);
   if (mv.special === 'fixed_level') return c.mon.level;
   if (mv.special === 'half_hp' || mv.special === 'super_fang') return Math.floor(t.mon.hp / 2);
-  const r = calcDamage(b, c, t, mv, type, false, 0.925);
+  const critStage = (mv.crit ?? 0) + (c.v.focusEnergy ? 2 : 0) + (c.ability === 'super_luck' ? 1 : 0) + (c.mon.item && ITEMS[c.mon.item]?.held === 'scope_lens' ? 1 : 0);
+  const guarCrit = critStage >= 3 && !(t.ability === 'iron_core' && !ignoresAbility(c, t));
+  const r = calcDamage(b, c, t, mv, type, guarCrit, 0.925);
   let d = r.eff === 0 ? 0 : r.damage;
-  if (mv.hits) d *= (mv.hits[0] + mv.hits[1]) / 2;
+  if (mv.hits) d *= c.ability === 'skill_link' ? mv.hits[1] : (mv.hits[0] + mv.hits[1]) / 2;
   if (!ignoresAbility(c, t)) {
     const ab = t.ability;
     if ((type === 'water' && ['water_absorb', 'storm_drain', 'dry_skin', 'steam_veil'].includes(ab)) || (type === 'electric' && ['volt_absorb', 'lightning_rod'].includes(ab))
       || (type === 'fire' && ab === 'flash_fire') || (type === 'grass' && ab === 'sap_sipper')
+      || (type === 'ground' && ab === 'earth_eater')
       || (type === 'ice' && ab === 'hatsunetsu') || (type === 'poison' && ab === 'dokumi')
       || (mv.flags?.includes('sound') && (ab === 'soundproof' || ab === 'echo_guard'))) d = 0;
   }
-  return d * ((mv.acc || 100) / 100);
+  return d * accuracyOf(b, c, t, mv);
 }
 
 export function hits(b: Battle, c: Combatant, t: Combatant, mv: MoveData): boolean {
@@ -320,6 +340,7 @@ export function accuracyOf(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
 /** 命中（% の数。'always' は 判定なしで 当たる） */
 function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): number | 'always' {
   if (c.ability === 'no_guard' || t.ability === 'no_guard' || lockedOn(c)) return 'always';
+  if (mv.special === 'electric_ice' && b.field.terrain?.id === 'electric') return 'always';
   // どくタイプが つかう もうどくの技は 必ず 当たる
   if (mv.cat === 'status' && mv.status === 'tox' && c.types.includes('poison')) return 'always';
   if (t.v.semi) return 0;
@@ -335,6 +356,7 @@ function accuracyRaw(b: Battle, c: Combatant, t: Combatant, mv: MoveData): numbe
   if (c.ability === 'compound_eyes') acc *= 1.3;
   if (c.ability === 'hustle' && mv.cat === 'phys') acc *= 0.8;
   if (c.mon.item && ITEMS[c.mon.item]?.held === 'wide_lens') acc *= 1.1;
+  if ((b.field.gravity ?? 0) > 0) acc *= 5 / 3;
   acc *= accMultV2(b, c, moveType(b, c, mv));
   return acc;
 }
@@ -352,9 +374,9 @@ export function speedOf(b: Battle, c: Combatant): number {
   return s;
 }
 
-/** 技の優先度（いたずらずき・かぜきり・ひきこみ遅延を ふくむ） */
+/** 技の優先度（いたずらずき・かぜきり・わかばスラッシュ・ひきこみ遅延を ふくむ） */
 export function priorityOf(c: Combatant, mv: MoveData, b?: Battle): number {
-  let prio = (mv.prio ?? 0) + condPriority(b, c, mv);
+  let prio = (mv.prio ?? 0) + condPriority(b, c, mv) + priorityNewEra(b, c, mv);
   if (c.ability === 'prankster' && mv.cat === 'status') prio += 1;
   if (c.ability === 'gale_wings' && mv.type === 'flying' && c.mon.hp === c.stats.hp) prio += 1;
   if (c.v.delayed) prio -= 1;

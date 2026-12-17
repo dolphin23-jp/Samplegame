@@ -1191,4 +1191,272 @@ export const RANKED_EXTRA_TEAMS: readonly RankedOpponentTeam[] = [
       M('sweeper', 'kagurabi', 'magic_guard', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
     ],
   },
+
+  // ====================================================================
+  // G. 新環境 30 傑・大改訂代表構築（12 構築 / #69〜#80）
+  // ====================================================================
+
+  // 69. 新環境 BIG6：ヌエガミ×新600族×鉄壁要塞
+  {
+    id: 'newera_apex_nuegami',
+    cls: 'グランドマスター',
+    name: 'ヌエマル',
+    archetype: '新環境BIG6：ヌエガミ×グレンオウ×ムクロリュ',
+    concept: '物理・特殊・起点すべてをこなす怪物ヌエガミを中心に、マルスケ竜舞グレンオウ・最速すりぬけムクロリュ・天然ワダツミ・グラスアオガネ・黄金オウゴンキで組む新時代の王道スタン。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1930,
+    intro: 'あたらしい かんきょう の ちょうてん を、 この 6ひき で しめす ぜ！',
+    lose: 'しんかんきょう の かいぶつ たち を おさえこむ とは…… みごとだ！',
+    team: [
+      M('sweeper', 'nuegami', 'adaptability', 'power_orb', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hisohiso_sakusen', 'hirahira_gaeri']),
+      M('sweeper', 'gurenou', 'multiscale', 'heavy_boots', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'ooyure', 'hane_tatamu']),
+      M('breaker', 'mukuroryu', 'infiltrator', 'one_glasses', 'おくびょう', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'homura_ibuki', 'hirahira_gaeri']),
+      M('wall', 'wadatsumi', 'unaware', 'spike_helmet', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+      M('wall', 'aogane', 'grassy_surge', 'moss', 'わんぱく', 'HB', ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'mochimono_otoshi']),
+      M('sweeper', 'ougonki', 'golden_guard', 'one_scarf', 'おくびょう', 'CS', ['kogane_ame', 'obake_dama', 'touki_hadou', 'torikaekko']),
+    ],
+  },
+
+  // 70. 重力展開：バンジャク×ツンドラ必中だいじしんくだき
+  {
+    id: 'newera_gravity_tundra',
+    cls: 'じゅうりょく せんじゅつか',
+    name: 'オモツ',
+    archetype: '重力軸：バンジャク×ツンドラ必中大地震砕き',
+    concept: '登場即重力のバンジャクから捨て台詞でちからずく珠ツンドラを降臨させ、浮遊・飛行ごと必中だいじしんくだきで粉砕。裏にはクラゲノ・グレンオウ・シックイ・ムクロリュを構える。',
+    sprite: 'scientist',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'じゅうりょく の もと では そら も とべない！ ひっちゅう の いちげき を くらえ！',
+    lose: 'おもい じゅうりょく を はねのける とは…… あっぱれだ！',
+    team: [
+      M('lead', 'banjaku', 'gravity_field', 'moss', 'ずぶとい', 'HB', ['ukiishi_wana', 'houseki_beam', 'sutezerifu', 'hitoyasumi']),
+      M('breaker', 'tsundora', 'sheer_force', 'power_orb', 'いじっぱり', 'HA', ['daijishin_crash', 'hyouga_otoshi', 'togari_iwa', 'subayai_tsurara']),
+      M('breaker', 'kurageno', 'levitate', 'battle_vest', 'ひかえめ', 'HC', ['moudoku_shio', 'doku_dango', 'reiki_beam', 'shizuku_uchi']),
+      M('sweeper', 'gurenou', 'multiscale', 'heavy_boots', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'ooyure', 'hane_tatamu']),
+      M('wall', 'shikkui', 'regenerator', 'spike_helmet', 'わんぱく', 'HB', ['urameshi_konbou', 'dosshiri_press', 'yurameku_hidama', 'hitoyasumi']),
+      M('breaker', 'mukuroryu', 'infiltrator', 'one_glasses', 'おくびょう', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'homura_ibuki', 'hirahira_gaeri']),
+    ],
+  },
+
+  // 71. 急所スナイパー：ヤブサメ×雪壁ルリバナ×トリカブ
+  {
+    id: 'newera_sniper_crit',
+    cls: 'そげき の めいしゅ',
+    name: 'ユミハル',
+    archetype: '急所スナイパー：ヤブサメ確定2.25倍貫通',
+    concept: '最速雪壁ルリバナ＋悪戯ヌエガミ＋再生トリカブで場を整え、ピントレンズ＋ねらいすますヤブサメが確定急所 2.25 倍のいってんねらい＆流星群で壁も積みも貫き通す。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1890,
+    intro: 'どんな かべ も つみ も、 きゅうしょ の いちげき で うちぬいて みせる！',
+    lose: 'ねらい を さだめる まえ に せめきられたか…… いい しょうぶ だ！',
+    team: [
+      M('sweeper', 'yabusame', 'sniper', 'crit_lens', 'おくびょう', 'CS', ['neraisumashi', 'itten_nerai', 'hoshifuru_ryuu', 'reiki_beam']),
+      M('lead', 'ruribana', 'snow_warning', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'shimikomu_reiki', 'tsukiakari_hou', 'mouichido']),
+      M('wall', 'torikabu', 'regenerator', 'heavy_boots', 'しんちょう', 'HD', ['mochimono_otoshi', 'doku_oonadare', 'sutezerifu', 'doku_togemaki']),
+      M('pivot', 'borudogu', 'volt_absorb', 'battle_vest', 'ようき', 'AS', ['ooyure', 'inazuma_gaeri', 'raikou_tosshin', 'hyouga_otoshi']),
+      M('weather', 'kokuyou', 'sand_stream', 'one_band', 'いじっぱり', 'HA', ['mochimono_otoshi', 'inochigake_zutsuki', 'ooyure', 'gake_kuzushi']),
+      M('pivot', 'nuegami', 'prankster', 'endure_sash', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'shibire_nami', 'yamiyo_mai']),
+    ],
+  },
+
+  // 72. あまのじゃく二枚看板：サカマキ×ゴウリキ反逆ビート
+  {
+    id: 'newera_contrary_twin',
+    cls: 'ぎゃくてん の せんじゅつか',
+    name: 'サカキ',
+    archetype: 'あまのじゃく二枚看板：サカマキ×ゴウリキ',
+    concept: '撃つほど特攻＋2のスカーフサカマキと撃つほどAB＋1のチョッキゴウリキで威嚇・能力低下を完全逆用。裏をワダツミ・オウゴンキ・アケミコ・シックイで固める攻防一体構築。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'いかく も でばふ も だいかんげい！ あまのじゃく の ぎゃくしゅう よ！',
+    lose: 'はんてん の ちから を ものともしない とは…… おみごとね！',
+    team: [
+      M('sweeper', 'sakamaki', 'contrary', 'one_scarf', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'daichi_unari']),
+      M('breaker', 'gouriki', 'contrary', 'battle_vest', 'いじっぱり', 'HA', ['gyakufuu_kairiki', 'mochimono_otoshi', 'dashinuki_attack', 'hyouga_otoshi']),
+      M('wall', 'wadatsumi', 'unaware', 'heavy_boots', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+      M('sweeper', 'ougonki', 'golden_guard', 'moss', 'ずぶとい', 'HB', ['hisohiso_sakusen', 'kogane_ame', 'obake_dama', 'hitoyasumi']),
+      M('breaker', 'akemiko', 'purifying_flame', 'one_glasses', 'ひかえめ', 'CS', ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'kokoro_oonami']),
+      M('wall', 'shikkui', 'regenerator', 'spike_helmet', 'わんぱく', 'HB', ['urameshi_konbou', 'dosshiri_press', 'yurameku_hidama', 'hitoyasumi']),
+    ],
+  },
+
+  // 73. スキルリンク×からやぶ×ばけのかわ超対面ホープ
+  {
+    id: 'newera_skilllink_smash',
+    cls: 'たいめん の きわみ',
+    name: 'レンゲ',
+    archetype: '超対面：連撃レンブキ×からやぶサザエキ×ツクモビナ',
+    concept: '襷・身代わり・化けの皮を貫く 5 連撃レンブキ、頑丈白ハーブからやぶサザエキ、ばけのかわ珠剣舞ツクモビナ、腹太鼓ノブスマを並べた極限の対面破壊構築。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1910,
+    intro: '5れんげき に からやぶり に ばけのかわ！ たいめん なら だれにも まけない！',
+    lose: 'たいめん の いちげき を すべて さばききる とは…… まいったぜ！',
+    team: [
+      M('sweeper', 'renbuki', 'skill_link', 'endure_sash', 'ようき', 'AS', ['tsurara_renda', 'gorengeki', 'iwadama_rensha', 'shunkan_jab']),
+      M('sweeper', 'sazaeki', 'sturdy', 'white_herb', 'いじっぱり', 'AS', ['kara_yaburi', 'mizukiri_yaiba', 'iwadama_rensha', 'tsurara_renda']),
+      M('sweeper', 'tsukumobina', 'disguise', 'power_orb', 'ようき', 'AS', ['isami_mai', 'otenba_rush', 'urameshi_konbou', 'shinobiyori']),
+      M('sweeper', 'nobusuma', 'huge_power', 'full_berry', 'いじっぱり', 'HA', ['ichikabachika', 'shinobiyori', 'dashinuki_attack', 'ikitsugi_punch']),
+      M('pivot', 'borudogu', 'volt_absorb', 'battle_vest', 'ようき', 'AS', ['ooyure', 'inazuma_gaeri', 'raikou_tosshin', 'hyouga_otoshi']),
+      M('breaker', 'nuegami', 'adaptability', 'one_band', 'ようき', 'AS', ['yamiyo_mai', 'otenba_rush', 'dashinuki_attack', 'hirahira_gaeri']),
+    ],
+  },
+
+  // 74. 第1弾オリジナル要塞サイクル：クラゲノ×ワダツミ×シックイ×アケミコ
+  {
+    id: 'newera_bulky_wave1',
+    cls: 'ようさい の しゅごしゃ',
+    name: 'クラマ',
+    archetype: '新環境要塞サイクル：クラゲノ×ワダツミ×シックイ',
+    concept: '地面無効の水毒クラゲノ・物理要塞ワダツミ・再生クッションシックイの鉄壁三銃士に、状態異常無効アケミコ・ポイヒサソリオン・どしょくバクガンを組み合わせた第 1 弾完結サイクル。',
+    sprite: 'oldman',
+    bgm: 'champion_battle',
+    rating: 1910,
+    intro: 'うきくらげ・うみとりで・しろかべ！ この ようさい は びくとも せぬぞ！',
+    lose: 'ほっほ…… われら の てっぺき を うちやぶる とは みごとじゃ！',
+    team: [
+      M('breaker', 'kurageno', 'levitate', 'battle_vest', 'ひかえめ', 'HC', ['moudoku_shio', 'doku_dango', 'reiki_beam', 'shizuku_uchi']),
+      M('wall', 'wadatsumi', 'unaware', 'heavy_boots', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+      M('wall', 'shikkui', 'regenerator', 'spike_helmet', 'わんぱく', 'HB', ['urameshi_konbou', 'dosshiri_press', 'yurameku_hidama', 'hitoyasumi']),
+      M('sweeper', 'akemiko', 'purifying_flame', 'one_scarf', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'shakunetsu_hou', 'torikaekko']),
+      M('wall', 'sasorion', 'poison_heal', 'poison_orb', 'わんぱく', 'HB', ['ooyure', 'mochimono_otoshi', 'gacchiri_guard', 'migawari_ningyou']),
+      M('breaker', 'bakugan', 'earth_eater', 'one_band', 'いじっぱり', 'HA', ['togari_iwa', 'hidaruma_tackle', 'ooyure', 'ishitsubute_gatling']),
+    ],
+  },
+
+  // 75. 変化技完全拒否：マジックミラーヤタトリ×こがねのまもりオウゴンキ
+  {
+    id: 'newera_mirror_gold',
+    cls: 'かがみ の けんじゃ',
+    name: 'ヤタロウ',
+    archetype: '妨害拒否サイクル：ヤタトリ×オウゴンキ×ニエガマ',
+    concept: '設置・状態異常を跳ね返すヤタトリと変化技を無効化するオウゴンキで絡め手を完封。貯水ニエガマ・再生トリカブ・砂王コクヨウ・最速ムクロリュで盤面を制圧する。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'せっち も どく も おにび も、 かがみ と おうごん で ぜんぶ はじきかえす わ！',
+    lose: 'じゅんすい な ちから で おしきられた わね…… すばらしい わ！',
+    team: [
+      M('pivot', 'yatatori', 'magic_bounce', 'heavy_boots', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'sutezerifu', 'hane_tatamu']),
+      M('breaker', 'ougonki', 'golden_guard', 'one_glasses', 'ひかえめ', 'HC', ['kogane_ame', 'obake_dama', 'ikazuchi_ya', 'torikaekko']),
+      M('pivot', 'niegama', 'water_absorb', 'battle_vest', 'ひかえめ', 'HC', ['yuge_bakuhatsu', 'homura_ibuki', 'kururin_turn', 'daichi_unari']),
+      M('wall', 'torikabu', 'intimidate', 'spike_helmet', 'わんぱく', 'HB', ['mochimono_otoshi', 'yurameku_hidama', 'sutezerifu', 'mouichido']),
+      M('weather', 'kokuyou', 'sand_stream', 'moss', 'しんちょう', 'HD', ['ukiishi_wana', 'mochimono_otoshi', 'gake_kuzushi', 'oiharai_koe']),
+      M('breaker', 'mukuroryu', 'clear_body', 'one_band', 'ようき', 'AS', ['futamata_shippo', 'urameshi_konbou', 'hirahira_gaeri', 'homura_ibuki']),
+    ],
+  },
+
+  // 76. 新フィールド三重奏：エレキシデンカ×グラスアオガネ×サイコマホロバ
+  {
+    id: 'newera_electric_grass',
+    cls: 'にわ の マスター',
+    name: 'シデン',
+    archetype: '新フィールド三極：シデンカ×アオガネ×マホロバ',
+    concept: '電氷シデンカ・草鋼アオガネ・鋼超マホロバの 3 大フィールドメイカーを自在に切り替え、先制封じ・グラススライダー・必中雷氷刃を押し付ける現代フィールド構築。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'でんき・くさ・サイコ…… みっつ の にわ を おれ の もの に する ぜ！',
+    lose: 'にわ の ぬりかえ に まで たいおう される とは…… みごとだ！',
+    team: [
+      M('pivot', 'shidenka', 'electric_surge', 'heavy_boots', 'おくびょう', 'CS', ['inazuma_gaeri', 'raihyou_yaiba', 'ikazuchi_ya', 'koori_tsubute']),
+      M('breaker', 'aogane', 'grassy_surge', 'one_band', 'いじっぱり', 'HA', ['wakaba_slash', 'taiboku_otoshi', 'kanazuchi_uchi', 'hirahira_gaeri']),
+      M('breaker', 'mahoroba', 'psychic_surge', 'one_glasses', 'ひかえめ', 'HC', ['yume_hadou', 'giniro_beam', 'tsukiakari_hou', 'touki_hadou']),
+      M('pivot', 'borudogu', 'volt_absorb', 'battle_vest', 'ようき', 'AS', ['ooyure', 'inazuma_gaeri', 'raikou_tosshin', 'hyouga_otoshi']),
+      M('sweeper', 'gurenou', 'multiscale', 'weakness_policy', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'hayate_gotoku', 'ooyure']),
+      M('sweeper', 'nuegami', 'adaptability', 'one_scarf', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hirahira_gaeri', 'torikaekko']),
+    ],
+  },
+
+  // 77. 加速レップウ×変幻自在イロドリ×ばけのかわ奇襲
+  {
+    id: 'newera_speed_protean',
+    cls: 'かぜ の きじゅつし',
+    name: 'イロハ',
+    archetype: '奇襲展開：加速レップウ×変幻イロドリ×ニエガマ',
+    concept: '毎ターン加速する珠レップウと全技一致の変幻自在スカーフイロドリで相手の想定を狂わせ、ツクモビナ・ニエガマ・アオガネ・コクヨウで受けと詰みを両立させる変幻構築。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1890,
+    intro: 'かそく に へんげんじざい！ つぎ の いって、 よめる かしら？',
+    lose: 'へんげん の わな を すべて みぬかれた わ…… すごい わね！',
+    team: [
+      M('sweeper', 'reppuu', 'speed_boost', 'power_orb', 'ひかえめ', 'CS', ['gacchiri_guard', 'bunbun_chorus', 'hoshifuru_ryuu', 'homura_ibuki']),
+      M('sweeper', 'irodori', 'protean', 'one_scarf', 'むじゃき', 'AS', ['hirahira_gaeri', 'zenryoku_randa', 'reiki_beam', 'homura_ibuki']),
+      M('sweeper', 'tsukumobina', 'disguise', 'endure_sash', 'ようき', 'AS', ['isami_mai', 'otenba_rush', 'urameshi_konbou', 'shinobiyori']),
+      M('pivot', 'niegama', 'water_absorb', 'battle_vest', 'ひかえめ', 'HC', ['yuge_bakuhatsu', 'homura_ibuki', 'kururin_turn', 'daichi_unari']),
+      M('wall', 'aogane', 'grassy_surge', 'moss', 'わんぱく', 'HB', ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'mochimono_otoshi']),
+      M('weather', 'kokuyou', 'sand_stream', 'one_band', 'いじっぱり', 'HA', ['mochimono_otoshi', 'inochigake_zutsuki', 'ooyure', 'gake_kuzushi']),
+    ],
+  },
+
+  // 78. 新砂王コクヨウ×すなかきボルドグ×どしょくバクガン
+  {
+    id: 'newera_sand_obsidian',
+    cls: 'さじん の おうじゃ',
+    name: 'コクマ',
+    archetype: '新砂展開：コクヨウ×すなかきボルドグ×バクガン',
+    concept: '砂嵐で特防 1.5 倍となる新 600 族コクヨウを始動役に、すなかき珠ボルドグ＆どしょく鉢巻バクガンで砂の暴力を叩き込み、ヤタトリ・ワダツミ・ムクロリュで盤石の補完を組む。',
+    sprite: 'hiker',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'こくよう の すなあらし が すべて を のみこむ！ いくぞっ！',
+    lose: 'すな の おうじゃ が おしきる まえ に とめられたか…… いい うで だ！',
+    team: [
+      M('weather', 'kokuyou', 'sand_stream', 'battle_vest', 'いじっぱり', 'HA', ['mochimono_otoshi', 'togari_iwa', 'ooyure', 'reiki_beam']),
+      M('sweeper', 'borudogu', 'sand_rush', 'power_orb', 'いじっぱり', 'AS', ['ooyure', 'raikou_tosshin', 'hyouga_otoshi', 'togari_iwa']),
+      M('breaker', 'bakugan', 'earth_eater', 'one_band', 'いじっぱり', 'HA', ['togari_iwa', 'hidaruma_tackle', 'ooyure', 'ishitsubute_gatling']),
+      M('pivot', 'yatatori', 'magic_bounce', 'heavy_boots', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'sutezerifu', 'hane_tatamu']),
+      M('wall', 'wadatsumi', 'intimidate', 'spike_helmet', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+      M('breaker', 'mukuroryu', 'infiltrator', 'one_glasses', 'おくびょう', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'homura_ibuki', 'hirahira_gaeri']),
+    ],
+  },
+
+  // 79. 最速雪壁ルリバナ×腹太鼓ノブスマ×からやぶ超積み展開
+  {
+    id: 'newera_snow_veil',
+    cls: 'ふぶき の せんじゅつか',
+    name: 'ルリカ',
+    archetype: '最速雪壁積み：ルリバナ×腹太鼓ノブスマ×グレンオウ',
+    concept: 'S112 の雪降らしルリバナが上からオーロラベールを貼り、腹太鼓ちからもちノブスマ・からやぶサザエキ・竜舞グレンオウ・ばけのかわツクモビナ・悪巧みヌエガミの 5 連積みリレーで制圧。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1910,
+    intro: 'まっしろ な かべ の なか で、 とまらない つみ リレー を はじめる わよ！',
+    lose: 'オーロラ の かべ ごと うちぬかれた わ…… すごい かりょく ね！',
+    team: [
+      M('lead', 'ruribana', 'snow_warning', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'shimikomu_reiki', 'tsukiakari_hou', 'mouichido']),
+      M('sweeper', 'nobusuma', 'huge_power', 'full_berry', 'いじっぱり', 'HA', ['ichikabachika', 'shinobiyori', 'dashinuki_attack', 'ikitsugi_punch']),
+      M('sweeper', 'sazaeki', 'sturdy', 'white_herb', 'いじっぱり', 'AS', ['kara_yaburi', 'mizukiri_yaiba', 'iwadama_rensha', 'tsurara_renda']),
+      M('sweeper', 'tsukumobina', 'disguise', 'power_orb', 'ようき', 'AS', ['isami_mai', 'otenba_rush', 'urameshi_konbou', 'shinobiyori']),
+      M('sweeper', 'gurenou', 'multiscale', 'heavy_boots', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'ooyure', 'hane_tatamu']),
+      M('sweeper', 'nuegami', 'adaptability', 'endure_sash', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hisohiso_sakusen', 'hirahira_gaeri']),
+    ],
+  },
+
+  // 80. 旧環境王者×新環境怪物ハイブリッドBIG6
+  {
+    id: 'newera_old_meets_new',
+    cls: 'グランドマスター',
+    name: 'ツグミ',
+    archetype: '新旧融合BIG6：スナハヤテ×カグラビ×ヌエガミ',
+    concept: '旧環境の二大王者スナハヤテ＆カグラビに、新環境の怪物ヌエガミ・物理要塞ワダツミ・こがねのまもりオウゴンキ・グラスアオガネを融合させた現環境最強候補ハイブリッド。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1940,
+    intro: 'ふるき おうじゃ と あらたな かいぶつ、 ふたつ の じだい の けっしょう よ！',
+    lose: 'しんきゅう さいきょう の ならび を こえて くる とは…… おみごとね！',
+    team: [
+      M('sweeper', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'kagurabi', 'magic_guard', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
+      M('sweeper', 'nuegami', 'adaptability', 'power_orb', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hisohiso_sakusen', 'hirahira_gaeri']),
+      M('wall', 'wadatsumi', 'unaware', 'heavy_boots', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+      M('breaker', 'ougonki', 'golden_guard', 'one_glasses', 'ひかえめ', 'HC', ['kogane_ame', 'obake_dama', 'ikazuchi_ya', 'torikaekko']),
+      M('wall', 'aogane', 'grassy_surge', 'moss', 'わんぱく', 'HB', ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'mochimono_otoshi']),
+    ],
+  },
 ];

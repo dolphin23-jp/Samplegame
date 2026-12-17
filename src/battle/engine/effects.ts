@@ -118,7 +118,7 @@ export function tryStatus(b: Battle, src: Combatant, t: Combatant, s: MajorStatu
     || ((s === 'psn' || s === 'tox') && (t.types.includes('poison') || t.types.includes('steel')))
     || (s === 'frz' && t.types.includes('ice'));
   const immuneAb = (s === 'slp' && ab === 'insomnia') || ((s === 'psn' || s === 'tox') && ab === 'immunity')
-    || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward' || (s === 'frz' && ab === 'hatsunetsu');
+    || (s === 'par' && ab === 'limber') || (s === 'brn' && ab === 'water_veil') || ab === 'rune_ward' || ab === 'purifying_flame' || (s === 'frz' && ab === 'hatsunetsu');
   const immuneSun = s === 'frz' && b.field.weather === 'sun';
   if (immuneType || immuneAb || immuneSun) {
     if (immuneAb && !immuneType) b.reveal(t);
@@ -169,7 +169,7 @@ export function mentalHerbCheck(b: Battle, c: Combatant): boolean {
 export function confuse(b: Battle, t: Combatant): boolean {
   if (t.v.confusion > 0 || isFainted(t.mon)) return false;
   if (t.ability === 'own_tempo') { b.reveal(t); return false; }
-  if (b.field.terrain?.id === 'misty' && grounded(t)) return false;
+  if (b.field.terrain?.id === 'misty' && grounded(t, b)) return false;
   if (noConfusion(b, t)) return false; // 本編: ぎょうじゃ・まもりのしめなわ
   t.v.confusion = 2 + Math.floor(b.rng() * 4);
   b.msg(`${b.nameOf(t)}は こんらんした！`);
@@ -181,9 +181,12 @@ export function confuse(b: Battle, t: Combatant): boolean {
 export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, number>>, self: boolean, src?: Combatant): boolean {
   let any = false;
   let dropped = false;
+  const ignAll = !self && !!src && src.side !== c.side && ignoresAbility(src, c);
+  const flipContrary = !ignAll && c.ability === 'contrary';
   for (const [k, d0] of Object.entries(bs) as [BoostKey, number][]) {
-    let d = d0;
+    let d = flipContrary ? -d0 : d0;
     if (!d) continue;
+    if (flipContrary) b.reveal(c);
     if (d < 0 && !self && src && src.side !== c.side) {
       if (c.mon.item && ITEMS[c.mon.item]?.held === 'clear_amulet') { b.revealItem(c); b.msg(`${b.nameOf(c)}の クリアチャームが のうりょくを まもった！`); continue; }
       const ign = ignoresAbility(src, c);
@@ -191,10 +194,11 @@ export function boost(b: Battle, c: Combatant, bs: Partial<Record<BoostKey, numb
       if (!ign && c.ability === 'hyper_cutter' && k === 'atk') { b.reveal(c); b.msg(`${b.nameOf(c)}の こうげきは さがらなかった！`); continue; }
       if (!ign && (c.ability === 'keen_eye' || c.ability === 'tensoku') && k === 'acc') { b.reveal(c); b.msg(`${b.nameOf(c)}の めいちゅうは さがらなかった！`); continue; }
     }
+    const want = d;
     const cur = c.boosts[k];
     const next = Math.max(-6, Math.min(6, cur + d));
     d = next - cur;
-    if (d === 0) { b.msg(`${b.nameOf(c)}の ${STAT_NAMES[k]}は もう ${d0 > 0 ? 'あがらない' : 'さがらない'}！`); continue; }
+    if (d === 0) { b.msg(`${b.nameOf(c)}の ${STAT_NAMES[k]}は もう ${want > 0 ? 'あがらない' : 'さがらない'}！`); continue; }
     c.boosts[k] = next;
     any = true;
     if (d < 0) dropped = true;

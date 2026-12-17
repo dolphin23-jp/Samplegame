@@ -15,6 +15,7 @@ import { entryV2, hazardsV2 } from './mihate';
 import { foeEntryAct3 } from './mihateAct3';
 import { freshBoosts, freshVolatile, type Combatant, type Side } from './state';
 import { mireHazardTokoharu } from './tokoharu';
+import { entryNewEra } from './newEra';
 
 const SURGE: Record<string, Terrain> = { electric_surge: 'electric', grassy_surge: 'grassy', psychic_surge: 'psychic', misty_surge: 'misty' };
 
@@ -110,16 +111,16 @@ function hazardDamage(b: Battle, c: Combatant): void {
     damage(b, c, Math.max(1, Math.floor((c.stats.hp * mult * hazMod) / 8)));
     b.msg(`${b.nameOf(c)}に とがった いわが くいこんだ！`);
   }
-  if (h.spikes && c.ability !== 'magic_guard' && grounded(c) && !isFainted(c.mon)) {
+  if (h.spikes && c.ability !== 'magic_guard' && grounded(c, b) && !isFainted(c.mon)) {
     const frac = h.spikes === 1 ? 1 / 8 : h.spikes === 2 ? 1 / 6 : 1 / 4;
     damage(b, c, Math.max(1, Math.floor(c.stats.hp * frac * hazMod)));
     b.msg(`${b.nameOf(c)}は とげを ふんで しまった！`);
   }
-  if (h.tspikes && grounded(c) && !isFainted(c.mon)) {
+  if (h.tspikes && grounded(c, b) && !isFainted(c.mon)) {
     if (c.types.includes('poison')) { h.tspikes = 0; b.msg(`${b.nameOf(c)}が どくの とげを とりのぞいた！`); }
     else tryStatus(b, c, c, h.tspikes >= 2 ? 'tox' : 'psn', true);
   }
-  if (h.web && grounded(c) && !isFainted(c.mon)) {
+  if (h.web && grounded(c, b) && !isFainted(c.mon)) {
     b.msg(`${b.nameOf(c)}は ねばねばネットに ひっかかった！`);
     // 相手の しかけ 扱い（clear_body / clear_amulet / defiant / competitive が はたらく）
     const foe = b.fielded(other(c.side))[0];
@@ -155,7 +156,7 @@ export function entryEffectsOf(b: Battle, c: Combatant | null): void {
       setTerrain(b, SURGE[c.ability], c, false);
       break;
     case 'pressure': b.reveal(c); b.msg(`${b.nameOf(c)}は おもくるしい ふんいきを はなっている！`); break;
-    default: entryV2(b, c);
+    default: entryV2(b, c); entryNewEra(b, c);
   }
   checkRoomService(b, c);
 }

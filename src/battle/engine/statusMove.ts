@@ -15,6 +15,7 @@ import { anchored, clearFog } from './mihateAct3';
 import { freshBoosts, type Combatant, type Side } from './state';
 import { switchTo } from './switching';
 import { statusMoveTokoharu } from './tokoharu';
+import { statusMoveNewEra } from './newEra';
 
 export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData): void {
   const fail = () => b.msg('しかし うまく きまらなかった！');
@@ -31,7 +32,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
       return;
     }
   }
-  if (!self && (t.v.subHp ?? 0) > 0 && !mv.flags?.includes('sound')
+  if (!self && (t.v.subHp ?? 0) > 0 && !mv.flags?.includes('sound') && c.ability !== 'infiltrator'
     && !['roar', 'haze', 'defog', 'encore', 'taunt'].includes(mv.special ?? '')) {
     fail(); return;
   }
@@ -47,6 +48,7 @@ export function statusMove(b: Battle, c: Combatant, t: Combatant, mv: MoveData):
   if (mv.terrain) { setTerrain(b, mv.terrain, c, true); return; }
   if (statusMoveV2(b, c, mv, t)) return;
   if (statusMoveTokoharu(b, c, mv)) return;
+  if (statusMoveNewEra(b, mv)) return;
   switch (mv.special) {
     case 'substitute': {
       const cost = Math.floor(c.stats.hp / 4);

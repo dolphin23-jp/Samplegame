@@ -11,13 +11,14 @@ import { SPECIES } from '../../src/data/species';
 import { TOKOHARU_DEX, TOKOHARU_STARTERS } from '../../src/data/speciesTokoharu';
 import { TSUWAMONO_DEX } from '../../src/data/speciesTsuwamono';
 import { TSUWAMONO2_DEX } from '../../src/data/speciesTsuwamono2';
+import { NEW_ERA_DEX } from '../../src/data/speciesNewEra';
 import { TOKOHARU_OBTAIN, TOKOHARU_RIFT_BASE_SPECIES } from '../../src/data/tokoharuObtain';
 import { floorEncounters, RULE_NAME, UTSUROI_RULES, type UtsuroiRule } from '../../src/game/utsuroi';
 import { outbreakCandidates, TOKOHARU_RIFT_SHARE } from '../../src/world/outbreaks';
 
 /** しらべる 階と シードの かず（目安を だすため。ふえると ビルドが おそく なる） */
 const MAX_FLOOR = 70;
-const SEEDS = 160;
+const SEEDS = 240;
 
 export interface RuinsSeen { rule: UtsuroiRule; ruleName: string; floor: number; min: number; max: number }
 export interface TokoharuGet {
@@ -36,14 +37,14 @@ export interface TokoharuInfo {
   /** 種族 → いせきで はじめて 出る 階（ルールごと） */
   ruins: Record<string, RuinsSeen[]>;
   rift: { share: number; minBadges: number; species: string[]; minLv: number; maps: number };
-  /** つわもの（#383〜#393）の 種族 */
+  /** つわもの（#383〜#423）の 種族 */
   tsuwamono: string[];
 }
 
 let cache: TokoharuInfo | null = null;
 
 function scanRuins(): Record<string, RuinsSeen[]> {
-  const tok = new Set([...TOKOHARU_DEX, ...TSUWAMONO_DEX, ...TSUWAMONO2_DEX]);
+  const tok = new Set([...TOKOHARU_DEX, ...TSUWAMONO_DEX, ...TSUWAMONO2_DEX, ...NEW_ERA_DEX]);
   const out: Record<string, RuinsSeen[]> = {};
   for (const rule of UTSUROI_RULES) {
     const first = new Map<string, RuinsSeen>();
@@ -105,10 +106,16 @@ export function tokoharuInfo(): TokoharuInfo {
       lv: `Lv${r.min}〜`, note: `${r.floor}かい から（クリアご）。6しゅの うち 1しゅが でる`,
     }));
   }
+  for (const id of NEW_ERA_DEX) {
+    get[id] = (ruins[id] ?? []).map((r) => ({
+      where: `うつろいの いせき（${r.ruleName}）`, how: 'つわもの新環境枠（くさむら）',
+      lv: `Lv${r.min}〜`, note: `${r.floor}かい から（クリアご）。30しゅの うち 1しゅが でる`,
+    }));
+  }
   cache = {
     ids: [...TOKOHARU_DEX], starters: [...TOKOHARU_STARTERS], get, ruins,
     rift: { share: TOKOHARU_RIFT_SHARE, minBadges, species: [...TOKOHARU_RIFT_BASE_SPECIES], minLv, maps: cands.length },
-    tsuwamono: [...TSUWAMONO_DEX, ...TSUWAMONO2_DEX],
+    tsuwamono: [...TSUWAMONO_DEX, ...TSUWAMONO2_DEX, ...NEW_ERA_DEX],
   };
   return cache;
 }

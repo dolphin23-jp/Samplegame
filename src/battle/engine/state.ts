@@ -72,6 +72,8 @@ export interface Volatile {
   ejectPackPending?: boolean;
   ejectGuard?: boolean;
   allyHitTarget?: Pos | null;
+  /** 新環境: かがみがえし反射中の再帰防止フラグ */
+  bouncing?: boolean;
 }
 
 export function freshVolatile(): Volatile {
@@ -141,6 +143,8 @@ export interface FieldState {
   weatherTurns: number;
   terrain: TerrainState | null;
   trickRoom: number;
+  /** 重力状態の残りターン（全技命中 5/3 倍・飛行/浮遊/風船も接地） */
+  gravity?: number;
   turn: number;
 }
 

@@ -68,9 +68,17 @@ function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   if (id.startsWith('ld_apex_weather_')) {
     const sp0 = t.team[0]?.species;
     if (sp0 === 'raiun') return 'rain';
-    if (sp0 === 'ginsetsu') return 'snow';
+    if (sp0 === 'ginsetsu' || sp0 === 'ruribana') return 'snow';
     return 'sun_sand';
   }
+  if (id.startsWith('ld_new_era_stan') || id === 'newera_apex_nuegami' || id === 'newera_old_meets_new') return 'stan';
+  if (id.startsWith('ld_new_era_bulk') || id === 'newera_bulky_wave1' || id === 'newera_mirror_gold') return 'cycle';
+  if (id.startsWith('ld_gravity') || id === 'newera_gravity_tundra') return 'tr';
+  if (id.startsWith('ld_crit_contrary') || id === 'newera_sniper_crit' || id === 'newera_contrary_twin') return 'antimeta';
+  if (id === 'newera_skilllink_smash' || id === 'newera_speed_protean') return 'offense';
+  if (id === 'newera_electric_grass') return 'terrain';
+  if (id === 'newera_sand_obsidian') return 'sun_sand';
+  if (id === 'newera_snow_veil') return 'snow';
   if (id === 'revenge_snow_anti_sun') return 'snow';
   if (id === 'revenge_kuwamogu_sand_claws') return 'sun_sand';
   if (id === 'revenge_suiryuu_steam_dragon' || id === 'revenge_matsuryu_tamate_regen' || id === 'revenge_sabiwaka_kineusa_core') return 'cycle';
@@ -91,6 +99,8 @@ function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   if (id.startsWith('ld_ho') || id.startsWith('ld_overload') || id === 'hyper_offense' || id === 'stan_dragmag_overload' || id === 'stan_priority_beat' || id === 'stan_special_overload' || id === 'stan_physical_overload' || id === 'tactic_tailwind_hyper') return 'offense';
   if (id.startsWith('ld_cycle') || id.startsWith('ld_voltturn') || id.startsWith('ld_eject') || id === 'stan_tsuwamono' || id === 'stan_shinkaiou_intimidate' || id === 'stan_balance_bulky' || id === 'bulky_balance' || id === 'pivot_voltturn' || id === 'tactic_eject_pivot' || id === 'mid_silver_cycle' || id === 'sample_firstguard_pivot' || id === 'sample_late_bloom_bulky') return 'cycle';
   // ld_mirror / ld_challenger 等はアーキタイプ名から分類
+  if (ar.includes('重力')) return 'tr';
+  if (ar.includes('スナイパー') || ar.includes('あまのじゃく')) return 'antimeta';
   if (ar.includes('雨')) return 'rain';
   if (ar.includes('雪') || ar.includes('しもやけ')) return 'snow';
   if (ar.includes('トリル')) return 'tr';
@@ -100,8 +110,8 @@ function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   if (ar.includes('晴れ') || ar.includes('砂') || ar.includes('スチーム')) return 'sun_sand';
   if (ar.includes('設置') || ar.includes('壁') || ar.includes('ネット') || ar.includes('ステロ')) return 'hazard_screens';
   if (ar.includes('毒菱') || ar.includes('トリック') || ar.includes('おいはらい') || ar.includes('状態異常')) return 'disrupt_poison';
-  if (ar.includes('役割集中') || ar.includes('ハイパー') || ar.includes('先制技')) return 'offense';
-  if (ar.includes('サイクル') || ar.includes('バランス') || ar.includes('脱出') || ar.includes('とんボル')) return 'cycle';
+  if (ar.includes('役割集中') || ar.includes('ハイパー') || ar.includes('先制技') || ar.includes('超対面') || ar.includes('奇襲')) return 'offense';
+  if (ar.includes('サイクル') || ar.includes('バランス') || ar.includes('脱出') || ar.includes('とんボル') || ar.includes('要塞')) return 'cycle';
   return 'stan';
 }
 
@@ -167,29 +177,57 @@ if (!isMainThread && parentPort) {
   const t0 = Date.now();
   const total = ALL_RANKED_TEAMS.length;
   const nWorkers = Math.max(1, Math.min(os.cpus().length, 8));
-  const chunk = Math.ceil(total / nWorkers);
+  const args = process.argv.slice(2);
+  const chunkArgIdx = args.indexOf('--chunk');
+  const mergeArgIdx = args.indexOf('--merge');
   const allMatches: CompactMatch[] = [];
 
-  console.log(`Starting ${total}-build mega AI4 simulation: ${total} teams × ${STRIDES.length * 2} games/team = ${total * STRIDES.length} battles on ${nWorkers} workers...`);
+  if (mergeArgIdx !== -1 && args[mergeArgIdx + 1]) {
+    const files = args[mergeArgIdx + 1].split(',');
+    for (const f of files) {
+      const recs = JSON.parse(fs.readFileSync(f, 'utf8')) as CompactMatch[];
+      allMatches.push(...recs);
+    }
+    console.log(`Merged ${allMatches.length.toLocaleString()} AI4 matches from ${files.length} chunk files.`);
+  } else {
+    let rangeStart = 0;
+    let rangeEnd = total;
+    let chunkOut: string | null = null;
+    if (chunkArgIdx !== -1 && args[chunkArgIdx + 1]) {
+      const [s, e, outPath] = args[chunkArgIdx + 1].split(':');
+      rangeStart = Math.max(0, Number(s));
+      rangeEnd = Math.min(total, Number(e));
+      chunkOut = outPath;
+    }
+    const rangeLen = rangeEnd - rangeStart;
+    const chunk = Math.ceil(rangeLen / nWorkers);
 
-  const promises: Promise<void>[] = [];
-  for (let w = 0; w < nWorkers; w++) {
-    const startIdx = w * chunk;
-    const endIdx = Math.min(total, startIdx + chunk);
-    if (startIdx >= endIdx) break;
-    promises.push(new Promise((resolve, reject) => {
-      const wk = new Worker(new URL(import.meta.url), { workerData: { startIdx, endIdx, workerId: w } });
-      wk.on('message', (recs: CompactMatch[]) => {
-        allMatches.push(...recs);
-        resolve();
-      });
-      wk.on('error', reject);
-    }));
+    console.log(`Starting ${total}-build mega AI4 simulation [${rangeStart}..${rangeEnd}): ${rangeLen} teams × ${STRIDES.length} = ${rangeLen * STRIDES.length} battles on ${nWorkers} workers...`);
+
+    const promises: Promise<void>[] = [];
+    for (let w = 0; w < nWorkers; w++) {
+      const startIdx = rangeStart + w * chunk;
+      const endIdx = Math.min(rangeEnd, startIdx + chunk);
+      if (startIdx >= endIdx) break;
+      promises.push(new Promise((resolve, reject) => {
+        const wk = new Worker(new URL(import.meta.url), { workerData: { startIdx, endIdx, workerId: w } });
+        wk.on('message', (recs: CompactMatch[]) => {
+          allMatches.push(...recs);
+          resolve();
+        });
+        wk.on('error', reject);
+      }));
+    }
+
+    await Promise.all(promises);
+    const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
+    console.log(`\nCompleted ${allMatches.length.toLocaleString()} AI4 matches [${rangeStart}..${rangeEnd}) in ${elapsedSec}s!`);
+    if (chunkOut) {
+      fs.writeFileSync(chunkOut, JSON.stringify(allMatches), 'utf8');
+      console.log(`Saved chunk to ${chunkOut}`);
+      process.exit(0);
+    }
   }
-
-  await Promise.all(promises);
-  const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`\nCompleted ${allMatches.length.toLocaleString()} AI4 matches across ${total} teams in ${elapsedSec}s!`);
 
   // 1) Team-level stats + Bradley-Terry / Elo solver
   const oppList: { opp: number; score: number }[][] = Array.from({ length: total }, () => []);

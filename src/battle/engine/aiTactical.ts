@@ -718,7 +718,12 @@ function incomingOutcome(ctx: SimCtx, reply: FoeReply, target: Combatant): { dmg
   const hasSash = fullHp && !!target.mon.item && ITEMS[target.mon.item]?.held === 'focus_sash' && !reply.mv.hits;
   const hasSturdy = fullHp && target.ability === 'sturdy' && !reply.mv.hits;
   const hasMolt = target.ability === 'molt_escape' && !ctx.b.tokoharuUsed.has(`molt:${target.mon.uid}`);
+  const hasDisguise = target.ability === 'disguise' && !ctx.b.tokoharuUsed.has(`disguise:${target.mon.uid}`) && !reply.mv.hits && ctx.foe.ability !== 'mold_breaker';
   const rawKo = koChance(d, target, reply.mv) * ctx.foeActP;
+  if (hasDisguise) {
+    const chip = Math.max(1, Math.floor(target.stats.hp / 8));
+    return { dmg: Math.min(target.mon.hp - 1, chip), dieP: target.mon.hp <= chip ? ctx.foeActP : 0 };
+  }
   if (hasSash || hasSturdy) {
     return { dmg: Math.min(target.mon.hp - 1, expectedDmg), dieP: 0 };
   }

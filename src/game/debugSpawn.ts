@@ -18,6 +18,7 @@ import { MIHATE_SPECIES_LIST } from '../data/speciesMihate';
 import { TOKOHARU_SPECIES_LIST } from '../data/speciesTokoharu';
 import { TSUWAMONO_SPECIES_LIST } from '../data/speciesTsuwamono';
 import { TSUWAMONO2_SPECIES_LIST } from '../data/speciesTsuwamono2';
+import { NEW_ERA_SPECIES_LIST } from '../data/speciesNewEra';
 import type { TypeId } from '../data/types';
 import { BOX_SIZE, type SaveData } from '../save/save';
 import { EV_PRESETS, type EvPresetKey } from '../ui/trainingDesk';
@@ -56,6 +57,7 @@ for (const s of MIHATE_SPECIES_LIST) REGION_BY_ID.set(s.id, 'mihate');
 for (const s of TOKOHARU_SPECIES_LIST) REGION_BY_ID.set(s.id, 'tokoharu');
 for (const s of TSUWAMONO_SPECIES_LIST) REGION_BY_ID.set(s.id, 'tsuwamono');
 for (const s of TSUWAMONO2_SPECIES_LIST) REGION_BY_ID.set(s.id, 'tsuwamono');
+for (const s of NEW_ERA_SPECIES_LIST) REGION_BY_ID.set(s.id, 'tsuwamono');
 
 /** 種族が属する地方区分 */
 export function regionOfSpecies(s: SpeciesData): SpeciesRegion {

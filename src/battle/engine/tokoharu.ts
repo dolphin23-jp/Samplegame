@@ -275,7 +275,7 @@ export function statusMoveTokoharu(b: Battle, c: Combatant, mv: MoveData): boole
 /** ぬかるみ設置の 登場時処理（switching.ts の hazardDamage から） */
 export function mireHazardTokoharu(b: Battle, c: Combatant): void {
   const h = b.sides[c.side].hazards;
-  if (h.mire && grounded(c) && !isFainted(c.mon)) {
+  if (h.mire && grounded(c, b) && !isFainted(c.mon)) {
     b.msg(`${b.nameOf(c)}は ぬかるみに あしを とられた！`);
     const foe = b.fielded(other(c.side))[0];
     boost(b, c, { spe: -1 }, false, foe);
