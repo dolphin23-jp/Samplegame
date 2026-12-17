@@ -93,6 +93,7 @@ function absorbed(att: Combatant, def: Combatant, mv: MoveData, type: TypeId): b
   if (type === 'electric' && (ab === 'volt_absorb' || ab === 'lightning_rod')) return true;
   if (type === 'fire' && ab === 'flash_fire') return true;
   if (type === 'grass' && ab === 'sap_sipper') return true;
+  if (type === 'ground' && ab === 'earth_eater') return true;
   if (type === 'ice' && ab === 'hatsunetsu') return true;
   if (type === 'poison' && ab === 'dokumi') return true;
   if ((ab === 'soundproof' || ab === 'echo_guard') && mv.flags?.includes('sound')) return true;
@@ -124,12 +125,16 @@ export function damageRange(b: Battle, att: Combatant, def: Combatant, mv: MoveD
     else if (lo === 2 && hi === 5 && att.mon.item && ITEMS[att.mon.item]?.held === 'loaded_dice') { lo = 4; hi = 5; }
     avgHits = lo === hi ? lo : lo === 2 && hi === 5 ? 3.1 : (lo + hi) / 2;
   }
-  const dMin = b.calcDamage(att, def, mv, type, false, 0.85).damage;
-  const dMax = b.calcDamage(att, def, mv, type, false, 1).damage;
-  const dMid = b.calcDamage(att, def, mv, type, false, 0.925).damage;
-  const stage = (mv.crit ?? 0) + (att.v.focusEnergy ? 2 : 0);
-  const critP = stage >= 3 ? 1 : stage === 2 ? 0.5 : stage === 1 ? 1 / 8 : 1 / 24;
-  return { min: dMin * lo, max: dMax * hi, avg: dMid * avgHits * (1 + critP * 0.5), acc, eff };
+  const stage = (mv.crit ?? 0) + (att.v.focusEnergy ? 2 : 0) + (att.ability === 'super_luck' ? 1 : 0)
+    + (att.mon.item && ITEMS[att.mon.item]?.held === 'scope_lens' ? 1 : 0);
+  const noCrit = def.ability === 'iron_core' && att.ability !== 'mold_breaker';
+  const guarCrit = !noCrit && stage >= 3;
+  const dMin = b.calcDamage(att, def, mv, type, guarCrit, 0.85).damage;
+  const dMax = b.calcDamage(att, def, mv, type, guarCrit, 1).damage;
+  const dMid = b.calcDamage(att, def, mv, type, guarCrit, 0.925).damage;
+  const critP = noCrit ? 0 : stage >= 3 ? 1 : stage === 2 ? 0.5 : stage === 1 ? 1 / 8 : 1 / 24;
+  const critBonus = guarCrit ? 1 : 1 + critP * (att.ability === 'sniper' ? 1.25 : 0.5);
+  return { min: dMin * lo, max: dMax * hi, avg: dMid * avgHits * critBonus, acc, eff };
 }
 
 /** 1 回の 攻撃で 倒せる 確率（乱数の幅と命中。ふんばり・こらえのたすきは 見えていれば 考える） */
@@ -301,7 +306,7 @@ function canStatus(b: Battle, src: Combatant, t: Combatant, st: MajorStatus, mv?
   if ((st === 'psn' || st === 'tox') && (ty.includes('poison') || ty.includes('steel'))) return false;
   if (st === 'frz' && ty.includes('ice')) return false;
   const ab = src.ability === 'mold_breaker' ? '' : t.ability;
-  if (ab === 'rune_ward' || (st === 'slp' && ab === 'insomnia') || ((st === 'psn' || st === 'tox') && ab === 'immunity')
+  if (ab === 'rune_ward' || ab === 'purifying_flame' || (st === 'slp' && ab === 'insomnia') || ((st === 'psn' || st === 'tox') && ab === 'immunity')
     || (st === 'par' && ab === 'limber') || (st === 'brn' && ab === 'water_veil')) return false;
   if (st === 'frz' && b.field.weather === 'sun') return false;
   if (b.terrainBlocks(t, st)) return false;
@@ -309,12 +314,15 @@ function canStatus(b: Battle, src: Combatant, t: Combatant, st: MajorStatus, mv?
   return true;
 }
 
-/** 相手に 向けた 変化技が とどかない（みみせん・こなの技・いたずらずき vs あく・そらに いる） */
+/** 相手に 向けた 変化技が とどかない（みみせん・こなの技・いたずらずき vs あく・こがねのまもり・かがみがえし・そらに いる） */
 function statusBlocked(ctx: Ctx, mv: MoveData): boolean {
   const { b, me, foe } = ctx;
+  const foeAb = me.ability === 'mold_breaker' ? '' : foe.ability;
+  if (foeAb === 'magic_bounce' && (b.targetsFoe(mv) || ['stealth_rock', 'spikes', 'toxic_spikes', 'sticky_web', 'mire_trap', 'cracked_ground'].includes(mv.special ?? ''))) return true;
   if (!b.targetsFoe(mv)) return false;
-  if (mv.flags?.includes('sound') && (foe.ability === 'soundproof' || foe.ability === 'echo_guard')) return true;
-  if (mv.flags?.includes('powder') && (foe.types.includes('grass') || foe.ability === 'overcoat')) return true;
+  if (foeAb === 'golden_guard') return true;
+  if (mv.flags?.includes('sound') && (foeAb === 'soundproof' || foeAb === 'echo_guard')) return true;
+  if (mv.flags?.includes('powder') && (foe.types.includes('grass') || foeAb === 'overcoat')) return true;
   if (me.ability === 'prankster' && foe.types.includes('dark')) return true;
   if (b.terrain?.id === 'psychic' && b.grounded(foe) && b.priorityOf(me, mv) > 0) return true;
   // 相手が そらに いる あいだは、先に 動くと 当たらない
@@ -329,8 +337,10 @@ function setupValue(ctx: Ctx, boosts: Partial<Record<BoostKey, number>>): number
   // すぐ 倒せるなら 積まずに 攻撃
   if (ctx.bestKoP >= 0.85) return 0;
   const safety = ctx.hitsToDie >= 3 ? 1 : 0.35;
+  const flip = me.ability === 'contrary' ? -1 : 1;
   let v = 0;
-  for (const [k, d] of Object.entries(boosts) as [BoostKey, number][]) {
+  for (const [k, d0] of Object.entries(boosts) as [BoostKey, number][]) {
+    const d = (d0 ?? 0) * flip;
     if (!d || d <= 0) continue;
     const st = me.boosts[k];
     if (st >= 6) continue;
@@ -514,7 +524,17 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
       if (!slower) return -1;
       return (68 + (ctx.myAlive >= 2 ? 10 : 0)) * survive;
     }
-    case 'focus_energy': return me.v.focusEnergy ? -1 : 8 * safety;
+    case 'gravity': {
+      if ((b.field.gravity ?? 0) > 0) return -1;
+      const ungroundedFoe = !b.grounded(foe);
+      const lowAccMoves = me.mon.moves.some((s) => { const m = MOVES[s.id]; return !!m && m.acc > 0 && m.acc <= 85; });
+      return (ungroundedFoe || lowAccMoves ? 48 : 16) * survive;
+    }
+    case 'focus_energy': {
+      if (me.v.focusEnergy) return -1;
+      const isSniper = me.ability === 'sniper' || (me.mon.item && ITEMS[me.mon.item]?.held === 'scope_lens');
+      return (isSniper ? 58 : 8) * safety;
+    }
     case 'belly_drum':
       if (me.mon.hp * 2 <= me.stats.hp || me.boosts.atk >= 6) return -1;
       if (!ctx.phys || me.mon.hp - Math.floor(me.stats.hp / 2) <= threat.max * threat.actP) return 0;
@@ -535,7 +555,7 @@ function scoreStatus(ctx: Ctx, mv: MoveData): number {
       return lm?.cat === 'status' ? 48 * acc * survive : 12 * acc * survive;
     }
     case 'parting_shot': {
-      if (ctx.myAlive < 2 || (foe.v.subHp ?? 0) > 0) return -1;
+      if (ctx.myAlive < 2 || (foe.v.subHp ?? 0) > 0 || foe.ability === 'contrary') return -1;
       const trActive = b.field.trickRoom > 0 && me.mon.moves.some((s) => MOVES[s.id]?.special === 'trick_room');
       return (trActive ? 68 : 32) * acc * survive;
     }

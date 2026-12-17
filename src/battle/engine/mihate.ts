@@ -316,7 +316,7 @@ export function hazardsV2(b: Battle, c: Combatant): boolean {
     if (h.rocks || h.spikes || h.tspikes || h.crack || h.web) b.reveal(c);
     return true;
   }
-  if (h.crack && c.ability !== 'magic_guard' && grounded(c) && !isFainted(c.mon)) {
+  if (h.crack && c.ability !== 'magic_guard' && grounded(c, b) && !isFainted(c.mon)) {
     const mult = effectiveness('ground', c.types);
     if (mult > 0) {
       const f = b.field.weather === 'fog' ? 0.5 : 1;

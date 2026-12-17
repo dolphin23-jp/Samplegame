@@ -12,6 +12,7 @@ import { TOKOHARU_BANNED_LEGENDS } from './speciesTokoharu';
 import { TOKOHARU_FACILITY_DOUBLE_SETS, TOKOHARU_FACILITY_SETS, TOKOHARU_FACILITY_UBER_SETS } from './facilityTokoharu';
 import { TSUWAMONO_FACILITY_DOUBLE_SETS, TSUWAMONO_FACILITY_SETS } from './facilityTsuwamono';
 import { TSUWAMONO2_FACILITY_DOUBLE_SETS, TSUWAMONO2_FACILITY_SETS } from './facilityTsuwamono2';
+import { NEW_ERA_FACILITY_DOUBLE_SETS, NEW_ERA_FACILITY_SETS } from './facilityNewEra';
 
 /** 施設の なまえ（会話・看板・トレーナーカード） */
 export const FACILITY_NAME = 'かざしるべの やかた';
@@ -281,6 +282,7 @@ export const FACILITY_SETS: FacilitySet[] = [
   ...TOKOHARU_FACILITY_SETS,
   ...TSUWAMONO_FACILITY_SETS,
   ...TSUWAMONO2_FACILITY_SETS,
+  ...NEW_ERA_FACILITY_SETS,
 ];
 
 /**
@@ -379,6 +381,7 @@ export const FACILITY_DOUBLE_SETS: FacilitySet[] = [
   ...EXTRA_DOUBLE_SETS,
   ...TSUWAMONO_FACILITY_DOUBLE_SETS,
   ...TSUWAMONO2_FACILITY_DOUBLE_SETS,
+  ...NEW_ERA_FACILITY_DOUBLE_SETS,
 ];
 
 /**

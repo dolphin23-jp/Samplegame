@@ -16,6 +16,7 @@ import { BIG_FRONT, SIZE_CLASS, SIZE_ORDER } from '../src/data/sizes';
 import { ALL_SPECIES_LIST, SPECIES } from '../src/data/species';
 import { TSUWAMONO_SPECIES_LIST } from '../src/data/speciesTsuwamono';
 import { TSUWAMONO2_SPECIES_LIST } from '../src/data/speciesTsuwamono2';
+import { NEW_ERA_SPECIES_LIST } from '../src/data/speciesNewEra';
 import {
   TOKOHARU_BANNED_LEGENDS,
   TOKOHARU_DEX,
@@ -83,8 +84,8 @@ describe('トコハル 150 種: データ整合性・多様性・タイプ完全
   it('ちょうど 150 種（#233〜#382）で全種族 399 種、名前・図鑑・グリフ・サイズ単調性を満たす', () => {
     expect(TOKOHARU_SPECIES_LIST.length).toBe(150);
     expect(TOKOHARU_DEX.length).toBe(150);
-    // トコハルの あとに つわもの 第1陣（#383〜#387）・第2陣（#388〜#393）が つづく
-    expect(ALL_SPECIES_LIST.length).toBe(399 + TSUWAMONO_SPECIES_LIST.length + TSUWAMONO2_SPECIES_LIST.length);
+    // トコハルの あとに つわもの 第1陣（#383〜#387）・第2陣（#388〜#393）・新環境 30 傑（#394〜#423）が つづく
+    expect(ALL_SPECIES_LIST.length).toBe(399 + TSUWAMONO_SPECIES_LIST.length + TSUWAMONO2_SPECIES_LIST.length + NEW_ERA_SPECIES_LIST.length);
 
     const glyphs = new Set<string>([...font.chars]);
 

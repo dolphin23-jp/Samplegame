@@ -16,6 +16,7 @@ import { afterUse } from './mihate';
 import { flinchBlocked } from './mihateAct3';
 import { statusMove } from './statusMove';
 import { afterUseTokoharu } from './tokoharu';
+import { blockedByGoldenGuard, canMagicBounce, triggerProtean } from './newEra';
 
 const STRUGGLE: MoveData = {
   id: 'struggle', name: 'やけっぱち', type: 'normal', cat: 'phys', power: 50, acc: 0, pp: 1, special: 'struggle',
@@ -166,6 +167,18 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
   announce(b, c, mv);
   c.v.lastMove = mv.id;
   if (slot >= 0 && c.mon.item && ITEMS[c.mon.item]?.held?.startsWith('choice')) c.v.choiceLock = mv.id;
+  triggerProtean(b, c, mv, moveType(b, c, mv));
+
+  // ---- かがみがえし（magic_bounce）: 相手の変化技・設置技をそのまま跳ね返す
+  if (t && canMagicBounce(c, t, mv)) {
+    b.reveal(t);
+    b.msg(`${b.nameOf(t)}は かがみがえしで ${mv.name}を はねかえした！`);
+    t.v.bouncing = true;
+    statusMove(b, t, c, mv);
+    t.v.bouncing = false;
+    finishUse();
+    return;
+  }
 
   // ---- 対象への命中判定
   if (targetsFoe(mv)) {
@@ -183,13 +196,18 @@ export function useMove(b: Battle, c: Combatant, slot: number, aim?: Pos): void 
       return;
     }
     // ゆめうつつのにわ: 地面に いる 相手には 先制の技が とどかない
-    if (b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv, b) > 0) {
+    if (b.field.terrain?.id === 'psychic' && grounded(t, b) && priorityOf(c, mv, b) > 0) {
       b.msg(`${b.nameOf(t)}は ふしぎな ちからに まもられている！`);
       return;
     }
     // いたずらずきで 先に だした 変化技は あくタイプに きかない
     if (mv.cat === 'status' && c.ability === 'prankster' && t.types.includes('dark')) {
       b.msg(`${b.nameOf(t)}には きかない みたいだ……`);
+      return;
+    }
+    // こがねのまもり: 相手の変化技を完全無効
+    if (blockedByGoldenGuard(b, c, t, mv)) {
+      finishUse();
       return;
     }
     if (!checkSpecialPrecondition(b, c, t, mv)) return;
@@ -265,7 +283,7 @@ function executeDouble(b: Battle, c: Combatant, mv: MoveData, targets: Combatant
       continue;
     }
     if (spread && b.sides[t.side].spreadGuard) { b.msg(`${b.nameOf(t)}は いわの かべに まもられている！`); continue; }
-    if (foe && b.field.terrain?.id === 'psychic' && grounded(t) && priorityOf(c, mv, b) > 0) {
+    if (foe && b.field.terrain?.id === 'psychic' && grounded(t, b) && priorityOf(c, mv, b) > 0) {
       b.msg(`${b.nameOf(t)}は ふしぎな ちからに まもられている！`);
       continue;
     }

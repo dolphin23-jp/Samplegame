@@ -17,6 +17,7 @@ import { anchored } from './mihateAct3';
 import { freshBoosts, type Combatant } from './state';
 import { switchTo } from './switching';
 import { absorbsTokoharu, contactTokoharu, onHitTokoharu } from './tokoharu';
+import { absorbsNewEra, checkDisguiseBlock } from './newEra';
 
 const CONTACT_PUNISH = new Set(['rough_skin', 'iron_barbs']);
 
@@ -86,7 +87,7 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
   // 吸収・無効の特性
   if (absorbs(b, c, t, mv, type)) return 'absorbed';
   let eff = moveEffectiveness(b, c, t, mv, type);
-  const bypassSub = !!mv.flags?.includes('sound');
+  const bypassSub = !!mv.flags?.includes('sound') || c.ability === 'infiltrator';
   if (mv.special === 'fixed_level' || mv.special === 'half_hp' || mv.special === 'super_fang' || mv.special === 'counter'
     || mv.special === 'mirror_coat' || mv.special === 'struggle') {
     if (eff === 0 && mv.special !== 'struggle') {
@@ -94,6 +95,7 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
       if (type === 'ground' && !t.types.includes('flying')) b.reveal(t);
       return 'immune';
     }
+    if (checkDisguiseBlock(b, c, t, bypassSub)) return { dealt: 0, directDealt: 0, eff: 1, crit: false };
     let dmg = 0;
     if (mv.special === 'fixed_level') dmg = c.mon.level;
     else if (mv.special === 'half_hp' || mv.special === 'super_fang') dmg = Math.max(1, Math.floor(t.mon.hp / 2));
@@ -126,6 +128,10 @@ function strike(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: TypeI
   let count = 0;
   for (let i = 0; i < hitsN; i++) {
     if (isFainted(t.mon) || isFainted(c.mon)) break;
+    if (checkDisguiseBlock(b, c, t, bypassSub)) {
+      count++;
+      continue;
+    }
     const crit = rollCrit(b, c, t, mv);
     const roll = 85 + Math.floor(b.rng() * 16);
     const tItem = mv.special === 'ignore_item' ? undefined : (t.mon.item ? ITEMS[t.mon.item] : undefined);
@@ -186,6 +192,7 @@ function absorbs(b: Battle, c: Combatant, t: Combatant, mv: MoveData, type: Type
   if (type === 'water' && ab === 'storm_drain') return catchIt({ spa: 1 });
   if (mv.flags?.includes('sound') && ab === 'soundproof') { b.reveal(t); b.msg(`${b.nameOf(t)}には きこえて いない みたいだ……`); return true; }
   if (absorbsTokoharu(b, t, mv, type)) return true;
+  if (absorbsNewEra(b, t, type)) return true;
   return false;
 }
 

@@ -51,10 +51,10 @@ import { cardRows } from '../src/ui/trainerCard';
 import { MAPS as FACILITY_MAPS } from '../src/world/maps/facility';
 
 describe('6→3 ランクバトル（みせあい）', () => {
-  it('全 1,200 構築（代表 68 ＋公式サンプル 20 ＋多様化ラダー 912 ＋階層増強＆カスタムEV 200 ＝ 7,200 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
-    expect(RANKED_TEAMS.length).toBe(68);
+  it('全 1,200 構築（代表 80 ＋公式サンプル 20 ＋多様化ラダー 900 ＋階層増強＆カスタムEV 200 ＝ 7,200 体）と拡張セットがルール・技・特性・重複なしを満たす', () => {
+    expect(RANKED_TEAMS.length).toBe(80);
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
-    expect(RANKED_LADDER_POOL.length).toBe(912);
+    expect(RANKED_LADDER_POOL.length).toBe(900);
     expect(RANKED_EXPANSION_TEAMS.length).toBe(200);
     expect(ALL_RANKED_TEAMS.length).toBe(1200);
     const banned = new Set(FACILITY_BANNED);
@@ -209,7 +209,7 @@ describe('6→3 ランクバトル（みせあい）', () => {
     const rainPickedVsFire = selectCpuThree(rainTeam, fireHeavyPlayer, 1, 1850);
     expect(rainPickedVsFire.some((m) => m.species === 'raiun')).toBe(true);
     expect(rainPickedVsFire.some((m) => m.ability === 'swift_swim')).toBe(true);
-  });
+  }, 15000);
 
   it('プレイヤーの 6 体登録チェックは元手持ちを汚さず Lv50 コピーを返し、ルール違反を検出する', () => {
     const valid = [

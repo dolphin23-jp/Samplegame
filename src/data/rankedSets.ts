@@ -354,4 +354,242 @@ export const EXTRA_COMPETITIVE_SETS: readonly RankedMember[] = [
   S('pivot', 'arashiwashi', 'lightning_rod', 'spike_helmet', 'わんぱく', 'HB', ['kururin_turn', 'sakamaku_taki', 'hayabusa_otoshi', 'hane_tatamu']),
   S('wall', 'minasoko', 'regenerator', 'clear_amulet', 'いじっぱり', 'HA', ['ooyure', 'mizukiri_yaiba', 'kururin_turn', 'hyouga_otoshi']),
   S('wall', 'shiroganezuru', 'iron_barbs', 'moss', 'しんちょう', 'HD', ['ukiishi_wana', 'kanazuchi_uchi', 'hayabusa_otoshi', 'hane_tatamu']),
+
+  // ====================================================================
+  // 新環境 30 傑（#394〜#423）競技向けバリエーションセット群（計 100 型）
+  // ====================================================================
+
+  // ---- クラゲノ（水毒・うかぶからだ: チョッキ／眼鏡／毒菱再生／身代わり）----
+  S('breaker', 'kurageno', 'levitate', 'battle_vest', 'ひかえめ', 'HC', ['moudoku_shio', 'doku_dango', 'reiki_beam', 'shizuku_uchi']),
+  S('breaker', 'kurageno', 'levitate', 'one_glasses', 'ひかえめ', 'HC', ['moudoku_shio', 'suiryuu_hou', 'doku_dango', 'reiki_beam']),
+  S('wall', 'kurageno', 'levitate', 'moss', 'ずぶとい', 'HB', ['moudoku_shio', 'doku_togemaki', 'hitoyasumi', 'hiebie_kiri']),
+  S('wall', 'kurageno', 'levitate', 'spike_helmet', 'おだやか', 'HD', ['moudoku_shio', 'doku_dango', 'hitoyasumi', 'shizuku_uchi']),
+
+  // ---- ノブスマ（悪霊・ちからもち: オボン太鼓／襷太鼓／鉢巻先制）----
+  S('sweeper', 'nobusuma', 'huge_power', 'full_berry', 'いじっぱり', 'HA', ['ichikabachika', 'shinobiyori', 'dashinuki_attack', 'ikitsugi_punch']),
+  S('sweeper', 'nobusuma', 'huge_power', 'endure_sash', 'ようき', 'AS', ['ichikabachika', 'shinobiyori', 'dashinuki_attack', 'otenba_rush']),
+  S('breaker', 'nobusuma', 'huge_power', 'one_band', 'いじっぱり', 'HA', ['mochimono_otoshi', 'urameshi_konbou', 'shinobiyori', 'dashinuki_attack']),
+
+  // ---- ワダツミ（飛水・天然／威嚇: 厚底HB／ゴツメHB／残飯HD／チョッキ）----
+  S('wall', 'wadatsumi', 'unaware', 'heavy_boots', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+  S('wall', 'wadatsumi', 'intimidate', 'spike_helmet', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'kururin_turn', 'hane_tatamu']),
+  S('wall', 'wadatsumi', 'unaware', 'moss', 'おだやか', 'HD', ['yuge_bakuhatsu', 'hiebie_kiri', 'oiharai_koe', 'hane_tatamu']),
+  S('pivot', 'wadatsumi', 'intimidate', 'heavy_boots', 'ずぶとい', 'HB', ['oonami_zabun', 'kururin_turn', 'hiebie_kiri', 'hane_tatamu']),
+  S('wall', 'wadatsumi', 'unaware', 'covert_cloak', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'oiharai_koe', 'hane_tatamu']),
+
+  // ---- シックイ（無霊・再生力／厚い脂肪: ゴツメHB／チョッキHA／残飯ステロ）----
+  S('wall', 'shikkui', 'regenerator', 'spike_helmet', 'わんぱく', 'HB', ['urameshi_konbou', 'dosshiri_press', 'yurameku_hidama', 'hitoyasumi']),
+  S('pivot', 'shikkui', 'regenerator', 'heavy_boots', 'わんぱく', 'HB', ['mochimono_otoshi', 'sutezerifu', 'yurameku_hidama', 'hitoyasumi']),
+  S('breaker', 'shikkui', 'regenerator', 'battle_vest', 'いじっぱり', 'HA', ['masshigura', 'urameshi_konbou', 'mochimono_otoshi', 'shinobiyori']),
+  S('wall', 'shikkui', 'thick_fat', 'moss', 'わんぱく', 'HB', ['ukiishi_wana', 'dosshiri_press', 'yurameku_hidama', 'hitoyasumi']),
+  S('wall', 'shikkui', 'regenerator', 'covert_cloak', 'しんちょう', 'HD', ['urameshi_konbou', 'mochimono_otoshi', 'hiebie_kiri', 'hitoyasumi']),
+
+  // ---- アケミコ（炎妖・きよめのほのお／マジガ: 厚底悪巧み／スカーフ／眼鏡／珠）----
+  S('sweeper', 'akemiko', 'purifying_flame', 'heavy_boots', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen']),
+  S('sweeper', 'akemiko', 'purifying_flame', 'one_scarf', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'shakunetsu_hou', 'torikaekko']),
+  S('breaker', 'akemiko', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'komorebi_dama', 'kokoro_oonami']),
+  S('breaker', 'akemiko', 'purifying_flame', 'one_glasses', 'ひかえめ', 'CS', ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'kokoro_oonami']),
+
+  // ---- オウゴンキ（鋼霊・こがねのまもり: スカーフ／眼鏡／残飯悪巧み／隠密／ゴツメ）----
+  S('sweeper', 'ougonki', 'golden_guard', 'one_scarf', 'おくびょう', 'CS', ['kogane_ame', 'obake_dama', 'touki_hadou', 'torikaekko']),
+  S('breaker', 'ougonki', 'golden_guard', 'one_glasses', 'ひかえめ', 'HC', ['kogane_ame', 'obake_dama', 'ikazuchi_ya', 'torikaekko']),
+  S('sweeper', 'ougonki', 'golden_guard', 'moss', 'ずぶとい', 'HB', ['hisohiso_sakusen', 'kogane_ame', 'obake_dama', 'hitoyasumi']),
+  S('wall', 'ougonki', 'golden_guard', 'covert_cloak', 'ずぶとい', 'HB', ['hisohiso_sakusen', 'giniro_beam', 'obake_dama', 'hitoyasumi']),
+  S('breaker', 'ougonki', 'golden_guard', 'heavy_boots', 'おくびょう', 'CS', ['kogane_ame', 'obake_dama', 'shibire_nami', 'hitoyasumi']),
+
+  // ---- シデンカ（電氷・エレキメイカー／かちき: 厚底／スカーフ／眼鏡／襷）----
+  S('pivot', 'shidenka', 'electric_surge', 'heavy_boots', 'おくびょう', 'CS', ['inazuma_gaeri', 'raihyou_yaiba', 'ikazuchi_ya', 'koori_tsubute']),
+  S('sweeper', 'shidenka', 'electric_surge', 'one_glasses', 'おくびょう', 'CS', ['raihyou_yaiba', 'ooikazuchi', 'inazuma_gaeri', 'shimikomu_reiki']),
+  S('sweeper', 'shidenka', 'competitive', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'reiki_beam', 'inazuma_gaeri', 'shimikomu_reiki']),
+  S('sweeper', 'shidenka', 'electric_surge', 'endure_sash', 'おくびょう', 'CS', ['hisohiso_sakusen', 'raihyou_yaiba', 'ikazuchi_ya', 'koori_tsubute']),
+
+  // ---- サソリオン（地悪・ポイズンヒール: どくどくだま4型）----
+  S('wall', 'sasorion', 'poison_heal', 'poison_orb', 'わんぱく', 'HB', ['ooyure', 'mochimono_otoshi', 'gacchiri_guard', 'migawari_ningyou']),
+  S('pivot', 'sasorion', 'poison_heal', 'poison_orb', 'しんちょう', 'HD', ['ukiishi_wana', 'ooyure', 'hirahira_gaeri', 'gacchiri_guard']),
+  S('sweeper', 'sasorion', 'poison_heal', 'poison_orb', 'ようき', 'AS', ['isami_mai', 'ooyure', 'mochimono_otoshi', 'migawari_ningyou']),
+
+  // ---- マホロバ（鋼超・サイコメイカー: 眼鏡／スカーフ／トリル／瞑想）----
+  S('breaker', 'mahoroba', 'psychic_surge', 'one_glasses', 'ひかえめ', 'HC', ['yume_hadou', 'giniro_beam', 'tsukiakari_hou', 'touki_hadou']),
+  S('lead', 'mahoroba', 'psychic_surge', 'moss', 'れいせい', 'HC', ['sakasama_heya', 'yume_hadou', 'giniro_beam', 'hitoyasumi']),
+  S('sweeper', 'mahoroba', 'psychic_surge', 'one_scarf', 'おくびょう', 'CS', ['yume_hadou', 'giniro_beam', 'tsukiakari_hou', 'torikaekko']),
+  S('wall', 'mahoroba', 'psychic_surge', 'heavy_boots', 'ずぶとい', 'HB', ['fukai_kokyuu', 'yume_hadou', 'giniro_beam', 'hitoyasumi']),
+
+  // ---- バクガン（岩炎・どしょく／ハードロック: 鉢巻／チョッキ／厚底ステロ／剣舞）----
+  S('breaker', 'bakugan', 'earth_eater', 'one_band', 'いじっぱり', 'HA', ['togari_iwa', 'hidaruma_tackle', 'ooyure', 'ishitsubute_gatling']),
+  S('wall', 'bakugan', 'earth_eater', 'heavy_boots', 'わんぱく', 'HB', ['ukiishi_wana', 'yakeishi_nage', 'ooyure', 'ishitsubute_gatling']),
+  S('breaker', 'bakugan', 'earth_eater', 'battle_vest', 'いじっぱり', 'HA', ['gake_kuzushi', 'hidaruma_tackle', 'ooyure', 'ishitsubute_gatling']),
+  S('sweeper', 'bakugan', 'solid_rock', 'weakness_policy', 'いじっぱり', 'HA', ['isami_mai', 'gake_kuzushi', 'hidaruma_tackle', 'ishitsubute_gatling']),
+
+  // ---- バンジャク（超岩・じゅうりょくば: 残飯HB／オボンHD／ゴツメトリル）----
+  S('lead', 'banjaku', 'gravity_field', 'moss', 'ずぶとい', 'HB', ['ukiishi_wana', 'houseki_beam', 'sutezerifu', 'hitoyasumi']),
+  S('wall', 'banjaku', 'gravity_field', 'spike_helmet', 'ずぶとい', 'HB', ['sakasama_heya', 'daichi_unari', 'sutezerifu', 'hitoyasumi']),
+  S('pivot', 'banjaku', 'gravity_field', 'eject_button', 'おだやか', 'HD', ['ukiishi_wana', 'kokoro_oonami', 'sutezerifu', 'hitoyasumi']),
+
+  // ---- ツンドラ（地氷・ちからずく／厚い脂肪: 珠重力エース／鉢巻／チョッキ／スカーフ）----
+  S('breaker', 'tsundora', 'sheer_force', 'power_orb', 'いじっぱり', 'HA', ['daijishin_crash', 'hyouga_otoshi', 'togari_iwa', 'subayai_tsurara']),
+  S('breaker', 'tsundora', 'thick_fat', 'one_band', 'いじっぱり', 'HA', ['daijishin_crash', 'hyouga_otoshi', 'subayai_tsurara', 'togari_iwa']),
+  S('breaker', 'tsundora', 'thick_fat', 'battle_vest', 'いじっぱり', 'HA', ['ooyure', 'hyouga_otoshi', 'subayai_tsurara', 'togari_iwa']),
+  S('sweeper', 'tsundora', 'sheer_force', 'one_scarf', 'ようき', 'AS', ['daijishin_crash', 'hyouga_otoshi', 'togari_iwa', 'ryuu_tosshin']),
+
+  // ---- ヤブサメ（水龍・スナイパー／すいすい: ピントレンズ急所／眼鏡／スカーフ／雨珠）----
+  S('sweeper', 'yabusame', 'sniper', 'crit_lens', 'おくびょう', 'CS', ['neraisumashi', 'itten_nerai', 'hoshifuru_ryuu', 'reiki_beam']),
+  S('breaker', 'yabusame', 'sniper', 'one_glasses', 'おくびょう', 'CS', ['itten_nerai', 'hoshifuru_ryuu', 'reiki_beam', 'kururin_turn']),
+  S('sweeper', 'yabusame', 'sniper', 'one_scarf', 'おくびょう', 'CS', ['itten_nerai', 'ryuu_todoroki', 'reiki_beam', 'kururin_turn']),
+  S('sweeper', 'yabusame', 'swift_swim', 'power_orb', 'ひかえめ', 'CS', ['suiryuu_hou', 'itten_nerai', 'hoshifuru_ryuu', 'reiki_beam']),
+
+  // ---- サカマキ（草龍・あまのじゃく: スカーフ／チョッキ／残飯みがやど／珠）----
+  S('sweeper', 'sakamaki', 'contrary', 'one_scarf', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'daichi_unari']),
+  S('breaker', 'sakamaki', 'contrary', 'battle_vest', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'daichi_unari']),
+  S('sweeper', 'sakamaki', 'contrary', 'moss', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'migawari_ningyou', 'suitori_tane']),
+  S('sweeper', 'sakamaki', 'contrary', 'power_orb', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'daichi_unari']),
+
+  // ---- ゴウリキ（闘悪・あまのじゃく／こんじょう: チョッキ／鉢巻／スカーフ／火炎玉）----
+  S('breaker', 'gouriki', 'contrary', 'battle_vest', 'いじっぱり', 'HA', ['gyakufuu_kairiki', 'mochimono_otoshi', 'dashinuki_attack', 'hyouga_otoshi']),
+  S('breaker', 'gouriki', 'contrary', 'one_band', 'いじっぱり', 'HA', ['gyakufuu_kairiki', 'mochimono_otoshi', 'dashinuki_attack', 'shunkan_jab']),
+  S('sweeper', 'gouriki', 'contrary', 'one_scarf', 'ようき', 'AS', ['gyakufuu_kairiki', 'zenryoku_randa', 'mochimono_otoshi', 'hyouga_otoshi']),
+
+  // ---- レンブキ（氷闘・スキルリンク: 襷／鉢巻／スカーフ／珠剣舞）----
+  S('sweeper', 'renbuki', 'skill_link', 'endure_sash', 'ようき', 'AS', ['tsurara_renda', 'gorengeki', 'iwadama_rensha', 'shunkan_jab']),
+  S('breaker', 'renbuki', 'skill_link', 'one_band', 'ようき', 'AS', ['tsurara_renda', 'gorengeki', 'iwadama_rensha', 'subayai_tsurara']),
+  S('sweeper', 'renbuki', 'skill_link', 'power_orb', 'ようき', 'AS', ['isami_mai', 'tsurara_renda', 'gorengeki', 'subayai_tsurara']),
+
+  // ---- サザエキ（水岩・がんじょう／スキルリンク: 白ハーブ物理／白ハーブ特殊／王者の印系珠）----
+  S('sweeper', 'sazaeki', 'sturdy', 'white_herb', 'いじっぱり', 'AS', ['kara_yaburi', 'mizukiri_yaiba', 'iwadama_rensha', 'tsurara_renda']),
+  S('sweeper', 'sazaeki', 'skill_link', 'white_herb', 'ようき', 'AS', ['kara_yaburi', 'iwadama_rensha', 'tsurara_renda', 'shibuki_dash']),
+  S('sweeper', 'sazaeki', 'sturdy', 'white_herb', 'ひかえめ', 'CS', ['kara_yaburi', 'suiryuu_hou', 'houseki_beam', 'reiki_beam']),
+
+  // ---- ツクモビナ（霊妖・ばけのかわ: 珠剣舞／ゴツメトリル／オボン鬼火／鉢巻）----
+  S('sweeper', 'tsukumobina', 'disguise', 'power_orb', 'ようき', 'AS', ['isami_mai', 'otenba_rush', 'urameshi_konbou', 'shinobiyori']),
+  S('lead', 'tsukumobina', 'disguise', 'red_card', 'ようき', 'AS', ['sakasama_heya', 'otenba_rush', 'shinobiyori', 'yurameku_hidama']),
+  S('breaker', 'tsukumobina', 'disguise', 'one_band', 'いじっぱり', 'AS', ['otenba_rush', 'urameshi_konbou', 'shinobiyori', 'mochimono_otoshi']),
+  S('pivot', 'tsukumobina', 'disguise', 'moss', 'いじっぱり', 'HA', ['yurameku_hidama', 'otenba_rush', 'shinobiyori', 'mouichido']),
+
+  // ---- ヤタトリ（超飛・マジックミラー: 厚底捨て台詞／壁貼り／眼鏡／ゴツメ瞑想）----
+  S('pivot', 'yatatori', 'magic_bounce', 'heavy_boots', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'sutezerifu', 'hane_tatamu']),
+  S('wall', 'yatatori', 'magic_bounce', 'spike_helmet', 'ずぶとい', 'HB', ['fukai_kokyuu', 'kokoro_oonami', 'tsukiakari_hou', 'hane_tatamu']),
+  S('lead', 'yatatori', 'magic_bounce', 'long_clay', 'おくびょう', 'CS', ['kagami_tobari', 'nijiiro_tobari', 'sutezerifu', 'kokoro_oonami']),
+  S('breaker', 'yatatori', 'magic_bounce', 'one_glasses', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'shakunetsu_hou', 'torikaekko']),
+
+  // ---- レップウ（虫龍・加速／すりぬけ: 珠まもる加速／襷悪巧み／眼鏡すりぬけ）----
+  S('sweeper', 'reppuu', 'speed_boost', 'power_orb', 'ひかえめ', 'CS', ['gacchiri_guard', 'bunbun_chorus', 'hoshifuru_ryuu', 'homura_ibuki']),
+  S('sweeper', 'reppuu', 'speed_boost', 'endure_sash', 'おくびょう', 'CS', ['hisohiso_sakusen', 'bunbun_chorus', 'ryuu_todoroki', 'homura_ibuki']),
+  S('breaker', 'reppuu', 'infiltrator', 'one_glasses', 'おくびょう', 'CS', ['bunbun_chorus', 'hoshifuru_ryuu', 'homura_ibuki', 'hirahira_gaeri']),
+
+  // ---- ボルドグ（電地・蓄電／すなかき: チョッキ／スカーフ／ステロ襷／砂珠）----
+  S('pivot', 'borudogu', 'volt_absorb', 'battle_vest', 'ようき', 'AS', ['ooyure', 'inazuma_gaeri', 'raikou_tosshin', 'hyouga_otoshi']),
+  S('lead', 'borudogu', 'volt_absorb', 'endure_sash', 'ようき', 'AS', ['ukiishi_wana', 'ooyure', 'inazuma_gaeri', 'togari_iwa']),
+  S('sweeper', 'borudogu', 'sand_rush', 'power_orb', 'いじっぱり', 'AS', ['ooyure', 'raikou_tosshin', 'hyouga_otoshi', 'togari_iwa']),
+  S('pivot', 'borudogu', 'volt_absorb', 'heavy_boots', 'おくびょう', 'CS', ['daichi_unari', 'ikazuchi_ya', 'inazuma_gaeri', 'reiki_beam']),
+
+  // ---- アオガネ（草鋼・グラスメイカー／鉄の棘: 残飯HB／チョッキHA／鉢巻スライダー／ゴツメ）----
+  S('wall', 'aogane', 'grassy_surge', 'moss', 'わんぱく', 'HB', ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'mochimono_otoshi']),
+  S('breaker', 'aogane', 'grassy_surge', 'one_band', 'いじっぱり', 'HA', ['wakaba_slash', 'taiboku_otoshi', 'kanazuchi_uchi', 'hirahira_gaeri']),
+  S('pivot', 'aogane', 'grassy_surge', 'battle_vest', 'いじっぱり', 'HA', ['wakaba_slash', 'kanazuchi_uchi', 'mochimono_otoshi', 'hirahira_gaeri']),
+  S('wall', 'aogane', 'iron_barbs', 'spike_helmet', 'わんぱく', 'HB', ['ukiishi_wana', 'suitori_tane', 'dosshiri_press', 'mochimono_otoshi']),
+
+  // ---- ニエガマ（炎水・貯水／もらいび: チョッキ／厚底鬼火／眼鏡／残飯）----
+  S('pivot', 'niegama', 'water_absorb', 'battle_vest', 'ひかえめ', 'HC', ['yuge_bakuhatsu', 'homura_ibuki', 'kururin_turn', 'daichi_unari']),
+  S('breaker', 'niegama', 'water_absorb', 'one_glasses', 'ひかえめ', 'HC', ['suiryuu_hou', 'shakunetsu_hou', 'daichi_unari', 'reiki_beam']),
+  S('wall', 'niegama', 'flash_fire', 'heavy_boots', 'ずぶとい', 'HB', ['yuge_bakuhatsu', 'yurameku_hidama', 'kururin_turn', 'homura_ibuki']),
+  S('wall', 'niegama', 'water_absorb', 'moss', 'おだやか', 'HD', ['yuge_bakuhatsu', 'homura_ibuki', 'kururin_turn', 'migawari_ningyou']),
+
+  // ---- トリカブ（悪毒・再生力／威嚇: 厚底HD／ゴツメHB／チョッキ／スカーフトリック）----
+  S('wall', 'torikabu', 'regenerator', 'heavy_boots', 'しんちょう', 'HD', ['mochimono_otoshi', 'doku_oonadare', 'sutezerifu', 'doku_togemaki']),
+  S('wall', 'torikabu', 'intimidate', 'spike_helmet', 'わんぱく', 'HB', ['mochimono_otoshi', 'yurameku_hidama', 'sutezerifu', 'mouichido']),
+  S('pivot', 'torikabu', 'regenerator', 'battle_vest', 'いじっぱり', 'HA', ['mochimono_otoshi', 'doku_oonadare', 'sakatedori', 'doku_dango']),
+  S('pivot', 'torikabu', 'intimidate', 'one_scarf', 'ようき', 'AS', ['mochimono_otoshi', 'doku_oonadare', 'sutezerifu', 'torikaekko']),
+
+  // ---- ルリバナ（氷妖・雪降らし／雪かき: 粘土壁／襷壁／眼鏡雪かき）----
+  S('lead', 'ruribana', 'snow_warning', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'shimikomu_reiki', 'tsukiakari_hou', 'mouichido']),
+  S('lead', 'ruribana', 'snow_warning', 'endure_sash', 'おくびょう', 'CS', ['nijiiro_tobari', 'yuki_ooarashi', 'tsukiakari_hou', 'sutezerifu']),
+  S('sweeper', 'ruribana', 'slush_rush', 'one_glasses', 'おくびょう', 'CS', ['yuki_ooarashi', 'tsukiakari_hou', 'shimikomu_reiki', 'reiki_beam']),
+
+  // ---- イロドリ（無飛・へんげんじざい: スカーフ／珠両刀／鉢巻とんぼ／襷ステロ毒菱）----
+  S('sweeper', 'irodori', 'protean', 'one_scarf', 'むじゃき', 'AS', ['hirahira_gaeri', 'zenryoku_randa', 'reiki_beam', 'homura_ibuki']),
+  S('breaker', 'irodori', 'protean', 'power_orb', 'むじゃき', 'CS', ['reiki_beam', 'homura_ibuki', 'kusabana_arashi', 'hirahira_gaeri']),
+  S('breaker', 'irodori', 'protean', 'one_band', 'ようき', 'AS', ['hirahira_gaeri', 'hayabusa_otoshi', 'zenryoku_randa', 'ooyure']),
+  S('lead', 'irodori', 'protean', 'endure_sash', 'ようき', 'AS', ['ukiishi_wana', 'doku_togemaki', 'hirahira_gaeri', 'mouichido']),
+
+  // ---- グレンオウ（龍炎・マルスケ／うかぶからだ・新600族: 厚底竜舞／眼鏡／鉢巻神速／ゴツメ鬼火／弱保）----
+  S('sweeper', 'gurenou', 'multiscale', 'heavy_boots', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'ooyure', 'hane_tatamu']),
+  S('breaker', 'gurenou', 'multiscale', 'one_band', 'いじっぱり', 'AS', ['hidaruma_tackle', 'ryuu_tsumeato', 'ooyure', 'hayate_gotoku']),
+  S('breaker', 'gurenou', 'levitate', 'one_glasses', 'おくびょう', 'CS', ['hoshifuru_ryuu', 'shakunetsu_hou', 'homura_ibuki', 'ooyure']),
+  S('wall', 'gurenou', 'multiscale', 'spike_helmet', 'ずぶとい', 'HB', ['yurameku_hidama', 'homura_ibuki', 'oiharai_koe', 'hane_tatamu']),
+  S('sweeper', 'gurenou', 'multiscale', 'weakness_policy', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'hayate_gotoku', 'ooyure']),
+  S('pivot', 'gurenou', 'levitate', 'battle_vest', 'ひかえめ', 'HC', ['hoshifuru_ryuu', 'shakunetsu_hou', 'ooyure', 'hayate_gotoku']),
+
+  // ---- ムクロリュ（龍霊・すりぬけ／クリアボディ・新600族: 眼鏡／鉢巻／厚底鬼火祟り目／竜舞珠／壁）----
+  S('breaker', 'mukuroryu', 'infiltrator', 'one_glasses', 'おくびょう', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'homura_ibuki', 'hirahira_gaeri']),
+  S('breaker', 'mukuroryu', 'clear_body', 'one_band', 'ようき', 'AS', ['futamata_shippo', 'urameshi_konbou', 'hirahira_gaeri', 'homura_ibuki']),
+  S('sweeper', 'mukuroryu', 'infiltrator', 'heavy_boots', 'おくびょう', 'CS', ['yurameku_hidama', 'hitodama_asobi', 'hoshifuru_ryuu', 'hirahira_gaeri']),
+  S('sweeper', 'mukuroryu', 'clear_body', 'power_orb', 'ようき', 'AS', ['ten_ni_noboru_mai', 'futamata_shippo', 'urameshi_konbou', 'homura_ibuki']),
+  S('pivot', 'mukuroryu', 'infiltrator', 'one_scarf', 'むじゃき', 'CS', ['obake_dama', 'hoshifuru_ryuu', 'ikazuchi_ya', 'hirahira_gaeri']),
+  S('lead', 'mukuroryu', 'infiltrator', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'yurameku_hidama', 'sutezerifu', 'hitodama_asobi']),
+
+  // ---- コクヨウ（悪岩・すなおこし／天然・新600族: チョッキ／鉢巻／残飯ステロ／弱保竜舞／天然HB）----
+  S('weather', 'kokuyou', 'sand_stream', 'battle_vest', 'いじっぱり', 'HA', ['mochimono_otoshi', 'togari_iwa', 'ooyure', 'reiki_beam']),
+  S('breaker', 'kokuyou', 'sand_stream', 'one_band', 'いじっぱり', 'HA', ['mochimono_otoshi', 'inochigake_zutsuki', 'ooyure', 'gake_kuzushi']),
+  S('wall', 'kokuyou', 'sand_stream', 'moss', 'しんちょう', 'HD', ['ukiishi_wana', 'mochimono_otoshi', 'gake_kuzushi', 'oiharai_koe']),
+  S('sweeper', 'kokuyou', 'sand_stream', 'weakness_policy', 'ようき', 'AS', ['ten_ni_noboru_mai', 'mochimono_otoshi', 'togari_iwa', 'ooyure']),
+  S('wall', 'kokuyou', 'unaware', 'spike_helmet', 'わんぱく', 'HB', ['ukiishi_wana', 'mochimono_otoshi', 'gake_kuzushi', 'oiharai_koe']),
+  S('breaker', 'kokuyou', 'sand_stream', 'heavy_boots', 'ゆうかん', 'HA', ['mochimono_otoshi', 'togari_iwa', 'homura_ibuki', 'reiki_beam']),
+
+  // ---- ヌエガミ（悪妖・いたずらごころ／適応力・環境トップメタ候補: 7つの完全異なる型で型誤認を誘う）----
+  S('sweeper', 'nuegami', 'adaptability', 'power_orb', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hisohiso_sakusen', 'hirahira_gaeri']),
+  S('breaker', 'nuegami', 'adaptability', 'one_glasses', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hirahira_gaeri', 'torikaekko']),
+  S('breaker', 'nuegami', 'adaptability', 'one_band', 'ようき', 'AS', ['yamiyo_mai', 'otenba_rush', 'dashinuki_attack', 'hirahira_gaeri']),
+  S('sweeper', 'nuegami', 'adaptability', 'one_scarf', 'おくびょう', 'CS', ['yamiyo_mai', 'tsukiakari_hou', 'hirahira_gaeri', 'torikaekko']),
+  S('sweeper', 'nuegami', 'adaptability', 'endure_sash', 'ようき', 'AS', ['isami_mai', 'yamiyo_mai', 'otenba_rush', 'dashinuki_attack']),
+  S('pivot', 'nuegami', 'prankster', 'heavy_boots', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'shibire_nami', 'yamiyo_mai']),
+  S('lead', 'nuegami', 'prankster', 'long_clay', 'おくびょう', 'CS', ['nijiiro_tobari', 'sutezerifu', 'mouichido', 'yamiyo_mai']),
+
+  // ---- 新環境上位常連の追加型バリエーション（全トップメタ種族 6 型・4 持ち物以上確保）----
+  S('wall', 'aogane', 'grassy_surge', 'heavy_boots', 'しんちょう', 'HD', ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'hirahira_gaeri']),
+  S('wall', 'aogane', 'grassy_surge', 'covert_cloak', 'わんぱく', 'HB', ['ukiishi_wana', 'wakaba_slash', 'suitori_tane', 'dosshiri_press']),
+  S('breaker', 'aogane', 'grassy_surge', 'power_orb', 'いじっぱり', 'HA', ['wakaba_slash', 'taiboku_otoshi', 'kanazuchi_uchi', 'mochimono_otoshi']),
+
+  S('wall', 'wadatsumi', 'unaware', 'red_card', 'わんぱく', 'HB', ['yuge_bakuhatsu', 'dosshiri_press', 'hiebie_kiri', 'hane_tatamu']),
+  S('pivot', 'wadatsumi', 'intimidate', 'eject_button', 'ずぶとい', 'HB', ['yuge_bakuhatsu', 'kururin_turn', 'oiharai_koe', 'hane_tatamu']),
+
+  S('pivot', 'shikkui', 'regenerator', 'eject_button', 'わんぱく', 'HB', ['mochimono_otoshi', 'sutezerifu', 'yurameku_hidama', 'hitoyasumi']),
+  S('breaker', 'shikkui', 'thick_fat', 'one_band', 'いじっぱり', 'HA', ['masshigura', 'urameshi_konbou', 'mochimono_otoshi', 'shinobiyori']),
+
+  S('wall', 'kurageno', 'levitate', 'heavy_boots', 'ずぶとい', 'HB', ['moudoku_shio', 'doku_dango', 'doku_togemaki', 'hitoyasumi']),
+  S('sweeper', 'kurageno', 'levitate', 'power_orb', 'ひかえめ', 'HC', ['moudoku_shio', 'suiryuu_hou', 'reiki_beam', 'shizuku_uchi']),
+
+  S('wall', 'ougonki', 'golden_guard', 'spike_helmet', 'ずぶとい', 'HB', ['kogane_ame', 'obake_dama', 'shibire_nami', 'hitoyasumi']),
+  S('sweeper', 'ougonki', 'golden_guard', 'power_orb', 'おくびょう', 'CS', ['hisohiso_sakusen', 'kogane_ame', 'obake_dama', 'touki_hadou']),
+
+  S('pivot', 'akemiko', 'purifying_flame', 'moss', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'tsukiyo_iyashi', 'mouichido']),
+  S('sweeper', 'akemiko', 'magic_guard', 'endure_sash', 'おくびょう', 'CS', ['hisohiso_sakusen', 'homura_odori', 'tsukiakari_hou', 'komorebi_dama']),
+
+  S('wall', 'torikabu', 'regenerator', 'moss', 'しんちょう', 'HD', ['mochimono_otoshi', 'doku_oonadare', 'yurameku_hidama', 'sutezerifu']),
+  S('pivot', 'torikabu', 'intimidate', 'eject_button', 'わんぱく', 'HB', ['mochimono_otoshi', 'sutezerifu', 'doku_togemaki', 'mouichido']),
+
+  S('sweeper', 'borudogu', 'volt_absorb', 'one_scarf', 'ようき', 'AS', ['ooyure', 'inazuma_gaeri', 'raikou_tosshin', 'hyouga_otoshi']),
+  S('breaker', 'borudogu', 'volt_absorb', 'one_band', 'いじっぱり', 'AS', ['ooyure', 'raikou_tosshin', 'hyouga_otoshi', 'togari_iwa']),
+
+  S('sweeper', 'niegama', 'water_absorb', 'power_orb', 'ひかえめ', 'HC', ['yuge_bakuhatsu', 'shakunetsu_hou', 'daichi_unari', 'reiki_beam']),
+  S('pivot', 'niegama', 'flash_fire', 'spike_helmet', 'ずぶとい', 'HB', ['yuge_bakuhatsu', 'homura_ibuki', 'kururin_turn', 'yurameku_hidama']),
+
+  S('wall', 'yatatori', 'magic_bounce', 'moss', 'おだやか', 'HD', ['kokoro_oonami', 'tsukiakari_hou', 'sutezerifu', 'hane_tatamu']),
+  S('sweeper', 'yatatori', 'magic_bounce', 'one_scarf', 'おくびょう', 'CS', ['kokoro_oonami', 'tsukiakari_hou', 'shakunetsu_hou', 'torikaekko']),
+
+  S('sweeper', 'tsukumobina', 'disguise', 'endure_sash', 'ようき', 'AS', ['isami_mai', 'otenba_rush', 'urameshi_konbou', 'shinobiyori']),
+  S('sweeper', 'tsukumobina', 'disguise', 'clear_berry', 'いじっぱり', 'AS', ['isami_mai', 'otenba_rush', 'kagenui_no_ya', 'shinobiyori']),
+
+  S('sweeper', 'shidenka', 'electric_surge', 'power_orb', 'おくびょう', 'CS', ['raihyou_yaiba', 'ikazuchi_ya', 'inazuma_gaeri', 'koori_tsubute']),
+  S('pivot', 'shidenka', 'electric_surge', 'battle_vest', 'おくびょう', 'CS', ['inazuma_gaeri', 'raihyou_yaiba', 'ikazuchi_ya', 'shimikomu_reiki']),
+
+  S('sweeper', 'sakamaki', 'contrary', 'endure_sash', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'homura_ibuki', 'daichi_unari']),
+  S('pivot', 'sakamaki', 'contrary', 'heavy_boots', 'おくびょう', 'CS', ['kusabana_arashi', 'hoshifuru_ryuu', 'shibire_nami', 'suitori_tane']),
+
+  S('sweeper', 'yabusame', 'sniper', 'heavy_boots', 'おくびょう', 'CS', ['neraisumashi', 'itten_nerai', 'hoshifuru_ryuu', 'kururin_turn']),
+  S('pivot', 'yabusame', 'sniper', 'battle_vest', 'ひかえめ', 'HC', ['itten_nerai', 'ryuu_todoroki', 'reiki_beam', 'kururin_turn']),
+
+  S('pivot', 'irodori', 'protean', 'heavy_boots', 'むじゃき', 'AS', ['hirahira_gaeri', 'inazuma_gaeri', 'reiki_beam', 'homura_ibuki']),
+  S('sweeper', 'irodori', 'protean', 'one_glasses', 'おくびょう', 'CS', ['reiki_beam', 'homura_ibuki', 'kusabana_arashi', 'inazuma_gaeri']),
+
+  S('wall', 'mahoroba', 'psychic_surge', 'spike_helmet', 'ずぶとい', 'HB', ['ukiishi_wana', 'yume_hadou', 'giniro_beam', 'hitoyasumi']),
+  S('breaker', 'mahoroba', 'psychic_surge', 'battle_vest', 'ひかえめ', 'HC', ['yume_hadou', 'giniro_beam', 'tsukiakari_hou', 'touki_hadou']),
 ];

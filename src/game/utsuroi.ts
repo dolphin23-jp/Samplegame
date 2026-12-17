@@ -15,6 +15,7 @@ import type { SpeciesData } from '../data/schema';
 import { SPECIES } from '../data/species';
 import { TSUWAMONO_DEX } from '../data/speciesTsuwamono';
 import { TSUWAMONO2_DEX } from '../data/speciesTsuwamono2';
+import { NEW_ERA_DEX } from '../data/speciesNewEra';
 import { TOKOHARU_RUINS_WILD_POOL, tokoharuDeepLegends } from '../data/tokoharuObtain';
 import type { Facing, SaveData } from '../save/save';
 import type { EncSlot } from '../world/types';
@@ -119,6 +120,8 @@ export const FOSSIL_LEVEL = 25;
 export const TSUWAMONO_FLOOR = 40;
 /** つわもの 第2陣（#388〜#393。6 種）が 出はじめる 階 */
 export const TSUWAMONO2_FLOOR = 50;
+/** 新環境 30 傑（#394〜#423。30 種）が 出はじめる 階 */
+export const NEW_ERA_FLOOR = 60;
 /** つわもの枠の 出やすさ（ほかの 枠の 重みと おなじ ものさし） */
 export const TSUWAMONO_WEIGHT = 3;
 /** 最初の 3 匹の 系統（野生には 出さない） */
@@ -215,6 +218,11 @@ export function floorEncounters(seed: number, floor: number, rule: UtsuroiRule):
   if (floor >= TSUWAMONO2_FLOOR) {
     const tw2Rng = seededRng(mixSeed(seed, floor, 0x75a1));
     out.push({ species: TSUWAMONO2_DEX[Math.floor(tw2Rng() * TSUWAMONO2_DEX.length)], min: max, max, weight: TSUWAMONO_WEIGHT });
+  }
+  // 新環境 30 傑枠（60 階から。既存の 枠の 乱数を ずらさない 別シード）
+  if (floor >= NEW_ERA_FLOOR) {
+    const neRng = seededRng(mixSeed(seed, floor, 0x75a2));
+    out.push({ species: NEW_ERA_DEX[Math.floor(neRng() * NEW_ERA_DEX.length)], min: max, max, weight: TSUWAMONO_WEIGHT });
   }
   return out;
 }

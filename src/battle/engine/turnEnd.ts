@@ -46,7 +46,7 @@ export function endOfTurn(b: Battle): void {
     if (!c || isFainted(c.mon)) continue;
     const it = c.mon.item ? ITEMS[c.mon.item] : undefined;
     // わかばのにわ: 地面に いる モンスターは 1/16 かいふく
-    if (b.field.terrain?.id === 'grassy' && grounded(c) && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 16)))) b.msg(`${b.nameOf(c)}は わかばの めぐみで かいふくした！`);
+    if (b.field.terrain?.id === 'grassy' && grounded(c, b) && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 16)))) b.msg(`${b.nameOf(c)}は わかばの めぐみで かいふくした！`);
     if (it?.held === 'leftovers' && heal(b, c, Math.max(1, Math.floor(c.stats.hp / 16)))) { b.revealItem(c); b.msg(`${b.nameOf(c)}は いやしのこけで すこし かいふくした。`); }
     // やどりぎ
     if (c.v.leechSeed) {
@@ -115,6 +115,7 @@ export function endOfTurn(b: Battle): void {
     endSideV2(b, s);
   }
   if (b.field.trickRoom > 0 && --b.field.trickRoom === 0) b.msg('ゆがんだ くうかんが もとに もどった！');
+  if (b.field.gravity && b.field.gravity > 0 && --b.field.gravity === 0) b.msg('じゅうりょくが もとに もどった！');
   const tr = b.field.terrain;
   if (tr && --tr.turns <= 0) {
     b.field.terrain = null;

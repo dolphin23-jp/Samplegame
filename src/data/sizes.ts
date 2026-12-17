@@ -101,6 +101,11 @@ const OVERRIDE: Record<string, SizeClass> = {
   kageroi: 'XL',
   suigetsu: 'XL',
   kotowari: 'XL',
+  // 新環境 30 傑: 新 600 族・怪物枠は XL
+  gurenou: 'XL',
+  mukuroryu: 'XL',
+  kokuyou: 'XL',
+  nuegami: 'XL',
 };
 
 /** 種族の クラス（地方の姿は 元の 種族の クラス） */
