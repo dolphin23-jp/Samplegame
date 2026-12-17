@@ -298,7 +298,7 @@ export const RANKED_CORE_TEAMS: readonly RankedOpponentTeam[] = [
     ],
   },
 
-  // 13. エレキ・グラスフィールド展開（ゴールド〜プラチナ帯）
+  // 13. エレキ・グラスフィールド展開（マツリュウ×トウダイモリ×シマクジラ補強版）
   {
     id: 'terrain_elec_grass',
     cls: 'にわ の まもりて',
@@ -306,20 +306,20 @@ export const RANKED_CORE_TEAMS: readonly RankedOpponentTeam[] = [
     archetype: 'エレキ・グラスフィールド展開',
     sprite: 'ace_m',
     bgm: 'leader_battle',
-    rating: 1650,
+    rating: 1740,
     intro: 'いなずま と わかば の にわ、 ふたつ の ちから で おしきるぜ！',
     lose: 'にわ の けんか に まける なんて…… くそっ！',
     team: [
-      M('lead', 'naridaiko', 'electric_surge', 'battle_vest', 'ゆうかん', 'HA', ['shunkan_jab', 'raikou_tosshin', 'ooyure', 'inazuma_gaeri']),
-      M('breaker', 'nishikimori', 'grassy_surge', 'niwa_stake', 'いじっぱり', 'HA', ['taiboku_otoshi', 'ooyure', 'otenba_rush', 'isami_mai']),
-      M('wall', 'ibaragane', 'deep_root', 'moss', 'わんぱく', 'HB', ['tetsudaku_yari', 'taiboku_otoshi', 'suitori_tane', 'hinata_gochisou']),
-      M('sweeper', 'tatarabi', 'dual_craft', 'power_orb', 'せっかち', 'CS', ['raika_no_tsuchi', 'hinoko_bashiri', 'uraomote_giri', 'inazuma_gaeri']),
+      M('lead', 'naridaiko', 'electric_surge', 'endure_sash', 'ようき', 'AS', ['shunkan_jab', 'raikou_tosshin', 'ooyure', 'inazuma_gaeri']),
+      M('wall', 'matsuryu', 'regenerator', 'moss', 'わんぱく', 'HB', ['taiboku_otoshi', 'ooyure', 'ryuu_nirami', 'ukiishi_wana']),
+      M('wall', 'toudaimori', 'lightning_rod', 'battle_vest', 'ひかえめ', 'HC', ['inazuma_gaeri', 'giniro_beam', 'oonami_zabun', 'ikazuchi_ya']),
+      M('sweeper', 'tatarabi', 'dual_craft', 'heavy_boots', 'せっかち', 'CS', ['raika_no_tsuchi', 'shakunetsu_hou', 'inazuma_gaeri', 'ooyure']),
       M('sweeper', 'himeikazuchi', 'volt_absorb', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'komorebi_dama']),
-      M('sweeper', 'takiwatari', 'dual_craft', 'clear_amulet', 'むじゃき', 'AS', ['shizuku_uchi', 'mizukiri_yaiba', 'reiki_beam', 'nitou_no_mai']),
+      M('wall', 'shimakujira', 'regenerator', 'spike_helmet', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
     ],
   },
 
-  // 14. 状態異常・鬼火コントロール（ゴールド帯）
+  // 14. 状態異常・鬼火コントロール（見果てカマクラン×デンガサ×タマテガメ補強版）
   {
     id: 'status_control',
     cls: 'かげ の さくし',
@@ -327,15 +327,15 @@ export const RANKED_CORE_TEAMS: readonly RankedOpponentTeam[] = [
     archetype: '状態異常・鬼火コントロール',
     sprite: 'scientist',
     bgm: 'leader_battle',
-    rating: 1600,
+    rating: 1700,
     intro: 'やけど と どく で じわじわ と けずりきる…… それが わたしの やりかた だ。',
     lose: 'じょうたい いじょう を ものとも しない とは……！',
     team: [
-      M('lead', 'noroshigami', 'atooi', 'heavy_boots', 'おくびょう', 'CS', ['noroshiage', 'obake_dama', 'hisohiso_sakusen', 'yurameku_hidama']),
-      M('wall', 'yunohana', 'flash_fire', 'spike_helmet', 'おだやか', 'HD', ['yurameku_hidama', 'homura_ibuki', 'daichi_unari', 'hitoyasumi']),
-      M('wall', 'utsubodoku', 'regenerator', 'covert_cloak', 'おだやか', 'HD', ['moudoku_shizuku', 'doku_dango', 'daichi_unari', 'hitoyasumi']),
-      M('pivot', 'koumorigasa', 'unaware', 'full_berry', 'ずぶとい', 'HB', ['hitodama_asobi', 'yurameku_hidama', 'hane_tatamu', 'sutezerifu']),
-      M('wall', 'ryuugane', 'iron_core', 'moss', 'ひかえめ', 'HC', ['suigin_shower', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
+      M('lead', 'kamakuran_mihate', 'thick_fat', 'spike_helmet', 'わんぱく', 'HB', ['ooyure', 'hidaruma_tackle', 'yurameku_hidama', 'hitoyasumi']),
+      M('pivot', 'dengasa', 'volt_absorb', 'moss', 'おだやか', 'HD', ['inazuma_gaeri', 'doku_dango', 'doku_togemaki', 'hitoyasumi']),
+      M('wall', 'tamategame', 'magic_guard', 'heavy_boots', 'ずぶとい', 'HB', ['oonami_zabun', 'yurameku_hidama', 'fukai_kokyuu', 'hitoyasumi']),
+      M('wall', 'ryuugane', 'iron_core', 'battle_vest', 'ひかえめ', 'HC', ['suigin_shower', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
+      M('sweeper', 'kagurabi', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['hisohiso_sakusen', 'obake_dama', 'tsukiakari_hou', 'homura_ibuki']),
       M('sweeper', 'tsuchihime', 'tough_claws', 'one_scarf', 'ようき', 'AS', ['ooyure', 'otenba_rush', 'kaen_kobushi', 'togari_iwa']),
     ],
   },
@@ -564,25 +564,25 @@ const RANKED_SAMPLE_PARTIES_RAW: readonly RankedOpponentTeam[] = [
     ],
   },
 
-  // サンプル 9: 龍鋼妖ファンタジーコア対面
+  // サンプル 9: 龍鋼妖ファンタジーコア対面（蛇睨みカゲリュウ＆チョッキイカリイカ補強版）
   {
     id: 'sample_dragon_steel_fairy',
     cls: 'サンプル構築 9',
     name: 'リュウセイ',
     archetype: '龍鋼妖ファンタジーコア対面',
-    concept: '竜・鋼・妖の王道タイプ補完をカゲリュウ＆エンリュウ＋ギンヒメ＆ナギウタで固めた攻めサイクル。',
+    concept: '竜・鋼・妖の王道タイプ補完を、襷蛇睨み捨て台詞カゲリュウ・鉢巻スナハヤテ・チョッキクイタンイカリイカ・再生力ナギウタで現代化した攻めサイクル。',
     sprite: 'ace_m',
     bgm: 'champion_battle',
     rating: 1880,
     intro: 'りゅう・はがね・ようせい…… さいきょう の さんすくみ を くらえ！',
     lose: 'みごと な ほかん くずし だ…… まいった！',
     team: [
-      M('sweeper', 'kageryuu', 'levitate', 'power_orb', 'おくびょう', 'CS', ['hisohiso_sakusen', 'obake_dama', 'ryuu_todoroki', 'shakunetsu_hou']),
-      M('breaker', 'enryuu', 'bold_stance', 'clear_amulet', 'ようき', 'AS', ['ten_ni_noboru_mai', 'hidaruma_tackle', 'ryuu_tsumeato', 'ooyure']),
+      M('lead', 'kageryuu', 'levitate', 'endure_sash', 'おくびょう', 'CS', ['ryuu_nirami', 'sutezerifu', 'obake_dama', 'mochimono_otoshi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
       M('breaker', 'ginhime', 'iron_core', 'one_scarf', 'ようき', 'AS', ['tetsudaku_yari', 'otenba_rush', 'kanazuchi_uchi', 'tsukiyo_iyashi']),
       M('wall', 'kirizou', 'iron_barbs', 'spike_helmet', 'わんぱく', 'HB', ['ukiishi_wana', 'hagane_dekopin', 'hirahira_gaeri', 'dosshiri_press']),
-      M('breaker', 'ikariika', 'defiant', 'endure_sash', 'いじっぱり', 'HA', ['mizukiri_yaiba', 'hagane_dekopin', 'mochimono_otoshi', 'isami_mai']),
-      M('wall', 'nagiuta', 'sumikae', 'battle_vest', 'ひかえめ', 'HC', ['oonami_zabun', 'tsukiakari_hou', 'reiki_beam', 'shizuku_uchi']),
+      M('pivot', 'ikariika', 'defiant', 'battle_vest', 'いじっぱり', 'HA', ['mizukiri_yaiba', 'tetsukabuto_zutsuki', 'kururin_turn', 'mochimono_otoshi']),
+      M('wall', 'nagiuta', 'regenerator', 'moss', 'おだやか', 'HD', ['oonami_zabun', 'tsukiakari_hou', 'tsukiyo_iyashi', 'kururin_turn']),
     ],
   },
 
@@ -652,25 +652,25 @@ const RANKED_SAMPLE_PARTIES_RAW: readonly RankedOpponentTeam[] = [
     ],
   },
 
-  // サンプル 13: 根性＆ノーガード重装格闘ビート
+  // サンプル 13: 根性＆超高速テクニシャン格闘ビート（ミネオロシ×ツチズモウ×トウダイモリ補強版）
   {
     id: 'sample_fighting_bruisers',
     cls: 'サンプル構築 13',
     name: 'ゴウケン',
-    archetype: '根性＆ノーガード重装格闘ビート',
-    concept: '火炎玉こんじょうカナボウとノーガード必中カラクリマルを軸に、高火力物理で正面突破する格闘ビート。',
+    archetype: '根性＆超高速格闘ビート',
+    concept: 'S130 鉢巻テクニシャン猫マッパのミネオロシと火炎玉こんじょうツチズモウ・加速ヒケリを、避雷針トウダイモリ＆再生力シマクジラで支える新格闘ビート。',
     sprite: 'ace_m',
     bgm: 'champion_battle',
     rating: 1840,
     intro: 'こざかしい わざ は いらん！ まっしょうめん から ぶちぬく のみ！',
     lose: 'おれ の こんしん の いちげき を しのぐ とは…… あっぱれだ！',
     team: [
-      M('breaker', 'kanabou', 'guts', 'ember_orb', 'ようき', 'AS', ['zenryoku_randa', 'mochimono_otoshi', 'ooyure', 'togari_iwa']),
-      M('breaker', 'karakurimaru', 'no_guard', 'power_orb', 'いじっぱり', 'HA', ['zenryoku_randa', 'nagareboshi_punch', 'hagane_dekopin', 'shunkan_jab']),
+      M('breaker', 'mineoroshi', 'technician', 'one_band', 'ようき', 'AS', ['bikkuri_pachin', 'shunkan_jab', 'zenryoku_randa', 'hyouga_otoshi']),
+      M('breaker', 'tsuchizumou', 'guts', 'ember_orb', 'いじっぱり', 'HA', ['ooyure', 'zenryoku_randa', 'ikitsugi_punch', 'mochimono_otoshi']),
       M('sweeper', 'hikeri', 'speed_boost', 'clear_amulet', 'ようき', 'AS', ['zenryoku_randa', 'hidaruma_tackle', 'togari_iwa', 'gacchiri_guard']),
       M('sweeper', 'oboromusha', 'justified', 'one_scarf', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'mochimono_otoshi', 'tetsukabuto_zutsuki']),
-      M('breaker', 'nagakiba', 'strong_jaw', 'endure_sash', 'ようき', 'AS', ['garigari_kajiri', 'uzushio_kiba', 'togari_iwa', 'ten_ni_noboru_mai']),
-      M('wall', 'kagamimori', 'clear_body', 'wide_lens', 'いじっぱり', 'HA', ['nagareboshi_punch', 'otenba_rush', 'togari_iwa', 'hirameki_zutsuki']),
+      M('wall', 'toudaimori', 'lightning_rod', 'battle_vest', 'ひかえめ', 'HC', ['inazuma_gaeri', 'giniro_beam', 'oonami_zabun', 'ikazuchi_ya']),
+      M('wall', 'shimakujira', 'regenerator', 'moss', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
     ],
   },
 
@@ -718,25 +718,25 @@ const RANKED_SAMPLE_PARTIES_RAW: readonly RankedOpponentTeam[] = [
     ],
   },
 
-  // サンプル 16: 『さびつき』防御崩壊×鋼毒サイクル（リュウガネ＆カゲリュウ補強版）
+  // サンプル 16: 鋼毒サイクル（デンガサ×キリゾウ×テンクウキ×リュウガネ補強版）
   {
     id: 'sample_rust_steel_poison',
     cls: 'サンプル構築 16',
     name: 'サビオ',
-    archetype: 'さびつき防御崩壊×鋼毒サイクル',
-    concept: 'さびつきサビカブト・リュウガネ・ヤミドクで触れた相手の防御と素早さを削り、特殊カゲリュウと型破りオボロムシャで崩す鋼毒サイクル。',
+    archetype: '鋼毒サイクル（デンガサ×テンクウキ軸）',
+    concept: '蓄電デンガサ・鉄の棘キリゾウ・アナライズ鋼飛テンクウキ・くろがねのしんリュウガネの鉄壁鋼毒サイクルから、鉢巻スナハヤテ＆スカーフカグラビで制圧する。',
     sprite: 'scientist',
     bgm: 'champion_battle',
     rating: 1840,
-    intro: 'ふれれば さびる！ かたい よろい も ぼろぼろ に して やろう！',
-    lose: 'さびつき を ものとも せず きりぬける とは……！',
+    intro: 'はがね と どく の じょうさい、 うちやぶれる もの なら やぶって みろ！',
+    lose: 'はがね の サイクル を ものとも せず きりぬける とは……！',
     team: [
-      M('lead', 'sabikabuto', 'rust_coat', 'spike_helmet', 'わんぱく', 'HB', ['ukiishi_wana', 'tetsudaku_yari', 'suigin_shower', 'dosshiri_press']),
-      M('wall', 'ryuugane', 'rust_coat', 'battle_vest', 'ひかえめ', 'HC', ['suigin_shower', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
-      M('pivot', 'yamidoku', 'rust_coat', 'moss', 'しんちょう', 'HD', ['mochimono_otoshi', 'suigin_shower', 'sutezerifu', 'doku_togemaki']),
-      M('sweeper', 'kageryuu', 'levitate', 'one_glasses', 'おくびょう', 'CS', ['hisohiso_sakusen', 'obake_dama', 'ryuu_todoroki', 'shakunetsu_hou']),
-      M('sweeper', 'kagegatana', 'technician', 'power_orb', 'ようき', 'AS', ['gabutto_hitokami', 'hagane_dekopin', 'tetsudaku_yari', 'mochimono_otoshi']),
-      M('breaker', 'oboromusha', 'mold_breaker', 'endure_sash', 'ようき', 'AS', ['zenryoku_randa', 'shinobiyori', 'mochimono_otoshi', 'isami_mai']),
+      M('pivot', 'dengasa', 'volt_absorb', 'moss', 'ひかえめ', 'HC', ['inazuma_gaeri', 'doku_dango', 'oonami_zabun', 'hitoyasumi']),
+      M('lead', 'kirizou', 'iron_barbs', 'spike_helmet', 'わんぱく', 'HB', ['ukiishi_wana', 'hagane_dekopin', 'hirahira_gaeri', 'dosshiri_press']),
+      M('wall', 'tenkuuki', 'analytic', 'heavy_boots', 'ずぶとい', 'HB', ['giniro_beam', 'ikazuchi_ya', 'ookaze_uzu', 'hane_tatamu']),
+      M('wall', 'ryuugane', 'iron_core', 'battle_vest', 'ひかえめ', 'HC', ['suigin_shower', 'ryuu_todoroki', 'giniro_beam', 'dosshiri_press']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'kagurabi', 'magic_guard', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
     ],
   },
 

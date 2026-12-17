@@ -61,6 +61,9 @@ const BUCKET_META: readonly { id: ArchetypeBucketId; name: string; short: string
 function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   const id = t.id;
   const ar = t.archetype;
+  if (id === 'sleeper_dokugasa_kamakuran_sun' || id === 'sleeper_gokousou_yuagari_sun' || id === 'sleeper_yamibi_gokousou_tamate') return 'sun_sand';
+  if (id === 'sleeper_sabiwaka_dengasa_tenkuu' || id === 'sleeper_dengasa_kamakuran_ice' || id === 'sleeper_tamate_tenkuu_fortress') return 'cycle';
+  if (id === 'sleeper_mine_kine_bugaku_beat' || id === 'sleeper_hauchiwa_mizusashi_volt') return 'offense';
   if (id.startsWith('anti_') || id.startsWith('ld_antimeta') || id.startsWith('ld_sub_encore')) return 'antimeta';
   if (id.startsWith('ld_rain') || id.startsWith('rain_') || id.startsWith('weather_rain') || id === 'sample_switch_rain') return 'rain';
   if (id.startsWith('ld_snow') || id.startsWith('snow_') || id.startsWith('weather_snow') || id === 'sample_frost_venom' || id === 'sample_mihate_snow_cycle') return 'snow';

@@ -831,4 +831,184 @@ export const RANKED_EXTRA_TEAMS: readonly RankedOpponentTeam[] = [
       M('pivot', 'shinkaiou', 'intimidate', 'battle_vest', 'いじっぱり', 'HA', ['kururin_turn', 'mizukiri_yaiba', 'mochimono_otoshi', 'shibuki_dash']),
     ],
   },
+
+  // ============================================================
+  // ⑥ 新規発掘・未開拓チャレンジャー代表構築 8 選（500 構築環境 勝率 60〜71% 実証組）
+  // ============================================================
+
+  // 53. 見果てドクガサ×見果てカマクラン×ゴコウソウ重厚サイクル（対 500 構築 71.3% 実証）
+  {
+    id: 'sleeper_dokugasa_kamakuran_sun',
+    cls: 'グランドマスター',
+    name: 'カマド',
+    archetype: '見果てカマクラン×ゴコウソウ重厚サイクル',
+    concept: 'あついしぼう物理要塞の見果てカマクランと日照りチョッキゴコウソウ・再生力見果てドクガサ＆シマクジラで盤面を制圧し、スナハヤテ＆ヒメイカヅチで締める新世代サイクル。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1900,
+    intro: 'あつい まもり と ひざし の じゅんかん、 くずせる もの なら くずして みろ！',
+    lose: 'この じゅうこう サイクル を うちぬく とは…… みごと だぜ！',
+    team: [
+      M('wall', 'dokugasa_mihate', 'regenerator', 'moss', 'ずぶとい', 'HB', ['doku_dango', 'kokoro_oonami', 'hitoyasumi', 'sutezerifu']),
+      M('lead', 'kamakuran_mihate', 'thick_fat', 'spike_helmet', 'わんぱく', 'HB', ['ooyure', 'hidaruma_tackle', 'ukiishi_wana', 'hitoyasumi']),
+      M('weather', 'gokousou', 'drought', 'battle_vest', 'ひかえめ', 'HC', ['shakunetsu_hou', 'kusabana_arashi', 'daichi_unari', 'hidamari_hou']),
+      M('wall', 'shimakujira', 'regenerator', 'heavy_boots', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'himeikazuchi', 'volt_absorb', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'komorebi_dama']),
+    ],
+  },
+
+  // 54. サビワカ×蓄電デンガサ×テンクウキ新鋼毒サイクル（対 500 構築 67.3% 実証）
+  {
+    id: 'sleeper_sabiwaka_dengasa_tenkuu',
+    cls: 'グランドマスター',
+    name: 'サビネ',
+    archetype: 'サビワカ×蓄電デンガサ×テンクウキ鋼毒サイクル',
+    concept: 'さびつきクイタンのサビワカ、蓄電ボルチェンのデンガサ、アナライズ鋼飛テンクウキの 3 枚で環境上位の電気・妖・雨をシャットアウトし、ゴコウソウ＆スナハヤテ＆カグラビで制圧。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1890,
+    intro: 'さび と でんき と はがね の つばさ、 じょうしき やぶり の サイクル を みせるわ！',
+    lose: 'あたらしい かみあわせ まで 対応して くる なんて…… やるわね！',
+    team: [
+      M('pivot', 'sabiwaka', 'rust_coat', 'battle_vest', 'いじっぱり', 'HA', ['mizukiri_yaiba', 'tetsudaku_yari', 'kururin_turn', 'ooyure']),
+      M('pivot', 'dengasa', 'volt_absorb', 'moss', 'ひかえめ', 'HC', ['inazuma_gaeri', 'doku_dango', 'oonami_zabun', 'hitoyasumi']),
+      M('wall', 'tenkuuki', 'analytic', 'spike_helmet', 'ずぶとい', 'HB', ['giniro_beam', 'ikazuchi_ya', 'ukiishi_wana', 'hane_tatamu']),
+      M('weather', 'gokousou', 'drought', 'heavy_boots', 'ひかえめ', 'HC', ['shakunetsu_hou', 'kusabana_arashi', 'daichi_unari', 'hitoyasumi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'kagurabi', 'magic_guard', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
+    ],
+  },
+
+  // 55. 威嚇ヤミビ×ゴコウソウ×マジガタマテガメ炎水草スイッチ（対 500 構築 66.7% 実証）
+  {
+    id: 'sleeper_yamibi_gokousou_tamate',
+    cls: 'マスターランカー',
+    name: 'ウラシマ',
+    archetype: '威嚇ヤミビ×ゴコウソウ×マジガタマテガメ FWG',
+    concept: '威嚇捨て台詞ヤミビとマジックガード瞑想タマテガメ、日照りゴコウソウ＋避雷針トウダイモリの盤石な属性補完から、鉢巻スナハヤテ＆スカーフヒメイカヅチを通す。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1880,
+    intro: 'いかく と じょうたいいじょう むこう の 要塞、 突破 できるか ためして やる！',
+    lose: 'タマテガメ の 城 を うちくずす とは…… あっぱれだ！',
+    team: [
+      M('pivot', 'yamibi', 'intimidate', 'heavy_boots', 'わんぱく', 'HB', ['hidaruma_tackle', 'mochimono_otoshi', 'sutezerifu', 'yurameku_hidama']),
+      M('weather', 'gokousou', 'drought', 'battle_vest', 'ひかえめ', 'HC', ['shakunetsu_hou', 'kusabana_arashi', 'daichi_unari', 'hidamari_hou']),
+      M('wall', 'tamategame', 'magic_guard', 'moss', 'ずぶとい', 'HB', ['oonami_zabun', 'reiki_beam', 'fukai_kokyuu', 'hitoyasumi']),
+      M('wall', 'toudaimori', 'lightning_rod', 'spike_helmet', 'ずぶとい', 'HB', ['inazuma_gaeri', 'giniro_beam', 'oonami_zabun', 'hitoyasumi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'himeikazuchi', 'volt_absorb', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'komorebi_dama']),
+    ],
+  },
+
+  // 56. ゴコウソウ主軸・新日照りスチーム＆ユアガリ循環（対 500 構築 64.7% 実証）
+  {
+    id: 'sleeper_gokousou_yuagari_sun',
+    cls: 'マスターランカー',
+    name: 'ヨウコ',
+    archetype: 'ゴコウソウ×ユアガリ新日照り循環',
+    concept: '実測勝率トップ級のゴコウソウを軸に、H145 再生力クイタンのユアガリと葉緑素ワタヒメ・星集めカガリガ・避雷針トウダイモリで晴れとサイクルを両立する。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1860,
+    intro: 'おひさま と ゆけむり の リズム、 ついて これる かしら？',
+    lose: 'ひざし の ながれ を しっかり たちきられたわね…… おみごと！',
+    team: [
+      M('weather', 'gokousou', 'drought', 'battle_vest', 'ひかえめ', 'HC', ['shakunetsu_hou', 'kusabana_arashi', 'daichi_unari', 'hidamari_hou']),
+      M('pivot', 'yuagari', 'regenerator', 'moss', 'おだやか', 'HD', ['shakunetsu_hou', 'kururin_turn', 'hitoyasumi', 'yurameku_hidama']),
+      M('sweeper', 'watahime', 'chlorophyll', 'power_orb', 'ひかえめ', 'CS', ['kusabana_arashi', 'tsukiakari_hou', 'suitori_tane', 'tsukiyo_iyashi']),
+      M('sweeper', 'kagariga', 'star_charge', 'heavy_boots', 'おくびょう', 'CS', ['hinoko_bashiri', 'shakunetsu_hou', 'bunbun_chorus', 'habataki_mai']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('wall', 'toudaimori', 'lightning_rod', 'spike_helmet', 'ずぶとい', 'HB', ['inazuma_gaeri', 'giniro_beam', 'oonami_zabun', 'hitoyasumi']),
+    ],
+  },
+
+  // 57. S130 ミネオロシ×S128 キネウサ超高速格闘×勝気ブガクヒメ（対 500 構築 63.3% 実証）
+  {
+    id: 'sleeper_mine_kine_bugaku_beat',
+    cls: 'マスターランカー',
+    name: 'オトハ',
+    archetype: 'S130ミネオロシ×S128キネウサ超速格闘ビート',
+    concept: 'てだれ猫騙し＋先制格闘のミネオロシと S128 格闘妖キネウサ、勝気アンコのブガクヒメで高速圧殺を仕掛け、裏のトウダイモリ＆シマクジラ＆スナハヤテで受けて締める。',
+    sprite: 'ace_f',
+    bgm: 'champion_battle',
+    rating: 1850,
+    intro: 'はやさ も パンチ も ぶがく の まい も、 ぜんぶ みせて あげるわ！',
+    lose: 'さいそく の れんげき を うけとめきる なんて…… すごい！',
+    team: [
+      M('lead', 'mineoroshi', 'technician', 'endure_sash', 'ようき', 'AS', ['bikkuri_pachin', 'shunkan_jab', 'zenryoku_randa', 'hyouga_otoshi']),
+      M('sweeper', 'kineusa', 'iron_fist', 'power_orb', 'ようき', 'AS', ['shunkan_jab', 'otenba_rush', 'zenryoku_randa', 'kaen_kobushi']),
+      M('breaker', 'bugakuhime', 'competitive', 'heavy_boots', 'おくびょう', 'CS', ['tsukiakari_hou', 'doku_dango', 'hisohiso_sakusen', 'mouichido']),
+      M('wall', 'toudaimori', 'lightning_rod', 'battle_vest', 'ひかえめ', 'HC', ['inazuma_gaeri', 'giniro_beam', 'oonami_zabun', 'ikazuchi_ya']),
+      M('wall', 'shimakujira', 'regenerator', 'moss', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+    ],
+  },
+
+  // 58. 蓄電デンガサ×フリドラ原種カマクラン×テンクウキ補完（対 500 構築 61.3% 実証）
+  {
+    id: 'sleeper_dengasa_kamakuran_ice',
+    cls: 'マスターランカー',
+    name: 'ユキト',
+    archetype: '蓄電デンガサ×フリドラ原種カマクラン補完',
+    concept: 'しみこむれいき＋しゃくねつほう＋だいちのうなりで全タイプへ等倍以上を突く原種カマクランを、蓄電デンガサ＆アナライズテンクウキ＆シマクジラで支える属性補完構築。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1840,
+    intro: 'こおり と ほのお を 同時に あつかう カマクラン の ほこさき、 うけきれるか？',
+    lose: 'ぜんたい ほかん を きれいに こじあけられたな…… まいった！',
+    team: [
+      M('pivot', 'dengasa', 'volt_absorb', 'battle_vest', 'ひかえめ', 'HC', ['inazuma_gaeri', 'doku_dango', 'oonami_zabun', 'ikazuchi_ya']),
+      M('breaker', 'kamakuran', 'thick_fat', 'heavy_boots', 'ひかえめ', 'HC', ['shimikomu_reiki', 'shakunetsu_hou', 'daichi_unari', 'hitoyasumi']),
+      M('wall', 'tenkuuki', 'analytic', 'spike_helmet', 'ずぶとい', 'HB', ['giniro_beam', 'ikazuchi_ya', 'ukiishi_wana', 'hane_tatamu']),
+      M('wall', 'shimakujira', 'regenerator', 'moss', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'kagurabi', 'magic_guard', 'one_scarf', 'おくびょう', 'CS', ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami']),
+    ],
+  },
+
+  // 59. マジガタマテガメ×鋼飛テンクウキ×威嚇ヤミビ要塞サイクル（対 500 構築 60.7% 実証）
+  {
+    id: 'sleeper_tamate_tenkuu_fortress',
+    cls: 'マスターランカー',
+    name: 'ホクト',
+    archetype: 'マジガ珠タマテガメ×鋼飛テンクウキ要塞',
+    concept: '命の珠反動も毒もステロも無効のマジックガード瞑想タマテガメを、アナライズテンクウキ・威嚇チョッキヤミビ・再生力シマクジラで支えて詰ませる高耐久バランス。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1840,
+    intro: 'じょうたい いじょう も はんどう も きかない ようさい、 おとして みせろ！',
+    lose: 'ようさい の つみあがり を とめられたか…… いい しょうぶ だった！',
+    team: [
+      M('wall', 'tamategame', 'magic_guard', 'power_orb', 'ずぶとい', 'HB', ['fukai_kokyuu', 'oonami_zabun', 'reiki_beam', 'hitoyasumi']),
+      M('pivot', 'tenkuuki', 'analytic', 'heavy_boots', 'ひかえめ', 'HC', ['giniro_beam', 'ookaze_uzu', 'inazuma_gaeri', 'hane_tatamu']),
+      M('pivot', 'yamibi', 'intimidate', 'battle_vest', 'いじっぱり', 'HA', ['hidaruma_tackle', 'mochimono_otoshi', 'ooyure', 'uraomote_giri']),
+      M('wall', 'shimakujira', 'regenerator', 'moss', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
+      M('breaker', 'sunahayate', 'multiscale', 'one_band', 'ようき', 'AS', ['ooyure', 'hayabusa_otoshi', 'togari_iwa', 'hayate_gotoku']),
+      M('sweeper', 'himeikazuchi', 'volt_absorb', 'one_scarf', 'おくびょう', 'CS', ['ikazuchi_ya', 'tsukiakari_hou', 'reiki_beam', 'komorebi_dama']),
+    ],
+  },
+
+  // 60. 自信過剰ハウチワ×適応力ミズサシ×S145アシナミ超速飛行ビート（対 500 構築 59.7% 実証）
+  {
+    id: 'sleeper_hauchiwa_mizusashi_volt',
+    cls: 'マスターランカー',
+    name: 'ハヤブサ',
+    archetype: '自信過剰ハウチワ×適応力ミズサシ超速ビート',
+    concept: 'S115 自信過剰スカーフハウチワと S125 適応力鉢巻ミズサシの超火力対面操作を、見果てカマクラン・避雷針トウダイモリ・再生力シマクジラ・S145 アシナミで回す高速ビート。',
+    sprite: 'ace_m',
+    bgm: 'champion_battle',
+    rating: 1830,
+    intro: 'そら と みず の ちょうそく れんけい、 つかまえられる かな？',
+    lose: 'はやさ に まどわされず しっかり 受けきられたな…… やるぜ！',
+    team: [
+      M('sweeper', 'hauchiwa', 'moxie', 'one_scarf', 'ようき', 'AS', ['hayabusa_otoshi', 'mochimono_otoshi', 'hirahira_gaeri', 'zenryoku_randa']),
+      M('breaker', 'mizusashi', 'adaptability', 'one_band', 'ようき', 'AS', ['hayabusa_otoshi', 'mizukiri_yaiba', 'kururin_turn', 'shibuki_dash']),
+      M('lead', 'kamakuran_mihate', 'thick_fat', 'spike_helmet', 'わんぱく', 'HB', ['ooyure', 'hidaruma_tackle', 'ukiishi_wana', 'hitoyasumi']),
+      M('wall', 'toudaimori', 'lightning_rod', 'battle_vest', 'ひかえめ', 'HC', ['inazuma_gaeri', 'giniro_beam', 'oonami_zabun', 'ikazuchi_ya']),
+      M('wall', 'shimakujira', 'regenerator', 'moss', 'おだやか', 'HD', ['kusabana_arashi', 'uminari_ikari', 'kururin_turn', 'hitoyasumi']),
+      M('sweeper', 'ashinami', 'mure_no_kizuna', 'endure_sash', 'ようき', 'AS', ['masshigura', 'hayate_gotoku', 'hirahira_gaeri', 'mochimono_otoshi']),
+    ],
+  },
 ];
