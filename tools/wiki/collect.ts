@@ -68,14 +68,22 @@ import {
   RANKED_PAIR_STATS,
   RANKED_SIM_META,
   RANKED_SPECIES_STATS,
+  RANKED_TEAM_STATS,
   RANKED_TOP_PAIRS_BY_WR,
   type RankedSimMeta,
   type RankedSpeciesSimStat,
 } from '../../src/data/rankedSimStats';
+import { ALL_RANKED_TEAMS, type RankedRole } from '../../src/data/rankedTeams';
 import {
+  BUILD_LOG_METRICS,
   RANKED_SPECIES_GUIDES,
   RANKED_SPECIES_GUIDE_BY_ID,
+  RANKED_TOP_BUILD_GUIDES,
+  SPECIES_LOG_METRICS,
+  type BuildLogMetrics,
+  type RankedBuildGuide,
   type RankedSpeciesGuide,
+  type SpeciesLogMetrics,
 } from './content/rankedCommentary';
 
 // ------------------------------------------------------------ 小さな 道具
@@ -509,16 +517,31 @@ export interface WikiData {
   charMedia: Record<string, CharMedia>;
   /** トレーナー id → キャラクター id の 逆引き */
   trainerToChar: Record<string, string>;
-  /** ランクバトル 1,200 構築・60,000 戦実測データ（個別ページ＆6→3 ティア表用） */
+  /** ランクバトル 1,200 構築・60,000 戦実測データ（個別ページ＆6→3 ティア表＆詳細解説カード用） */
   rankedSim: {
     meta: RankedSimMeta;
     species: Record<string, RankedSpeciesSimStat & {
       rank: number;
       tier: 'S' | 'A' | 'B' | 'C' | 'D';
       partners: { sp: string; picked: number; wr: number }[];
-      guide?: Omit<RankedSpeciesGuide, 'id'>;
+      guide?: Omit<RankedSpeciesGuide, 'id'> & { log?: SpeciesLogMetrics };
     }>;
     tierRows: { sp: string; tier: 'S' | 'A' | 'B' | 'C' | 'D'; wr: number; picked: number; pickRate: number; leadRate: number; teams: number; sets: number; topItem?: string; topMove?: string }[];
+    buildGuides: (RankedBuildGuide & {
+      archetype: string;
+      trainer: string;
+      rating: number;
+      w: number;
+      l: number;
+      wr: number;
+      members: { sp: string; role: RankedRole; ab: string; it: string; na: string; ev: string; mv: string[] }[];
+      log?: BuildLogMetrics;
+    })[];
+    names: {
+      mv: Record<string, [string, string]>;
+      ab: Record<string, string>;
+      it: Record<string, string>;
+    };
   };
 }
 
@@ -807,7 +830,10 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
   const musicIds = new Set(music.tracks.map((t) => t.id));
   const mihateTrainers = camps.find((c) => c.id === 'mihate')!.trainers;
   const gAuto = guideAuto(CAMPAIGNS.mihate.maps, camps.find((c) => c.id === 'mihate')!.areas, mihateTrainers);
-  const rankedGuideExtra = RANKED_SPECIES_GUIDES.flatMap((g) => [g.role, g.strength, g.signatureSets, g.counters]);
+  const rankedGuideExtra = [
+    ...RANKED_TOP_BUILD_GUIDES.flatMap((b) => [b.badge, b.mstarSummary, ...b.psroMatchups.good, ...b.psroMatchups.bad, b.strength, b.howToPlay, b.counters]),
+    ...RANKED_SPECIES_GUIDES.flatMap((g) => [g.role, g.mstarTrajectory, g.strength, g.selectionGuide, g.signatureSets, g.counters]),
+  ];
   const labels = tokenLabels(camps, badges, nums, [...Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), ...rankedGuideExtra], gAuto, musicIds);
   const rankedTierOf = (wr: number): 'S' | 'A' | 'B' | 'C' | 'D' =>
     wr >= 56 ? 'S' : wr >= 52 ? 'A' : wr >= 48 ? 'B' : wr >= 44 ? 'C' : 'D';
@@ -820,15 +846,65 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
     add(p.a, p.b);
     add(p.b, p.a);
   }
+  const mvNames: Record<string, [string, string]> = {};
+  const abNames: Record<string, string> = {};
+  const itNames: Record<string, string> = {};
+  const regMv = (id: string) => { const m = MOVES[id]; if (m) mvNames[id] = [m.name, tn(m.type)]; };
+  const regAb = (id: string) => { const a = ABILITIES[id]; if (a) abNames[id] = a.name; };
+  const regIt = (id: string) => { const it = ITEMS[id]; if (it) itNames[id] = it.name; };
+
   const rankedSpeciesMap: WikiData['rankedSim']['species'] = {};
   RANKED_SPECIES_STATS.forEach((s, idx) => {
     const partners = [...(partnerBySp.get(s.id)?.values() ?? [])]
       .sort((a, b) => b.picked - a.picked || b.wr - a.wr)
       .slice(0, 4);
     const g = RANKED_SPECIES_GUIDE_BY_ID[s.id];
-    const guide = g ? { role: g.role, strength: g.strength, signatureSets: g.signatureSets, counters: g.counters } : undefined;
+    const log = SPECIES_LOG_METRICS[s.id];
+    if (log) {
+      for (const se of log.sets) {
+        regAb(se.ab);
+        regIt(se.it);
+        se.mv.forEach(regMv);
+      }
+    }
+    const guide = g
+      ? {
+          role: g.role,
+          mstarTrajectory: g.mstarTrajectory,
+          strength: g.strength,
+          selectionGuide: g.selectionGuide,
+          signatureSets: g.signatureSets,
+          counters: g.counters,
+          ...(log ? { log } : {}),
+        }
+      : undefined;
     rankedSpeciesMap[s.id] = { ...s, rank: idx + 1, tier: rankedTierOf(s.wr), partners, ...(guide ? { guide } : {}) };
   });
+
+  const teamById = new Map(ALL_RANKED_TEAMS.map((t) => [t.id, t]));
+  const rankedBuildGuides: WikiData['rankedSim']['buildGuides'] = RANKED_TOP_BUILD_GUIDES.map((g) => {
+    const t = teamById.get(g.teamId);
+    const st = RANKED_TEAM_STATS[g.teamId];
+    const members = (t?.team ?? []).map((m) => {
+      regAb(m.ability);
+      regIt(m.item);
+      m.moves.forEach(regMv);
+      return { sp: m.species, role: m.role, ab: m.ability, it: m.item, na: m.nature, ev: m.ev, mv: [...m.moves] };
+    });
+    const log = BUILD_LOG_METRICS[g.teamId];
+    return {
+      ...g,
+      archetype: t?.archetype ?? g.teamId,
+      trainer: t?.name ?? '',
+      rating: t?.rating ?? 1500,
+      w: st?.w ?? 0,
+      l: st?.l ?? 0,
+      wr: st?.wr ?? 0,
+      members,
+      ...(log ? { log } : {}),
+    };
+  });
+
   const rankedTierRows: WikiData['rankedSim']['tierRows'] = RANKED_SPECIES_STATS
     .filter((s) => s.picked >= 300)
     .map((s) => ({
@@ -871,6 +947,8 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
       meta: RANKED_SIM_META,
       species: rankedSpeciesMap,
       tierRows: rankedTierRows,
+      buildGuides: rankedBuildGuides,
+      names: { mv: mvNames, ab: abNames, it: itNames },
     },
   };
 }
