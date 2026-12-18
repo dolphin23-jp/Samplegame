@@ -87,8 +87,8 @@ function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
   if (id === 'sleeper_dokugasa_kamakuran_sun' || id === 'sleeper_gokousou_yuagari_sun' || id === 'sleeper_yamibi_gokousou_tamate') return 'sun_sand';
   if (id === 'sleeper_sabiwaka_dengasa_tenkuu' || id === 'sleeper_dengasa_kamakuran_ice' || id === 'sleeper_tamate_tenkuu_fortress') return 'cycle';
   if (id === 'sleeper_mine_kine_bugaku_beat' || id === 'sleeper_hauchiwa_mizusashi_volt') return 'offense';
-  if (id === 'sample_big5_hybrid' || id === 'sample_ai_stars' || id === 'sample_newera_30_stan' || id === 'sample_big6') return 'stan';
-  if (id === 'sample_contrary_sniper') return 'antimeta';
+  if (id === 'sample_big5_hybrid' || id === 'sample_mstar_oboro_fuyugane' || id === 'sample_kumoei_big5' || id === 'sample_ai_stars' || id === 'sample_newera_30_stan' || id === 'sample_big6') return 'stan';
+  if (id === 'sample_contrary_sniper' || id === 'sample_contrary_kumoei' || id === 'sample_contrary_prankster' || id === 'sample_prankster_sasorion' || id === 'sample_shinkaiou_fuyugane') return 'antimeta';
   if (id === 'sample_psychic_mahoroba' || id === 'sample_electric_grass_surge') return 'terrain';
   if (id === 'sample_gravity_tundra' || id === 'sample_sun_tr_enzan') return 'tr';
   if (id === 'sample_skilllink_smash' || id === 'sample_protean_speed') return 'offense';

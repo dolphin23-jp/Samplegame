@@ -694,5 +694,36 @@ export const EXTRA_COMPETITIVE_SETS: readonly RankedMember[] = [
 
   S('breaker', 'kohakuou', 'tinted_lens', 'weakness_policy', 'いじっぱり', 'HA', ['inochigake_zutsuki', 'chuuchuu_sui', 'ookabuto_zuki', 'nokake']),
   S('pivot', 'kohakuou', 'tinted_lens', 'full_berry', 'いじっぱり', 'HA', ['inochigake_zutsuki', 'chuuchuu_sui', 'hirahira_gaeri', 'nokake']),
+
+  // ---- PSRO 収束マスター環境 M*（Wave 1–4 計 28,708 戦実証済み新型ライブラリ）----
+  S('sweeper', 'kumoei', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['fushigina_katamari', 'ookaze_uzu', 'oonami_zabun', 'hane_tatamu']),
+  S('sweeper', 'kumoei', 'magic_guard', 'heavy_boots', 'おくびょう', 'CS', ['fushigina_katamari', 'ookaze_uzu', 'oonami_zabun', 'hane_tatamu']),
+  S('breaker', 'kumoei', 'magic_guard', 'one_glasses', 'おくびょう', 'CS', ['fushigina_katamari', 'ookaze_uzu', 'oonami_zabun', 'ikazuchi_ya']),
+  S('sweeper', 'kumoei', 'magic_guard', 'one_scarf', 'おくびょう', 'CS', ['fushigina_katamari', 'ookaze_uzu', 'oonami_zabun', 'ikazuchi_ya']),
+  S('wall', 'kumoei', 'magic_guard', 'moss', 'ずぶとい', 'HB', ['fukai_kokyuu', 'fushigina_katamari', 'oonami_zabun', 'hane_tatamu']),
+  S('sweeper', 'kumoei', 'magic_guard', 'endure_sash', 'おくびょう', 'CS', ['hisohiso_sakusen', 'fushigina_katamari', 'ookaze_uzu', 'oonami_zabun']),
+  S('breaker', 'kumoei', 'magic_guard', 'battle_vest', 'ひかえめ', 'HC', ['fushigina_katamari', 'ookaze_uzu', 'oonami_zabun', 'ikazuchi_ya']),
+
+  S('sweeper', 'akemiko', 'purifying_flame', 'moss', 'ずぶとい', 'HB', ['fukai_kokyuu', 'homura_odori', 'tsukiakari_hou', 'tsukiyo_iyashi']),
+  S('sweeper', 'akemiko', 'purifying_flame', 'clear_berry', 'ずぶとい', 'HB', ['fukai_kokyuu', 'homura_odori', 'tsukiakari_hou', 'tsukiyo_iyashi']),
+  S('sweeper', 'akemiko', 'magic_guard', 'power_orb', 'おくびょう', 'CS', ['homura_odori', 'tsukiakari_hou', 'komorebi_dama', 'tsukiyo_iyashi']),
+
+  S('pivot', 'nuegami', 'prankster', 'heavy_boots', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'shibire_nami', 'yamiyo_mai']),
+  S('pivot', 'nuegami', 'prankster', 'covert_cloak', 'おくびょう', 'CS', ['sutezerifu', 'mouichido', 'shibire_nami', 'yamiyo_mai']),
+  S('sweeper', 'sasorion', 'poison_heal', 'poison_orb', 'ようき', 'AS', ['isami_mai', 'ooyure', 'mochimono_otoshi', 'migawari_ningyou']),
+
+  S('breaker', 'fuyugane', 'iron_core', 'heavy_boots', 'いじっぱり', 'HA', ['tetsukabuto_zutsuki', 'hyouga_otoshi', 'subayai_tsurara', 'ooyure']),
+  S('breaker', 'fuyugane', 'iron_core', 'battle_vest', 'いじっぱり', 'HA', ['tetsukabuto_zutsuki', 'hyouga_otoshi', 'subayai_tsurara', 'ooyure']),
+  S('breaker', 'oboromusha', 'mold_breaker', 'one_band', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'uraomote_giri', 'shinobiyori']),
+  S('sweeper', 'oboromusha', 'justified', 'one_scarf', 'ようき', 'AS', ['zenryoku_randa', 'urameshi_konbou', 'uraomote_giri', 'sutezerifu']),
+
+  S('wall', 'shimakujira', 'regenerator', 'battle_vest', 'ひかえめ', 'HC', ['oonami_zabun', 'kusabana_arashi', 'reiki_beam', 'daichi_unari']),
+  S('sweeper', 'shinkaiou', 'strong_jaw', 'power_orb', 'ようき', 'AS', ['ten_ni_noboru_mai', 'garigari_kajiri', 'sakamaku_taki', 'shibuki_dash']),
+  S('pivot', 'shinkaiou', 'intimidate', 'battle_vest', 'いじっぱり', 'HA', ['sakamaku_taki', 'garigari_kajiri', 'hyouga_otoshi', 'shibuki_dash']),
+  S('breaker', 'hoshiyomi', 'tensoku', 'one_scarf', 'おくびょう', 'CS', ['yozora_no_shirube', 'fushigina_katamari', 'yakiharai', 'sutezerifu']),
+  S('sweeper', 'ougonki', 'golden_guard', 'covert_cloak', 'ずぶとい', 'HB', ['hisohiso_sakusen', 'kogane_ame', 'obake_dama', 'hitoyasumi']),
+  S('sweeper', 'ougonki', 'golden_guard', 'moss', 'ずぶとい', 'HB', ['hisohiso_sakusen', 'kogane_ame', 'obake_dama', 'hitoyasumi']),
+  S('breaker', 'mahoroba', 'psychic_surge', 'battle_vest', 'ひかえめ', 'HC', ['yume_hadou', 'kogane_ame', 'tsukiakari_hou', 'giniro_beam']),
 ];
+
 
