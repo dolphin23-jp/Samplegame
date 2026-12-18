@@ -158,9 +158,19 @@ function rankedMonSection(D, N, TN, id) {
   const parts = rs.partners?.length
     ? `<p style="margin:8px 0 0"><b>よく 組まれる 相棒（同時選出）:</b> ${rs.partners.map((p) => `${monA(p.sp, 24)} <small class="dim">(${p.picked}戦・勝率${p.wr.toFixed(1)}%)</small>`).join(' ／ ')}</p>`
     : '';
+  const guideHtml = rs.guide
+    ? `<div style="margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--bg2);border-radius:4px">
+<p style="margin:0 0 6px"><b>環境解説（役割: ${esc(rs.guide.role)}）</b></p>
+<dl class="kv" style="margin:0">
+<dt>強み</dt><dd>${W.rich(rs.guide.strength)}</dd>
+<dt>定番型</dt><dd>${W.rich(rs.guide.signatureSets)}</dd>
+<dt>対策</dt><dd>${W.rich(rs.guide.counters)}</dd>
+</dl>
+</div>`
+    : '';
   return `<h3>ランクバトル実戦データ（6→3・${meta.totalTeams.toLocaleString()}構築） ${calcBadge}</h3>
 <div class="card">
-<p style="margin:0 0 8px">${tierHtml(rs.tier)} <b>選出数 ${rs.rank}位</b> ／ 採用 <b>${rs.teams}/${meta.totalTeams.toLocaleString()}</b>構築（遭遇率 ${((rs.teams / meta.totalTeams) * 100).toFixed(1)}%） ／ 型バリエーション <b>${rs.sets}種</b> ／ <a href="#/g/ranked">全 ${meta.totalTeams.toLocaleString()} 構築データベースを見る ▶</a></p>
+<p style="margin:0 0 8px">${tierHtml(rs.tier)} <b>選出数 ${rs.rank}位</b> ／ 採用 <b>${rs.teams}/${meta.totalTeams.toLocaleString()}</b>構築（遭遇率 ${((rs.teams / meta.totalTeams) * 100).toFixed(1)}%） ／ 型バリエーション <b>${rs.sets}種</b> ／ <a href="#/g/ranked">全 ${meta.totalTeams.toLocaleString()} 構築データベース＆解説を見る ▶</a></p>
 <dl class="kv">
 <dt>実戦選出率</dt><dd><b>${rs.pickRate.toFixed(1)}%</b> <small class="dim">（${rs.picked.toLocaleString()} / ${rs.offered.toLocaleString()} 戦）</small></dd>
 <dt>先発選出率</dt><dd><b>${rs.leadRate.toFixed(1)}%</b> <small class="dim">（先発 ${rs.leads.toLocaleString()} 回）</small></dd>
@@ -168,7 +178,7 @@ function rankedMonSection(D, N, TN, id) {
 <dt>人気もちもの</dt><dd>${items || '—'}</dd>
 <dt>人気とくせい</dt><dd>${abs || '—'}</dd>
 <dt>人気わざ</dt><dd>${mvs || '—'}</dd>
-</dl>${parts}
+</dl>${parts}${guideHtml}
 <p class="note" style="margin:8px 0 0">現行 ${meta.totalTeams.toLocaleString()} 構築環境における AI4 大規模リーグ（全 ${meta.totalMatches.toLocaleString()} 試合・各構築 ${meta.matchesPerTeam} 戦）の実測統計。</p>
 </div>`;
 }

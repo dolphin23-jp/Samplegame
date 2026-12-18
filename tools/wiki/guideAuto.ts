@@ -37,6 +37,7 @@ import {
   type RankedArchetypeBucketId,
 } from '../../src/data/rankedSimStats';
 import { RANK_TIERS, RANKED_LOSE_BP, rankedAiLevelOf } from '../../src/game/ranked';
+import { RANKED_SPECIES_GUIDES, RANKED_TOP_BUILD_GUIDES } from './content/rankedCommentary';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -237,16 +238,52 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
   };
   // ランクバトル（6→3 みせあい の レート戦・大規模実測データベース）
   const meta = RANKED_SIM_META;
+  const expansionCount = Math.max(0, ALL_RANKED_TEAMS.length - RANKED_TEAMS.length - RANKED_SAMPLE_PARTIES.length - RANKED_LADDER_POOL.length);
+  const poolBreakdown = `代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length}` + (expansionCount > 0 ? ` ＋階層増強＆カスタムEV ${expansionCount}` : '');
   out.rankOverview = {
     head: ['こうもく', '実測データ'],
     rows: [
-      ['対戦プール規模', `全 ${meta.totalTeams.toLocaleString()} 構築（代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length} ＝ 延べ ${(meta.totalTeams * 6).toLocaleString()} 体）`],
+      ['対戦プール規模', `全 ${meta.totalTeams.toLocaleString()} 構築（${poolBreakdown} ＝ 延べ ${(meta.totalTeams * 6).toLocaleString()} 体）`],
       ['AI4 実測リーグ規模', `全 ${meta.totalMatches.toLocaleString()} 試合（各構築 ${meta.matchesPerTeam} 戦・延べ ${meta.totalPicks.toLocaleString()} 体選出）`],
       ['登場モンスター種族数', `${meta.uniqueSpecies} 種`],
       ['平均試合ターン数', `${meta.avgTurns.toFixed(1)} ターン`],
       ['実測 Elo 5 階級分布', `ブロンズ ${meta.tierCounts.bronze} ／ シルバー ${meta.tierCounts.silver} ／ ゴールド ${meta.tierCounts.gold} ／ プラチナ ${meta.tierCounts.platinum} ／ マスター ${meta.tierCounts.master}`],
     ],
     note: `全 ${meta.totalTeams.toLocaleString()} 構築を AI4 同士で ${meta.matchesPerTeam} 戦ずつ対戦させた大規模リーグの実測値。レート・環境採用率・選出率・相性表のすべてがこの統計に基づく。`,
+  };
+
+  // 上位実績構築の徹底解説（強み・動かし方・対策）
+  const teamById = new Map<string, RankedOpponentTeam>(ALL_RANKED_TEAMS.map((t) => [t.id, t]));
+  out.rankBuildGuides = {
+    head: ['構築（位置づけ）', '*実測 Elo', '*100戦成績', '6 ひき', '強み・動かし方', '主な対策'],
+    rows: RANKED_TOP_BUILD_GUIDES.map((g) => {
+      const t = teamById.get(g.teamId);
+      const st = RANKED_TEAM_STATS[g.teamId];
+      const title = t ? `${t.archetype}（${g.badge}）` : `${g.teamId}（${g.badge}）`;
+      const elo = t ? `R${t.rating}` : '—';
+      const rec = st ? `${st.w}勝${st.l}敗（${st.wr.toFixed(0)}%）` : '—';
+      const members = t ? t.team.map((m) => `{sp:${m.species}}`).join(' ') : '—';
+      return [title, elo, rec, members, `${g.strength} 【動かし方】${g.howToPlay}`, g.counters];
+    }),
+    note: '60,000 戦ラダー上位および PSRO 収束マスター環境 M*（延べ 28,708 戦）でトップ実績を残した代表 10 構築の攻略解説。',
+  };
+
+  // 採用上位＆環境中核モンスター徹底解説（選出数順に並べて最新実測値を結合）
+  const spStatById = new Map(RANKED_SPECIES_STATS.map((s, idx) => [s.id, { ...s, rank: idx + 1 }]));
+  const sortedSpGuides = [...RANKED_SPECIES_GUIDES].sort(
+    (a, b) => (spStatById.get(a.id)?.rank ?? 999) - (spStatById.get(b.id)?.rank ?? 999),
+  );
+  out.rankSpeciesGuides = {
+    head: ['*選出順位', 'モンスター', '役割 / 実測成績', '強み・定番型', '対面時の対策'],
+    rows: sortedSpGuides.map((g) => {
+      const st = spStatById.get(g.id);
+      const rankCell = st ? `#${st.rank}` : '—';
+      const statLine = st
+        ? `${g.role}（採用 ${st.teams}/${meta.totalTeams.toLocaleString()}・選出 ${st.pickRate.toFixed(1)}%・勝率 ${st.wr.toFixed(1)}%・型 ${st.sets}種）`
+        : g.role;
+      return [rankCell, `{sp:${g.id}}`, statLine, `${g.strength} 【定番型】${g.signatureSets}`, g.counters];
+    }),
+    note: '選出数上位および M* 収束環境の中核モンスター 26 種の徹底解説。各モンスターの個別ページ（モンスター名をクリック）にも同じ解説を掲載している。',
   };
   const tierDist: Record<string, number> = {
     bronze: meta.tierCounts.bronze,
@@ -332,7 +369,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       `${b.wr.toFixed(1)}%`,
       b.species.map((sp) => `{sp:${sp}}`).join(' '),
     ]),
-    note: `代表 ${RANKED_TEAMS.length} ＋公式レンタル ${RANKED_SAMPLE_PARTIES.length} ＋多様化ラダー ${RANKED_LADDER_POOL.length} の計 ${meta.totalTeams.toLocaleString()} 構築から、${meta.matchesPerTeam} 戦 Bradley-Terry Elo 上位 20 構築を抽出。`,
+    note: `${poolBreakdown} の計 ${meta.totalTeams.toLocaleString()} 構築から、${meta.matchesPerTeam} 戦 Bradley-Terry Elo 上位 20 構築を抽出。`,
   };
 
   // 定番 2 体選出コンビ Top 20 ＆ 高勝率コンビ Top 15
@@ -389,7 +426,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
       x.picked.toLocaleString(),
       `${x.wr.toFixed(1)}%`,
     ]),
-    note: `実戦 ${meta.totalPicks.toLocaleString()} 体選出における採用わざトップ 25 と勝率。`,
+    note: `実戦 ${meta.totalPicks.toLocaleString()} 体選出における採用わざ使用数トップ 25 と勝率。`,
   };
 
   const ROLE: Record<RankedRole, string> = { lead: 'せんぽう', sweeper: 'エース', wall: 'うけ', pivot: 'こうたい', weather: 'てんき', breaker: 'くずし' };
@@ -408,7 +445,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
   out.rankTeams = {
     head: ['あいて構築（トレーナー）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
     rows: teamRows(RANKED_TEAMS),
-    note: `代表 ${RANKED_TEAMS.length}こうちく の ほか、おなじ モンスターの 型ちがい を ふくむ 多様化ラダー ${RANKED_LADDER_POOL.length}こうちく（計 ${ALL_RANKED_TEAMS.length}こうちく）から 実測 Elo に 応じて 抽選される。`,
+    note: `${poolBreakdown}（計 ${ALL_RANKED_TEAMS.length.toLocaleString()} 構築）から、現在レートと実測 Elo に応じて抽選される。`,
   };
   out.rankRental = {
     head: ['レンタル構築（もちぬし）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
