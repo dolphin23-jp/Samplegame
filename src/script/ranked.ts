@@ -15,7 +15,12 @@ import {
   type RankedOpponentTeam,
 } from '../data/rankedTeams';
 import { SPECIES } from '../data/species';
-import { getBattleTeams } from '../game/battleTeams';
+import {
+  BATTLE_TEAM_SLOTS,
+  copyRentalToBattleTeam,
+  getBattleTeams,
+  saveBattleTeam,
+} from '../game/battleTeams';
 import type { Monster } from '../game/monster';
 import {
   buildRankedOpponent,
@@ -37,6 +42,7 @@ import { BattleTeamsScene } from '../ui/battleTeams';
 import { RankedRecordScene } from '../ui/rankedRecord';
 import { RankedReviewScene } from '../ui/rankedReview';
 import { TeamPreviewScene } from '../ui/teamPreview';
+import { TrainingDeskScene } from '../ui/trainingDesk';
 import type { ScriptCtx } from '../world/types';
 
 const RANKED_DESK = 'ランクバトル うけつけ';
@@ -163,10 +169,10 @@ async function announceRankedOutcome(s: ScriptCtx, out: RunRankedMatchOutcome): 
 
 /** レンタルサンプル 6 体構築を 1 つ選ぶ（20 構築をカテゴリ別に選択。やめたら null） */
 async function chooseSampleParty(s: ScriptCtx): Promise<RankedOpponentTeam | null> {
-  const cat = await s.choose('どの カテゴリの サンプル構築を えらびますか？', [
-    '王道・環境最先端（サンプル 1〜8）',
-    'トコハル新鋭・特性シナジー（サンプル 9〜14）',
-    '重装・壁積み・サイクル軸（サンプル 15〜20）',
+  const cat = await s.choose('どの カテゴリの 公式レンタル構築を えらびますか？', [
+    '真・最終環境トップ＆王道（サンプル 1〜8）',
+    '新環境ギミック・天候・特性シナジー（サンプル 9〜14）',
+    '重装サイクル・壁積み・妨害＆高速対面（サンプル 15〜20）',
     'やめる',
   ]);
   if (cat < 0 || cat > 2) return null;
@@ -176,21 +182,62 @@ async function chooseSampleParty(s: ScriptCtx): Promise<RankedOpponentTeam | nul
       ? RANKED_SAMPLE_PARTIES.slice(8, 14)
       : RANKED_SAMPLE_PARTIES.slice(14);
   const idx = await s.choose(
-    'どの サンプル 6体構築を つかいますか？',
-    [...slice.map((t) => `${t.cls.replace('サンプル構築 ', '')}. ${t.archetype}`), 'やめる'],
+    'どの 公式レンタル 6体構築を えらびますか？',
+    [...slice.map((t) => `${t.cls.replace('サンプル構築 ', '')}. ${t.archetype} (R${t.rating})`), 'やめる'],
   );
   if (idx < 0 || idx >= slice.length) return null;
   const chosen = slice[idx];
   const members = chosen.team.map((m) => SPECIES[m.species]?.name ?? m.species).join('・');
-  await s.say(`「${chosen.archetype}」\n${chosen.concept ?? ''}\nメンバー: ${members}`, RANKED_DESK);
+  await s.say(`「${chosen.archetype}」（R${chosen.rating}）\n${chosen.concept ?? ''}\nメンバー: ${members}`, RANKED_DESK);
   return chosen;
 }
 
-/** バトルチーム（最大 6 体・ボックス横断）を呼び出す。未登録なら管理画面への案内も行う */
+/** 選んだレンタル構築をバトルチーム枠（1〜8）へコピー保存し、希望があればそのまま改変エディタを開く */
+async function copySamplePartyFlow(s: ScriptCtx, game: Game, sample: RankedOpponentTeam): Promise<void> {
+  const teams = getBattleTeams(game.save);
+  const slotLabels = Array.from({ length: BATTLE_TEAM_SLOTS }, (_, i) => {
+    const t = teams[i];
+    return t ? `わく${i + 1}: ${t.name}（うわがき）` : `わく${i + 1}: （あきわく）`;
+  });
+  const slot = await s.choose(
+    `「${sample.archetype}」を どの バトルチーム枠に コピー保存しますか？`,
+    [...slotLabels, 'やめる'],
+  );
+  if (slot < 0 || slot >= BATTLE_TEAM_SLOTS) return;
+  const saved = copyRentalToBattleTeam(game.save, sample, slot);
+  if (!saved) return;
+  await writeSave(game.save, game.slot).catch(() => {});
+  await s.say(
+    `わく${slot + 1} に「${saved.name}」として コピー保存しました！\nストーリーの手持ち・ボックスとは別管理なので、技・もちもの・特性・性格・努力値・種族を自由に改変できます。`,
+    RANKED_DESK,
+  );
+  const editNow = await s.yesno('いますぐ このチームを 改変しますか？');
+  if (editNow && saved.customMonsters?.length) {
+    const working = saved.customMonsters.map((m) => structuredClone(m));
+    await s.ext(({ game: g }) => new Promise<void>((res) => {
+      g.scenes.push(new TrainingDeskScene(g, res, {
+        teamName: saved.name,
+        monsters: working,
+        onSave: (edited) => {
+          saveBattleTeam(g.save, slot, {
+            ...saved,
+            format: 'ranked',
+            members: edited.map((m) => m.uid),
+            customMonsters: edited,
+          });
+          void writeSave(g.save, g.slot).catch(() => {});
+        },
+      }));
+    }));
+    await s.say(`わく${slot + 1}「${saved.name}」の 改変内容を ほぞんしました！\n「バトルチームで ランク戦」から いつでも しゅつじょう できます。`, RANKED_DESK);
+  }
+}
+
+/** バトルチーム（最大 6 体・ボックス横断＆カスタム改変チーム）を呼び出す。未登録なら管理画面への案内も行う */
 async function pickSavedRankedTeam(s: ScriptCtx, game: Game): Promise<Monster[] | null> {
   const hasAny = getBattleTeams(game.save).some(Boolean);
   if (!hasAny) {
-    const openMgr = await s.yesno('バトルチームが まだ とうろくされて いません。\nいま チーム管理画面を ひらいて 登録しますか？');
+    const openMgr = await s.yesno('バトルチームが まだ とうろくされて いません。\nいま チーム管理画面を ひらいて 登録・レンタル取込 しますか？');
     if (!openMgr) return null;
     await s.ext(({ game: g }) => new Promise<void>((res) => {
       g.scenes.push(new BattleTeamsScene(g, 'manage', { onClose: res }));
@@ -220,21 +267,26 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
   for (;;) {
     const c = await s.choose('どの メニューを えらびますか？', [
       'ランクマッチ（てもちで ちょうせん）',
-      'バトルチームで ランク戦（ボックスからも OK）',
-      `レンタル 6体構築で ランク戦（${RANKED_SAMPLE_PARTIES.length}構築）`,
+      'バトルチームで ランク戦（カスタム／ボックス OK）',
+      `レンタル 6体構築（対戦／コピー＆改変・全${RANKED_SAMPLE_PARTIES.length}構築）`,
+      'バトルチームの 管理・レンタル改変',
       'フリーマッチ（構築を選んで練習）',
       'ランク きろく を みる',
       'せつめいを きく',
       'やめる',
     ]);
-    if (c < 0 || c === 6) {
+    if (c < 0 || c === 7) {
       await s.say('またの ちょうせんを おまちして います！', RANKED_DESK);
       return;
     }
 
-    if (c === 5) {
+    if (c === 6) {
       await s.say(
-        'ランクバトルは 連勝しばりの ない 1せんごとの レート戦です。\nてもち・バトルチーム（ボックス横断）・レンタル 6体構築から えらんで 3ひきを せんしゅつ します！',
+        'ランクバトルは 連勝しばりの ない 1せんごとの レート戦です。\nてもち・バトルチーム・レンタル 6体構築から えらんで 3ひきを せんしゅつ します！',
+        RANKED_DESK,
+      );
+      await s.say(
+        'レンタル構築は じぶんの バトルチーム枠へ コピー保存して、\n技・もちもの・特性・性格・努力値・種族入替まで じゆうに 改変できます！',
         RANKED_DESK,
       );
       await s.say(
@@ -248,15 +300,22 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
       continue;
     }
 
-    if (c === 4) {
+    if (c === 5) {
       await s.ext(({ game: g }) => new Promise<void>((res) => {
         g.scenes.push(new RankedRecordScene(g, res));
       }));
       continue;
     }
 
+    if (c === 3) {
+      await s.ext(({ game: g }) => new Promise<void>((res) => {
+        g.scenes.push(new BattleTeamsScene(g, 'manage', { onClose: res }));
+      }));
+      continue;
+    }
+
     if (c === 1) {
-      // 保存済みバトルチーム（最大 6 体・ボックス横断）でランクマッチ
+      // 保存済みバトルチーム（最大 6 体・カスタム改変／ボックス横断）でランクマッチ
       const teamRoster = await pickSavedRankedTeam(s, game);
       if (!teamRoster) continue;
       for (;;) {
@@ -275,9 +334,19 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
     }
 
     if (c === 2) {
-      // レンタル 6 体構築でランクマッチ（手持ち不要ですぐ挑戦できる）
+      // レンタル 6 体構築でランクマッチ、または自分のバトルチーム枠へコピー＆改変
       const sample = await chooseSampleParty(s);
       if (!sample) continue;
+      const action = await s.choose(`「${sample.archetype}」を どうしますか？`, [
+        'このまま レンタルで ランク戦へ',
+        'じぶんの チームに コピーして 保存・改変する',
+        'もどる',
+      ]);
+      if (action === 1) {
+        await copySamplePartyFlow(s, game, sample);
+        continue;
+      }
+      if (action !== 0) continue;
       const rentalRoster = buildSampleRoster(sample, Date.now() >>> 0);
       for (;;) {
         const out = await s.ext(({ game: g }) => runRankedMatch(g, { playerRoster: rentalRoster, isRental: true, rated: true }));
@@ -296,14 +365,29 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
 
     // 自前の手持ちを使う場合はチーム事前チェック
     let activeRoster: Monster[] | undefined;
+    let usingRental = false;
     const check = preparePlayerRoster(game.save.party, rankedRules());
     if (!check.ok) {
-      if (c === 3) {
-        const useRental = await s.yesno(`${check.reason}\nかわりに レンタル 6体構築で れんしゅう しますか？`);
-        if (!useRental) continue;
-        const sample = await chooseSampleParty(s);
-        if (!sample) continue;
-        activeRoster = buildSampleRoster(sample, Date.now() >>> 0);
+      if (c === 4) {
+        const hasTeams = getBattleTeams(game.save).some(Boolean);
+        const altChoice = await s.choose(
+          `${check.reason}\nどの チームで フリーマッチを れんしゅう しますか？`,
+          hasTeams
+            ? ['保存済みバトルチームを つかう', 'レンタル 6体構築を つかう', 'やめる']
+            : ['レンタル 6体構築を つかう', 'やめる'],
+        );
+        if (hasTeams && altChoice === 0) {
+          const pickedTeam = await pickSavedRankedTeam(s, game);
+          if (!pickedTeam) continue;
+          activeRoster = pickedTeam;
+        } else if ((hasTeams && altChoice === 1) || (!hasTeams && altChoice === 0)) {
+          const sample = await chooseSampleParty(s);
+          if (!sample) continue;
+          activeRoster = buildSampleRoster(sample, Date.now() >>> 0);
+          usingRental = true;
+        } else {
+          continue;
+        }
       } else {
         await s.say(`${check.reason}\n「バトルチーム」「レンタル 6体構築」か みぎの「きたえや」を ごりよう ください！`, RANKED_DESK);
         continue;
@@ -327,16 +411,16 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
       continue;
     }
 
-    if (c === 3) {
-      // フリーマッチ: 代表 88 構築＋多様化ラダー 912 構築＋階層増強＆カスタムEV 200 構築（計 1,200 構築）
+    if (c === 4) {
+      // フリーマッチ: 代表 80 構築＋公式レンタル 20 ＋多様化ラダー 900 ＋階層増強＆カスタムEV 200（計 1,200 構築）
       const core = RANKED_TEAMS.slice(0, 16);
       const extra = RANKED_TEAMS.slice(16);
       const challengerPool = RANKED_EXPANSION_TEAMS.filter((t) => t.id.startsWith('ld_challenger_'));
       const apexPool = RANKED_EXPANSION_TEAMS.filter((t) => t.id.startsWith('ld_apex_'));
       const groups: { label: string; teams: readonly RankedOpponentTeam[] }[] = [
-        { label: `公式サンプル・王道＆環境最先端（${RANKED_SAMPLE_PARTIES.slice(0, 8).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(0, 8) },
-        { label: `公式サンプル・新鋭＆特性シナジー（${RANKED_SAMPLE_PARTIES.slice(8, 14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(8, 14) },
-        { label: `公式サンプル・重装＆サイクル軸（${RANKED_SAMPLE_PARTIES.slice(14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(14) },
+        { label: `公式レンタル・真最終環境＆王道（${RANKED_SAMPLE_PARTIES.slice(0, 8).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(0, 8) },
+        { label: `公式レンタル・新環境ギミック＆天候（${RANKED_SAMPLE_PARTIES.slice(8, 14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(8, 14) },
+        { label: `公式レンタル・重装サイクル＆対面（${RANKED_SAMPLE_PARTIES.slice(14).length}構築）`, teams: RANKED_SAMPLE_PARTIES.slice(14) },
         { label: `低迷型リベンジ＆環境カウンター構築（${extra.slice(44).length}構築）`, teams: extra.slice(44) },
         { label: `新規発掘・未開拓チャレンジャー構築（${extra.slice(36, 44).length}構築）`, teams: extra.slice(36, 44) },
         { label: `対環境トップ・アンチメタ構築（${extra.slice(28, 36).length}構築）`, teams: extra.slice(28, 36) },
@@ -369,7 +453,7 @@ export async function rankedDeskScript(s: ScriptCtx): Promise<void> {
         if (pickIdx < 0 || pickIdx >= slice.length) continue;
         target = slice[pickIdx];
       }
-      const out = await s.ext(({ game: g }) => runRankedMatch(g, { opponent: target, playerRoster: activeRoster, isRental: !!activeRoster, rated: false }));
+      const out = await s.ext(({ game: g }) => runRankedMatch(g, { opponent: target, playerRoster: activeRoster, isRental: usingRental, rated: false }));
       if (out.error) { await s.say(out.error, RANKED_DESK); continue; }
       if (out.cancelled) continue;
       await s.say(

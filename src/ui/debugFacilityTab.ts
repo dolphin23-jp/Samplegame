@@ -35,9 +35,12 @@ import {
   type FacilityFormat,
   type FacilityRuleset,
 } from '../game/facility';
+import { copyRentalToBattleTeam, firstEmptyBattleTeamSlot } from '../game/battleTeams';
 import { displayName, isEgg, type Monster } from '../game/monster';
 import { buildSampleRoster, getRanked, loadSamplePartyIntoSave, rankTierOf } from '../game/ranked';
 import { spriteOf } from '../data/forms';
+import { writeSave } from '../save/save';
+import { BattleTeamsScene } from './battleTeams';
 
 export interface FacilityTabContext {
   game: Game;
@@ -341,6 +344,26 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
       if (chosenSample) {
         if (chosenSample.concept) cfgSec.appendChild(el('div', 'dbg-hint', chosenSample.concept));
         const sampleActions = el('div', 'dbg-chips');
+        const copyTeamBtn = el('button', 'dbg-btn', 'バトルチーム枠へコピー保存（改変可）');
+        copyTeamBtn.type = 'button';
+        copyTeamBtn.onclick = () => {
+          const empty = firstEmptyBattleTeamSlot(game.save);
+          const slot = empty >= 0 ? empty : 0;
+          const saved = copyRentalToBattleTeam(game.save, chosenSample, slot);
+          if (!saved) {
+            setStatus('バトルチーム枠へコピー保存できませんでした。', true);
+            return;
+          }
+          void writeSave(game.save, game.slot).catch(() => {});
+          setStatus(`「${saved.name}」をバトルチーム枠 ${slot + 1} へコピー保存しました（「チーム管理＆改変」で編集可能）。`);
+          render();
+        };
+        const openMgrBtn = el('button', 'dbg-btn', 'チーム管理＆改変を開く');
+        openMgrBtn.type = 'button';
+        openMgrBtn.onclick = () => {
+          close();
+          game.scenes.push(new BattleTeamsScene(game, 'manage'));
+        };
         const loadBtn = el('button', 'dbg-btn', 'この 6 体を手持ちにロード（元の手持ちはボックス退避）');
         loadBtn.type = 'button';
         loadBtn.onclick = () => {
@@ -353,7 +376,7 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
           setStatus(`「${chosenSample.archetype}」の 6 体を手持ちにロードしました（元の ${res.stashedCount ?? 0} 匹はボックスへ退避）。`);
           render();
         };
-        sampleActions.appendChild(loadBtn);
+        sampleActions.append(copyTeamBtn, openMgrBtn, loadBtn);
         cfgSec.appendChild(sampleActions);
       }
 

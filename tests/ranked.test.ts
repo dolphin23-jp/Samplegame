@@ -18,9 +18,21 @@ import { EXTRA_COMPETITIVE_SETS } from '../src/data/rankedSets';
 import { SPECIES } from '../src/data/species';
 import { monsterFromSet } from '../src/game/facility';
 import {
+  allLegalHeldItems,
+  allRankedLegalSpecies,
+  buildLegalCustomMember,
+  convertTeamToCustomCopy,
+  copyRentalToBattleTeam,
+  duplicateItemOwners,
+  duplicateSpeciesSet,
   getBattleTeams,
+  isCustomBattleTeam,
+  replaceCustomTeamMember,
   resolveRankedBattleTeam,
+  saveBattleTeam,
   saveCurrentPartyAsTeam,
+  setCustomTeamMemberItem,
+  swapCustomTeamOrder,
 } from '../src/game/battleTeams';
 import {
   buildRankedOpponent,
@@ -533,5 +545,83 @@ describe('6→3 ランクバトル（みせあい）', () => {
     const formatted = formatSetEvs(sampleApexMember);
     expect(formatted).not.toBe(sampleApexMember.ev);
     expect(formatted).toMatch(/[HABCDS]\d+/);
+  });
+
+  it('公式レンタル 20 構築を自分のバトルチーム枠へコピー保存し、手持ち・ボックスを汚さず自由に改変・出撃できる', () => {
+    const save = newSave();
+    const storyMon = createMonster('ponha', 8);
+    save.party.push(storyMon);
+    // ボックスが満杯でもレンタルコピーは失敗せず保存できる
+    for (const box of save.boxes) {
+      while (box.length < BOX_SIZE) box.push(createMonster('kororin', 5));
+    }
+
+    const sample = RANKED_SAMPLE_PARTIES[0]; // 新BIG5 最終環境ハイブリッド
+    const copied = copyRentalToBattleTeam(save, sample, 0, 'じぶんの新BIG5', 123);
+    expect(copied).toBeTruthy();
+    expect(isCustomBattleTeam(copied)).toBe(true);
+    expect(copied!.sourceRentalId).toBe(sample.id);
+    expect(copied!.customMonsters?.length).toBe(6);
+
+    // ストーリー手持ち・バッグには一切影響しない
+    expect(save.party.length).toBe(1);
+    expect(save.party[0].species).toBe('ponha');
+    const resolved0 = resolveRankedBattleTeam(save, copied!);
+    expect(resolved0.ready).toBe(true);
+    expect(resolved0.roster.length).toBe(6);
+    expect(resolved0.roster[0].species).toBe('yabusame');
+
+    // 持ち物変更・重複検知・種族入替・並び替え・改変保存
+    const working = copied!.customMonsters!.map((m) => structuredClone(m));
+    expect(allLegalHeldItems().length).toBeGreaterThan(20);
+    expect(allRankedLegalSpecies()).not.toContain('amakakeru');
+    expect(buildLegalCustomMember('amakakeru')).toBeNull();
+
+    // 不正アイテム（held なし）は拒否、重複アイテムはルール検証で弾かれる
+    expect(setCustomTeamMemberItem(working, 0, 'kizu_kusuri')).toBe(false);
+    const slot1Item = working[1].item!;
+    expect(setCustomTeamMemberItem(working, 0, slot1Item)).toBe(true);
+    expect(duplicateItemOwners(working, 0).has(slot1Item)).toBe(true);
+    expect(preparePlayerRoster(working).ok).toBe(false);
+
+    // 重複を解消し、6枠目を別の合法種族（例: gouriki）へ入替＋並び替え
+    expect(setCustomTeamMemberItem(working, 0, 'one_glasses')).toBe(true);
+    const usedItems = new Set<string>(duplicateItemOwners(working, 5).keys());
+    const replacement = buildLegalCustomMember('gouriki', { usedItems, seed: 9 });
+    expect(replacement).toBeTruthy();
+    expect(replacement!.level).toBe(50);
+    expect(replaceCustomTeamMember(working, 5, replacement!)).toBe(true);
+    expect(duplicateSpeciesSet(working, 0).has('gouriki')).toBe(true);
+    expect(swapCustomTeamOrder(working, 0, 5)).toBe(true);
+    expect(working[0].species).toBe('gouriki');
+
+    // 保存して再読込＆ランク戦検証
+    saveBattleTeam(save, 0, {
+      ...copied!,
+      name: '改変ゴウリキ軸',
+      members: working.map((m) => m.uid),
+      customMonsters: working,
+    });
+    const reloaded = getBattleTeams(save)[0]!;
+    expect(reloaded.name).toBe('改変ゴウリキ軸');
+    expect(isCustomBattleTeam(reloaded)).toBe(true);
+    const resolved1 = resolveRankedBattleTeam(save, reloaded);
+    expect(resolved1.ready).toBe(true);
+    expect(resolved1.roster[0].species).toBe('gouriki');
+    expect(resolved1.roster[5].item).toBe('one_glasses');
+
+    // 通常チーム（手持ち参照）から独立改変コピーへの変換も元の手持ちを汚さない
+    const save2 = newSave();
+    save2.party.push(
+      createMonster('oobake', 25, { item: 'moss' }),
+      createMonster('hibanagiri', 26, { item: 'power_orb' }),
+      createMonster('narukamo', 27, { item: 'one_scarf' }),
+    );
+    saveCurrentPartyAsTeam(save2, 2, 'ranked', '自前チーム');
+    const converted = convertTeamToCustomCopy(save2, 2);
+    expect(converted).toBeTruthy();
+    expect(isCustomBattleTeam(converted)).toBe(true);
+    expect(converted!.customMonsters![0].level).toBe(50);
+    expect(save2.party[0].level).toBe(25);
   });
 });
