@@ -163,11 +163,20 @@ describe('こうりゃく ずかんの データ（tools/wiki/collect.ts）', ()
     expect(d.rankedSim.meta.matchesPerTeam).toBeGreaterThanOrEqual(100);
     expect(d.rankedSim.tierRows.length).toBeGreaterThanOrEqual(50);
     expect(Object.keys(d.rankedSim.species).length).toBeGreaterThanOrEqual(100);
-    for (const k of ['rankOverview', 'rankBuildGuides', 'rankSpeciesGuides', 'rankMeta', 'rankArchetypes', 'rankMatchups', 'rankTopBuilds', 'rankPairs', 'rankTopPairsWr', 'rankItems', 'rankAbilities', 'rankMoves', 'rankTeams', 'rankRental']) {
+    for (const k of ['rankOverview', 'rankPsroMatrix', 'rankBuildGuides', 'rankSpeciesGuides', 'rankMeta', 'rankArchetypes', 'rankMatchups', 'rankTopBuilds', 'rankPairs', 'rankTopPairsWr', 'rankItems', 'rankAbilities', 'rankMoves', 'rankTeams', 'rankRental']) {
       expect(d.guideAuto[k]?.rows.length, k).toBeGreaterThan(0);
     }
-    expect(d.rankedSim.species['aogane']?.guide?.strength).toBeTruthy();
-    expect(d.rankedSim.species['kumoei']?.guide?.strength).toBeTruthy();
-    expect(d.rankedSim.species['oboromusha']?.guide?.strength).toBeTruthy();
+    expect(d.guideAuto['rankPsroMatrix'].rows.length).toBe(12);
+    expect(d.rankedSim.buildGuides.length).toBe(12);
+    for (const b of d.rankedSim.buildGuides) {
+      expect(b.members.length, b.teamId).toBe(6);
+      expect(b.log?.topTrios.length, b.teamId).toBeGreaterThan(0);
+    }
+    const guidedSpecies = Object.values(d.rankedSim.species).filter((s) => s.guide);
+    expect(guidedSpecies.length).toBe(30);
+    for (const s of guidedSpecies) {
+      expect(s.guide?.log?.sets.length, s.id).toBeGreaterThan(0);
+      expect(s.guide?.log?.bestVs.length, s.id).toBeGreaterThan(0);
+    }
   });
 });

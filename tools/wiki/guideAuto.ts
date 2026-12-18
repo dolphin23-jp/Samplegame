@@ -37,7 +37,14 @@ import {
   type RankedArchetypeBucketId,
 } from '../../src/data/rankedSimStats';
 import { RANK_TIERS, RANKED_LOSE_BP, rankedAiLevelOf } from '../../src/game/ranked';
-import { RANKED_SPECIES_GUIDES, RANKED_TOP_BUILD_GUIDES } from './content/rankedCommentary';
+import {
+  BUILD_LOG_METRICS,
+  PSRO_12_MATRIX,
+  PSRO_MAX_EXPLOIT_PCT,
+  RANKED_SPECIES_GUIDES,
+  RANKED_TOP_BUILD_GUIDES,
+  SPECIES_LOG_METRICS,
+} from './content/rankedCommentary';
 
 export interface AutoTable { head: string[]; rows: string[][]; note?: string }
 
@@ -252,38 +259,64 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     note: `全 ${meta.totalTeams.toLocaleString()} 構築を AI4 同士で ${meta.matchesPerTeam} 戦ずつ対戦させた大規模リーグの実測値。レート・環境採用率・選出率・相性表のすべてがこの統計に基づく。`,
   };
 
-  // 上位実績構築の徹底解説（強み・動かし方・対策）
+  // PSRO 全世代 12 王者 直接対決マトリクス（2,640 戦・各組 40 戦）
+  out.rankPsroMatrix = {
+    head: ['王者構築（世代）', '*M*均衡', '*定着率', '*総当たり', ...PSRO_12_MATRIX.map((c) => `*${c.short}`)],
+    rows: PSRO_12_MATRIX.map((r) => [
+      `${r.short}（${r.era}）`,
+      `${r.bootMean.toFixed(1)}%`,
+      `${r.pGe5.toFixed(0)}%`,
+      `${r.rrWr.toFixed(1)}%`,
+      ...r.vs.map((v) => {
+        if (v == null) return '—';
+        const mark = v >= 60 ? '◎' : v <= 40 ? '▲' : '';
+        return `${mark}${v.toFixed(0)}%`;
+      }),
+    ]),
+    note: `全世代（M0〜M4）代表 12 王者を一様初期分布から各ペア 40 戦（先後 20 戦ずつ・計 2,640 戦）で総当たり＋1,000 回 Beta 事後ブートストラップ複製子動学で算出した最終均衡 M*（最大ナッシュ搾取度 +${PSRO_MAX_EXPLOIT_PCT.toFixed(2)}%）。◎ 60%以上有利 ／ ▲ 40%以下不利。`,
+  };
+
+  // 上位実績 12 構築の一覧サマリー（詳細レシピ・選出ログ・PSRO相性は直下の折りたたみカードに表示）
   const teamById = new Map<string, RankedOpponentTeam>(ALL_RANKED_TEAMS.map((t) => [t.id, t]));
   out.rankBuildGuides = {
-    head: ['構築（位置づけ）', '*実測 Elo', '*100戦成績', '6 ひき', '強み・動かし方', '主な対策'],
+    head: ['構築（位置づけ）', '*実測 Elo', '*100戦勝敗', '*勝/敗T', '6 ひき', '最頻 3 体選出（6万戦ログ）'],
     rows: RANKED_TOP_BUILD_GUIDES.map((g) => {
       const t = teamById.get(g.teamId);
       const st = RANKED_TEAM_STATS[g.teamId];
+      const lm = BUILD_LOG_METRICS[g.teamId];
       const title = t ? `${t.archetype}（${g.badge}）` : `${g.teamId}（${g.badge}）`;
       const elo = t ? `R${t.rating}` : '—';
       const rec = st ? `${st.w}勝${st.l}敗（${st.wr.toFixed(0)}%）` : '—';
+      const turns = lm ? `${lm.winTurns}T / ${lm.loseTurns}T` : '—';
       const members = t ? t.team.map((m) => `{sp:${m.species}}`).join(' ') : '—';
-      return [title, elo, rec, members, `${g.strength} 【動かし方】${g.howToPlay}`, g.counters];
+      const trio = lm?.topTrios[0]
+        ? `{sp:${lm.topTrios[0].lead}}→{sp:${lm.topTrios[0].back[0]}}＋{sp:${lm.topTrios[0].back[1]}}（${lm.topTrios[0].count}回・${lm.topTrios[0].wr}%）`
+        : '—';
+      return [title, elo, rec, turns, members, trio];
     }),
-    note: '60,000 戦ラダー上位および PSRO 収束マスター環境 M*（延べ 28,708 戦）でトップ実績を残した代表 10 構築の攻略解説。',
+    note: '代表 12 構築の一覧。各構築の 6 体フルレシピ・個別選出率・上位 3 選出パターン・PSRO 直接相性・立ち回り解説は、この表のすぐ下の折りたたみカードを開いて確認できる。',
   };
 
-  // 採用上位＆環境中核モンスター徹底解説（選出数順に並べて最新実測値を結合）
+  // 採用上位＆環境中核 30 モンスター一覧サマリー（型別勝率・実戦相性・調整指針は直下の折りたたみカード＆個別ページに表示）
   const spStatById = new Map(RANKED_SPECIES_STATS.map((s, idx) => [s.id, { ...s, rank: idx + 1 }]));
   const sortedSpGuides = [...RANKED_SPECIES_GUIDES].sort(
     (a, b) => (spStatById.get(a.id)?.rank ?? 999) - (spStatById.get(b.id)?.rank ?? 999),
   );
   out.rankSpeciesGuides = {
-    head: ['*選出順位', 'モンスター', '役割 / 実測成績', '強み・定番型', '対面時の対策'],
+    head: ['*順位', 'モンスター', '役割', '*採用/勝率', '*先発/後発勝率', '6万戦最高勝率型（ログ集計）'],
     rows: sortedSpGuides.map((g) => {
       const st = spStatById.get(g.id);
+      const lm = SPECIES_LOG_METRICS[g.id];
       const rankCell = st ? `#${st.rank}` : '—';
-      const statLine = st
-        ? `${g.role}（採用 ${st.teams}/${meta.totalTeams.toLocaleString()}・選出 ${st.pickRate.toFixed(1)}%・勝率 ${st.wr.toFixed(1)}%・型 ${st.sets}種）`
-        : g.role;
-      return [rankCell, `{sp:${g.id}}`, statLine, `${g.strength} 【定番型】${g.signatureSets}`, g.counters];
+      const wrCell = st ? `${st.teams}構築 / ${st.wr.toFixed(1)}%` : '—';
+      const splitCell = lm ? `${lm.leadWr}% / ${lm.backWr}%` : '—';
+      const bestSet = lm?.sets.find((x) => x.isBestWr) ?? lm?.sets[0];
+      const setCell = bestSet
+        ? `{ab:${bestSet.ab}}・{item:${bestSet.it}}・${bestSet.ev}（${bestSet.n}戦・${bestSet.wr}%）`
+        : g.signatureSets;
+      return [rankCell, `{sp:${g.id}}`, g.role, wrCell, splitCell, setCell];
     }),
-    note: '選出数上位および M* 収束環境の中核モンスター 26 種の徹底解説。各モンスターの個別ページ（モンスター名をクリック）にも同じ解説を掲載している。',
+    note: '主要 30 モンスターの 60,000 戦ログ早見表。型別実戦勝率テーブル・有利／不利相手 Top 3・最強相棒・選出＆カスタム EV 解説は直下の詳細カードおよび各モンスター個別ページに掲載。',
   };
   const tierDist: Record<string, number> = {
     bronze: meta.tierCounts.bronze,

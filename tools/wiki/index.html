@@ -197,11 +197,11 @@ const GEN={
 // ---------------------------------------------------------------- ガイド
 R.guides=()=>{const gs=D.content.guides||[];const groups=[...new Set(gs.map(g=>g.group))];
   return `<h2>ガイド</h2><div class="card"><p>あそびの しくみ・やりこみ・せかいの ことを テーマごとに まとめた ページです。 かずや なまえは ゲームの データから ひいています。</p></div>${groups.map(gr=>`<h3>${esc(gr)}</h3><div class="tiles">${gs.filter(g=>g.group===gr).map(g=>`<a href="#/g/${esc(g.id)}"><b>${esc(g.title)}</b><small>${esc(g.sum)}</small></a>`).join('')}</div>`).join('')}`};
-function guideSec(s){const A=s.auto?D.guideAuto?.[s.auto]:null;
-  const body=`${paras(s.text)}${s.list?.length?`<ul>${s.list.map(x=>`<li>${rich(x)}</li>`).join('')}</ul>`:''}${s.rows?.length?table(s.head||[],s.rows.map(r=>r.map(rich))):''}${A?(A.note?`<p class="note">${rich(A.note)}</p>`:'')+table(A.head,A.rows.map(r=>r.map(rich))):''}`;
+function guideSec(gid,s){const A=s.auto?D.guideAuto?.[s.auto]:null;const X=EXT.guideSecExtra?EXT.guideSecExtra(gid,s):'';
+  const body=`${paras(s.text)}${s.list?.length?`<ul>${s.list.map(x=>`<li>${rich(x)}</li>`).join('')}</ul>`:''}${s.rows?.length?table(s.head||[],s.rows.map(r=>r.map(rich))):''}${A?(A.note?`<p class="note">${rich(A.note)}</p>`:'')+table(A.head,A.rows.map(r=>r.map(rich))):''}${X}`;
   return s.spoiler?`<details class="spoil" id="s-${esc(s.id)}"><summary>${esc(s.title)}</summary>${body}</details>`:`<div class="card" id="s-${esc(s.id)}"><h3 style="margin-top:0">${esc(s.title)}</h3>${body}</div>`}
 R.g=(id)=>{const g=(D.content.guides||[]).find(x=>x.id===id);if(!g)return '<p>みつからない</p>';
-  return `<h2>${esc(g.title)}</h2><p><a href="#/guides">← ガイドの いちらん</a> <span class="tag">${esc(g.group)}</span></p><div class="card">${paras(g.lead)}<p class="dim">もくじ: ${g.sections.map(s=>`<a href="#/g/${esc(g.id)}" data-jump="s-${esc(s.id)}">${esc(s.title)}</a>`).join('・')}</p></div>${g.sections.map(guideSec).join('')}`};
+  return `<h2>${esc(g.title)}</h2><p><a href="#/guides">← ガイドの いちらん</a> <span class="tag">${esc(g.group)}</span></p><div class="card">${paras(g.lead)}<p class="dim">もくじ: ${g.sections.map(s=>`<a href="#/g/${esc(g.id)}" data-jump="s-${esc(s.id)}">${esc(s.title)}</a>`).join('・')}</p></div>${g.sections.map(s=>guideSec(g.id,s)).join('')}`};
 // ---------------------------------------------------------------- こうりゃく
 R.walk=(c)=>{camp=c||camp;const chs=D.content.walk[camp]||[];const cc=C();
   return `<h2>こうりゃくの ながれ（${campName(camp)}）</h2>${campSeg('walk')}

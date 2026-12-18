@@ -75,6 +75,13 @@ th.sx-sort{cursor:pointer;user-select:none}th.sx-sort[aria-sort]{color:var(--hd)
 .sx-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .sx-pros li::marker{content:"＋ ";color:var(--grn)}.sx-cons li::marker{content:"－ ";color:var(--red)}
 td .party{flex-wrap:nowrap}
+.rk-box{margin:10px 0 4px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--bg);border-radius:8px}
+.rk-cards{margin-top:12px}
+.rk-cards>details{margin:0 0 8px}
+.rk-sum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.rk-sum .rk-sp{display:inline-flex;align-items:center;gap:1px}
+.rk-mu{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 8px}
+.rk-stat{display:inline-block;font-size:12px;color:var(--sub);margin-left:4px}
 @media(max-width:600px){.sx-eff{grid-template-columns:3.8em minmax(0,1fr)}.sx-tiers .sx-tm{width:56px}}
 </style>`;
 function style() { if (!document.getElementById('sx-style')) document.head.insertAdjacentHTML('beforeend', STYLE); }
@@ -146,6 +153,55 @@ ${m.partners.length ? `<div class="grid">${m.partners.map((p) => `<div class="ca
 <p class="note">この ページは ゲームの データから 自動で つくっています（バランスが かわると こうしんされます）。「けいさん」の ついた ところは きまりや シミュレーションの 目安です。</p>`;
   return html;
 });
+const RK_ROLE = { lead: '先発', sweeper: 'エース', wall: '受け', pivot: '交代', weather: '天候', breaker: '崩し' };
+function rkMvTag(D, id) {
+  const m = D.rankedSim?.names?.mv?.[id];
+  return m ? `<span class="sx-mv" title="${esc(m[1])}"><i style="background:${tcol(m[1])}"></i>${esc(m[0])}</span>` : esc(id);
+}
+const rkAbN = (D, id) => D.rankedSim?.names?.ab?.[id] ?? id;
+const rkItA = (D, id) => (D.rankedSim?.names?.it?.[id] ? W.itA(id) : esc(id));
+
+function rankedSpeciesGuideBlock(D, rs, showMonLink) {
+  const g = rs?.guide;
+  if (!g) return '';
+  const log = g.log;
+  const splitLine = log
+    ? `<p style="margin:0 0 6px;font-size:13px"><span class="tag gold">6万戦個別ログ（${log.games.toLocaleString()}選出）</span> 先発時勝率 <b>${log.leadWr}%</b><small class="dim">（${log.leadN.toLocaleString()}戦）</small> ／ 後発時勝率 <b>${log.backWr}%</b><small class="dim">（${log.backN.toLocaleString()}戦）</small> ／ 平均試合長 <b>${log.avgTurns}T</b>${showMonLink ? ` ／ <a href="#/mon/${esc(rs.id)}">個別ページで種族値・詳細を見る ▶</a>` : ''}</p>`
+    : '';
+  const setsTable = log?.sets?.length
+    ? `<p style="margin:6px 0 4px"><b>型別実戦勝率（60,000 戦ログ集計）</b></p>${W.table(
+        ['特性・もちもの・配分', '代表的な技構成', '*選出数', '*勝率'],
+        log.sets.map((s) => [
+          `${s.isBestWr ? '<span class="tag grn">★最高勝率</span>' : ''}<b>${esc(rkAbN(D, s.ab))}</b> ／ ${rkItA(D, s.it)} ／ <span class="tag">${esc(s.ev)}</span><small class="dim">(${esc(s.na)})</small>`,
+          s.mv.map((m) => rkMvTag(D, m)).join(' '),
+          `${s.n.toLocaleString()}戦`,
+          `<b>${s.wr}%</b>`,
+        ]),
+      )}`
+    : '';
+  const pillList = (arr, cls) =>
+    arr?.length
+      ? arr.map((x) => `<span class="tag ${cls}">${monA(x.sp, 20)} <b>${x.wr}%</b><small class="dim">(${x.n})</small></span>`).join(' ')
+      : '<span class="dim">—</span>';
+  const muHtml = log
+    ? `<dl class="kv" style="margin:8px 0 6px">
+<dt>◎ 有利相手</dt><dd><div class="rk-mu">${pillList(log.bestVs, 'grn')}</div></dd>
+<dt>▲ 苦手相手</dt><dd><div class="rk-mu">${pillList(log.worstVs, 'red')}</div></dd>
+<dt>★ 最強相棒</dt><dd><div class="rk-mu">${pillList(log.bestAllies, 'gold')}</div></dd>
+</dl>`
+    : '';
+  return `<div class="rk-box">
+<p style="margin:0 0 4px"><b>環境解説（役割: ${esc(g.role)}）</b></p>
+${g.mstarTrajectory ? `<p class="note" style="margin:0 0 6px">${esc(g.mstarTrajectory)}</p>` : ''}${splitLine}${setsTable}${muHtml}
+<dl class="kv" style="margin:6px 0 0">
+<dt>環境での強み</dt><dd>${W.rich(g.strength)}</dd>
+${g.selectionGuide ? `<dt>選出・調整指針</dt><dd>${W.rich(g.selectionGuide)}</dd>` : ''}
+<dt>定番・注目型</dt><dd>${W.rich(g.signatureSets)}</dd>
+<dt>対面時の対策</dt><dd>${W.rich(g.counters)}</dd>
+</dl>
+</div>`;
+}
+
 function rankedMonSection(D, N, TN, id) {
   const rs = D.rankedSim?.species?.[id];
   if (!rs) return '';
@@ -158,16 +214,7 @@ function rankedMonSection(D, N, TN, id) {
   const parts = rs.partners?.length
     ? `<p style="margin:8px 0 0"><b>よく 組まれる 相棒（同時選出）:</b> ${rs.partners.map((p) => `${monA(p.sp, 24)} <small class="dim">(${p.picked}戦・勝率${p.wr.toFixed(1)}%)</small>`).join(' ／ ')}</p>`
     : '';
-  const guideHtml = rs.guide
-    ? `<div style="margin:10px 0 4px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--bg2);border-radius:4px">
-<p style="margin:0 0 6px"><b>環境解説（役割: ${esc(rs.guide.role)}）</b></p>
-<dl class="kv" style="margin:0">
-<dt>強み</dt><dd>${W.rich(rs.guide.strength)}</dd>
-<dt>定番型</dt><dd>${W.rich(rs.guide.signatureSets)}</dd>
-<dt>対策</dt><dd>${W.rich(rs.guide.counters)}</dd>
-</dl>
-</div>`
-    : '';
+  const guideHtml = rankedSpeciesGuideBlock(D, rs, false);
   return `<h3>ランクバトル実戦データ（6→3・${meta.totalTeams.toLocaleString()}構築） ${calcBadge}</h3>
 <div class="card">
 <p style="margin:0 0 8px">${tierHtml(rs.tier)} <b>選出数 ${rs.rank}位</b> ／ 採用 <b>${rs.teams}/${meta.totalTeams.toLocaleString()}</b>構築（遭遇率 ${((rs.teams / meta.totalTeams) * 100).toFixed(1)}%） ／ 型バリエーション <b>${rs.sets}種</b> ／ <a href="#/g/ranked">全 ${meta.totalTeams.toLocaleString()} 構築データベース＆解説を見る ▶</a></p>
@@ -181,6 +228,69 @@ function rankedMonSection(D, N, TN, id) {
 </dl>${parts}${guideHtml}
 <p class="note" style="margin:8px 0 0">現行 ${meta.totalTeams.toLocaleString()} 構築環境における AI4 大規模リーグ（全 ${meta.totalMatches.toLocaleString()} 試合・各構築 ${meta.matchesPerTeam} 戦）の実測統計。</p>
 </div>`;
+}
+
+function rankedBuildCardsHtml(D) {
+  const list = D.rankedSim?.buildGuides;
+  if (!list?.length) return '';
+  return `<div class="rk-cards"><p class="note" style="margin:10px 0 6px">▼ 各構築をクリックすると 6 体フルレシピ・個別選出率・最頻 3 体選出・PSRO 直接対決ログ・立ち回り＆対策が開きます。</p>${list
+    .map((b, idx) => {
+      const log = b.log;
+      const memRateBySp = Object.fromEntries((log?.members ?? []).map((x) => [x.sp, x]));
+      const recipeHtml = b.members
+        .map((m) => {
+          const mr = memRateBySp[m.sp];
+          const statSub = mr
+            ? `<span class="mv" style="color:var(--hd)">6万戦選出 <b>${mr.pickPct}%</b>（先発 ${mr.leadPct}%）・勝率 <b>${mr.wrPct}%</b></span>`
+            : '';
+          return `<div class="pm sx-pm">${sprite(m.sp, 40)}<div><b>${monA(m.sp, 0)}</b> <span class="tag">${esc(RK_ROLE[m.role] ?? m.role)}</span> ${rkItA(D, m.it)}
+<span class="mv">${esc(rkAbN(D, m.ab))}・${esc(m.na)}・${esc(EVN[m.ev] ?? m.ev)}</span>
+<span class="mv">${m.mv.map((mv) => rkMvTag(D, mv)).join(' ')}</span>${statSub}</div></div>`;
+        })
+        .join('');
+      const triosHtml = log?.topTrios?.length
+        ? `<ol style="margin:0 0 8px">${log.topTrios
+            .map((t) => `<li>先発 ${monA(t.lead, 24)} → ${monA(t.back[0], 24)} ＋ ${monA(t.back[1], 24)} <span class="tag grn">${t.count}回・勝率 ${t.wr}%</span></li>`)
+            .join('')}</ol>`
+        : '';
+      const hardOppHtml = log?.hardOpp?.length
+        ? `<div class="rk-mu"><small class="dim">6万戦ログ苦手対面（5戦以上）:</small> ${log.hardOpp.map((o) => `<span class="tag red">${monA(o.sp, 20)} 勝率 ${o.wr}%<small class="dim">(${o.n}戦)</small></span>`).join(' ')}</div>`
+        : '';
+      return `<details id="build-${esc(b.teamId)}"${idx < 2 ? ' open' : ''}>
+<summary><span class="rk-sum"><span>${idx + 1}. ${esc(b.archetype)}</span><span class="tag gold">${esc(b.badge)}</span><span class="tag">R${b.rating}・${b.w}勝${b.l}敗(${b.wr.toFixed(0)}%)</span><span class="rk-sp">${b.members.map((m) => sprite(m.sp, 26)).join('')}</span></span></summary>
+<p class="note" style="margin:0 0 8px">${W.rich(b.mstarSummary)}${log ? ` ／ 勝時平均 <b>${log.winTurns}T</b>・敗時平均 <b>${log.loseTurns}T</b>` : ''}</p>
+<p style="margin:0 0 4px"><b>6 体フルレシピ ＆ 60,000 戦個別選出ログ</b></p>
+<div class="party" style="margin:0 0 10px">${recipeHtml}</div>
+${triosHtml ? `<p style="margin:0 0 4px"><b>最頻 3 体選出パターン Top 3（100 戦ログ）</b></p>${triosHtml}` : ''}
+<div class="rk-mu">${b.psroMatchups.good.map((x) => `<span class="tag grn">◎ ${W.rich(x)}</span>`).join(' ')}</div>
+<div class="rk-mu">${b.psroMatchups.bad.map((x) => `<span class="tag red">▲ ${W.rich(x)}</span>`).join(' ')}</div>
+${hardOppHtml}
+<dl class="kv" style="margin:8px 0 8px">
+<dt>強み・勝ち筋</dt><dd>${W.rich(b.strength)}</dd>
+<dt>選出・立ち回り</dt><dd>${W.rich(b.howToPlay)}</dd>
+<dt>主な対策・弱点</dt><dd>${W.rich(b.counters)}</dd>
+</dl>
+</details>`;
+    })
+    .join('')}</div>`;
+}
+
+function rankedSpeciesCardsHtml(D) {
+  const spMap = D.rankedSim?.species;
+  if (!spMap) return '';
+  const list = Object.values(spMap).filter((s) => s.guide).sort((a, b) => a.rank - b.rank);
+  if (!list.length) return '';
+  const chips = `<div class="sx-chips" style="margin:10px 0 8px">${list
+    .map((s) => `<a href="#/g/ranked" data-jump="spguide-${esc(s.id)}">${sprite(s.id, 24)}<span>#${s.rank} ${esc(spName(s.id))}</span></a>`)
+    .join('')}</div>`;
+  return `<div class="rk-cards"><p class="note" style="margin:10px 0 4px">▼ モンスター名をクリック（または下のカードを展開）すると、60,000 戦ログの型別勝率テーブル・実戦相性・選出＆カスタム調整指針が開きます。</p>${chips}${list
+    .map(
+      (s, idx) => `<details id="spguide-${esc(s.id)}"${idx === 0 ? ' open' : ''}>
+<summary><span class="rk-sum">${tierHtml(s.tier)}<span>#${s.rank}</span>${sprite(s.id, 28)}<span>${esc(spName(s.id))}</span><span class="tag">${esc(s.guide.role)}</span><span class="rk-stat">採用 ${s.teams}構築・選出 ${s.pickRate.toFixed(1)}%・勝率 ${s.wr.toFixed(1)}%</span></span></summary>
+${rankedSpeciesGuideBlock(D, s, true)}
+</details>`,
+    )
+    .join('')}</div>`;
 }
 let stageNames = {};
 const stageNameOf = (id) => stageNames[id] ?? ({ m0: 'じょしょう〜モトイ', m1: 'だい1まく', m2: 'ちゅうばん', m3: 'だい2まく', m4: 'だい3まく', m5: 'やまば', m6: 'しゅうしょう', m7: 'クリアご', t0: 'じょしょう', t1: 'だい1しょう', t2: 'だい2しょう', t3: 'だい3しょう' })[id] ?? id;
@@ -390,4 +500,16 @@ W.EXT.trBoss = (id) => {
 ${sims ? `<dt>おすすめ パーティーの かちわり</dt><dd>${sims}</dd>` : ''}</dl>
 <p style="margin:0"><a href="#/boss/${esc(id)}">くわしい たいさく（1 ぴきずつの こたえ・あいての わざ） ▶</a></p></div>`;
 };
+W.EXT.guideSecExtra = (gid, s) => {
+  if (gid !== 'ranked' || !W.D) return '';
+  if (s.id === 'build_guides') return rankedBuildCardsHtml(W.D);
+  if (s.id === 'species_guides') return rankedSpeciesCardsHtml(W.D);
+  return '';
+};
+document.addEventListener('click', (e) => {
+  const j = e.target.closest('[data-jump]');
+  if (!j) return;
+  const el = document.getElementById(j.dataset.jump);
+  if (el && el.tagName === 'DETAILS') el.open = true;
+});
 if (W.D) W.route();
