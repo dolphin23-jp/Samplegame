@@ -72,6 +72,11 @@ import {
   type RankedSimMeta,
   type RankedSpeciesSimStat,
 } from '../../src/data/rankedSimStats';
+import {
+  RANKED_SPECIES_GUIDES,
+  RANKED_SPECIES_GUIDE_BY_ID,
+  type RankedSpeciesGuide,
+} from './content/rankedCommentary';
 
 // ------------------------------------------------------------ 小さな 道具
 const tn = (t: string) => TYPE_NAMES[t as keyof typeof TYPE_NAMES] ?? t;
@@ -507,7 +512,12 @@ export interface WikiData {
   /** ランクバトル 1,200 構築・60,000 戦実測データ（個別ページ＆6→3 ティア表用） */
   rankedSim: {
     meta: RankedSimMeta;
-    species: Record<string, RankedSpeciesSimStat & { rank: number; tier: 'S' | 'A' | 'B' | 'C' | 'D'; partners: { sp: string; picked: number; wr: number }[] }>;
+    species: Record<string, RankedSpeciesSimStat & {
+      rank: number;
+      tier: 'S' | 'A' | 'B' | 'C' | 'D';
+      partners: { sp: string; picked: number; wr: number }[];
+      guide?: Omit<RankedSpeciesGuide, 'id'>;
+    }>;
     tierRows: { sp: string; tier: 'S' | 'A' | 'B' | 'C' | 'D'; wr: number; picked: number; pickRate: number; leadRate: number; teams: number; sets: number; topItem?: string; topMove?: string }[];
   };
 }
@@ -797,7 +807,8 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
   const musicIds = new Set(music.tracks.map((t) => t.id));
   const mihateTrainers = camps.find((c) => c.id === 'mihate')!.trainers;
   const gAuto = guideAuto(CAMPAIGNS.mihate.maps, camps.find((c) => c.id === 'mihate')!.areas, mihateTrainers);
-  const labels = tokenLabels(camps, badges, nums, Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), gAuto, musicIds);
+  const rankedGuideExtra = RANKED_SPECIES_GUIDES.flatMap((g) => [g.role, g.strength, g.signatureSets, g.counters]);
+  const labels = tokenLabels(camps, badges, nums, [...Object.values(gAuto).flatMap((t) => [...t.rows.flat(), t.note ?? '']), ...rankedGuideExtra], gAuto, musicIds);
   const rankedTierOf = (wr: number): 'S' | 'A' | 'B' | 'C' | 'D' =>
     wr >= 56 ? 'S' : wr >= 52 ? 'A' : wr >= 48 ? 'B' : wr >= 44 ? 'C' : 'D';
   const partnerBySp = new Map<string, Map<string, { sp: string; picked: number; wr: number }>>();
@@ -814,7 +825,9 @@ export async function collectWiki(opts: { dexHref?: string; assetBase?: string; 
     const partners = [...(partnerBySp.get(s.id)?.values() ?? [])]
       .sort((a, b) => b.picked - a.picked || b.wr - a.wr)
       .slice(0, 4);
-    rankedSpeciesMap[s.id] = { ...s, rank: idx + 1, tier: rankedTierOf(s.wr), partners };
+    const g = RANKED_SPECIES_GUIDE_BY_ID[s.id];
+    const guide = g ? { role: g.role, strength: g.strength, signatureSets: g.signatureSets, counters: g.counters } : undefined;
+    rankedSpeciesMap[s.id] = { ...s, rank: idx + 1, tier: rankedTierOf(s.wr), partners, ...(guide ? { guide } : {}) };
   });
   const rankedTierRows: WikiData['rankedSim']['tierRows'] = RANKED_SPECIES_STATS
     .filter((s) => s.picked >= 300)
