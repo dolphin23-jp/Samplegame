@@ -163,8 +163,11 @@ describe('こうりゃく ずかんの データ（tools/wiki/collect.ts）', ()
     expect(d.rankedSim.meta.matchesPerTeam).toBeGreaterThanOrEqual(100);
     expect(d.rankedSim.tierRows.length).toBeGreaterThanOrEqual(50);
     expect(Object.keys(d.rankedSim.species).length).toBeGreaterThanOrEqual(100);
-    for (const k of ['rankOverview', 'rankMeta', 'rankArchetypes', 'rankMatchups', 'rankTopBuilds', 'rankPairs', 'rankTopPairsWr', 'rankItems', 'rankAbilities', 'rankMoves', 'rankTeams', 'rankRental']) {
+    for (const k of ['rankOverview', 'rankBuildGuides', 'rankSpeciesGuides', 'rankMeta', 'rankArchetypes', 'rankMatchups', 'rankTopBuilds', 'rankPairs', 'rankTopPairsWr', 'rankItems', 'rankAbilities', 'rankMoves', 'rankTeams', 'rankRental']) {
       expect(d.guideAuto[k]?.rows.length, k).toBeGreaterThan(0);
     }
+    expect(d.rankedSim.species['aogane']?.guide?.strength).toBeTruthy();
+    expect(d.rankedSim.species['kumoei']?.guide?.strength).toBeTruthy();
+    expect(d.rankedSim.species['oboromusha']?.guide?.strength).toBeTruthy();
   });
 });
