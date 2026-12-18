@@ -234,4 +234,103 @@ describe('AI レベル 4（戦術 AI・Soft-Minimax）', () => {
       scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0,
     });
   });
+
+  it('AI4+: ちからもちノブスマはいちかばちか（はらだいこ）＋たっぷりのみで安全に積んで全抜きを狙う', () => {
+    const foe = [
+      monsterFromSet({ tier: 5, species: 'wadatsumi', ability: 'unaware', item: 'moss', nature: 'ずぶとい', ev: 'HB', moves: ['oonami_zabun', 'hane_tatamu', 'hiebie_kiri', 'oiharai_koe'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'regenerator', item: 'spike_helmet', nature: 'わんぱく', ev: 'HB', moves: ['urameshi_konbou', 'hitoyasumi', 'sutezerifu', 'mochimono_otoshi'] }, 50, 1, 2),
+    ];
+    // 相手先発を無害な低火力受け（オタマッコ系の代わりにワダツミは天然なので、非天然の低火力クッションを使う）
+    const softFoe = [
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'thick_fat', item: 'moss', nature: 'わんぱく', ev: 'HB', moves: ['dosshiri_press', 'hitoyasumi', 'sutezerifu', 'ukiishi_wana'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'sakamaki', ability: 'contrary', item: 'one_scarf', nature: 'おくびょう', ev: 'CS', moves: ['kusabana_arashi', 'hoshifuru_ryuu', 'daichi_unari', 'homura_ibuki'] }, 50, 1, 2),
+    ];
+    const nobu = [
+      monsterFromSet({ tier: 5, species: 'nobusuma', ability: 'huge_power', item: 'full_berry', nature: 'いじっぱり', ev: 'HA', moves: ['ichikabachika', 'shinobiyori', 'dashinuki_attack', 'ikitsugi_punch'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: softFoe, enemy: nobu, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(101) });
+    b.start();
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(moveOf(b, 1, act)).toBe('ichikabachika');
+    expect(foe.length).toBe(2);
+  });
+
+  it('AI4+: からをやぶる＋しろいハーブのサザエキは中耐久対面でからをやぶるを選ぶ', () => {
+    const foe = [
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'thick_fat', item: 'moss', nature: 'わんぱく', ev: 'HB', moves: ['dosshiri_press', 'hitoyasumi', 'sutezerifu', 'mochimono_otoshi'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'kokoro_oonami', 'hisohiso_sakusen'] }, 50, 1, 2),
+    ];
+    const saza = [
+      monsterFromSet({ tier: 5, species: 'sazaeki', ability: 'sturdy', item: 'white_herb', nature: 'いじっぱり', ev: 'AS', moves: ['kara_yaburi', 'mizukiri_yaiba', 'iwadama_rensha', 'ooyure'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'yabusame', ability: 'sniper', item: 'crit_lens', nature: 'おくびょう', ev: 'CS', moves: ['itten_nerai', 'hoshifuru_ryuu', 'reiki_beam', 'kururin_turn'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: foe, enemy: saza, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(202) });
+    b.start();
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(moveOf(b, 1, act)).toBe('kara_yaburi');
+  });
+
+  it('AI4+: あまのじゃくサカマキは能力ダウン技（くさばなあらし）をバフとして高く評価し優先する', () => {
+    const foe = [
+      monsterFromSet({ tier: 5, species: 'wadatsumi', ability: 'intimidate', item: 'moss', nature: 'ずぶとい', ev: 'HB', moves: ['oonami_zabun', 'hane_tatamu', 'hiebie_kiri', 'kururin_turn'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'regenerator', item: 'spike_helmet', nature: 'わんぱく', ev: 'HB', moves: ['urameshi_konbou', 'hitoyasumi', 'sutezerifu', 'mochimono_otoshi'] }, 50, 1, 2),
+    ];
+    const saka = [
+      monsterFromSet({ tier: 5, species: 'sakamaki', ability: 'contrary', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['kusabana_arashi', 'komorebi_dama', 'daichi_unari', 'homura_ibuki'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'endure_sash', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: foe, enemy: saka, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(303) });
+    b.start();
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(moveOf(b, 1, act)).toBe('kusabana_arashi');
+  });
+
+  it('AI4+: ポイズンヒール＋どくどくだまのサソリオンは初手まもるで安全に猛毒を起動する', () => {
+    const foe = [
+      monsterFromSet({ tier: 5, species: 'shidenka', ability: 'electric_surge', item: 'one_glasses', nature: 'おくびょう', ev: 'CS', moves: ['raihyou_yaiba', 'reiki_beam', 'inazuma_gaeri', 'ooikazuchi'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 2),
+    ];
+    const saso = [
+      monsterFromSet({ tier: 5, species: 'sasorion', ability: 'poison_heal', item: 'poison_orb', nature: 'わんぱく', ev: 'HB', moves: ['gacchiri_guard', 'migawari_ningyou', 'ooyure', 'mochimono_otoshi'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'wadatsumi', ability: 'unaware', item: 'moss', nature: 'ずぶとい', ev: 'HB', moves: ['oonami_zabun', 'hane_tatamu', 'hiebie_kiri', 'kururin_turn'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: foe, enemy: saso, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(404) });
+    b.start();
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(moveOf(b, 1, act)).toBe('gacchiri_guard');
+  });
+
+  it('AI4+: トリル始動役が捨て台詞を持たない場合でもトリル展開後に鈍足エースへ素引きで繋ぐ', () => {
+    const foe = [
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'thick_fat', item: 'moss', nature: 'わんぱく', ev: 'HB', moves: ['dosshiri_press', 'hitoyasumi', 'sutezerifu', 'ukiishi_wana'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'shidenka', ability: 'electric_surge', item: 'one_scarf', nature: 'おくびょう', ev: 'CS', moves: ['raihyou_yaiba', 'reiki_beam', 'inazuma_gaeri', 'ooikazuchi'] }, 50, 1, 2),
+    ];
+    const trSide = [
+      monsterFromSet({ tier: 5, species: 'banjaku', ability: 'solid_rock', item: 'moss', nature: 'のんき', ev: 'HB', moves: ['sakasama_heya', 'ukiishi_wana', 'hitoyasumi', 'houseki_beam'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'bakugan', ability: 'earth_eater', item: 'power_orb', nature: 'ゆうかん', ev: 'HA', moves: ['gake_kuzushi', 'hidaruma_tackle', 'ooyure', 'isami_mai'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: foe, enemy: trSide, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(505) });
+    b.start();
+    b.field.trickRoom = 4;
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(act.kind).toBe('switch');
+  });
+
+  it('AI4+: おうごんのよろい（golden_guard）が判明している相手には変化技を撃たない', () => {
+    const ougon = [
+      monsterFromSet({ tier: 5, species: 'ougonki', ability: 'golden_guard', item: 'moss', nature: 'ひかえめ', ev: 'HC', moves: ['kogane_ame', 'obake_dama', 'hitoyasumi', 'hisohiso_sakusen'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'wadatsumi', ability: 'unaware', item: 'spike_helmet', nature: 'ずぶとい', ev: 'HB', moves: ['oonami_zabun', 'hane_tatamu', 'hiebie_kiri', 'kururin_turn'] }, 50, 1, 2),
+    ];
+    const wall = [
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'thick_fat', item: 'moss', nature: 'わんぱく', ev: 'HB', moves: ['yurameku_hidama', 'sutezerifu', 'mochimono_otoshi', 'hitoyasumi'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: ougon, enemy: wall, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(606) });
+    b.start();
+    b.reveal(b.player);
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(['yurameku_hidama', 'sutezerifu']).not.toContain(moveOf(b, 1, act));
+  });
 });
+

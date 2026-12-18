@@ -249,8 +249,10 @@ function abilityTypeImmunity(ability: string, moveType: TypeId): number {
   if (moveType === 'water' && (ability === 'water_absorb' || ability === 'dry_skin' || ability === 'storm_drain' || ability === 'steam_veil')) return 0;
   if (moveType === 'electric' && (ability === 'volt_absorb' || ability === 'lightning_rod')) return 0;
   if (moveType === 'grass' && ability === 'sap_sipper') return 0;
+  if (moveType === 'ground' && ability === 'earth_eater') return 0;
   if (moveType === 'ice' && ability === 'hatsunetsu') return 0;
   if (moveType === 'poison' && ability === 'dokumi') return 0;
+  if (moveType === 'ghost' && ability === 'purifying_flame') return 0.5;
   if ((moveType === 'fire' || moveType === 'ice') && ability === 'thick_fat') return 0.5;
   return 1;
 }
@@ -270,7 +272,7 @@ function publicAbilitiesOf(speciesId: string): string[] {
   return out;
 }
 
-/** CPU の 1 体が相手種族 1 体へ与える最大攻撃圧力（図鑑の公開無効特性リスクも考慮） */
+/** CPU の 1 体が相手種族 1 体へ与える最大攻撃圧力（特性補正・積み/連続技・公開無効特性リスクを考慮） */
 function offensivePressure(cpu: RankedMember, targetSpeciesId: string): number {
   const targetSp = SPECIES[targetSpeciesId];
   if (!targetSp) return 0.6;
@@ -278,19 +280,28 @@ function offensivePressure(cpu: RankedMember, targetSpeciesId: string): number {
   const targetAbs = publicAbilitiesOf(targetSpeciesId);
   let best = 0.6;
   const sp = SPECIES[cpu.species];
+  const ab = cpu.ability;
   for (const id of cpu.moves) {
     const mv = MOVES[id];
     if (!mv || mv.cat === 'status' || !mv.power) continue;
     let eff = effectiveness(mv.type, targetTypes);
     if (eff <= 0) continue;
-    // 相手の公開特性に無効系が含まれる場合のリスク割引
-    if (cpu.ability !== 'mold_breaker' && targetAbs.length > 0) {
-      const immHits = targetAbs.filter((ab) => abilityTypeImmunity(ab, mv.type) === 0).length;
+    if (ab !== 'mold_breaker' && targetAbs.length > 0) {
+      const immHits = targetAbs.filter((a) => abilityTypeImmunity(a, mv.type) === 0).length;
       if (immHits > 0) eff *= 1 - (immHits / targetAbs.length) * 0.7;
     }
-    const stab = sp?.types.includes(mv.type) ? 1.35 : 1.0;
-    const score = eff * stab * Math.min(1.4, mv.power / 80);
+    const stab = sp?.types.includes(mv.type) || ab === 'protean' ? (ab === 'adaptability' ? 1.55 : 1.35) : 1.0;
+    let effPower = mv.hits ? mv.power * (ab === 'skill_link' ? mv.hits[1] : (mv.hits[0] + mv.hits[1]) / 2) : mv.power;
+    if (ab === 'technician' && mv.power <= 60) effPower *= 1.45;
+    if (ab === 'huge_power' && mv.cat === 'phys') effPower *= 1.75;
+    if (ab === 'sniper' && (mv.crit ?? 0) >= 2) effPower *= 1.4;
+    if (ab === 'contrary' && mv.boostSelf && mv.boosts && Object.values(mv.boosts).some((v) => (v ?? 0) < 0)) effPower *= 1.25;
+    if (ab === 'tinted_lens' && eff < 1) eff *= 1.85;
+    const score = eff * stab * Math.min(1.65, effPower / 80);
     if (score > best) best = score;
+  }
+  if (isSetupMember(cpu) && (ab === 'disguise' || cpu.item === 'endure_sash' || cpu.item === 'white_herb' || cpu.moves.some((id) => MOVES[id]?.special === 'belly_drum'))) {
+    best *= 1.12;
   }
   return best;
 }
@@ -388,7 +399,9 @@ function analyzePreviewMeta(
 const isSetupMember = (m: RankedMember): boolean =>
   m.moves.some((id) => {
     const mv = MOVES[id];
-    return !!mv && mv.cat === 'status' && !!(mv.boostSelf || mv.target === 'self') && !!mv.boosts;
+    if (!mv || mv.cat !== 'status') return false;
+    if (mv.special === 'belly_drum') return true;
+    return !!(mv.boostSelf || mv.target === 'self') && !!mv.boosts;
   });
 
 const isScreenMember = (m: RankedMember): boolean =>
@@ -401,6 +414,14 @@ const isWallbreakerOrAntiStall = (m: RankedMember): boolean =>
   || m.moves.includes('mochimono_otoshi')
   || m.item === 'one_band'
   || m.item === 'one_glasses';
+
+const isStallAnchor = (m: RankedMember): boolean => {
+  const hasRec = m.moves.some((id) => {
+    const mv = MOVES[id];
+    return !!mv && (!!mv.heal || mv.special === 'roost' || mv.special === 'weather_heal' || mv.special === 'moss_heal');
+  });
+  return hasRec || m.ability === 'regenerator' || m.ability === 'poison_heal' || m.ability === 'unaware';
+};
 
 /** 3 体の組み合わせ（＋先発インデックス）を相手 6 体のメタ解析に対して採点する */
 function scoreCpuTrio(
@@ -434,7 +455,7 @@ function scoreCpuTrio(
     if (weak === 3) score -= 14;
   }
 
-  // 3. 自軍戦術パッケージ整合性（天候・トリル・壁・ネット・毒菱開花・物理特殊バランス）
+  // 3. 自軍戦術パッケージ整合性（天候・トリル・重力・フィールド・壁積み・受けサイクル・ネット・毒菱）
   const abilities = trio.map((c) => c.ability);
   const movesAll = trio.flatMap((c) => c.moves);
   const lead = trio[0];
@@ -457,22 +478,47 @@ function scoreCpuTrio(
   const hasTrSetter = movesAll.includes('sakasama_heya');
   const slowCount = trio.filter((c) => (SPECIES[c.species]?.base[5] ?? 80) <= 65 && !c.moves.includes('sakasama_heya')).length;
   if (hasTrSetter) {
-    if (slowCount >= 2) score += lead.moves.includes('sakasama_heya') ? 26 : 14;
-    else if (slowCount === 1) score += 6;
+    if (slowCount >= 2) score += lead.moves.includes('sakasama_heya') ? 28 : 16;
+    else if (slowCount === 1) score += 7;
     else score -= 8;
   } else if (teamHasTrCore && slowCount >= 2) {
     score -= 18;
   }
 
+  // 重力構築整合性（おもりのば／じゅうりょく＋低命中高火力アタッカー）
+  const hasGravSetter = abilities.includes('gravity_field') || movesAll.includes('omori_juuryoku');
+  const gravSweepers = trio.filter((c) =>
+    c.moves.some((id) => {
+      const m = MOVES[id];
+      return !!m && m.cat !== 'status' && m.acc > 0 && m.acc <= 85 && m.power >= 80;
+    }),
+  ).length;
+  if (hasGravSetter && gravSweepers >= 1) {
+    score += (lead.ability === 'gravity_field' || lead.moves.includes('omori_juuryoku') ? 18 : 10) + Math.min(10, gravSweepers * 5);
+  }
+
+  // フィールドシナジー（いなずま＋らいひょう／わかば＋わかばスラッシュ／ゆめうつつ＋ゆめのはどう）
+  if (abilities.includes('electric_surge') && movesAll.includes('raihyou_yaiba')) score += 10;
+  if (abilities.includes('grassy_surge') && movesAll.includes('wakaba_slash')) score += 10;
+  if (abilities.includes('psychic_surge') && movesAll.includes('yume_hadou')) score += 10;
+
   // 壁＋かぜよみ／積みリレー整合性
   if (isScreenMember(lead)) {
     const hasWindKeeper = trio.slice(1).some((c) => c.ability === 'wind_keeper');
-    const hasSetup = trio.slice(1).some(isSetupMember);
+    const setupCount = trio.slice(1).filter(isSetupMember).length;
     if (hasWindKeeper) score += 22;
-    else if (hasSetup) score += 14;
+    else if (setupCount >= 1) score += 14 + Math.min(8, (setupCount - 1) * 6);
     if (lead.moves.includes('nijiiro_tobari') && meta.specBias >= 3) score += 10;
     if (lead.moves.includes('kagami_tobari') && meta.physBias >= 3) score += 10;
   }
+
+  // 受けループ・高耐久サイクル整合性（回復/再生/ポイヒ受け 2 体以上＋状態異常/設置）
+  const stallAnchors = trio.filter(isStallAnchor).length;
+  const hasStatusControl = movesAll.some((id) => {
+    const m = MOVES[id];
+    return !!m && (m.status === 'tox' || m.status === 'brn' || m.special === 'leech_seed' || m.special === 'toxic_spikes');
+  });
+  if (stallAnchors >= 2 && hasStatusControl) score += 12;
 
   // ねばねばネット先発適性
   if (lead.moves.includes('nebaneba_ami')) {
@@ -502,9 +548,15 @@ function scoreCpuTrio(
     if (trio.some((c) => c.item === 'one_scarf' || c.item === 'endure_sash')) score += 8;
   }
 
-  // 物理・特殊が極端に偏らない加点
-  const physCount = trio.filter((c) => c.ev === 'AS' || c.ev === 'HA').length;
-  const specCount = trio.filter((c) => c.ev === 'CS' || c.ev === 'HC').length;
+  // 物理・特殊が極端に偏らない加点（customEvs 対応）
+  const physCount = trio.filter((c) => {
+    const ev = resolveSetEvs(c);
+    return (ev.atk ?? 0) >= 120;
+  }).length;
+  const specCount = trio.filter((c) => {
+    const ev = resolveSetEvs(c);
+    return (ev.spa ?? 0) >= 120;
+  }).length;
   if (physCount >= 1 && specCount >= 1) score += 5;
 
   // 5. 先発（trio[0]）適性

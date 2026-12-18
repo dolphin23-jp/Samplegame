@@ -71,7 +71,7 @@ function classifyTeam(t: RankedOpponentTeam): ArchetypeBucketId {
     if (sp0 === 'ginsetsu' || sp0 === 'ruribana') return 'snow';
     return 'sun_sand';
   }
-  if (id.startsWith('ld_new_era_stan') || id === 'newera_apex_nuegami' || id === 'newera_old_meets_new') return 'stan';
+  if (id.startsWith('ld_open_meta') || id.startsWith('ld_new_era_stan') || id === 'newera_apex_nuegami' || id === 'newera_old_meets_new') return 'stan';
   if (id.startsWith('ld_new_era_bulk') || id === 'newera_bulky_wave1' || id === 'newera_mirror_gold') return 'cycle';
   if (id.startsWith('ld_gravity') || id === 'newera_gravity_tundra') return 'tr';
   if (id.startsWith('ld_crit_contrary') || id === 'newera_sniper_crit' || id === 'newera_contrary_twin') return 'antimeta';
