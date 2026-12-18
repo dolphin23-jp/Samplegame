@@ -593,7 +593,13 @@ export interface FacilitySave {
   /** ちょうせんの とちゅう（どれか 1 つ） */
   challenge: FacilityChallenge | null;
   /** バトルチームプリセット（最大 8 チーム。src/game/battleTeams.ts） */
-  teams?: ({ name: string; format: FacilityFormat | 'ranked'; members: string[] } | null)[];
+  teams?: ({
+    name: string;
+    format: FacilityFormat | 'ranked';
+    members: string[];
+    customMonsters?: Monster[];
+    sourceRentalId?: string;
+  } | null)[];
   /** 種族別リボン記録（種族 id -> RibbonId[]。src/game/ribbons.ts） */
   ribbons?: Record<string, string[]>;
   /** オールスターとうぎじょう（PWT）の記録（src/game/tournament.ts） */

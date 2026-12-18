@@ -13,13 +13,19 @@ import { canLearnTm, eggMovesOf, learnsetOf } from '../data/learnsets';
 import { MOVES } from '../data/moves';
 import { NATURES, NATURE_BY_ID } from '../data/natures';
 import type { StatKeyHp, Stats } from '../data/schema';
+import { SPECIES } from '../data/species';
 import { Scroller } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { H, W } from '../engine/screen';
 import {
+  allLegalHeldItems, allOwnedMonsters, allRankedLegalSpecies, buildLegalCustomMember,
+  duplicateItemOwners, duplicateSpeciesSet, replaceCustomTeamMember, setCustomTeamMemberItem, swapCustomTeamOrder,
+} from '../game/battleTeams';
+import {
   calcStat, displayName, EV_MAX, EV_TOTAL, ivOf, jumpLevel, setEvs, speciesOf, STAT_KEYS, toggleIvZero,
   type Monster,
 } from '../game/monster';
+import { preparePlayerRoster } from '../game/ranked';
 import { addItem, itemCount, removeItem } from '../game/state';
 import { STAT_NAMES } from '../game/useItem';
 import type { SaveData } from '../save/save';
@@ -169,6 +175,14 @@ function tabRect(i: number): Rect {
   return { x: PAGE.x + i * (w + 4), y: 6, w, h: 30 };
 }
 
+export interface CustomTeamEditOpts {
+  teamName: string;
+  monsters: Monster[];
+  onSave: (monsters: Monster[]) => void;
+}
+
+type CustomSubPicker = 'none' | 'species' | 'owned';
+
 export class TrainingDeskScene extends Scene {
   private partyIdx = 0;
   private tabIdx = 0;
@@ -178,24 +192,43 @@ export class TrainingDeskScene extends Scene {
   private mvCursor = 0;
   private itCursor = 0;
   private exCursor = 0;
+  private subPicker: CustomSubPicker = 'none';
+  private spCursor = 0;
+  private ownCursor = 0;
   private natScroll = new Scroller(ROW_H);
   private mvScroll = new Scroller(ROW_H);
   private itScroll = new Scroller(ROW_H);
+  private spScroll = new Scroller(ROW_H);
+  private ownScroll = new Scroller(ROW_H);
   private moves: string[] = [];
   private heldIds: string[] = [];
+  private legalSpecies: string[] = [];
+  private ownedList: Monster[] = [];
   private note = '';
   private noteTimer = 0;
   private frame = 0;
 
-  constructor(game: Game, private onClose?: () => void) {
+  constructor(
+    game: Game,
+    private onClose?: () => void,
+    private customTeam?: CustomTeamEditOpts,
+  ) {
     super(game);
-    const first = game.save.party.findIndex((m) => !m.egg);
+    const first = this.roster.findIndex((m) => !m.egg);
     this.partyIdx = first >= 0 ? first : 0;
+    if (this.customTeam) {
+      this.legalSpecies = allRankedLegalSpecies();
+      this.ownedList = allOwnedMonsters(game.save);
+    }
     this.syncMonster();
   }
 
+  private get roster(): Monster[] {
+    return this.customTeam ? this.customTeam.monsters : this.game.save.party;
+  }
+
   private get mon(): Monster | undefined {
-    return this.game.save.party[this.partyIdx];
+    return this.roster[this.partyIdx];
   }
 
   private get tab(): TabId {
@@ -211,7 +244,7 @@ export class TrainingDeskScene extends Scene {
     const m = this.mon;
     if (!m || m.egg) { this.moves = []; this.heldIds = []; return; }
     this.moves = allTutorMoves(m);
-    this.heldIds = ownedHeldItems(this.game.save);
+    this.heldIds = this.customTeam ? allLegalHeldItems() : ownedHeldItems(this.game.save);
     const ni = NATURES.findIndex((n) => n.id === m.nature);
     this.natCursor = ni >= 0 ? ni : 0;
     const abs = allAbilitiesOf(m);
@@ -229,15 +262,19 @@ export class TrainingDeskScene extends Scene {
   }
 
   private close(): void {
+    if (this.customTeam) {
+      this.customTeam.onSave(this.customTeam.monsters);
+    }
     this.game.audio.sfx('cancel');
     this.game.scenes.pop();
     this.onClose?.();
   }
 
   private selectParty(i: number): void {
-    const m = this.game.save.party[i];
+    const m = this.roster[i];
     if (!m || m.egg) { this.game.audio.sfx('cancel'); return; }
     this.partyIdx = i;
+    this.subPicker = 'none';
     this.game.audio.sfx('cursor');
     this.syncMonster();
   }
@@ -245,6 +282,7 @@ export class TrainingDeskScene extends Scene {
   private selectTab(i: number): void {
     if (i === this.tabIdx) return;
     this.tabIdx = (i + TABS.length) % TABS.length;
+    this.subPicker = 'none';
     this.game.audio.sfx('cursor');
     this.syncMonster();
   }
@@ -254,7 +292,15 @@ export class TrainingDeskScene extends Scene {
     if (this.noteTimer > 0) this.noteTimer--;
     const g = this.game;
     const inp = g.input;
-    if (inp.pressed('b')) { this.close(); return; }
+    if (inp.pressed('b')) {
+      if (this.subPicker !== 'none') {
+        this.subPicker = 'none';
+        g.audio.sfx('cancel');
+        return;
+      }
+      this.close();
+      return;
+    }
     if (inp.pressed('select')) this.selectTab(this.tabIdx + 1);
 
     const hits = g.hits;
@@ -263,7 +309,7 @@ export class TrainingDeskScene extends Scene {
     TABS.forEach((t, i) => {
       hits.add(`td:tab:${t.id}`, tabRect(i), { tap: () => this.selectTab(i) });
     });
-    g.save.party.forEach((m, i) => {
+    this.roster.forEach((m, i) => {
       const r: Rect = { x: LEFT.x + 8, y: LEFT.y + 34 + i * 42, w: LEFT.w - 16, h: 38 };
       hits.add(`td:mon:${i}`, r, { tap: () => { if (!m.egg) this.selectParty(i); } });
     });
@@ -285,6 +331,8 @@ export class TrainingDeskScene extends Scene {
     this.natScroll.update();
     this.mvScroll.update();
     this.itScroll.update();
+    this.spScroll.update();
+    this.ownScroll.update();
   }
 
   private updateEv(m: Monster): void {
@@ -464,15 +512,28 @@ export class TrainingDeskScene extends Scene {
       const hasRemove = !!m.item;
       if (hasRemove && idx === 0) {
         const oldName = ITEMS[m.item!]?.name ?? m.item!;
-        if (equipHeldItem(g.save, m, null)) {
+        const ok = this.customTeam
+          ? setCustomTeamMemberItem(this.roster, this.partyIdx, null)
+          : equipHeldItem(g.save, m, null);
+        if (ok) {
           g.audio.sfx('confirm');
           this.syncMonster();
-          this.flash(`${oldName}を はずして バッグに しまった！`);
+          this.flash(this.customTeam ? `${oldName}を はずした！` : `${oldName}を はずして バッグに しまった！`);
         }
         return;
       }
       const itemId = this.heldIds[idx - (hasRemove ? 1 : 0)];
       if (!itemId) return;
+      if (this.customTeam) {
+        if (setCustomTeamMemberItem(this.roster, this.partyIdx, itemId)) {
+          g.audio.sfx('confirm');
+          this.syncMonster();
+          const dup = duplicateItemOwners(this.roster, this.partyIdx).get(itemId);
+          const nm = ITEMS[itemId]?.name ?? itemId;
+          this.flash(dup ? `${nm}を もたせた（※ ${dup}と じゅうふく）` : `${nm}を もたせた！`);
+        }
+        return;
+      }
       if (equipHeldItem(g.save, m, itemId)) {
         g.audio.sfx('confirm');
         this.syncMonster();
@@ -496,54 +557,230 @@ export class TrainingDeskScene extends Scene {
     }
   }
 
+  private updateCustomSpeciesPicker(): void {
+    const g = this.game;
+    const inp = g.input;
+    const list = this.legalSpecies;
+    const n = list.length;
+    if (!n) return;
+    const vis = 8;
+    const prev = this.spCursor;
+    if (inp.repeat('down')) this.spCursor = (this.spCursor + 1) % n;
+    if (inp.repeat('up')) this.spCursor = (this.spCursor + n - 1) % n;
+    if (inp.repeat('right')) this.spCursor = Math.min(n - 1, this.spCursor + vis);
+    if (inp.repeat('left')) this.spCursor = Math.max(0, this.spCursor - vis);
+    if (prev !== this.spCursor) g.audio.sfx('cursor');
+    this.spScroll.setRows(n, vis);
+    if (prev !== this.spCursor) {
+      if (this.spCursor < this.spScroll.index) this.spScroll.index = this.spCursor;
+      if (this.spCursor >= this.spScroll.index + vis) this.spScroll.index = this.spCursor - vis + 1;
+    }
+    const pick = (idx: number) => {
+      const spId = list[idx];
+      if (!spId) return;
+      const usedSpecies = duplicateSpeciesSet(this.roster, this.partyIdx);
+      if (usedSpecies.has(spId)) {
+        g.audio.sfx('bump');
+        this.flash(`${SPECIES[spId]?.name ?? spId}は すでに チームに います！`);
+        return;
+      }
+      const usedItems = new Set<string>(duplicateItemOwners(this.roster, this.partyIdx).keys());
+      const built = buildLegalCustomMember(spId, { usedItems });
+      if (!built) { g.audio.sfx('bump'); return; }
+      replaceCustomTeamMember(this.roster, this.partyIdx, built);
+      this.subPicker = 'none';
+      g.audio.sfx('sparkle');
+      this.syncMonster();
+      this.flash(`${displayName(built)}に いれかえた！（きほん型セット済み）`);
+    };
+    if (inp.pressed('a')) pick(this.spCursor);
+    g.hits.add('td:sp:cancel', { x: PAGE.x + PAGE.w - 92, y: PAGE.y + 4, w: 80, h: 22 }, {
+      tap: () => { this.subPicker = 'none'; g.audio.sfx('cancel'); },
+    });
+    const top = this.spScroll.index;
+    g.hits.add('td:sp:list', { x: PAGE.x + 8, y: PAGE.y + 30, w: PAGE.w - 16, h: vis * ROW_H }, {
+      drag: (d) => this.spScroll.drag(d),
+    });
+    for (let k = 0; k < vis && top + k < n; k++) {
+      const idx = top + k;
+      g.hits.add(`td:sp:${k}`, { x: PAGE.x + 12, y: PAGE.y + 30 + k * ROW_H, w: PAGE.w - 24, h: ROW_H }, {
+        tap: () => {
+          if (this.spCursor === idx) pick(idx);
+          else { this.spCursor = idx; g.audio.sfx('cursor'); }
+        },
+        drag: (d) => this.spScroll.drag(d),
+      });
+    }
+  }
+
+  private updateCustomOwnedPicker(): void {
+    const g = this.game;
+    const inp = g.input;
+    const list = this.ownedList;
+    const n = list.length;
+    g.hits.add('td:own:cancel', { x: PAGE.x + PAGE.w - 92, y: PAGE.y + 4, w: 80, h: 22 }, {
+      tap: () => { this.subPicker = 'none'; g.audio.sfx('cancel'); },
+    });
+    if (!n) return;
+    const vis = 8;
+    const prev = this.ownCursor;
+    if (inp.repeat('down')) this.ownCursor = (this.ownCursor + 1) % n;
+    if (inp.repeat('up')) this.ownCursor = (this.ownCursor + n - 1) % n;
+    if (inp.repeat('right')) this.ownCursor = Math.min(n - 1, this.ownCursor + vis);
+    if (inp.repeat('left')) this.ownCursor = Math.max(0, this.ownCursor - vis);
+    if (prev !== this.ownCursor) g.audio.sfx('cursor');
+    this.ownScroll.setRows(n, vis);
+    if (prev !== this.ownCursor) {
+      if (this.ownCursor < this.ownScroll.index) this.ownScroll.index = this.ownCursor;
+      if (this.ownCursor >= this.ownScroll.index + vis) this.ownScroll.index = this.ownCursor - vis + 1;
+    }
+    const pick = (idx: number) => {
+      const src = list[idx];
+      if (!src) return;
+      const usedSpecies = duplicateSpeciesSet(this.roster, this.partyIdx);
+      if (usedSpecies.has(src.species)) {
+        g.audio.sfx('bump');
+        this.flash(`${speciesOf(src).name}は すでに チームに います！`);
+        return;
+      }
+      replaceCustomTeamMember(this.roster, this.partyIdx, src);
+      this.subPicker = 'none';
+      g.audio.sfx('sparkle');
+      this.syncMonster();
+      this.flash(`${displayName(src)}の Lv50コピーを チームに いれた！`);
+    };
+    if (inp.pressed('a')) pick(this.ownCursor);
+    const top = this.ownScroll.index;
+    g.hits.add('td:own:list', { x: PAGE.x + 8, y: PAGE.y + 30, w: PAGE.w - 16, h: vis * ROW_H }, {
+      drag: (d) => this.ownScroll.drag(d),
+    });
+    for (let k = 0; k < vis && top + k < n; k++) {
+      const idx = top + k;
+      g.hits.add(`td:own:${k}`, { x: PAGE.x + 12, y: PAGE.y + 30 + k * ROW_H, w: PAGE.w - 24, h: ROW_H }, {
+        tap: () => {
+          if (this.ownCursor === idx) pick(idx);
+          else { this.ownCursor = idx; g.audio.sfx('cursor'); }
+        },
+        drag: (d) => this.ownScroll.drag(d),
+      });
+    }
+  }
+
   private updateExtra(m: Monster): void {
     const g = this.game;
     const inp = g.input;
-    const actions: { key: string; run: () => void }[] = [
-      {
-        key: 'a0',
-        run: () => {
-          const z = toggleIvZero(m, 'atk');
-          g.audio.sfx('sparkle');
-          this.flash(z ? 'こうげきの こたいちを 0に した！' : 'こうげきの こたいちを 31に もどした！');
+    if (this.customTeam && this.subPicker === 'species') {
+      this.updateCustomSpeciesPicker();
+      return;
+    }
+    if (this.customTeam && this.subPicker === 'owned') {
+      this.updateCustomOwnedPicker();
+      return;
+    }
+    const actions: { key: string; run: () => void }[] = this.customTeam
+      ? [
+        {
+          key: 'swapSp',
+          run: () => {
+            const curIdx = this.legalSpecies.indexOf(m.species);
+            this.spCursor = curIdx >= 0 ? curIdx : 0;
+            this.spScroll.index = Math.max(0, this.spCursor - 2);
+            this.subPicker = 'species';
+            g.audio.sfx('confirm');
+          },
         },
-      },
-      {
-        key: 's0',
-        run: () => {
-          const z = toggleIvZero(m, 'spe');
-          g.audio.sfx('sparkle');
-          this.flash(z ? 'すばやさの こたいちを 0に した！' : 'すばやさの こたいちを 31に もどした！');
+        {
+          key: 'swapOwn',
+          run: () => {
+            this.ownedList = allOwnedMonsters(g.save);
+            if (!this.ownedList.length) {
+              g.audio.sfx('bump');
+              this.flash('てもち・ボックスに ほぞん できる こが いません。');
+              return;
+            }
+            this.ownCursor = 0;
+            this.ownScroll.index = 0;
+            this.subPicker = 'owned';
+            g.audio.sfx('confirm');
+          },
         },
-      },
-      {
-        key: 'lv50',
-        run: () => {
-          if (m.level >= 50) { g.audio.sfx('cancel'); this.flash('もう レベル 50 いじょう だ！'); return; }
-          levelUpTo(m, 50);
-          g.audio.sfx('sparkle');
-          this.syncMonster();
-          this.flash(`${displayName(m)}が レベル 50に なった！`);
+        {
+          key: 'order',
+          run: () => {
+            const nextIdx = (this.partyIdx + 1) % this.roster.length;
+            if (swapCustomTeamOrder(this.roster, this.partyIdx, nextIdx)) {
+              this.partyIdx = nextIdx;
+              g.audio.sfx('sparkle');
+              this.syncMonster();
+              this.flash(`${displayName(m)}を ${nextIdx + 1}ばんめへ いどう！`);
+            }
+          },
         },
-      },
-      {
-        key: 'lv100',
-        run: () => {
-          if (m.level >= MAX_LEVEL) { g.audio.sfx('cancel'); this.flash('もう さいだい レベル だ！'); return; }
-          levelUpTo(m, MAX_LEVEL);
-          g.audio.sfx('sparkle');
-          this.syncMonster();
-          this.flash(`${displayName(m)}が レベル ${MAX_LEVEL}に なった！`);
+        {
+          key: 'a0',
+          run: () => {
+            const z = toggleIvZero(m, 'atk');
+            g.audio.sfx('sparkle');
+            this.flash(z ? 'こうげきの こたいちを 0に した！' : 'こうげきの こたいちを 31に もどした！');
+          },
         },
-      },
-    ];
+        {
+          key: 's0',
+          run: () => {
+            const z = toggleIvZero(m, 'spe');
+            g.audio.sfx('sparkle');
+            this.flash(z ? 'すばやさの こたいちを 0に した！' : 'すばやさの こたいちを 31に もどした！');
+          },
+        },
+      ]
+      : [
+        {
+          key: 'a0',
+          run: () => {
+            const z = toggleIvZero(m, 'atk');
+            g.audio.sfx('sparkle');
+            this.flash(z ? 'こうげきの こたいちを 0に した！' : 'こうげきの こたいちを 31に もどした！');
+          },
+        },
+        {
+          key: 's0',
+          run: () => {
+            const z = toggleIvZero(m, 'spe');
+            g.audio.sfx('sparkle');
+            this.flash(z ? 'すばやさの こたいちを 0に した！' : 'すばやさの こたいちを 31に もどした！');
+          },
+        },
+        {
+          key: 'lv50',
+          run: () => {
+            if (m.level >= 50) { g.audio.sfx('cancel'); this.flash('もう レベル 50 いじょう だ！'); return; }
+            levelUpTo(m, 50);
+            g.audio.sfx('sparkle');
+            this.syncMonster();
+            this.flash(`${displayName(m)}が レベル 50に なった！`);
+          },
+        },
+        {
+          key: 'lv100',
+          run: () => {
+            if (m.level >= MAX_LEVEL) { g.audio.sfx('cancel'); this.flash('もう さいだい レベル だ！'); return; }
+            levelUpTo(m, MAX_LEVEL);
+            g.audio.sfx('sparkle');
+            this.syncMonster();
+            this.flash(`${displayName(m)}が レベル ${MAX_LEVEL}に なった！`);
+          },
+        },
+      ];
     const prev = this.exCursor;
+    if (this.exCursor >= actions.length) this.exCursor = 0;
     if (inp.repeat('down')) this.exCursor = (this.exCursor + 1) % actions.length;
     if (inp.repeat('up')) this.exCursor = (this.exCursor + actions.length - 1) % actions.length;
     if (prev !== this.exCursor) g.audio.sfx('cursor');
     if (inp.pressed('a')) actions[this.exCursor].run();
+    const rowStep = this.customTeam ? 48 : 58;
+    const rowH = this.customTeam ? 42 : 48;
     actions.forEach((act, i) => {
-      g.hits.add(`td:ex:${act.key}`, { x: PAGE.x + 16, y: PAGE.y + 38 + i * 58, w: PAGE.w - 32, h: 48 }, {
+      g.hits.add(`td:ex:${act.key}`, { x: PAGE.x + 16, y: PAGE.y + 34 + i * rowStep, w: PAGE.w - 32, h: rowH }, {
         tap: () => { this.exCursor = i; act.run(); },
       });
     });
@@ -554,12 +791,13 @@ export class TrainingDeskScene extends Scene {
   render(ctx: CanvasRenderingContext2D): void {
     const g = this.game;
     const f = g.font;
-    drawMenuBg(ctx, this.frame, '#88b8b8', '#cce4e4');
+    drawMenuBg(ctx, this.frame, this.customTeam ? '#7898c8' : '#88b8b8', this.customTeam ? '#d4e2f8' : '#cce4e4');
 
-    // 左: 手持ち一覧
+    // 左: 手持ち / カスタムチーム一覧
     drawWindow(ctx, LEFT.x, LEFT.y, LEFT.w, LEFT.h);
-    f.draw(ctx, 'きたえや', LEFT.x + 14, LEFT.y + 10, LABEL, UI.shadow);
-    g.save.party.forEach((m, i) => {
+    const leftTitle = this.customTeam ? `改変: ${this.customTeam.teamName.slice(0, 8)}` : 'きたえや';
+    f.draw(ctx, leftTitle, LEFT.x + 12, LEFT.y + 10, LABEL, UI.shadow);
+    this.roster.forEach((m, i) => {
       const y = LEFT.y + 34 + i * 42;
       const sel = i === this.partyIdx;
       if (sel) {
@@ -569,12 +807,22 @@ export class TrainingDeskScene extends Scene {
       drawMonIcon(ctx, m, LEFT.x + 28, y + 19, 30);
       f.draw(ctx, displayName(m), LEFT.x + 48, y + 4, m.egg ? UI.dim : UI.text, UI.shadow);
       if (!m.egg) {
-        f.draw(ctx, `Lv${m.level}`, LEFT.x + 48, y + 20, UI.dim);
+        if (this.customTeam) {
+          const itNm = m.item ? (ITEMS[m.item]?.name.slice(0, 6) ?? '物') : 'もちものなし';
+          f.draw(ctx, itNm, LEFT.x + 48, y + 20, m.item ? '#3068a8' : UI.dim);
+        } else {
+          f.draw(ctx, `Lv${m.level}`, LEFT.x + 48, y + 20, UI.dim);
+        }
         const tot = STAT_KEYS.reduce((a, k) => a + (m.evs[k] ?? 0), 0);
         f.drawRight(ctx, `${tot}`, LEFT.x + LEFT.w - 14, y + 20, tot >= EV_TOTAL ? '#d87820' : UI.dim);
       }
     });
-    drawButton(ctx, f, 'もどる（B）', BTN_BACK, false);
+    if (this.customTeam) {
+      const check = preparePlayerRoster(this.roster);
+      fillRound(ctx, LEFT.x + 10, BTN_BACK.y - 24, LEFT.w - 20, 20, check.ok ? '#dff5e2' : '#fde2e2', 2);
+      f.drawCenter(ctx, check.ok ? '✓ ランク戦OK' : '⚠ 重複・ルール注意', LEFT.x + LEFT.w / 2, BTN_BACK.y - 21, check.ok ? '#1f7a38' : '#b83030');
+    }
+    drawButton(ctx, f, this.customTeam ? 'ほぞんして戻る' : 'もどる（B）', BTN_BACK, false);
 
     // 上タブ
     TABS.forEach((t, i) => {
@@ -724,7 +972,14 @@ export class TrainingDeskScene extends Scene {
   private renderItem(ctx: CanvasRenderingContext2D, m: Monster): void {
     const f = this.game.font;
     const curName = m.item ? (ITEMS[m.item]?.name ?? m.item) : 'なし';
-    f.draw(ctx, `いまの もちもの: ${curName}`, PAGE.x + 14, PAGE.y + 8, LABEL);
+    const dupMap = this.customTeam ? duplicateItemOwners(this.roster, this.partyIdx) : null;
+    f.draw(
+      ctx,
+      this.customTeam ? `いまの もちもの: ${curName}（全対戦道具から選択OK）` : `いまの もちもの: ${curName}`,
+      PAGE.x + 14,
+      PAGE.y + 8,
+      LABEL,
+    );
     const n = this.itemRowCount(m);
     if (!n) {
       f.draw(ctx, 'バッグに もちものが ありません。 BPこうかんや おみせで てにいれよう！', PAGE.x + 14, PAGE.y + 42, UI.dim);
@@ -742,12 +997,26 @@ export class TrainingDeskScene extends Scene {
         drawCursor(ctx, PAGE.x + 16, y + 4);
       }
       if (hasRemove && idx === 0) {
-        f.draw(ctx, 'もちものを はずす（バッグへ もどす）', PAGE.x + 34, y + 4, UI.accent, UI.shadow);
+        f.draw(
+          ctx,
+          this.customTeam ? 'もちものを はずす' : 'もちものを はずす（バッグへ もどす）',
+          PAGE.x + 34,
+          y + 4,
+          UI.accent,
+          UI.shadow,
+        );
       } else {
         const itemId = this.heldIds[idx - (hasRemove ? 1 : 0)];
         const it = ITEMS[itemId];
-        f.draw(ctx, it?.name ?? itemId, PAGE.x + 34, y + 4, UI.text, UI.shadow);
-        f.drawRight(ctx, `×${itemCount(this.game.save, itemId)}`, PAGE.x + PAGE.w - 22, y + 4, UI.dim);
+        const isCurrent = m.item === itemId;
+        const dupOwner = dupMap?.get(itemId);
+        f.draw(ctx, it?.name ?? itemId, PAGE.x + 34, y + 4, isCurrent ? '#2058a8' : UI.text, UI.shadow);
+        if (this.customTeam) {
+          if (isCurrent) f.drawRight(ctx, '★装備中', PAGE.x + PAGE.w - 22, y + 4, '#2058a8');
+          else if (dupOwner) f.drawRight(ctx, `使用中:${dupOwner.slice(0, 5)}`, PAGE.x + PAGE.w - 22, y + 4, '#c04040');
+        } else {
+          f.drawRight(ctx, `×${itemCount(this.game.save, itemId)}`, PAGE.x + PAGE.w - 22, y + 4, UI.dim);
+        }
       }
     }
     const dy = PAGE.y + 230;
@@ -761,35 +1030,149 @@ export class TrainingDeskScene extends Scene {
     }
   }
 
+  private renderCustomSpeciesPicker(ctx: CanvasRenderingContext2D): void {
+    const f = this.game.font;
+    f.draw(ctx, `しゅぞくを いれかえ（${this.legalSpecies.length}しゅ・Aで決定）`, PAGE.x + 14, PAGE.y + 7, LABEL);
+    drawButton(ctx, f, 'もどる', { x: PAGE.x + PAGE.w - 92, y: PAGE.y + 4, w: 80, h: 22 }, false);
+    const used = duplicateSpeciesSet(this.roster, this.partyIdx);
+    const vis = 8;
+    const top = this.spScroll.index;
+    for (let k = 0; k < vis && top + k < this.legalSpecies.length; k++) {
+      const idx = top + k;
+      const spId = this.legalSpecies[idx];
+      const sp = SPECIES[spId];
+      if (!sp) continue;
+      const y = PAGE.y + 30 + k * ROW_H;
+      if (idx === this.spCursor) {
+        ctx.fillStyle = '#e8f0fc';
+        ctx.fillRect(PAGE.x + 12, y, PAGE.w - 24, ROW_H - 2);
+        drawCursor(ctx, PAGE.x + 16, y + 4);
+      }
+      const isDup = used.has(spId);
+      const isCur = this.mon?.species === spId;
+      f.draw(ctx, sp.name, PAGE.x + 34, y + 4, isDup ? UI.dim : isCur ? '#2058a8' : UI.text, UI.shadow);
+      sp.types.forEach((tp, ti) => {
+        drawTypeBadge(ctx, f, tp, PAGE.x + 178 + ti * 66, y + 3, 62);
+      });
+      const bst = sp.base.reduce((a, b) => a + b, 0);
+      const rightLabel = isDup ? '重複' : isCur ? '★現在' : `計${bst}`;
+      f.drawRight(ctx, rightLabel, PAGE.x + PAGE.w - 20, y + 4, isDup ? '#c04040' : isCur ? '#2058a8' : UI.dim);
+    }
+    const selSp = SPECIES[this.legalSpecies[this.spCursor]];
+    if (selSp) {
+      const dy = PAGE.y + 260;
+      ctx.fillStyle = UI.fillShade;
+      ctx.fillRect(PAGE.x + 12, dy - 4, PAGE.w - 24, 1);
+      const [hp, atk, def, spa, spd, spe] = selSp.base;
+      f.draw(ctx, `種族値 H${hp} A${atk} B${def} C${spa} D${spd} S${spe}`, PAGE.x + 14, dy + 4, UI.text, UI.shadow);
+    }
+  }
+
+  private renderCustomOwnedPicker(ctx: CanvasRenderingContext2D): void {
+    const f = this.game.font;
+    f.draw(ctx, `てもち・ボックスから Lv50コピー投入（${this.ownedList.length}ひき）`, PAGE.x + 14, PAGE.y + 7, LABEL);
+    drawButton(ctx, f, 'もどる', { x: PAGE.x + PAGE.w - 92, y: PAGE.y + 4, w: 80, h: 22 }, false);
+    if (!this.ownedList.length) {
+      f.draw(ctx, 'いれかえられる モンスターが いません。', PAGE.x + 16, PAGE.y + 42, UI.dim);
+      return;
+    }
+    const used = duplicateSpeciesSet(this.roster, this.partyIdx);
+    const vis = 8;
+    const top = this.ownScroll.index;
+    for (let k = 0; k < vis && top + k < this.ownedList.length; k++) {
+      const idx = top + k;
+      const mon = this.ownedList[idx];
+      const y = PAGE.y + 30 + k * ROW_H;
+      if (idx === this.ownCursor) {
+        ctx.fillStyle = '#e8f0fc';
+        ctx.fillRect(PAGE.x + 12, y, PAGE.w - 24, ROW_H - 2);
+        drawCursor(ctx, PAGE.x + 16, y + 4);
+      }
+      const isDup = used.has(mon.species);
+      f.draw(ctx, `${displayName(mon)} Lv${mon.level}`, PAGE.x + 34, y + 4, isDup ? UI.dim : UI.text, UI.shadow);
+      const itNm = mon.item ? (ITEMS[mon.item]?.name ?? '') : '';
+      f.drawRight(ctx, isDup ? '重複' : itNm || 'もちものなし', PAGE.x + PAGE.w - 20, y + 4, isDup ? '#c04040' : UI.dim);
+    }
+    const sel = this.ownedList[this.ownCursor];
+    if (sel) {
+      const dy = PAGE.y + 260;
+      ctx.fillStyle = UI.fillShade;
+      ctx.fillRect(PAGE.x + 12, dy - 4, PAGE.w - 24, 1);
+      const mvs = sel.moves.map((s) => MOVES[s.id]?.name ?? s.id).join('・');
+      f.draw(ctx, `わざ: ${mvs}`, PAGE.x + 14, dy + 4, UI.dim);
+    }
+  }
+
   private renderExtra(ctx: CanvasRenderingContext2D, m: Monster): void {
     const f = this.game.font;
-    f.draw(ctx, 'こたいち 0（A0・S0）や レベルの そくせき ちょうせい', PAGE.x + 14, PAGE.y + 10, LABEL);
-    const items = [
-      {
-        title: `こうげき こたいち: ${m.ivZero?.atk ? '0（さいしょう）' : '31（さいだい）'}`,
-        desc: 'こんらんや イカサマの ダメージを へらす こうげき 0 に きりかえ。',
-      },
-      {
-        title: `すばやさ こたいち: ${m.ivZero?.spe ? '0（さいしょう）' : '31（さいだい）'}`,
-        desc: 'さかさまのへや・こうこう こうたい ようの すばやさ 0 に きりかえ。',
-      },
-      {
-        title: `レベル 50に する（いま Lv${m.level}）`,
-        desc: 'しせつの きじゅん レベル 50 まで いっきに そだてる。',
-      },
-      {
-        title: `レベル ${MAX_LEVEL}に する（いま Lv${m.level}）`,
-        desc: `さいだい レベル ${MAX_LEVEL} まで いっきに そだてる。`,
-      },
-    ];
+    if (this.customTeam && this.subPicker === 'species') {
+      this.renderCustomSpeciesPicker(ctx);
+      return;
+    }
+    if (this.customTeam && this.subPicker === 'owned') {
+      this.renderCustomOwnedPicker(ctx);
+      return;
+    }
+    f.draw(
+      ctx,
+      this.customTeam
+        ? 'メンバー いれかえ・じゅんばん変更・こたいち 0（A0・S0）'
+        : 'こたいち 0（A0・S0）や レベルの そくせき ちょうせい',
+      PAGE.x + 14,
+      PAGE.y + 8,
+      LABEL,
+    );
+    const items = this.customTeam
+      ? [
+        {
+          title: `しゅぞくを いれかえ（現在: ${speciesOf(m).name}）`,
+          desc: 'ランク戦で使用できる全モンスターから選んでこの枠を差し替えます。',
+        },
+        {
+          title: 'てもち・ボックスの こ を コピー投入',
+          desc: 'じぶんの 手持ち・ボックス個体の型を Lv50 コピーしてこの枠に入れます。',
+        },
+        {
+          title: `ならびじゅんを つぎの枠へ いどう（いま ${this.partyIdx + 1}ばんめ）`,
+          desc: 'みせあい画面での並び順を入れ替えます。',
+        },
+        {
+          title: `こうげき こたいち: ${m.ivZero?.atk ? '0（さいしょう）' : '31（さいだい）'}`,
+          desc: 'こんらんや イカサマ対策の こうげき 0 に きりかえ。',
+        },
+        {
+          title: `すばやさ こたいち: ${m.ivZero?.spe ? '0（さいしょう）' : '31（さいだい）'}`,
+          desc: 'さかさまのへや・こうこう こうたい用の すばやさ 0 に きりかえ。',
+        },
+      ]
+      : [
+        {
+          title: `こうげき こたいち: ${m.ivZero?.atk ? '0（さいしょう）' : '31（さいだい）'}`,
+          desc: 'こんらんや イカサマの ダメージを へらす こうげき 0 に きりかえ。',
+        },
+        {
+          title: `すばやさ こたいち: ${m.ivZero?.spe ? '0（さいしょう）' : '31（さいだい）'}`,
+          desc: 'さかさまのへや・こうこう こうたい ようの すばやさ 0 に きりかえ。',
+        },
+        {
+          title: `レベル 50に する（いま Lv${m.level}）`,
+          desc: 'しせつの きじゅん レベル 50 まで いっきに そだてる。',
+        },
+        {
+          title: `レベル ${MAX_LEVEL}に する（いま Lv${m.level}）`,
+          desc: `さいだい レベル ${MAX_LEVEL} まで いっきに そだてる。`,
+        },
+      ];
+    const rowStep = this.customTeam ? 48 : 58;
+    const rowH = this.customTeam ? 42 : 48;
     items.forEach((it, i) => {
-      const y = PAGE.y + 38 + i * 58;
+      const y = PAGE.y + 34 + i * rowStep;
       const sel = i === this.exCursor;
-      fillRound(ctx, PAGE.x + 16, y, PAGE.w - 32, 48, sel ? '#d8b050' : UI.frameInner, 2);
-      fillRound(ctx, PAGE.x + 18, y + 2, PAGE.w - 36, 44, sel ? '#fff8dc' : UI.fill, 1);
-      if (sel) drawCursor(ctx, PAGE.x + 22, y + 8);
-      f.draw(ctx, it.title, PAGE.x + 38, y + 6, UI.text, UI.shadow);
-      f.draw(ctx, it.desc, PAGE.x + 38, y + 26, UI.dim);
+      fillRound(ctx, PAGE.x + 16, y, PAGE.w - 32, rowH, sel ? '#d8b050' : UI.frameInner, 2);
+      fillRound(ctx, PAGE.x + 18, y + 2, PAGE.w - 36, rowH - 4, sel ? '#fff8dc' : UI.fill, 1);
+      if (sel) drawCursor(ctx, PAGE.x + 22, y + 6);
+      f.draw(ctx, it.title, PAGE.x + 38, y + 4, UI.text, UI.shadow);
+      f.draw(ctx, it.desc, PAGE.x + 38, y + (this.customTeam ? 22 : 26), UI.dim);
     });
   }
 }

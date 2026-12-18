@@ -23,9 +23,9 @@ const TEAM_DESK = 'チーム がかり';
 
 const gameOf = (s: ScriptCtx): Promise<Game> => s.ext(({ game }) => game);
 
-/** バトルチームプリセット管理カウンター（最大 8 チーム保存・ボックス横断呼出） */
+/** バトルチームプリセット管理カウンター（最大 8 チーム保存・レンタル取込＆改変・ボックス横断呼出） */
 export async function teamDeskScript(s: ScriptCtx): Promise<void> {
-  await s.say('バトルチームの かんり カウンターです！\nよく つかう 3ひき・4ひき・ランク戦の 6ひきを 8チームまで ほぞん できます。', TEAM_DESK);
+  await s.say('バトルチームの かんり カウンターです！\n手持ち登録にくわえ、公式レンタル 20 構築を コピー保存して 自由に 改変することも できます。', TEAM_DESK);
   await s.ext(({ game }) => new Promise<void>((res) => {
     game.scenes.push(new BattleTeamsScene(game, 'manage', { onClose: res }));
   }));

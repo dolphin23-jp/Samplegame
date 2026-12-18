@@ -413,7 +413,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
   out.rankRental = {
     head: ['レンタル構築（もちぬし）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
     rows: teamRows(RANKED_SAMPLE_PARTIES),
-    note: 'レンタルで そのまま つかえる 6ひき。 レート戦では あいてとしても でて くる。',
+    note: 'レンタルで そのまま つかえる 20構築。 ランクバトル受付や バトルチーム管理から 自分のチーム枠へ コピー保存して、技・もちもの・特性・性格・努力値・種族入替まで 自由に 改変できる。 レート戦では あいてとしても 登場する。',
   };
   return out;
 }
