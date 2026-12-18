@@ -241,6 +241,9 @@ const WEATHER_SETTER_AB: Record<string, Weather> = {
 
 const PRIORITY_INFER_ABILITIES: readonly string[] = [
   'huge_power', 'multiscale', 'unaware', 'iron_core', 'magic_guard',
+  'purifying_flame', 'golden_guard', 'earth_eater', 'contrary', 'disguise',
+  'magic_bounce', 'infiltrator', 'protean', 'gravity_field', 'sniper',
+  'speed_boost', 'poison_heal', 'skill_link',
   'first_guard', 'prankster', 'gale_wings', 'wind_keeper', 'molt_escape',
   'frost_venom', 'chisou_no_yoroi', 'tough_claws', 'bold_stance', 'technician',
   'sturdy', 'guts', 'deep_root', 'steam_veil', 'levitate', 'flash_fire',
@@ -268,7 +271,7 @@ function inferAbilityFair(b: Battle, c: Combatant): string {
 function immunityRisk(b: Battle, att: Combatant, foeRaw: Combatant, mv: MoveData, type: TypeId): number {
   if (att.ability === 'mold_breaker') return 0;
   const checkAb = (ab: string): boolean => {
-    if (type === 'ground' && ab === 'levitate') return true;
+    if (type === 'ground' && (ab === 'levitate' || ab === 'earth_eater')) return true;
     if (type === 'fire' && ab === 'flash_fire') return true;
     if (type === 'water' && (ab === 'water_absorb' || ab === 'dry_skin' || ab === 'storm_drain' || ab === 'steam_veil')) return true;
     if (type === 'electric' && (ab === 'volt_absorb' || ab === 'lightning_rod')) return true;
@@ -373,7 +376,8 @@ function canStatusTac(b: Battle, src: Combatant, t: Combatant, st: MajorStatus, 
   }
   if (st === 'frz' && ty.includes('ice')) return false;
   const ab = src.ability === 'mold_breaker' ? '' : t.ability;
-  if (ab === 'rune_ward' || (st === 'slp' && ab === 'insomnia') || ((st === 'psn' || st === 'tox') && ab === 'immunity')
+  if (ab === 'rune_ward' || ab === 'purifying_flame' || ab === 'golden_guard'
+    || (st === 'slp' && ab === 'insomnia') || ((st === 'psn' || st === 'tox') && ab === 'immunity')
     || (st === 'par' && ab === 'limber') || (st === 'brn' && ab === 'water_veil')) return false;
   if (st === 'frz' && b.field.weather === 'sun') return false;
   if (b.terrainBlocks(t, st)) return false;
@@ -381,7 +385,17 @@ function canStatusTac(b: Battle, src: Combatant, t: Combatant, st: MajorStatus, 
   return true;
 }
 
+const BOUNCEABLE_HAZARD_SPECIALS = new Set([
+  'stealth_rock', 'spikes', 'toxic_spikes', 'sticky_web', 'mire_trap', 'cracked_ground',
+]);
+
 function statusBlockedTac(b: Battle, me: Combatant, foe: Combatant, mv: MoveData): boolean {
+  if (me.ability !== 'mold_breaker') {
+    if (foe.ability === 'magic_bounce' && (b.targetsFoe(mv) || (!!mv.special && BOUNCEABLE_HAZARD_SPECIALS.has(mv.special)))) {
+      return true;
+    }
+    if (foe.ability === 'golden_guard' && b.targetsFoe(mv)) return true;
+  }
   if (!b.targetsFoe(mv)) return false;
   if (mv.flags?.includes('sound') && (foe.ability === 'soundproof' || foe.ability === 'echo_guard')) return true;
   if (mv.flags?.includes('powder') && (foe.types.includes('grass') || foe.ability === 'overcoat')) return true;
@@ -391,7 +405,41 @@ function statusBlockedTac(b: Battle, me: Combatant, foe: Combatant, mv: MoveData
   return false;
 }
 
-/** 1 対 1 の勝敗有利度（-1〜+1。確定数・先制技・再生/火力差を反映） */
+function hasRecoveryMove(c: Combatant): boolean {
+  return c.mon.moves.some((s) => {
+    const m = MOVES[s.id];
+    return !!m && s.pp > 0 && (!!m.heal || m.special === 'roost' || m.special === 'weather_heal' || m.special === 'moss_heal');
+  });
+}
+
+function hasDotTool(c: Combatant): boolean {
+  return c.mon.moves.some((s) => {
+    const m = MOVES[s.id];
+    return !!m && s.pp > 0 && (m.status === 'tox' || m.status === 'brn' || m.special === 'leech_seed');
+  });
+}
+
+function hasSetupMove(c: Combatant): boolean {
+  return c.mon.moves.some((s) => {
+    const m = MOVES[s.id];
+    if (!m || s.pp <= 0 || m.cat !== 'status') return false;
+    if (m.special === 'belly_drum') return true;
+    return !!(m.boostSelf || m.target === 'self') && !!m.boosts
+      && Object.values(m.boosts).some((v) => (v ?? 0) > 0);
+  });
+}
+
+function gravityBeneficiary(c: Combatant, foe: Combatant): boolean {
+  return c.mon.moves.some((s) => {
+    const m = MOVES[s.id];
+    if (!m || s.pp <= 0 || m.cat === 'status') return false;
+    if (m.acc > 0 && m.acc <= 85 && m.power >= 80) return true;
+    if (m.type === 'ground' && (foe.types.includes('flying') || foe.ability === 'levitate')) return true;
+    return false;
+  });
+}
+
+/** 1 対 1 の勝敗有利度（-1〜+1。確定数・先制技・再生/受け流し・火力差を反映） */
 function matchupTactical(b: Battle, mine: Combatant, hp: number, foe: Combatant, foeMoves: MoveData[], foeHp = foe.mon.hp): number {
   if (hp <= 0) return -1;
   if (foeHp <= 0) return 1;
@@ -422,6 +470,18 @@ function matchupTactical(b: Battle, mine: Combatant, hp: number, foe: Combatant,
   let delta = theirTurns - myTurns + (first - 0.5) * 1.15;
   if (myPrioDmg >= foeHp && first < 1) delta += 0.95;
   if (theirPrioDmg >= hp && first > 0) delta -= 0.95;
+  // 受け流し・定数勝ち筋の評価（回復技またはポイズンヒールで相手火力を完全に受け切れる場合）
+  const passiveHeal = (mine.ability === 'poison_heal' && (mine.mon.status === 'psn' || mine.mon.status === 'tox'))
+    ? mine.stats.hp * 0.125
+    : 0;
+  const wallsFoe = (hasRecoveryMove(mine) && theirBest < mine.stats.hp * 0.42 && hp >= mine.stats.hp * 0.45)
+    || (passiveHeal > 0 && theirBest < mine.stats.hp * 0.34);
+  if (wallsFoe) {
+    const foeHasDot = foe.mon.status === 'tox' || foe.mon.status === 'psn' || foe.mon.status === 'brn' || !!foe.v.leechSeed;
+    if (foeHasDot || hasDotTool(mine) || myBest >= foe.stats.hp * 0.22) {
+      delta = Math.max(delta, 1.35);
+    }
+  }
   return Math.max(-3, Math.min(3, delta)) / 3;
 }
 
@@ -813,17 +873,24 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     const healed = Math.min(me.stats.hp - Math.max(0, me.mon.hp - effFoeDmg), effMyDmg * mv.drain);
     val += (healed / me.stats.hp) * 0.85;
   }
-  if (mv.boostSelf && mv.boosts && Object.values(mv.boosts).some((x) => (x ?? 0) < 0) && effMyKo < 0.95) {
-    val -= 0.16;
-    // こだわり系で 自分の 能力が 下がる 技に 縛られると、弱った 技しか 出せなくなる
-    const held = me.mon.item ? ITEMS[me.mon.item]?.held : undefined;
-    if (held?.startsWith('choice') && ctx.foeAlive >= 2) val -= 0.3 * (1 - effMyKo);
-    // すでに 下がっている 能力を さらに 下げる（しゃくねつほう連打など）
-    const dropKey = mv.cat === 'phys' ? 'atk' : 'spa';
-    if ((mv.boosts[dropKey] ?? 0) < 0 && me.boosts[dropKey] <= -2) val -= 0.12 * Math.min(3, -me.boosts[dropKey] / 2);
+  if (mv.boostSelf && mv.boosts && Object.values(mv.boosts).some((x) => (x ?? 0) < 0)) {
+    if (me.ability === 'contrary') {
+      // あまのじゃくは能力ダウン技がそのまま積み攻撃になる
+      const gainStages = Object.values(mv.boosts).reduce((a, x) => a + Math.max(0, -(x ?? 0)), 0);
+      val += Math.min(0.48, gainStages * 0.18) * myActsProb;
+    } else if (effMyKo < 0.95) {
+      val -= 0.16;
+      // こだわり系で 自分の 能力が 下がる 技に 縛られると、弱った 技しか 出せなくなる
+      const held = me.mon.item ? ITEMS[me.mon.item]?.held : undefined;
+      if (held?.startsWith('choice') && ctx.foeAlive >= 2) val -= 0.3 * (1 - effMyKo);
+      // すでに 下がっている 能力を さらに 下げる（しゃくねつほう連打など）
+      const dropKey = mv.cat === 'phys' ? 'atk' : 'spa';
+      if ((mv.boosts[dropKey] ?? 0) < 0 && me.boosts[dropKey] <= -2) val -= 0.12 * Math.min(3, -me.boosts[dropKey] / 2);
+    }
   }
   if (mv.boostSelf && mv.boosts && Object.values(mv.boosts).every((x) => (x ?? 0) >= 0)) {
-    val += ((mv.boostChance ?? 100) / 100) * 0.18 * myActsProb;
+    if (me.ability === 'contrary') val -= 0.22 * myActsProb;
+    else val += ((mv.boostChance ?? 100) / 100) * 0.18 * myActsProb;
   }
 
   // 特殊攻撃技の補正
@@ -834,6 +901,8 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     for (const a of ctx.allies) {
       let mu = matchupTactical(b, a.c, a.c.mon.hp - hazardLoss(b, ctx.side, a.c), foe, ctx.foeMoves, Math.max(1, foe.mon.hp - effMyDmg));
       if (b.field.weather && WEATHER_SPEED_AB[b.field.weather] === a.c.ability) mu += 0.35;
+      if ((b.field.gravity ?? 0) >= 2 && gravityBeneficiary(a.c, foe)) mu += 0.32;
+      if (b.field.trickRoom >= 2 && speciesOf(a.c.mon).base[5] <= 65) mu += 0.38;
       if (mu > bestAllyMu) bestAllyMu = mu;
     }
     const pivotGain = Math.max(0, bestAllyMu - ctx.myMatchup);
@@ -897,16 +966,13 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
   const myActsProb = 1 - (1 - first) * inc.dieP;
   const acc = b.targetsFoe(mv) ? b.accuracyOf(me, foe, mv) : 1;
   const hpCost = (inc.dmg / me.stats.hp) + inc.dieP * 0.68;
+  const foeHasDot = foe.mon.status === 'tox' || foe.mon.status === 'psn' || foe.mon.status === 'brn' || !!foe.v.leechSeed;
+  const hasDisguiseIntact = me.ability === 'disguise' && !b.tokoharuUsed.has(`disguise:${me.mon.uid}`) && foe.ability !== 'mold_breaker';
 
   const hasLightClay = !!me.mon.item && ITEMS[me.mon.item]?.held === 'light_clay';
-  const hasSlow = allies.some((a) => speciesOf(a.c.mon).base[5] <= 65);
+  const hasSlow = allies.some((a) => speciesOf(a.c.mon).base[5] <= 75);
   const hasWindKeeper = allies.some((a) => a.c.ability === 'wind_keeper');
-  const hasSetupAlly = allies.some((a) =>
-    a.c.mon.moves.some((s) => {
-      const m = MOVES[s.id];
-      return !!m && m.cat === 'status' && !!(m.boostSelf || m.target === 'self') && !!m.boosts;
-    }),
-  );
+  const hasSetupAlly = allies.some((a) => hasSetupMove(a.c));
   const hasHazardSynergy = [me, ...allies.map((a) => a.c)].some((c) => c.ability === 'hazard_bloom' || c.ability === 'frost_venom');
 
   switch (mv.special) {
@@ -919,8 +985,51 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
         return (b.speedOf(me) > b.speedOf(foe) ? 0.65 : -2.5) * myActsProb - hpCost;
       }
       if (oppAlsoSlow || (!slowParty && b.speedOf(me) >= b.speedOf(foe))) return -1.2;
-      const trVal = hasSlow ? (me.mon.moves.some((s) => MOVES[s.id]?.special === 'parting_shot') ? 1.32 : 1.12) : 0.85;
-      return trVal * myActsProb - hpCost * 0.7;
+      const trVal = hasSlow ? (me.mon.moves.some((s) => MOVES[s.id]?.special === 'parting_shot') ? 1.42 : 1.24) : 0.9;
+      return trVal * myActsProb - hpCost * 0.65;
+    }
+
+    case 'gravity': {
+      if ((b.field.gravity ?? 0) > 0) return -2.5;
+      const teamBeneficiaries = [me, ...allies.map((a) => a.c)].filter((c) => gravityBeneficiary(c, foe)).length;
+      const foeFloating = foe.types.includes('flying') || foe.ability === 'levitate';
+      if (teamBeneficiaries === 0 && !foeFloating) return -0.8;
+      const gVal = 0.55 + Math.min(0.65, teamBeneficiaries * 0.3) + (foeFloating ? 0.25 : 0);
+      return gVal * myActsProb - hpCost * 0.7;
+    }
+
+    case 'belly_drum': {
+      const half = Math.floor(me.stats.hp / 2);
+      if (me.mon.hp <= half || me.boosts.atk >= 6 || foe.ability === 'unaware' || me.ability === 'contrary') return -2.5;
+      const hasBerry = !!me.mon.item && ITEMS[me.mon.item]?.held === 'berry_quarter';
+      const berryHeal = hasBerry ? Math.floor(me.stats.hp * 0.25) : 0;
+      const remHp = me.mon.hp - half + berryHeal - inc.dmg;
+      if (remHp <= 0 || inc.dieP >= 0.45) return -1.8;
+      const boostedMe: Combatant = { ...me, boosts: { ...me.boosts, atk: 6 } };
+      // +6 先制技または上からの確 1 リーサル判定
+      let canSweep = false;
+      let hasLethalPrio = false;
+      for (const s of me.mon.moves) {
+        const am = MOVES[s.id];
+        if (!am || s.pp <= 0 || am.cat === 'status') continue;
+        const d = damageRange(b, boostedMe, foe, am);
+        if (koChance(d, foe, am) >= 0.85) {
+          const pr = b.priorityOf(boostedMe, am);
+          if (pr > 0) { hasLethalPrio = true; canSweep = true; }
+          else if (firstProb(b, boostedMe, 0, foe, 0) >= 0.9) canSweep = true;
+        }
+      }
+      const foeHasPrio = ctx.foeMoves.some((m) => m.cat !== 'status' && b.priorityOf(foe, m) > 0);
+      const safeHp = remHp >= me.stats.hp * 0.28 || (hasLethalPrio && !foeHasPrio) || hasDisguiseIntact;
+      if (!canSweep && !safeHp) return -0.9;
+      const drumVal = (canSweep ? 1.38 : 0.72)
+        + (hasLethalPrio ? 0.35 : 0)
+        + (reply.kind === 'switch' ? 0.45 : 0)
+        + (mySide.reflect > 0 || mySide.lightScreen > 0 ? 0.32 : 0)
+        + (hasDisguiseIntact ? 0.35 : 0)
+        + (ctx.foeAlive >= 2 ? 0.22 : 0);
+      const netCost = Math.max(0, (me.mon.hp - remHp) / me.stats.hp) * 0.65;
+      return drumVal * myActsProb - netCost;
     }
 
     case 'parting_shot': {
@@ -932,6 +1041,7 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
         let mu = matchupTactical(b, a.c, a.c.mon.hp - hazardLoss(b, ctx.side, a.c), foe, ctx.foeMoves);
         if (b.field.trickRoom >= 2 && speciesOf(a.c.mon).base[5] <= 60) mu += 0.6;
         if (a.c.ability === 'wind_keeper' && (mySide.reflect > 0 || mySide.lightScreen > 0)) mu += 0.55;
+        if (hasSetupMove(a.c) && (mySide.reflect > 0 || mySide.lightScreen > 0)) mu += 0.42;
         bestAllyGain = Math.max(bestAllyGain, mu - ctx.myMatchup);
       }
       if (b.field.trickRoom >= 3 && hasTr && hasSlow) {
@@ -961,12 +1071,12 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
       // 先手で壁を張ればこのターンの被弾自体も半減する！
       const mitCost = activeMatch && first >= 0.9 ? hpCost * 0.52 : hpCost;
       let val = 0;
-      if (activeMatch) val = 0.68;
-      else if (teamNeed >= 1.5 && (otherUp || hasLightClay || me.ability === 'prankster')) val = 0.62;
+      if (activeMatch) val = 0.72;
+      else if (teamNeed >= 1.5 && (otherUp || hasLightClay || me.ability === 'prankster')) val = 0.66;
       else return -0.4;
-      if (hasLightClay) val += 0.22;
-      if (hasWindKeeper) val += 0.32;
-      else if (hasSetupAlly) val += 0.18;
+      if (hasLightClay) val += 0.24;
+      if (hasWindKeeper) val += 0.34;
+      else if (hasSetupAlly) val += 0.26;
       if (otherUp) val += 0.14;
       return val * myActsProb - mitCost;
     }
@@ -982,7 +1092,8 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     case 'stealth_rock': {
       if (foeSide.hazards.rocks) return -2.5;
       if (ctx.foeAlive < 2) return -0.8;
-      const rockVal = 0.24 * (ctx.foeAlive - 1) + Math.min(0.36, oppProfile.rockWeakCount * 0.12) + (b.field.turn <= 2 ? 0.16 : 0);
+      const trWaste = b.field.trickRoom >= 3 && hasSlow ? 0.38 : 0;
+      const rockVal = 0.24 * (ctx.foeAlive - 1) + Math.min(0.36, oppProfile.rockWeakCount * 0.12) + (b.field.turn <= 2 ? 0.16 : 0) - trWaste;
       return rockVal * myActsProb - hpCost * 0.85;
     }
 
@@ -1005,8 +1116,8 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
       if (!last || foe.v.encore || last === 'struggle') return -2.5;
       const lm = MOVES[last];
       if (first < 0.9) return -0.5;
-      if (lm?.cat === 'status') return 0.92 * acc - hpCost * 0.25;
-      if (lm && damageRange(b, foe, me, lm).avg < me.stats.hp * 0.2) return 0.72 * acc - hpCost * 0.4;
+      if (lm?.cat === 'status') return 0.98 * acc - hpCost * 0.22;
+      if (lm && damageRange(b, foe, me, lm).avg < me.stats.hp * 0.2) return 0.76 * acc - hpCost * 0.38;
       return -0.5;
     }
 
@@ -1019,12 +1130,22 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
 
     case 'protect': {
       if (me.v.protectChain > 0) return -1.2;
-      if (foe.v.charging) return 0.75;
+      if (foe.v.charging) return 0.85;
       let val = -0.15;
-      if (foe.mon.status === 'tox' || foe.mon.status === 'psn' || foe.mon.status === 'brn' || foe.v.leechSeed) val += 0.42;
-      if (me.ability === 'speed_boost' && b.speedOf(me) <= b.speedOf(foe)) val += 0.65;
-      if (b.field.trickRoom > 0 && b.field.trickRoom <= 2 && b.speedOf(me) > b.speedOf(foe)) val += 0.45;
-      if (me.mon.item && ITEMS[me.mon.item]?.held === 'leftovers' && me.mon.hp < me.stats.hp) val += 0.08;
+      const held = me.mon.item ? ITEMS[me.mon.item]?.held : undefined;
+      // ポイズンヒール／こんじょうの初手どくどくだま・かえんだま安全発動
+      if (!me.mon.status && ((held === 'toxic_orb' && me.ability === 'poison_heal') || (held === 'flame_orb' && me.ability === 'guts'))) {
+        val += 0.82;
+      }
+      if (me.ability === 'poison_heal' && (me.mon.status === 'psn' || me.mon.status === 'tox') && me.mon.hp < me.stats.hp * 0.92) {
+        val += 0.48;
+      }
+      if (foeHasDot) {
+        val += (me.v.subHp ?? 0) > 0 ? 0.62 : 0.48;
+      }
+      if (me.ability === 'speed_boost' && b.speedOf(me) <= b.speedOf(foe)) val += 0.72;
+      if (b.field.trickRoom > 0 && b.field.trickRoom <= 2 && b.speedOf(me) > b.speedOf(foe)) val += 0.48;
+      if (held === 'leftovers' && me.mon.hp < me.stats.hp * 0.85) val += 0.14;
       return val;
     }
 
@@ -1040,8 +1161,8 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     case 'roar': {
       if (b.isWild || ctx.foeAlive < 2) return -2.5;
       const foeBoosts = Object.values(foe.boosts).reduce((a, x) => a + Math.max(0, x), 0);
-      if (foeBoosts >= 2) return (0.75 + foeBoosts * 0.12) * myActsProb - hpCost;
-      if (foeSide.hazards.rocks || foeSide.hazards.spikes || foeSide.hazards.tspikes) return 0.35 * myActsProb - hpCost;
+      if (foeBoosts >= 2) return (0.78 + foeBoosts * 0.14) * myActsProb - hpCost;
+      if (foeSide.hazards.rocks || foeSide.hazards.spikes || foeSide.hazards.tspikes) return 0.38 * myActsProb - hpCost;
       return -0.6;
     }
 
@@ -1061,19 +1182,22 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
       if (me.mon.hp >= me.stats.hp) return -2.5;
       const healAmt = Math.min(me.stats.hp - me.mon.hp, Math.floor(me.stats.hp * frac));
       const netHeal = healAmt - inc.dmg;
-      if (netHeal <= me.stats.hp * 0.05 && me.mon.hp > me.stats.hp * 0.3) return -0.35;
-      const stallBonus = (foe.mon.status === 'tox' || foe.mon.status === 'psn' || foe.mon.status === 'brn' || foe.v.leechSeed) ? 0.22 : 0;
+      if (netHeal <= me.stats.hp * 0.04 && me.mon.hp > me.stats.hp * 0.32) return -0.35;
+      const outpaces = inc.dmg < Math.floor(me.stats.hp * frac) * 0.85;
+      const urgentHeal = me.mon.hp < me.stats.hp * (first >= 0.9 ? 0.55 : 0.68);
+      const stallBonus = (foeHasDot ? 0.36 : 0) + (outpaces && urgentHeal ? 0.28 : 0)
+        + (me.ability === 'multiscale' && me.mon.hp + healAmt - inc.dmg >= me.stats.hp ? 0.22 : 0);
       const dieAfter = me.mon.hp + (first >= 0.9 ? healAmt : 0) <= inc.dmg ? 0.65 : 0;
-      return (healAmt / me.stats.hp) * 1.15 * myActsProb + stallBonus - hpCost - dieAfter;
+      return (healAmt / me.stats.hp) * 1.25 * myActsProb + stallBonus - hpCost - dieAfter;
     }
 
     case 'leech_seed':
       if (foe.v.leechSeed || foe.types.includes('grass')) return -2.5;
-      return 0.58 * acc * myActsProb - hpCost;
+      return 0.64 * acc * myActsProb - hpCost;
 
     case 'yawn':
       if (foe.v.yawn > 0 || !canStatusTac(b, me, foe, 'slp', mv)) return -2.5;
-      return 0.62 * acc * myActsProb - hpCost;
+      return 0.66 * acc * myActsProb - hpCost;
 
     case 'heal_bell': {
       const any = b.sides[ctx.side].party.some((m) => m.status && !isFainted(m));
@@ -1081,10 +1205,21 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
       return (me.mon.status ? 0.65 : 0.45) * myActsProb - hpCost;
     }
 
-    case 'substitute':
-      if ((me.v.subHp ?? 0) > 0 || me.mon.hp <= Math.floor(me.stats.hp / 2)) return -2.5;
-      if (reply.kind === 'switch' || reply.kind === 'status') return 0.72;
-      return inc.dmg < me.stats.hp * 0.25 ? 0.52 - 0.25 : -0.5;
+    case 'substitute': {
+      const isPoisonHeal = me.ability === 'poison_heal' && (me.mon.status === 'psn' || me.mon.status === 'tox');
+      const minRatio = isPoisonHeal ? 0.36 : 0.48;
+      if ((me.v.subHp ?? 0) > 0 || me.mon.hp <= Math.floor(me.stats.hp * minRatio)) return -2.5;
+      if (reply.kind === 'switch' || reply.kind === 'status') {
+        return 0.78 + (isPoisonHeal ? 0.25 : 0) + (foeHasDot ? 0.18 : 0);
+      }
+      if (inc.dmg < me.stats.hp * 0.25) {
+        return 0.45 + (isPoisonHeal ? 0.35 : 0) + (foeHasDot ? 0.25 : 0) - 0.18;
+      }
+      if (first >= 0.9 && (isPoisonHeal || foeHasDot) && inc.dmg < me.stats.hp * 0.45) {
+        return 0.38;
+      }
+      return -0.5;
+    }
 
     case 'trick': {
       const mine = me.mon.item ? ITEMS[me.mon.item]?.held : undefined;
@@ -1117,12 +1252,19 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
 
   let bestVal = -2.5;
 
-  // 汎用回復
+  // 汎用回復（受け回し・定数勝ち筋・確2回避を正しく評価）
   if (mv.heal) {
     if (me.mon.hp < me.stats.hp) {
       const healAmt = Math.min(me.stats.hp - me.mon.hp, Math.floor(me.stats.hp * mv.heal));
-      const stallBonus = (foe.mon.status === 'tox' || foe.mon.status === 'psn' || foe.mon.status === 'brn' || foe.v.leechSeed) ? 0.22 : 0;
-      bestVal = Math.max(bestVal, (healAmt / me.stats.hp) * 1.15 * myActsProb + stallBonus - hpCost);
+      const netHeal = healAmt - inc.dmg;
+      if (netHeal > me.stats.hp * 0.04 || me.mon.hp <= me.stats.hp * 0.32) {
+        const outpaces = inc.dmg < Math.floor(me.stats.hp * mv.heal) * 0.85;
+        const urgentHeal = me.mon.hp < me.stats.hp * (first >= 0.9 ? 0.55 : 0.68);
+        const stallBonus = (foeHasDot ? 0.36 : 0) + (outpaces && urgentHeal ? 0.28 : 0)
+          + (me.ability === 'multiscale' && me.mon.hp + healAmt - inc.dmg >= me.stats.hp ? 0.22 : 0);
+        const dieAfter = me.mon.hp + (first >= 0.9 ? healAmt : 0) <= inc.dmg ? 0.65 : 0;
+        bestVal = Math.max(bestVal, (healAmt / me.stats.hp) * 1.25 * myActsProb + stallBonus - hpCost - dieAfter);
+      }
     }
   }
 
@@ -1133,9 +1275,9 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     const foeIsGuts = foe.ability === 'guts' || abilityPoolOf(foe.mon.species).includes('guts');
     let v = 0;
     if (mv.status === 'slp') v = ctx.foeMoves.some((m) => m.special === 'sleep_talk') ? 0.15 : 0.85;
-    else if (mv.status === 'brn') v = foeIsGuts ? -1.5 : foePhys ? 0.66 : 0.22;
+    else if (mv.status === 'brn') v = foeIsGuts ? -1.5 : foePhys ? 0.72 : 0.22;
     else if (mv.status === 'par') v = foeFaster ? 0.58 : 0.28;
-    else if (mv.status === 'tox') v = (me.ability === 'frost_venom' ? 0.72 : 0.56);
+    else if (mv.status === 'tox') v = (me.ability === 'frost_venom' ? 0.78 : hasRecoveryMove(me) ? 0.68 : 0.56);
     else if (mv.status === 'psn') v = me.ability === 'frost_venom' ? 0.58 : 0.26;
     else if (mv.status === 'frz') v = 0.45;
     // 先手鬼火ならこのターンの物理被弾自体も半減！
@@ -1143,41 +1285,68 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
     bestVal = Math.max(bestVal, v * acc * myActsProb - hpCost * burnMit);
   }
 
-  // 自己積み技（2 ターン積み抜きシミュレーション）
-  if (mv.boosts && (mv.boostSelf || mv.target === 'self')) {
+  // 自己積み技（2 ターン積み抜きシミュレーション：白いハーブ・ばけのかわ・全抜きリーサルを評価）
+  if (mv.boosts && (mv.boostSelf || mv.target === 'self') && me.ability !== 'contrary') {
     const entries = Object.entries(mv.boosts) as [BoostKey, number][];
     const anyRoom = entries.some(([k, d]) => (d ?? 0) > 0 && me.boosts[k] < 6);
     if (anyRoom && foe.ability !== 'unaware') {
+      const hasWhiteHerb = !!me.mon.item && ITEMS[me.mon.item]?.held === 'white_herb';
       const nextBoosts = { ...me.boosts };
       for (const [k, d] of entries) {
-        if (d) nextBoosts[k] = Math.max(-6, Math.min(6, nextBoosts[k] + d));
+        if (!d) continue;
+        if (d < 0 && hasWhiteHerb) continue; // 白いハーブで からをやぶる 等の耐久ダウンを即時相殺
+        nextBoosts[k] = Math.max(-6, Math.min(6, nextBoosts[k] + d));
       }
       const boostedMe: Combatant = { ...me, boosts: nextBoosts };
-      // 防御上昇ならこのターンの被弾も軽減
       const defMit = (mv.boosts.def && first >= 0.9 && reply.kind === 'attack' && reply.mv.cat === 'phys') ? 0.7
         : (mv.boosts.spd && first >= 0.9 && reply.kind === 'attack' && reply.mv.cat === 'spec') ? 0.7 : 1;
-      const remHp = Math.max(0, me.mon.hp - inc.dmg * defMit);
-      if (remHp > 0 && inc.dieP < 0.45) {
+      const isMultiHitReply = reply.kind === 'attack' && !!reply.mv.hits;
+      const hasSturdyOrSash = me.mon.hp === me.stats.hp && !isMultiHitReply
+        && (me.ability === 'sturdy' || (!!me.mon.item && ITEMS[me.mon.item]?.held === 'focus_sash'));
+      const rawRemHp = Math.max(0, me.mon.hp - inc.dmg * defMit);
+      const remHp = hasSturdyOrSash && rawRemHp <= 0 ? 1 : rawRemHp;
+      const effDieP = hasSturdyOrSash ? 0 : inc.dieP;
+      if (remHp > 0 && effDieP < 0.45) {
         const curMu = ctx.myMatchup;
         const newMu = matchupTactical(b, boostedMe, remHp, foe, ctx.foeMoves);
         const wasFaster = b.speedOf(me) > b.speedOf(foe);
         const nowFaster = b.speedOf(boostedMe) > b.speedOf(foe);
         const flippedSpeed = !wasFaster && nowFaster && b.field.trickRoom === 0;
         const foeHasPrio = ctx.foeMoves.some((m) => m.cat !== 'status' && b.priorityOf(foe, m) > 0);
-        // HP1 残し（タスキ積み）は S 上昇＋相手先制技なしの場合のみ価値あり
+        // 積み後に次ターン上から（または先制技で）相手を確 1 撃破できるか判定
+        let canSweepNext = false;
+        let curCanOhko = false;
+        for (const s of me.mon.moves) {
+          const am = MOVES[s.id];
+          if (!am || s.pp <= 0 || am.cat === 'status') continue;
+          const dNow = damageRange(b, me, foe, am);
+          if (koChance(dNow, foe, am) >= 0.85) curCanOhko = true;
+          const dNext = damageRange(b, boostedMe, foe, am);
+          if (koChance(dNext, foe, am) >= 0.85 && firstProb(b, boostedMe, b.priorityOf(boostedMe, am), foe, 0) >= 0.9) {
+            canSweepNext = true;
+          }
+        }
+        const totalUpStages = entries.reduce((a, [, d]) => a + Math.max(0, d ?? 0), 0);
+        const safeAfter = remHp > me.stats.hp * 0.28 || hasDisguiseIntact || (flippedSpeed && !foeHasPrio);
         const lowHpPenalty = remHp <= me.stats.hp * 0.12 && !(flippedSpeed && !foeHasPrio) ? 0.75 : 0;
-        let setupVal = (newMu - curMu) * 0.75 + (flippedSpeed ? 0.34 : 0)
+        let setupVal = (newMu - curMu) * 0.8 + (flippedSpeed ? 0.36 : 0)
           + (reply.kind === 'switch' ? 0.55 : 0)
-          + (ctx.foeAlive >= 2 ? 0.16 : 0)
+          + (ctx.foeAlive >= 2 ? 0.18 : 0)
+          + (hasDisguiseIntact ? 0.42 : 0)
           + (me.ability === 'star_charge' && !me.v.starCharged ? 0.22 : 0);
+        if (canSweepNext && !curCanOhko && safeAfter) {
+          // 積むことで確 1 圏内＆全抜き体制に入れるときの強い積み評価（からをやぶる・竜舞・剣舞・蝶舞）
+          setupVal += 0.38 + Math.min(0.28, totalUpStages * 0.06) + (ctx.foeAlive >= 2 ? 0.16 : 0);
+        }
         if (mySide.reflect > 0 || mySide.lightScreen > 0) {
           const foePhysMain = ctx.foePhysThreat >= ctx.foeSpecThreat;
           const matching = foePhysMain ? mySide.reflect > 0 : mySide.lightScreen > 0;
           const both = mySide.reflect > 0 && mySide.lightScreen > 0;
-          setupVal += both ? 0.4 : matching ? 0.32 : 0.12;
+          setupVal += both ? 0.44 : matching ? 0.36 : 0.14;
         }
         if (ctx.foeMoves.some((m) => m.special === 'haze' || m.special === 'roar')) setupVal *= 0.25;
-        bestVal = Math.max(bestVal, setupVal * myActsProb - hpCost * defMit - lowHpPenalty);
+        const effHpCost = hasSturdyOrSash && rawRemHp <= 0 && flippedSpeed && !foeHasPrio ? hpCost * 0.55 : hpCost * defMit;
+        bestVal = Math.max(bestVal, setupVal * myActsProb - effHpCost - lowHpPenalty);
       }
     }
   }
@@ -1195,6 +1364,7 @@ function evalSwitchPair(ctx: SimCtx, ally: { index: number; c: Combatant }, repl
   if (remHp <= 0 || inc.dieP > 0.75) return -1.85;
 
   const entryCost = ((inc.dmg + haz) / c.stats.hp) + inc.dieP * 0.68;
+  const mySide = b.sides[side];
 
   // 天候書き換えチェック
   const foeWeather = b.field.weather;
@@ -1207,8 +1377,47 @@ function evalSwitchPair(ctx: SimCtx, ally: { index: number; c: Combatant }, repl
   let newMu = matchupTactical(b, c, remHp, foe, foeMoves);
   if (weatherOverwrite) newMu = Math.min(1, newMu + 0.5);
   if (buffsFoeWeather) newMu -= 0.6;
-  if (b.field.trickRoom >= 2 && speciesOf(c.mon).base[5] <= 60) newMu = Math.min(1, newMu + 0.35);
-  if (c.ability === 'wind_keeper' && (b.sides[side].reflect > 0 || b.sides[side].lightScreen > 0)) newMu = Math.min(1, newMu + 0.35);
+  if (b.field.trickRoom >= 2 && speciesOf(c.mon).base[5] <= 75) newMu = Math.min(1, newMu + 0.42);
+  if ((b.field.gravity ?? 0) >= 2 && gravityBeneficiary(c, foe)) newMu = Math.min(1, newMu + 0.35);
+  if (c.ability === 'wind_keeper' && (mySide.reflect > 0 || mySide.lightScreen > 0)) newMu = Math.min(1, newMu + 0.35);
+
+  // ★ 戦術リレー交代（トリル・重力・壁→積み・天候始動→エース・受けループ物理特殊入れ替え）
+  let handoffBonus = 0;
+  const safeEntry = inc.dmg + haz < c.stats.hp * 0.42 && inc.dieP < 0.08;
+  if (safeEntry) {
+    // 1) トリル始動役 → 鈍足高火力エースへ即バトン
+    const meHasTr = me.mon.moves.some((s) => MOVES[s.id]?.special === 'trick_room');
+    const cHasTr = c.mon.moves.some((s) => MOVES[s.id]?.special === 'trick_room');
+    const cSlowSweeper = speciesOf(c.mon).base[5] <= 75 && !cHasTr
+      && (speciesOf(c.mon).base[5] < speciesOf(me.mon).base[5]
+        || Math.max(c.stats.atk, c.stats.spa) > Math.max(me.stats.atk, me.stats.spa) * 1.12);
+    if (b.field.trickRoom >= 3 && meHasTr && cSlowSweeper) {
+      handoffBonus = Math.max(handoffBonus, 0.96);
+    }
+    // 2) 重力始動役 → 低命中高火力/地面エースへ即バトン
+    const meIsGravSetter = me.ability === 'gravity_field' || me.mon.moves.some((s) => MOVES[s.id]?.special === 'gravity');
+    if ((b.field.gravity ?? 0) >= 3 && meIsGravSetter && c.ability !== 'gravity_field' && gravityBeneficiary(c, foe)) {
+      handoffBonus = Math.max(handoffBonus, 0.86);
+    }
+    // 3) 壁張り役 → 積みエース／かぜよみ へ即バトン
+    const meHasScreen = me.mon.moves.some((s) => MOVES[s.id]?.special === 'reflect' || MOVES[s.id]?.special === 'light_screen');
+    const cHasScreen = c.mon.moves.some((s) => MOVES[s.id]?.special === 'reflect' || MOVES[s.id]?.special === 'light_screen');
+    if (meHasScreen && !cHasScreen && (mySide.reflect > 0 || mySide.lightScreen > 0) && (hasSetupMove(c) || c.ability === 'wind_keeper')) {
+      handoffBonus = Math.max(handoffBonus, 0.88);
+    }
+    // 4) 天候始動役 → 天候エースへ即バトン（始動役のHP温存も兼ねる）
+    if (foeWeather && b.field.weatherTurns >= 2 && WEATHER_SETTER_AB[me.ability] === foeWeather
+      && WEATHER_SETTER_AB[c.ability] !== foeWeather
+      && (WEATHER_SPEED_AB[foeWeather] === c.ability || weatherBenefit(c, foeWeather) >= 24)) {
+      handoffBonus = Math.max(handoffBonus, 0.84);
+    }
+    // 5) 受けサイクル・再生力受け出し（相手攻撃を 24% 未満に抑えられる回復/再生受けへ交代）
+    const meTakingHeavy = reply.kind === 'attack' && incomingOutcome(ctx, reply, me).dmg >= me.stats.hp * 0.38;
+    const allyWalls = inc.dmg < c.stats.hp * 0.24 && (hasRecoveryMove(c) || c.ability === 'regenerator' || c.ability === 'poison_heal' || c.ability === 'unaware');
+    if (allyWalls && (meTakingHeavy || (me.ability === 'regenerator' && me.mon.hp < me.stats.hp * 0.58))) {
+      handoffBonus = Math.max(handoffBonus, 0.48);
+    }
+  }
 
   // 相手が拘りロック中＆交代先が無効・0.25倍なら大幅加点
   let lockBonus = 0;
@@ -1225,7 +1434,7 @@ function evalSwitchPair(ctx: SimCtx, ally: { index: number; c: Combatant }, repl
     if (ld.avg <= 0 || ld.eff <= 0.25 || imm >= 0.75) selfLockEscape = 0.75;
     // 能力が 下がる 技に 縛られ、すでに 下がっている（しゃくねつほう ロック）
     const dk = lmv.cat === 'phys' ? 'atk' : 'spa';
-    if (lmv.boostSelf && (lmv.boosts?.[dk] ?? 0) < 0 && me.boosts[dk] <= -2 && koChance(ld, foe, lmv) < 0.5) {
+    if (me.ability !== 'contrary' && lmv.boostSelf && (lmv.boosts?.[dk] ?? 0) < 0 && me.boosts[dk] <= -2 && koChance(ld, foe, lmv) < 0.5) {
       selfLockEscape = Math.max(selfLockEscape, 0.3 + 0.1 * Math.min(4, -me.boosts[dk]));
     }
   }
@@ -1238,18 +1447,18 @@ function evalSwitchPair(ctx: SimCtx, ally: { index: number; c: Combatant }, repl
   // 交代元（me）のバフ破棄コスト・再生力回復ボーナス
   const lostBoosts = Object.values(me.boosts).reduce((a, x) => a + Math.max(0, x), 0);
   const regenBonus = me.ability === 'regenerator' && me.mon.hp < me.stats.hp * 0.65
-    ? Math.min(me.stats.hp - me.mon.hp, Math.floor(me.stats.hp / 3)) / me.stats.hp * 0.6
+    ? Math.min(me.stats.hp - me.mon.hp, Math.floor(me.stats.hp / 3)) / me.stats.hp * 0.65
     : 0;
 
   const muGain = newMu - ctx.myMatchup;
-  // 交代先が明確に不利を覆せないなら無意味な交代を抑止（ただし拘り解除・天候奪取・拘りロック狩りは許可）
-  if (!weatherOverwrite && !lockBonus && !selfLockEscape && (ctx.myMatchup > -0.25 || muGain < 0.45 || newMu < 0.05)) {
+  // 交代先が明確に不利を覆せないなら無意味な交代を抑止（ただし戦術リレー・拘り解除・天候奪取・拘りロック狩りは許可）
+  if (!weatherOverwrite && !lockBonus && !selfLockEscape && handoffBonus <= 0 && (ctx.myMatchup > -0.25 || muGain < 0.45 || newMu < 0.05)) {
     return -0.95 - entryCost;
   }
-  // 出てきた直後のピンポン交代を強く抑止（本当に大不利な初手出し負け時のみ許可）
-  const freshPenalty = me.v.turnsOut === 0 && ctx.myMatchup > -0.55 && !selfLockEscape && !lockBonus ? 0.42 : 0;
+  // 出てきた直後のピンポン交代を強く抑止（本当に大不利な初手出し負け時や天候始動即引き時のみ許可）
+  const freshPenalty = me.v.turnsOut === 0 && ctx.myMatchup > -0.55 && !selfLockEscape && !lockBonus && handoffBonus < 0.55 ? 0.42 : 0;
 
-  return muGain * 0.44 + (weatherOverwrite ? 0.45 : 0) + lockBonus + selfLockEscape + regenBonus
+  return muGain * 0.44 + (weatherOverwrite ? 0.45 : 0) + handoffBonus + lockBonus + selfLockEscape + regenBonus
     - entryCost - lostBoosts * 0.28 - 0.24 - freshPenalty;
 }
 
@@ -1367,34 +1576,36 @@ export function chooseReplacementTactical(b: Battle, side: Side, pivot = false):
     // 2) トリル残りターンを最大限活かせる鈍足エースを最優先投入
     if (b.field.trickRoom >= 2) {
       const spe = speciesOf(c.mon).base[5];
-      if (spe <= 55) s += 0.85;
-      else if (spe <= 70) s += 0.45;
+      if (spe <= 55) s += 0.92;
+      else if (spe <= 70) s += 0.5;
     }
 
-    // 3) 自軍天候のエースを即投入
+    // 3) 重力展開中は低命中高火力／地面エースを優先投入
+    if ((b.field.gravity ?? 0) >= 2 && gravityBeneficiary(c, foe)) {
+      s += 0.65;
+    }
+
+    // 4) 自軍天候のエースを即投入
     if (curWeather && b.field.weatherTurns >= 2 && WEATHER_SPEED_AB[curWeather] === c.ability) {
-      s += 0.75;
+      s += 0.78;
     }
 
-    // 4) 天候始動役: 敵天候を消すなら加点、逆に目の前の相手（すいすい等）を強化してしまうなら大減点
+    // 5) 天候始動役: 敵天候を消すなら加点、逆に目の前の相手（すいすい等）を強化してしまうなら大減点
     const myWeather = WEATHER_SETTER_AB[c.ability];
     if (myWeather) {
       if (foeAbs.includes(WEATHER_SPEED_AB[myWeather])) s -= 0.75;
       else if (foeEnjoysWeather && myWeather !== curWeather) s += 0.7;
     }
 
-    // 5) 壁展開中は かぜよみ（壁永続）または積みエースを即投入
+    // 6) 壁展開中は かぜよみ（壁永続）または積みエースを即投入
     if (mySide.reflect > 0 || mySide.lightScreen > 0) {
-      if (c.ability === 'wind_keeper') s += 0.75;
-      else if (c.mon.moves.some((sl) => {
-        const m = MOVES[sl.id];
-        return !!m && m.cat === 'status' && !!(m.boostSelf || m.target === 'self') && !!m.boosts;
-      })) {
-        s += 0.45;
+      if (c.ability === 'wind_keeper') s += 0.78;
+      else if (hasSetupMove(c)) {
+        s += 0.56;
       }
     }
 
-    // 6) 既出の控えにも強い駒を評価
+    // 7) 既出の控えにも強い駒を評価
     if (bench.length) {
       s += (0.28 * bench.reduce((a, f) => a + matchupTactical(b, c, remHp, f, inferFoeMoves(b, side, f)), 0)) / bench.length;
     }
