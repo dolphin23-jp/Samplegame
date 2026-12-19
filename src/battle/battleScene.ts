@@ -68,6 +68,8 @@ export interface BattleSetup {
    * （launch.ts の buildPartnerParty。セーブには 入らない）。
    */
   partner?: { def: PartnerDef; party: Monster[] };
+  /** バトルエンジンが返したイベント列を外部で記録するための任意フック（レート戦ログ等） */
+  onEvents?: (evs: readonly BattleEvent[], b: Battle) => void;
 }
 
 /** 演出の 部品。毎フレーム よばれ、おわったら true */
@@ -272,6 +274,7 @@ export class BattleScene extends Scene {
 
   // ------------------------------------------------------------ イベントの再生（中身は battlePlayback.ts）
   play(evs: BattleEvent[]): void {
+    this.setup.onEvents?.(evs, this.b);
     playEvents(this, evs);
   }
 

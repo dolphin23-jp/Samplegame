@@ -16,6 +16,7 @@ import { SPECIES } from '../data/species';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { createMonster, type Monster } from '../game/monster';
 import { rankTierOf, type RankedMatchResult } from '../game/ranked';
+import { exportSingleRankedLogFile, type RankedBattleLog } from '../game/rankedLog';
 import { drawMonIcon } from './box';
 import { CAT_NAMES, drawButton, drawMenuBg, fillRound } from './summary';
 import { drawCursor, drawWindow, UI } from './window';
@@ -26,23 +27,28 @@ function cardRect(i: number): Rect {
 
 const DETAIL_BOX: Rect = { x: 320, y: 54, w: 314, h: 224 };
 const BOTTOM: Rect = { x: 6, y: 286, w: W - 12, h: 68 };
-const BTN_CLOSE: Rect = { x: W - 12 - 104, y: 300, w: 98, h: 40 };
+const BTN_CLOSE: Rect = { x: W - 12 - 96, y: 300, w: 90, h: 40 };
+const BTN_EXPORT_ONE: Rect = { x: BTN_CLOSE.x - 116, y: 300, w: 110, h: 40 };
 
 export interface RankedReviewOpts {
   opponent: RankedOpponentTeam;
   cpuPicked: readonly RankedMember[];
   won: boolean;
   result?: RankedMatchResult;
+  /** レート戦の詳細ログ（ある場合はこの 1 戦だけ JSON 書き出しできる） */
+  battleLog?: RankedBattleLog;
   onDone: () => void;
 }
 
 export class RankedReviewScene extends Scene {
-  /** 0..5: 相手の 6 体、6: とじるボタン */
+  /** 0..5: 相手の 6 体、6: ログ出力（ある場合）または とじる、7: とじる */
   private cursor = 0;
   private selected = 0;
   private oppMonsters: Monster[];
   /** opp.team のインデックス → CPU の選出順（0=せんぽう, 1=2ばんめ, 2=3ばんめ, -1=ひかえ） */
   private pickOrder: number[];
+  private note = '';
+  private noteTimer = 0;
 
   constructor(game: Game, private opts: RankedReviewOpts) {
     super(game);
@@ -55,6 +61,14 @@ export class RankedReviewScene extends Scene {
     }
   }
 
+  private exportOneLog(): void {
+    if (!this.opts.battleLog) return;
+    exportSingleRankedLogFile(this.game.save, this.opts.battleLog);
+    this.game.audio.sfx('confirm');
+    this.note = 'この 1せんの しょうさいログを かきだした！';
+    this.noteTimer = 150;
+  }
+
   private close(): void {
     this.game.audio.sfx('cancel');
     this.game.scenes.pop();
@@ -62,21 +76,28 @@ export class RankedReviewScene extends Scene {
   }
 
   update(): void {
+    if (this.noteTimer > 0) this.noteTimer--;
     const g = this.game;
     const inp = g.input;
     const n = this.oppMonsters.length;
+    const hasLog = !!this.opts.battleLog;
+    const closeIdx = hasLog ? n + 1 : n;
     const prev = this.cursor;
 
     if (this.cursor < n) {
       if (inp.repeat('right') && this.cursor % 2 === 0 && this.cursor + 1 < n) this.cursor++;
       else if (inp.repeat('left') && this.cursor % 2 === 1) this.cursor--;
-      else if (inp.repeat('down')) this.cursor = this.cursor + 2 < n ? this.cursor + 2 : n;
+      else if (inp.repeat('down')) this.cursor = this.cursor + 2 < n ? this.cursor + 2 : closeIdx;
       else if (inp.repeat('up') && this.cursor >= 2) this.cursor -= 2;
       if (this.cursor < n) this.selected = this.cursor;
     } else {
       if (inp.repeat('up')) {
         this.cursor = Math.max(0, n - 1 - ((n - 1) % 2));
         this.selected = this.cursor;
+      } else if (hasLog && inp.repeat('left') && this.cursor === closeIdx) {
+        this.cursor = n;
+      } else if (hasLog && inp.repeat('right') && this.cursor === n) {
+        this.cursor = closeIdx;
       }
     }
     if (prev !== this.cursor) g.audio.sfx('cursor');
@@ -86,8 +107,10 @@ export class RankedReviewScene extends Scene {
       return;
     }
     if (inp.pressed('a')) {
-      if (this.cursor >= n) {
+      if (this.cursor === closeIdx) {
         this.close();
+      } else if (hasLog && this.cursor === n) {
+        this.exportOneLog();
       } else {
         this.selected = this.cursor;
         g.audio.sfx('cursor');
@@ -104,6 +127,7 @@ export class RankedReviewScene extends Scene {
         },
       });
     }
+    if (hasLog) g.hits.add('rr:export', BTN_EXPORT_ONE, { tap: () => this.exportOneLog() });
     g.hits.add('rr:close', BTN_CLOSE, { tap: () => this.close() });
     g.hits.dispatch(inp);
   }
@@ -240,10 +264,12 @@ export class RankedReviewScene extends Scene {
       }
     }
 
-    // 下のバー: 真のアーキタイプ名＋レート結果＋とじるボタン
+    // 下のバー: 真のアーキタイプ名＋レート結果＋ログ出力・とじるボタン
     drawWindow(ctx, BOTTOM.x, BOTTOM.y, BOTTOM.w, BOTTOM.h);
     f.draw(ctx, `あいて構築: ${opp.archetype}`, 18, BOTTOM.y + 12, UI.text, UI.shadow);
-    if (this.opts.result) {
+    if (this.noteTimer > 0 && this.note) {
+      f.draw(ctx, this.note, 18, BOTTOM.y + 34, '#206838', UI.shadow);
+    } else if (this.opts.result) {
       const r = this.opts.result;
       const sign = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
       f.draw(
@@ -254,8 +280,12 @@ export class RankedReviewScene extends Scene {
         r.won ? '#206838' : '#903028',
       );
     } else {
-      f.draw(ctx, 'あいて 6ひきの 型・もちもの こたえあわせ  B / タップで とじる', 18, BOTTOM.y + 34, UI.dim);
+      f.draw(ctx, 'あいて 6ひきの 型・もちもの こたえあわせ  B で とじる', 18, BOTTOM.y + 34, UI.dim);
     }
-    drawButton(ctx, f, 'とじる', BTN_CLOSE, this.cursor >= this.oppMonsters.length);
+    const n = this.oppMonsters.length;
+    const hasLog = !!this.opts.battleLog;
+    const closeIdx = hasLog ? n + 1 : n;
+    if (hasLog) drawButton(ctx, f, 'ログかきだし', BTN_EXPORT_ONE, this.cursor === n);
+    drawButton(ctx, f, 'とじる', BTN_CLOSE, this.cursor === closeIdx);
   }
 }

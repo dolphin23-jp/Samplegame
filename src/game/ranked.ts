@@ -29,6 +29,12 @@ import {
   type FacilityRules,
 } from './facility';
 import { fullHeal, isEgg, speciesOf, type Monster } from './monster';
+import {
+  exportRankedLogsFile,
+  RANKED_LOG_LIMIT,
+  type RankedBattleLog,
+  type RankedLogsExport,
+} from './rankedLog';
 import { awardRibbons } from './ribbons';
 
 export type RankTierId = 'bronze' | 'silver' | 'gold' | 'platinum' | 'master';
@@ -81,6 +87,8 @@ export interface RankedHistoryEntry {
   opponentRating?: number;
   cpuPickedSpecies?: string[];
   playerPickedSpecies?: string[];
+  /** レート戦 1 戦ごとの詳細バトルログ（直近 30 戦分を保持） */
+  log?: RankedBattleLog;
 }
 
 export interface RankedSave {
@@ -725,9 +733,13 @@ export interface RecordRankedResultExtra {
   playerPickedSpecies?: readonly string[];
   /** 自前ロスターの種族 ID 一覧（レンタル時は省略しリボン対象外にする） */
   ribbonSpecies?: readonly string[];
+  /** 1 戦ぶんの詳細バトルログ（直接渡す場合） */
+  battleLog?: RankedBattleLog;
+  /** レート計算結果を受け取って詳細バトルログを確定するビルダー */
+  buildLog?: (result: { ratingBefore: number; ratingAfter: number; delta: number }) => RankedBattleLog;
 }
 
-/** ランク対戦の 1 戦結果を反映し、レート・階級・仮想順位・BP・リボン・直近履歴を更新する */
+/** ランク対戦の 1 戦結果を反映し、レート・階級・仮想順位・BP・リボン・直近履歴（最大 30 戦）を更新する */
 export function recordRankedResult(
   save: SaveData,
   opponent: RankedOpponentTeam,
@@ -744,6 +756,7 @@ export function recordRankedResult(
   const rawDelta = Math.round(32 * ((won ? 1 : 0) - expected));
   const delta = won ? Math.max(8, rawDelta) : Math.min(-6, Math.max(-24, rawDelta));
   const ratingAfter = Math.max(RANKED_MIN_RATING, Math.min(RANKED_MAX_RATING, ratingBefore + delta));
+  const actualDelta = ratingAfter - ratingBefore;
 
   rk.rating = ratingAfter;
   const newPeak = ratingAfter > rk.peakRating;
@@ -751,18 +764,20 @@ export function recordRankedResult(
   if (won) rk.wins++;
   else rk.losses++;
   rk.lastOpponentId = opponent.id;
+  const battleLog = extra.battleLog ?? extra.buildLog?.({ ratingBefore, ratingAfter, delta: actualDelta });
   rk.history.unshift({
     opponentId: opponent.id,
     opponentName: opponent.name,
     archetype: opponent.archetype,
     won,
-    delta: ratingAfter - ratingBefore,
+    delta: actualDelta,
     ratingAfter,
     opponentRating: opponent.rating,
     ...(extra.cpuPickedSpecies?.length ? { cpuPickedSpecies: [...extra.cpuPickedSpecies] } : {}),
     ...(extra.playerPickedSpecies?.length ? { playerPickedSpecies: [...extra.playerPickedSpecies] } : {}),
+    ...(battleLog ? { log: battleLog } : {}),
   });
-  if (rk.history.length > 30) rk.history.length = 30;
+  if (rk.history.length > RANKED_LOG_LIMIT) rk.history.length = RANKED_LOG_LIMIT;
 
   const tierAfter = rankTierOf(ratingAfter);
   const standingAfter = rankedStandingOf(ratingAfter);
@@ -778,7 +793,7 @@ export function recordRankedResult(
     won,
     ratingBefore,
     ratingAfter,
-    delta: ratingAfter - ratingBefore,
+    delta: actualDelta,
     tierBefore,
     tierAfter,
     promoted: tierAfter.minRating > tierBefore.minRating,
@@ -789,4 +804,33 @@ export function recordRankedResult(
     totalPlayers: standingAfter.total,
     newRibbons,
   };
+}
+
+/** セーブ内の直近最大 30 戦から詳細バトルログ付きのエントリを新しい順に取得する */
+export function getRankedBattleLogs(save: SaveData): RankedBattleLog[] {
+  return getRanked(save).history
+    .map((h) => h.log)
+    .filter((log): log is RankedBattleLog => !!log)
+    .slice(0, RANKED_LOG_LIMIT);
+}
+
+/** セーブ内の直近最大 30 戦の詳細ログを自動集計サマリー付き JSON ファイルとして書き出す */
+export function exportRankedLogs(save: SaveData, now = new Date()): RankedLogsExport {
+  const rk = getRanked(save);
+  const tier = rankTierOf(rk.rating);
+  const standing = rankedStandingOf(rk.rating);
+  const logs = getRankedBattleLogs(save);
+  return exportRankedLogsFile(
+    save,
+    {
+      rating: rk.rating,
+      peakRating: rk.peakRating,
+      tierName: tier.name,
+      standing,
+      wins: rk.wins,
+      losses: rk.losses,
+    },
+    logs,
+    now,
+  );
 }
