@@ -279,7 +279,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
   // 上位実績 12 構築の一覧サマリー（詳細レシピ・選出ログ・PSRO相性は直下の折りたたみカードに表示）
   const teamById = new Map<string, RankedOpponentTeam>(ALL_RANKED_TEAMS.map((t) => [t.id, t]));
   out.rankBuildGuides = {
-    head: ['構築（位置づけ）', '*実測 Elo', '*100戦勝敗', '*勝/敗T', '6 ひき', '最頻 3 体選出（6万戦ログ）'],
+    head: ['構築（位置づけ）', '*実測 Elo', `*${RANKED_SIM_META.matchesPerTeam.toLocaleString()}戦勝敗`, '*勝/敗T', '6 ひき', '最頻 3 体選出（6万戦ログ）'],
     rows: RANKED_TOP_BUILD_GUIDES.map((g) => {
       const t = teamById.get(g.teamId);
       const st = RANKED_TEAM_STATS[g.teamId];
@@ -392,7 +392,7 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
 
   // 全構築の実測 Elo トップ 20（多様化ラダー含む）
   out.rankTopBuilds = {
-    head: ['*順位', '構築名（トレーナー）', '系統', '*実測 Elo', '*100戦勝敗', '*勝率', '6 ひき'],
+    head: ['*順位', '構築名（トレーナー）', '系統', '*実測 Elo', `*${RANKED_SIM_META.matchesPerTeam.toLocaleString()}戦勝敗`, '*勝率', '6 ひき'],
     rows: RANKED_TOP_BUILDS.map((b, idx) => [
       String(idx + 1),
       `${b.archetype}（${b.name}）`,
@@ -476,12 +476,12 @@ export function guideAuto(mihateMaps: MapDef[], storyArea: { id: string; name: s
     ];
   });
   out.rankTeams = {
-    head: ['あいて構築（トレーナー）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
+    head: ['あいて構築（トレーナー）', '*実測 Elo', `*${RANKED_SIM_META.matchesPerTeam.toLocaleString()}戦勝敗`, '最多先発', '6ひき（やくわり）'],
     rows: teamRows(RANKED_TEAMS),
     note: `${poolBreakdown}（計 ${ALL_RANKED_TEAMS.length.toLocaleString()} 構築）から、現在レートと実測 Elo に応じて抽選される。`,
   };
   out.rankRental = {
-    head: ['レンタル構築（もちぬし）', '*実測 Elo', '*100戦勝敗', '最多先発', '6ひき（やくわり）'],
+    head: ['レンタル構築（もちぬし）', '*実測 Elo', `*${RANKED_SIM_META.matchesPerTeam.toLocaleString()}戦勝敗`, '最多先発', '6ひき（やくわり）'],
     rows: teamRows(RANKED_SAMPLE_PARTIES),
     note: 'レンタルで そのまま つかえる 20構築。 ランクバトル受付や バトルチーム管理から 自分のチーム枠へ コピー保存して、技・もちもの・特性・性格・努力値・種族入替まで 自由に 改変できる。 レート戦では あいてとしても 登場する。',
   };

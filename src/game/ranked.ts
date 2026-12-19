@@ -586,6 +586,8 @@ export function selectCpuThree(
   playerRoster: readonly Monster[],
   seed: number,
   playerRating = RANKED_INIT_RATING,
+  /** 検証用: この 番号（cpuTeam.team の 添字）の メンバーを 必ず 選出に 入れる（先発か 控えかは ふだんどおり 評価で きめる） */
+  mustInclude?: number,
 ): [RankedMember, RankedMember, RankedMember] {
   const members = cpuTeam.team;
   const meta = analyzePreviewMeta(playerRoster, members);
@@ -596,6 +598,7 @@ export function selectCpuThree(
   for (let i = 0; i < members.length; i++) {
     for (let j = i + 1; j < members.length; j++) {
       for (let k = j + 1; k < members.length; k++) {
+        if (mustInclude !== undefined && i !== mustInclude && j !== mustInclude && k !== mustInclude) continue;
         const subset = [members[i], members[j], members[k]] as const;
         // 3 通りの先発をすべて評価
         for (let lead = 0; lead < 3; lead++) {

@@ -27,8 +27,8 @@ export interface SimOpts {
   itemsB?: string[];
   /** そのほかの Battle の 設定（天気・入れかえ戦・あとから 足す 設定など） */
   battle?: Partial<BattleOpts>;
-  /** 起きたことを 受けとる（調べるとき用） */
-  onEvents?: (events: BattleEvent[]) => void;
+  /** 起きたことを 受けとる（調べるとき用）。turn は その 入力を 処理した あとの ターン数 */
+  onEvents?: (events: BattleEvent[], turn: number) => void;
 }
 
 export interface SimResult {
@@ -49,7 +49,8 @@ export function simulateBattle(partyA: Monster[], partyB: Monster[], opts: SimOp
   });
   const bagA = [...(opts.itemsA ?? [])];
   const maxTurns = opts.maxTurns ?? 300;
-  const log = opts.onEvents ?? (() => {});
+  const onEvents = opts.onEvents;
+  const log = (events: BattleEvent[]): void => { onEvents?.(events, b.field.turn); };
   log(b.start());
   for (let guard = 0; b.phase !== 'end' && guard < maxTurns * 6; guard++) {
     if (b.phase === 'action' && b.isDouble) {

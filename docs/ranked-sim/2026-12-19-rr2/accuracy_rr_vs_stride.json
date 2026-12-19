@@ -1,0 +1,137 @@
+{
+ "rr_matches": 1438800,
+ "stride_matches": 60000,
+ "split_half_r": {
+  "rr": 0.989,
+  "stride": 0.7135
+ },
+ "reliability_full": {
+  "rr": 0.9945,
+  "stride": 0.8328
+ },
+ "rating_error_sd_raw_elo": {
+  "rr": 6.3,
+  "stride": 35.5
+ },
+ "rating_sd_raw_elo": {
+  "rr": 84.3,
+  "stride": 86.8
+ },
+ "corr_rr_vs_stride": 0.9119,
+ "species_picks": {
+  "rr": {
+   "<30": 0,
+   "<100": 3,
+   "<300": 5,
+   "<1000": 9,
+   "<3000": 31
+  },
+  "stride": {
+   "<30": 6,
+   "<100": 28,
+   "<300": 63,
+   "<1000": 112,
+   "<3000": 162
+  },
+  "universe": 194
+ },
+ "set_picks": {
+  "rr": {
+   "<30": 3,
+   "<100": 11,
+   "<300": 24,
+   "<1000": 52,
+   "<3000": 207
+  },
+  "stride": {
+   "<30": 37,
+   "<100": 180,
+   "<300": 451,
+   "<1000": 834,
+   "<3000": 896
+  },
+  "universe": 896
+ },
+ "lowest_species_rr": [
+  [
+   33,
+   "raichie"
+  ],
+  [
+   41,
+   "runemask"
+  ],
+  [
+   44,
+   "yadomochi"
+  ],
+  [
+   124,
+   "nuritsubushi"
+  ],
+  [
+   184,
+   "nebukuro"
+  ],
+  [
+   533,
+   "abekobe"
+  ],
+  [
+   603,
+   "horafuki"
+  ],
+  [
+   741,
+   "dokugasa"
+  ],
+  [
+   989,
+   "daikyou"
+  ],
+  [
+   1191,
+   "kaitou"
+  ],
+  [
+   1222,
+   "yugedori"
+  ],
+  [
+   1310,
+   "yamiryu"
+  ],
+  [
+   1435,
+   "ikariika"
+  ],
+  [
+   1523,
+   "kamenko"
+  ],
+  [
+   1556,
+   "kyokkou"
+  ],
+  [
+   1624,
+   "tsurugiuo"
+  ],
+  [
+   1650,
+   "oobake"
+  ],
+  [
+   1762,
+   "kanabou_mihate"
+  ],
+  [
+   1767,
+   "oobora"
+  ],
+  [
+   1795,
+   "yunohana"
+  ]
+ ]
+}
