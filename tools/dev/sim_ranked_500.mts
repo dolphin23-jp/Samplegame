@@ -30,6 +30,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+import readline from 'node:readline';
 import os from 'node:os';
 import path from 'node:path';
 import { simulateBattle } from '../../src/battle/engine/sim';
@@ -348,18 +349,67 @@ if (!isMainThread && parentPort) {
   const reps = Math.max(1, Number(argVal('--reps') ?? (pairing === 'rr' ? 2 : 1)));
   if (pairing === 'stride' && reps !== 1) throw new Error('--reps は --pairing rr の ときだけ');
   if (pairing === 'rr' && args.includes('--chunk')) throw new Error('--chunk は stride モードだけ');
+  // --range lo:hi（rr のみ）: 試合番号 [lo, hi) だけを 回して 詳細ログを 足す（集計は しない。途中で 落ちた 分の 補完用）
+  const rangeArg = argVal('--range');
+  if (rangeArg && pairing !== 'rr') throw new Error('--range は --pairing rr の ときだけ');
+  if (rangeArg && !logDir) throw new Error('--range には --log-dir が 必要');
+  // --from-logs DIR: シミュレーションせず、DIR/battles/*.jsonl.gz の 詳細ログから 集計する
+  const fromLogsArg = argVal('--from-logs');
+  const fromLogs = fromLogsArg ? path.resolve(fromLogsArg) : null;
   if (logDir) {
-    if (fs.existsSync(path.join(logDir, 'battles'))) fs.rmSync(path.join(logDir, 'battles'), { recursive: true });
+    // 新しく 全部 回す ときだけ 古い 詳細ログを 消す
+    if (!rangeArg && !fromLogs && fs.existsSync(path.join(logDir, 'battles'))) fs.rmSync(path.join(logDir, 'battles'), { recursive: true });
     fs.mkdirSync(logDir, { recursive: true });
     console.log(`Battle logs -> ${logDir} (level: ${logLevel})`);
   }
   const allMatches: CompactMatch[] = [];
+  // 大きな 配列を push(...xs) すると 引数が 多すぎて スタックが あふれるので 1 つずつ 足す
+  const appendAll = (xs: readonly CompactMatch[]) => { for (const x of xs) allMatches.push(x); };
 
-  if (mergeArgIdx !== -1 && args[mergeArgIdx + 1]) {
+  if (fromLogs) {
+    const dir = path.join(fromLogs, 'battles');
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl.gz')).sort();
+    const idOf = new Map(ALL_RANKED_TEAMS.map((t, i) => [t.id, i]));
+    const seen = new Set<number>();
+    let dup = 0;
+    for (const f of files) {
+      const rl = readline.createInterface({ input: fs.createReadStream(path.join(dir, f)).pipe(zlib.createGunzip()), crlfDelay: Infinity });
+      for await (const line of rl) {
+        if (!line) continue;
+        const m = JSON.parse(line) as {
+          matchId: number; seed: number; winner: 'A' | 'B' | 'draw'; turns: number; left: [number, number];
+          a: { idx: number; id: string; picks: { species: string }[] }; b: { idx: number; id: string; picks: { species: string }[] };
+        };
+        if (seen.has(m.matchId)) { dup++; continue; }
+        seen.add(m.matchId);
+        if (idOf.get(m.a.id) !== m.a.idx || idOf.get(m.b.id) !== m.b.idx) throw new Error(`構築データが ログと 一致しない: match ${m.matchId}`);
+        const idx = (t: number, ps: { species: string }[]) =>
+          ps.map((p) => ALL_RANKED_TEAMS[t].team.findIndex((x) => x.species === p.species)) as [number, number, number];
+        allMatches.push({
+          a: m.a.idx, b: m.b.idx, scoreA: m.winner === 'A' ? 1 : m.winner === 'B' ? 0 : 0.5, turns: m.turns,
+          pickA: idx(m.a.idx, m.a.picks), pickB: idx(m.b.idx, m.b.picks),
+          mid: m.matchId, seed: m.seed, left: m.left,
+          stride: pairing === 'stride' ? m.matchId % STRIDES.length : undefined,
+        });
+      }
+      console.log(`read ${f}: total ${allMatches.length.toLocaleString()}`);
+    }
+    const expected = totalJobs(pairing, reps, total);
+    console.log(`Loaded ${allMatches.length.toLocaleString()} matches from logs (expected ${expected.toLocaleString()}, duplicates skipped ${dup}).`);
+    if (allMatches.length !== expected) {
+      // 足りない 試合番号の 範囲を 表示する（--range で 補える）
+      const ids = [...seen].sort((x, y) => x - y);
+      const gaps: string[] = [];
+      let prev = -1;
+      for (const id of ids) { if (id !== prev + 1) gaps.push(`${prev + 1}:${id}`); prev = id; }
+      if (prev + 1 < expected) gaps.push(`${prev + 1}:${expected}`);
+      throw new Error(`試合が 足りない（--pairing / --reps を 確かめるか、--range で 補う）。欠けた 範囲: ${gaps.slice(0, 10).join(' ')}`);
+    }
+  } else if (mergeArgIdx !== -1 && args[mergeArgIdx + 1]) {
     const files = args[mergeArgIdx + 1].split(',');
     for (const f of files) {
       const recs = JSON.parse(fs.readFileSync(f, 'utf8')) as CompactMatch[];
-      allMatches.push(...recs);
+      appendAll(recs);
     }
     console.log(`Merged ${allMatches.length.toLocaleString()} AI4 matches from ${files.length} chunk files.`);
   } else {
@@ -373,7 +423,13 @@ if (!isMainThread && parentPort) {
       chunkOut = outPath;
     }
     // stride: 構築の 範囲を わける / rr: 試合番号の 範囲を わける
-    if (pairing === 'rr') { rangeStart = 0; rangeEnd = totalJobs('rr', reps, total); }
+    if (pairing === 'rr') {
+      rangeStart = 0; rangeEnd = totalJobs('rr', reps, total);
+      if (rangeArg) {
+        const [s0, e0] = rangeArg.split(':').map(Number);
+        rangeStart = Math.max(0, s0); rangeEnd = Math.min(rangeEnd, e0);
+      }
+    }
     const rangeLen = rangeEnd - rangeStart;
     const chunk = Math.ceil(rangeLen / nWorkers);
 
@@ -389,7 +445,7 @@ if (!isMainThread && parentPort) {
       promises.push(new Promise((resolve, reject) => {
         const wk = new Worker(new URL(import.meta.url), { workerData: { lo, hi, workerId: w, logDir, logLevel, pairing, reps } });
         wk.on('message', (recs: CompactMatch[]) => {
-          allMatches.push(...recs);
+          appendAll(recs);
           resolve();
         });
         wk.on('error', reject);
@@ -399,6 +455,10 @@ if (!isMainThread && parentPort) {
     await Promise.all(promises);
     const elapsedSec = ((Date.now() - t0) / 1000).toFixed(1);
     console.log(`\nCompleted ${allMatches.length.toLocaleString()} AI4 matches [${rangeStart}..${rangeEnd}) in ${elapsedSec}s!`);
+    if (rangeArg) {
+      console.log(`--range ${rangeStart}:${rangeEnd} の 詳細ログを 書きました（集計は --from-logs で）。`);
+      process.exit(0);
+    }
     if (chunkOut) {
       fs.writeFileSync(chunkOut, JSON.stringify(allMatches), 'utf8');
       console.log(`Saved chunk to ${chunkOut}`);
@@ -935,7 +995,7 @@ if (!isMainThread && parentPort) {
     .map((t, i) => ({ id: t.id, arch: t.archetype, rating: calibratedRatings[i], w: teamWins[i], l: teamLosses[i], wr: teamStatsMap[t.id].wr }))
     .filter((r) => repIds.has(r.id))
     .sort((a, b) => b.rating - a.rating || b.wr - a.wr);
-  console.log(`\n=== Representative ${repIds.size} Top 15 (100 AI4 games each) ===`);
+  console.log(`\n=== Representative ${repIds.size} Top 15 (${matchesPerTeam} AI4 games each) ===`);
   for (const r of repRows.slice(0, 15)) {
     console.log(`  R${r.rating} | ${r.wr.toFixed(1).padStart(5)}% (${r.w}W/${r.l}L) | ${r.id.padEnd(32)} ${r.arch}`);
   }
