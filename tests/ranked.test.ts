@@ -40,6 +40,7 @@ import {
   findRankedTeam,
   findSampleParty,
   getRanked,
+  getRankedBattleLogs,
   loadSamplePartyIntoSave,
   pickRankedOpponent,
   preparePlayerRoster,
@@ -54,6 +55,13 @@ import {
   recordRankedResult,
   selectCpuThree,
 } from '../src/game/ranked';
+import {
+  buildRankedLogsExport,
+  RANKED_LOG_LIMIT,
+  RankedBattleLogRecorder,
+  rankedLogFileName,
+  summarizeRankedLogs,
+} from '../src/game/rankedLog';
 import { createMonster, maxHp } from '../src/game/monster';
 import { ribbonsOf } from '../src/game/ribbons';
 import { BOX_SIZE, newSave } from '../src/save/save';
@@ -623,5 +631,155 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(isCustomBattleTeam(converted)).toBe(true);
     expect(converted!.customMonsters![0].level).toBe(50);
     expect(save2.party[0].level).toBe(25);
+  });
+
+  it('RankedBattleLogRecorder がターン別イベント・双方6体構成と選出順・降参フラグを正確に記録する', () => {
+    const sample = RANKED_SAMPLE_PARTIES[0];
+    const playerRoster = buildSampleRoster(sample);
+    const playerPicked = playerRoster.slice(0, 3);
+    const opponent = RANKED_TEAMS[0];
+    const cpuPicked = opponent.team.slice(0, 3);
+    const enemyMons = cpuPicked.map((m) => monsterFromSet(m, 50));
+
+    const b = new Battle({
+      player: playerPicked,
+      enemy: enemyMons,
+      kind: 'trainer',
+      playerName: 'ソラ',
+      trainerName: opponent.name,
+      aiLevel: 4,
+      allowForfeit: true,
+      previewRoster: [playerRoster.map((m) => m.species), opponent.team.map((m) => m.species)],
+    });
+
+    const recorder = new RankedBattleLogRecorder();
+    recorder.record(b.start(), b);
+    recorder.record(b.submit({ kind: 'move', slot: 0 }), b);
+    if (b.phase !== 'end') {
+      recorder.record(b.forfeit(), b);
+    }
+
+    const log = recorder.finalize({
+      playedAt: '2026-12-19T00:00:00.000Z',
+      won: b.result === 'win',
+      aiLevel: 4,
+      isRental: true,
+      ratingBefore: 1500,
+      ratingAfter: 1484,
+      delta: -16,
+      opponent,
+      playerRoster,
+      playerPicked,
+      cpuPicked,
+    });
+
+    expect(log.version).toBe(1);
+    expect(log.playedAt).toBe('2026-12-19T00:00:00.000Z');
+    expect(log.isRental).toBe(true);
+    expect(log.aiLevel).toBe(4);
+    expect(log.forfeited).toBe(true);
+    expect(log.turns).toBeGreaterThanOrEqual(1);
+
+    // 双方の 6 体フル構成・日本語名・選出順（0,1,2 と控え -1 が 3 体ずつ）
+    expect(log.playerRoster).toHaveLength(6);
+    expect(log.opponentRoster).toHaveLength(6);
+    expect(log.playerRoster.map((m) => m.pickedOrder)).toEqual([0, 1, 2, -1, -1, -1]);
+    expect(log.opponentRoster.map((m) => m.pickedOrder)).toEqual([0, 1, 2, -1, -1, -1]);
+    expect(log.playerRoster[0].name).toBe(SPECIES[playerRoster[0].species].name);
+    expect(log.playerRoster[0].moveNames).toHaveLength(log.playerRoster[0].moves.length);
+    expect(log.opponentRoster[0].abilityName).toBe(ABILITIES[opponent.team[0].ability].name);
+
+    // Turn 0 に双方の初手 send が入り（トレーナー戦は相手→自分の順）、Turn 1 に技使用イベントが入る
+    const turn0 = log.turnLogs.find((t) => t.turn === 0);
+    expect(turn0).toBeTruthy();
+    const sends = turn0!.events.filter((e) => e.t === 'send');
+    expect(sends.map((e) => e.side)).toEqual(['E', 'P']);
+
+    const turn1 = log.turnLogs.find((t) => t.turn === 1);
+    expect(turn1).toBeTruthy();
+    expect(turn1!.events.some((e) => e.t === 'use')).toBe(true);
+    const hpEvents = log.turnLogs.flatMap((t) => t.events).filter((e) => e.t === 'hp');
+    for (const ev of hpEvents) {
+      expect(ev.pct).toBeGreaterThanOrEqual(0);
+      expect(ev.pct).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('レート戦の詳細ログは直近30戦を上限に保存され、旧履歴との共存と書き出しサマリー集計が正しく機能する', () => {
+    const save = newSave();
+    save.name = 'テスター';
+    const sample = RANKED_SAMPLE_PARTIES[0];
+    const playerRoster = buildSampleRoster(sample);
+    const opponentA = RANKED_TEAMS[0];
+    const opponentB = RANKED_TEAMS[1];
+
+    // まずログ無しの旧仕様エントリを 1 件記録（後方互換確認）
+    recordRankedResult(save, opponentA, true);
+    expect(getRanked(save).history).toHaveLength(1);
+    expect(getRankedBattleLogs(save)).toHaveLength(0);
+
+    // 32 戦ぶんログ付きで記録し、直近 30 件に自動丸めされることを検証
+    for (let i = 0; i < RANKED_LOG_LIMIT + 2; i++) {
+      const opp = i % 2 === 0 ? opponentA : opponentB;
+      const won = i % 3 !== 0;
+      const picked = i % 2 === 0 ? playerRoster.slice(0, 3) : playerRoster.slice(3, 6);
+      const cpuPicked = opp.team.slice(0, 3);
+      const recorder = new RankedBattleLogRecorder();
+      recordRankedResult(save, opp, won, {
+        buildLog: (res) =>
+          recorder.finalize({
+            playedAt: new Date(Date.UTC(2026, 11, 19, 0, i)).toISOString(),
+            won,
+            aiLevel: 4,
+            isRental: i % 2 === 0,
+            ratingBefore: res.ratingBefore,
+            ratingAfter: res.ratingAfter,
+            delta: res.delta,
+            opponent: opp,
+            playerRoster,
+            playerPicked: picked,
+            cpuPicked,
+          }),
+      });
+    }
+
+    const rk = getRanked(save);
+    expect(rk.history).toHaveLength(RANKED_LOG_LIMIT);
+    const logs = getRankedBattleLogs(save);
+    expect(logs).toHaveLength(RANKED_LOG_LIMIT);
+    // 先頭が最新試合であること
+    expect(logs[0].ratingAfter).toBe(rk.rating);
+    expect(logs[0].delta).toBe(rk.history[0].delta);
+
+    // 書き出しペイロードと自動集計サマリー
+    const fixedNow = new Date(2026, 11, 19, 9, 5);
+    const standing = rankedStandingOf(rk.rating);
+    const exported = buildRankedLogsExport(
+      save,
+      {
+        rating: rk.rating,
+        peakRating: rk.peakRating,
+        tierName: rankTierOf(rk.rating).name,
+        standing,
+        wins: rk.wins,
+        losses: rk.losses,
+      },
+      logs,
+      fixedNow,
+    );
+    expect(exported.format).toBe('samplegame-ranked-logs');
+    expect(exported.playerName).toBe('テスター');
+    expect(exported.matches).toHaveLength(RANKED_LOG_LIMIT);
+    expect(exported.summary.loggedMatches).toBe(RANKED_LOG_LIMIT);
+    expect(exported.summary.wins + exported.summary.losses).toBe(RANKED_LOG_LIMIT);
+    expect(exported.summary.playerSpeciesStats).toHaveLength(6);
+    expect(exported.summary.vsOpponentSpeciesStats.length).toBeGreaterThan(0);
+
+    // 単独 summarizeRankedLogs と一致し、ファイル名形式も妥当
+    expect(summarizeRankedLogs(logs)).toEqual(exported.summary);
+    expect(rankedLogFileName('logs', '', fixedNow)).toBe('samplegame-ranked-logs-20261219-0905.json');
+    expect(rankedLogFileName('match', opponentA.id, fixedNow)).toMatch(
+      /^samplegame-ranked-match-20261219-0905-[a-zA-Z0-9_-]+\.json$/,
+    );
   });
 });

@@ -8,6 +8,7 @@ import { withFacilityParty, type FacilityFormat, type FacilityOpponent } from '.
 import type { Monster } from '../game/monster';
 import { markSeen } from '../game/state';
 import type { BattleOpts } from './engine/battle';
+import type { BattleSetup } from './battleScene';
 import { buildTrainerParty, startBattle } from './launch';
 
 /** 戦闘背景（public/sprites/battle/facility.png） */
@@ -18,8 +19,9 @@ export async function startFacilityBattle(
   opp: FacilityOpponent,
   team: Monster[],
   format: FacilityFormat = 'single',
-  extraOpts?: Partial<BattleOpts>,
+  extraOpts?: Partial<BattleOpts> & { onEvents?: BattleSetup['onEvents'] },
 ): Promise<'win' | 'lose'> {
+  const { onEvents, ...battleOpts } = extraOpts ?? {};
   const enemy = buildTrainerParty(opp.trainer);
   for (const m of enemy) markSeen(game.save, m.species);
   const r = await withFacilityParty(game.save, team, () => startBattle(game, {
@@ -31,9 +33,10 @@ export async function startFacilityBattle(
     canLose: true,
     place: 'other',
     weather: null,
-    opts: { time: 'day', ...extraOpts },
+    opts: { time: 'day', ...battleOpts },
     facility: true,
     format,
+    ...(onEvents ? { onEvents } : {}),
   }));
   return r === 'win' ? 'win' : 'lose';
 }

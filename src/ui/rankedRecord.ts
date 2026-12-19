@@ -11,8 +11,10 @@ import { Scroller, type Rect } from '../engine/hits';
 import { Scene, type Game } from '../engine/scene';
 import { W } from '../engine/screen';
 import {
+  exportRankedLogs,
   findRankedTeam,
   getRanked,
+  getRankedBattleLogs,
   RANK_TIERS,
   RANKED_INIT_RATING,
   rankedStandingOf,
@@ -27,8 +29,9 @@ const SUMMARY_BOX: Rect = { x: 8, y: 38, w: W - 16, h: 52 };
 const GRAPH_BOX: Rect = { x: 8, y: 96, w: 266, h: 184 };
 const HIST_BOX: Rect = { x: 280, y: 96, w: W - 288, h: 184 };
 const BOTTOM: Rect = { x: 6, y: 286, w: W - 12, h: 68 };
-const BTN_REVIEW: Rect = { x: W - 12 - 102 - 128, y: 300, w: 120, h: 40 };
-const BTN_CLOSE: Rect = { x: W - 12 - 102, y: 300, w: 96, h: 40 };
+const BTN_CLOSE: Rect = { x: W - 12 - 86, y: 300, w: 80, h: 40 };
+const BTN_REVIEW: Rect = { x: BTN_CLOSE.x - 114, y: 300, w: 108, h: 40 };
+const BTN_EXPORT: Rect = { x: BTN_REVIEW.x - 118, y: 300, w: 112, h: 40 };
 
 const ROW_H = 26;
 const VISIBLE_ROWS = 6;
@@ -90,8 +93,23 @@ export class RankedRecordScene extends Scene {
       opponent: opp,
       cpuPicked,
       won: h.won,
+      battleLog: h.log,
       onDone: () => {},
     }));
+  }
+
+  private exportLogs(): void {
+    const logs = getRankedBattleLogs(this.game.save);
+    if (!logs.length) {
+      this.game.audio.sfx('bump');
+      this.note = 'しょうさい ログは これからの レート戦で きろく されます。';
+      this.noteTimer = 140;
+      return;
+    }
+    exportRankedLogs(this.game.save);
+    this.game.audio.sfx('confirm');
+    this.note = `ちょっきん ${logs.length}せんの しょうさいログを かきだした！`;
+    this.noteTimer = 150;
   }
 
   private close(): void {
@@ -146,7 +164,10 @@ export class RankedRecordScene extends Scene {
         drag: (d) => this.scroller.drag(d),
       });
     }
-    if (n > 0) g.hits.add('rkrec:review', BTN_REVIEW, { tap: () => this.openReviewFor(this.cursor) });
+    if (n > 0) {
+      g.hits.add('rkrec:export', BTN_EXPORT, { tap: () => this.exportLogs() });
+      g.hits.add('rkrec:review', BTN_REVIEW, { tap: () => this.openReviewFor(this.cursor) });
+    }
     g.hits.add('rkrec:close', BTN_CLOSE, { tap: () => this.close() });
     g.hits.dispatch(inp);
   }
@@ -248,8 +269,9 @@ export class RankedRecordScene extends Scene {
 
     // 右パネル: 対戦履歴（スクロール＋答え合わせ再閲覧）
     drawWindow(ctx, HIST_BOX.x, HIST_BOX.y, HIST_BOX.w, HIST_BOX.h);
-    f.draw(ctx, `たいせん りれき（さいだい 30せん）`, HIST_BOX.x + 10, HIST_BOX.y + 6, '#244888');
     const hist = rk.history;
+    const logCount = hist.filter((h) => !!h.log).length;
+    f.draw(ctx, `たいせん りれき（さいだい30・ログ${logCount}件）`, HIST_BOX.x + 10, HIST_BOX.y + 6, '#244888');
     if (!hist.length) {
       f.drawCenter(ctx, 'まだ たいせん きろく が ありません', HIST_BOX.x + HIST_BOX.w / 2, HIST_BOX.y + 84, UI.dim);
     } else {
@@ -272,8 +294,14 @@ export class RankedRecordScene extends Scene {
         fillRound(ctx, listRect.x + 16, ry + 4, 20, 18, tagBg, 1);
         f.drawCenter(ctx, h.won ? '勝' : '負', listRect.x + 26, ry + 4, '#ffffff');
 
-        const label = `${h.opponentName}（${h.archetype.slice(0, 8)}）`;
-        f.draw(ctx, label, listRect.x + 40, ry + 4, UI.text);
+        let nameX = listRect.x + 40;
+        if (h.log) {
+          fillRound(ctx, nameX, ry + 5, 24, 16, '#2d68cc', 1);
+          f.drawCenter(ctx, 'LOG', nameX + 12, ry + 5, '#ffffff');
+          nameX += 28;
+        }
+        const label = `${h.opponentName}（${h.archetype.slice(0, h.log ? 6 : 8)}）`;
+        f.draw(ctx, label, nameX, ry + 4, UI.text);
 
         const sign = h.delta >= 0 ? `+${h.delta}` : `${h.delta}`;
         f.drawRight(ctx, `${sign} → R${h.ratingAfter}`, listRect.x + listRect.w - 8, ry + 4, h.won ? '#206838' : '#903028');
@@ -286,11 +314,14 @@ export class RankedRecordScene extends Scene {
     const msg = this.noteTimer > 0 && this.note
       ? this.note
       : hist.length
-        ? 'りれき を えらんで A / タップで あいて 6ひきの こたえあわせ！'
-        : 'ランクマッチで 1せん たたかうと ここに きろく されます。';
-    f.draw(ctx, msg, 18, BOTTOM.y + 14, UI.text, UI.shadow);
-    f.draw(ctx, '↑↓ / スクロール で りれき いどう    B で もどる', 18, BOTTOM.y + 38, UI.dim);
-    if (hist.length > 0) drawButton(ctx, f, 'こたえあわせ', BTN_REVIEW, true);
+        ? 'A/タップで こたえあわせ・ログかきだし可'
+        : 'ランクマッチで 1せん たたかうと きろく されます。';
+    f.draw(ctx, msg, 16, BOTTOM.y + 14, this.noteTimer > 0 ? '#206838' : UI.text, UI.shadow);
+    f.draw(ctx, '↑↓ いどう   B もどる', 16, BOTTOM.y + 38, UI.dim);
+    if (hist.length > 0) {
+      drawButton(ctx, f, 'ログかきだし', BTN_EXPORT, logCount > 0);
+      drawButton(ctx, f, 'こたえあわせ', BTN_REVIEW, true);
+    }
     drawButton(ctx, f, 'とじる', BTN_CLOSE, hist.length === 0);
   }
 }

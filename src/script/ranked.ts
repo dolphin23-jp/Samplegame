@@ -36,6 +36,7 @@ import {
   selectCpuThree,
   type RankedMatchResult,
 } from '../game/ranked';
+import { RankedBattleLogRecorder, type RankedBattleLog } from '../game/rankedLog';
 import { RIBBONS } from '../game/ribbons';
 import { writeSave } from '../save/save';
 import { BattleTeamsScene } from '../ui/battleTeams';
@@ -72,6 +73,7 @@ export interface RunRankedMatchOutcome {
   cpuPickedNames?: string[];
   won?: boolean;
   result?: RankedMatchResult;
+  battleLog?: RankedBattleLog;
 }
 
 /** 試合結果の相手 6 体の型・もちもの・技・選出を確認できる答え合わせ画面を開く */
@@ -83,6 +85,7 @@ export async function openRankedReview(game: Game, outcome: RunRankedMatchOutcom
       cpuPicked: outcome.cpuPicked!,
       won: !!outcome.won,
       result: outcome.result,
+      battleLog: outcome.battleLog,
       onDone: resolve,
     }));
   });
@@ -125,9 +128,12 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
     playerRating: rated ? rk.rating : Math.max(rk.rating, 1800),
     hideSpoiler: true,
   });
+  // レート戦に限り、直近 30 戦の事後研究用詳細ログを記録する
+  const recorder = rated ? new RankedBattleLogRecorder() : null;
   const res = await startFacilityBattle(game, opp, picked, 'single', {
     previewRoster: [roster.map((m) => m.species), oppTeam.team.map((m) => m.species)],
     allowForfeit: true,
+    ...(recorder ? { onEvents: (evs, b) => recorder.record(evs, b) } : {}),
   });
   const won = res === 'win';
   const cpuPicked = [...cpuThree];
@@ -135,13 +141,31 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
 
   let outcome: RunRankedMatchOutcome;
   if (rated) {
+    let finalizedLog: RankedBattleLog | undefined;
     const result = recordRankedResult(game.save, oppTeam, won, {
       cpuPickedSpecies: cpuThree.map((m) => m.species),
       playerPickedSpecies: picked.map((m) => m.species),
       ribbonSpecies: opts.isRental ? undefined : roster.map((m) => m.species),
+      buildLog: recorder
+        ? (r) => {
+            finalizedLog = recorder.finalize({
+              won,
+              aiLevel: opp.trainer.ai ?? 4,
+              isRental: !!opts.isRental,
+              ratingBefore: r.ratingBefore,
+              ratingAfter: r.ratingAfter,
+              delta: r.delta,
+              opponent: oppTeam,
+              playerRoster: roster,
+              playerPicked: picked,
+              cpuPicked,
+            });
+            return finalizedLog;
+          }
+        : undefined,
     });
     await writeSave(game.save, game.slot).catch(() => {});
-    outcome = { opponent: oppTeam, cpuPicked, cpuPickedNames, won, result };
+    outcome = { opponent: oppTeam, cpuPicked, cpuPickedNames, won, result, battleLog: finalizedLog };
   } else {
     outcome = { opponent: oppTeam, cpuPicked, cpuPickedNames, won };
   }
