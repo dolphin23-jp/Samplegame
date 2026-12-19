@@ -54,6 +54,7 @@ node tools/dev/playthrough.mjs ch0   # 本物のキー入力で 序章を通し�
 | `tools/dev/playthrough.mjs` | 本物のキー入力で通しプレイ（道は当たり判定どおりに探し、会話・選択肢・戦闘は自動）。章ごとの道すじは `tools/dev/pt/ch*.mjs`。出力は `tmp/playthrough/<章>/` |
 | `tools/dev/level_curve.mts` | 物語の順に戦ったときの レベルの伸びを ためす（`npx tsx tools/dev/level_curve.mts`、バランス調整用） |
 | `tools/dev/bench.mts` | ボスの 勝率を はかる（その時点で ありそうな チームと AI どうしで 何度も 戦わせる。`npx tsx tools/dev/bench.mts`、`ONLY=` `DIFF=` `SHIFT=`、証の 数で かわる 相手は `TIER=n`） |
+| `tools/dev/ranked_logs.mjs` | レート戦の 個別対戦ログ（60,000 戦・PSRO 12 王者 2,640 戦）を 再生成し、コミット済みの 集計（`src/data/rankedRatings.ts`・`rankedSimStats.ts`・Wiki の `PSRO_12_MATRIX`）と 1 試合単位で 一致するかを 確かめる（`npm run ranked:logs`、約 4 分）。ログは リポジトリに 入れず `tmp/ranked-logs/<コミット>/` に 毎回 作る。形式は そこの `README.md`。`--inputs current` で 今の データを 入力に した 次の 世代の ログ |
 | `tools/dev/tsrun.mjs` | ゲームのデータ（TypeScript）を JSON に書き出す（ツールから種族データなどを使うため） |
 
 ## ライセンス

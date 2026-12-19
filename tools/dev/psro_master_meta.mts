@@ -7,10 +7,23 @@
  *
  * これにより、最新世代王者（W4-E5 等）が過去世代王者（M0 エレキグラス・W2-7 要塞等）の復権で
  * 自然に抑え込まれるか（完全循環すくみ）、それとも真に支配的かまで完全に可視化できる。
+ *
+ * 実行方法（コミット済みの 結果に 対応する ログは `npm run ranked:logs -- --target psro`）:
+ *   npx rolldown tools/dev/psro_master_meta.mts --platform=node --format=esm -o tmp/psro.mjs
+ *   node tmp/psro.mjs [--out FILE.json] [--log-dir DIR]
+ *
+ *   --out FILE     集計結果 JSON の 出力先（既定: tmp/psro/psro_master_meta_results.json）
+ *   --log-dir DIR  2,640 戦の 個別ログ（matches.csv・battles.jsonl.gz・manifest.json）を 書き出す。
+ *                  battles の 形式は sim_ranked_500.mts の ログと 同じ（text レベル）。
  */
 import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as zlib from 'node:zlib';
+import { execSync } from 'node:child_process';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { simulateBattle } from '../../src/battle/engine/sim';
+import type { BattleEvent } from '../../src/battle/engine/state';
+import { SPECIES } from '../../src/data/species';
 import { type EvSpread } from '../../src/data/facility';
 import {
   ALL_RANKED_TEAMS,
@@ -22,8 +35,13 @@ import type { Stats } from '../../src/data/schema';
 import { monsterFromSet, seededRng } from '../../src/game/facility';
 import { buildSampleRoster, selectCpuThree } from '../../src/game/ranked';
 
-const OUT_PATH =
-  '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/3a85f5e1-069c-4aab-8a7c-dfad7d1f53a2/scratch/psro_master_meta_results.json';
+const cliArgs = process.argv.slice(2);
+const cliVal = (name: string): string | null => {
+  const k = cliArgs.indexOf(name);
+  return k !== -1 && cliArgs[k + 1] && !cliArgs[k + 1].startsWith('--') ? cliArgs[k + 1] : null;
+};
+const OUT_PATH = path.resolve(cliVal('--out') ?? 'tmp/psro/psro_master_meta_results.json');
+const LOG_DIR = cliVal('--log-dir') ? path.resolve(cliVal('--log-dir')!) : null;
 
 const M = (
   role: RankedRole,
@@ -189,9 +207,28 @@ function buildGrandChampions(): { id: string; era: string; label: string; team: 
 }
 
 interface Job { jobId: number; teamA: RankedOpponentTeam; teamB: RankedOpponentTeam; seed: number; swapSide: boolean; }
-interface Res { jobId: number; scoreA: number; }
+interface PickLog { species: string; name: string; ability: string; item: string; nature: string; ev: string; moves: string[] }
+interface PlayLog { turns: number; left: [number, number]; picksA: PickLog[]; picksB: PickLog[]; steps: { turn: number; msgs: string[]; ev: unknown[] }[] }
+interface Res { jobId: number; scoreA: number; log?: PlayLog }
 
-function play(a: RankedOpponentTeam, b: RankedOpponentTeam, seed: number): number {
+/** sim_ranked_500.mts の text レベルと 同じ 形 */
+function compactEvent(e: BattleEvent): unknown[] | null {
+  switch (e.t) {
+    case 'send': return ['send', e.side, e.snap.species, e.snap.hp, e.snap.maxHp];
+    case 'use': return ['use', e.side, e.move];
+    case 'hit': return ['hit', e.side, e.eff, e.crit ? 1 : 0];
+    case 'hp': return ['hp', e.side, e.hp];
+    case 'faint': return ['faint', e.side];
+    case 'status': return ['status', e.side, e.status];
+    case 'boost': return ['boost', e.side, e.stat, e.delta];
+    case 'weather': return ['weather', e.weather];
+    case 'terrain': return ['terrain', e.terrain];
+    case 'end': return ['end', e.result];
+    default: return null;
+  }
+}
+
+function play(a: RankedOpponentTeam, b: RankedOpponentTeam, seed: number, logOut?: { log?: PlayLog }): number {
   const rA = buildSampleRoster(a, (seed ^ 0x1357) >>> 0);
   const rB = buildSampleRoster(b, (seed ^ 0x2468) >>> 0);
   const pA = selectCpuThree(a, rB, (seed ^ 0x1111) >>> 0, 2100).map((m, i) =>
@@ -200,20 +237,44 @@ function play(a: RankedOpponentTeam, b: RankedOpponentTeam, seed: number): numbe
   const pB = selectCpuThree(b, rA, (seed ^ 0x2222) >>> 0, 2100).map((m, i) =>
     monsterFromSet(m, 50, 1, ((seed + 100 + i * 37) >>> 0) || 1),
   );
+  const steps: PlayLog['steps'] = [];
+  const setsA = selectCpuThree(a, rB, (seed ^ 0x1111) >>> 0, 2100);
+  const setsB = selectCpuThree(b, rA, (seed ^ 0x2222) >>> 0, 2100);
   const res = simulateBattle(pA, pB, {
+    onEvents: logOut
+      ? (events, turn) => {
+        const msgs: string[] = [];
+        const ev: unknown[] = [];
+        for (const e of events) {
+          if (e.t === 'msg') msgs.push(e.text);
+          const c = compactEvent(e);
+          if (c) ev.push(c);
+        }
+        steps.push({ turn, msgs, ev });
+      }
+      : undefined,
     levelA: 4, levelB: 4, maxTurns: 60, rng: seededRng(seed || 1),
     battle: { previewRoster: [a.team.map((m) => m.species), b.team.map((m) => m.species)], noExp: true, noPrize: true },
   });
+  if (logOut) {
+    // selectCpuThree は シード固定で 決定的なので、上と 同じ 3 体が 返る
+    const setOf = (m: RankedMember): PickLog => ({
+      species: m.species, name: SPECIES[m.species]?.name ?? m.species,
+      ability: m.ability, item: m.item, nature: m.nature, ev: m.ev, moves: [...m.moves],
+    });
+    logOut.log = { turns: res.turns, left: res.left, picksA: setsA.map(setOf), picksB: setsB.map(setOf), steps };
+  }
   return res.winner === 0 ? 1 : res.winner === 1 ? 0 : 0.5;
 }
 
 if (!isMainThread) {
-  const { jobs } = workerData as { jobs: Job[] };
+  const { jobs, withLog } = workerData as { jobs: Job[]; withLog: boolean };
   parentPort!.postMessage(
-    jobs.map((j) => ({
-      jobId: j.jobId,
-      scoreA: j.swapSide ? 1 - play(j.teamB, j.teamA, j.seed) : play(j.teamA, j.teamB, j.seed),
-    })),
+    jobs.map((j): Res => {
+      const out: { log?: PlayLog } | undefined = withLog ? {} : undefined;
+      const scoreA = j.swapSide ? 1 - play(j.teamB, j.teamA, j.seed, out) : play(j.teamA, j.teamB, j.seed, out);
+      return { jobId: j.jobId, scoreA, log: out?.log };
+    }),
   );
 }
 
@@ -223,7 +284,7 @@ async function runPool(jobs: Job[], nW = 4): Promise<Res[]> {
   const parts = await Promise.all(
     b.filter((x) => x.length).map(
       (bucket) => new Promise<Res[]>((res, rej) => {
-        const w = new Worker(new URL(import.meta.url), { workerData: { jobs: bucket }, execArgv: process.execArgv });
+        const w = new Worker(new URL(import.meta.url), { workerData: { jobs: bucket, withLog: !!LOG_DIR }, execArgv: process.execArgv });
         w.on('message', res); w.on('error', rej);
       }),
     ),
@@ -357,8 +418,62 @@ async function main(): Promise<void> {
     if (sh >= 0.01) console.log(`  ${sp.padEnd(14)}: ${(sh * 100).toFixed(1)}%`);
   }
 
+  fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify({ timestamp: new Date().toISOString(), rows, W, maxExploit, champs: champs.map((c) => ({ id: c.id, era: c.era, label: c.label })) }, null, 2), 'utf8');
   console.log(`Saved PSRO Master Meta M* to ${OUT_PATH}`);
+
+  if (LOG_DIR) writePsroLogs(LOG_DIR, champs, jobs, results, (Date.now() - t0) / 1000);
+}
+
+function writePsroLogs(
+  dir: string,
+  champs: { id: string; era: string; label: string; team: RankedOpponentTeam }[],
+  jobs: Job[],
+  results: Res[],
+  elapsedSec: number,
+): void {
+  fs.mkdirSync(dir, { recursive: true });
+  const byJob = new Map(results.map((r) => [r.jobId, r]));
+  const idxOf = new Map(champs.map((c, i) => [c.team, i]));
+  const header = ['match_id', 'pair_a', 'pair_b', 'side_a_id', 'side_b_id', 'winner', 'turns', 'left_a', 'left_b',
+    'a_lead', 'a_back1', 'a_back2', 'b_lead', 'b_back1', 'b_back2', 'seed', 'swapped'];
+  const rows: string[] = [header.join(',')];
+  const lines: string[] = [];
+  for (const j of jobs) {
+    const r = byJob.get(j.jobId)!;
+    const log = r.log!;
+    // 実際の A 側（player）/ B 側（enemy）
+    const sideA = j.swapSide ? j.teamB : j.teamA;
+    const sideB = j.swapSide ? j.teamA : j.teamB;
+    const sideScore = j.swapSide ? 1 - r.scoreA : r.scoreA;
+    const winner = sideScore === 1 ? 'A' : sideScore === 0 ? 'B' : 'draw';
+    rows.push([
+      j.jobId, j.teamA.id, j.teamB.id, sideA.id, sideB.id, winner, log.turns, log.left[0], log.left[1],
+      ...log.picksA.map((p) => p.species), ...log.picksB.map((p) => p.species), j.seed, j.swapSide ? 1 : 0,
+    ].join(','));
+    lines.push(JSON.stringify({
+      matchId: j.jobId, seed: j.seed, winner, turns: log.turns, left: log.left,
+      a: { idx: idxOf.get(sideA), id: sideA.id, name: champs[idxOf.get(sideA)!].label, picks: log.picksA },
+      b: { idx: idxOf.get(sideB), id: sideB.id, name: champs[idxOf.get(sideB)!].label, picks: log.picksB },
+      steps: log.steps,
+    }));
+  }
+  fs.writeFileSync(path.join(dir, 'matches.csv'), rows.join('\n') + '\n', 'utf8');
+  fs.writeFileSync(path.join(dir, 'battles.jsonl.gz'), zlib.gzipSync(Buffer.from(lines.join('\n') + '\n', 'utf8')));
+  fs.writeFileSync(path.join(dir, 'champions.json'), JSON.stringify(champs.map((c, i) => ({ idx: i, id: c.id, era: c.era, label: c.label, team: c.team.team })), null, 1), 'utf8');
+  const git = (cmd: string): string | null => {
+    try { return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+  };
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    generator: 'tools/dev/psro_master_meta.mts',
+    git: { commit: git('git rev-parse HEAD'), branch: git('git rev-parse --abbrev-ref HEAD'), dirty: (git('git status --porcelain') ?? '') !== '' },
+    settings: { format: '6→3 single', level: 50, aiLevelA: 4, aiLevelB: 4, maxTurns: 60, gamesPerPair: 40, selectionRating: 2100 },
+    counts: { champions: champs.length, matches: jobs.length },
+    elapsedSec: +elapsedSec.toFixed(1),
+    results: path.relative(dir, OUT_PATH),
+  }, null, 2), 'utf8');
+  console.log(`Wrote ${jobs.length} PSRO battle logs to ${dir}`);
 }
 
 if (isMainThread) void main();

@@ -9,12 +9,31 @@
  *
  * 実行方法:
  *   npx rolldown tools/dev/sim_ranked_500.mts --platform=node --format=esm -o /tmp/sim_ranked_500.mjs && node /tmp/sim_ranked_500.mjs
+ *
+ * 個別対戦ログの再生成:
+ *   node /tmp/sim_ranked_500.mjs --log-dir tmp/ranked-logs/<名前> [--log-level summary|text|full] [--no-write-src]
+ *   ※ コミット済みの 集計に 対応する ログが ほしいときは `npm run ranked:logs`（tools/dev/ranked_logs.mjs）を 使う。
+ *     この スクリプトは 前回の 集計を AI の 入力に 使うので、そのまま 回すと「次の 世代」の 結果に なる。
+ *
+ *   --log-dir DIR     DIR に 全試合の 個別ログを 書き出す（中身は DIR/README.md）。
+ *                     - manifest.json        : 生成日時・git コミット・設定・件数
+ *                     - teams.json           : 構築インデックス → id・名前・アーキタイプ・分類・6体の型
+ *                     - matches.csv          : 1 試合 1 行の 結果表（勝者・ターン・残数・選出3体・シード）
+ *                     - ratings.csv          : 構築ごとの 勝敗と 実測レート
+ *                     - battles/*.jsonl.gz   : 1 試合 1 行の 詳細ログ（選出した 型・ステップごとの 実況）
+ *   --log-level       summary = battles/ を 書かない / text = 実況文と 主な イベント（既定） / full = 全イベント
+ *   --no-write-src    src/data/rankedRatings.ts と rankedSimStats.ts を 上書きしない（ログだけ ほしいとき）
+ *
+ *   シード・AI・構築データ・入力の 集計が 同じなら 結果は 決定的なので、ログは リポジトリに 入れず 必要な たびに 再生成する。
  */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 import { simulateBattle } from '../../src/battle/engine/sim';
+import type { BattleEvent } from '../../src/battle/engine/state';
 import {
   ALL_RANKED_TEAMS,
   RANKED_SAMPLE_PARTIES,
@@ -129,10 +148,40 @@ interface CompactMatch {
   turns: number;
   pickA: [number, number, number]; // indices into teamA.team (0..5), pickA[0] is lead
   pickB: [number, number, number]; // indices into teamB.team (0..5), pickB[0] is lead
+  /** 以下は ログ用（集計には 使わない。古い チャンクファイルには 無い） */
+  stride?: number; // index into STRIDES
+  seed?: number;
+  left?: [number, number];
+}
+
+type LogLevel = 'summary' | 'text' | 'full';
+
+/** 一意で 決定的な 試合番号（構築 a × ストライド番号） */
+const matchIdOf = (a: number, stride: number): number => a * STRIDES.length + stride;
+
+/** text レベルで 残す イベント（msg は 文として 別に 持つ） */
+function compactEvent(e: BattleEvent): unknown[] | null {
+  switch (e.t) {
+    case 'send': return ['send', e.side, e.snap.species, e.snap.hp, e.snap.maxHp];
+    case 'use': return ['use', e.side, e.move];
+    case 'hit': return ['hit', e.side, e.eff, e.crit ? 1 : 0];
+    case 'hp': return ['hp', e.side, e.hp];
+    case 'faint': return ['faint', e.side];
+    case 'status': return ['status', e.side, e.status];
+    case 'boost': return ['boost', e.side, e.stat, e.delta];
+    case 'weather': return ['weather', e.weather];
+    case 'terrain': return ['terrain', e.terrain];
+    case 'end': return ['end', e.result];
+    default: return null;
+  }
 }
 
 if (!isMainThread && parentPort) {
-  const { startIdx, endIdx, workerId } = workerData as { startIdx: number; endIdx: number; workerId: number };
+  const { startIdx, endIdx, workerId, logDir, logLevel } = workerData as {
+    startIdx: number; endIdx: number; workerId: number; logDir: string | null; logLevel: LogLevel;
+  };
+  const wantDetail = !!logDir && logLevel !== 'summary';
+  const detailLines: string[] = [];
   const total = ALL_RANKED_TEAMS.length;
   const rosters = ALL_RANKED_TEAMS.map((t, i) => buildSampleRoster(t, 100 + i * 17));
   const records: CompactMatch[] = [];
@@ -148,7 +197,23 @@ if (!isMainThread && parentPort) {
       const pickB = selectCpuThree(teamB, rosters[i], seed ^ 0x2222, 1880);
       const monsA = pickA.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 31) >>> 0) || 1));
       const monsB = pickB.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 73 + 9) >>> 0) || 1));
+      const steps: { turn: number; msgs: string[]; ev: unknown[] }[] = [];
       const res = simulateBattle(monsA, monsB, {
+        onEvents: wantDetail
+          ? (events, turn) => {
+            const msgs: string[] = [];
+            const ev: unknown[] = [];
+            for (const e of events) {
+              if (e.t === 'msg') msgs.push(e.text);
+              if (logLevel === 'full') ev.push(e);
+              else {
+                const c = compactEvent(e);
+                if (c) ev.push(c);
+              }
+            }
+            steps.push({ turn, msgs, ev });
+          }
+          : undefined,
         levelA: 4,
         levelB: 4,
         maxTurns: 60,
@@ -171,13 +236,37 @@ if (!isMainThread && parentPort) {
         teamB.team.findIndex((m) => m.species === pickB[1].species),
         teamB.team.findIndex((m) => m.species === pickB[2].species),
       ];
-      records.push({ a: i, b: j, scoreA, turns: res.turns, pickA: idxA, pickB: idxB });
+      records.push({ a: i, b: j, scoreA, turns: res.turns, pickA: idxA, pickB: idxB, stride: sIdx, seed, left: res.left });
+      if (wantDetail) {
+        const setOf = (m: (typeof pickA)[number]) => ({
+          species: m.species, name: SPECIES[m.species]?.name ?? m.species,
+          ability: m.ability, item: m.item, nature: m.nature, ev: m.ev, moves: [...m.moves],
+        });
+        detailLines.push(JSON.stringify({
+          matchId: matchIdOf(i, sIdx),
+          seed,
+          a: { idx: i, id: teamA.id, name: teamA.name, picks: pickA.map(setOf) },
+          b: { idx: j, id: teamB.id, name: teamB.name, picks: pickB.map(setOf) },
+          winner: res.winner === 0 ? 'A' : res.winner === 1 ? 'B' : 'draw',
+          turns: res.turns,
+          left: res.left,
+          steps,
+        }));
+      }
     }
     if ((i - startIdx + 1) % 100 === 0) {
       const done = (i - startIdx + 1) * STRIDES.length;
       const sec = ((Date.now() - tStart) / 1000).toFixed(1);
       console.log(`[worker ${workerId}] ${i - startIdx + 1}/${endIdx - startIdx} teams (${done} matches) in ${sec}s`);
     }
+  }
+  if (wantDetail && logDir) {
+    const dir = path.join(logDir, 'battles');
+    fs.mkdirSync(dir, { recursive: true });
+    const pad = (n: number) => String(n).padStart(4, '0');
+    const file = path.join(dir, `teams-${pad(startIdx)}-${pad(endIdx - 1)}.jsonl.gz`);
+    fs.writeFileSync(file, zlib.gzipSync(Buffer.from(detailLines.join('\n') + '\n', 'utf8'), { level: 6 }));
+    console.log(`[worker ${workerId}] wrote ${detailLines.length} battle logs -> ${file}`);
   }
   parentPort.postMessage(records);
 } else {
@@ -187,6 +276,20 @@ if (!isMainThread && parentPort) {
   const args = process.argv.slice(2);
   const chunkArgIdx = args.indexOf('--chunk');
   const mergeArgIdx = args.indexOf('--merge');
+  const argVal = (name: string): string | null => {
+    const k = args.indexOf(name);
+    return k !== -1 && args[k + 1] && !args[k + 1].startsWith('--') ? args[k + 1] : null;
+  };
+  const logDirArg = argVal('--log-dir');
+  const logDir = logDirArg ? path.resolve(logDirArg) : null;
+  const logLevel = (argVal('--log-level') ?? 'text') as LogLevel;
+  if (!['summary', 'text', 'full'].includes(logLevel)) throw new Error(`--log-level は summary|text|full: ${logLevel}`);
+  const writeSrc = !args.includes('--no-write-src');
+  if (logDir) {
+    if (fs.existsSync(path.join(logDir, 'battles'))) fs.rmSync(path.join(logDir, 'battles'), { recursive: true });
+    fs.mkdirSync(logDir, { recursive: true });
+    console.log(`Battle logs -> ${logDir} (level: ${logLevel})`);
+  }
   const allMatches: CompactMatch[] = [];
 
   if (mergeArgIdx !== -1 && args[mergeArgIdx + 1]) {
@@ -217,7 +320,7 @@ if (!isMainThread && parentPort) {
       const endIdx = Math.min(rangeEnd, startIdx + chunk);
       if (startIdx >= endIdx) break;
       promises.push(new Promise((resolve, reject) => {
-        const wk = new Worker(new URL(import.meta.url), { workerData: { startIdx, endIdx, workerId: w } });
+        const wk = new Worker(new URL(import.meta.url), { workerData: { startIdx, endIdx, workerId: w, logDir, logLevel } });
         wk.on('message', (recs: CompactMatch[]) => {
           allMatches.push(...recs);
           resolve();
@@ -235,6 +338,9 @@ if (!isMainThread && parentPort) {
       process.exit(0);
     }
   }
+
+  // ワーカーの 終わる 順は 毎回 ちがうので、集計の 前に 対戦順へ そろえる（同率の 並びまで 毎回 同じに なる）
+  allMatches.sort((x, y) => x.a - y.a || (x.stride ?? 0) - (y.stride ?? 0) || x.b - y.b);
 
   // 1) Team-level stats + Bradley-Terry / Elo solver
   const oppList: { opp: number; score: number }[][] = Array.from({ length: total }, () => []);
@@ -611,7 +717,7 @@ if (!isMainThread && parentPort) {
     ratingLines.push(`  '${ALL_RANKED_TEAMS[i].id}': ${calibratedRatings[i]},`);
   }
   ratingLines.push('};', '');
-  fs.writeFileSync(path.join(root, 'src/data/rankedRatings.ts'), ratingLines.join('\n'), 'utf8');
+  if (writeSrc) fs.writeFileSync(path.join(root, 'src/data/rankedRatings.ts'), ratingLines.join('\n'), 'utf8');
 
   // Write src/data/rankedSimStats.ts
   const simMeta = {
@@ -736,8 +842,19 @@ if (!isMainThread && parentPort) {
     '',
   ].join('\n');
 
-  fs.writeFileSync(path.join(root, 'src/data/rankedSimStats.ts'), statsTs, 'utf8');
-  console.log(`\nWrote src/data/rankedRatings.ts (${total} teams) & src/data/rankedSimStats.ts (${(statsTs.length / 1024).toFixed(1)} KB).`);
+  if (writeSrc) {
+    fs.writeFileSync(path.join(root, 'src/data/rankedSimStats.ts'), statsTs, 'utf8');
+    console.log(`\nWrote src/data/rankedRatings.ts (${total} teams) & src/data/rankedSimStats.ts (${(statsTs.length / 1024).toFixed(1)} KB).`);
+  } else {
+    console.log('\n--no-write-src: src/data/rankedRatings.ts と rankedSimStats.ts は 上書きしていません。');
+  }
+
+  if (logDir) {
+    writeLogSummary({
+      logDir, logLevel, root, matches: allMatches, buckets: teamBuckets, calibratedRatings,
+      teamWins, teamLosses, teamDraws, teamTurns, elapsedSec: (Date.now() - t0) / 1000,
+    });
+  }
 
   // Also print Representative top & Revenge builds for report
   const repIds = new Set([...RANKED_TEAMS, ...RANKED_SAMPLE_PARTIES].map((t) => t.id));
@@ -753,4 +870,144 @@ if (!isMainThread && parentPort) {
   for (const r of repRows.filter((x) => x.id.startsWith('revenge_'))) {
     console.log(`  R${r.rating} | ${r.wr.toFixed(1).padStart(5)}% (${r.w}W/${r.l}L) | ${r.id.padEnd(32)} ${r.arch}`);
   }
+}
+
+/** ログ一式（manifest / teams / matches / ratings / README）を 書く */
+function writeLogSummary(o: {
+  logDir: string;
+  logLevel: LogLevel;
+  root: string;
+  matches: CompactMatch[];
+  buckets: ArchetypeBucketId[];
+  calibratedRatings: number[];
+  teamWins: number[];
+  teamLosses: number[];
+  teamDraws: number[];
+  teamTurns: number[];
+  elapsedSec: number;
+}): void {
+  const { logDir, matches } = o;
+  const csvCell = (v: unknown): string => {
+    const str = String(v ?? '');
+    return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+  };
+  const csv = (rows: unknown[][]): string => rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
+  const git = (cmd: string): string | null => {
+    try { return execSync(cmd, { cwd: o.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+  };
+  const bucketName = new Map(BUCKET_META.map((b) => [b.id, b.name]));
+
+  // teams.json
+  const teams = ALL_RANKED_TEAMS.map((t, i) => ({
+    idx: i, id: t.id, name: t.name, archetype: t.archetype, bucket: o.buckets[i], listedRating: t.rating,
+    team: t.team.map((m) => ({ species: m.species, name: SPECIES[m.species]?.name ?? m.species, ability: m.ability, item: m.item, nature: m.nature, ev: m.ev, moves: [...m.moves] })),
+  }));
+  fs.writeFileSync(path.join(logDir, 'teams.json'), JSON.stringify(teams, null, 1), 'utf8');
+
+  // matches.csv（試合番号順）
+  const sorted = [...matches].sort((x, y) => matchIdOf(x.a, x.stride ?? 0) - matchIdOf(y.a, y.stride ?? 0));
+  const sp = (team: number, k: number) => ALL_RANKED_TEAMS[team].team[k]?.species ?? '';
+  const matchRows: unknown[][] = [[
+    'match_id', 'a_idx', 'a_id', 'b_idx', 'b_id', 'winner', 'score_a', 'turns', 'left_a', 'left_b',
+    'a_lead', 'a_back1', 'a_back2', 'b_lead', 'b_back1', 'b_back2', 'seed',
+  ]];
+  for (const m of sorted) {
+    matchRows.push([
+      m.stride == null ? '' : matchIdOf(m.a, m.stride),
+      m.a, ALL_RANKED_TEAMS[m.a].id, m.b, ALL_RANKED_TEAMS[m.b].id,
+      m.scoreA === 1 ? 'A' : m.scoreA === 0 ? 'B' : 'draw', m.scoreA, m.turns, m.left?.[0] ?? '', m.left?.[1] ?? '',
+      sp(m.a, m.pickA[0]), sp(m.a, m.pickA[1]), sp(m.a, m.pickA[2]),
+      sp(m.b, m.pickB[0]), sp(m.b, m.pickB[1]), sp(m.b, m.pickB[2]),
+      m.seed ?? '',
+    ]);
+  }
+  fs.writeFileSync(path.join(logDir, 'matches.csv'), csv(matchRows), 'utf8');
+
+  // ratings.csv（実測レート順）
+  const ratingRows: unknown[][] = [['rank', 'idx', 'id', 'name', 'bucket', 'bucket_name', 'games', 'wins', 'losses', 'draws', 'win_rate_pct', 'avg_turns', 'calibrated_rating', 'listed_rating']];
+  const order = ALL_RANKED_TEAMS.map((_, i) => i).sort((x, y) => o.calibratedRatings[y] - o.calibratedRatings[x] || x - y);
+  order.forEach((i, r) => {
+    const g = o.teamWins[i] + o.teamLosses[i] + o.teamDraws[i];
+    const t = ALL_RANKED_TEAMS[i];
+    ratingRows.push([
+      r + 1, i, t.id, t.name, o.buckets[i], bucketName.get(o.buckets[i]), g, o.teamWins[i], o.teamLosses[i], o.teamDraws[i],
+      g ? ((100 * (o.teamWins[i] + 0.5 * o.teamDraws[i])) / g).toFixed(1) : '', g ? (o.teamTurns[i] / g).toFixed(2) : '',
+      o.calibratedRatings[i], t.rating,
+    ]);
+  });
+  fs.writeFileSync(path.join(logDir, 'ratings.csv'), csv(ratingRows), 'utf8');
+
+  const battleDir = path.join(logDir, 'battles');
+  const battleFiles = fs.existsSync(battleDir) ? fs.readdirSync(battleDir).filter((f) => f.endsWith('.jsonl.gz')).sort() : [];
+  const winsA = matches.filter((m) => m.scoreA === 1).length;
+  const draws = matches.filter((m) => m.scoreA === 0.5).length;
+  const manifest = {
+    generatedAt: new Date().toISOString(),
+    generator: 'tools/dev/sim_ranked_500.mts',
+    git: {
+      commit: git('git rev-parse HEAD'),
+      branch: git('git rev-parse --abbrev-ref HEAD'),
+      dirty: (git('git status --porcelain') ?? '') !== '',
+    },
+    settings: {
+      format: '6→3 single', level: 50, aiLevelA: 4, aiLevelB: 4, maxTurns: 60, strides: STRIDES.length,
+      selectionRating: 1880, logLevel: o.logLevel,
+    },
+    counts: {
+      teams: ALL_RANKED_TEAMS.length, matches: matches.length, winsA, winsB: matches.length - winsA - draws, draws,
+      avgTurns: +(matches.reduce((acc, m) => acc + m.turns, 0) / Math.max(1, matches.length)).toFixed(2),
+    },
+    elapsedSec: +o.elapsedSec.toFixed(1),
+    files: {
+      'teams.json': 'teams', 'matches.csv': 'per-match results', 'ratings.csv': 'per-team results & ratings',
+      battles: battleFiles.map((f) => `battles/${f}`),
+    },
+  };
+  fs.writeFileSync(path.join(logDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+  fs.writeFileSync(path.join(logDir, 'README.md'), logReadme(), 'utf8');
+  console.log(`\nWrote battle logs to ${logDir}: ${matches.length} matches, ${battleFiles.length} detail files.`);
+}
+
+/** 関数宣言は 巻き上げられるので、上の 処理（モジュール 読み込み中に 走る）からも 呼べる */
+function logReadme(): string {
+  return `# レート戦 個別対戦ログ（tools/dev/sim_ranked_500.mts が 生成）
+
+1,200 構築 × 各 100 戦（50 ストライド × 先後）＝ 60,000 試合の AI4 対 AI4 シングル 6→3 対戦。
+シード・AI・構築データが 同じなら 決定的に 再現される。
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| manifest.json | 生成日時・git コミット（dirty なら 未コミットの 変更あり）・設定・件数 |
+| teams.json | 構築インデックス（idx）→ id・名前・アーキタイプ・分類（bucket）・6体の 型 |
+| matches.csv | 1 試合 1 行。winner は A / B / draw、left_* は 終了時の 残り体数、a_lead/a_back* は 選出 3 体（先発→控え）、seed は 再現用 |
+| ratings.csv | 構築ごとの 勝敗・勝率・平均ターン・実測レート（calibrated_rating）・登録レート（listed_rating） |
+| battles/*.jsonl.gz | 1 試合 1 行の 詳細ログ（gzip の JSON Lines）。ファイル名は 担当した 構築 A の idx 範囲 |
+
+## battles の 1 行
+
+\`\`\`
+{ matchId, seed, winner, turns, left: [A残, B残],
+  a: { idx, id, name, picks: [{ species, name, ability, item, nature, ev, moves }] x3 },
+  b: { ...同じ },
+  steps: [{ turn, msgs: [実況文...], ev: [イベント...] }] }
+\`\`\`
+
+- steps は 入力 1 回（行動・交代）ごと。turn は その 処理の あとの ターン数（0 は 対戦開始時）。
+- msgs は ゲーム画面と 同じ 実況文。A の 側が「みかた」、B の 側が「あいての」と 表示される。
+- ev（text レベル）は 配列: ['use', side, 技id] / ['hit', side, 相性倍率, 急所] / ['hp', side, 残りHP] /
+  ['send', side, 種族id, HP, 最大HP] / ['faint', side] / ['status', side, 状態] / ['boost', side, 能力, 段階] /
+  ['weather', 天気] / ['terrain', フィールド] / ['end', 結果]。side は 0 = A、1 = B。
+- full レベルでは ev は エンジンの BattleEvent そのもの。
+
+## 読み方の 例
+
+\`\`\`sh
+# 試合番号 12345 の 実況を 読む
+zcat battles/*.jsonl.gz | jq -c 'select(.matchId == 12345)' | jq -r '.steps[] | "[T\\(.turn)] " + (.msgs | join(" / "))'
+# ある 構築が A 側で 負けた 試合を 数える（B 側は $5 と $6 == "A"）
+awk -F, '$3 == "stan_royal" && $6 == "B"' matches.csv | wc -l
+\`\`\`
+`;
 }
