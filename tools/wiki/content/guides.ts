@@ -3,7 +3,15 @@
  * 数は {num:…}（collect.ts）・{price:…}・{lv:…} で データから ひく。 表は Section.head/rows（手がき）か Section.auto（guideAuto.ts）。
  * しくみの 数で データに ない もの（カプセルの ばいりつ・きゅうしょの かくりつ など）は ゲームの コードを よんで たしかめた もの。
  */
+import { RANKED_SIM_META } from '../../../src/data/rankedSimStats';
 import type { Guide } from './types';
+
+// レート戦の 大規模リーグの 規模（src/data/rankedSimStats.ts から。シミュレーションを 回しなおすと 変わる）
+const SIM = RANKED_SIM_META;
+const SIM_MATCHES = SIM.totalMatches.toLocaleString('en-US');
+const SIM_PICKS = SIM.totalPicks.toLocaleString('en-US');
+const SIM_PER = SIM.matchesPerTeam.toLocaleString('en-US');
+const SIM_HOW = SIM.pairing === 'rr' ? `全ペア総当たり×${SIM.reps ?? 1}・` : '';
 
 export const GUIDES: Guide[] = [
   // ------------------------------------------------------------ つかまえかた
@@ -646,13 +654,13 @@ export const GUIDES: Guide[] = [
   // ------------------------------------------------------------ ランクバトル
   {
     id: 'ranked', title: 'ランクバトル（レート戦・1,200構築データ）', group: 'やりこみ',
-    sum: '6ひきを見せあって 3びきを えらぶ 1せんごとの レート戦。 1,200構築・60,000戦の実測メタデータ・相性表・人気型',
+    sum: `6ひきを見せあって 3びきを えらぶ 1せんごとの レート戦。 1,200構築・${SIM_MATCHES}戦の実測メタデータ・相性表・人気型`,
     lead: [
       'かざしるべの やかたの ロビーの「ランクバトル うけつけ」で あそべる。 れんしょうの しばりは なく、 1せんごとに レートが うごく。',
-      '全 1,200 構築（代表 80 ＋公式レンタル 20 ＋多様化ラダー 900 ＋階層増強＆カスタムEV 200＝延べ 7,200 体）を AI4 同士で 60,000 試合（各構築 100 戦・延べ 360,000 体選出）させた実測データと、Wave 1〜4＋PSRO 収束研究（延べ 28,708 戦）の結果をもとに、高精度な Elo レートと実戦攻略解説を収録している。',
+      `全 1,200 構築（代表 80 ＋公式レンタル 20 ＋多様化ラダー 900 ＋階層増強＆カスタムEV 200＝延べ 7,200 体）を AI4 同士で ${SIM_MATCHES} 試合（${SIM_HOW}各構築 ${SIM_PER} 戦・延べ ${SIM_PICKS} 体選出）させた実測データと、Wave 1〜4＋PSRO 収束研究（延べ 28,708 戦）の結果をもとに、高精度な Elo レートと実戦攻略解説を収録している。`,
     ],
     sections: [
-      { id: 'overview', title: '1,200 構築・60,000 戦 実測サマリー', text: ['現行 1,200 構築環境の大規模シミュレーション結果の概要。'], auto: 'rankOverview' },
+      { id: 'overview', title: `1,200 構築・${SIM_MATCHES} 戦 実測サマリー`, text: ['現行 1,200 構築環境の大規模シミュレーション結果の概要。'], auto: 'rankOverview' },
       {
         id: 'mstar_meta',
         title: 'PSRO 収束マスター環境 M* の全体像と 12 王者直接対決マトリクス',
@@ -724,17 +732,17 @@ export const GUIDES: Guide[] = [
         ],
         text: [],
       },
-      { id: 'meta', title: '環境モンスターランキング（上位 40）', text: ['60,000 戦（延べ 360,000 体選出）における実戦選出数トップ 40。 遭遇率・選出率・先発率・選出時勝率・人気持ち物と技を収録。'], auto: 'rankMeta' },
+      { id: 'meta', title: '環境モンスターランキング（上位 40）', text: [`${SIM_MATCHES} 戦（延べ ${SIM_PICKS} 体選出）における実戦選出数トップ 40。 遭遇率・選出率・先発率・選出時勝率・人気持ち物と技を収録。`], auto: 'rankMeta' },
       { id: 'archetypes', title: '戦術アーキタイプ別 環境シェア＆勝率', text: ['全 1,200 構築を 12 の戦術系統に分けたときの環境シェア・平均実測 Elo・勝率・平均ターン数。'], auto: 'rankArchetypes' },
       { id: 'matchups', title: '主要アーキタイプ実測相性表', text: ['環境上位 8 戦術の直接対決における実測勝率マトリクス（行が列に勝つ割合）。'], auto: 'rankMatchups' },
-      { id: 'topbuilds', title: '全 1,200 構築 実測 Elo トップ 20', text: ['代表構築・レンタル・多様化ラダー・カスタムEV最上位を含めた全 1,200 構築中、100 戦リーグで最も高い実測 Elo を記録したトップ 20 構築。'], auto: 'rankTopBuilds' },
+      { id: 'topbuilds', title: '全 1,200 構築 実測 Elo トップ 20', text: [`代表構築・レンタル・多様化ラダー・カスタムEV最上位を含めた全 1,200 構築中、各構築 ${SIM_PER} 戦のリーグで最も高い実測 Elo を記録したトップ 20 構築。`], auto: 'rankTopBuilds' },
       { id: 'pairs', title: '定番 2 体選出コンビ（使用数 Top 20）', text: ['実戦 3 体選出で最も頻繁にセット選出された 2 体コンビと同時選出勝率。'], auto: 'rankPairs' },
       { id: 'pairswr', title: '高勝率 2 体選出コンビ（勝率 Top 15）', text: ['400 戦以上同時選出されたコンビの中で勝率が最も高い最強の並び。'], auto: 'rankTopPairsWr' },
-      { id: 'items', title: '人気もちものランキング（Top 20）', text: ['実戦選出 360,000 体におけるもちもの使用数＆勝率。'], auto: 'rankItems' },
-      { id: 'abilities', title: '人気とくせいランキング（Top 20）', text: ['実戦選出 360,000 体におけるとくせい使用数＆勝率。'], auto: 'rankAbilities' },
-      { id: 'moves', title: '人気わざランキング（Top 25）', text: ['実戦選出 360,000 体における採用わざ使用数＆勝率。'], auto: 'rankMoves' },
-      { id: 'teams', title: 'レート戦の 代表 80 構築（実測 Elo・100 戦成績）', text: ['ランクマッチの代表 80 構築（下のレンタル 20 ＋多様化ラダー 900 ＋階層増強＆カスタムEV 200 とあわせて全 1,200 構築）。実測 Elo 順に掲載。'], auto: 'rankTeams' },
-      { id: 'rental', title: 'レンタル 20 構築（実測 Elo・100 戦成績）', text: ['かりて そのまま 使える公式サンプル 20 構築（M* 収束王者群を含む）。 自分のチーム枠へコピー保存して改変もでき、あいてとしても登場する。'], auto: 'rankRental' },
+      { id: 'items', title: '人気もちものランキング（Top 20）', text: [`実戦選出 ${SIM_PICKS} 体におけるもちもの使用数＆勝率。`], auto: 'rankItems' },
+      { id: 'abilities', title: '人気とくせいランキング（Top 20）', text: [`実戦選出 ${SIM_PICKS} 体におけるとくせい使用数＆勝率。`], auto: 'rankAbilities' },
+      { id: 'moves', title: '人気わざランキング（Top 25）', text: [`実戦選出 ${SIM_PICKS} 体における採用わざ使用数＆勝率。`], auto: 'rankMoves' },
+      { id: 'teams', title: `レート戦の 代表 80 構築（実測 Elo・${SIM_PER} 戦成績）`, text: ['ランクマッチの代表 80 構築（下のレンタル 20 ＋多様化ラダー 900 ＋階層増強＆カスタムEV 200 とあわせて全 1,200 構築）。実測 Elo 順に掲載。'], auto: 'rankTeams' },
+      { id: 'rental', title: `レンタル 20 構築（実測 Elo・${SIM_PER} 戦成績）`, text: ['かりて そのまま 使える公式サンプル 20 構築（M* 収束王者群を含む）。 自分のチーム枠へコピー保存して改変もでき、あいてとしても登場する。'], auto: 'rankRental' },
       {
         id: 'tips', title: '勝ち上がるコツ',
         list: [

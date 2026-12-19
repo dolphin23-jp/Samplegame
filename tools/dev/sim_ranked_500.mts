@@ -861,11 +861,14 @@ if (!isMainThread && parentPort) {
     uniqueSpecies: speciesStats.length,
     avgTurns: Math.round((totalTurns / allMatches.length) * 10) / 10,
     tierCounts,
+    // 再生成（tools/dev/ranked_logs.mjs）が 同じ 組み方で 回せるように 記録する
+    pairing,
+    reps,
   };
 
   const statsTs = [
     '/**',
-    ` * ${total.toLocaleString()} 構築環境・大規模 AI4 6→3 シミュレーション（${simMeta.totalMatches.toLocaleString()} 試合・各構築 ${simMeta.matchesPerTeam} 戦・延べ ${simMeta.totalPicks.toLocaleString()} 体選出）の実測統計データ。`,
+    ` * ${total.toLocaleString()} 構築環境・大規模 AI4 6→3 シミュレーション（${simMeta.totalMatches.toLocaleString()} 試合・各構築 ${simMeta.matchesPerTeam} 戦${pairing === 'rr' ? `・完全総当たり×${reps}` : ''}・延べ ${simMeta.totalPicks.toLocaleString()} 体選出）の実測統計データ。`,
     ' * 生成スクリプト: tools/dev/sim_ranked_500.mts',
     ' */',
     '',
@@ -881,6 +884,10 @@ if (!isMainThread && parentPort) {
     '  uniqueSpecies: number;',
     '  avgTurns: number;',
     '  tierCounts: { bronze: number; silver: number; gold: number; platinum: number; master: number };',
+    "  /** 対戦の 組み方（stride = 50 ストライド×先後 / rr = 完全総当たり）。古い データには 無い（stride） */",
+    "  pairing?: 'stride' | 'rr';",
+    '  /** rr の 各ペアの 試合数 */',
+    '  reps?: number;',
     '}',
     '',
     'export interface RankedSpeciesSimStat {',

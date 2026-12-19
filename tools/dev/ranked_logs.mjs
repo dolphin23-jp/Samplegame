@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * レート戦の 個別対戦ログを 再生成し、コミット済みの 集計と 一致するかを 確かめる。
- *   - ranked: 1,200 構築 × 100 戦 ＝ 60,000 戦（tools/dev/sim_ranked_500.mts）
+ *   - ranked: レート戦リーグ（tools/dev/sim_ranked_500.mts）。データに 記録された 組み方で 回す:
+ *             stride = 1,200 構築 × 100 戦 ＝ 60,000 戦（約 4 分）/ rr = 完全総当たり（×2 で 1,438,800 戦・約 100 分）
  *             → src/data/rankedRatings.ts の レートと rankedSimStats.ts の 構築別勝敗で 検証
  *   - psro  : PSRO 全世代 12 王者 総当たり 2,640 戦（tools/dev/psro_master_meta.mts）
  *             → tools/wiki/content/rankedLogMetrics.ts の PSRO_12_MATRIX（勝率行列）で 検証
@@ -18,7 +19,8 @@
  *   npm run ranked:logs -- --target ranked    # 60,000 戦だけ（--target psro で PSRO だけ）
  *   npm run ranked:logs -- --inputs current   # 今の データを 入力に した「次の 世代」の ログ（検証なし）
  *   npm run ranked:logs -- --data-rev <rev>   # 指定コミットの データに 対応する ログ
- *   追加オプション: --out DIR / --log-level summary|text|full（60,000 戦の ほうだけ）
+ *   追加オプション: --out DIR / --log-level summary|text|full（リーグの ほうだけ）/ --pairing stride|rr --reps N（組み方の 上書き）
+ *                  --psro-data-rev <rev>（PSRO 勝率行列の データ時点。既定は rankedLogMetrics.ts を 最後に 変えた 時点）
  *   終了コード: 0 = 再現できた / 2 = 一致しなかった
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -54,16 +56,43 @@ if (mode === 'committed') {
 }
 const outDir = path.resolve(val('--out') ?? path.join('tmp/ranked-logs', mode === 'committed' ? dataRev.slice(0, 7) : 'next-generation'));
 
+// その データを 作った 対戦の 組み方（RANKED_SIM_META の pairing / reps。古い データには 無いので stride）
+const simMetaAt = (rev) => {
+  const src = rev ? git('show', `${rev}:${STATS}`) : fs.readFileSync(path.join(root, STATS), 'utf8');
+  const line = src.split('\n').find((l) => l.startsWith('export const RANKED_SIM_META'));
+  return JSON.parse(line.slice(line.indexOf('= ') + 2).replace(/;\s*$/, ''));
+};
+const meta = simMetaAt(dataRev);
+// --pairing / --reps で 上書きできる（--inputs current で 速く 回したい ときなど）
+const pairing = val('--pairing') ?? meta.pairing ?? 'stride';
+const reps = Number(val('--reps') ?? (pairing === (meta.pairing ?? 'stride') ? meta.reps ?? 1 : pairing === 'rr' ? 2 : 1));
+
+// PSRO の 勝率行列（Wiki の rankedLogMetrics.ts）は レート更新とは 別の 時点で 作られる。
+// その ファイルを 最後に 変えた コミットの 時点で 有効だった 集計を「データ」、その 直前を「入力」と みなす
+let psroDataRev = null;
+let psroInputRev = null;
+if (mode === 'committed') {
+  const metricsRev = git('log', '-1', '--format=%H', '--', 'tools/wiki/content/rankedLogMetrics.ts');
+  psroDataRev = git('rev-parse', val('--psro-data-rev') ?? git('log', '-1', '--format=%H', metricsRev, '--', STATS));
+  psroInputRev = git('rev-parse', `${psroDataRev}^`);
+}
+
 // 入力の 差し替え（committed のときだけ）
-const overrides = new Map();
-if (inputRev) {
-  for (const f of [STATS, RATINGS]) overrides.set(path.join(root, f), git('show', `${inputRev}:${f}`));
-  console.log(`データ ${dataRev.slice(0, 7)} を 再現: 入力の ${STATS} と ${RATINGS} は ${inputRev.slice(0, 7)} の 版を 使う`);
+const overridesFrom = (rev) => {
+  const m = new Map();
+  if (rev) for (const f of [STATS, RATINGS]) m.set(path.join(root, f), git('show', `${rev}:${f}`));
+  return m;
+};
+if (inputRev && target !== 'psro') {
+  console.log(`データ ${dataRev.slice(0, 7)} を 再現（${pairing === 'rr' ? `完全総当たり×${reps}・4 コアで 約 100 分` : '60,000 戦・約 4 分'}）: 入力の ${STATS} と ${RATINGS} は ${inputRev.slice(0, 7)} の 版を 使う`);
+}
+if (psroInputRev && target !== 'ranked') {
+  console.log(`PSRO 勝率行列（データ ${psroDataRev.slice(0, 7)}）を 再現: 入力は ${psroInputRev.slice(0, 7)} の 版を 使う`);
 }
 
 fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 
-async function bundleTo(entry, file) {
+async function bundleTo(entry, file, overrides) {
   const bundle = await rolldown({
     input: path.join(root, entry),
     platform: 'node',
@@ -85,20 +114,22 @@ function runNode(file, nodeArgs) {
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
-function updateManifest(dir, extra) {
+function updateManifest(dir, repro, extra) {
   const p = path.join(dir, 'manifest.json');
   const m = JSON.parse(fs.readFileSync(p, 'utf8'));
-  Object.assign(m, { reproduction: { mode, dataRev, inputRev } }, extra);
+  Object.assign(m, { reproduction: { mode, ...repro } }, extra);
   fs.writeFileSync(p, JSON.stringify(m, null, 2), 'utf8');
 }
 
 const summary = [];
 
-// ---- 60,000 戦 ----
+// ---- レート戦リーグ（stride: 60,000 戦 / rr: 完全総当たり） ----
+const rankedLabel = pairing === 'rr' ? `総当たり×${reps}` : '60,000 戦';
 if (target !== 'psro') {
   const file = path.join(root, 'tmp', 'ranked_logs_sim.mjs');
-  await bundleTo('tools/dev/sim_ranked_500.mts', file);
-  runNode(file, ['--log-dir', outDir, '--log-level', logLevel, '--no-write-src']);
+  await bundleTo('tools/dev/sim_ranked_500.mts', file, overridesFrom(inputRev));
+  runNode(file, ['--log-dir', outDir, '--log-level', logLevel, '--no-write-src', '--pairing', pairing, ...(pairing === 'rr' ? ['--reps', String(reps)] : [])]);
+  const repro = { dataRev, inputRev, pairing, reps };
   if (mode === 'committed') {
     const committedRatings = Object.fromEntries(
       [...git('show', `${dataRev}:${RATINGS}`).matchAll(/'([^']+)': (\d+)/g)].map((m) => [m[1], Number(m[2])]),
@@ -128,11 +159,11 @@ if (target !== 'psro') {
       }
     }
     const ok = ratingMismatch === 0 && recordMismatch === 0;
-    updateManifest(outDir, { verification: { teams: rows.length, ratingMismatch, recordMismatch, reproducesCommittedData: ok } });
-    summary.push({ name: '60,000 戦', ok, detail: `${rows.length} 構築 / レート不一致 ${ratingMismatch} / 勝敗不一致 ${recordMismatch}`, examples, dir: outDir });
+    updateManifest(outDir, repro, { verification: { teams: rows.length, ratingMismatch, recordMismatch, reproducesCommittedData: ok } });
+    summary.push({ name: rankedLabel, ok, detail: `${rows.length} 構築 / レート不一致 ${ratingMismatch} / 勝敗不一致 ${recordMismatch}`, examples, dir: outDir });
   } else {
-    updateManifest(outDir, {});
-    summary.push({ name: '60,000 戦', ok: null, detail: '次の 世代（検証なし）', examples: [], dir: outDir });
+    updateManifest(outDir, repro, {});
+    summary.push({ name: rankedLabel, ok: null, detail: '次の 世代（検証なし）', examples: [], dir: outDir });
   }
 }
 
@@ -140,7 +171,8 @@ if (target !== 'psro') {
 if (target !== 'ranked') {
   const dir = path.join(outDir, 'psro');
   const file = path.join(root, 'tmp', 'ranked_logs_psro.mjs');
-  await bundleTo('tools/dev/psro_master_meta.mts', file);
+  await bundleTo('tools/dev/psro_master_meta.mts', file, overridesFrom(psroInputRev));
+  const repro = { dataRev: psroDataRev, inputRev: psroInputRev };
   runNode(file, ['--out', path.join(dir, 'psro_master_meta_results.json'), '--log-dir', dir]);
   if (mode === 'committed') {
     const metricsSrc = fs.readFileSync(path.join(root, 'tools/wiki/content/rankedLogMetrics.ts'), 'utf8');
@@ -166,10 +198,10 @@ if (target !== 'ranked') {
       });
     }
     const ok = cellMismatch === 0;
-    updateManifest(dir, { verification: { matrixCells: cells, cellMismatch, reproducesCommittedData: ok } });
+    updateManifest(dir, repro, { verification: { matrixCells: cells, cellMismatch, reproducesCommittedData: ok } });
     summary.push({ name: 'PSRO 2,640 戦', ok, detail: `勝率行列 ${cells} マス / 不一致 ${cellMismatch}`, examples, dir });
   } else {
-    updateManifest(dir, {});
+    updateManifest(dir, repro, {});
     summary.push({ name: 'PSRO 2,640 戦', ok: null, detail: '次の 世代（検証なし）', examples: [], dir });
   }
 }
