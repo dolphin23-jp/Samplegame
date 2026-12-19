@@ -149,7 +149,8 @@ interface CompactMatch {
   pickA: [number, number, number]; // indices into teamA.team (0..5), pickA[0] is lead
   pickB: [number, number, number]; // indices into teamB.team (0..5), pickB[0] is lead
   /** 以下は ログ用（集計には 使わない。古い チャンクファイルには 無い） */
-  stride?: number; // index into STRIDES
+  stride?: number; // index into STRIDES（stride モード）
+  mid?: number; // 試合番号（どの モードでも 一意・決定的）
   seed?: number;
   left?: [number, number];
 }
@@ -158,6 +159,49 @@ type LogLevel = 'summary' | 'text' | 'full';
 
 /** 一意で 決定的な 試合番号（構築 a × ストライド番号） */
 const matchIdOf = (a: number, stride: number): number => a * STRIDES.length + stride;
+
+/**
+ * 対戦の 組み方。
+ * - stride: 各構築が 50 ストライド先の 相手と 先後 1 戦ずつ（各構築 100 戦・計 60,000 戦）。従来の 方式で、コミット済みデータは これ
+ * - rr    : 完全総当たり。全ペア（n(n-1)/2）を reps 回ずつ、先後を 交互に（各構築 (n-1)×reps 戦）
+ */
+type Pairing = 'stride' | 'rr';
+
+interface MatchJob { mid: number; a: number; b: number; seed: number; stride?: number }
+
+/** stride: 構築 [lo, hi) が A 側の 試合。rr: 試合番号 [lo, hi) */
+function forEachJob(pairing: Pairing, reps: number, lo: number, hi: number, total: number, cb: (j: MatchJob) => void): void {
+  if (pairing === 'stride') {
+    for (let i = lo; i < hi; i++) {
+      for (let sIdx = 0; sIdx < STRIDES.length; sIdx++) {
+        const j = (i + STRIDES[sIdx]) % total;
+        const seed = (((i + 1) * 73856093) ^ ((j + 1) * 19349663) ^ ((sIdx + 1) * 83492791)) >>> 0 || 1;
+        cb({ mid: matchIdOf(i, sIdx), a: i, b: j, seed, stride: sIdx });
+      }
+    }
+    return;
+  }
+  // rr: k = 試合番号。i < j の 順に ならべ、各ペアの 中で r = 0..reps-1（r が 奇数なら 先後を 入れかえる）
+  const perI = (i: number) => (total - 1 - i) * reps;
+  let k = 0;
+  for (let i = 0; i < total - 1; i++) {
+    const n = perI(i);
+    if (k + n <= lo) { k += n; continue; }
+    if (k >= hi) return;
+    for (let j = i + 1; j < total; j++) {
+      for (let r = 0; r < reps; r++, k++) {
+        if (k < lo) continue;
+        if (k >= hi) return;
+        const seed = (((i + 1) * 73856093) ^ ((j + 1) * 19349663) ^ Math.imul(r + 1, 0x9e3779b1) ^ 0x2f6b3c1d) >>> 0 || 1;
+        const [a, b] = r % 2 === 0 ? [i, j] : [j, i];
+        cb({ mid: k, a, b, seed });
+      }
+    }
+  }
+}
+
+const totalJobs = (pairing: Pairing, reps: number, total: number): number =>
+  pairing === 'stride' ? total * STRIDES.length : ((total * (total - 1)) / 2) * reps;
 
 /** text レベルで 残す イベント（msg は 文として 別に 持つ） */
 function compactEvent(e: BattleEvent): unknown[] | null {
@@ -177,96 +221,110 @@ function compactEvent(e: BattleEvent): unknown[] | null {
 }
 
 if (!isMainThread && parentPort) {
-  const { startIdx, endIdx, workerId, logDir, logLevel } = workerData as {
-    startIdx: number; endIdx: number; workerId: number; logDir: string | null; logLevel: LogLevel;
+  const { lo, hi, workerId, logDir, logLevel, pairing, reps } = workerData as {
+    lo: number; hi: number; workerId: number; logDir: string | null; logLevel: LogLevel; pairing: Pairing; reps: number;
   };
   const wantDetail = !!logDir && logLevel !== 'summary';
-  const detailLines: string[] = [];
   const total = ALL_RANKED_TEAMS.length;
   const rosters = ALL_RANKED_TEAMS.map((t, i) => buildSampleRoster(t, 100 + i * 17));
   const records: CompactMatch[] = [];
   const tStart = Date.now();
+  const nJobs = pairing === 'stride' ? (hi - lo) * STRIDES.length : hi - lo;
 
-  for (let i = startIdx; i < endIdx; i++) {
-    const teamA = ALL_RANKED_TEAMS[i];
-    for (let sIdx = 0; sIdx < STRIDES.length; sIdx++) {
-      const j = (i + STRIDES[sIdx]) % total;
-      const teamB = ALL_RANKED_TEAMS[j];
-      const seed = (((i + 1) * 73856093) ^ ((j + 1) * 19349663) ^ ((sIdx + 1) * 83492791)) >>> 0 || 1;
-      const pickA = selectCpuThree(teamA, rosters[j], seed ^ 0x1111, 1880);
-      const pickB = selectCpuThree(teamB, rosters[i], seed ^ 0x2222, 1880);
-      const monsA = pickA.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 31) >>> 0) || 1));
-      const monsB = pickB.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 73 + 9) >>> 0) || 1));
-      const steps: { turn: number; msgs: string[]; ev: unknown[] }[] = [];
-      const res = simulateBattle(monsA, monsB, {
-        onEvents: wantDetail
-          ? (events, turn) => {
-            const msgs: string[] = [];
-            const ev: unknown[] = [];
-            for (const e of events) {
-              if (e.t === 'msg') msgs.push(e.text);
-              if (logLevel === 'full') ev.push(e);
-              else {
-                const c = compactEvent(e);
-                if (c) ev.push(c);
-              }
-            }
-            steps.push({ turn, msgs, ev });
-          }
-          : undefined,
-        levelA: 4,
-        levelB: 4,
-        maxTurns: 60,
-        rng: seededRng(seed ^ 0x3333),
-        battle: {
-          noExp: true,
-          noPrize: true,
-          time: 'day',
-          previewRoster: [teamA.team.map((m) => m.species), teamB.team.map((m) => m.species)],
-        },
-      });
-      const scoreA = res.winner === 0 ? 1 : res.winner === 1 ? 0 : 0.5;
-      const idxA: [number, number, number] = [
-        teamA.team.findIndex((m) => m.species === pickA[0].species),
-        teamA.team.findIndex((m) => m.species === pickA[1].species),
-        teamA.team.findIndex((m) => m.species === pickA[2].species),
-      ];
-      const idxB: [number, number, number] = [
-        teamB.team.findIndex((m) => m.species === pickB[0].species),
-        teamB.team.findIndex((m) => m.species === pickB[1].species),
-        teamB.team.findIndex((m) => m.species === pickB[2].species),
-      ];
-      records.push({ a: i, b: j, scoreA, turns: res.turns, pickA: idxA, pickB: idxB, stride: sIdx, seed, left: res.left });
-      if (wantDetail) {
-        const setOf = (m: (typeof pickA)[number]) => ({
-          species: m.species, name: SPECIES[m.species]?.name ?? m.species,
-          ability: m.ability, item: m.item, nature: m.nature, ev: m.ev, moves: [...m.moves],
-        });
-        detailLines.push(JSON.stringify({
-          matchId: matchIdOf(i, sIdx),
-          seed,
-          a: { idx: i, id: teamA.id, name: teamA.name, picks: pickA.map(setOf) },
-          b: { idx: j, id: teamB.id, name: teamB.name, picks: pickB.map(setOf) },
-          winner: res.winner === 0 ? 'A' : res.winner === 1 ? 'B' : 'draw',
-          turns: res.turns,
-          left: res.left,
-          steps,
-        }));
-      }
-    }
-    if ((i - startIdx + 1) % 100 === 0) {
-      const done = (i - startIdx + 1) * STRIDES.length;
-      const sec = ((Date.now() - tStart) / 1000).toFixed(1);
-      console.log(`[worker ${workerId}] ${i - startIdx + 1}/${endIdx - startIdx} teams (${done} matches) in ${sec}s`);
-    }
+  // 詳細ログは まとめて gzip して 追記する（gzip の 連結は そのまま 1 つの gzip として 読める）
+  const pad = (n: number, w: number) => String(n).padStart(w, '0');
+  const detailFile = logDir
+    ? path.join(logDir, 'battles', pairing === 'stride'
+      ? `teams-${pad(lo, 4)}-${pad(hi - 1, 4)}.jsonl.gz`
+      : `matches-${pad(lo, 8)}-${pad(hi - 1, 8)}.jsonl.gz`)
+    : '';
+  if (wantDetail) {
+    fs.mkdirSync(path.dirname(detailFile), { recursive: true });
+    fs.writeFileSync(detailFile, '');
   }
-  if (wantDetail && logDir) {
-    const dir = path.join(logDir, 'battles');
-    fs.mkdirSync(dir, { recursive: true });
-    const pad = (n: number) => String(n).padStart(4, '0');
-    const file = path.join(dir, `teams-${pad(startIdx)}-${pad(endIdx - 1)}.jsonl.gz`);
-    fs.writeFileSync(file, zlib.gzipSync(Buffer.from(detailLines.join('\n') + '\n', 'utf8'), { level: 6 }));
-    console.log(`[worker ${workerId}] wrote ${detailLines.length} battle logs -> ${file}`);
+  let detailLines: string[] = [];
+  let detailCount = 0;
+  const flushDetail = () => {
+    if (!detailLines.length) return;
+    fs.appendFileSync(detailFile, zlib.gzipSync(Buffer.from(detailLines.join('\n') + '\n', 'utf8'), { level: 6 }));
+    detailCount += detailLines.length;
+    detailLines = [];
+  };
+
+  forEachJob(pairing, reps, lo, hi, total, ({ mid, a: i, b: j, seed, stride }) => {
+    const teamA = ALL_RANKED_TEAMS[i];
+    const teamB = ALL_RANKED_TEAMS[j];
+    const pickA = selectCpuThree(teamA, rosters[j], seed ^ 0x1111, 1880);
+    const pickB = selectCpuThree(teamB, rosters[i], seed ^ 0x2222, 1880);
+    const monsA = pickA.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 31) >>> 0) || 1));
+    const monsB = pickB.map((m, idx) => monsterFromSet(m, 50, 1, ((seed + idx * 73 + 9) >>> 0) || 1));
+    const steps: { turn: number; msgs: string[]; ev: unknown[] }[] = [];
+    const res = simulateBattle(monsA, monsB, {
+      onEvents: wantDetail
+        ? (events, turn) => {
+          const msgs: string[] = [];
+          const ev: unknown[] = [];
+          for (const e of events) {
+            if (e.t === 'msg') msgs.push(e.text);
+            if (logLevel === 'full') ev.push(e);
+            else {
+              const c = compactEvent(e);
+              if (c) ev.push(c);
+            }
+          }
+          steps.push({ turn, msgs, ev });
+        }
+        : undefined,
+      levelA: 4,
+      levelB: 4,
+      maxTurns: 60,
+      rng: seededRng(seed ^ 0x3333),
+      battle: {
+        noExp: true,
+        noPrize: true,
+        time: 'day',
+        previewRoster: [teamA.team.map((m) => m.species), teamB.team.map((m) => m.species)],
+      },
+    });
+    const scoreA = res.winner === 0 ? 1 : res.winner === 1 ? 0 : 0.5;
+    const idxA: [number, number, number] = [
+      teamA.team.findIndex((m) => m.species === pickA[0].species),
+      teamA.team.findIndex((m) => m.species === pickA[1].species),
+      teamA.team.findIndex((m) => m.species === pickA[2].species),
+    ];
+    const idxB: [number, number, number] = [
+      teamB.team.findIndex((m) => m.species === pickB[0].species),
+      teamB.team.findIndex((m) => m.species === pickB[1].species),
+      teamB.team.findIndex((m) => m.species === pickB[2].species),
+    ];
+    records.push({ a: i, b: j, scoreA, turns: res.turns, pickA: idxA, pickB: idxB, stride, mid, seed, left: res.left });
+    if (wantDetail) {
+      const setOf = (m: (typeof pickA)[number]) => ({
+        species: m.species, name: SPECIES[m.species]?.name ?? m.species,
+        ability: m.ability, item: m.item, nature: m.nature, ev: m.ev, moves: [...m.moves],
+      });
+      detailLines.push(JSON.stringify({
+        matchId: mid,
+        seed,
+        a: { idx: i, id: teamA.id, name: teamA.name, picks: pickA.map(setOf) },
+        b: { idx: j, id: teamB.id, name: teamB.name, picks: pickB.map(setOf) },
+        winner: res.winner === 0 ? 'A' : res.winner === 1 ? 'B' : 'draw',
+        turns: res.turns,
+        left: res.left,
+        steps,
+      }));
+      if (detailLines.length >= 2000) flushDetail();
+    }
+    const done = records.length;
+    if (done % 10000 === 0) {
+      const sec = (Date.now() - tStart) / 1000;
+      const eta = (sec / done) * (nJobs - done);
+      console.log(`[worker ${workerId}] ${done.toLocaleString()}/${nJobs.toLocaleString()} matches in ${sec.toFixed(0)}s (ETA ${(eta / 60).toFixed(1)} min)`);
+    }
+  });
+  if (wantDetail) {
+    flushDetail();
+    console.log(`[worker ${workerId}] wrote ${detailCount} battle logs -> ${detailFile}`);
   }
   parentPort.postMessage(records);
 } else {
@@ -285,6 +343,11 @@ if (!isMainThread && parentPort) {
   const logLevel = (argVal('--log-level') ?? 'text') as LogLevel;
   if (!['summary', 'text', 'full'].includes(logLevel)) throw new Error(`--log-level は summary|text|full: ${logLevel}`);
   const writeSrc = !args.includes('--no-write-src');
+  const pairing = (argVal('--pairing') ?? 'stride') as Pairing;
+  if (pairing !== 'stride' && pairing !== 'rr') throw new Error(`--pairing は stride|rr: ${pairing}`);
+  const reps = Math.max(1, Number(argVal('--reps') ?? (pairing === 'rr' ? 2 : 1)));
+  if (pairing === 'stride' && reps !== 1) throw new Error('--reps は --pairing rr の ときだけ');
+  if (pairing === 'rr' && args.includes('--chunk')) throw new Error('--chunk は stride モードだけ');
   if (logDir) {
     if (fs.existsSync(path.join(logDir, 'battles'))) fs.rmSync(path.join(logDir, 'battles'), { recursive: true });
     fs.mkdirSync(logDir, { recursive: true });
@@ -309,18 +372,22 @@ if (!isMainThread && parentPort) {
       rangeEnd = Math.min(total, Number(e));
       chunkOut = outPath;
     }
+    // stride: 構築の 範囲を わける / rr: 試合番号の 範囲を わける
+    if (pairing === 'rr') { rangeStart = 0; rangeEnd = totalJobs('rr', reps, total); }
     const rangeLen = rangeEnd - rangeStart;
     const chunk = Math.ceil(rangeLen / nWorkers);
 
-    console.log(`Starting ${total}-build mega AI4 simulation [${rangeStart}..${rangeEnd}): ${rangeLen} teams × ${STRIDES.length} = ${rangeLen * STRIDES.length} battles on ${nWorkers} workers...`);
+    console.log(pairing === 'stride'
+      ? `Starting ${total}-build mega AI4 simulation [${rangeStart}..${rangeEnd}): ${rangeLen} teams × ${STRIDES.length} = ${rangeLen * STRIDES.length} battles on ${nWorkers} workers...`
+      : `Starting ${total}-build FULL ROUND-ROBIN AI4 simulation: ${((total * (total - 1)) / 2).toLocaleString()} pairs × ${reps} = ${rangeLen.toLocaleString()} battles on ${nWorkers} workers...`);
 
     const promises: Promise<void>[] = [];
     for (let w = 0; w < nWorkers; w++) {
-      const startIdx = rangeStart + w * chunk;
-      const endIdx = Math.min(rangeEnd, startIdx + chunk);
-      if (startIdx >= endIdx) break;
+      const lo = rangeStart + w * chunk;
+      const hi = Math.min(rangeEnd, lo + chunk);
+      if (lo >= hi) break;
       promises.push(new Promise((resolve, reject) => {
-        const wk = new Worker(new URL(import.meta.url), { workerData: { startIdx, endIdx, workerId: w, logDir, logLevel } });
+        const wk = new Worker(new URL(import.meta.url), { workerData: { lo, hi, workerId: w, logDir, logLevel, pairing, reps } });
         wk.on('message', (recs: CompactMatch[]) => {
           allMatches.push(...recs);
           resolve();
@@ -340,7 +407,13 @@ if (!isMainThread && parentPort) {
   }
 
   // ワーカーの 終わる 順は 毎回 ちがうので、集計の 前に 対戦順へ そろえる（同率の 並びまで 毎回 同じに なる）
-  allMatches.sort((x, y) => x.a - y.a || (x.stride ?? 0) - (y.stride ?? 0) || x.b - y.b);
+  const midOf = (m: CompactMatch) => m.mid ?? (m.stride != null ? matchIdOf(m.a, m.stride) : null);
+  allMatches.sort((x, y) => {
+    const mx = midOf(x);
+    const my = midOf(y);
+    return mx != null && my != null ? mx - my : x.a - y.a || x.b - y.b;
+  });
+  const matchesPerTeam = Math.round((allMatches.length * 2) / total);
 
   // 1) Team-level stats + Bradley-Terry / Elo solver
   const oppList: { opp: number; score: number }[][] = Array.from({ length: total }, () => []);
@@ -708,7 +781,7 @@ if (!isMainThread && parentPort) {
   // Write src/data/rankedRatings.ts
   const ratingLines: string[] = [
     '/**',
-    ` * ${total.toLocaleString()} 構築 AI4 大規模リーグ（${allMatches.length.toLocaleString()} 試合・各構築 ${STRIDES.length * 2} 戦・Bradley-Terry / Elo 推定）による実測キャリブレーションレート。`,
+    ` * ${total.toLocaleString()} 構築 AI4 大規模リーグ（${allMatches.length.toLocaleString()} 試合・各構築 ${matchesPerTeam} 戦${pairing === 'rr' ? `・完全総当たり×${reps}` : ''}・Bradley-Terry / Elo 推定）による実測キャリブレーションレート。`,
     ` * 分布: ブロンズ(<1450): ${tierCounts.bronze} / シルバー(1450-1540): ${tierCounts.silver} / ゴールド(1550-1640): ${tierCounts.gold} / プラチナ(1650-1790): ${tierCounts.platinum} / マスター(1800+): ${tierCounts.master}`,
     ' */',
     'export const RANKED_EMPIRICAL_RATINGS: Readonly<Record<string, number>> = {',
@@ -722,7 +795,7 @@ if (!isMainThread && parentPort) {
   // Write src/data/rankedSimStats.ts
   const simMeta = {
     totalMatches: allMatches.length,
-    matchesPerTeam: STRIDES.length * 2,
+    matchesPerTeam,
     totalTeams: total,
     totalPicks: allMatches.length * 6,
     uniqueSpecies: speciesStats.length,
@@ -852,7 +925,7 @@ if (!isMainThread && parentPort) {
   if (logDir) {
     writeLogSummary({
       logDir, logLevel, root, matches: allMatches, buckets: teamBuckets, calibratedRatings,
-      teamWins, teamLosses, teamDraws, teamTurns, elapsedSec: (Date.now() - t0) / 1000,
+      teamWins, teamLosses, teamDraws, teamTurns, elapsedSec: (Date.now() - t0) / 1000, pairing, reps,
     });
   }
 
@@ -885,6 +958,8 @@ function writeLogSummary(o: {
   teamDraws: number[];
   teamTurns: number[];
   elapsedSec: number;
+  pairing: Pairing;
+  reps: number;
 }): void {
   const { logDir, matches } = o;
   const csvCell = (v: unknown): string => {
@@ -905,23 +980,28 @@ function writeLogSummary(o: {
   fs.writeFileSync(path.join(logDir, 'teams.json'), JSON.stringify(teams, null, 1), 'utf8');
 
   // matches.csv（試合番号順）
-  const sorted = [...matches].sort((x, y) => matchIdOf(x.a, x.stride ?? 0) - matchIdOf(y.a, y.stride ?? 0));
+  const midOf = (m: CompactMatch): number | null => m.mid ?? (m.stride != null ? matchIdOf(m.a, m.stride) : null);
+  const sorted = matches; // 呼び出し側で 試合番号順に ならべ済み
   const sp = (team: number, k: number) => ALL_RANKED_TEAMS[team].team[k]?.species ?? '';
-  const matchRows: unknown[][] = [[
+  // 大きく なるので 5 万行ずつ 書く
+  const matchesCsv = path.join(logDir, 'matches.csv');
+  let matchRows: unknown[][] = [[
     'match_id', 'a_idx', 'a_id', 'b_idx', 'b_id', 'winner', 'score_a', 'turns', 'left_a', 'left_b',
     'a_lead', 'a_back1', 'a_back2', 'b_lead', 'b_back1', 'b_back2', 'seed',
   ]];
+  fs.writeFileSync(matchesCsv, '');
   for (const m of sorted) {
     matchRows.push([
-      m.stride == null ? '' : matchIdOf(m.a, m.stride),
+      midOf(m) ?? '',
       m.a, ALL_RANKED_TEAMS[m.a].id, m.b, ALL_RANKED_TEAMS[m.b].id,
       m.scoreA === 1 ? 'A' : m.scoreA === 0 ? 'B' : 'draw', m.scoreA, m.turns, m.left?.[0] ?? '', m.left?.[1] ?? '',
       sp(m.a, m.pickA[0]), sp(m.a, m.pickA[1]), sp(m.a, m.pickA[2]),
       sp(m.b, m.pickB[0]), sp(m.b, m.pickB[1]), sp(m.b, m.pickB[2]),
       m.seed ?? '',
     ]);
+    if (matchRows.length >= 50000) { fs.appendFileSync(matchesCsv, csv(matchRows)); matchRows = []; }
   }
-  fs.writeFileSync(path.join(logDir, 'matches.csv'), csv(matchRows), 'utf8');
+  if (matchRows.length) fs.appendFileSync(matchesCsv, csv(matchRows));
 
   // ratings.csv（実測レート順）
   const ratingRows: unknown[][] = [['rank', 'idx', 'id', 'name', 'bucket', 'bucket_name', 'games', 'wins', 'losses', 'draws', 'win_rate_pct', 'avg_turns', 'calibrated_rating', 'listed_rating']];
@@ -950,7 +1030,7 @@ function writeLogSummary(o: {
       dirty: (git('git status --porcelain') ?? '') !== '',
     },
     settings: {
-      format: '6→3 single', level: 50, aiLevelA: 4, aiLevelB: 4, maxTurns: 60, strides: STRIDES.length,
+      format: '6→3 single', level: 50, aiLevelA: 4, aiLevelB: 4, maxTurns: 60, pairing: o.pairing, reps: o.reps, strides: o.pairing === 'stride' ? STRIDES.length : null,
       selectionRating: 1880, logLevel: o.logLevel,
     },
     counts: {
