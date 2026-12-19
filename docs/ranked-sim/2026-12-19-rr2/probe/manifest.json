@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-19T14:28:05.507Z",
+  "generator": "tools/dev/ranked_probe.mts",
+  "commit": "9364249f274c020a216dbec3e3949e4ffb43af62",
+  "ref": "tmp/ranked-logs/rr2-4abf7d2",
+  "refMatches": 1438800,
+  "settings": {
+    "maxPicks": 1000,
+    "opponents": 48,
+    "seeds": 1,
+    "contextHosts": 6,
+    "genericHosts": 6,
+    "level": 50,
+    "ai": 4,
+    "maxTurns": 60
+  },
+  "counts": {
+    "setsInUniverse": 1153,
+    "targets": 141,
+    "battles": 374094,
+    "baselineBattles": 65614
+  },
+  "elapsedMin": 22.7
+}

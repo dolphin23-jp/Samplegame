@@ -1,0 +1,30 @@
+{
+  "pairs": 400,
+  "repsPerPair": 32,
+  "battles": 12800,
+  "replayIdentical": "320/320",
+  "pairsWithIdenticalResultEveryTime": 54,
+  "pairsDecisive_le10_or_ge90pct": 137,
+  "winrateHistogram_by10pct": [
+    58,
+    30,
+    33,
+    24,
+    31,
+    33,
+    30,
+    42,
+    40,
+    50,
+    29
+  ],
+  "avgDistinctTrioCombosPerPair": 3.31,
+  "avgDistinctTrajectoriesPerPair": 21.59,
+  "pairsWhereEveryGameDiffered": 22,
+  "sameStartStateGroups": 1189,
+  "sameStartStateIdenticalTurn1ActionsPct": 89.4,
+  "sameStartStateIdenticalTurn1DecisionsPct": 98.4,
+  "varianceTotal": 0.2482,
+  "varianceWithinPair": 0.1432,
+  "withinPairShareOfVariance": 0.577
+}

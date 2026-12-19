@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-19T13:58:36.579Z",
+  "generator": "tools/dev/sim_ranked_500.mts",
+  "git": {
+    "commit": "b8b59292b295685d55ce145f5318863333c0b794",
+    "branch": "claude/vibrant-dirac-k14rmd",
+    "dirty": true
+  },
+  "settings": {
+    "format": "6→3 single",
+    "level": 50,
+    "aiLevelA": 4,
+    "aiLevelB": 4,
+    "maxTurns": 60,
+    "pairing": "rr",
+    "reps": 2,
+    "strides": null,
+    "selectionRating": 1880,
+    "logLevel": "text"
+  },
+  "counts": {
+    "teams": 1200,
+    "matches": 1438800,
+    "winsA": 720172,
+    "winsB": 715963,
+    "draws": 2665,
+    "avgTurns": 10.57
+  },
+  "elapsedSec": 151.2,
+  "files": {
+    "teams.json": "teams",
+    "matches.csv": "per-match results",
+    "ratings.csv": "per-team results & ratings",
+    "battles": [
+      "battles/matches-00000000-00343999.jsonl.gz",
+      "battles/matches-00344000-00347924.jsonl.gz",
+      "battles/matches-00347925-00351849.jsonl.gz",
+      "battles/matches-00351850-00355774.jsonl.gz",
+      "battles/matches-00355775-00359699.jsonl.gz",
+      "battles/matches-00359700-00703699.jsonl.gz",
+      "battles/matches-00703700-00707624.jsonl.gz",
+      "battles/matches-00707625-00711549.jsonl.gz",
+      "battles/matches-00711550-00715474.jsonl.gz",
+      "battles/matches-00715475-00719399.jsonl.gz",
+      "battles/matches-00719400-01063399.jsonl.gz",
+      "battles/matches-01063400-01067324.jsonl.gz",
+      "battles/matches-01067325-01071249.jsonl.gz",
+      "battles/matches-01071250-01075174.jsonl.gz",
+      "battles/matches-01075175-01079099.jsonl.gz",
+      "battles/matches-01079100-01438799.jsonl.gz"
+    ]
+  }
+}
