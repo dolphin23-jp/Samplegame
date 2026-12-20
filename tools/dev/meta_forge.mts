@@ -447,7 +447,11 @@ async function main(): Promise<void> {
   interface Variant { parent: number; swaps: Swap[]; team: RankedOpponentTeam }
   const varPath = path.join(dir, 'variants.json');
   interface VarFile { variants: Variant[]; aggs: Agg[] }
-  const existingSigs = new Set(ALL.map((t) => t.team.map(setKey).sort().join('##')));
+  // 構築の 同一判定は tests/ranked.test.ts の「完全クローン構築なし」と 同じ キー（性格・customEvs を 含まない）。
+  // setKey（性格 込み）で 判定すると、性格だけ ちがう 構築が すりぬけて テストに 落ちる。
+  const teamSig = (ms: readonly RankedMember[]): string =>
+    ms.map((m) => `${m.species}|${m.ability}|${m.item}|${m.ev}|${[...m.moves].sort().join(',')}`).sort().join('##');
+  const existingSigs = new Set(ALL.filter((t) => !t.id.startsWith(`dsc_g${gen}_`)).map((t) => teamSig(t.team as unknown as RankedMember[])));
   const naturalRound = async (name: string, ids: number[], vs: Variant[], games: number, panel: number[], salt: number, aggs: Agg[]) => {
     const sched = makeSchedule(1, panel.length, salt);
     const jobsArr: number[] = [];
@@ -485,7 +489,7 @@ async function main(): Promise<void> {
       for (const s of swaps) team[s.slot] = C.cands[s.cand].member;
       if (new Set(team.map((m) => m.species)).size !== 6 || new Set(team.map((m) => m.item)).size !== 6) return;
       if (!teamPassesBasicSanity(team)) return;
-      const sig = team.map(setKey).sort().join('##');
+      const sig = teamSig(team);
       if (sigs.has(sig) || existingSigs.has(sig)) return;
       sigs.add(sig);
       variants.push({ parent, swaps, team: { ...p, id: `${p.id}+v${variants.length}`, team: team as unknown as RankedOpponentTeam['team'] } });
@@ -536,9 +540,20 @@ async function main(): Promise<void> {
     .sort((x, y) => meanOf(Cf.aggs[y]) - meanOf(Cf.aggs[x]) || x - y);
   const perParent = new Map<number, number>();
   const admitted: number[] = [];
+  const admittedSigs = new Set<string>();
+  // 同じ 6 種族の 構築は 全体で 6 つまで（tests/ranked.test.ts の 多様性 条件）。同種族の 型入れかえは 親と 同じ 顔ぶれに なるため。
+  const rosterOf = (ms: readonly { species: string }[]): string => ms.map((m) => m.species).sort().join('|');
+  const rosterCount = new Map<string, number>();
+  for (const t of ALL) if (!t.id.startsWith(`dsc_g${gen}_`)) rosterCount.set(rosterOf(t.team), (rosterCount.get(rosterOf(t.team)) ?? 0) + 1);
   for (const i of passing) {
     const p = V.variants[i].parent;
     if ((perParent.get(p) ?? 0) >= cfg.maxChildren) continue;
+    const sig = teamSig(V.variants[i].team.team as unknown as RankedMember[]);
+    if (existingSigs.has(sig) || admittedSigs.has(sig)) continue;
+    const roster = rosterOf(V.variants[i].team.team);
+    if ((rosterCount.get(roster) ?? 0) >= 6) continue;
+    rosterCount.set(roster, (rosterCount.get(roster) ?? 0) + 1);
+    admittedSigs.add(sig);
     perParent.set(p, (perParent.get(p) ?? 0) + 1);
     admitted.push(i);
   }
