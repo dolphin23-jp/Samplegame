@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-20T13:34:15.038Z",
+  "generator": "tools/dev/sim_ranked_500.mts",
+  "git": {
+    "commit": "6cfa444a475c829bf33d360a500dd695daff51d9",
+    "branch": "claude/vibrant-dirac-k14rmd",
+    "dirty": true
+  },
+  "settings": {
+    "format": "6→3 single",
+    "level": 50,
+    "aiLevelA": 4,
+    "aiLevelB": 4,
+    "maxTurns": 60,
+    "pairing": "rr",
+    "reps": 2,
+    "strides": null,
+    "selectionRating": 1880,
+    "logLevel": "summary"
+  },
+  "counts": {
+    "teams": 1623,
+    "matches": 2632506,
+    "winsA": 1317854,
+    "winsB": 1310196,
+    "draws": 4456,
+    "avgTurns": 10.33
+  },
+  "elapsedSec": 9332.8,
+  "files": {
+    "teams.json": "teams",
+    "matches.csv": "per-match results",
+    "ratings.csv": "per-team results & ratings",
+    "battles": []
+  }
+}

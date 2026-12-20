@@ -1,0 +1,830 @@
+variant,parent_id,parent_rating,swaps,screen_games,screen_delta_pct,screen_ci95,confirm_games,confirm_delta_pct,confirm_ci95,admitted_id
+0,ld_stall_23,1750,4:unryu→unryu#14728,1024,6.8,2.0,2048,3.0,1.6,dsc_g2_0093
+1,ld_stall_23,1750,4:unryu→unryu#14769,1024,8.2,2.4,2048,2.2,1.7,
+2,ld_stall_23,1750,4:unryu→unryu#14735,1024,9.3,2.7,2048,4.1,1.9,dsc_g2_0062
+3,dsc_g1_0032,1630,1:runemask→runemask#11243,1024,1.8,2.9,2048,-3.5,2.2,
+4,dsc_g1_0032,1630,1:runemask→runemask#11238,1024,0.2,0.8,,,,
+5,dsc_g1_0032,1630,1:runemask→runemask#11236,1024,0.0,0.7,,,,
+6,dsc_g1_0032,1630,1:runemask→runemask#11237,1024,-2.5,2.1,,,,
+7,dsc_g1_0032,1630,1:runemask→runemask#11243 5:nagakiba→nagakiba#9431,1024,6.3,3.4,2048,-3.9,2.6,
+8,dsc_g1_0220,1450,1:runemask→runemask#11243,1024,0.2,0.5,,,,
+9,dsc_g1_0220,1450,1:runemask→runemask#11238,1024,0.4,0.5,2048,0.1,0.1,
+10,dsc_g1_0220,1450,1:runemask→runemask#11237,1024,-0.8,1.1,,,,
+11,dsc_g1_0220,1450,1:runemask→runemask#11239,1024,0.2,0.5,,,,
+12,dsc_g1_0220,1450,1:runemask→runemask#11243 5:nagakiba→nagakiba#9423,1024,-2.2,2.2,,,,
+13,dsc_g1_0043,1610,1:runemask→runemask#11243,1024,0.9,3.0,,,,
+14,dsc_g1_0043,1610,1:runemask→runemask#11238,1024,0.3,1.0,,,,
+15,dsc_g1_0043,1610,1:runemask→runemask#11236,1024,-0.2,0.9,,,,
+16,dsc_g1_0043,1610,1:runemask→runemask#11237,1024,-2.8,2.3,,,,
+17,dsc_g1_0043,1610,1:runemask→runemask#11243 5:nagakiba→nagakiba#9431,1024,5.5,3.6,2048,-0.4,2.4,
+18,ld_challenger_012,1510,1:runemask→runemask#11243,1024,-2.9,2.8,,,,
+19,ld_challenger_012,1510,1:runemask→runemask#11238,1024,-2.4,1.0,,,,
+20,ld_challenger_012,1510,1:runemask→runemask#11237,1024,-10.4,2.3,,,,
+21,ld_challenger_012,1510,1:runemask→runemask#11239,1024,-1.9,1.0,,,,
+22,ld_challenger_012,1510,1:runemask→runemask#11243 4:yukiwatari→yukiwatari#16347,1024,-1.0,2.9,,,,
+23,tactic_redcard_setup,1640,0:mochihime→mochihime#8977,1024,0.0,0.0,,,,
+24,tactic_redcard_setup,1640,0:mochihime→mochihime#8946,1024,0.0,0.0,,,,
+25,ace_akitsuyu_dance,1630,5:mochihime→mochihime#8977,1024,1.1,0.8,2048,0.6,0.6,
+26,ace_akitsuyu_dance,1630,5:mochihime→mochihime#8946,1024,1.1,0.8,2048,0.4,0.6,
+27,ld_new_era_stan_11,1920,4:tsukumobina→tsukumobina#14435,1024,3.3,2.1,2048,-1.0,1.4,
+28,ld_new_era_stan_11,1920,4:tsukumobina→tsukumobina#14408,1024,3.3,2.0,2048,-1.1,1.3,
+29,ld_new_era_stan_11,1920,4:tsukumobina→tsukumobina#14456,1024,2.0,2.0,2048,-1.2,1.3,
+30,ld_new_era_stan_11,1920,4:tsukumobina→tsukumobina#14467,1024,1.9,1.0,2048,0.1,0.4,
+31,ld_mirror_036,1770,2:ashinami→ashinami#624,1024,0.9,1.2,2048,0.4,1.1,
+32,ld_mirror_036,1770,2:ashinami→ashinami#631,1024,0.2,1.0,,,,
+33,ld_mirror_036,1770,2:ashinami→ashinami#581,1024,-0.1,1.2,,,,
+34,ld_mirror_036,1770,2:ashinami→ashinami#611,1024,-1.1,0.8,,,,
+35,ld_mirror_036,1770,2:ashinami→ashinami#624 0:jaodori→jaodori#5225,1024,0.0,2.0,,,,
+36,sleeper_hauchiwa_mizusashi_volt,1730,5:ashinami→ashinami#624,1024,-0.1,0.2,,,,
+37,sleeper_hauchiwa_mizusashi_volt,1730,5:ashinami→ashinami#581,1024,-0.1,0.2,,,,
+38,sleeper_hauchiwa_mizusashi_volt,1730,5:ashinami→ashinami#611,1024,-0.1,0.2,,,,
+39,sleeper_hauchiwa_mizusashi_volt,1730,5:ashinami→ashinami#577,1024,-0.1,0.2,,,,
+40,ld_mirror_083,1750,2:ashinami→ashinami#624,1024,2.9,1.4,2048,2.1,1.0,dsc_g2_0121
+41,ld_mirror_083,1750,2:ashinami→ashinami#631,1024,2.0,1.3,2048,1.1,0.9,
+42,ld_mirror_083,1750,2:ashinami→ashinami#581,1024,3.6,1.6,2048,1.6,1.0,dsc_g2_0145
+43,ld_mirror_083,1750,2:ashinami→ashinami#611,1024,1.3,1.1,2048,1.2,0.8,
+44,ld_stan_11,1900,0:unryu→unryu#14727,1024,0.9,1.2,2048,-0.0,0.1,
+45,ld_stan_11,1900,0:unryu→unryu#14773,1024,1.0,0.6,2048,-0.0,0.1,
+46,ld_stan_11,1900,0:unryu→unryu#14771,1024,0.8,0.7,2048,-0.0,0.1,
+47,ld_stan_11,1900,0:unryu→unryu#14727 5:ginhime→ginhime#2497,1024,3.1,1.8,2048,-0.6,1.0,
+48,dsc_g1_0008,1640,1:taniwatari→taniwatari#13466,1024,1.7,1.2,2048,1.1,1.2,dsc_g2_0161
+49,dsc_g1_0074,1510,0:taniwatari→taniwatari#13466,1024,1.7,3.1,2048,5.5,2.4,dsc_g2_0034
+50,dsc_g1_0074,1510,1:hikeri→hikeri#3820,1024,3.9,2.8,2048,3.8,1.9,
+51,dsc_g1_0074,1510,1:hikeri→hikeri#3788,1024,1.1,2.8,,,,
+52,dsc_g1_0074,1510,1:hikeri→hikeri#3796,1024,3.1,2.8,2048,3.1,1.8,
+53,dsc_g1_0074,1510,0:taniwatari→taniwatari#13466 1:hikeri→hikeri#3820,1024,5.9,3.6,2048,8.1,2.7,dsc_g2_0016
+54,dsc_g1_0011,1610,1:taniwatari→taniwatari#13466,1024,4.3,1.8,2048,2.1,1.5,dsc_g2_0126
+55,ld_challenger_051,1520,1:taniwatari→taniwatari#13466,1024,3.1,2.2,2048,4.2,1.6,dsc_g2_0061
+56,ld_challenger_051,1520,1:taniwatari→taniwatari#13510,1024,-0.2,2.6,,,,
+57,dsc_g1_0105,1830,4:gurenou→gurenou#2776,1024,-3.2,3.0,,,,
+58,dsc_g1_0105,1830,4:gurenou→gurenou#2789,1024,1.4,3.0,,,,
+59,dsc_g1_0105,1830,1:kamakuran→kamakuran#6104,1024,-0.4,2.3,,,,
+60,ld_crit_contrary_02,1820,4:gurenou→gurenou#2776,1024,5.2,3.6,2048,7.5,2.6,
+61,ld_crit_contrary_02,1820,4:gurenou→gurenou#2802,1024,2.9,3.6,2048,8.7,2.6,dsc_g2_0014
+62,ld_crit_contrary_02,1820,4:gurenou→gurenou#2789,1024,2.1,3.1,2048,11.2,2.1,dsc_g2_0004
+63,sample_prankster_sasorion,2040,0:nuegami→nuegami#10240,1024,-5.8,2.3,,,,
+64,sample_prankster_sasorion,2040,0:nuegami→nuegami#10247,1024,-2.0,2.2,,,,
+65,sample_prankster_sasorion,2040,0:nuegami→nuegami#10246,1024,-5.4,2.0,,,,
+66,sample_prankster_sasorion,2040,0:nuegami→akagera#166,1024,-0.4,2.5,,,,
+67,sample_prankster_sasorion,2040,0:nuegami→nuegami#10240 1:sasorion→sasorion#11916,1024,-4.4,2.5,,,,
+68,ld_open_meta_09,2030,5:nuegami→nuegami#10240,1024,1.6,2.2,2048,2.1,1.9,dsc_g2_0122
+69,ld_open_meta_09,2030,5:nuegami→nuegami#10247,1024,2.4,2.1,2048,3.7,1.9,dsc_g2_0074
+70,ld_open_meta_09,2030,5:nuegami→nuegami#10246,1024,2.1,2.0,2048,0.6,1.8,
+71,dsc_g1_0203,1930,5:nuegami→nuegami#10240,1024,-0.5,2.7,,,,
+72,dsc_g1_0203,1930,5:nuegami→nuegami#10246,1024,-0.7,2.7,,,,
+73,ld_challenger_092,1400,2:sekihime→sekihime#12073,1024,3.9,2.0,2048,1.9,1.1,dsc_g2_0139
+74,ld_challenger_092,1400,2:sekihime→sekihime#12107,1024,0.7,2.0,,,,
+75,ld_challenger_092,1400,2:sekihime→sekihime#12072,1024,-1.5,2.6,,,,
+76,ld_challenger_092,1400,2:sekihime→sekihime#12073 3:kitaboshi→kitaboshi#7300,1024,8.8,2.6,2048,4.9,1.8,dsc_g2_0044
+77,ld_tr_21,1780,0:sekihime→sekihime#12073,1024,0.1,1.7,,,,
+78,ld_tr_21,1780,0:sekihime→sekihime#12107,1024,-1.3,1.9,,,,
+79,ld_tr_21,1780,1:jaodori→jaodori#5225,1024,-0.9,1.5,,,,
+80,ld_tr_21,1780,1:jaodori→jaodori#5215,1024,2.4,1.5,2048,-0.4,0.5,
+81,ld_tr_03,1660,0:sekihime→sekihime#12073,1024,3.3,1.3,2048,1.3,1.1,dsc_g2_0158
+82,ld_tr_03,1660,0:sekihime→sekihime#12107,1024,3.3,1.4,2048,0.5,1.1,
+83,dsc_g1_0027,1900,1:unryu→unryu#14772,1024,-0.4,2.2,,,,
+84,dsc_g1_0027,1900,1:unryu→unryu#14773,1024,-1.1,2.1,,,,
+85,dsc_g1_0027,1900,1:unryu→unryu#14759,1024,1.7,2.5,2048,3.9,2.0,dsc_g2_0069
+86,dsc_g1_0027,1900,1:unryu→unryu#14764 2:kagegatana→kagegatana#5586,1024,-0.5,1.9,,,,
+87,dsc_g1_0030,1880,1:unryu→unryu#14773,1024,0.0,2.3,,,,
+88,dsc_g1_0030,1880,1:unryu→unryu#14771,1024,-0.4,2.2,,,,
+89,dsc_g1_0030,1880,3:kagegatana→kagegatana#5602,1024,-1.2,1.3,,,,
+90,ld_antimeta_13,1710,0:hoshiryu→hoshiryu#4241,1024,-3.9,2.4,,,,
+91,ld_antimeta_13,1710,0:hoshiryu→hoshiryu#4266,1024,-2.1,2.8,,,,
+92,ld_antimeta_13,1710,0:hoshiryu→hoshiryu#4263,1024,0.7,1.9,,,,
+93,ld_antimeta_13,1710,0:hoshiryu→hoshiryu#4229,1024,-2.7,2.1,,,,
+94,ld_mirror_082,1650,1:hoshiryu→hoshiryu#4241,1024,-1.3,2.5,,,,
+95,ld_mirror_082,1650,1:hoshiryu→hoshiryu#4266,1024,1.4,2.4,2048,-7.7,2.1,
+96,ld_mirror_082,1650,1:hoshiryu→hoshiryu#4268,1024,-0.5,2.7,,,,
+97,ld_mirror_082,1650,1:hoshiryu→hoshiryu#4225,1024,2.3,2.0,2048,-3.2,1.8,
+98,ld_screens_07,1540,3:hoshiryu→hoshiryu#4241,1024,-0.6,2.1,,,,
+99,ld_screens_07,1540,3:hoshiryu→hoshiryu#4266,1024,-1.2,1.6,,,,
+100,ld_screens_07,1540,3:hoshiryu→hoshiryu#4263,1024,3.2,1.6,2048,-1.5,1.3,
+101,ld_screens_07,1540,3:hoshiryu→hoshiryu#4229,1024,0.9,1.4,2048,-0.9,1.2,
+102,sleeper_yamibi_gokousou_tamate,1750,0:yamibi→yamibi#15494,1024,2.4,1.9,2048,8.8,1.8,dsc_g2_0012
+103,sleeper_tamate_tenkuu_fortress,1690,2:yamibi→yamibi#15494,1024,3.3,2.8,2048,4.6,2.5,dsc_g2_0051
+104,ld_mirror_073,1620,0:yamibi→yamibi#15494,1024,2.1,2.4,2048,0.7,2.1,
+105,ld_mirror_073,1620,0:yamibi→yamibi#15509,1024,0.4,2.9,,,,
+106,ld_sun_10,1710,1:yamibi→yamibi#15494,1024,3.8,2.3,2048,-0.8,2.1,
+107,ld_sun_10,1710,1:yamibi→yamibi#15509,1024,-3.8,2.6,,,,
+108,dsc_g1_0221,1420,0:nuritsubushi→nuritsubushi#10329,1024,1.1,2.2,,,,
+109,dsc_g1_0221,1420,0:nuritsubushi→nuritsubushi#10273,1024,0.9,2.2,,,,
+110,dsc_g1_0221,1420,0:nuritsubushi→nuritsubushi#10322,1024,-0.2,0.5,,,,
+111,dsc_g1_0221,1420,0:nuritsubushi→nuritsubushi#10311,1024,0.1,0.3,,,,
+112,dsc_g1_0237,1410,3:nuritsubushi→nuritsubushi#10329,1024,-2.4,1.7,,,,
+113,dsc_g1_0237,1410,3:nuritsubushi→nuritsubushi#10322,1024,-6.3,2.1,,,,
+114,dsc_g1_0237,1410,3:nuritsubushi→nuritsubushi#10311,1024,-6.1,2.1,,,,
+115,dsc_g1_0237,1410,3:nuritsubushi→nuritsubushi#10324,1024,-6.1,2.1,,,,
+116,dsc_g1_0237,1410,3:nuritsubushi→nuritsubushi#10329 4:kaitou→kaitou#5894,1024,-2.0,1.9,,,,
+117,ld_challenger_016,1390,0:nuritsubushi→nuritsubushi#10329,1024,0.5,1.9,,,,
+118,ld_challenger_016,1390,0:nuritsubushi→nuritsubushi#10273,1024,-0.5,1.9,,,,
+119,ld_challenger_016,1390,0:nuritsubushi→nuritsubushi#10322,1024,0.0,0.5,,,,
+120,ld_challenger_016,1390,0:nuritsubushi→nuritsubushi#10311,1024,0.3,0.5,2048,-0.1,0.6,
+121,ld_crit_contrary_01,1830,2:tsukumobina→tsukumobina#14424,1024,13.5,2.6,2048,6.9,1.8,
+122,ld_crit_contrary_01,1830,2:tsukumobina→tsukumobina#14449,1024,10.6,2.5,2048,8.0,1.8,dsc_g2_0018
+123,ld_crit_contrary_01,1830,2:tsukumobina→tsukumobina#14444,1024,7.0,2.5,2048,8.1,1.7,dsc_g2_0017
+124,ld_crit_contrary_01,1830,2:tsukumobina→tsukumobina#14412,1024,5.4,2.4,2048,4.4,1.4,
+125,ld_crit_contrary_01,1830,2:tsukumobina→tsukumobina#14424 4:yatatori→yatatori#15689,1024,7.9,3.2,2048,3.7,2.1,
+126,dsc_g1_0034,1830,5:tsukumobina→tsukumobina#14424,1024,-2.5,2.4,,,,
+127,dsc_g1_0034,1830,5:tsukumobina→tsukumobina#14449,1024,-0.9,2.0,,,,
+128,dsc_g1_0034,1830,5:tsukumobina→tsukumobina#14444,1024,-1.7,1.8,,,,
+129,dsc_g1_0034,1830,5:tsukumobina→tsukumobina#14413,1024,0.0,2.0,,,,
+130,dsc_g1_0034,1830,5:tsukumobina→tsukumobina#14424 0:kuwamogu→kuwamogu#7958,1024,1.8,3.4,2048,-4.3,2.6,
+131,dsc_g1_0034,1830,5:tsukumobina→tsukumobina#14424 0:kuwamogu→kuwamogu#7958 1:akitsuyu→akitsuyu#264,1024,-0.6,3.7,,,,
+132,ld_cycle_15,1760,3:tsukumobina→tsukumobina#14424,1024,1.8,1.7,2048,2.6,1.1,dsc_g2_0106
+133,ld_cycle_15,1760,3:tsukumobina→tsukumobina#14412,1024,1.0,1.0,2048,-0.8,0.6,
+134,ld_tr_13,1750,0:kintsugi→kintsugi#7030,1024,0.0,0.0,,,,
+135,ld_tr_13,1750,0:kintsugi→kintsugi#6993,1024,0.0,0.0,,,,
+136,ld_tr_13,1750,0:kintsugi→kintsugi#7021,1024,0.0,0.0,,,,
+137,ld_tr_13,1750,0:kintsugi→kintsugi#7042,1024,0.0,0.0,,,,
+138,dsc_g1_0259,1530,1:kintsugi→kintsugi#7030,1024,3.2,2.4,2048,-1.1,1.5,
+139,dsc_g1_0259,1530,1:kintsugi→kintsugi#6993,1024,-1.3,2.4,,,,
+140,dsc_g1_0259,1530,1:kintsugi→kintsugi#7021,1024,2.0,2.3,2048,-0.4,1.5,
+141,dsc_g1_0259,1530,1:kintsugi→kintsugi#7042,1024,-1.4,2.2,,,,
+142,dsc_g1_0146,1510,1:kintsugi→kintsugi#7030,1024,-0.9,1.8,,,,
+143,dsc_g1_0146,1510,1:kintsugi→kintsugi#7021,1024,-1.8,1.9,,,,
+144,dsc_g1_0146,1510,3:sunagumo→sunagumo#13153,1024,5.8,2.9,2048,0.3,1.8,
+145,dsc_g1_0146,1510,1:kintsugi→kintsugi#7042,1024,-3.5,2.2,,,,
+146,dsc_g1_0146,1510,1:kintsugi→kintsugi#7030 3:sunagumo→sunagumo#13153,1024,8.3,3.2,2048,0.6,2.1,
+147,dsc_g1_0146,1510,1:kintsugi→kintsugi#7030 3:sunagumo→sunagumo#13153 5:tsukigane→tsukigane#14286,1024,9.7,3.2,2048,0.7,2.2,
+148,revenge_harukaze_hoshiryu_star,1600,1:hoshiryu→hoshiryu#4266,1024,3.4,1.9,2048,0.9,1.6,
+149,revenge_harukaze_hoshiryu_star,1600,1:hoshiryu→hoshiryu#4263,1024,4.6,2.2,2048,2.5,1.9,dsc_g2_0112
+150,revenge_harukaze_hoshiryu_star,1600,1:hoshiryu→hoshiryu#4246,1024,3.7,2.4,2048,2.4,2.0,
+151,dsc_g1_0215,1780,5:unryu→unryu#14773,1024,1.4,0.8,2048,0.8,0.6,
+152,dsc_g1_0215,1780,5:unryu→unryu#14771,1024,0.6,0.5,2048,0.2,0.6,
+153,dsc_g1_0215,1780,1:akagane→akagane#72,1024,5.9,2.7,2048,8.0,2.2,dsc_g2_0019
+154,dsc_g1_0215,1780,1:akagane→akagane#68,1024,7.0,2.7,2048,9.4,2.2,dsc_g2_0011
+155,dsc_g1_0215,1780,5:unryu→unryu#14773 1:akagane→akagane#72,1024,7.9,2.8,2048,7.8,2.2,
+156,ld_gravity_14,1800,0:banjaku→minawa#8624,1024,4.3,3.5,2048,0.5,2.7,
+157,dsc_g1_0144,1650,5:banjaku→banjaku#876,1024,0.1,0.2,,,,
+158,dsc_g1_0144,1650,5:banjaku→banjaku#862,1024,-0.1,0.3,,,,
+159,dsc_g1_0260,1580,4:hyoudoku→hyoudoku#4486,1024,4.8,2.0,2048,1.0,0.9,
+160,dsc_g1_0260,1580,4:hyoudoku→hyoudoku#4502,1024,1.0,1.0,2048,-0.5,0.6,
+161,dsc_g1_0260,1580,4:hyoudoku→hyoudoku#4491,1024,2.0,1.1,2048,-0.6,0.6,
+162,dsc_g1_0260,1580,4:hyoudoku→hyoudoku#4480,1024,1.7,1.3,2048,0.6,0.6,
+163,dsc_g1_0102,1500,2:hyoudoku→hyoudoku#4486,1024,8.4,2.2,2048,2.6,1.4,dsc_g2_0104
+164,dsc_g1_0102,1500,2:hyoudoku→hyoudoku#4502,1024,1.5,2.2,2048,0.7,1.6,
+165,dsc_g1_0102,1500,2:hyoudoku→hyoudoku#4491,1024,0.4,2.4,,,,
+166,dsc_g1_0102,1500,2:hyoudoku→hyoudoku#4476,1024,3.5,2.4,2048,0.4,1.6,
+167,ld_challenger_062,1530,4:hyoudoku→hyoudoku#4486,1024,6.4,2.0,2048,3.3,0.9,dsc_g2_0083
+168,ld_challenger_062,1530,4:hyoudoku→hyoudoku#4502,1024,1.4,1.9,2048,1.5,0.9,dsc_g2_0151
+169,ld_challenger_062,1530,4:hyoudoku→hyoudoku#4491,1024,2.0,2.0,2048,1.2,0.9,
+170,ld_challenger_062,1530,4:hyoudoku→hyoudoku#4476,1024,0.4,1.9,,,,
+171,ld_apex_offense_079,1850,5:enzan→enzan#1878,1024,4.5,2.7,2048,2.9,2.1,dsc_g2_0094
+172,dsc_g1_0191,1740,0:kazamidori→kazamidori#6594,1024,4.5,1.8,2048,2.3,1.2,dsc_g2_0119
+173,dsc_g1_0191,1740,0:kazamidori→kazamidori#6583,1024,4.7,1.9,2048,2.9,1.2,dsc_g2_0095
+174,dsc_g1_0191,1740,4:tsurugiuo→tsurugiuo#14650,1024,-0.6,2.1,,,,
+175,dsc_g1_0191,1740,0:kazamidori→kazamidori#6594 4:tsurugiuo→tsurugiuo#14650,1024,3.3,2.6,2048,1.0,1.7,
+176,dsc_g1_0092,1730,0:kazamidori→kazamidori#6594,1024,-1.0,1.8,,,,
+177,dsc_g1_0092,1730,0:kazamidori→kazamidori#6583,1024,0.2,1.9,,,,
+178,dsc_g1_0092,1730,4:tsurugiuo→tsurugiuo#14650,1024,3.8,2.3,2048,1.0,1.5,
+179,dsc_g1_0092,1730,0:kazamidori→kazamidori#6594 4:tsurugiuo→tsurugiuo#14650,1024,2.8,2.6,2048,3.5,1.8,dsc_g2_0081
+180,pivot_voltturn,1690,0:kazamidori→kazamidori#6594,1024,4.3,2.1,2048,1.5,1.2,
+181,pivot_voltturn,1690,0:kazamidori→kazamidori#6583,1024,4.0,2.1,2048,1.4,1.2,
+182,ld_snow_36,1840,5:shinkaiou→shinkaiou#12599,1024,5.0,2.0,2048,0.8,1.2,
+183,ld_snow_36,1840,2:suiryuu→suiryuu#13021,1024,2.3,2.6,2048,4.3,1.9,
+184,ld_snow_36,1840,0:ginsetsu→ginsetsu#2556,1024,2.5,2.2,2048,1.9,1.1,
+185,ld_snow_36,1840,2:suiryuu→suiryuu#13011,1024,7.4,2.7,2048,6.2,1.7,dsc_g2_0028
+186,ld_snow_36,1840,5:shinkaiou→shinkaiou#12599 2:suiryuu→suiryuu#13021,1024,5.6,2.8,2048,4.9,1.9,dsc_g2_0045
+187,ld_snow_36,1840,5:shinkaiou→shinkaiou#12599 2:suiryuu→suiryuu#13021 0:ginsetsu→ginsetsu#2556,1024,5.6,3.1,2048,3.2,2.1,
+188,dsc_g1_0200,1810,4:hoshiryu→hoshiryu#4263,1024,-6.3,2.3,,,,
+189,dsc_g1_0200,1810,4:hoshiryu→hoshiryu#4229,1024,-2.1,1.4,,,,
+190,dsc_g1_0200,1810,1:kuwamogu→kuwamogu#7958,1024,0.4,2.2,,,,
+191,dsc_g1_0200,1810,4:hoshiryu→hoshiryu#4246,1024,-5.5,2.6,,,,
+192,dsc_g1_0200,1810,4:hoshiryu→hoshiryu#4263 1:kuwamogu→kuwamogu#7958,1024,-5.5,2.9,,,,
+193,dsc_g1_0151,1810,2:tsukumobina→tsukumobina#14449,1024,-0.2,0.5,,,,
+194,dsc_g1_0151,1810,2:tsukumobina→tsukumobina#14444,1024,-0.4,1.4,,,,
+195,dsc_g1_0151,1810,2:tsukumobina→tsukumobina#14470,1024,1.1,1.2,2048,-0.0,1.1,
+196,dsc_g1_0151,1810,2:tsukumobina→tsukumobina#14417,1024,-2.6,2.3,,,,
+197,dsc_g1_0151,1810,2:tsukumobina→tsukumobina#14449 4:borudogu→borudogu#987,1024,3.2,3.2,2048,3.8,2.0,
+198,ld_challenger_091,1420,1:yuukage→yuukage#16451,1024,1.2,1.3,2048,-0.5,0.8,
+199,ld_challenger_091,1420,1:yuukage→yuukage#16469,1024,1.9,1.5,2048,-1.4,0.9,
+200,ld_challenger_091,1420,1:yuukage→yuukage#16479,1024,2.4,1.6,2048,-1.4,1.0,
+201,ld_challenger_091,1420,1:yuukage→yuukage#16492,1024,2.3,1.5,2048,-1.4,0.9,
+202,dsc_g1_0187,1360,1:yuukage→yuukage#16451,1024,4.2,2.8,2048,2.0,2.0,
+203,dsc_g1_0187,1360,1:yuukage→yuukage#16469,1024,6.7,2.8,2048,2.4,2.0,
+204,dsc_g1_0187,1360,1:yuukage→yuukage#16479,1024,5.5,2.7,2048,3.1,2.0,dsc_g2_0090
+205,dsc_g1_0187,1360,1:yuukage→yuukage#16492,1024,5.6,2.7,2048,2.5,2.0,dsc_g2_0109
+206,ld_challenger_010,1350,1:yuukage→yuukage#16451,1024,-3.4,2.0,,,,
+207,ld_challenger_010,1350,1:yuukage→yuukage#16469,1024,0.0,2.1,,,,
+208,ld_challenger_010,1350,1:yuukage→yuukage#16479,1024,1.3,2.1,2048,0.3,1.4,
+209,ld_challenger_010,1350,1:yuukage→yuukage#16492,1024,0.9,2.1,,,,
+210,ld_challenger_010,1350,1:yuukage→yuukage#16451 2:kamenko→kamenko#6230,1024,-1.0,2.6,,,,
+211,ld_challenger_072,1350,1:yuukage→yuukage#16451,1024,4.4,2.5,2048,1.8,1.8,dsc_g2_0142
+212,ld_stall_24,1510,3:banjaku→banjaku#852,1024,1.3,2.7,,,,
+213,ld_overload_26,1710,0:enryuu→enryuu#1801,1024,3.5,3.2,2048,10.1,2.4,dsc_g2_0007
+214,ld_overload_26,1710,0:enryuu→enryuu#1767,1024,0.7,2.3,,,,
+215,ld_apex_weather_092,1940,2:akemiko→akemiko#240,1024,4.0,1.6,2048,6.1,1.3,dsc_g2_0029
+216,ld_apex_weather_092,1940,4:oboromusha→oboromusha#10365,1024,1.4,1.2,2048,1.3,0.8,
+217,ld_apex_weather_092,1940,2:akemiko→akemiko#240 5:nuegami→nuegami#10216 4:oboromusha→oboromusha#10365,1024,6.5,2.1,2048,7.2,1.5,dsc_g2_0024
+218,ld_challenger_030,1350,2:yuukage→yuukage#16469,1024,1.2,1.9,2048,-0.1,0.8,
+219,ld_challenger_030,1350,2:yuukage→yuukage#16479,1024,2.0,1.8,2048,-0.3,0.8,
+220,ld_challenger_030,1350,2:yuukage→yuukage#16492,1024,1.5,1.9,2048,-0.3,0.8,
+221,ld_challenger_030,1350,2:yuukage→yuukage#16483,1024,1.0,1.9,2048,-0.2,0.8,
+222,ld_challenger_033,1350,5:runemask→runemask#11236,1024,0.1,1.0,,,,
+223,ld_challenger_033,1350,5:runemask→runemask#11228,1024,-1.2,0.9,,,,
+224,ld_challenger_033,1350,5:runemask→runemask#11270,1024,-3.2,2.4,,,,
+225,ld_challenger_033,1350,3:kodairyu→kodairyu#7365,1024,-1.1,2.5,,,,
+226,ld_challenger_033,1350,5:runemask→runemask#11236 3:kodairyu→kodairyu#7365,1024,-0.7,2.5,,,,
+227,dsc_g1_0054,1970,5:nuegami→nuegami#10247,1024,-0.7,2.4,,,,
+228,dsc_g1_0054,1970,4:oboromusha→oboromusha#10365,1024,3.7,1.6,2048,0.8,0.8,
+229,dsc_g1_0054,1970,5:nuegami→nuegami#10247 4:oboromusha→oboromusha#10365,1024,2.5,2.7,2048,-1.8,1.9,
+230,ld_new_era_bulk_13,1960,1:torikabu→iwamori#5157,1024,-4.6,3.5,,,,
+231,ld_stall_11,1850,0:mochihime→mochihime#8970,1024,-4.0,2.4,,,,
+232,ld_stall_11,1850,0:mochihime→mochihime#8984,1024,-1.4,1.9,,,,
+233,ld_stall_11,1850,4:sunahayate→sunahayate#13203,1024,2.3,2.7,2048,2.5,2.1,dsc_g2_0113
+234,ld_stall_11,1850,0:mochihime→yamidoku#15595,1024,-0.9,3.1,,,,
+235,ld_stall_11,1850,0:mochihime→mochihime#8970 4:sunahayate→sunahayate#13203,1024,-0.8,3.2,,,,
+236,ld_stall_11,1850,0:mochihime→mochihime#8970 4:sunahayate→sunahayate#13203 5:kagurabi→kagurabi#5806,1024,3.6,3.5,2048,5.4,2.6,dsc_g2_0036
+237,dsc_g1_0226,1720,0:mochihime→mochihime#8970,1024,1.6,0.9,2048,2.0,0.8,dsc_g2_0129
+238,dsc_g1_0226,1720,0:mochihime→mochihime#8984,1024,1.6,0.9,2048,2.0,0.8,dsc_g2_0132
+239,dsc_g1_0245,1710,0:mochihime→mochihime#8970,1024,-1.1,1.8,,,,
+240,dsc_g1_0245,1710,0:mochihime→mochihime#8984,1024,-0.6,1.8,,,,
+241,dsc_g1_0245,1710,2:ibaragane→ibaragane#4831,1024,1.8,3.0,2048,0.2,2.3,
+242,dsc_g1_0245,1710,0:mochihime→mochihime#8970 2:ibaragane→ibaragane#4831,1024,0.2,3.3,,,,
+243,dsc_g1_0174,1680,1:tonboryu→tonboryu#13805,1024,-0.3,2.5,,,,
+244,dsc_g1_0174,1680,1:tonboryu→tonboryu#13807,1024,1.0,2.6,,,,
+245,dsc_g1_0174,1680,1:tonboryu→tonboryu#13813,1024,0.8,2.5,,,,
+246,dsc_g1_0174,1680,1:tonboryu→tonboryu#13773,1024,1.0,2.6,,,,
+247,dsc_g1_0109,1630,5:tonboryu→tonboryu#13805,1024,-0.2,2.4,,,,
+248,dsc_g1_0109,1630,5:tonboryu→tonboryu#13807,1024,-2.0,2.6,,,,
+249,dsc_g1_0109,1630,5:tonboryu→tonboryu#13813,1024,4.1,2.4,2048,3.1,1.7,
+250,dsc_g1_0109,1630,5:tonboryu→tonboryu#13773,1024,4.4,2.5,2048,3.4,1.8,
+251,dsc_g1_0109,1630,5:tonboryu→tonboryu#13805 2:tekkougyo→tekkougyo#13638,1024,2.8,3.1,2048,9.5,2.3,dsc_g2_0009
+252,dsc_g1_0109,1630,5:tonboryu→tonboryu#13805 2:tekkougyo→tekkougyo#13638 1:hakuunseki→hakuunseki#2936,1024,5.1,3.4,2048,9.5,2.5,dsc_g2_0010
+253,dsc_g1_0078,1570,5:tonboryu→tonboryu#13805,1024,1.2,1.6,2048,1.5,0.8,dsc_g2_0148
+254,dsc_g1_0078,1570,5:tonboryu→tonboryu#13807,1024,-1.6,2.3,,,,
+255,dsc_g1_0078,1570,5:tonboryu→tonboryu#13831,1024,2.1,1.8,2048,1.6,1.0,dsc_g2_0147
+256,dsc_g1_0078,1570,5:tonboryu→tonboryu#13779,1024,0.5,1.7,,,,
+257,dsc_g1_0078,1570,5:tonboryu→tonboryu#13805 1:shiokaze→shiokaze#12708,1024,3.2,3.5,2048,-0.2,2.1,
+258,dsc_g1_0137,1600,4:kanatokage→kanatokage#6485,1024,3.5,2.4,2048,1.1,1.9,
+259,dsc_g1_0137,1600,3:abekobe→abekobe#30,1024,0.6,0.8,2048,0.1,0.8,
+260,dsc_g1_0137,1600,4:kanatokage→kanatokage#6485 3:abekobe→abekobe#30,1024,4.5,2.4,2048,1.6,2.0,
+261,dsc_g1_0003,1560,2:kanatokage→kanatokage#6485,1024,0.7,2.0,,,,
+262,dsc_g1_0003,1560,3:hikeri→hikeri#3788,1024,-0.2,2.7,,,,
+263,dsc_g1_0003,1560,3:hikeri→hikeri#3796,1024,1.1,2.0,2048,3.7,1.4,dsc_g2_0075
+264,dsc_g1_0003,1560,2:kanatokage→kanatokage#6485 3:hikeri→hikeri#3820 5:furappe→furappe#2175,1024,-2.5,3.4,,,,
+265,ld_challenger_100,1550,2:kanatokage→kanatokage#6485,1024,4.1,2.8,2048,5.6,1.8,dsc_g2_0033
+266,ld_challenger_100,1550,2:kanatokage→kanatokage#6477,1024,3.3,2.7,2048,1.2,1.8,
+267,ld_challenger_036,1540,3:abekobe→abekobe#30,1024,0.6,0.9,2048,0.7,0.7,
+268,ld_challenger_021,1400,0:kirizou→kirizou#7243,1024,10.2,3.0,2048,3.2,2.1,dsc_g2_0089
+269,ld_challenger_021,1400,0:kirizou→kirizou#7207,1024,2.2,2.7,2048,1.7,1.9,
+270,ld_challenger_021,1400,1:ginyoku→ginyoku#2642,1024,0.1,2.0,,,,
+271,ld_challenger_021,1400,0:kirizou→kirizou#7243 1:ginyoku→ginyoku#2642,1024,8.3,3.4,2048,5.3,2.2,dsc_g2_0037
+272,ld_challenger_013,1480,3:kirizou→kirizou#7243,1024,5.2,2.9,2048,4.8,2.1,dsc_g2_0046
+273,ld_challenger_013,1480,1:kamenko→kamenko#6230,1024,-0.9,0.7,,,,
+274,ld_challenger_013,1480,1:kamenko→kamenko#6201,1024,-2.8,1.7,,,,
+275,ld_challenger_013,1480,5:ayatori→ayatori#640,1024,0.9,1.5,2048,0.7,1.2,
+276,ld_challenger_013,1480,3:kirizou→kirizou#7243 1:kamenko→kamenko#6230,1024,4.6,2.9,2048,4.2,2.1,dsc_g2_0057
+277,dsc_g1_0140,1780,3:tsukumobina→tsukumobina#14412,1024,0.2,0.9,,,,
+278,dsc_g1_0140,1780,3:tsukumobina→tsukumobina#14413,1024,0.2,0.6,,,,
+279,dsc_g1_0140,1780,3:tsukumobina→tsukumobina#14470,1024,0.2,0.8,,,,
+280,ld_snow_15,1640,4:yatatori→yatatori#15706,1024,0.1,0.8,,,,
+281,ld_new_era_stan_34,1910,4:gurenou→gurenou#2802,1024,5.2,2.6,2048,10.8,2.3,dsc_g2_0006
+282,ld_new_era_stan_34,1910,4:gurenou→gurenou#2781,1024,0.6,2.1,,,,
+283,ld_new_era_stan_34,1910,0:sunahayate→sunahayate#13203,1024,-2.1,2.7,,,,
+284,ld_new_era_stan_34,1910,4:gurenou→gurenou#2802 0:sunahayate→sunahayate#13203,1024,4.7,3.3,2048,4.3,2.6,dsc_g2_0056
+285,dsc_g1_0039,1870,4:gurenou→gurenou#2802,1024,-2.5,2.9,,,,
+286,dsc_g1_0072,1840,4:gurenou→gurenou#2802,1024,2.6,3.4,2048,10.7,2.5,
+287,dsc_g1_0072,1840,4:gurenou→gurenou#2789,1024,0.8,3.1,,,,
+288,dsc_g1_0072,1840,2:chisouryuu→chisouryuu#1129,1024,-0.7,1.4,,,,
+289,dsc_g1_0072,1840,4:gurenou→gurenou#2805,1024,-2.9,3.4,,,,
+290,dsc_g1_0072,1840,4:gurenou→gurenou#2802 2:chisouryuu→chisouryuu#1129,1024,4.2,3.4,2048,11.1,2.6,dsc_g2_0005
+291,dsc_g1_0072,1840,4:gurenou→gurenou#2802 2:chisouryuu→chisouryuu#1129 1:nagiuta→nagiuta#9489,1024,4.3,3.3,2048,11.8,2.6,dsc_g2_0001
+292,ld_sand_04,1770,4:hoshiryu→hoshiryu#4229,1024,-3.1,1.3,,,,
+293,ld_sand_04,1770,4:hoshiryu→hoshiryu#4268,1024,-3.5,2.3,,,,
+294,ld_sand_04,1770,1:kuwamogu→kuwamogu#7958,1024,2.9,2.3,2048,0.3,1.6,
+295,ld_sand_04,1770,1:kuwamogu→kuwamogu#7995,1024,2.5,2.3,2048,1.8,1.6,dsc_g2_0143
+296,ld_sand_04,1770,4:hoshiryu→hoshiryu#4229 1:kuwamogu→kuwamogu#7958,1024,-0.1,2.5,,,,
+297,ld_ho_30,1700,1:tokowaka→tokowaka#13743,1024,1.3,1.0,2048,1.1,1.0,dsc_g2_0162
+298,ld_ho_30,1700,1:tokowaka→tokowaka#13760,1024,1.1,1.1,2048,1.2,0.9,dsc_g2_0159
+299,dsc_g1_0201,1700,1:tokowaka→tokowaka#13743,1024,-0.2,0.7,,,,
+300,dsc_g1_0201,1700,1:tokowaka→tokowaka#13760,1024,-0.2,0.7,,,,
+301,dsc_g1_0104,1690,2:tokowaka→tokowaka#13743,1024,0.7,0.7,2048,0.3,0.5,
+302,dsc_g1_0104,1690,2:tokowaka→tokowaka#13760,1024,0.6,0.9,2048,0.6,0.6,
+303,dsc_g1_0104,1690,0:suiryuu→suiryuu#13021,1024,-3.4,2.6,,,,
+304,dsc_g1_0104,1690,0:suiryuu→suiryuu#13011,1024,-0.6,0.7,,,,
+305,dsc_g1_0104,1690,2:tokowaka→tokowaka#13743 0:suiryuu→suiryuu#13021,1024,-2.8,2.7,,,,
+306,dsc_g1_0111,1690,1:tokowaka→tokowaka#13743,1024,-0.2,0.6,,,,
+307,ld_rain_04,1580,1:tonboryu→tonboryu#13813,1024,5.7,2.5,2048,2.2,1.8,dsc_g2_0120
+308,ld_rain_04,1580,1:tonboryu→tonboryu#13773,1024,4.6,2.5,2048,1.8,1.9,
+309,ld_rain_04,1580,1:tonboryu→tonboryu#13821,1024,6.2,2.5,2048,4.2,1.7,dsc_g2_0060
+310,ld_disrupt_14,1910,2:shinkaiou→shinkaiou#12569,1024,3.0,2.2,2048,-0.1,1.8,
+311,sample_switch_tr,1880,0:sekihime→sekihime#12072,1024,0.3,1.0,,,,
+312,sample_switch_tr,1880,0:sekihime→sekihime#12105,1024,-2.0,1.4,,,,
+313,ld_challenger_047,1430,5:hikeri→hikeri#3820,1024,5.3,2.2,2048,4.6,1.8,dsc_g2_0049
+314,ld_challenger_047,1430,5:hikeri→hikeri#3788,1024,2.8,2.5,2048,3.2,1.8,
+315,ld_challenger_047,1430,5:hikeri→hikeri#3796,1024,5.6,2.3,2048,4.1,1.8,dsc_g2_0065
+316,dsc_g1_0013,1520,3:hikeri→hikeri#3788,1024,1.6,3.0,2048,1.9,2.1,dsc_g2_0140
+317,dsc_g1_0013,1520,3:hikeri→hikeri#3796,1024,3.0,1.9,2048,4.0,1.4,dsc_g2_0066
+318,dsc_g1_0013,1520,5:furappe→furappe#2175,1024,-5.8,3.0,,,,
+319,ld_crit_contrary_04,1650,5:banjaku→banjaku#835,1024,1.0,2.1,,,,
+320,ld_crit_contrary_04,1650,5:banjaku→banjaku#857,1024,2.0,2.1,2048,2.6,1.6,dsc_g2_0105
+321,ld_crit_contrary_04,1650,5:banjaku→banjaku#821,1024,1.3,2.1,2048,0.6,1.6,
+322,ld_challenger_003,1350,4:nebukuro→nebukuro#9806,1024,0.2,0.6,,,,
+323,ld_challenger_004,1350,2:nebukuro→nebukuro#9806,1024,0.0,0.0,,,,
+324,ld_challenger_004,1350,5:hyougajika→hyougajika#4636,1024,2.2,1.4,2048,2.0,0.8,dsc_g2_0134
+325,ld_challenger_004,1350,2:nebukuro→nebukuro#9806 5:hyougajika→hyougajika#4636,1024,2.2,1.4,2048,1.9,0.8,dsc_g2_0136
+326,ld_challenger_023,1350,4:nebukuro→nebukuro#9806,1024,0.0,0.0,,,,
+327,ld_challenger_032,1350,0:nebukuro→nebukuro#9806,1024,0.1,0.2,,,,
+328,ld_challenger_032,1350,3:daikyou→daikyou#1275,1024,3.0,1.1,2048,0.3,0.2,
+329,ld_challenger_032,1350,3:daikyou→daikyou#1264,1024,2.1,1.0,2048,0.2,0.2,
+330,ld_challenger_032,1350,0:nebukuro→nebukuro#9806 3:daikyou→daikyou#1275,1024,3.1,1.1,2048,0.3,0.5,
+331,ld_challenger_032,1350,0:nebukuro→nebukuro#9806 3:daikyou→daikyou#1275 2:sumougaeru→sumougaeru#13108,1024,4.4,2.6,2048,4.1,1.6,dsc_g2_0063
+332,dsc_g1_0266,1900,0:sekihime→sekihime#12072,1024,2.6,1.2,2048,0.0,0.2,
+333,dsc_g1_0266,1900,0:sekihime→sekihime#12105,1024,1.0,0.9,2048,-0.4,0.4,
+334,dsc_g1_0266,1900,0:sekihime→sekihime#12069,1024,0.5,0.9,2048,0.0,0.2,
+335,dsc_g1_0266,1900,0:sekihime→sekihime#12070,1024,0.9,1.0,2048,0.3,0.5,
+336,ld_tr_04,1770,0:sekihime→sekihime#12072,1024,2.3,2.2,2048,1.2,1.4,
+337,ld_tr_04,1770,0:sekihime→sekihime#12105,1024,6.5,2.4,2048,-0.3,1.6,
+338,ld_tr_04,1770,0:sekihime→sekihime#12069,1024,6.5,2.4,2048,2.7,1.7,dsc_g2_0103
+339,ld_tr_04,1770,0:sekihime→sekihime#12070,1024,5.2,2.4,2048,-0.0,1.6,
+340,ld_tr_04,1770,0:sekihime→sekihime#12072 1:kokeyama→kokeyama#7551,1024,2.5,3.0,2048,2.9,2.1,dsc_g2_0097
+341,ld_apex_weather_100,1870,4:kagegatana→kagegatana#5559,1024,0.0,0.0,,,,
+342,ld_apex_weather_100,1870,4:kagegatana→kagegatana#5586,1024,0.0,0.0,,,,
+343,ld_apex_weather_100,1870,2:hoshiyomi→hoshiyomi#4288,1024,0.0,0.0,,,,
+344,dsc_g1_0080,1920,4:kokuyou→kokuyou#7613,1024,-4.1,2.8,,,,
+345,ld_new_era_stan_23,1880,4:kokuyou→kokuyou#7598,1024,-1.4,2.4,,,,
+346,ld_new_era_stan_23,1880,4:kokuyou→kokuyou#7613,1024,-7.0,3.3,,,,
+347,ld_apex_weather_095,1800,0:kokuyou→kokuyou#7598,1024,1.5,2.7,2048,4.4,1.9,dsc_g2_0053
+348,ld_apex_weather_095,1800,0:kokuyou→kokuyou#7613,1024,-1.6,3.0,,,,
+349,dsc_g1_0168,1960,1:kagegatana→kagegatana#5610,1024,-1.4,1.5,,,,
+350,dsc_g1_0168,1960,4:shimakujira→shimakujira#12445,1024,-0.2,2.3,,,,
+351,dsc_g1_0168,1960,1:kagegatana→kagegatana#5570,1024,3.9,1.4,2048,1.5,0.7,dsc_g2_0152
+352,dsc_g1_0168,1960,1:kagegatana→kagegatana#5610 4:shimakujira→shimakujira#12445,1024,-1.0,2.6,,,,
+353,ld_open_meta_28,1920,1:kagegatana→kagegatana#5610,1024,1.2,1.7,2048,0.7,1.3,
+354,ld_open_meta_28,1920,1:kagegatana→kagegatana#5586,1024,0.3,0.8,,,,
+355,ld_open_meta_28,1920,1:kagegatana→kagegatana#5570,1024,-1.2,1.0,,,,
+356,ld_apex_cycle_061,1900,4:kagegatana→kagegatana#5610,1024,2.1,1.6,2048,-0.1,1.2,
+357,ld_apex_cycle_061,1900,4:kagegatana→kagegatana#5586,1024,-0.1,0.2,,,,
+358,ld_apex_cycle_061,1900,4:kagegatana→kagegatana#5570,1024,0.0,0.0,,,,
+359,dsc_g1_0020,1560,0:sunagumo→sunagumo#13153,1024,2.9,3.0,2048,6.1,2.1,dsc_g2_0030
+360,dsc_g1_0020,1560,0:sunagumo→sunagumo#13155,1024,0.4,2.5,,,,
+361,dsc_g1_0020,1560,0:sunagumo→sunagumo#13187,1024,1.0,2.8,,,,
+362,dsc_g1_0020,1560,0:sunagumo→sunagumo#13130,1024,-0.6,3.0,,,,
+363,dsc_g1_0031,1560,3:sunagumo→sunagumo#13153,1024,6.5,2.5,2048,2.4,1.6,dsc_g2_0114
+364,dsc_g1_0031,1560,3:sunagumo→sunagumo#13155,1024,2.0,2.3,2048,1.1,1.5,
+365,dsc_g1_0031,1560,3:sunagumo→sunagumo#13187,1024,3.5,2.5,2048,-0.0,1.6,
+366,dsc_g1_0031,1560,3:sunagumo→sunagumo#13130,1024,5.5,2.6,2048,1.0,1.6,
+367,dsc_g1_0118,1550,4:kazamidori→kazamidori#6583,1024,-3.5,1.8,,,,
+368,ld_poison_rust_09,1840,0:sabiwaka→karakurimaru#6513,1024,-0.8,2.3,,,,
+369,ld_poison_rust_09,1840,0:sabiwaka→iwamori#5157,1024,0.9,3.0,,,,
+370,ld_challenger_009,1550,3:daikyou→daikyou#1275,1024,0.4,0.8,,,,
+371,ld_challenger_009,1550,3:daikyou→daikyou#1264,1024,0.7,0.5,2048,0.4,0.5,
+372,ld_challenger_009,1550,5:ikariika→ikariika#4948,1024,-0.8,1.8,,,,
+373,ld_challenger_009,1550,0:kazebukuro→kazebukuro#6619,1024,2.3,2.3,2048,1.4,1.4,dsc_g2_0153
+374,ld_challenger_009,1550,3:daikyou→daikyou#1275 5:ikariika→ikariika#4948,1024,-0.1,1.9,,,,
+375,ld_challenger_009,1550,3:daikyou→daikyou#1275 5:ikariika→ikariika#4948 0:kazebukuro→kazebukuro#6619,1024,3.0,2.7,2048,7.8,2.0,dsc_g2_0021
+376,ld_challenger_011,1350,3:daikyou→daikyou#1275,1024,1.0,0.8,2048,3.3,1.0,dsc_g2_0085
+377,ld_challenger_011,1350,3:daikyou→daikyou#1264,1024,0.6,0.7,2048,0.9,0.8,
+378,ld_challenger_011,1350,3:daikyou→daikyou#1281,1024,1.9,1.0,2048,2.1,0.9,dsc_g2_0123
+379,ld_challenger_043,1350,0:daikyou→daikyou#1275,1024,2.1,1.4,2048,0.8,0.9,
+380,ld_challenger_043,1350,0:daikyou→daikyou#1264,1024,1.8,1.2,2048,0.2,0.7,
+381,ld_challenger_043,1350,0:daikyou→daikyou#1310,1024,1.7,1.2,2048,0.6,0.7,
+382,ld_challenger_043,1350,0:daikyou→daikyou#1261,1024,2.5,1.9,2048,3.2,1.1,dsc_g2_0088
+383,ld_challenger_043,1350,0:daikyou→daikyou#1275 3:ginyoku→ginyoku#2589,1024,6.3,2.4,2048,1.1,1.5,
+384,dsc_g1_0036,1830,0:kuwamogu→kuwamogu#7958,1024,-0.3,2.8,,,,
+385,dsc_g1_0036,1830,0:kuwamogu→kuwamogu#7995,1024,-0.1,2.7,,,,
+386,dsc_g1_0036,1830,0:kuwamogu→kuwamogu#7961,1024,-1.7,2.7,,,,
+387,dsc_g1_0036,1830,0:kuwamogu→kuwamogu#7938,1024,0.2,2.7,,,,
+388,ld_sand_02,1630,0:sunagumo→sunagumo#13155,1024,1.0,2.7,,,,
+389,ld_sand_02,1630,0:sunagumo→sunagumo#13130,1024,1.0,2.8,,,,
+390,ld_sand_02,1630,0:sunagumo→sunagumo#13152,1024,2.5,2.9,2048,-2.4,2.2,
+391,ld_sand_28,1610,0:sunagumo→sunagumo#13155,1024,4.8,2.5,2048,2.1,1.7,dsc_g2_0124
+392,ld_sand_28,1610,0:sunagumo→sunagumo#13187,1024,3.7,2.5,2048,0.7,1.5,
+393,ld_sand_28,1610,0:sunagumo→sunagumo#13130,1024,4.5,2.7,2048,2.1,1.7,dsc_g2_0127
+394,ld_mirror_027,1750,1:kamakuran→kamakuran#6080,1024,2.3,3.5,2048,-6.7,2.3,
+395,ld_mirror_027,1750,1:kamakuran→kamakuran#6104,1024,0.6,2.7,,,,
+396,ld_challenger_020,1430,1:runemask→runemask#11232,1024,0.1,0.3,,,,
+397,ld_challenger_020,1430,1:runemask→runemask#11241,1024,0.2,0.4,,,,
+398,ld_challenger_020,1430,1:runemask→runemask#11231,1024,0.1,0.3,,,,
+399,ld_sun_01,1780,2:tamategame→tamategame#13412,1024,0.8,1.5,2048,-0.2,0.5,
+400,ld_sun_01,1780,1:natsuboshi→natsuboshi#9749,1024,3.8,2.3,2048,0.8,1.4,
+401,ld_sun_01,1780,1:natsuboshi→natsuboshi#9760,1024,3.5,1.6,2048,2.1,0.9,dsc_g2_0125
+402,ld_sun_01,1780,2:tamategame→tamategame#13386,1024,0.6,1.5,,,,
+403,ld_mirror_076,1710,0:tamategame→tamategame#13412,1024,1.2,1.3,2048,0.6,0.9,
+404,ld_mirror_076,1710,0:tamategame→tamategame#13386,1024,0.4,1.3,,,,
+405,ld_mirror_026,1700,2:tamategame→tamategame#13412,1024,0.7,1.4,,,,
+406,ld_snow_09,1650,3:tamategame→tamategame#13412,1024,0.3,0.3,2048,0.2,0.6,
+407,ld_snow_09,1650,3:tamategame→tamategame#13386,1024,0.5,0.5,2048,-0.2,0.6,
+408,revenge_jaodori_kagegatana_prio,1730,0:jaodori→jaodori#5225,1024,4.0,2.3,2048,-0.3,1.6,
+409,revenge_jaodori_kagegatana_prio,1730,2:ashinami→ashinami#577,1024,0.3,0.8,,,,
+410,revenge_jaodori_kagegatana_prio,1730,0:jaodori→jaodori#5215,1024,0.0,0.0,,,,
+411,revenge_jaodori_kagegatana_prio,1730,0:jaodori→jaodori#5171,1024,3.2,1.9,2048,-0.7,1.5,
+412,revenge_jaodori_kagegatana_prio,1730,0:jaodori→jaodori#5225 2:ashinami→ashinami#577,1024,4.1,2.4,2048,0.7,1.8,
+413,ld_eject_03,1710,0:jaodori→jaodori#5225,1024,0.2,1.5,,,,
+414,ld_eject_03,1710,0:jaodori→jaodori#5168,1024,0.7,1.5,,,,
+415,ld_eject_03,1710,0:jaodori→jaodori#5215,1024,0.6,1.4,,,,
+416,dsc_g1_0208,1760,1:akagane→akagane#72,1024,7.9,2.9,2048,7.1,2.3,
+417,dsc_g1_0208,1760,1:akagane→akagane#68,1024,8.3,2.9,2048,8.8,2.2,dsc_g2_0013
+418,ld_antimeta_19,1740,1:akagane→akagane#72,1024,6.7,2.9,2048,6.5,2.3,
+419,ld_antimeta_19,1740,1:akagane→akagane#68,1024,6.9,2.7,2048,6.7,2.2,
+420,ld_antimeta_24,1730,1:akagane→akagane#72,1024,-1.7,3.4,,,,
+421,ld_challenger_075,1550,2:fumikui→fumikui#2050,1024,0.4,1.0,,,,
+422,ld_challenger_075,1550,2:fumikui→fumikui#2065,1024,-1.0,1.0,,,,
+423,ld_challenger_075,1550,2:fumikui→fumikui#2079,1024,0.3,1.0,,,,
+424,dsc_g1_0256,1520,0:fumikui→fumikui#2022,1024,-1.3,1.2,,,,
+425,dsc_g1_0256,1520,0:fumikui→fumikui#2039,1024,-1.0,1.2,,,,
+426,dsc_g1_0244,1400,2:fumikui→fumikui#2050,1024,2.3,1.7,2048,1.0,0.9,
+427,dsc_g1_0244,1400,2:fumikui→fumikui#2022,1024,2.1,1.7,2048,0.4,0.9,
+428,dsc_g1_0244,1400,2:fumikui→fumikui#2039,1024,2.2,1.8,2048,1.0,1.1,dsc_g2_0164
+429,ld_new_era_bulk_26,1990,4:ginhime→ginhime#2497,1024,0.1,1.0,,,,
+430,ld_new_era_bulk_26,1990,1:shikkui→shikkui#12410,1024,-0.7,1.6,,,,
+431,ld_new_era_bulk_26,1990,4:ginhime→ginhime#2510,1024,0.7,1.6,,,,
+432,ld_new_era_bulk_26,1990,1:shikkui→shikkui#12425,1024,-0.9,1.6,,,,
+433,ld_new_era_bulk_26,1990,4:ginhime→ginhime#2497 1:shikkui→shikkui#12410,1024,-0.1,1.7,,,,
+434,ld_new_era_bulk_26,1990,4:ginhime→ginhime#2497 1:shikkui→shikkui#12410 5:yabusame→yabusame#15258,1024,-2.2,3.1,,,,
+435,stan_dragmag_overload,1670,4:ginhime→ginhime#2497,1024,-1.7,1.4,,,,
+436,stan_dragmag_overload,1670,4:ginhime→ginhime#2510,1024,-4.6,2.7,,,,
+437,stan_dragmag_overload,1670,4:ginhime→ginhime#2464,1024,-0.4,0.5,,,,
+438,dsc_g1_0195,1790,1:kamakuran→kamakuran#6104,1024,0.5,2.5,,,,
+439,dsc_g1_0248,1750,1:kamakuran→kamakuran#6104,1024,2.5,3.1,2048,3.6,2.0,dsc_g2_0077
+440,dsc_g1_0236,1610,5:ikariika→ikariika#4948,1024,-2.1,2.4,,,,
+441,dsc_g1_0236,1610,0:kazebukuro→kazebukuro#6619,1024,5.1,2.5,2048,5.3,1.5,dsc_g2_0038
+442,dsc_g1_0236,1610,0:kazebukuro→kazebukuro#6634,1024,3.6,1.9,2048,1.2,1.2,
+443,dsc_g1_0236,1610,0:kazebukuro→kazebukuro#6628,1024,5.9,2.4,2048,3.7,1.3,dsc_g2_0076
+444,dsc_g1_0236,1610,5:ikariika→ikariika#4948 0:kazebukuro→kazebukuro#6619,1024,4.9,3.3,2048,1.5,2.0,
+445,dsc_g1_0236,1610,5:ikariika→ikariika#4948 0:kazebukuro→kazebukuro#6619 3:daikyou→daikyou#1261,1024,-0.4,3.2,,,,
+446,dsc_g1_0059,1840,3:tsuchikaze→tsuchikaze#14168,1024,-1.6,1.7,,,,
+447,dsc_g1_0059,1840,3:tsuchikaze→tsuchikaze#14156,1024,-0.8,0.7,,,,
+448,dsc_g1_0059,1840,5:kagurabi→kagurabi#5806,1024,-0.7,2.5,,,,
+449,dsc_g1_0022,1890,4:ryuuken→ryuuken#11443,1024,2.2,2.0,2048,1.4,1.5,dsc_g2_0154
+450,ld_tr_11,1790,0:ichimatsu→ichimatsu#4887,1024,1.9,1.4,2048,0.7,1.0,
+451,ld_tr_11,1790,0:ichimatsu→ichimatsu#4904,1024,1.0,1.2,2048,-1.0,1.0,
+452,dsc_g1_0229,1710,0:ichimatsu→ichimatsu#4904,1024,-1.9,2.4,,,,
+453,dsc_g1_0229,1710,0:ichimatsu→ichimatsu#4863,1024,-0.3,1.0,,,,
+454,ld_stan_12,1700,4:tsuchikaze→tsuchikaze#14174,1024,1.2,1.4,2048,0.2,1.3,
+455,ld_stan_12,1700,4:tsuchikaze→tsuchikaze#14201,1024,1.4,0.9,2048,1.0,0.6,
+456,ld_stan_12,1700,4:tsuchikaze→tsuchikaze#14168,1024,1.3,0.9,2048,0.0,0.5,
+457,ld_stan_12,1700,4:tsuchikaze→tsuchikaze#14163,1024,0.5,1.2,,,,
+458,ld_sun_21,1650,5:tsuchikaze→tsuchikaze#14174,1024,2.8,1.4,2048,1.3,1.1,dsc_g2_0157
+459,ld_sun_21,1650,5:tsuchikaze→tsuchikaze#14201,1024,0.6,1.4,,,,
+460,ld_sun_21,1650,5:tsuchikaze→tsuchikaze#14168,1024,0.8,1.1,2048,0.9,0.8,
+461,ld_sun_21,1650,5:tsuchikaze→tsuchikaze#14156,1024,0.5,0.6,2048,0.5,0.3,
+462,ld_sun_21,1650,5:tsuchikaze→tsuchikaze#14174 2:suiryuu→suiryuu#13011,1024,3.6,2.6,2048,4.2,1.8,dsc_g2_0058
+463,ld_poison_rust_06,1620,5:tsuchikaze→tsuchikaze#14174,1024,5.3,2.1,2048,3.9,1.9,dsc_g2_0070
+464,ld_poison_rust_06,1620,5:tsuchikaze→tsuchikaze#14163,1024,2.9,2.1,2048,3.3,1.5,dsc_g2_0084
+465,dsc_g1_0101,1720,3:akitsuyu→akitsuyu#264,1024,-2.2,2.7,,,,
+466,dsc_g1_0101,1720,3:akitsuyu→akitsuyu#279,1024,0.5,2.7,,,,
+467,dsc_g1_0101,1720,1:natsuboshi→natsuboshi#9749,1024,6.3,2.9,2048,-1.9,2.2,
+468,dsc_g1_0101,1720,1:natsuboshi→natsuboshi#9731,1024,3.0,2.9,2048,-3.0,2.2,
+469,dsc_g1_0101,1720,3:akitsuyu→akitsuyu#264 1:natsuboshi→natsuboshi#9749,1024,-1.3,3.6,,,,
+470,dsc_g1_0018,1670,3:akitsuyu→akitsuyu#279,1024,6.9,3.5,2048,11.4,2.3,dsc_g2_0003
+471,ld_challenger_088,1370,0:fumikui→fumikui#2022,1024,1.5,0.8,2048,0.2,0.3,
+472,ld_challenger_088,1370,0:fumikui→fumikui#2039,1024,1.5,0.8,2048,0.2,0.3,
+473,ld_challenger_088,1370,0:fumikui→fumikui#2021,1024,1.5,0.8,2048,0.2,0.3,
+474,ld_challenger_088,1370,0:fumikui→fumikui#2052,1024,1.5,0.8,2048,0.2,0.3,
+475,ld_new_era_bulk_18,1790,4:tsuchikaze→tsuchikaze#14201,1024,0.7,2.0,,,,
+476,ld_new_era_bulk_18,1790,4:tsuchikaze→tsuchikaze#14168,1024,0.4,1.9,,,,
+477,ld_new_era_bulk_18,1790,4:tsuchikaze→tsuchikaze#14156,1024,0.3,0.5,2048,0.3,0.2,
+478,ld_terrain_14,1630,4:tsuchikaze→tsuchikaze#14201,1024,2.0,2.7,2048,3.6,2.2,dsc_g2_0079
+479,ld_terrain_14,1630,4:tsuchikaze→tsuchikaze#14163,1024,2.1,1.9,2048,0.2,1.8,
+480,ld_disrupt_26,1820,0:harukaze→utsubodoku#14862,1024,4.3,3.1,2048,0.5,2.2,
+481,dsc_g1_0037,1570,1:kamenko→kamenko#6201,1024,0.9,1.5,2048,-1.9,1.2,
+482,dsc_g1_0037,1570,1:kamenko→kamenko#6224,1024,0.4,0.8,2048,0.7,0.9,
+483,dsc_g1_0037,1570,1:kamenko→kamenko#6230 0:kodairyu→kodairyu#7365,1024,5.1,2.9,2048,3.0,2.1,dsc_g2_0091
+484,dsc_g1_0037,1570,1:kamenko→kamenko#6230 0:kodairyu→kodairyu#7365 4:yomiakari→yomiakari#15810,1024,-1.1,3.4,,,,
+485,ld_challenger_042,1480,2:kamenko→kamenko#6230,1024,0.1,0.4,,,,
+486,ld_challenger_042,1480,2:kamenko→kamenko#6201,1024,0.0,0.4,,,,
+487,ld_challenger_042,1480,2:kamenko→kamenko#6224,1024,0.3,0.4,2048,-0.1,0.3,
+488,ld_open_meta_40,1920,3:shikkui→shikkui#12410,1024,0.2,0.3,2048,0.6,0.4,
+489,ld_challenger_029,1500,4:ayatori→ayatori#640,1024,0.9,1.1,2048,3.8,1.0,dsc_g2_0072
+490,ld_challenger_029,1500,4:ayatori→ayatori#639,1024,4.8,2.2,2048,0.6,1.4,
+491,ld_challenger_029,1500,4:ayatori→ayatori#658,1024,1.1,1.2,2048,3.3,1.0,
+492,dsc_g1_0234,1350,0:daikyou→daikyou#1258,1024,0.0,1.4,,,,
+493,dsc_g1_0234,1350,0:daikyou→daikyou#1284,1024,0.8,1.7,,,,
+494,ld_challenger_061,1560,3:kazebukuro→kazebukuro#6619,1024,0.7,0.5,2048,0.0,0.1,
+495,ld_challenger_061,1560,3:kazebukuro→kazebukuro#6628,1024,-0.3,1.0,,,,
+496,dsc_g1_0241,1500,1:kazebukuro→kazebukuro#6619,1024,-2.0,2.6,,,,
+497,dsc_g1_0241,1500,1:kazebukuro→kazebukuro#6639,1024,1.0,1.9,2048,2.4,0.9,dsc_g2_0116
+498,dsc_g1_0057,1600,5:sakigake→sakigake#11671,1024,2.6,2.3,2048,-0.6,1.8,
+499,dsc_g1_0057,1600,5:sakigake→sakigake#11694,1024,2.7,2.7,2048,-1.8,1.7,
+500,dsc_g1_0057,1600,3:yadotsukasa→yadotsukasa#15444,1024,-2.5,3.0,,,,
+501,dsc_g1_0057,1600,3:yadotsukasa→yadotsukasa#15466,1024,-4.5,3.0,,,,
+502,dsc_g1_0057,1600,5:sakigake→sakigake#11671 3:yadotsukasa→yadotsukasa#15444,1024,0.5,3.4,,,,
+503,ld_voltturn_13,1780,3:mizusashi→mizusashi#8842,1024,-1.3,3.2,,,,
+504,ld_ho_29,1740,4:mizusashi→mizusashi#8842,1024,6.4,2.9,2048,2.0,2.2,dsc_g2_0133
+505,ld_ho_29,1740,4:mizusashi→mizusashi#8815,1024,6.4,3.3,2048,2.8,2.4,dsc_g2_0100
+506,ld_sub_encore_17,1730,4:mizusashi→mizusashi#8842,1024,-2.0,2.9,,,,
+507,ld_sub_encore_17,1730,4:mizusashi→mizusashi#8815,1024,1.3,3.6,,,,
+508,ld_rain_05,1710,2:mizusashi→mizusashi#8842,1024,-1.9,2.2,,,,
+509,dsc_g1_0154,1530,2:kanabou_mihate→kanabou_mihate#6349,1024,0.5,1.9,,,,
+510,dsc_g1_0154,1530,2:kanabou_mihate→kanabou_mihate#6341,1024,0.4,0.4,2048,-0.2,0.5,
+511,dsc_g1_0154,1530,2:kanabou_mihate→kanabou_mihate#6353,1024,-0.4,1.8,,,,
+512,dsc_g1_0154,1530,0:tonboryu_mihate→tonboryu_mihate#13870,1024,0.4,1.0,,,,
+513,dsc_g1_0154,1530,2:kanabou_mihate→kanabou_mihate#6349 0:tonboryu_mihate→tonboryu_mihate#13870,1024,1.1,2.1,,,,
+514,dsc_g1_0267,1490,4:kanabou_mihate→kanabou_mihate#6349,1024,3.8,1.9,2048,-0.7,0.8,
+515,dsc_g1_0267,1490,4:kanabou_mihate→kanabou_mihate#6341,1024,2.4,1.6,2048,-2.0,1.2,
+516,dsc_g1_0267,1490,4:kanabou_mihate→kanabou_mihate#6353,1024,4.8,2.0,2048,-0.3,0.8,
+517,dsc_g1_0267,1490,4:kanabou_mihate→kanabou_mihate#6370,1024,2.6,1.9,2048,-0.9,0.8,
+518,ld_challenger_008,1480,2:kanabou_mihate→kanabou_mihate#6349,1024,-0.2,2.0,,,,
+519,ld_challenger_008,1480,2:kanabou_mihate→kanabou_mihate#6341,1024,0.2,0.3,2048,-0.4,0.5,
+520,ld_challenger_008,1480,2:kanabou_mihate→kanabou_mihate#6353,1024,-0.9,2.0,,,,
+521,ld_challenger_078,1480,4:kanabou_mihate→kanabou_mihate#6349,1024,2.7,2.0,2048,-0.6,1.0,
+522,ld_challenger_078,1480,4:kanabou_mihate→kanabou_mihate#6341,1024,3.2,1.8,2048,0.5,1.2,
+523,ld_challenger_078,1480,4:kanabou_mihate→kanabou_mihate#6353,1024,3.3,2.0,2048,-0.4,1.0,
+524,ld_challenger_078,1480,4:kanabou_mihate→kanabou_mihate#6370,1024,2.1,1.9,2048,-0.8,0.9,
+525,dsc_g1_0228,1740,0:kintsugi→kintsugi#7042,1024,1.6,1.4,2048,0.2,0.6,
+526,dsc_g1_0228,1740,0:kintsugi→kintsugi#6997,1024,-2.0,1.4,,,,
+527,dsc_g1_0246,2020,2:oboromusha→oboromusha#10365,1024,4.2,1.7,2048,2.7,1.1,dsc_g2_0102
+528,dsc_g1_0246,2020,2:oboromusha→oboromusha#10361,1024,3.1,1.8,2048,1.5,1.5,dsc_g2_0150
+529,dsc_g1_0119,1950,0:oboromusha→oboromusha#10365,1024,-3.2,2.7,,,,
+530,dsc_g1_0119,1950,1:sunahayate→sunahayate#13203,1024,-0.6,2.3,,,,
+531,dsc_g1_0119,1950,1:sunahayate→sunahayate#13193,1024,0.1,1.5,,,,
+532,dsc_g1_0119,1950,0:oboromusha→oboromusha#10365 1:sunahayate→sunahayate#13203,1024,-1.5,3.2,,,,
+533,tactic_tspikes_hex,1640,1:noroshigami→noroshigami#10191,1024,10.7,2.7,2048,4.0,1.9,dsc_g2_0068
+534,tactic_tspikes_hex,1640,1:noroshigami→noroshigami#10170,1024,6.3,2.1,2048,1.1,1.4,
+535,tactic_status_parafusion,1750,4:kenkadako→kenkadako#6873,1024,2.2,1.3,2048,1.9,0.9,
+536,tactic_status_parafusion,1750,3:shiokaze→shiokaze#12708,1024,7.3,3.0,2048,8.0,2.4,dsc_g2_0020
+537,tactic_status_parafusion,1750,3:shiokaze→shiokaze#12718,1024,1.0,2.1,,,,
+538,tactic_status_parafusion,1750,4:kenkadako→kenkadako#6873 3:shiokaze→shiokaze#12708,1024,10.3,3.2,2048,9.8,2.4,dsc_g2_0008
+539,ld_screens_09,1720,1:ichimatsu→ichimatsu#4881,1024,-2.2,3.6,,,,
+540,ld_screens_09,1720,1:ichimatsu→ichimatsu#4903,1024,-4.5,3.7,,,,
+541,dsc_g1_0096,1630,4:ichimatsu→ichimatsu#4881,1024,0.8,0.7,2048,0.1,0.2,
+542,dsc_g1_0096,1630,0:sakigake→sakigake#11694,1024,4.6,2.3,2048,4.6,1.6,dsc_g2_0050
+543,dsc_g1_0096,1630,1:magatetsu→magatetsu#8111,1024,-0.6,2.4,,,,
+544,dsc_g1_0096,1630,4:ichimatsu→ichimatsu#4903,1024,0.6,0.8,2048,-0.2,0.4,
+545,dsc_g1_0096,1630,4:ichimatsu→ichimatsu#4881 0:sakigake→sakigake#11694,1024,4.9,2.3,2048,4.4,1.6,
+546,dsc_g1_0096,1630,4:ichimatsu→ichimatsu#4881 0:sakigake→sakigake#11694 1:magatetsu→magatetsu#8111,1024,6.9,3.3,2048,5.1,2.3,dsc_g2_0042
+547,ld_mirror_030,1660,5:ashinami→ashinami#608,1024,0.0,0.0,,,,
+548,ld_stall_03,1740,4:kokeyama→kokeyama#7545,1024,3.2,2.2,2048,1.1,1.7,
+549,ld_stall_03,1740,4:kokeyama→kokeyama#7551,1024,3.8,2.2,2048,1.5,1.6,dsc_g2_0149
+550,dsc_g1_0029,1730,5:kokeyama→kokeyama#7545,1024,0.2,1.0,,,,
+551,dsc_g1_0029,1730,1:kitaboshi→kitaboshi#7300,1024,2.3,2.1,2048,-2.1,1.4,
+552,dsc_g1_0029,1730,2:oobora→oobora#10584,1024,1.4,1.0,2048,-0.0,0.3,
+553,dsc_g1_0029,1730,5:kokeyama→kokeyama#7545 2:oobora→oobora#10572 1:kitaboshi→kitaboshi#7300,1024,1.8,2.2,2048,2.4,1.7,dsc_g2_0117
+554,ld_challenger_064,1400,1:kokeyama→kokeyama#7545,1024,-0.1,1.4,,,,
+555,dsc_g1_0193,1670,5:nagakiba→nagakiba#9423,1024,2.6,1.8,2048,1.0,1.5,
+556,dsc_g1_0193,1670,1:kagariga→kagariga#5304,1024,-2.6,2.7,,,,
+557,dsc_g1_0193,1670,3:tsuraragi→tsuraragi#14538,1024,2.0,1.0,2048,0.6,0.6,
+558,dsc_g1_0193,1670,5:nagakiba→nagakiba#9423 1:kagariga→kagariga#5304,1024,2.0,3.0,2048,4.2,2.2,dsc_g2_0059
+559,dsc_g1_0193,1670,5:nagakiba→nagakiba#9423 1:kagariga→kagariga#5304 3:tsuraragi→tsuraragi#14538,1024,3.8,3.0,2048,4.6,2.2,dsc_g2_0048
+560,dsc_g1_0271,1670,3:tsuraragi→tsuraragi#14538,1024,2.0,0.9,2048,0.9,0.6,
+561,dsc_g1_0271,1670,5:nagakiba→nagakiba#9423 3:tsuraragi→tsuraragi#14538,1024,2.7,1.8,2048,2.4,1.6,dsc_g2_0115
+562,ld_challenger_066,1660,3:tsuraragi→tsuraragi#14538,1024,0.3,0.6,,,,
+563,tactic_eject_pivot,1690,1:natsuboshi→natsuboshi#9749,1024,3.9,2.6,2048,5.2,1.9,dsc_g2_0039
+564,tactic_eject_pivot,1690,1:natsuboshi→natsuboshi#9731,1024,0.5,2.8,,,,
+565,tactic_eject_pivot,1690,1:natsuboshi→natsuboshi#9747,1024,1.8,3.2,2048,2.9,2.2,dsc_g2_0096
+566,tactic_eject_pivot,1690,1:natsuboshi→natsuboshi#9754,1024,3.9,3.1,2048,1.8,2.2,
+567,ld_terrain_01,1720,1:ibaragane→ibaragane#4831,1024,1.4,1.9,2048,-0.3,1.3,
+568,dsc_g1_0136,1700,1:ibaragane→ibaragane#4831,1024,1.4,1.8,2048,0.7,1.6,
+569,ld_voltturn_07,1910,1:minasoko→minasoko#8510,1024,1.7,2.3,2048,-3.7,1.7,
+570,ld_voltturn_07,1910,0:borudogu→borudogu#987,1024,-1.6,1.9,,,,
+571,ld_voltturn_07,1910,0:borudogu→borudogu#989,1024,-6.9,2.6,,,,
+572,ld_voltturn_07,1910,1:minasoko→minasoko#8510 0:borudogu→borudogu#987,1024,1.8,2.7,2048,-3.1,1.9,
+573,sample_modern_stall,1950,1:shikkui→shikkui#12425,1024,0.1,0.6,,,,
+574,newera_contrary_twin,1830,5:shikkui→shikkui#12425,1024,-0.2,0.3,,,,
+575,dsc_g1_0148,1610,4:kodairyu→kodairyu#7365,1024,-6.3,2.4,,,,
+576,dsc_g1_0148,1610,4:kodairyu→kodairyu#7353,1024,-3.5,2.3,,,,
+577,dsc_g1_0148,1610,4:kodairyu→kodairyu#7359,1024,0.0,0.3,,,,
+578,dsc_g1_0148,1610,0:tekkougyo→tekkougyo#13638,1024,-1.3,2.3,,,,
+579,dsc_g1_0148,1610,4:kodairyu→kodairyu#7365 0:tekkougyo→tekkougyo#13638,1024,-8.4,2.8,,,,
+580,dsc_g1_0148,1610,4:kodairyu→kodairyu#7365 0:tekkougyo→tekkougyo#13638 5:utsusemi→utsusemi#14955,1024,-6.1,3.2,,,,
+581,ld_screens_02,1740,0:ginsetsu→ginsetsu#2527,1024,6.9,3.6,2048,11.6,2.4,dsc_g2_0002
+582,ld_screens_02,1740,0:ginsetsu→ginsetsu#2556,1024,5.7,2.6,2048,8.2,1.8,dsc_g2_0015
+583,dsc_g1_0167,1840,0:ginsetsu→ginsetsu#2527,1024,1.8,3.1,2048,-4.8,2.0,
+584,dsc_g1_0167,1840,3:yomiakari_mihate→yomiakari_mihate#15884,1024,-0.9,0.6,,,,
+585,dsc_g1_0167,1840,0:ginsetsu→ginsetsu#2556,1024,2.1,2.8,2048,-2.4,1.8,
+586,dsc_g1_0167,1840,0:ginsetsu→ginsetsu#2527 3:yomiakari_mihate→yomiakari_mihate#15884,1024,0.9,3.0,,,,
+587,dsc_g1_0175,1820,0:ginsetsu→ginsetsu#2527,1024,-3.4,2.9,,,,
+588,dsc_g1_0175,1820,0:ginsetsu→ginsetsu#2556,1024,-1.9,2.5,,,,
+589,dsc_g1_0053,1460,4:hagoromo→hagoromo#2852,1024,-3.7,2.6,,,,
+590,dsc_g1_0053,1460,0:tonboryu_mihate→tonboryu_mihate#13870,1024,0.9,0.9,2048,1.4,0.7,dsc_g2_0155
+591,dsc_g1_0053,1460,4:hagoromo→hagoromo#2852 0:tonboryu_mihate→tonboryu_mihate#13870,1024,-2.9,2.7,,,,
+592,ld_challenger_038,1400,0:hagoromo→hagoromo#2852,1024,2.0,2.3,2048,-0.0,1.6,
+593,dsc_g1_0224,1400,4:hagoromo→hagoromo#2852,1024,-2.4,2.4,,,,
+594,ld_challenger_019,1380,4:hagoromo→hagoromo#2852,1024,-2.3,2.3,,,,
+595,dsc_g1_0025,1600,1:horafuki→horafuki#4105,1024,1.1,1.3,2048,0.6,0.6,
+596,dsc_g1_0025,1600,4:yomiakari→yomiakari#15810,1024,-5.9,2.6,,,,
+597,dsc_g1_0025,1600,0:kanabou→kanabou#6309,1024,1.9,1.6,2048,2.8,1.2,dsc_g2_0099
+598,dsc_g1_0025,1600,1:horafuki→horafuki#4105 4:yomiakari→yomiakari#15810,1024,-4.4,2.9,,,,
+599,dsc_g1_0033,1570,1:horafuki→horafuki#4105,1024,-0.2,1.1,,,,
+600,dsc_g1_0033,1570,4:yomiakari→yomiakari#15810,1024,-4.1,2.5,,,,
+601,dsc_g1_0033,1570,0:kanabou→kanabou#6309,1024,2.7,1.6,2048,2.5,1.1,dsc_g2_0110
+602,dsc_g1_0033,1570,1:horafuki→horafuki#4105 4:yomiakari→yomiakari#15810,1024,-3.2,2.7,,,,
+603,ld_challenger_017,1500,1:horafuki→horafuki#4105,1024,0.7,1.1,2048,0.6,0.5,
+604,ld_challenger_017,1500,3:hikarimai→hikarimai#3742,1024,0.9,2.3,,,,
+605,ld_challenger_017,1500,2:hanzaki→hanzaki#3162,1024,-3.7,3.3,,,,
+606,dsc_g1_0001,1650,0:hoshibito→hoshibito#4213,1024,0.5,1.8,,,,
+607,dsc_g1_0001,1650,3:tsurugiuo→tsurugiuo#14650,1024,0.1,2.0,,,,
+608,dsc_g1_0001,1650,0:hoshibito→hoshibito#4213 3:tsurugiuo→tsurugiuo#14650,1024,1.0,2.5,,,,
+609,dsc_g1_0064,1580,3:hoshibito→hoshibito#4213,1024,3.4,2.4,2048,-0.8,1.9,
+610,dsc_g1_0063,1560,3:hoshibito→hoshibito#4213,1024,2.8,2.6,2048,0.0,2.0,
+611,dsc_g1_0161,1550,0:hoshibito→hoshibito#4213,1024,0.3,1.9,,,,
+612,ld_apex_offense_073,1900,2:hoshiyomi→hoshiyomi#4288,1024,-0.6,1.3,,,,
+613,ld_mirror_071,1790,0:dokugasa_mihate→dokugasa_mihate#1447,1024,0.7,1.1,2048,-0.5,0.9,
+614,ld_mirror_071,1790,0:dokugasa_mihate→dokugasa_mihate#1497,1024,-0.6,0.7,,,,
+615,ld_mirror_071,1790,0:dokugasa_mihate→dokugasa_mihate#1492,1024,1.5,1.1,2048,-1.0,0.9,
+616,sleeper_dokugasa_kamakuran_sun,1700,0:dokugasa_mihate→dokugasa_mihate#1447,1024,0.0,0.5,,,,
+617,sleeper_dokugasa_kamakuran_sun,1700,0:dokugasa_mihate→dokugasa_mihate#1492,1024,-0.1,0.4,,,,
+618,ld_mirror_024,1760,0:dokugasa_mihate→dokugasa_mihate#1447,1024,2.4,2.0,2048,2.5,1.3,dsc_g2_0108
+619,ld_mirror_024,1760,0:dokugasa_mihate→dokugasa_mihate#1497,1024,0.8,2.2,,,,
+620,ld_mirror_024,1760,0:dokugasa_mihate→dokugasa_mihate#1492,1024,0.1,1.7,,,,
+621,ld_mirror_118,1650,0:dokugasa_mihate→dokugasa_mihate#1447,1024,0.5,3.2,,,,
+622,ld_voltturn_31,1940,1:gangaze→gangaze#2414,1024,4.3,2.8,2048,0.0,1.8,
+623,ld_voltturn_31,1940,1:gangaze→gangaze#2404,1024,3.2,2.8,2048,1.9,1.9,dsc_g2_0141
+624,ld_hazard_30,1810,3:gangaze→gangaze#2414,1024,-1.5,2.6,,,,
+625,ld_mirror_001,1780,0:gangaze→gangaze#2414,1024,6.3,2.9,2048,2.1,2.0,dsc_g2_0128
+626,ld_challenger_044,1380,1:kaitou→kaitou#5894,1024,0.1,1.0,,,,
+627,ld_challenger_044,1380,1:kaitou→kaitou#5918,1024,-0.3,0.9,,,,
+628,ld_challenger_044,1380,2:sumougaeru→sumougaeru#13108,1024,4.1,2.9,2048,-1.6,1.8,
+629,ld_challenger_044,1380,2:sumougaeru→sumougaeru#13079,1024,6.2,3.0,2048,-0.2,2.0,
+630,ld_challenger_044,1380,1:kaitou→kaitou#5894 2:sumougaeru→sumougaeru#13108,1024,3.5,3.0,2048,-3.0,1.9,
+631,ld_challenger_045,1410,0:kaitou→kaitou#5894,1024,1.0,1.7,2048,1.3,1.2,
+632,ld_challenger_045,1410,0:kaitou→kaitou#5918,1024,2.1,1.7,2048,1.4,1.1,dsc_g2_0156
+633,ld_challenger_045,1410,0:kaitou→kaitou#5929,1024,0.8,1.7,,,,
+634,ld_challenger_045,1410,0:kaitou→kaitou#5896,1024,0.9,1.7,2048,1.9,1.1,dsc_g2_0137
+635,dsc_g1_0019,1780,0:sakigake→sakigake#11694,1024,1.4,3.7,,,,
+636,dsc_g1_0076,1760,0:sakigake→sakigake#11694,1024,3.2,2.7,2048,2.5,1.8,dsc_g2_0107
+637,ld_challenger_024,1350,0:tonboryu_mihate→tonboryu_mihate#13870,1024,4.4,1.6,2048,6.4,1.4,dsc_g2_0027
+638,ld_challenger_024,1350,0:tonboryu_mihate→tonboryu_mihate#13893,1024,5.5,1.7,2048,5.5,1.3,dsc_g2_0035
+639,ld_challenger_028,1430,5:furappe→furappe#2175,1024,0.1,2.4,,,,
+640,bulky_balance,1670,2:magatetsu→magatetsu#8062,1024,0.8,2.3,,,,
+641,ld_stall_19,1510,4:magatetsu→magatetsu#8062,1024,-1.8,2.7,,,,
+642,ld_mirror_087,1650,2:magatetsu→magatetsu#8062,1024,1.0,2.2,,,,
+643,ld_sun_03,1860,3:sunahayate→sunahayate#13203,1024,-1.0,1.9,,,,
+644,ld_sun_03,1860,1:kagariga→kagariga#5304,1024,-3.4,1.8,,,,
+645,ld_sun_03,1860,3:sunahayate→sunahayate#13193,1024,-1.1,1.9,,,,
+646,ld_sun_03,1860,3:sunahayate→sunahayate#13203 1:kagariga→kagariga#5304,1024,-4.5,2.4,,,,
+647,ld_sun_11,1660,1:yamibi→yamibi#15509,1024,-1.2,1.1,,,,
+648,ld_new_era_stan_35,1790,3:borudogu→borudogu#987,1024,-1.6,2.0,,,,
+649,ld_new_era_stan_35,1790,3:borudogu→borudogu#989,1024,-0.1,1.7,,,,
+650,ld_new_era_stan_35,1790,3:borudogu→borudogu#974,1024,-3.6,2.5,,,,
+651,ld_new_era_stan_35,1790,3:borudogu→borudogu#978,1024,-4.4,2.4,,,,
+652,dsc_g1_0069,1580,1:kazebukuro→kazebukuro#6628,1024,-1.5,2.8,,,,
+653,dsc_g1_0069,1580,0:kanabou→kanabou#6309,1024,-0.3,1.7,,,,
+654,dsc_g1_0069,1580,1:kazebukuro→kazebukuro#6628 0:kanabou→kanabou#6309,1024,-0.3,3.1,,,,
+655,dsc_g1_0051,1430,3:tonboryu_mihate→tonboryu_mihate#13893,1024,-0.5,1.4,,,,
+656,dsc_g1_0085,1760,1:yuagari→yuagari#16103,1024,-0.7,2.0,,,,
+657,revenge_matsuryu_tamate_regen,1630,2:yuagari→yuagari#16103,1024,1.7,2.2,2048,4.4,2.0,dsc_g2_0054
+658,sleeper_gokousou_yuagari_sun,1700,1:yuagari→yuagari#16103,1024,2.2,2.0,2048,4.1,1.6,dsc_g2_0064
+659,ld_challenger_027,1350,3:abekobe→abekobe#30,1024,0.3,0.3,2048,-0.3,0.5,
+660,ld_challenger_027,1350,5:moushishi→moushishi#9199,1024,4.7,3.0,2048,4.3,2.3,
+661,ld_challenger_027,1350,5:moushishi→moushishi#9248,1024,4.9,3.2,2048,5.7,2.5,dsc_g2_0032
+662,ld_challenger_027,1350,1:kiriga→kiriga#7172,1024,3.3,1.8,2048,2.0,1.1,
+663,ld_challenger_027,1350,3:abekobe→abekobe#30 5:moushishi→moushishi#9199,1024,4.7,3.0,2048,3.9,2.3,
+664,ld_challenger_027,1350,3:abekobe→abekobe#30 5:moushishi→moushishi#9199 1:kiriga→kiriga#7172,1024,7.8,3.2,2048,4.7,2.4,dsc_g2_0047
+665,ld_challenger_035,1350,3:abekobe→abekobe#30,1024,0.1,1.2,,,,
+666,ld_challenger_035,1350,3:abekobe→abekobe#53,1024,0.6,0.5,2048,0.4,0.5,
+667,dsc_g1_0107,1480,2:chikaboshi→chikaboshi#1085,1024,1.5,0.7,2048,0.4,0.7,
+668,dsc_g1_0107,1480,2:chikaboshi→chikaboshi#1084,1024,-0.0,2.2,,,,
+669,dsc_g1_0005,1390,5:chikaboshi→chikaboshi#1085,1024,1.0,1.0,2048,1.7,0.7,
+670,dsc_g1_0005,1390,5:chikaboshi→chikaboshi#1084,1024,2.0,2.0,2048,3.0,1.5,dsc_g2_0092
+671,dsc_g1_0005,1390,3:hyougajika→hyougajika#4636,1024,1.8,1.7,2048,1.7,1.0,
+672,dsc_g1_0005,1390,3:hyougajika→hyougajika#4623,1024,0.7,1.2,2048,0.7,0.5,
+673,dsc_g1_0005,1390,5:chikaboshi→chikaboshi#1085 3:hyougajika→hyougajika#4636,1024,2.9,2.0,2048,3.7,1.3,dsc_g2_0073
+674,dsc_g1_0158,1470,2:chikaboshi→chikaboshi#1085,1024,-0.4,2.3,,,,
+675,dsc_g1_0158,1470,2:chikaboshi→chikaboshi#1084,1024,-1.8,1.8,,,,
+676,dsc_g1_0158,1470,1:samidare→samidare#11790,1024,0.6,1.9,,,,
+677,ld_challenger_034,1430,2:chikaboshi→chikaboshi#1085,1024,-0.5,2.2,,,,
+678,ld_challenger_034,1430,2:chikaboshi→chikaboshi#1084,1024,-0.5,1.7,,,,
+679,ld_hazard_08,1560,4:dengasa→dengasa#1320,1024,7.2,2.4,2048,3.5,1.6,dsc_g2_0080
+680,dsc_g1_0050,1840,0:yomiakari_mihate→yomiakari_mihate#15858,1024,1.5,1.9,2048,-0.1,1.1,
+681,dsc_g1_0050,1840,0:yomiakari_mihate→yomiakari_mihate#15884,1024,2.5,1.9,2048,2.0,1.0,dsc_g2_0131
+682,dsc_g1_0050,1840,2:nagiuta→nagiuta#9515,1024,-1.5,2.3,,,,
+683,dsc_g1_0050,1840,0:yomiakari_mihate→yomiakari_mihate#15858 2:nagiuta→nagiuta#9515,1024,-1.6,2.7,,,,
+684,dsc_g1_0050,1840,0:yomiakari_mihate→yomiakari_mihate#15858 2:nagiuta→nagiuta#9515 4:ougonki→ougonki#10727,1024,3.6,3.2,2048,1.5,2.2,
+685,dsc_g1_0160,1490,2:hyoudoku→hyoudoku#4484,1024,0.5,2.3,,,,
+686,ld_challenger_071,1450,2:hyoudoku→hyoudoku#4484,1024,2.4,2.1,2048,3.4,1.5,dsc_g2_0082
+687,dsc_g1_0262,1440,0:kaitou→kaitou#5918,1024,-0.1,0.7,,,,
+688,dsc_g1_0262,1440,0:kaitou→kaitou#5929,1024,0.1,0.5,,,,
+689,dsc_g1_0262,1440,3:ayatori→ayatori#658,1024,-0.3,0.9,,,,
+690,dsc_g1_0262,1440,0:kaitou→kaitou#5896,1024,-0.7,0.9,,,,
+691,dsc_g1_0262,1440,0:kaitou→kaitou#5918 3:ayatori→ayatori#658,1024,-0.2,1.1,,,,
+692,ld_mirror_031,1750,2:bugakuhime→bugakuhime#1054,1024,2.3,1.2,2048,-0.7,0.8,
+693,ld_mirror_031,1750,2:bugakuhime→bugakuhime#1022,1024,3.8,2.0,2048,-1.8,1.3,
+694,ld_poison_rust_02,1580,0:bugakuhime→bugakuhime#1054,1024,4.0,2.6,2048,7.6,1.9,dsc_g2_0022
+695,ld_poison_rust_02,1580,0:bugakuhime→bugakuhime#1022,1024,0.6,2.3,,,,
+696,dsc_g1_0213,1740,2:bugakuhime→bugakuhime#1054,1024,1.4,1.6,2048,-1.2,0.7,
+697,dsc_g1_0213,1740,2:bugakuhime→bugakuhime#1022,1024,3.6,2.0,2048,-1.7,1.3,
+698,ld_mirror_078,1730,2:bugakuhime→bugakuhime#1054,1024,0.9,1.7,,,,
+699,ld_mirror_078,1730,2:bugakuhime→bugakuhime#1022,1024,4.7,2.6,2048,2.0,1.5,dsc_g2_0130
+700,ld_challenger_050,1350,3:oobora→oobora#10584,1024,-2.1,1.5,,,,
+701,ld_challenger_050,1350,5:oobake→oobake#10521,1024,-0.4,2.1,,,,
+702,dsc_g1_0124,1630,2:oobora→oobora#10584,1024,2.7,1.4,2048,-0.2,0.3,
+703,dsc_g1_0124,1630,2:oobora→oobora#10537,1024,0.2,1.3,,,,
+704,dsc_g1_0128,1710,1:yomiakari_mihate→yomiakari_mihate#15884,1024,-1.6,1.8,,,,
+705,dsc_g1_0128,1710,1:yomiakari_mihate→yomiakari_mihate#15899,1024,0.2,1.0,,,,
+706,dsc_g1_0128,1710,1:yomiakari_mihate→yomiakari_mihate#15884 2:hakuunseki→hakuunseki#2960,1024,-0.5,2.1,,,,
+707,dsc_g1_0128,1710,1:yomiakari_mihate→yomiakari_mihate#15884 2:hakuunseki→hakuunseki#2960 5:moushishi→moushishi#9248,1024,-4.5,2.6,,,,
+708,dsc_g1_0183,1740,1:kitaboshi→kitaboshi#7300,1024,-0.3,2.0,,,,
+709,dsc_g1_0183,1740,1:kitaboshi→kitaboshi#7283,1024,-0.7,1.5,,,,
+710,ld_voltturn_10,1830,1:ryuugane→ryuugane#11348,1024,8.3,2.7,2048,5.1,1.9,dsc_g2_0041
+711,dsc_g1_0007,1600,4:hikarimai→hikarimai#3742,1024,1.2,2.1,2048,3.6,1.6,dsc_g2_0078
+712,dsc_g1_0007,1600,1:hakuunseki→hakuunseki#2936,1024,-1.6,2.0,,,,
+713,dsc_g1_0007,1600,4:hikarimai→hikarimai#3742 0:kanabou→kanabou#6309 1:hakuunseki→hakuunseki#2936,1024,-0.3,2.7,,,,
+714,ld_mirror_048,1960,3:namitobi→namitobi#9550,1024,1.6,2.7,2048,-1.8,1.8,
+715,ld_ho_27,1820,5:namitobi→namitobi#9550,1024,0.3,2.4,,,,
+716,ld_new_era_bulk_24,1790,4:namitobi→namitobi#9550,1024,2.1,2.7,2048,-0.6,1.6,
+717,dsc_g1_0212,1730,3:namitobi→namitobi#9550,1024,1.8,1.7,2048,-4.2,1.3,
+718,ld_challenger_077,1350,4:oobake→oobake#10521,1024,3.1,1.1,2048,-1.7,0.9,
+719,ld_challenger_077,1350,4:oobake→oobake#10512,1024,0.9,1.1,2048,-0.9,0.9,
+720,dsc_g1_0182,1350,5:oobake→oobake#10521,1024,3.1,2.1,2048,4.4,1.4,dsc_g2_0055
+721,dsc_g1_0182,1350,5:oobake→oobake#10512,1024,1.6,0.9,2048,0.4,0.7,
+722,ld_challenger_041,1350,4:ginyoku→ginyoku#2589,1024,3.1,2.3,2048,1.6,1.4,dsc_g2_0146
+723,ld_hazard_24,1780,0:haniwaou→haniwaou#3133,1024,6.6,3.0,2048,2.5,2.0,dsc_g2_0111
+724,ld_challenger_098,1440,3:hibanryu→hibanryu#3479,1024,2.3,3.0,2048,-0.7,2.0,
+725,ld_challenger_098,1440,3:hibanryu→hibanryu#3483,1024,-0.4,2.2,,,,
+726,dsc_g1_0002,1430,5:hibanryu→hibanryu#3479,1024,-0.5,3.0,,,,
+727,dsc_g1_0002,1430,2:noroshigami→noroshigami#10173,1024,0.9,1.2,2048,-1.2,1.0,
+728,dsc_g1_0002,1430,2:noroshigami→noroshigami#10192,1024,0.4,1.2,,,,
+729,dsc_g1_0002,1430,2:noroshigami→noroshigami#10161,1024,0.6,1.8,,,,
+730,dsc_g1_0002,1430,5:hibanryu→hibanryu#3479 2:noroshigami→noroshigami#10173,1024,-0.6,3.0,,,,
+731,ld_challenger_049,1350,3:hibanryu→hibanryu#3479,1024,5.9,2.9,2048,0.6,2.1,
+732,ld_challenger_001,1350,0:kiriga→kiriga#7130,1024,-0.9,2.4,,,,
+733,dsc_g1_0122,1350,0:kiriga→kiriga#7130,1024,4.5,2.5,2048,1.6,1.9,
+734,dsc_g1_0265,1830,2:nagiuta→nagiuta#9489,1024,-0.2,1.4,,,,
+735,dsc_g1_0147,1720,1:noroshigami→noroshigami#10173,1024,0.6,1.9,,,,
+736,dsc_g1_0147,1720,1:noroshigami→noroshigami#10192,1024,1.9,2.4,2048,-0.0,1.7,
+737,dsc_g1_0147,1720,1:noroshigami→noroshigami#10161,1024,-1.5,2.7,,,,
+738,dsc_g1_0035,1660,0:tsukigane→tsukigane#14286,1024,5.4,3.2,2048,7.6,2.1,dsc_g2_0023
+739,dsc_g1_0045,1620,0:tsukigane→tsukigane#14286,1024,8.4,3.5,2048,4.5,2.3,dsc_g2_0052
+740,ld_challenger_031,1520,4:tsukigane→tsukigane#14286,1024,7.1,3.0,2048,-3.9,1.9,
+741,dsc_g1_0173,1510,3:yukiwatari→yukiwatari#16347,1024,2.5,1.0,2048,-0.1,0.8,
+742,dsc_g1_0089,1850,0:chisouryuu→chisouryuu#1169,1024,-0.8,2.4,,,,
+743,dsc_g1_0216,1810,0:chisouryuu→chisouryuu#1169,1024,0.5,2.2,,,,
+744,dsc_g1_0172,1400,5:sumougaeru→sumougaeru#13079,1024,-2.6,2.6,,,,
+745,ld_challenger_015,1350,1:sumougaeru→sumougaeru#13079,1024,-4.0,2.7,,,,
+746,ld_challenger_022,1360,5:sumougaeru→sumougaeru#13079,1024,-3.7,2.5,,,,
+747,dsc_g1_0125,1500,0:tatarabi→tatarabi#13552,1024,-2.3,3.3,,,,
+748,dsc_g1_0125,1500,2:taniwatari→taniwatari#13510,1024,-0.4,2.0,,,,
+749,dsc_g1_0125,1500,0:tatarabi→tatarabi#13552 2:taniwatari→taniwatari#13510,1024,-0.9,3.4,,,,
+750,mid_silver_offense,1700,2:kagariga→kagariga#5304,1024,2.7,2.1,2048,0.4,1.5,
+751,anti_hazard_court_change,1450,4:kagariga→kagariga#5304,1024,0.6,1.7,,,,
+752,anti_hazard_court_change,1450,4:kagariga→kagariga#5304 3:yugedori→yugedori#16145,1024,5.8,3.1,2048,5.2,2.3,dsc_g2_0040
+753,ld_sub_encore_21,1890,0:sunahayate→sunahayate#13193,1024,2.6,1.5,2048,0.6,1.3,
+754,ld_sub_encore_21,1890,0:sunahayate→sunahayate#13195,1024,-0.2,2.9,,,,
+755,ld_sub_encore_21,1890,0:sunahayate→sunahayate#13194,1024,-1.1,1.6,,,,
+756,ld_eject_09,1430,1:kageryuu→kageryuu#5740,1024,-0.7,2.5,,,,
+757,ld_crit_contrary_03,1830,5:nagiuta→nagiuta#9515,1024,2.1,1.8,2048,-2.9,1.2,
+758,ld_challenger_079,1580,3:dokugasa_mihate→dokugasa_mihate#1492,1024,0.5,0.6,2048,-0.7,0.5,
+759,dsc_g1_0062,1870,3:shiokaze→shiokaze#12708,1024,1.4,2.9,,,,
+760,dsc_g1_0062,1870,3:shiokaze→shiokaze#12718,1024,-6.6,3.1,,,,
+761,ld_mirror_094,1690,2:shiokaze→shiokaze#12708,1024,-5.2,2.5,,,,
+762,ld_mirror_094,1690,2:shiokaze→shiokaze#12718,1024,-0.4,1.6,,,,
+763,ld_challenger_040,1540,4:kodairyu→kodairyu#7359,1024,0.0,0.0,,,,
+764,ld_challenger_040,1540,5:utsusemi→utsusemi#14955,1024,1.7,1.6,2048,0.7,1.0,
+765,ld_challenger_040,1540,5:utsusemi→utsusemi#14938,1024,1.7,1.0,2048,-0.2,0.4,
+766,ld_challenger_040,1540,4:kodairyu→kodairyu#7359 0:tekkougyo→tekkougyo#13638,1024,9.8,2.8,2048,2.4,1.8,dsc_g2_0118
+767,ld_challenger_040,1540,4:kodairyu→kodairyu#7359 0:tekkougyo→tekkougyo#13638 5:utsusemi→utsusemi#14955,1024,8.0,3.0,2048,2.7,1.8,dsc_g2_0101
+768,dsc_g1_0218,1870,5:tsuchihime→tsuchihime#14144,1024,-2.7,2.9,,,,
+769,ld_stall_20,1770,1:yadotsukasa→yadotsukasa#15466,1024,0.8,0.9,2048,0.8,0.6,
+770,ld_stan_13,1910,1:hoshiyomi→hoshiyomi#4324,1024,-1.0,2.3,,,,
+771,ld_voltturn_09,1840,1:hoshiyomi→hoshiyomi#4324,1024,1.6,1.0,2048,-1.1,1.0,
+772,ld_apex_antimeta_037,1950,2:ougonki→ougonki#10727,1024,-1.2,2.0,,,,
+773,ld_apex_antimeta_037,1950,2:ougonki→ougonki#10748,1024,1.4,2.1,2048,0.3,1.7,
+774,ld_mid_03,1800,2:suiryuu→suiryuu#13021,1024,-3.0,2.8,,,,
+775,ld_rain_28,1780,2:suiryuu→suiryuu#13021,1024,0.9,1.5,2048,-2.3,1.1,
+776,dsc_g1_0134,2030,2:kumoei→yugedori#16145,1024,3.8,2.6,2048,0.2,1.6,
+777,dsc_g1_0016,1850,5:kagurabi→kagurabi#5806,1024,1.1,3.0,,,,
+778,ld_sub_encore_24,1880,5:mukuroryu→mukuroryu#9339,1024,-4.6,2.4,,,,
+779,ld_voltturn_29,1830,4:mukuroryu→mukuroryu#9339,1024,1.4,3.0,,,,
+780,ld_voltturn_29,1830,4:mukuroryu→mukuroryu#9326,1024,1.6,3.0,2048,3.8,2.4,dsc_g2_0071
+781,dsc_g1_0017,1800,5:mukuroryu→mukuroryu#9339,1024,-1.9,2.2,,,,
+782,dsc_g1_0017,1800,4:irodori→irodori#5092,1024,-0.4,2.1,,,,
+783,dsc_g1_0017,1800,5:mukuroryu→mukuroryu#9326,1024,1.0,2.3,,,,
+784,dsc_g1_0017,1800,5:mukuroryu→mukuroryu#9339 4:irodori→irodori#5092,1024,-1.6,2.7,,,,
+785,dsc_g1_0044,1790,3:mukuroryu→mukuroryu#9339,1024,-3.2,3.2,,,,
+786,dsc_g1_0044,1790,3:mukuroryu→mukuroryu#9326,1024,1.0,1.5,2048,1.7,1.0,dsc_g2_0144
+787,dsc_g1_0113,1920,1:oboromusha→oboromusha#10361,1024,2.3,2.1,2048,3.3,1.7,dsc_g2_0086
+788,ld_challenger_097,1550,1:magatetsu→magatetsu#8111,1024,-1.9,1.1,,,,
+789,ld_antimeta_34,1640,4:yadotsukasa→yadotsukasa#15444,1024,0.6,1.1,2048,0.9,0.6,
+790,ld_antimeta_26,1710,4:yadotsukasa→yadotsukasa#15466,1024,2.8,2.2,2048,4.0,1.4,dsc_g2_0067
+791,ld_stall_21,1730,1:yadotsukasa→yadotsukasa#15466,1024,2.4,1.9,2048,-1.4,1.1,
+792,dsc_g1_0249,1400,1:ginyoku→ginyoku#2642,1024,0.0,1.2,,,,
+793,dsc_g1_0249,1400,3:torokkon→torokkon#13968,1024,-0.2,1.6,,,,
+794,dsc_g1_0249,1400,1:ginyoku→ginyoku#2642 3:torokkon→torokkon#13968,1024,-1.3,1.9,,,,
+795,ld_challenger_007,1390,1:ginyoku→ginyoku#2642,1024,0.1,1.3,,,,
+796,ld_challenger_007,1390,3:torokkon→torokkon#13968,1024,-0.8,1.7,,,,
+797,ld_challenger_007,1390,1:ginyoku→ginyoku#2642 3:torokkon→torokkon#13968,1024,-0.8,2.0,,,,
+798,ld_challenger_014,1350,0:ginyoku→ginyoku#2642,1024,2.5,2.0,2048,1.2,1.3,dsc_g2_0160
+799,ld_challenger_014,1350,5:torokkon→torokkon#13968,1024,0.4,2.0,,,,
+800,ld_challenger_014,1350,0:ginyoku→ginyoku#2642 5:torokkon→torokkon#13968,1024,6.3,2.6,2048,0.1,1.7,
+801,dsc_g1_0087,1460,1:hakuunseki→hakuunseki#2960,1024,0.6,2.6,,,,
+802,dsc_g1_0179,1670,2:hakuunseki→hakuunseki#2960,1024,2.8,1.2,2048,-1.2,1.1,
+803,dsc_g1_0179,1670,5:moushishi→moushishi#9199,1024,-0.6,1.8,,,,
+804,dsc_g1_0179,1670,5:moushishi→moushishi#9248,1024,-1.2,2.2,,,,
+805,dsc_g1_0179,1670,2:hakuunseki→hakuunseki#2960 5:moushishi→moushishi#9199,1024,2.2,2.1,2048,3.3,2.1,dsc_g2_0087
+806,ld_challenger_026,1630,2:hakuunseki→hakuunseki#2960,1024,2.5,1.1,2048,0.8,1.1,
+807,ld_challenger_026,1630,2:hakuunseki→hakuunseki#2936,1024,2.0,1.0,2048,2.0,0.9,dsc_g2_0135
+808,dsc_g1_0004,1360,3:hyougajika→hyougajika#4636,1024,0.5,1.8,,,,
+809,dsc_g1_0004,1360,3:hyougajika→hyougajika#4623,1024,1.8,1.3,2048,0.7,0.6,
+810,ld_challenger_005,1350,3:hyougajika→hyougajika#4636,1024,0.5,1.3,,,,
+811,ld_challenger_005,1350,3:hyougajika→hyougajika#4623,1024,2.5,1.1,2048,1.1,0.7,dsc_g2_0163
+812,dsc_g1_0117,1570,1:tsuraragi→tsuraragi#14538,1024,3.4,1.7,2048,2.9,1.3,dsc_g2_0098
+813,ld_crit_contrary_19,1820,0:reppuu→reppuu#11184,1024,0.0,1.5,,,,
+814,dsc_g1_0214,1770,0:reppuu→reppuu#11184,1024,2.1,1.7,2048,1.9,1.3,dsc_g2_0138
+815,ld_disrupt_18,1600,5:reppuu→reppuu#11184,1024,1.1,2.0,2048,5.9,2.0,dsc_g2_0031
+816,dsc_g1_0055,1350,5:torokkon→torokkon#13968,1024,1.3,2.0,2048,-2.8,1.8,
+817,ld_stan_10,1930,0:ryuuken→ryuuken#11443,1024,0.5,1.4,,,,
+818,ld_antimeta_21,1830,5:ryuuken→ryuuken#11443,1024,0.0,2.1,,,,
+819,ld_poison_rust_03,1790,4:ryuuken→ryuuken#11443,1024,-0.4,2.6,,,,
+820,dsc_g1_0009,1790,5:irodori→irodori#5092,1024,1.0,2.4,,,,
+821,ld_voltturn_08,1750,0:irodori→irodori#5092,1024,2.3,3.1,2048,1.0,1.9,
+822,ld_sun_22,1690,5:irodori→irodori#5092,1024,5.4,2.8,2048,4.9,1.9,dsc_g2_0043
+823,dsc_g1_0123,1790,0:minasoko→minasoko#8541,1024,-1.1,1.7,,,,
+824,dsc_g1_0132,1790,4:minasoko→minasoko#8541,1024,1.2,2.3,,,,
+825,dsc_g1_0091,1760,4:minasoko→minasoko#8541,1024,2.3,4.0,2048,7.0,2.5,dsc_g2_0025
+826,ld_antimeta_07,1690,0:daikichi→daikichi#1188,1024,5.9,2.7,2048,6.6,2.1,dsc_g2_0026
+827,dsc_g1_0049,1550,0:daikichi→daikichi#1188,1024,2.1,1.8,2048,-0.9,1.2,
+828,dsc_g1_0247,1760,1:kineusa→kineusa#6933,1024,0.8,2.7,,,,
