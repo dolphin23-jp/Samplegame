@@ -1,0 +1,263 @@
+species,species_name,teams_with_species,candidates,reached_holdout,validated,best_validated_delta_pct,best_validated_origin,best_validated_set
+abekobe,アベコベ,6,64,9,7,6.2,mutant,"prankster / moss / わんぱく {""hp"":228,""atk"":24,""def"":216,""spd"":40} / kirakira_kick mouichido sakatedori yurameku_hidama"
+akagane,アカガネ,16,59,2,0,,,
+akagera,アカゲラ,0,64,1,0,,,
+akemiko,アケミコ,175,64,8,4,4.4,incumbent,magic_guard / power_orb / おくびょう CS / homura_odori tsukiakari_hou komorebi_dama kokoro_oonami
+akitsuyu,アキツユ,55,61,1,0,,,
+amenbou,アメンボウ,0,64,0,0,,,
+anagera,アナゲラ,0,64,0,0,,,
+aogane,アオガネ,296,59,0,0,,,
+arashiwashi,アラシワシ,88,64,1,1,3.4,incumbent,lightning_rod / battle_vest / いじっぱり HA / sakamaku_taki hayabusa_otoshi ooyure kururin_turn
+ashinami,アシナミ,24,64,12,7,8.3,incumbent,"mure_no_kizuna / endure_sash / いじっぱり {""hp"":172,""atk"":252,""spd"":84} / bikkuri_pachin garigari_kajiri hayate_gotoku ooyure"
+ayatori,アヤトリ,23,45,2,2,4.1,incumbent,skill_link / endure_sash / ようき AS / hari_ame mochimono_otoshi dashinuki_attack isami_mai
+ayatori_mihate,アヤトリ,0,63,0,0,,,
+bakugan,バクガン,187,64,2,2,6.1,mutant,"earth_eater / battle_vest / いじっぱり {""hp"":228,""atk"":252,""def"":12,""spd"":12,""spe"":4} / gake_kuzushi togari_iwa ooyure ishitsubute_gatling"
+banjaku,バンジャク,41,64,15,11,13.9,fresh,solid_rock / full_berry / おだやか HD / kokoro_oonami houseki_beam fushigina_katamari sora_souji
+birisuzume,ビリスズメ,5,64,3,2,9.3,fresh,keen_eye / one_glasses / ひかえめ CS / kogarashi_yaiba inazuma_gaeri ooikazuchi ikazuchi_ya
+borudogu,ボルドグ,59,64,6,0,,,
+bugakuhime,ブガクヒメ,7,60,12,4,5.1,fresh,competitive / long_clay / ずぶとい HB / doku_dango tsukiyo_iyashi nebaneba_ami nijiiro_tobari
+chikaboshi,チカボシ,13,64,5,1,5.0,mutant,"tinted_lens / full_berry / おくびょう {""hp"":252,""def"":164,""spd"":92} / fushigina_katamari bunbun_chorus habataki_mai hitoyasumi"
+chisouryuu,チソウリュウ,61,64,3,2,4.1,mutant,chisou_no_yoroi / battle_vest / いじっぱり HA / ooyure sakeme_no_kiba dosshiri_press kanazuchi_uchi
+daikichi,ダイキチ,19,64,2,0,,,
+daikyou,ダイキョウ,17,62,8,3,3.0,incumbent,super_luck / battle_vest / ひかえめ HC / yamiiro_wave fushigina_katamari mochimono_otoshi hibikiwataru_koe
+dengasa,デンガサ,34,64,1,0,,,
+dokugasa,ドクガサ,11,59,6,0,,,
+dokugasa_mihate,ドクガサ,38,64,15,3,4.9,mutant,regenerator / full_berry / ずぶとい HB / karappo_atama hitoyasumi kokoro_oonami yurameku_hidama
+dokumidori,ドクミドリ,0,64,0,0,,,
+dokuon,ドクオン,0,64,0,0,,,
+dokusumi,ドクスミ,0,64,0,0,,,
+dorogamo,ドロガモ,0,64,0,0,,,
+enryuu,エンリュウ,16,64,2,1,5.4,mutant,"bold_stance / one_scarf / おくびょう {""hp"":4,""def"":36,""spa"":252,""spe"":216} / hinoko_bashiri yuge_bakuhatsu ryuu_todoroki houseki_beam"
+enzan,エンザン,103,64,16,11,8.6,mutant,drought / air_balloon / いじっぱり HA / hidaruma_tackle ooyure togari_iwa isami_mai
+fubukimashira,フブキマシラ,44,64,2,1,1.7,mutant,inner_focus / endure_sash / いじっぱり AS / zenryoku_randa hyouga_otoshi subayai_tsurara shunkan_jab
+fumibato,フミバト,0,64,0,0,,,
+fumikui,フミクイ,17,58,4,4,5.3,mutant,dual_craft / endure_sash / いじっぱり AS / kamikuiba yasegaman hayate_gotoku uraomote_giri
+funtou,フントウ,23,64,3,1,4.8,mutant,steam_veil / wise_glasses / ひかえめ HC / yuge_bakuhatsu shizuku_uchi shakunetsu_hou amagomori
+furappe,フラッペ,11,54,2,2,3.2,mutant,refrigerate / endure_sash / おくびょう CS / hibikiwataru_koe tsukiakari_hou shimikomu_reiki fukai_kokyuu
+fuuriri,フウリリ,0,64,0,0,,,
+fuusha,フウシャ,2,64,1,0,,,
+fuyugane,フユガネ,227,64,1,0,,,
+gangaze,ガンガゼ,48,64,2,1,2.1,incumbent,regenerator / battle_vest / いじっぱり HA / shibuki_dash mizukiri_yaiba kururin_turn murasaki_hari
+ginhime,ギンヒメ,63,64,2,2,3.1,mutant,"bold_stance / one_band / いじっぱり {""hp"":252,""atk"":228,""def"":24,""spd"":4} / kirakira_kick ooyure tetsukabuto_zutsuki dosshiri_press"
+ginsetsu,ギンセツ,39,64,3,1,7.0,fresh,"snow_warning / battle_vest / ひかえめ {""hp"":92,""spa"":252,""spe"":164} / kokoro_oonami tsukiakari_hou shimikomu_reiki yumeiro_hikari"
+ginyoku,ギンヨク,14,58,17,15,12.2,mutant,"tinted_lens / one_scarf / おくびょう {""hp"":28,""spa"":252,""spe"":228} / reiki_beam ookaze_uzu kokoro_oonami shimikomu_reiki"
+gokousou,ゴコウソウ,120,57,2,1,3.0,mutant,"drought / battle_vest / おくびょう {""hp"":84,""spa"":172,""spe"":252} / shakunetsu_hou kusabana_arashi daichi_unari hidamari_hou"
+gouriki,ゴウリキ,101,64,4,3,5.2,mutant,contrary / battle_vest / いじっぱり HA / gyakufuu_kairiki togari_iwa mochimono_otoshi dashinuki_attack
+gurenou,グレンオウ,97,64,2,0,,,
+hagoromo,ハゴロモ,5,64,2,2,4.9,mutant,prankster / power_orb / おくびょう CS / suitori_tane hidamari_hou nenne_kona kusabana_arashi
+hakuunseki,ハクウンセキ,25,63,2,0,,,
+hanasakainu,ハナサカイヌ,13,64,6,5,6.1,fresh,strong_jaw / spike_helmet / わんぱく HB / otenba_rush garigari_kajiri ooyure hitoyasumi
+hanayomi,ハナヨミ,0,64,0,0,,,
+haniwaou,ハニワオウ,44,59,6,4,10.2,mutant,sand_stream / one_band / いじっぱり HA / ooyure togari_iwa suna_moguri dosshiri_press
+hanzaki,ハンザキ,11,62,2,0,,,
+hanzaki_mihate,ハンザキ,16,63,1,0,,,
+harukaze,ハルカゼ,60,64,2,1,2.6,incumbent,first_guard / one_glasses / おくびょう CS / tsukiakari_hou ookaze_uzu kokoro_oonami hoshi_no_kakera
+hauchiwa,ハウチワ,32,61,1,1,1.9,incumbent,moxie / power_orb / ようき AS / hayabusa_otoshi mochimono_otoshi dashinuki_attack zenryoku_randa
+hibanagiri,ヒバナギリ,29,62,0,0,,,
+hibanryu,ヒバンリュウ,6,58,6,3,4.7,mutant,sturdy / full_berry / ゆうかん HA / inochigake_zutsuki hidaruma_tackle ooyure ryuu_tosshin
+hibasami,ヒバサミ,151,64,0,0,,,
+higeakari,ヒゲアカリ,0,64,1,0,,,
+hiitomaki,ヒイトマキ,0,64,0,0,,,
+hikarimai,ヒカリマイ,13,59,2,1,2.3,mutant,tinted_lens / power_orb / おくびょう CS / ikazuchi_ya bunbun_chorus tsukiakari_hou habataki_mai
+hikeri,ヒケリ,24,64,7,3,4.7,mutant,"speed_boost / battle_vest / いじっぱり {""hp"":204,""atk"":252,""def"":36,""spd"":16} / hidaruma_tackle ikitsugi_punch shunkan_jab dosshiri_press"
+himeikazuchi,ヒメイカヅチ,259,68,1,0,,,
+hitsujigumo,ヒツジグモ,0,62,0,0,,,
+hiyomi,ヒヨミ,0,64,8,8,11.6,fresh,"star_charge / endure_sash / ひかえめ {""spa"":236,""spd"":20,""spe"":252} / fukai_kokyuu kokoro_oonami shakunetsu_hou homura_ibuki"
+homurao,ホムラオ,0,64,0,0,,,
+horafuki,ホラフキ,7,64,2,1,4.6,mutant,mega_launcher / battle_vest / れいせい HC / uzumaki_hadou touki_hadou yamiiro_wave houseki_beam
+hoshibito,ホシビト,14,64,1,0,,,
+hoshiryu,ホシリュウ,30,64,13,4,4.7,incumbent,star_charge / throat_spray / ひかえめ HC / tsukiakari_hou homura_ibuki ryuu_todoroki hoshi_no_kakera
+hoshiyomi,ホシヨミ,191,64,7,3,6.3,mutant,tensoku / endure_sash / ずぶとい HB / yozora_no_shirube fushigina_katamari yakiharai hisohiso_sakusen
+houkiboshi,ホウキボシ,3,64,3,1,3.2,mutant,levitate / endure_sash / おくびょう CS / reiki_beam houseki_beam tsukiakari_hou kokoro_oonami
+hozumi,ホヅミ,30,64,2,0,,,
+hyoudoku,ヒョウドク,16,55,8,1,8.8,mutant,"thin_skin / battle_vest / ひかえめ {""hp"":252,""def"":52,""spa"":188,""spd"":16} / reiki_beam suigin_shower hibikiwataru_koe koori_tsubute"
+hyouga,ヒョウガ,0,64,0,0,,,
+hyougajika,ヒョウガジカ,10,64,3,1,3.9,mutant,refrigerate / endure_sash / いじっぱり HA / masshigura subayai_tsurara togari_iwa ooyure
+hyougan,ヒョウガン,0,64,0,0,,,
+hyousui,ヒョウスイ,0,60,0,0,,,
+ibaragane,イバラガネ,23,64,3,0,,,
+ichimatsu,イチマツ,27,64,2,1,2.6,mutant,"magic_guard / moss / ひかえめ {""hp"":244,""def"":220,""spe"":44} / obake_dama tsukiakari_hou fukai_kokyuu tsukiyo_iyashi"
+ikariika,イカリイカ,6,58,1,1,2.8,mutant,"clear_body / weakness_policy / いじっぱり {""hp"":164,""atk"":252,""spe"":92} / mizukiri_yaiba hagane_dekopin mochimono_otoshi isami_mai"
+iouseki,イオウセキ,0,64,0,0,,,
+irodori,イロドリ,49,64,2,0,,,
+iwamori,イワモリ,0,64,0,0,,,
+jaodori,ジャオドリ,32,64,10,8,8.5,incumbent,technician / power_orb / いじっぱり HA / bikkuri_pachin hayate_gotoku dosshiri_press kaen_kobushi
+kagamimori,カガミモリ,2,60,1,1,4.0,mutant,clear_body / moss / わんぱく HB / kachikochi_body dosshiri_press nagareboshi_punch tsukiyo_iyashi
+kagariga,カガリガ,65,64,5,1,4.3,fresh,star_charge / battle_vest / ひかえめ CS / hinotama_shot kokoro_oonami bunbun_chorus hoshi_no_kakera
+kagedoro,カゲドロ,0,64,0,0,,,
+kageegitsune,カゲエギツネ,50,64,2,0,,,
+kagefumi,カゲフミ,0,64,0,0,,,
+kagegatana,カゲガタナ,160,64,5,3,10.4,incumbent,technician / battle_vest / いじっぱり HA / hagane_dekopin mochimono_otoshi dashinuki_attack tetsudaku_yari
+kagehakari,カゲハカリ,0,64,3,2,4.3,mutant,early_bird / one_band / いじっぱり HA / ooyure hayate_gotoku hikage_no_hari hagane_dekopin
+kageryuu,カゲリュウ,16,64,5,4,10.7,fresh,levitate / moss / ようき AS / yuureibune ryuu_tosshin shinobiyori yakeishi_nage
+kagiwake,カギワケ,0,64,0,0,,,
+kagurabi,カグラビ,268,64,2,2,5.2,incumbent,magic_guard / power_orb / おくびょう CS / hisohiso_sakusen obake_dama tsukiakari_hou homura_ibuki
+kaitou,カイトウ,7,59,6,5,5.3,mutant,technician / weakness_policy / ようき AS / bikkuri_pachin hayate_gotoku sutezerifu gabutto_hitokami
+kamakaze,カマカゼ,0,64,0,0,,,
+kamakenpou,カマケンポウ,0,64,0,0,,,
+kamakuran,カマクラン,24,64,3,2,4.9,mutant,"thick_fat / covert_cloak / ずぶとい {""hp"":204,""def"":252,""spe"":52} / shimikomu_reiki homura_ibuki yurameku_hidama hitoyasumi"
+kamakuran_mihate,カマクラン,51,56,2,0,,,
+kamenko,カメンコ,7,53,13,9,8.4,fresh,echo_guard / battle_vest / ひかえめ HC / kuronuri obake_dama hibikiwataru_koe tsukiakari_hou
+kanabou,カナボウ,40,64,2,0,,,
+kanabou_mihate,カナボウ,16,61,4,4,7.7,mutant,gyouja / battle_vest / いじっぱり HA / ikitsugi_punch togari_iwa hirameki_zutsuki shunkan_jab
+kanamori,カナモリ,0,64,1,0,,,
+kanatokage,カナトカゲ,28,59,2,0,,,
+karakurimaru,カラクリマル,0,64,1,1,3.4,fresh,iron_fist / battle_vest / いじっぱり HA / hagane_dekopin zenryoku_randa shunkan_jab chonchon_geri
+kazamidori,カザミドリ,41,56,5,4,5.8,mutant,gale_wings / power_band / いじっぱり HA / hayate_gotoku hayabusa_otoshi mochimono_otoshi zusshiri_dive
+kazebukuro,カゼブクロ,34,60,3,0,,,
+kazebukuro_mihate,カゼブクロ,0,64,0,0,,,
+kazechidori,カゼチドリ,0,64,0,0,,,
+kazeori,カゼオリ,0,64,0,0,,,
+kenkadako,ケンカダコ,31,64,3,2,4.9,incumbent,aerilate / power_orb / いじっぱり HA / bikkuri_pachin hayate_gotoku zenryoku_randa mochimono_otoshi
+kineusa,キネウサ,40,62,1,0,,,
+kintsugi,キンツギ,33,64,10,5,5.5,mutant,"regenerator / weakness_policy / れいせい {""hp"":252,""def"":20,""spa"":236} / sakasama_heya daichi_unari tsukiakari_hou hitoyasumi"
+kiraboshi,キラボシ,32,63,3,0,,,
+kiriga,キリガ,10,64,10,6,8.8,fresh,misty_surge / one_scarf / ひかえめ CS / kiri_no_shizuku bunbun_chorus fushigina_katamari tsukiakari_hou
+kirizou,キリゾウ,8,60,2,0,,,
+kitaboshi,キタボシ,28,64,2,0,,,
+kodairyu,コダイリュウ,16,61,2,0,,,
+kohakubane,コハクバネ,10,57,0,0,,,
+kohakuou,コハクオウ,43,64,2,1,5.4,fresh,compound_eyes / battle_vest / いじっぱり HA / hirahira_gaeri togari_iwa kirimomi_kuchibashi ookabuto_zuki
+kokeyama,コケヤマ,37,64,2,1,3.0,mutant,thick_fat / battle_vest / いじっぱり HA / taiboku_otoshi ooyure dosshiri_press hayate_gotoku
+kokuyou,コクヨウ,67,64,2,2,3.0,incumbent,"sand_stream / weakness_policy / ようき {""hp"":4,""atk"":252,""spd"":80,""spe"":172} / gake_kuzushi mochimono_otoshi togari_iwa ooyure"
+koumorigasa,コウモリガサ,0,64,0,0,,,
+kuchihate,クチハテ,0,64,1,0,,,
+kumoei,クモエイ,115,61,3,2,9.0,incumbent,magic_guard / moss / ずぶとい HB / fukai_kokyuu fushigina_katamari oonami_zabun hane_tatamu
+kurageno,クラゲノ,201,64,2,2,7.8,mutant,levitate / power_orb / ひかえめ HC / moudoku_shio doku_dango hitoyasumi shizuku_uchi
+kurokobu,クロコブ,0,64,0,0,,,
+kuwamogu,クワモグ,34,64,1,1,7.9,mutant,"tough_claws / endure_sash / ゆうかん {""hp"":4,""atk"":252,""spd"":80,""spe"":172} / guruguru_drill ooyure hagane_dekopin giragira_tsubasa"
+kyokkou,キョッコウ,1,64,0,0,,,
+magatetsu,マガテツ,11,64,2,2,3.4,mutant,iron_core / resist_fire / わんぱく HB / hagane_dekopin gacchiri_guard nagareboshi_punch hitoyasumi
+mahoroba,マホロバ,118,64,2,0,,,
+maruuroko,マルウロコ,15,64,2,0,,,
+matsuryu,マツリュウ,23,64,2,0,,,
+matsuryu_mihate,マツリュウ,16,64,2,1,3.0,incumbent,slush_rush / weakness_policy / いじっぱり HA / subayai_tsurara yuki_oroshi ooyure ten_ni_noboru_mai
+mayudokoro,マユドコ,0,64,2,1,9.9,fresh,bold_stance / one_band / いじっぱり HA / masshigura hayate_gotoku zenryoku_randa ooyure
+meiseki,メイセキ,0,63,0,0,,,
+minasoko,ミナソコ,72,64,1,0,,,
+minawa,ミナワ,0,64,0,0,,,
+mineoroshi,ミネオロシ,39,54,2,0,,,
+mitamahime,ミタマヒメ,0,64,0,0,,,
+mizuhasu,ミズハス,0,64,0,0,,,
+mizusashi,ミズサシ,38,64,2,0,,,
+mizutomoshi,ミズトモシ,37,64,2,0,,,
+mochihime,モチヒメ,56,64,7,7,12.5,incumbent,own_tempo / moss / ずぶとい HB / hitoyasumi moudoku_shizuku yoru_maboroshi yurameku_hidama
+monorisu,モノリス,0,54,0,0,,,
+morikakure,モリカクレ,0,64,0,0,,,
+morikobu,モリコブ,0,64,0,0,,,
+moushishi,モウシシ,28,64,2,0,,,
+muhyouka,ムヒョウカ,0,64,0,0,,,
+mukuroryu,ムクロリュ,98,64,0,0,,,
+nagakiba,ナガキバ,18,63,2,2,6.0,mutant,"moxie / power_orb / いじっぱり {""hp"":236,""atk"":236,""spd"":20,""spe"":16} / chonchon_geri inochigake_zutsuki dashinuki_attack sakatedori"
+nagiuta,ナギウタ,117,64,3,3,4.7,incumbent,regenerator / moss / ずぶとい HB / oonami_zabun tsukiakari_hou tsukiyo_iyashi kururin_turn
+namitobi,ナミトビ,57,64,19,17,10.8,mutant,adaptability / charm_water / ようき AS / mizukiri_yaiba hayabusa_otoshi shibuki_dash kururin_turn
+naridaiko,ナリダイコ,25,64,2,1,3.9,mutant,electric_surge / one_band / ようき AS / shunkan_jab raikou_tosshin ooyure inazuma_gaeri
+narukamo,ナルカモ,42,64,2,0,,,
+natsuboshi,ナツボシ,23,59,4,1,4.3,fresh,dual_craft / power_orb / おくびょう CS / shakunetsu_hou hinoko_bashiri inazuma_gaeri gacchiri_guard
+nebukuro,ネブクロ,13,64,14,13,6.9,incumbent,"unaware / moss / しんちょう {""hp"":252,""def"":132,""spd"":124} / oozora_nage nemuke_sasoi hayate_gotoku hitoyasumi"
+nebukuro_mihate,ネブクロ,47,64,2,0,,,
+nekkogami,ネッコガミ,0,64,0,0,,,
+niegama,ニエガマ,50,55,1,0,,,
+nishikimori,ニシキモリ,26,63,2,1,6.4,fresh,grassy_surge / weakness_policy / いじっぱり HA / doshin_doshin taiboku_otoshi hayate_gotoku hirahira_gaeri
+nobusuma,ノブスマ,39,64,1,0,,,
+noroshigami,ノロシガミ,10,61,2,1,3.4,fresh,"blaze / heavy_boots / れいせい {""hp"":244,""spd"":156,""spe"":108} / daichi_unari obake_dama homura_ibuki hitoyasumi"
+nuegami,ヌエガミ,218,64,18,11,7.4,incumbent,adaptability / power_orb / おくびょう CS / yamiyo_mai tsukiakari_hou hisohiso_sakusen hirahira_gaeri
+nuritsubushi,ヌリツブシ,4,64,14,9,8.6,incumbent,prankster / mental_herb / ずぶとい HB / migawari_ningyou obake_dama yurameku_hidama hitoyasumi
+oboromusha,オボロムシャ,256,65,2,1,3.6,mutant,justified / one_band / いじっぱり HA / zenryoku_randa urameshi_konbou shinobiyori mochimono_otoshi
+okibi,オキビ,0,61,0,0,,,
+oobake,オオバケ,7,64,3,3,6.2,mutant,"overgrow / endure_sash / いじっぱり {""hp"":4,""atk"":236,""spd"":16,""spe"":252} / ooyure mochimono_otoshi dashinuki_attack midori_yaiba"
+oobora,オオボラ,10,61,2,2,4.0,fresh,mega_launcher / one_glasses / ひかえめ CS / touki_hadou yamiiro_wave houseki_beam oonami_zabun
+oofuku,オオフク,0,64,0,0,,,
+orifune,オリフネ,4,64,16,15,12.2,fresh,drizzle / heavy_boots / ひかえめ CS / shiodoki_no_nami yumeiro_hikari tsukiyo_iyashi reiki_beam
+ougonki,オウゴンキ,110,64,0,0,,,
+raichie,ライチエ,1,63,0,0,,,
+raiden,ライデン,0,63,0,0,,,
+raihime,ライヒメ,0,64,0,0,,,
+raiseki,ライセキ,18,64,2,0,,,
+raiun,ライウン,72,64,2,1,6.0,mutant,"drizzle / endure_sash / おくびょう {""hp"":76,""def"":4,""spa"":252,""spd"":4,""spe"":172} / inazuma_gaeri ookaze_uzu ooikazuchi hane_tatamu"
+renbuki,レンブキ,58,64,1,1,1.4,incumbent,skill_link / endure_sash / ようき AS / tsurara_renda gorengeki iwadama_rensha shunkan_jab
+reppuu,レップウ,25,64,1,0,,,
+runemask,ルーンマスク,6,64,19,19,15.4,fresh,solid_rock / full_berry / ずぶとい HB / shibire_nami sakasama_heya daichi_unari kokoro_oonami
+ruribana,ルリバナ,35,63,1,1,4.9,mutant,"snow_warning / one_glasses / ひかえめ {""hp"":188,""def"":84,""spa"":236} / oonami_zabun yumeiro_hikari reiki_beam shimikomu_reiki"
+ryuugane,リュウガネ,113,60,0,0,,,
+ryuuken,リュウケン,87,64,3,1,3.1,mutant,bold_stance / endure_sash / ようき AS / isami_mai zenryoku_randa ryuu_tsumeato shunkan_jab
+sabikabuto,サビカブト,9,64,2,1,7.7,fresh,rust_coat / air_balloon / ひかえめ HC / doku_dango hibikiwataru_koe daichi_unari hitoyasumi
+sabiwaka,サビワカ,32,64,2,0,,,
+sakamaki,サカマキ,132,64,2,0,,,
+sakigake,サキガケ,33,64,2,2,3.9,mutant,"tough_claws / endure_sash / ようき {""hp"":4,""atk"":252,""def"":36,""spd"":24,""spe"":192} / ookabuto_zuki hagane_dekopin kanazuchi_uchi togari_iwa"
+sakuramori,サクラモリ,0,64,0,0,,,
+samidare,サミダレ,14,61,6,6,7.5,incumbent,mega_launcher / endure_sash / おくびょう CS / uzumaki_hadou touki_hadou yamiiro_wave doku_dango
+sangohime,サンゴヒメ,10,64,20,11,8.1,mutant,storm_drain / moss / ひかえめ HC / oonami_zabun tsukiakari_hou kururin_turn hitoyasumi
+sasorion,サソリオン,65,64,2,2,2.7,mutant,"poison_heal / poison_orb / ようき {""hp"":244,""spd"":188,""spe"":76} / ooyure mochimono_otoshi gacchiri_guard migawari_ningyou"
+sazaeki,サザエキ,37,64,2,1,2.3,mutant,sturdy / wise_glasses / ひかえめ CS / kara_yaburi suiryuu_hou houseki_beam reiki_beam
+sekihime,セキヒメ,23,64,1,0,,,
+senbazuru,センバヅル,1,64,0,0,,,
+shibireku,シビレク,0,64,5,1,4.9,fresh,hazard_bloom / moss / おだやか HD / inazuma_gaeri shimikomu_reiki kusabana_arashi nenne_kona
+shibirete,シビレテ,0,62,0,0,,,
+shidenka,シデンカ,45,61,2,0,,,
+shikkui,シックイ,102,64,2,0,,,
+shimakujira,シマクジラ,309,64,8,3,4.2,incumbent,regenerator / moss / ずぶとい HB / nenne_kona oonami_zabun kusabana_arashi kururin_turn
+shimoga,シモガ,0,64,0,0,,,
+shinkaiou,シンカイオウ,107,64,3,3,8.2,mutant,intimidate / one_band / ようき AS / sakatedori mochimono_otoshi shibuki_dash kururin_turn
+shinkirou,シンキロウ,0,61,0,0,,,
+shiokaze,シオカゼ,30,64,1,1,6.8,incumbent,"multiscale / one_glasses / おくびょう {""hp"":188,""spa"":252,""spe"":68} / hoshifuru_ryuu shiofuki oonami_zabun shimikomu_reiki"
+shiomachi,シオマチ,3,64,0,0,,,
+shiranui,シラヌイ,0,63,0,0,,,
+shiroganezuru,シロガネヅル,120,64,2,2,5.3,incumbent,"bold_stance / one_band / いじっぱり {""hp"":212,""atk"":236,""def"":28,""spd"":28,""spe"":4} / hayabusa_otoshi kanazuchi_uchi ooyure hagane_dekopin"
+sorautai,ソラウタイ,0,64,0,0,,,
+suiryuu,スイリュウ,51,57,3,3,8.9,mutant,"steam_veil / one_glasses / ひかえめ {""hp"":204,""def"":4,""spa"":252,""spe"":48} / reiki_beam yuge_bakuhatsu uzumaki_hadou ryuu_todoroki"
+sumougaeru,スモウガエル,10,64,6,0,,,
+sunagumo,スナグモ,27,64,2,1,3.5,mutant,levitate / wise_glasses / れいせい HC / daichi_unari hibikiwataru_koe hitoyasumi ikazuchi_ya
+sunahayate,スナハヤテ,253,64,2,2,4.3,incumbent,multiscale / battle_vest / いじっぱり HA / ooyure hayabusa_otoshi hayate_gotoku dashinuki_attack
+takiwatari,タキワタリ,31,64,2,2,6.8,incumbent,dual_craft / one_band / いじっぱり HA / hayate_gotoku mizukiri_yaiba kururin_turn ikitsugi_punch
+tamahanabi,タマハナビ,35,64,16,2,5.0,fresh,competitive / endure_sash / おくびょう CS / tsukiakari_hou homura_ibuki kuroi_kiri_dama shakunetsu_hou
+tamategame,タマテガメ,64,64,0,0,,,
+taniwatari,タニワタリ,17,58,5,2,2.7,incumbent,rock_head / spike_helmet / わんぱく HB / garigari_kajiri hitoyasumi hayabusa_otoshi dashinuki_attack
+tatarabi,タタラビ,16,64,4,2,3.8,mutant,"dual_craft / power_orb / ひかえめ {""hp"":52,""spa"":204,""spe"":252} / shakunetsu_hou hinoko_bashiri uraomote_giri inazuma_gaeri"
+tekkougyo,テッコウギョ,20,64,1,1,5.2,fresh,swift_swim / endure_sash / いじっぱり AS / shibuki_dash garigari_kajiri togari_iwa kururin_turn
+tenkuuki,テンクウキ,86,64,2,1,6.5,mutant,analytic / endure_sash / ひかえめ HC / giniro_beam ookaze_uzu ikazuchi_ya inazuma_gaeri
+tokowaka,トコワカ,37,64,2,2,12.0,mutant,multiscale / endure_sash / ひかえめ HC / ryuu_todoroki inazuma_gaeri yakiharai uraomote_giri
+tonboryu,トンボリュウ,26,64,13,13,10.3,incumbent,speed_boost / power_orb / ようき AS / chuuchuu_sui ookabuto_zuki ryuu_tosshin mizukiri_yaiba
+tonboryu_mihate,トンボリュウ,12,64,11,7,4.3,mutant,dokunuma / weakness_policy / ひかえめ HC / doku_dango ryuu_todoroki oonami_zabun hisohiso_sakusen
+torikabu,トリカブ,71,64,1,0,,,
+torokkon,トロッコン,5,63,6,5,8.6,fresh,sturdy / one_band / いじっぱり AS / gake_kuzushi dosshiri_press nagareboshi_punch ooyure
+toudaimori,トウダイモリ,75,64,2,0,,,
+tsuchihime,ツチヒメ,135,64,1,1,4.8,incumbent,tough_claws / one_scarf / ようき AS / ooyure otenba_rush kaen_kobushi togari_iwa
+tsuchikaze,ツチカゼ,24,64,13,11,11.5,fresh,sand_force / endure_sash / いじっぱり HA / ooyure zusshiri_dive hayate_gotoku masshigura
+tsuchizumou,ツチズモウ,0,57,0,0,,,
+tsukigane,ツキガネ,33,58,2,1,2.9,mutant,"iron_barbs / full_berry / いじっぱり {""hp"":204,""atk"":252,""spd"":52} / gyungyun_koma dosshiri_press urameshi_konbou shinobiyori"
+tsukimidango,ツキミダンゴ,0,64,0,0,,,
+tsukumobina,ツクモビナ,76,64,2,2,5.9,mutant,disguise / weakness_policy / いじっぱり HA / isami_mai otenba_rush kagenui_no_ya shinobiyori
+tsundora,ツンドラ,44,64,2,0,,,
+tsuraragi,ツララギ,20,64,2,1,1.0,incumbent,sturdy / charm_ice / ようき AS / hagane_dekopin subayai_tsurara hyouga_otoshi isami_mai
+tsurugiuo,ツルギウオ,9,49,2,0,,,
+tsuruhashigi,ツルハシギ,10,64,2,1,3.7,fresh,"keen_eye / one_scarf / いじっぱり {""hp"":192,""def"":252,""spd"":28,""spe"":36} / kirimomi_kuchibashi hayabusa_otoshi togari_iwa ooyure"
+unryu,ウンリュウ,81,64,3,3,15.9,incumbent,pixilate / battle_vest / いじっぱり HA / masshigura hayate_gotoku ryuu_tosshin inazuma_gaeri
+usuhane,ウスハネ,0,64,0,0,,,
+utsubodoku,ウツボドク,0,64,0,0,,,
+utsusemi,ウツセミ,10,59,2,1,2.4,mutant,"molt_escape / power_band / むじゃき {""hp"":28,""atk"":252,""def"":56,""spe"":172} / ookabuto_zuki kagenui_no_ya kamikuiba yurameku_hidama"
+utsushimi,ウツシミ,1,59,0,0,,,
+uwabami,ウワバミ,1,61,3,0,,,
+wadatsumi,ワダツミ,132,64,2,0,,,
+watahime,ワタヒメ,46,64,2,1,5.1,mutant,chlorophyll / endure_sash / ひかえめ CS / kusabana_arashi tsukiakari_hou kokoro_oonami fukai_kokyuu
+yabusame,ヤブサメ,218,64,2,1,6.0,incumbent,sniper / battle_vest / ひかえめ HC / itten_nerai ryuu_todoroki reiki_beam kururin_turn
+yadokuga,ヤドクガ,0,64,0,0,,,
+yadomochi,ヤドモチ,1,62,0,0,,,
+yadotsukasa,ヤドツカサ,25,64,2,0,,,
+yamibi,ヤミビ,10,64,4,1,2.2,incumbent,"dual_craft / endure_sash / ひかえめ {""hp"":252,""def"":4,""spa"":172,""spd"":80} / homura_ibuki uraomote_giri touki_hadou hinoko_bashiri"
+yamidoku,ヤミドク,0,64,0,0,,,
+yamiryu,ヤミリュウ,1,64,0,0,,,
+yatatori,ヤタトリ,59,64,6,2,4.4,mutant,"magic_bounce / spike_helmet / ずぶとい {""hp"":252,""def"":228,""spd"":4,""spe"":24} / fukai_kokyuu kokoro_oonami tsukiakari_hou hane_tatamu"
+yoimachi,ヨイマチ,0,64,0,0,,,
+yomiakari,ヨミアカリ,20,61,1,0,,,
+yomiakari_mihate,ヨミアカリ,51,64,2,1,4.1,incumbent,snow_warning / one_scarf / おくびょう CS / yuki_ooarashi yuki_akari reiki_beam hitodama_asobi
+yomikage,ヨミカゲ,0,63,0,0,,,
+yorukiba,ヨルキバ,0,58,0,0,,,
+yuagari,ユアガリ,17,63,2,2,5.0,mutant,thick_fat / weakness_policy / いじっぱり HA / kururin_turn hayate_gotoku ooyure zusshiri_dive
+yugedori,ユゲドリ,3,64,5,1,6.5,mutant,"steam_veil / moss / おだやか {""hp"":212,""spa"":252,""spe"":44} / oonami_zabun yuge_bakuhatsu ookaze_uzu kururin_turn"
+yukienaga,ユキエナガ,0,64,1,0,,,
+yukimogura,ユキモグラ,0,56,0,0,,,
+yukiwatari,ユキワタリ,8,64,10,7,6.6,mutant,slush_rush / endure_sash / ようき AS / subayai_tsurara shunkan_jab zenryoku_randa isami_mai
+yunohana,ユノハナ,2,64,0,0,,,
+yuukage,ユウカゲ,10,64,2,1,3.7,mutant,skill_link / power_orb / ひかえめ CS / fushigina_katamari oonami_zabun hibikiwataru_koe yuugure_no_mure
+zeppeki,ゼッペキ,0,61,0,0,,,

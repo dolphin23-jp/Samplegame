@@ -158,7 +158,7 @@ describe('こうりゃく ずかんの データ（tools/wiki/collect.ts）', ()
   });
 
   it('ランクバトル 1,200 構築・60,000 戦の大規模実測データが Wiki に統合されている', () => {
-    expect(d.rankedSim.meta.totalTeams).toBe(1200);
+    expect(d.rankedSim.meta.totalTeams).toBeGreaterThanOrEqual(1200);
     expect(d.rankedSim.meta.totalMatches).toBeGreaterThanOrEqual(60000);
     expect(d.rankedSim.meta.matchesPerTeam).toBeGreaterThanOrEqual(100);
     expect(d.rankedSim.tierRows.length).toBeGreaterThanOrEqual(50);

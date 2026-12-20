@@ -8,6 +8,7 @@ import { MOVES } from '../src/data/moves';
 import { NATURE_BY_ID } from '../src/data/natures';
 import {
   ALL_RANKED_TEAMS,
+  RANKED_DISCOVERED_TEAMS,
   RANKED_EXPANSION_TEAMS,
   RANKED_LADDER_POOL,
   RANKED_SAMPLE_PARTIES,
@@ -76,7 +77,9 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(RANKED_SAMPLE_PARTIES.length).toBe(20);
     expect(RANKED_LADDER_POOL.length).toBe(900);
     expect(RANKED_EXPANSION_TEAMS.length).toBe(200);
-    expect(ALL_RANKED_TEAMS.length).toBe(1200);
+    // 型発掘（tools/dev/meta_forge.mts）で 確かめられた 派生構築は 自動で 追加される（上限なし）
+    expect(ALL_RANKED_TEAMS.length).toBe(1200 + RANKED_DISCOVERED_TEAMS.length);
+    for (const t of RANKED_DISCOVERED_TEAMS) expect(t.id.startsWith('dsc_g'), t.id).toBe(true);
     const banned = new Set(FACILITY_BANNED);
     const ids = new Set<string>();
 

@@ -11,7 +11,9 @@
     "font": "python3 tools/font/build_font.py",
     "dex": "node tools/dex/build.mjs tmp/dex --atlas",
     "wiki": "node tools/wiki/build.mjs tmp/wiki",
-    "wiki:sim": "node tools/wiki/strategy/run-sim.mjs"
+    "wiki:sim": "node tools/wiki/strategy/run-sim.mjs",
+    "ranked:sim": "rolldown tools/dev/sim_ranked_500.mts --platform=node --format=esm -o tmp/sim_ranked_500.mjs --log-level=warn && node tmp/sim_ranked_500.mjs",
+    "ranked:logs": "node tools/dev/ranked_logs.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
