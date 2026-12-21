@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { chooseAction, chooseReplacement } from '../src/battle/engine/ai';
-import { estimateFairStats, inferFoeItemPriors } from '../src/battle/engine/aiTactical';
+import { estimateFairStats, evaluatePreviewMatrix, inferFoeItemPriors } from '../src/battle/engine/aiTactical';
 import { Battle } from '../src/battle/engine/battle';
 import { simulateBattle } from '../src/battle/engine/sim';
 import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES } from '../src/data/rankedTeams';
@@ -331,6 +331,109 @@ describe('AI レベル 4（戦術 AI・Soft-Minimax）', () => {
     b.reveal(b.player);
     const act = chooseAction(b, 1, { level: 4 });
     expect(['yurameku_hidama', 'sutezerifu']).not.toContain(moveOf(b, 1, act));
+  });
+
+  it('AI4 ロールアウト先読みは実バトル状態を一切破壊せず、未公開の相手控え・努力値・持ち物を覗かない', () => {
+    const big6 = RANKED_SAMPLE_PARTIES.find((t) => t.id === 'sample_big6')!;
+    const stan = ALL_RANKED_TEAMS.find((t) => t.id === 'stan_royal')!;
+    const pA1 = big6.team.slice(0, 3).map((m, i) => monsterFromSet(m, 50, 1, 10 + i));
+    const pA2 = structuredClone(pA1);
+    // 相手の未登場控え 2 体の持ち物・努力値・技を大幅に変更しても AI4 の選択は完全一致する
+    pA2[1].item = 'one_band';
+    pA2[1].evs = { hp: 252, atk: 252, def: 0, spa: 0, spd: 4, spe: 0 };
+    pA2[2].item = 'endure_sash';
+    pA2[2].evs = { hp: 4, atk: 0, def: 252, spa: 0, spd: 252, spe: 0 };
+
+    const pB = stan.team.slice(0, 3).map((m, i) => monsterFromSet(m, 50, 1, 30 + i));
+    const b1 = new Battle({
+      player: pA1,
+      enemy: structuredClone(pB),
+      kind: 'trainer',
+      playerName: 'P',
+      trainerName: 'E',
+      aiLevel: 4,
+      rng: seededRng(9001),
+      previewRoster: [big6.team.map((m) => m.species), stan.team.map((m) => m.species)],
+    });
+    const b2 = new Battle({
+      player: pA2,
+      enemy: structuredClone(pB),
+      kind: 'trainer',
+      playerName: 'P',
+      trainerName: 'E',
+      aiLevel: 4,
+      rng: seededRng(9001),
+      previewRoster: [big6.team.map((m) => m.species), stan.team.map((m) => m.species)],
+    });
+    b1.start();
+    b2.start();
+    const hpBefore = b1.sides[0].party.map((m) => m.hp);
+    const enemyHpBefore = b1.sides[1].party.map((m) => m.hp);
+    const turnBefore = b1.field.turn;
+
+    const act1 = chooseAction(b1, 1, { level: 4 });
+    const act2 = chooseAction(b2, 1, { level: 4 });
+    expect(act1).toEqual(act2);
+    // 実バトル盤面がロールアウトによって汚されていないこと
+    expect(b1.sides[0].party.map((m) => m.hp)).toEqual(hpBefore);
+    expect(b1.sides[1].party.map((m) => m.hp)).toEqual(enemyHpBefore);
+    expect(b1.field.turn).toBe(turnBefore);
+    expect(b1.ended).toBe(false);
+  });
+
+  it('AI4: あまのじゃくが判明している相手にはすてゼリフ（parting_shot）を撃たない', () => {
+    const contraryFoe = [
+      monsterFromSet({ tier: 5, species: 'sakamaki', ability: 'contrary', item: 'one_scarf', nature: 'おくびょう', ev: 'CS', moves: ['kusabana_arashi', 'hoshifuru_ryuu', 'daichi_unari', 'homura_ibuki'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'regenerator', item: 'spike_helmet', nature: 'わんぱく', ev: 'HB', moves: ['dosshiri_press', 'hitoyasumi', 'sutezerifu', 'ukiishi_wana'] }, 50, 1, 2),
+    ];
+    const pivotSide = [
+      monsterFromSet({ tier: 5, species: 'torikabu', ability: 'prankster', item: 'moss', nature: 'ずぶとい', ev: 'HB', moves: ['sutezerifu', 'mochimono_otoshi', 'dokudoku_kiri', 'hitoyasumi'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: contraryFoe, enemy: pivotSide, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(707) });
+    b.start();
+    b.reveal(b.player);
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(moveOf(b, 1, act)).not.toBe('sutezerifu');
+  });
+
+  it('AI4: 相手を確1で倒せる場面では命中不安技より命中100%の確定撃破技を選ぶ', () => {
+    const lowHpFoe = [
+      monsterFromSet({ tier: 5, species: 'oboromusha', ability: 'technician', item: 'endure_sash', nature: 'ようき', ev: 'AS', moves: ['kagenui_ya', 'shinobiyori', 'hayabusa_otoshi', 'tsurugi_mai'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'shikkui', ability: 'regenerator', item: 'spike_helmet', nature: 'わんぱく', ev: 'HB', moves: ['dosshiri_press', 'hitoyasumi', 'sutezerifu', 'ukiishi_wana'] }, 50, 1, 2),
+    ];
+    const attacker = [
+      monsterFromSet({ tier: 5, species: 'sakamaki', ability: 'contrary', item: 'one_scarf', nature: 'おくびょう', ev: 'CS', moves: ['kusabana_arashi', 'daichi_unari', 'hoshifuru_ryuu', 'homura_ibuki'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 11),
+    ];
+    const b = new Battle({ player: lowHpFoe, enemy: attacker, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(808) });
+    b.start();
+    // 相手残 HP を低く設定（kusabana_arashi 命中90%・daichi_unari 命中100% の両方とも確1）
+    b.player.mon.hp = 30;
+    const act = chooseAction(b, 1, { level: 4 });
+    expect(moveOf(b, 1, act)).toBe('daichi_unari');
+  });
+
+  it('選出 AI v3 の evaluatePreviewMatrix は相手未公開データに依存せず、耐久回復・再生力クッションを正しく評価する', () => {
+    const myTeam = [
+      monsterFromSet({ tier: 5, species: 'shimakujira', ability: 'regenerator', item: 'battle_vest', nature: 'ずぶとい', ev: 'HB', moves: ['oonami_zabun', 'reiki_beam', 'daichi_unari', 'kururin_turn'] }, 50, 1, 1),
+      monsterFromSet({ tier: 5, species: 'akemiko', ability: 'magic_guard', item: 'power_orb', nature: 'おくびょう', ev: 'CS', moves: ['shakunetsu_hou', 'tsukiakari_hou', 'komorebi_dama', 'hisohiso_sakusen'] }, 50, 1, 2),
+    ];
+    const foeA = [
+      monsterFromSet({ tier: 5, species: 'enzan', ability: 'drought', item: 'one_glasses', nature: 'ひかえめ', ev: 'CS', moves: ['shakunetsu_hou', 'daichi_unari', 'kusabana_arashi', 'homura_ibuki'] }, 50, 1, 10),
+      monsterFromSet({ tier: 5, species: 'aogane', ability: 'grassy_surge', item: 'one_band', nature: 'いじっぱり', ev: 'HA', moves: ['wakaba_slash', 'taiboku_otoshi', 'ooyure', 'kururin_turn'] }, 50, 1, 11),
+    ];
+    const foeB = structuredClone(foeA);
+    foeB[0].item = 'moss';
+    foeB[0].evs = { hp: 252, atk: 0, def: 252, spa: 0, spd: 4, spe: 0 };
+    foeB[0].nature = 'ずぶとい';
+
+    const mA = evaluatePreviewMatrix(new Battle({ player: myTeam, enemy: foeA, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4 }));
+    const mB = evaluatePreviewMatrix(new Battle({ player: myTeam, enemy: foeB, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4 }));
+    // 100% フェア: 相手の未公開持ち物・努力値・性格を変えてもプレビュー行列は完全一致
+    expect(mA).toEqual(mB);
+    // 再生力チョッキ シマクジラは炎主体エンザンに対して明確に有利（> 0.3）
+    expect(mA[0][0]).toBeGreaterThan(0.3);
   });
 });
 

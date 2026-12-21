@@ -5,6 +5,8 @@
  * - CPU はプレイヤーの 6 体を見せ合いで見たうえで、全 20 通りの 3 体組合せ × 3 通りの先発（60 候補）を
  *   攻撃範囲・受け相性・天候/トリル/ネット等のシナジー・先発適性でスコアリングし、最適な 3 体を選出する。
  */
+import { evaluatePreviewMatrix } from '../battle/engine/aiTactical';
+import { Battle } from '../battle/engine/battle';
 import { resolveSetEvs } from '../data/facility';
 import { MOVES } from '../data/moves';
 import { RANKED_SPECIES_STATS } from '../data/rankedSimStats';
@@ -28,7 +30,7 @@ import {
   type FacilityOpponent,
   type FacilityRules,
 } from './facility';
-import { fullHeal, isEgg, speciesOf, type Monster } from './monster';
+import { createMonster, fullHeal, isEgg, speciesOf, type Monster } from './monster';
 import {
   exportRankedLogsFile,
   RANKED_LOG_LIMIT,
@@ -431,26 +433,57 @@ const isStallAnchor = (m: RankedMember): boolean => {
   return hasRec || m.ability === 'regenerator' || m.ability === 'poison_heal' || m.ability === 'unaware';
 };
 
-/** 3 体の組み合わせ（＋先発インデックス）を相手 6 体のメタ解析に対して採点する */
+const CPU_PREVIEW_MONS_CACHE = new WeakMap<RankedOpponentTeam, Monster[]>();
+const FAIR_FOE_MON_CACHE = new Map<string, Monster>();
+
+function cachedCpuPreviewMons(cpuTeam: RankedOpponentTeam): Monster[] {
+  let cached = CPU_PREVIEW_MONS_CACHE.get(cpuTeam);
+  if (!cached) {
+    cached = cpuTeam.team.map((m) => monsterFromSet(m, 50));
+    CPU_PREVIEW_MONS_CACHE.set(cpuTeam, cached);
+  }
+  return cached;
+}
+
+function cachedFairFoeMon(speciesId: string): Monster {
+  let cached = FAIR_FOE_MON_CACHE.get(speciesId);
+  if (!cached) {
+    cached = createMonster(speciesId, 50);
+    FAIR_FOE_MON_CACHE.set(speciesId, cached);
+  }
+  return cached;
+}
+
+/** 3 体の組み合わせ（＋先発インデックス）を相手 6 体のメタ解析＆実 Lv50 6×6 対面有利度行列に対して採点する */
 function scoreCpuTrio(
   trio: readonly [RankedMember, RankedMember, RankedMember],
+  trioIdx: readonly [number, number, number],
+  muMatrix: readonly (readonly number[])[],
+  offMatrix: readonly (readonly number[])[],
   meta: PreviewMeta,
   teamHasTrCore: boolean,
 ): number {
   let score = 0;
 
-  // 1. 攻撃カバレッジ: 予想本命選出に重み付けしつつ全 6 体への突破力を評価
+  // 1. 実 Lv50 6×6 対面有利度カバレッジ＋全抜き防止ペナルティ＋補助的な攻撃圧力
   for (let i = 0; i < meta.speciesIds.length; i++) {
-    const targetId = meta.speciesIds[i];
     const w = meta.weights[i];
-    let best = 0;
-    let second = 0;
-    for (const c of trio) {
-      const p = offensivePressure(c, targetId);
-      if (p > best) { second = best; best = p; }
-      else if (p > second) second = p;
+    let bestMu = -1;
+    let secondMu = -1;
+    let bestP = 0;
+    for (let k = 0; k < 3; k++) {
+      const idx = trioIdx[k];
+      const m = muMatrix[idx]?.[i] ?? 0;
+      if (m > bestMu) { secondMu = bestMu; bestMu = m; }
+      else if (m > secondMu) secondMu = m;
+      const p = offMatrix[idx]?.[i] ?? 0;
+      if (p > bestP) bestP = p;
     }
-    score += (best * 10 + second * 3.5) * w;
+    score += ((bestMu + 1) * 10.0 + (secondMu + 1) * 4.2 + bestP * 2.5) * w;
+    // 相手の主力に対して 3 体全員が不利（受けも切り返しも無い）な選出を強く避ける
+    if (bestMu < -0.15) {
+      score += (bestMu + 0.15) * 18 * w;
+    }
   }
 
   // 2. 防御・タイプ補完: 相手一致タイプへの受け出しと弱点一貫回避
@@ -567,19 +600,28 @@ function scoreCpuTrio(
   }).length;
   if (physCount >= 1 && specCount >= 1) score += 5;
 
-  // 5. 先発（trio[0]）適性
-  if (lead.role === 'lead' || lead.role === 'weather') score += 9;
-  else if (lead.role === 'pivot') score += 6;
+  // 5. 先発（trio[0]）適性: 相手の先発候補群に対する実対面有利度＋先発ロール/設置技
+  let leadMuSum = 0;
+  let leadW = 0;
+  for (let i = 0; i < meta.speciesIds.length; i++) {
+    const lp = SPECIES_PICK_PRIOR.get(meta.speciesIds[i])?.leadRate ?? 0.15;
+    const lw = 0.45 + lp * 2.5;
+    leadMuSum += (muMatrix[trioIdx[0]]?.[i] ?? 0) * lw;
+    leadW += lw;
+  }
+  if (leadW > 0) score += (leadMuSum / leadW) * 14;
+  if (lead.role === 'lead' || lead.role === 'weather') score += 8;
+  else if (lead.role === 'pivot') score += 5;
   const leadWeakTypes = meta.stabTypes.filter((t) => defensiveMult(lead, t) >= 2).length;
-  score -= leadWeakTypes * 2.2;
+  score -= leadWeakTypes * 1.8;
   if (lead.moves.includes('ukiishi_wana') || lead.moves.includes('nebaneba_ami') || lead.moves.includes('doku_togemaki')) score += 6;
 
   return score;
 }
 
 /**
- * 見せ合い 6→3 選出 AI v2: CPU の 6 体からプレイヤーの 6 体に対する最適な 3 体（先発含む）を選ぶ。
- * 相手のアーキタイプ（天候・受け・高速・物理特殊比）と予想選出を読み、自軍シナジー・対メタ駒を加味して選出する。
+ * 見せ合い 6→3 選出 AI v3: CPU の 6 体からプレイヤーの 6 体に対する最適な 3 体（先発含む）を選ぶ。
+ * 相手の公開 6 種族に対する実 Lv50 6×6 対面有利度行列と構築シナジー・先発適性を統合して選出する。
  */
 export function selectCpuThree(
   cpuTeam: RankedOpponentTeam,
@@ -594,19 +636,33 @@ export function selectCpuThree(
   const teamHasTrCore = members.some((m) => m.moves.includes('sakasama_heya'))
     && members.filter((m) => (SPECIES[m.species]?.base[5] ?? 80) <= 60).length >= 2;
 
+  const previewBattle = new Battle({
+    player: cachedCpuPreviewMons(cpuTeam),
+    enemy: meta.speciesIds.map(cachedFairFoeMon),
+    kind: 'trainer',
+    playerName: '',
+    trainerName: '',
+    aiLevel: 4,
+  });
+  const muMatrix = evaluatePreviewMatrix(previewBattle);
+  const offMatrix = members.map((m) => meta.speciesIds.map((spId) => offensivePressure(m, spId)));
+
   const candidates: { trio: [RankedMember, RankedMember, RankedMember]; score: number }[] = [];
   for (let i = 0; i < members.length; i++) {
     for (let j = i + 1; j < members.length; j++) {
       for (let k = j + 1; k < members.length; k++) {
         if (mustInclude !== undefined && i !== mustInclude && j !== mustInclude && k !== mustInclude) continue;
+        const idxs = [i, j, k] as const;
         const subset = [members[i], members[j], members[k]] as const;
         // 3 通りの先発をすべて評価
         for (let lead = 0; lead < 3; lead++) {
-          const rest = subset.filter((_, idx) => idx !== lead);
+          const restIdx = idxs.filter((_, pos) => pos !== lead);
+          const rest = subset.filter((_, pos) => pos !== lead);
           const trio: [RankedMember, RankedMember, RankedMember] = [subset[lead], rest[0], rest[1]];
+          const trioIdx: [number, number, number] = [idxs[lead], restIdx[0], restIdx[1]];
           candidates.push({
             trio,
-            score: scoreCpuTrio(trio, meta, teamHasTrCore),
+            score: scoreCpuTrio(trio, trioIdx, muMatrix, offMatrix, meta, teamHasTrCore),
           });
         }
       }
