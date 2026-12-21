@@ -6,6 +6,7 @@
  * - ストーリー中から「かざしるべの館ロビー」へ直行ワープ／元の場所へ帰還、BP +500 にも対応。
  */
 import { ABILITIES } from '../data/abilities';
+import { AI4_CHALLENGES, resolveAiChallenge, type AiChallengeCategory } from '../data/aiChallenges';
 import { ITEMS } from '../data/items';
 import { MOVES } from '../data/moves';
 import { ALL_RANKED_TEAMS, RANKED_LADDER_POOL, RANKED_SAMPLE_PARTIES, RANKED_TEAMS } from '../data/rankedTeams';
@@ -48,7 +49,7 @@ export interface FacilityTabContext {
   setStatus: (msg: string, isError?: boolean) => void;
 }
 
-type TabBattleMode = DebugFacilityMode | 'ranked';
+type TabBattleMode = DebugFacilityMode | 'ranked' | 'ai_challenge';
 
 interface FacilityTabState {
   mode: TabBattleMode;
@@ -63,6 +64,8 @@ interface FacilityTabState {
   samplePartyId: string;
   rankedTeamId: string; // '' = auto matchmaking
   rankedRated: boolean;
+  challengeCategory: 'all' | AiChallengeCategory;
+  challengeId: string;
   useRental: boolean;
   rentalPool: Monster[];
   selectedPartyIdx: number[];
@@ -88,6 +91,8 @@ function initState(game: Game): FacilityTabState {
     samplePartyId: RANKED_SAMPLE_PARTIES[0].id,
     rankedTeamId: '',
     rankedRated: false,
+    challengeCategory: 'all',
+    challengeId: AI4_CHALLENGES[0].id,
     useRental: false,
     rentalPool: buildDebugRentalPool(seed, 21, 'single'),
     selectedPartyIdx: nonEgg.slice(0, 3),
@@ -300,6 +305,7 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
     const modeChips = el('div', 'dbg-chips');
     for (const [m, label] of [
       ['ranked', `ランク戦 6→3 (${ALL_RANKED_TEAMS.length}構築)`],
+      ['ai_challenge', `AI4 攻略チャレンジ (${AI4_CHALLENGES.length}問)`],
       ['tower', '施設連戦 (1〜49戦目)'],
       ['pwt', 'PWT オールスター (24名)'],
       ['archetype', 'ダブル構築 (全8種)'],
@@ -309,12 +315,187 @@ export function renderFacilityTab(container: HTMLElement, ctx: FacilityTabContex
       b.onclick = () => {
         st.mode = m;
         if (m === 'archetype') st.format = 'double';
-        if (m === 'ranked') st.format = 'single';
+        if (m === 'ranked' || m === 'ai_challenge') st.format = 'single';
         render();
       };
       modeChips.appendChild(b);
     }
     cfgSec.appendChild(modeChips);
+
+    // ---- AI4 攻略チャレンジモード（AI4 が 0 勝の難関対面に完全ブラインドで挑戦）
+    if (st.mode === 'ai_challenge') {
+      cfgSec.appendChild(
+        el(
+          'div',
+          'dbg-hint',
+          '強化版 AI4 が 12〜16 戦テストして 0 勝だった難関対面です。相手 6 体の型・もちもの・技は試合終了後の「こたえあわせ画面」まで完全非公開。勝利時はそのまま 1 戦ログ JSON を書き出して AI4 改善に活用できます（レート非変動）。',
+        ),
+      );
+
+      // 部門フィルタ
+      const catChips = el('div', 'dbg-chips');
+      const selCount = AI4_CHALLENGES.filter((c) => c.category === 'selection').length;
+      const batCount = AI4_CHALLENGES.filter((c) => c.category === 'battle').length;
+      for (const [cat, label] of [
+        ['all', `すべて (${AI4_CHALLENGES.length})`],
+        ['selection', `部門A: 6→3 選出攻略 (${selCount})`],
+        ['battle', `部門B: 3v3 純バトル攻略 (${batCount})`],
+      ] as ['all' | AiChallengeCategory, string][]) {
+        const b = el('button', 'dbg-chip' + (st.challengeCategory === cat ? ' on' : ''), label);
+        b.type = 'button';
+        b.onclick = () => {
+          st.challengeCategory = cat;
+          const nextList = cat === 'all' ? AI4_CHALLENGES : AI4_CHALLENGES.filter((c) => c.category === cat);
+          if (!nextList.some((c) => c.id === st.challengeId) && nextList[0]) {
+            st.challengeId = nextList[0].id;
+          }
+          render();
+        };
+        catChips.appendChild(b);
+      }
+      cfgSec.appendChild(catChips);
+
+      const filtered = st.challengeCategory === 'all'
+        ? AI4_CHALLENGES
+        : AI4_CHALLENGES.filter((c) => c.category === st.challengeCategory);
+      const activeEntry = filtered.find((c) => c.id === st.challengeId) ?? filtered[0] ?? AI4_CHALLENGES[0];
+      st.challengeId = activeEntry.id;
+
+      cfgSec.appendChild(el('div', 'dbg-label', '挑戦する難関対面'));
+      const chSel = el('select', 'dbg-select dbg-full');
+      for (const c of filtered) {
+        const prefix = c.category === 'selection' ? '[選出]' : '[3v3]';
+        const o = el('option', undefined, `${prefix} ${c.title}`);
+        o.value = c.id;
+        if (c.id === activeEntry.id) o.selected = true;
+        chSel.appendChild(o);
+      }
+      chSel.onchange = () => { st.challengeId = chSel.value; render(); };
+      cfgSec.appendChild(chSel);
+
+      const recBadge = el('div', 'dbg-rule-badge warn', `${activeEntry.ai4Record}`);
+      cfgSec.appendChild(recBadge);
+      cfgSec.appendChild(el('div', 'dbg-hint', activeEntry.summary));
+      rightCol.appendChild(cfgSec);
+
+      const resolved = resolveAiChallenge(activeEntry);
+      if (resolved) {
+        const { playerTeam, oppTeam } = resolved;
+        const fixedPick = activeEntry.fixedPlayerPick;
+
+        // 自軍 6 体カード（自分の持ち物・技・努力値は完全表示、3v3 固定時は選出順を明示）
+        const mySec = el('div', 'dbg-sec');
+        mySec.appendChild(
+          el(
+            'div',
+            'dbg-sec-title',
+            fixedPick
+              ? `自軍 6 体（3v3 固定選出あり）: ${playerTeam.archetype}`
+              : `自軍 6 体（6→3 選出自由）: ${playerTeam.archetype}`,
+          ),
+        );
+        const myGrid = el('div', 'dbg-opp-grid');
+        playerTeam.team.forEach((s, idx) => {
+          const sp = SPECIES[s.species];
+          const card = el('div', 'dbg-opp-card');
+          const img = el('img', 'dbg-chip-img');
+          img.src = spriteUrl(s.species);
+          img.alt = '';
+          img.onerror = () => { img.style.visibility = 'hidden'; };
+          const info = el('div', 'dbg-opp-info');
+          const head = el('div', 'dbg-opp-head');
+          if (fixedPick) {
+            const ord = fixedPick.indexOf(idx);
+            const tag = ord === 0 ? '先発' : ord > 0 ? `${ord + 1}番手` : '控え';
+            head.appendChild(el('span', 'dbg-fac-order', tag));
+          }
+          head.appendChild(el('span', 'dbg-chip-name', sp?.name ?? s.species));
+          for (const t of sp?.types ?? []) {
+            const badge = el('span', 'dbg-type', TYPE_NAMES[t]);
+            badge.style.background = TYPE_COLORS[t];
+            head.appendChild(badge);
+          }
+          const abName = ABILITIES[s.ability]?.name ?? s.ability;
+          const itName = ITEMS[s.item]?.name ?? s.item;
+          const detail = el('div', 'dbg-chip-sub', `${abName} / ${itName} / ${s.nature} (${s.ev})`);
+          const moves = el('div', 'dbg-opp-moves', s.moves.map((id) => MOVES[id]?.name ?? id).join('・'));
+          info.append(head, detail, moves);
+          card.append(img, info);
+          myGrid.appendChild(card);
+        });
+        mySec.appendChild(myGrid);
+        rightCol.appendChild(mySec);
+
+        // 相手 6 体カード（完全ブラインド：種族とタイプのみ表示、型・もちもの・技・選出は一切非公開）
+        const oppSec = el('div', 'dbg-sec');
+        oppSec.appendChild(
+          el(
+            'div',
+            'dbg-sec-title',
+            `相手 6 体（ネタバレなし・AI4 / R${oppTeam.rating}）`,
+          ),
+        );
+        const oppGrid = el('div', 'dbg-opp-grid');
+        for (const s of oppTeam.team) {
+          const sp = SPECIES[s.species];
+          const card = el('div', 'dbg-opp-card');
+          const img = el('img', 'dbg-chip-img');
+          img.src = spriteUrl(s.species);
+          img.alt = '';
+          img.onerror = () => { img.style.visibility = 'hidden'; };
+          const info = el('div', 'dbg-opp-info');
+          const head = el('div', 'dbg-opp-head');
+          head.appendChild(el('span', 'dbg-chip-name', sp?.name ?? s.species));
+          for (const t of sp?.types ?? []) {
+            const badge = el('span', 'dbg-type', TYPE_NAMES[t]);
+            badge.style.background = TYPE_COLORS[t];
+            head.appendChild(badge);
+          }
+          info.append(head, el('div', 'dbg-chip-sub', 'とくせい・もちもの・わざ 非公開（試合後に答え合わせ）'));
+          card.append(img, info);
+          oppGrid.appendChild(card);
+        }
+        oppSec.appendChild(oppGrid);
+        rightCol.appendChild(oppSec);
+
+        const startChBtn = el(
+          'button',
+          'dbg-btn dbg-btn-primary',
+          activeEntry.category === 'selection'
+            ? `6→3 選出からこの難関対面に挑戦（AI4・ネタバレなし・ログ記録）`
+            : `固定 3v3 パズルに挑戦（先発固定・AI4・ネタバレなし・ログ記録）`,
+        );
+        startChBtn.type = 'button';
+        startChBtn.onclick = () => {
+          const roster = buildSampleRoster(playerTeam, Date.now() >>> 0);
+          close();
+          void import('../script/ranked').then(({ runRankedMatch }) =>
+            runRankedMatch(game, {
+              opponent: oppTeam,
+              playerRoster: roster,
+              isRental: true,
+              rated: false,
+              recordLog: true,
+              aiRating: 1900,
+              fixedPlayerPick: activeEntry.fixedPlayerPick,
+              fixedCpuPick: activeEntry.fixedCpuPick,
+              allowRelaxedRoster: true,
+              showReviewAfter: true,
+            }),
+          ).then((out) => {
+            if (out.error) game.toast(out.error);
+            else if (out.cancelled) return;
+            else if (out.won) {
+              game.toast(`AI4攻略チャレンジ突破！（${activeEntry.title}）`);
+            } else {
+              game.toast(`AI4攻略チャレンジ敗北… 答え合わせ画面で振り返り＆再挑戦できます`);
+            }
+          });
+        };
+        rightCol.appendChild(startChBtn);
+      }
+      return;
+    }
 
     // ---- 6→3 見せ合いランク戦モード
     if (st.mode === 'ranked') {
