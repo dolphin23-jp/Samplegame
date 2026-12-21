@@ -14,6 +14,7 @@ import {
   RANKED_SAMPLE_PARTIES,
   RANKED_TEAMS,
 } from '../src/data/rankedTeams';
+import { AI4_CHALLENGES, resolveAiChallenge } from '../src/data/aiChallenges';
 import { RANKED_EMPIRICAL_RATINGS } from '../src/data/rankedRatings';
 import { EXTRA_COMPETITIVE_SETS } from '../src/data/rankedSets';
 import { SPECIES } from '../src/data/species';
@@ -784,5 +785,33 @@ describe('6→3 ランクバトル（みせあい）', () => {
     expect(rankedLogFileName('match', opponentA.id, fixedNow)).toMatch(
       /^samplegame-ranked-match-20261219-0905-[a-zA-Z0-9_-]+\.json$/,
     );
+  });
+
+  it('AI4 攻略チャレンジ（全 12 問）の構築 ID・固定選出インデックスがすべて正当に解決できる', () => {
+    expect(AI4_CHALLENGES.length).toBe(12);
+    const ids = new Set<string>();
+    const selCount = AI4_CHALLENGES.filter((c) => c.category === 'selection').length;
+    const batCount = AI4_CHALLENGES.filter((c) => c.category === 'battle').length;
+    expect(selCount).toBe(6);
+    expect(batCount).toBe(6);
+
+    for (const c of AI4_CHALLENGES) {
+      expect(ids.has(c.id), `duplicate challenge id: ${c.id}`).toBe(false);
+      ids.add(c.id);
+      const resolved = resolveAiChallenge(c);
+      expect(resolved, `unresolved challenge: ${c.id}`).toBeTruthy();
+      expect(resolved!.playerTeam.team.length).toBe(6);
+      expect(resolved!.oppTeam.team.length).toBe(6);
+      if (c.category === 'battle') {
+        expect(c.fixedPlayerPick).toBeTruthy();
+        expect(c.fixedCpuPick).toBeTruthy();
+        expect(new Set(c.fixedPlayerPick!).size).toBe(3);
+        expect(new Set(c.fixedCpuPick!).size).toBe(3);
+        for (const i of c.fixedPlayerPick!) expect(i).toBeGreaterThanOrEqual(0);
+        for (const i of c.fixedPlayerPick!) expect(i).toBeLessThan(6);
+        for (const i of c.fixedCpuPick!) expect(i).toBeGreaterThanOrEqual(0);
+        for (const i of c.fixedCpuPick!) expect(i).toBeLessThan(6);
+      }
+    }
   });
 });

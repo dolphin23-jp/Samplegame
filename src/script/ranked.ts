@@ -63,6 +63,14 @@ export interface RunRankedMatchOpts {
   allowRelaxedRoster?: boolean;
   /** true で試合終了直後に相手 6 体の型・もちもの答え合わせ画面を自動で開く（デバッグ起動用） */
   showReviewAfter?: boolean;
+  /** 3v3 固定パズル用: 自軍 6 体から選出する 3 体の添字（[先発, 2番手, 3番手]）を固定し見せ合い選出画面をスキップ */
+  fixedPlayerPick?: readonly [number, number, number];
+  /** 3v3 固定パズル用: 相手 6 体から選出する 3 体の添字（[先発, 2番手, 3番手]）を固定 */
+  fixedCpuPick?: readonly [number, number, number];
+  /** true のとき練習戦（rated: false）でも 1 戦詳細ログを記録し、答え合わせ画面から JSON 書き出し可能にする */
+  recordLog?: boolean;
+  /** CPU の AI 強度決定に使う想定レート（省略時はセーブのレート、練習戦時は最低 1800） */
+  aiRating?: number;
 }
 
 export interface RunRankedMatchOutcome {
@@ -110,26 +118,36 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
   const recentIds = rk.history.slice(0, 12).map((h) => h.opponentId);
   const oppTeam = opts.opponent ?? pickRankedOpponent(rk.rating, seed, rk.lastOpponentId, recentIds);
 
-  const picked = await new Promise<Monster[] | null>((resolve) => {
-    game.scenes.push(new TeamPreviewScene(game, {
-      playerRoster: roster,
-      opponent: oppTeam,
-      playerRating: rk.rating,
-      rated,
-      onDone: resolve,
-    }));
-  });
+  let picked: Monster[] | null;
+  if (opts.fixedPlayerPick && opts.fixedPlayerPick.every((i) => i >= 0 && i < roster.length)) {
+    picked = opts.fixedPlayerPick.map((i) => roster[i]);
+  } else {
+    picked = await new Promise<Monster[] | null>((resolve) => {
+      game.scenes.push(new TeamPreviewScene(game, {
+        playerRoster: roster,
+        opponent: oppTeam,
+        playerRating: rk.rating,
+        rated,
+        onDone: resolve,
+      }));
+    });
+  }
   if (!picked || picked.length !== 3) return { cancelled: true };
 
-  // CPU もプレイヤーの 6 体を見せ合いで評価して最適な 3 体＋先発を選出
-  const cpuThree = selectCpuThree(oppTeam, roster, seed, rk.rating);
-  // レート戦はプレイヤーのレート帯に応じた AI 強度（AI2〜AI4）＆肩書・台詞ネタバレなしで純粋な情報戦に
+  const effectiveAiRating = opts.aiRating ?? (rated ? rk.rating : Math.max(rk.rating, 1800));
+  // CPU もプレイヤーの 6 体を見せ合いで評価して最適な 3 体＋先発を選出（3v3 固定パズル時は指定選出）
+  const cpuThree: [RankedMember, RankedMember, RankedMember] =
+    opts.fixedCpuPick && opts.fixedCpuPick.every((i) => i >= 0 && i < oppTeam.team.length)
+      ? [oppTeam.team[opts.fixedCpuPick[0]], oppTeam.team[opts.fixedCpuPick[1]], oppTeam.team[opts.fixedCpuPick[2]]]
+      : selectCpuThree(oppTeam, roster, seed, effectiveAiRating);
+  // レート戦・攻略チャレンジは肩書・台詞ネタバレなしで純粋な情報戦に
   const opp = buildRankedOpponent(oppTeam, cpuThree, {
-    playerRating: rated ? rk.rating : Math.max(rk.rating, 1800),
+    playerRating: effectiveAiRating,
     hideSpoiler: true,
   });
-  // レート戦に限り、直近 30 戦の事後研究用詳細ログを記録する
-  const recorder = rated ? new RankedBattleLogRecorder() : null;
+  // レート戦または明示的に recordLog 指定時は事後研究用の詳細ログを記録する
+  const shouldRecordLog = rated || !!opts.recordLog;
+  const recorder = shouldRecordLog ? new RankedBattleLogRecorder() : null;
   const res = await startFacilityBattle(game, opp, picked, 'single', {
     previewRoster: [roster.map((m) => m.species), oppTeam.team.map((m) => m.species)],
     allowForfeit: true,
@@ -167,7 +185,21 @@ export async function runRankedMatch(game: Game, opts: RunRankedMatchOpts = {}):
     await writeSave(game.save, game.slot).catch(() => {});
     outcome = { opponent: oppTeam, cpuPicked, cpuPickedNames, won, result, battleLog: finalizedLog };
   } else {
-    outcome = { opponent: oppTeam, cpuPicked, cpuPickedNames, won };
+    const battleLog = recorder
+      ? recorder.finalize({
+          won,
+          aiLevel: opp.trainer.ai ?? 4,
+          isRental: !!opts.isRental,
+          ratingBefore: rk.rating,
+          ratingAfter: rk.rating,
+          delta: 0,
+          opponent: oppTeam,
+          playerRoster: roster,
+          playerPicked: picked,
+          cpuPicked,
+        })
+      : undefined;
+    outcome = { opponent: oppTeam, cpuPicked, cpuPickedNames, won, battleLog };
   }
   if (opts.showReviewAfter) {
     await openRankedReview(game, outcome);
