@@ -35,7 +35,7 @@
  */
 import { MOVES, targetOf } from '../../data/moves';
 import type { TimeOfDay } from '../../game/clock';
-import type { BoostKey, MajorStatus, MoveData, Weather } from '../../data/schema';
+import type { BoostKey, MajorStatus, MoveData, Stats, Weather } from '../../data/schema';
 import { TYPE_NAMES, type TypeId } from '../../data/types';
 import { displayName, isFainted, type Monster } from '../../game/monster';
 import * as calc from './calc';
@@ -379,6 +379,123 @@ export class Battle {
   /** 入れかえ戦: 相手が次を出す前に、こちらも入れかえる（null なら入れかえない） */
   submitShift(index: number | null): BattleEvent[] {
     return turn.submitShift(this, index);
+  }
+
+  /** AI4 先読み専用: 双方の行動を明示してシングル 1 ターンを厳密実行する */
+  stepSimPair(act0: Action | null, act1: Action | null): void {
+    turn.stepSimPair(this, act0, act1);
+  }
+
+  /**
+   * AI4 先読み専用の軽量フェア複製（シングル専用）。
+   * - side（自軍）は実データを浅く複製し、相手側（1 - side）は呼び出し側が公開情報のみから組んだ
+   *   仮想パーティー・仮想能力・仮想特性だけで構成する（未公開の努力値・持ち物・技・控えは一切覗かない）。
+   */
+  cloneFairForRollout(
+    side: Side,
+    fairFoeParty: Monster[],
+    fairFoeActiveIndex: number,
+    fairFoeActiveStats: Stats,
+    fairFoeActiveAbility: string,
+  ): Battle {
+    const cloneMon = (m: Monster): Monster => ({
+      ...m,
+      evs: { ...m.evs },
+      moves: m.moves.map((mv) => ({ ...mv })),
+    });
+    const cloneCombatant = (c: Combatant, mon: Monster, stats: Stats, ability: string, index: number): Combatant => ({
+      ...c,
+      mon,
+      index,
+      stats: { ...stats },
+      boosts: { ...c.boosts },
+      types: [...c.types],
+      ability,
+      v: {
+        ...c.v,
+        encore: c.v.encore ? { ...c.v.encore } : undefined,
+        damageTaken: c.v.damageTaken ? { ...c.v.damageTaken } : null,
+        aim: c.v.aim ? { ...c.v.aim } : null,
+        allyHitTarget: c.v.allyHitTarget ? { ...c.v.allyHitTarget } : null,
+      },
+    });
+    const os: Side = side === 0 ? 1 : 0;
+    const myParty = this.sides[side].party.map(cloneMon);
+    const foeParty = fairFoeParty.map(cloneMon);
+    const sim = new Battle({
+      player: side === 0 ? myParty : foeParty,
+      enemy: side === 0 ? foeParty : myParty,
+      kind: 'trainer',
+      playerName: this.opts.playerName,
+      trainerName: this.opts.trainerName,
+      aiLevel: 4,
+      rng: () => 0.49,
+      previewRoster: this.opts.previewRoster,
+    });
+    sim.phase = this.phase;
+    sim.result = this.result;
+    sim.ended = this.ended;
+    sim.turnsElapsed = this.turnsElapsed;
+    sim.field.weather = this.field.weather;
+    sim.field.weatherTurns = this.field.weatherTurns;
+    sim.field.terrain = this.field.terrain ? { ...this.field.terrain } : null;
+    sim.field.trickRoom = this.field.trickRoom;
+    sim.field.gravity = this.field.gravity;
+    sim.field.turn = this.field.turn;
+
+    // 場の状態（設置罠・壁・追い風等）を双方コピー
+    for (const s of [0, 1] as Side[]) {
+      const src = this.sides[s];
+      const dst = sim.sides[s];
+      dst.hazards = { ...src.hazards };
+      dst.reflect = src.reflect;
+      dst.lightScreen = src.lightScreen;
+      dst.tailwind = src.tailwind;
+      dst.spreadGuard = src.spreadGuard;
+      dst.fastGuard = src.fastGuard;
+      dst.survey = src.survey;
+      dst.guidepost = src.guidepost;
+      dst.tidepool = src.tidepool;
+      dst.shimenawa = src.shimenawa;
+      dst.mindMap = src.mindMap;
+    }
+
+    // 自軍アクティブ
+    const myAct = this.sides[side].active;
+    if (myAct) {
+      const mc = cloneCombatant(myAct, myParty[myAct.index], myAct.stats, myAct.ability, myAct.index);
+      sim.sides[side].active = mc;
+      sim.sides[side].slots[0] = mc;
+    }
+    // 相手アクティブ（公開情報から組んだ仮想個体・仮想能力・仮想特性のみ）
+    const foeAct = this.sides[os].active;
+    if (foeAct && foeParty[fairFoeActiveIndex]) {
+      const fc = cloneCombatant(
+        foeAct,
+        foeParty[fairFoeActiveIndex],
+        fairFoeActiveStats,
+        fairFoeActiveAbility,
+        fairFoeActiveIndex,
+      );
+      sim.sides[os].active = fc;
+      sim.sides[os].slots[0] = fc;
+    }
+
+    // 1戦1度特性の使用済み記録（自軍＋既に公開発動済みの相手のみ）
+    const allowedUids = new Set<string>([
+      ...myParty.map((m) => m.uid),
+      ...foeParty.map((m) => m.uid),
+    ]);
+    for (const key of this.tokoharuUsed) {
+      const uid = key.slice(key.indexOf(':') + 1);
+      if (allowedUids.has(uid)) sim.tokoharuUsed.add(key);
+    }
+    for (const u of this.shownAbility) sim.shownAbility.add(u);
+    for (const u of this.shownItem) sim.shownItem.add(u);
+    for (const [u, id] of this.shownItemId) sim.shownItemId.set(u, id);
+    for (const [u, set] of this.shownMoves) sim.shownMoves.set(u, new Set(set));
+    for (const u of this.shownMons) sim.shownMons.add(u);
+    return sim;
   }
 
   /** 戦闘中に覚える技を決めた（replaceSlot が null なら覚えない） */

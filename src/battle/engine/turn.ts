@@ -92,6 +92,31 @@ export function submit(b: Battle, actions: Action | (Action | null)[]): BattleEv
   return b.flush();
 }
 
+/** AI 先読み用: 双方の行動を明示してシングル 1 ターンを厳密実行する（null は行動失敗／命中外れ扱い） */
+export function stepSimPair(b: Battle, act0: Action | null, act1: Action | null): void {
+  if (b.phase !== 'action' || b.isDouble) return;
+  b.ev = [];
+  const pa = act0 ? (forcedAction(b.player) ?? act0) : null;
+  const ea = act1 ? (forcedAction(b.enemy) ?? act1) : null;
+  b.chosen = [pa, ea];
+  b.field.turn++;
+  b.turnsElapsed++;
+  for (const s of [0, 1] as Side[]) {
+    const c = b.sides[s].active;
+    if (!c) continue;
+    c.v.moved = false;
+    c.v.damageTaken = null;
+    c.v.flinch = false;
+    c.v.turnsOut++;
+  }
+  const items: { side: Side; action: Action }[] = [];
+  if (pa) items.push({ side: 0, action: pa });
+  if (ea) items.push({ side: 1, action: ea });
+  b.queue = orderActions(b, items);
+  runQueue(b);
+  b.ev = [];
+}
+
 function submitDouble(b: Battle, acts: (Action | null)[]): BattleEvent[] {
   b.ev = [];
   const foeActs = chooseDoubleActions(b, 1);

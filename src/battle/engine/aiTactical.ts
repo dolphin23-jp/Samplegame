@@ -17,7 +17,7 @@ import { RANKED_SPECIES_STATS } from '../../data/rankedSimStats';
 import type { BoostKey, MajorStatus, MoveData, SpeciesData, Stats, Weather } from '../../data/schema';
 import { SPECIES } from '../../data/species';
 import { effectiveness, type TypeId } from '../../data/types';
-import { calcStat, isFainted, speciesOf } from '../../game/monster';
+import { calcStat, createMonster, isFainted, speciesOf, type Monster } from '../../game/monster';
 import {
   damageRange,
   firstProb,
@@ -30,7 +30,7 @@ import {
 } from './ai';
 import type { Battle } from './battle';
 import { aiStatusV2 } from './mihate';
-import type { Action, Combatant, Side } from './state';
+import type { Action, Combatant, Side, SideState } from './state';
 
 const otherSide = (s: Side): Side => (s === 0 ? 1 : 0);
 
@@ -1034,6 +1034,7 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
 
     case 'parting_shot': {
       if (ctx.myAlive < 2 || (foe.v.subHp ?? 0) > 0) return -2.5;
+      if (foe.ability === 'contrary') return -2.2;
       const hasTr = me.mon.moves.some((s) => MOVES[s.id]?.special === 'trick_room');
       const hasSc = me.mon.moves.some((s) => MOVES[s.id]?.special === 'reflect' || MOVES[s.id]?.special === 'light_screen');
       let bestAllyGain = 0;
@@ -1421,7 +1422,7 @@ function evalSwitchPair(ctx: SimCtx, ally: { index: number; c: Combatant }, repl
 
   // 相手が拘りロック中＆交代先が無効・0.25倍なら大幅加点
   let lockBonus = 0;
-  if (foe.v.choiceLock && reply.kind === 'attack' && (inc.dmg === 0 || reply.dmg.eff <= 0.25)) {
+  if (foe.v.choiceLock && reply.kind === 'attack' && (inc.dmg === 0 || damageRange(b, foe, c, reply.mv).eff <= 0.25)) {
     lockBonus = 0.52;
   }
 
@@ -1474,9 +1475,336 @@ function softMinimax(pairs: { val: number; prob: number }[]): number {
   return expected * 0.8 + worst * 0.2;
 }
 
+// ------------------------------------------------------------ 実エンジン 1 ターン厳密先読み（100% フェア・ロールアウト）
+
+let inRollout = false;
+const ROLLOUT_UNSEEN_CACHE = new Map<string, Monster>();
+
+function makeFairRolloutMon(
+  speciesId: string,
+  level: number,
+  ability: string,
+  moveIds: readonly string[],
+  hp?: number,
+  item: string | null = null,
+  status: MajorStatus | null = null,
+  uid?: string,
+): Monster {
+  let base = ROLLOUT_UNSEEN_CACHE.get(`${speciesId}:${level}`);
+  if (!base) {
+    base = createMonster(speciesId, level);
+    const sp = SPECIES[speciesId];
+    if (sp) {
+      const [hpB, atkB, defB, spaB, spdB, speB] = sp.base;
+      const isPhys = atkB >= spaB;
+      const isFast = speB >= 86;
+      const isWall = (hpB + Math.max(defB, spdB) >= 195) && Math.max(atkB, spaB) <= 95;
+      if (isWall) {
+        if (defB >= spdB) { base.nature = 'わんぱく'; base.evs = { hp: 252, atk: 0, def: 252, spa: 0, spd: 4, spe: 0 }; }
+        else { base.nature = 'しんちょう'; base.evs = { hp: 252, atk: 0, def: 4, spa: 0, spd: 252, spe: 0 }; }
+      } else if (isFast) {
+        if (isPhys) { base.nature = 'ようき'; base.evs = { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 }; }
+        else { base.nature = 'おくびょう'; base.evs = { hp: 4, atk: 0, def: 0, spa: 252, spd: 0, spe: 252 }; }
+      } else if (isPhys) {
+        base.nature = 'いじっぱり'; base.evs = { hp: 252, atk: 252, def: 0, spa: 0, spd: 4, spe: 0 };
+      } else {
+        base.nature = 'ひかえめ'; base.evs = { hp: 252, atk: 0, def: 4, spa: 252, spd: 0, spe: 0 };
+      }
+    }
+    ROLLOUT_UNSEEN_CACHE.set(`${speciesId}:${level}`, base);
+  }
+  const moves = moveIds.slice(0, 4).map((id) => ({ id, pp: MOVES[id]?.pp ?? 10, ppUp: 0 }));
+  return {
+    ...base,
+    uid: uid ?? `fair_${speciesId}`,
+    ability,
+    item,
+    status,
+    hp: hp ?? estimateFairStats(speciesId, level).hp,
+    evs: { ...base.evs },
+    moves: moves.length ? moves : base.moves.map((m) => ({ ...m })),
+  };
+}
+
+function statusScoreOn(c: Combatant): number {
+  const st = c.mon.status;
+  let v = 0;
+  if (st === 'slp') v += 0.45;
+  else if (st === 'frz') v += 0.52;
+  else if (st === 'brn') v += c.stats.atk >= c.stats.spa && c.ability !== 'guts' ? 0.36 : 0.1;
+  else if (st === 'par') v += 0.28;
+  else if (st === 'tox') v += c.ability === 'poison_heal' ? -0.35 : 0.32;
+  else if (st === 'psn') v += c.ability === 'poison_heal' ? -0.35 : 0.16;
+  if (c.v.leechSeed) v += 0.22;
+  if (c.v.encore) v += 0.25;
+  return v;
+}
+
+/** 1 ターン厳密シミュレーション後の盤面を評価する（自軍視点・高いほど有利） */
+function evalRolloutBoard(sim: Battle, side: Side, myMaxHps: number[]): number {
+  if (sim.ended) {
+    const won = (side === 0 && sim.result === 'win') || (side === 1 && sim.result === 'lose');
+    return won ? 6.0 : -6.0;
+  }
+  const os = otherSide(side);
+  const mySide = sim.sides[side];
+  const foeSide = sim.sides[os];
+
+  // 1) 残数＋残 HP 割合（瀕死・低 HP 撃破・回復・反動・再生力・設置罠ダメージをすべて厳密反映）
+  let myAlive = 0;
+  let myHpSum = 0;
+  let myStatusPen = 0;
+  for (let i = 0; i < mySide.party.length; i++) {
+    const m = mySide.party[i];
+    if (isFainted(m)) continue;
+    myAlive++;
+    const maxH = myMaxHps[i] || 1;
+    myHpSum += Math.min(1, m.hp / maxH);
+    if (m.status === 'slp') myStatusPen += 0.22;
+    else if (m.status === 'brn' || m.status === 'par' || m.status === 'tox') myStatusPen += 0.14;
+  }
+
+  let foeAlive = 0;
+  let foeHpSum = 0;
+  let foeStatusVal = 0;
+  for (const m of foeSide.party) {
+    if (isFainted(m)) continue;
+    foeAlive++;
+    const maxH = foeSide.active && foeSide.active.mon.uid === m.uid
+      ? foeSide.active.stats.hp
+      : estimateFairStats(m.species, m.level).hp;
+    foeHpSum += Math.min(1, m.hp / Math.max(1, maxH));
+    if (m.status === 'slp') foeStatusVal += 0.22;
+    else if (m.status === 'brn' || m.status === 'par' || m.status === 'tox') foeStatusVal += 0.14;
+  }
+
+  let score = (myAlive - foeAlive) * 1.15 + (myHpSum - foeHpSum) + (foeStatusVal - myStatusPen) * 0.5;
+
+  // 2) ターン終了時点の対面有利度・能力ランク・状態異常・みがわり
+  const myAct = mySide.active;
+  const foeAct = foeSide.active;
+  if (myAct && foeAct && !isFainted(myAct.mon) && !isFainted(foeAct.mon)) {
+    const fMoves = foeAct.mon.moves.map((s) => MOVES[s.id]).filter((m): m is MoveData => !!m);
+    const postMu = matchupTactical(sim, myAct, myAct.mon.hp, foeAct, fMoves, foeAct.mon.hp);
+    score += postMu * 0.56;
+
+    // 能力ランク（てんねん相手は無効）
+    const boostSum = (c: Combatant) =>
+      Math.max(-3, Math.min(6, c.boosts.atk + c.boosts.def + c.boosts.spa + c.boosts.spd + c.boosts.spe * 1.2));
+    if (foeAct.ability !== 'unaware') score += boostSum(myAct) * 0.13;
+    if (myAct.ability !== 'unaware') score -= boostSum(foeAct) * 0.13;
+
+    // 場の状態異常・みがわり・アンコール
+    score += (statusScoreOn(foeAct) - statusScoreOn(myAct)) * 0.65;
+    if ((myAct.v.subHp ?? 0) > 0) score += 0.28;
+    if ((foeAct.v.subHp ?? 0) > 0) score -= 0.28;
+  }
+
+  // 3) 設置罠・壁・トリル・重力・天候の持続価値
+  const hazardVal = (h: SideState['hazards'], aliveCnt: number) =>
+    aliveCnt <= 1 ? 0 : ((h.rocks ? 0.18 : 0) + (h.web ? 0.2 : 0) + h.spikes * 0.08 + h.tspikes * 0.1) * (aliveCnt - 1);
+  score += hazardVal(foeSide.hazards, foeAlive) - hazardVal(mySide.hazards, myAlive);
+
+  if (myAlive >= 2) {
+    const myScreenSyn = mySide.party.some(
+      (m) => !isFainted(m) && (m.ability === 'wind_keeper' || m.moves.some((s) => {
+        const mv = MOVES[s.id];
+        return !!mv && mv.cat === 'status' && !!(mv.boostSelf || mv.target === 'self') && !!mv.boosts;
+      })),
+    );
+    const scVal = myScreenSyn ? 0.82 : 0.55;
+    if (mySide.reflect > 0) score += scVal;
+    if (mySide.lightScreen > 0) score += scVal;
+  }
+  if (foeAlive >= 2) {
+    if (foeSide.reflect > 0) score -= 0.55;
+    if (foeSide.lightScreen > 0) score -= 0.55;
+  }
+
+  if (sim.field.trickRoom > 0) {
+    const mySlow = mySide.party.filter((m) => !isFainted(m) && (SPECIES[m.species]?.base[5] ?? 80) <= 65).length;
+    const foeSlow = foeSide.party.filter((m) => !isFainted(m) && (SPECIES[m.species]?.base[5] ?? 80) <= 65).length;
+    score += (mySlow - foeSlow) * 0.55;
+    // トリル展開中に鈍足アタッカーが場に出ている状態を高評価（始動役からの素引き・捨て台詞展開を正しく優先）
+    const isSlowAce = (c: Combatant) =>
+      !isFainted(c.mon)
+      && (SPECIES[c.mon.species]?.base[5] ?? 80) <= 65
+      && Math.max(c.stats.atk, c.stats.spa) >= 130
+      && !c.mon.moves.some((s) => MOVES[s.id]?.special === 'trick_room');
+    if (myAct && isSlowAce(myAct)) score += sim.field.trickRoom >= 2 ? 0.78 : 0.45;
+    if (foeAct && isSlowAce(foeAct)) score -= sim.field.trickRoom >= 2 ? 0.78 : 0.45;
+  }
+  if ((sim.field.gravity ?? 0) > 0 && myAct && foeAct && gravityBeneficiary(myAct, foeAct)) {
+    score += 0.24;
+  }
+  if (sim.field.weather) {
+    let myW = 0;
+    let foeW = 0;
+    if (myAct) myW += weatherBenefit(myAct, sim.field.weather);
+    if (foeAct) foeW += weatherBenefit(foeAct, sim.field.weather);
+    score += Math.max(-0.35, Math.min(0.35, (myW - foeW) / 90));
+  }
+
+  return score;
+}
+
+/** 1 手先ヒューリスティックの上位候補を、100% フェアな実エンジン 1 ターン厳密ロールアウトで精査する */
+function refineWithFairRollout(
+  ctx: SimCtx,
+  options: { action: Action; score: number }[],
+): { action: Action; score: number }[] {
+  const { b, side, me, foe, foeRaw, foeMoves, bench, oppProfile } = ctx;
+  if (inRollout || b.isWild || b.isDouble || options.length <= 1) return options;
+
+  const sorted = [...options].sort((a, b2) => b2.score - a.score);
+  // 1 手先で大差が付いている自明局面はロールアウトを省略して高速化
+  if (sorted[0].score - sorted[1].score >= 0.95 && sorted[0].action.kind === 'move') return options;
+
+  // 精査候補を最大 4 手まで選定（上位 3 手＋最善の交代/変化技が近接なら含める）
+  const shortlist: { action: Action; score: number }[] = sorted.slice(0, Math.min(3, sorted.length));
+  const best1 = sorted[0].score;
+  if (!shortlist.some((x) => x.action.kind === 'switch') && shortlist.length < 4) {
+    const bestSw = sorted.find((x) => x.action.kind === 'switch');
+    if (bestSw && best1 - bestSw.score <= 0.9) shortlist.push(bestSw);
+  }
+  if (
+    !shortlist.some((x) => x.action.kind === 'move' && MOVES[me.mon.moves[x.action.slot]?.id]?.cat === 'status')
+    && shortlist.length < 4
+  ) {
+    const bestSt = sorted.find(
+      (x) => x.action.kind === 'move' && MOVES[me.mon.moves[x.action.slot]?.id]?.cat === 'status',
+    );
+    if (bestSt && best1 - bestSt.score <= 0.85) shortlist.push(bestSt);
+  }
+
+  // 100% フェアな仮想相手パーティーを構築（公開情報・既出技・未見種族のみ）
+  const replyMoveIds: string[] = [];
+  for (const r of ctx.replies) {
+    if ((r.kind === 'attack' || r.kind === 'status') && !replyMoveIds.includes(r.mv.id)) {
+      replyMoveIds.push(r.mv.id);
+    }
+  }
+  const activeFoeMoveIds = [...replyMoveIds];
+  for (const id of b.knownMoves(foeRaw.mon)) {
+    if (activeFoeMoveIds.length >= 4) break;
+    if (!activeFoeMoveIds.includes(id)) activeFoeMoveIds.push(id);
+  }
+  for (const mv of foeMoves) {
+    if (activeFoeMoveIds.length >= 4) break;
+    if (!activeFoeMoveIds.includes(mv.id)) activeFoeMoveIds.push(mv.id);
+  }
+
+  const fairFoeParty: Monster[] = [
+    makeFairRolloutMon(
+      foe.mon.species,
+      foe.mon.level,
+      foe.ability,
+      activeFoeMoveIds,
+      foe.mon.hp,
+      foe.mon.item ?? null,
+      foe.mon.status ?? null,
+      foe.mon.uid,
+    ),
+  ];
+
+  const benchSpeciesToIdx = new Map<string, number>();
+  for (const bc of bench) {
+    const bMoves = inferFoeMoves(b, side, bc).slice(0, 4).map((m) => m.id);
+    benchSpeciesToIdx.set(bc.mon.species, fairFoeParty.length);
+    fairFoeParty.push(
+      makeFairRolloutMon(
+        bc.mon.species,
+        bc.mon.level,
+        bc.ability,
+        bMoves,
+        bc.mon.hp,
+        bc.mon.item ?? null,
+        bc.mon.status ?? null,
+        bc.mon.uid,
+      ),
+    );
+  }
+  // 未登場の生存相手枠をプレビュー種族で補充（未選出は覗かない）
+  const remainingUnseen = Math.max(0, ctx.foeAlive - fairFoeParty.length);
+  for (let u = 0; u < remainingUnseen; u++) {
+    const spId = oppProfile.unseenPreviewSpecies[u];
+    if (!spId || !SPECIES[spId]) break;
+    const uAb = SPECIES_META_PRIOR.get(spId)?.topAbility ?? abilityPoolOf(spId)[0] ?? '';
+    const uMoves = (SPECIES_META_PRIOR.get(spId)?.topMoves ?? competitivePoolFor(SPECIES[spId]).map((m) => m.id)).slice(0, 4);
+    benchSpeciesToIdx.set(spId, fairFoeParty.length);
+    fairFoeParty.push(makeFairRolloutMon(spId, foe.mon.level, uAb, uMoves, undefined, null, null, `fair_unseen_${u}_${spId}`));
+  }
+
+  // ctx.replies 全応答（攻撃・変化・交代・行動不能）を仮想相手パーティー上の具体的 Action に写像
+  const simReplies: { foeAct: Action | null; prob: number }[] = [];
+  for (const r of ctx.replies) {
+    if (r.kind === 'pass') {
+      simReplies.push({ foeAct: null, prob: r.prob });
+    } else if (r.kind === 'attack' || r.kind === 'status') {
+      const slot = activeFoeMoveIds.indexOf(r.mv.id);
+      if (slot >= 0) simReplies.push({ foeAct: { kind: 'move', slot }, prob: r.prob });
+    } else if (r.kind === 'switch') {
+      const to = benchSpeciesToIdx.get(r.target.species);
+      if (to !== undefined && to > 0) simReplies.push({ foeAct: { kind: 'switch', to }, prob: r.prob });
+    }
+  }
+  if (!simReplies.length) return options;
+
+  // 自軍各個体の最大 HP を 1 度だけ前計算
+  const myParty = b.sides[side].party;
+  const myMaxHps = myParty.map((_m, idx) =>
+    me.index === idx ? me.stats.hp : b.previewCombatant(side, idx).stats.hp,
+  );
+
+  const runSim = (myAct: Action | null, foeAct: Action | null): number => {
+    const sim = b.cloneFairForRollout(side, fairFoeParty, 0, foe.stats, foe.ability);
+    const a0 = side === 0 ? myAct : foeAct;
+    const a1 = side === 0 ? foeAct : myAct;
+    sim.stepSimPair(a0, a1);
+    let guard = 0;
+    while ((sim.phase === 'pivot' || sim.phase === 'switch') && !sim.ended && guard++ < 4) {
+      const idx = chooseReplacementTactical(sim, 0, sim.phase === 'pivot');
+      if (idx < 0) break;
+      sim.submitSwitch(idx);
+    }
+    return evalRolloutBoard(sim, side, myMaxHps);
+  };
+
+  inRollout = true;
+  try {
+    // 命中不安技が候補にあるときだけ passScores（外し時の盤面スコア）を遅延計算
+    let passScores: number[] | null = null;
+    const getPassScores = (): number[] => {
+      if (!passScores) passScores = simReplies.map((sr) => runSim(null, sr.foeAct));
+      return passScores;
+    };
+
+    const refined: { action: Action; score: number }[] = [];
+    for (const opt of shortlist) {
+      let acc = 1;
+      if (opt.action.kind === 'move') {
+        const mv = MOVES[me.mon.moves[opt.action.slot]?.id];
+        if (mv && b.targetsFoe(mv)) acc = b.accuracyOf(me, foe, mv);
+      }
+      const ps = acc < 0.999 ? getPassScores() : null;
+      const pairs = simReplies.map((sr, ri) => {
+        const hitVal = runSim(opt.action, sr.foeAct);
+        const val = ps ? acc * hitVal + (1 - acc) * ps[ri] : hitVal;
+        return { prob: sr.prob, val };
+      });
+      const rolloutVal = softMinimax(pairs);
+      // 厳密ロールアウト（72%）＋ 1 手先統計事前知識（28%: 未公開スカーフ・襷・チョッキ・鉢巻率の滑らかな反映）
+      refined.push({ action: opt.action, score: rolloutVal * 0.72 + opt.score * 0.28 });
+    }
+    return refined;
+  } finally {
+    inRollout = false;
+  }
+}
+
 // ------------------------------------------------------------ 公開エントリ（AI レベル 4）
 
-/** AI レベル 4 の行動選択（同時手番 Soft-Minimax） */
+/** AI レベル 4 の行動選択（同時手番 Soft-Minimax ＋ 100% フェア実エンジン 1 ターン厳密先読み） */
 export function chooseActionTactical(b: Battle, side: Side, opts: ChooseOpts = {}): Action {
   const me = b.sides[side].active!;
   const slots = me.mon.moves.map((_, i) => i).filter((i) => b.canUseMove(me, i));
@@ -1523,8 +1851,10 @@ export function chooseActionTactical(b: Battle, side: Side, opts: ChooseOpts = {
     }
   }
 
-  const best = Math.max(...options.map((o) => o.score));
-  const top = options.filter((o) => o.score >= best - 1e-6);
+  // 3) 接戦・重要局面の上位候補を実エンジン厳密ロールアウトで最終精査
+  const finalOptions = refineWithFairRollout(ctx, options);
+  const best = Math.max(...finalOptions.map((o) => o.score));
+  const top = finalOptions.filter((o) => o.score >= best - 1e-6);
   return top[Math.floor(b.random() * top.length)].action;
 }
 
@@ -1613,4 +1943,156 @@ export function chooseReplacementTactical(b: Battle, side: Side, pivot = false):
     if (s > bestS) { bestS = s; best = i; }
   }
   return best;
+}
+
+const PREVIEW_PAIR_CACHE = new Map<string, number>();
+
+/**
+ * 6→3 見せ合い選出用: CPU の実個体（side 0・実努力値/持ち物/特性/技）× 相手の公開種族（side 1・100% フェアな仮想標準個体）の
+ * 6×6 対面有利度行列（各要素 -1〜+1）を実ダメージ・素早さ・先制技・耐久受け・再生力・襷/化けの皮込みで算出する。
+ */
+export function evaluatePreviewMatrix(b: Battle): number[][] {
+  const myLen = b.sides[0].party.length;
+  const foeLen = b.sides[1].party.length;
+  const useCache = !b.field.weather && !b.field.trickRoom && b.turnsElapsed === 0;
+
+  type FoeEntry = { raw: Combatant; c: Combatant; moves: MoveData[]; priors: FoeItemPriors; hasSetup: boolean; key: string };
+  const foes: (FoeEntry | null)[] = Array.from({ length: foeLen }, () => null);
+  const getFoe = (j: number): FoeEntry => {
+    let f = foes[j];
+    if (f) return f;
+    const raw = b.previewCombatant(1, j);
+    const c = inferFoeView(b, 0, raw);
+    const priors = inferFoeItemPriors(b, raw);
+    const moves = inferFoeMoves(b, 0, raw);
+    const hasSetup = moves.some((m) => m.cat === 'status' && !!(m.boostSelf || m.target === 'self') && !!m.boosts);
+    f = { raw, c, moves, priors, hasSetup, key: `${raw.mon.species}:${raw.mon.level}` };
+    foes[j] = f;
+    return f;
+  };
+
+  const out: number[][] = [];
+  for (let i = 0; i < myLen; i++) {
+    const mon = b.sides[0].party[i];
+    const mineKey = useCache
+      ? `${mon.species}|${mon.level}|${mon.ability}|${mon.item ?? ''}|${mon.nature}|${mon.evs.hp},${mon.evs.atk},${mon.evs.def},${mon.evs.spa},${mon.evs.spd},${mon.evs.spe}|${mon.moves.map((s) => s.id).join(',')}`
+      : '';
+
+    let mine: Combatant | null = null;
+    let myMoves: MoveData[] | null = null;
+    let myHasRec = false;
+    let myHasDot = false;
+    let myHasSetup = false;
+    let mySashOrDisguise = false;
+    let myRegen = false;
+    let myContactPunish = false;
+    let myPassiveHeal = 0;
+    const ensureMine = () => {
+      if (mine) return mine;
+      mine = b.previewCombatant(0, i);
+      myMoves = mine.mon.moves.map((s) => MOVES[s.id]).filter((m): m is MoveData => !!m);
+      myHasRec = hasRecoveryMove(mine);
+      myHasDot = hasDotTool(mine);
+      myHasSetup = hasSetupMove(mine);
+      const myItem = mine.mon.item ? ITEMS[mine.mon.item]?.held : undefined;
+      mySashOrDisguise = myItem === 'focus_sash' || mine.ability === 'sturdy' || mine.ability === 'disguise';
+      myRegen = mine.ability === 'regenerator';
+      myContactPunish = mine.ability === 'iron_barbs' || myItem === 'rocky_helmet';
+      myPassiveHeal = (mine.ability === 'poison_heal' ? mine.stats.hp * 0.125 : 0)
+        + (myItem === 'leftovers' ? mine.stats.hp * 0.0625 : 0);
+      return mine;
+    };
+
+    const row: number[] = [];
+    for (let j = 0; j < foeLen; j++) {
+      const fMon = b.sides[1].party[j];
+      const pairKey = useCache ? `${mineKey}=>${fMon.species}:${fMon.level}` : '';
+      if (useCache) {
+        const hit = PREVIEW_PAIR_CACHE.get(pairKey);
+        if (hit !== undefined) {
+          row.push(hit);
+          continue;
+        }
+      }
+
+      const m = ensureMine();
+      const { raw: foeRaw, c: foe, moves: foeMoves, priors: foePriors, hasSetup: foeHasSetup } = getFoe(j);
+
+      let myBest = 0;
+      let myBestPrio = 0;
+      let myPrioDmg = 0;
+      let myHasMulti = false;
+      for (const mv of myMoves!) {
+        if (mv.cat === 'status') continue;
+        const imm = immunityRisk(b, m, foeRaw, mv, b.moveType(m, mv));
+        if (imm >= 0.99) continue;
+        const d = scaleOutgoingDmg(damageRange(b, m, foe, mv), mv, foePriors);
+        const v = d.avg * d.acc * (1 - imm * 0.78);
+        if (v > myBest) {
+          myBest = v;
+          myBestPrio = b.priorityOf(m, mv);
+          myHasMulti = !!mv.hits;
+        }
+        if (b.priorityOf(m, mv) > 0) myPrioDmg = Math.max(myPrioDmg, v);
+      }
+
+      let theirBest = 0;
+      let theirBestPrio = 0;
+      let theirPrioDmg = 0;
+      let theirBestIsContact = false;
+      for (const mv of foeMoves) {
+        if (mv.cat === 'status') continue;
+        const d = scaleIncomingDmg(damageRange(b, foe, m, mv), mv, foePriors);
+        const v = d.avg * d.acc;
+        if (v > theirBest) {
+          theirBest = v;
+          theirBestPrio = b.priorityOf(foe, mv);
+          theirBestIsContact = !!mv.flags?.includes('contact');
+        }
+        if (b.priorityOf(foe, mv) > 0) theirPrioDmg = Math.max(theirPrioDmg, v);
+      }
+
+      let myTurns = myBest > 0 ? Math.ceil(foe.stats.hp / myBest) : 12;
+      if (myTurns === 1 && !myHasMulti && foePriors.sashP > 0.1) myTurns += foePriors.sashP * 0.75;
+      let theirTurns = theirBest > 0 ? Math.ceil(m.stats.hp / Math.max(1, theirBest - myPassiveHeal)) : 12;
+      if (theirTurns === 1 && mySashOrDisguise) theirTurns = 2;
+
+      const first = firstProbTac(b, m, myBestPrio, foe, theirBestPrio, foePriors);
+      let delta = theirTurns - myTurns + (first - 0.5) * 1.15;
+      if (myPrioDmg >= foe.stats.hp * 0.45 && myBest + myPrioDmg >= foe.stats.hp && theirTurns >= 2) delta += 0.45;
+      if (theirPrioDmg >= m.stats.hp * 0.45 && theirBest + theirPrioDmg >= m.stats.hp && myTurns >= 2) delta -= 0.4;
+
+      // 回復受け・定数ダメージ勝ち筋（HB モチヒメ・クラゲノ・シックイ・ヤドツカサ等）
+      const wallsFoe = (myHasRec && theirBest < m.stats.hp * 0.44)
+        || (m.ability === 'poison_heal' && theirBest < m.stats.hp * 0.36);
+      if (wallsFoe && (myHasDot || myBest >= foe.stats.hp * 0.20 || myContactPunish)) {
+        delta = Math.max(delta, 1.45);
+      }
+      // 再生力クッション（チョッキ シマクジラ・ガンガゼ・ゴツメ シックイ等）のサイクル優位
+      if (myRegen && theirBest < m.stats.hp * 0.56) {
+        delta += 0.52;
+      }
+      // ゴツメ／てつのトゲの物理受け削り
+      if (myContactPunish && theirBestIsContact && theirBest < m.stats.hp * 0.55) {
+        delta += 0.32;
+      }
+      // てんねんの対積みストッパー価値
+      if (m.ability === 'unaware' && foeHasSetup && theirBest < m.stats.hp * 0.52) {
+        delta += 0.4;
+      }
+      // 積みエースの起点作り適性（化けの皮・襷・高耐久で積める対面）
+      if (myHasSetup && (mySashOrDisguise || theirBest < m.stats.hp * 0.42) && foe.ability !== 'unaware') {
+        delta += 0.38;
+      }
+
+      const norm = Math.max(-3, Math.min(3, delta)) / 3;
+      if (useCache) {
+        if (PREVIEW_PAIR_CACHE.size > 60000) PREVIEW_PAIR_CACHE.clear();
+        PREVIEW_PAIR_CACHE.set(pairKey, norm);
+      }
+      row.push(norm);
+    }
+    out.push(row);
+  }
+  return out;
 }
