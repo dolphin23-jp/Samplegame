@@ -34,6 +34,111 @@ import type { Action, Combatant, Side, SideState } from './state';
 
 const otherSide = (s: Side): Side => (s === 0 ? 1 : 0);
 
+/**
+ * 自分が このターンの 終わりに 受ける 差し引きの 定数ダメージ（やどりぎ・どく・もうどく・やけど − わかばのにわ・いやしのこけ）。
+ * 回復技の 収支判定に 使う（これを 入れないと、やどりぎを 受けながらの はねやすめ連打のような 負けループに 気づけない）。
+ */
+function residualLossOf(b: Battle, c: Combatant): number {
+  const max = c.stats.hp;
+  let loss = 0;
+  if (c.ability !== 'magic_guard') {
+    if (c.v.leechSeed) loss += Math.max(1, Math.floor(max / 8));
+    if (c.mon.status === 'brn') loss += Math.max(1, Math.floor(max / 16));
+    if (c.mon.status === 'psn' || c.mon.status === 'tox') {
+      if (c.ability === 'poison_heal') loss -= Math.floor(max / 8);
+      else if (c.mon.status === 'psn') loss += Math.max(1, Math.floor(max / 8));
+      else loss += Math.max(1, Math.floor((max * Math.min(15, Math.max(1, c.v.toxic))) / 16));
+    }
+  }
+  const held = c.mon.item ? ITEMS[c.mon.item]?.held : undefined;
+  if (held === 'leftovers') loss -= Math.max(1, Math.floor(max / 16));
+  if (b.field.terrain?.id === 'grassy' && !c.types.includes('flying') && c.ability !== 'levitate') loss -= Math.max(1, Math.floor(max / 16));
+  return loss;
+}
+
+// ------------------------------------------------------------ 対戦中の 記憶（同じ 相手の くせ・こう着の 検出）
+
+interface AiTurnMemo {
+  turn: number;
+  myUid: string;
+  mySpecies: string;
+  foeUid: string;
+  foeSpecies: string;
+  myHp: number;
+  foeHp: number;
+  /** この ターンに 自分が えらんだ 行動の 種類（攻撃技 / 変化技 / 交代 など） */
+  kind: 'attack' | 'status' | 'switch' | 'other';
+  /** 自分が 相手を 強制交代させる 技（ほえる系）を えらんだ */
+  forcedOut: boolean;
+}
+
+interface AiMemory {
+  history: AiTurnMemo[];
+  /** 「自分の 種族|相手の 種族」の 対面で 相手が 交代した 先（種族 → 回数） */
+  foeSwitches: Map<string, Map<string, number>>;
+}
+
+const AI_MEMORY = new WeakMap<Battle, [AiMemory | null, AiMemory | null]>();
+
+function memoryOf(b: Battle, side: Side): AiMemory {
+  let pair = AI_MEMORY.get(b);
+  if (!pair) {
+    pair = [null, null];
+    AI_MEMORY.set(b, pair);
+  }
+  let m = pair[side];
+  if (!m) {
+    m = { history: [], foeSwitches: new Map() };
+    pair[side] = m;
+  }
+  return m;
+}
+
+/** 前の ターンから 相手の 場の モンスターが 自分から 入れかわっていたら、その 対面と 交代先を 覚える */
+function observeFoeSwitch(b: Battle, side: Side, mem: AiMemory): void {
+  const last = mem.history[mem.history.length - 1];
+  const foe = b.sides[otherSide(side)].active;
+  if (!last || !foe || last.turn !== b.turnsElapsed - 1 || last.foeUid === foe.mon.uid) return;
+  const prevFoe = b.sides[otherSide(side)].party.find((m) => m.uid === last.foeUid);
+  if (!prevFoe || isFainted(prevFoe)) return; // 倒れた あとの 繰り出しは 交代の くせではない
+  if (last.forcedOut) return; // こちらの ほえる系で 追い出した ときも 相手の くせではない
+  const prevHeld = b.itemKnown(prevFoe) && prevFoe.item ? ITEMS[prevFoe.item]?.held : undefined;
+  if (prevHeld === 'eject_button' || prevHeld === 'eject_pack') return; // 持ち物による 強制交代
+  const key = `${last.mySpecies}|${last.foeSpecies}`;
+  let to = mem.foeSwitches.get(key);
+  if (!to) {
+    to = new Map();
+    mem.foeSwitches.set(key, to);
+  }
+  to.set(foe.mon.species, (to.get(foe.mon.species) ?? 0) + 1);
+}
+
+/**
+ * 同じ 対面で 変化技（回復・積み）だけを 続けて、自分の HP も 相手の HP も 動いていない ターン数。
+ * 2 以上なら 「こう着して いる（このままでは 削り負ける か 何も 進まない）」と みなす。
+ */
+function stallTurns(b: Battle, side: Side, mem: AiMemory): number {
+  const me = b.sides[side].active;
+  const foe = b.sides[otherSide(side)].active;
+  if (!me || !foe) return 0;
+  const run: AiTurnMemo[] = [];
+  let expect = b.turnsElapsed - 1;
+  for (let i = mem.history.length - 1; i >= 0; i--) {
+    const h = mem.history[i];
+    if (h.turn !== expect || h.myUid !== me.mon.uid || h.foeUid !== foe.mon.uid || h.kind !== 'status') break;
+    run.push(h);
+    expect--;
+  }
+  if (run.length < 2) return 0;
+  const myBest = Math.max(...run.map((h) => h.myHp));
+  const foeStart = run[run.length - 1].foeHp;
+  const myGain = me.mon.hp - myBest;
+  const foeDrop = foeStart - foe.mon.hp;
+  if (myGain > me.stats.hp * 0.02) return 0;
+  if (foeDrop > foe.stats.hp * 0.05) return 0;
+  return run.length;
+}
+
 // ------------------------------------------------------------ 実測環境データに基づく事前知識（O(1) キャッシュ）
 
 export interface FoeItemPriors {
@@ -43,9 +148,11 @@ export interface FoeItemPriors {
   bandP: number;
   specsP: number;
   orbP: number;
+  /** じゃくてんほけん（効果ばつぐんを 受けると こうげき・とくこう +2） */
+  wpP: number;
 }
 
-const ZERO_PRIORS: FoeItemPriors = { scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0 };
+const ZERO_PRIORS: FoeItemPriors = { scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0, wpP: 0 };
 
 interface SpeciesMetaPrior {
   topAbility: string | null;
@@ -70,6 +177,7 @@ for (const st of RANKED_SPECIES_STATS) {
       bandP: ratio('one_band'),
       specsP: ratio('one_glasses'),
       orbP: ratio('power_orb'),
+      wpP: ratio('weakness_policy'),
     },
   });
 }
@@ -135,6 +243,7 @@ export function inferFoeItemPriors(b: Battle, foeRaw: Combatant): FoeItemPriors 
     vestP: usedStatus ? 0 : base.vestP,
     sashP: notFullHp ? 0 : base.sashP,
     orbP: base.orbP,
+    wpP: base.wpP,
   };
 }
 
@@ -952,6 +1061,71 @@ function evalAttackPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
   return val;
 }
 
+/**
+ * 能力ランク 1 段の 重み。こうげき・とくこうは 自分が その 分類の 攻撃技を 持つときだけ、
+ * ぼうぎょ・とくぼうは 相手の 攻撃が その 分類の ときだけ 役に立つ（物理しか ない 相手に とくぼうを 積んでも 意味がない）。
+ * physShare は 相手の 攻撃の うち 物理の 割合（不明なら 0.5）。
+ */
+function boostWeights(c: Combatant, physShare: number): Record<'atk' | 'def' | 'spa' | 'spd' | 'spe', number> {
+  let hasPhys = false;
+  let hasSpec = false;
+  for (const s of c.mon.moves) {
+    const m = MOVES[s.id];
+    if (!m || m.cat === 'status') continue;
+    // からだを つかう 技（どっしりプレス）は ぼうぎょで 攻撃する
+    if (m.special === 'body_press') continue;
+    if (m.cat === 'phys') hasPhys = true;
+    else hasSpec = true;
+  }
+  const usesDefToAttack = c.mon.moves.some((s) => MOVES[s.id]?.special === 'body_press');
+  const ps = Math.max(0, Math.min(1, physShare));
+  return {
+    atk: hasPhys ? 1 : 0.15,
+    spa: hasSpec ? 1 : 0.15,
+    def: Math.min(1.3, 0.15 + ps * 0.85 + (usesDefToAttack ? 0.6 : 0)),
+    spd: 0.15 + (1 - ps) * 0.85,
+    spe: 1.2,
+  };
+}
+
+/** 相手の 攻撃技の うち 物理の 割合（技の 分類だけで 数える。攻撃技が 見えなければ 0.5） */
+function physShareOf(moves: readonly (MoveData | undefined)[]): number {
+  let p = 0;
+  let n = 0;
+  for (const m of moves) {
+    if (!m || m.cat === 'status') continue;
+    n++;
+    if (m.cat === 'phys') p++;
+  }
+  return n ? p / n : 0.5;
+}
+
+/**
+ * じゃくてんほけんを 持って いそうな 相手に、倒しきれない 効果ばつぐんを 撃つ コスト。
+ * 発動すると 相手の こうげき・とくこうが 2 段階ずつ 上がり、逆に 押し切られる。
+ */
+function weaknessPolicyCost(ctx: SimCtx, mv: MoveData): number {
+  const { b, me, foe, foeRaw, foePriors } = ctx;
+  if (mv.cat === 'status') return 0;
+  const known = b.itemKnown(foeRaw.mon);
+  const pWp = known
+    ? (foeRaw.mon.item && ITEMS[foeRaw.mon.item]?.held === 'weakness_policy' ? 1 : 0)
+    : foePriors.wpP;
+  if (pWp < 0.03) return 0;
+  const type = b.moveType(me, mv);
+  const eff = effectiveness(type, foe.types);
+  if (eff <= 1) return 0;
+  const d = ctx.myAtt.get(mv.id) ?? scaleOutgoingDmg(damageRange(b, me, foe, mv), mv, foePriors);
+  if (d.avg <= 0) return 0;
+  const koP = koChanceTac(d, foe, mv, foePriors);
+  if (koP >= 0.95) return 0;
+  const foeAttacks = ctx.foeMoves.some((m) => m.cat !== 'status');
+  const room = Math.max(0, 6 - Math.max(foe.boosts.atk, foe.boosts.spa)) / 6;
+  // 上がった 能力は 後ろの 味方にも 向く。控えが 多いほど 重い
+  const carry = foeAttacks ? 0.45 + 0.25 * Math.min(2, Math.max(0, ctx.myAlive - 1)) : 0.2;
+  return pWp * (1 - koP) * carry * Math.min(1, room * 1.5);
+}
+
 /** 自分の 1 つの変化技 mv × 相手の 1 つの応答 reply の 1 ターン勝敗期待値 */
 function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
   const { b, me, foe, oppProfile, allies } = ctx;
@@ -1182,7 +1356,7 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
           : (b.field.weather === 'sun' ? 2 / 3 : b.field.weather ? 0.25 : 0.5);
       if (me.mon.hp >= me.stats.hp) return -2.5;
       const healAmt = Math.min(me.stats.hp - me.mon.hp, Math.floor(me.stats.hp * frac));
-      const netHeal = healAmt - inc.dmg;
+      const netHeal = healAmt - inc.dmg - residualLossOf(b, me);
       if (netHeal <= me.stats.hp * 0.04 && me.mon.hp > me.stats.hp * 0.32) return -0.35;
       const outpaces = inc.dmg < Math.floor(me.stats.hp * frac) * 0.85;
       const urgentHeal = me.mon.hp < me.stats.hp * (first >= 0.9 ? 0.55 : 0.68);
@@ -1257,7 +1431,7 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
   if (mv.heal) {
     if (me.mon.hp < me.stats.hp) {
       const healAmt = Math.min(me.stats.hp - me.mon.hp, Math.floor(me.stats.hp * mv.heal));
-      const netHeal = healAmt - inc.dmg;
+      const netHeal = healAmt - inc.dmg - residualLossOf(b, me);
       if (netHeal > me.stats.hp * 0.04 || me.mon.hp <= me.stats.hp * 0.32) {
         const outpaces = inc.dmg < Math.floor(me.stats.hp * mv.heal) * 0.85;
         const urgentHeal = me.mon.hp < me.stats.hp * (first >= 0.9 ? 0.55 : 0.68);
@@ -1328,17 +1502,23 @@ function evalStatusPair(ctx: SimCtx, mv: MoveData, reply: FoeReply): number {
           }
         }
         const totalUpStages = entries.reduce((a, [, d]) => a + Math.max(0, d ?? 0), 0);
+        // 上がる 能力が この 対面で 役に立つ 割合（物理しか 使わない 相手に とくぼうを 積む などを 下げる）
+        const bw = boostWeights(me, ctx.foePhysThreat + ctx.foeSpecThreat > 0
+          ? ctx.foePhysThreat / (ctx.foePhysThreat + ctx.foeSpecThreat) : physShareOf(ctx.foeMoves));
+        const relUp = entries.reduce((a, [k, d]) => a + Math.max(0, d ?? 0) * Math.min(1, (bw as Record<string, number>)[k] ?? 0.5), 0);
+        const relevance = totalUpStages > 0 ? relUp / totalUpStages : 1;
         const safeAfter = remHp > me.stats.hp * 0.28 || hasDisguiseIntact || (flippedSpeed && !foeHasPrio);
         const lowHpPenalty = remHp <= me.stats.hp * 0.12 && !(flippedSpeed && !foeHasPrio) ? 0.75 : 0;
         let setupVal = (newMu - curMu) * 0.8 + (flippedSpeed ? 0.36 : 0)
           + (reply.kind === 'switch' ? 0.55 : 0)
-          + (ctx.foeAlive >= 2 ? 0.18 : 0)
+          + (ctx.foeAlive >= 2 ? 0.18 * relevance : 0)
           + (hasDisguiseIntact ? 0.42 : 0)
           + (me.ability === 'star_charge' && !me.v.starCharged ? 0.22 : 0);
         if (canSweepNext && !curCanOhko && safeAfter) {
           // 積むことで確 1 圏内＆全抜き体制に入れるときの強い積み評価（からをやぶる・竜舞・剣舞・蝶舞）
           setupVal += 0.38 + Math.min(0.28, totalUpStages * 0.06) + (ctx.foeAlive >= 2 ? 0.16 : 0);
         }
+        if (relevance < 0.6) setupVal -= (0.6 - relevance) * 0.5;
         if (mySide.reflect > 0 || mySide.lightScreen > 0) {
           const foePhysMain = ctx.foePhysThreat >= ctx.foeSpecThreat;
           const matching = foePhysMain ? mySide.reflect > 0 : mySide.lightScreen > 0;
@@ -1589,10 +1769,14 @@ function evalRolloutBoard(sim: Battle, side: Side, myMaxHps: number[]): number {
     score += postMu * 0.56;
 
     // 能力ランク（てんねん相手は無効）
-    const boostSum = (c: Combatant) =>
-      Math.max(-3, Math.min(6, c.boosts.atk + c.boosts.def + c.boosts.spa + c.boosts.spd + c.boosts.spe * 1.2));
-    if (foeAct.ability !== 'unaware') score += boostSum(myAct) * 0.13;
-    if (myAct.ability !== 'unaware') score -= boostSum(foeAct) * 0.13;
+    // 能力ランク: 上がった 能力が この 対面で 役立つ ぶんだけ 数える（物理相手の とくぼう上昇は ほぼ 0）
+    const boostSum = (c: Combatant, opp: Combatant) => {
+      const w = boostWeights(c, physShareOf(opp.mon.moves.map((s) => MOVES[s.id])));
+      return Math.max(-3, Math.min(6,
+        c.boosts.atk * w.atk + c.boosts.def * w.def + c.boosts.spa * w.spa + c.boosts.spd * w.spd + c.boosts.spe * w.spe));
+    };
+    if (foeAct.ability !== 'unaware') score += boostSum(myAct, foeAct) * 0.13;
+    if (myAct.ability !== 'unaware') score -= boostSum(foeAct, myAct) * 0.13;
 
     // 場の状態異常・みがわり・アンコール
     score += (statusScoreOn(foeAct) - statusScoreOn(myAct)) * 0.65;
@@ -1810,8 +1994,18 @@ export function chooseActionTactical(b: Battle, side: Side, opts: ChooseOpts = {
   const slots = me.mon.moves.map((_, i) => i).filter((i) => b.canUseMove(me, i));
   if (!slots.length) return { kind: 'move', slot: -1 };
 
+  const mem = memoryOf(b, side);
+  observeFoeSwitch(b, side, mem);
+
   const ctx = buildSimCtx(b, side);
+  applySwitchMemory(ctx, mem);
   const options: { action: Action; score: number }[] = [];
+  // ロールアウト（1 ターン先）では 見えない 長期の 損得。ロールアウト前後の 両方に 効かせる
+  const longAdj = new Map<Action, number>();
+
+  // 同じ 対面で 回復・積みを 続けても HP が 動かない（削り負け・こう着）なら 変化技を 下げる
+  const stall = stallTurns(b, side, mem);
+  const stallPen = stall >= 2 ? Math.min(0.95, 0.5 + 0.15 * (stall - 2)) : 0;
 
   // 1) すべての使用可能技をペイオフ行列で評価
   for (const i of slots) {
@@ -1821,7 +2015,10 @@ export function chooseActionTactical(b: Battle, side: Side, opts: ChooseOpts = {
       prob: r.prob,
       val: mv.cat === 'status' ? evalStatusPair(ctx, mv, r) : evalAttackPair(ctx, mv, r),
     }));
-    options.push({ action: { kind: 'move', slot: i }, score: softMinimax(pairs) });
+    const action: Action = { kind: 'move', slot: i };
+    const adj = -(mv.cat === 'status' ? stallPen : weaknessPolicyCost(ctx, mv));
+    if (adj) longAdj.set(action, adj);
+    options.push({ action, score: softMinimax(pairs) + adj });
   }
 
   // 2) すべての生存控えへの交代をペイオフ行列で評価
@@ -1852,10 +2049,62 @@ export function chooseActionTactical(b: Battle, side: Side, opts: ChooseOpts = {
   }
 
   // 3) 接戦・重要局面の上位候補を実エンジン厳密ロールアウトで最終精査
-  const finalOptions = refineWithFairRollout(ctx, options);
+  const refined = refineWithFairRollout(ctx, options);
+  // ロールアウト値（72%）には 長期の 損得が 入って いないので、その ぶんを 足し戻す
+  const finalOptions = refined === options
+    ? options
+    : refined.map((o) => ({ action: o.action, score: o.score + (longAdj.get(o.action) ?? 0) * 0.72 }));
+
   const best = Math.max(...finalOptions.map((o) => o.score));
   const top = finalOptions.filter((o) => o.score >= best - 1e-6);
-  return top[Math.floor(b.random() * top.length)].action;
+  const chosen = top[Math.floor(b.random() * top.length)].action;
+  rememberTurn(b, side, mem, chosen);
+  return chosen;
+}
+
+/** この 対面で 相手が 前に 交代した 先が わかって いれば、その 交代を 相手の 応答に 強く 入れる */
+function applySwitchMemory(ctx: SimCtx, mem: AiMemory): void {
+  if (ctx.foeAlive < 2 || ctx.foe.v.choiceLock) return;
+  const seen = mem.foeSwitches.get(`${ctx.me.mon.species}|${ctx.foeRaw.mon.species}`);
+  if (!seen) return;
+  let best: { c: Combatant; n: number } | null = null;
+  for (const [species, n] of seen) {
+    const c = ctx.bench.find((x) => x.mon.species === species && !isFainted(x.mon));
+    if (c && (!best || n > best.n)) best = { c, n };
+  }
+  if (!best) return;
+  const p = Math.min(0.65, 0.3 + 0.15 * best.n);
+  const target = { species: best.c.mon.species, combatant: best.c, types: best.c.types };
+  const others = ctx.replies.filter((r) => !(r.kind === 'switch' && r.target.species === target.species));
+  const existing = ctx.replies.find((r) => r.kind === 'switch' && r.target.species === target.species);
+  const swP = Math.max(p, existing?.prob ?? 0);
+  const rest = others.reduce((a, r) => a + r.prob, 0);
+  const scale = rest > 0 ? (1 - swP) / rest : 0;
+  for (const r of others) r.prob *= scale;
+  ctx.replies = [...others, { kind: 'switch', target, prob: rest > 0 ? swP : 1 }];
+}
+
+function rememberTurn(b: Battle, side: Side, mem: AiMemory, action: Action): void {
+  const me = b.sides[side].active;
+  const foe = b.sides[otherSide(side)].active;
+  if (!me || !foe) return;
+  const mv = action.kind === 'move' ? MOVES[me.mon.moves[action.slot]?.id] : undefined;
+  const kind: AiTurnMemo['kind'] = action.kind === 'switch' ? 'switch' : !mv ? 'other' : mv.cat === 'status' ? 'status' : 'attack';
+  const memo: AiTurnMemo = {
+    turn: b.turnsElapsed,
+    myUid: me.mon.uid,
+    mySpecies: me.mon.species,
+    foeUid: foe.mon.uid,
+    foeSpecies: foe.mon.species,
+    myHp: me.mon.hp,
+    foeHp: foe.mon.hp,
+    kind,
+    forcedOut: mv?.special === 'roar',
+  };
+  const last = mem.history[mem.history.length - 1];
+  if (last && last.turn === memo.turn) mem.history[mem.history.length - 1] = memo;
+  else mem.history.push(memo);
+  if (mem.history.length > 24) mem.history.splice(0, mem.history.length - 24);
 }
 
 /** AI レベル 4 の死に出し・とんぼ返り交代先選択 */
@@ -2096,3 +2345,15 @@ export function evaluatePreviewMatrix(b: Battle): number[][] {
   }
   return out;
 }
+
+/** テスト用: 内部の 評価関数を 外から 確かめる（ゲーム本体からは 使わない） */
+export const aiTacticalInternals = {
+  residualLossOf,
+  boostWeights,
+  physShareOf,
+  weaknessPolicyCostFor(b: Battle, side: Side, moveId: string): number {
+    const mv = MOVES[moveId];
+    if (!mv) return 0;
+    return weaknessPolicyCost(buildSimCtx(b, side), mv);
+  },
+};

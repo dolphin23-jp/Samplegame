@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { chooseAction, chooseReplacement } from '../src/battle/engine/ai';
-import { estimateFairStats, evaluatePreviewMatrix, inferFoeItemPriors } from '../src/battle/engine/aiTactical';
+import { aiTacticalInternals, estimateFairStats, evaluatePreviewMatrix, inferFoeItemPriors } from '../src/battle/engine/aiTactical';
+import { MOVES } from '../src/data/moves';
+import type { FacilitySet } from '../src/data/facility';
 import { Battle } from '../src/battle/engine/battle';
 import { simulateBattle } from '../src/battle/engine/sim';
 import { ALL_RANKED_TEAMS, RANKED_SAMPLE_PARTIES } from '../src/data/rankedTeams';
@@ -231,7 +233,7 @@ describe('AI レベル 4（戦術 AI・Soft-Minimax）', () => {
     // 持ち物公開後は全事前確率 0
     bPrior.revealItem(bPrior.player, 'endure_sash');
     expect(inferFoeItemPriors(bPrior, bPrior.player)).toEqual({
-      scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0,
+      scarfP: 0, sashP: 0, vestP: 0, bandP: 0, specsP: 0, orbP: 0, wpP: 0,
     });
   });
 
@@ -434,6 +436,115 @@ describe('AI レベル 4（戦術 AI・Soft-Minimax）', () => {
     expect(mA).toEqual(mB);
     // 再生力チョッキ シマクジラは炎主体エンザンに対して明確に有利（> 0.3）
     expect(mA[0][0]).toBeGreaterThan(0.3);
+  });
+});
+
+// ------------------------------------------------------------ 実戦ログ由来の 回帰テスト（R1936 人間プレイヤーの 6 戦）
+
+type LogSet = Pick<FacilitySet, 'species' | 'ability' | 'item' | 'nature' | 'moves'> & { evs: FacilitySet['customEvs'] };
+const LOG_SETS: Record<string, LogSet> = {
+  kurageno_d: { species: 'kurageno', ability: 'levitate', item: 'spike_helmet', nature: 'おだやか', evs: { hp: 252, def: 4, spd: 252 }, moves: ['moudoku_shio', 'doku_dango', 'hitoyasumi', 'shizuku_uchi'] },
+  kurageno_c: { species: 'kurageno', ability: 'levitate', item: 'battle_vest', nature: 'ひかえめ', evs: { hp: 252, def: 4, spa: 252 }, moves: ['moudoku_shio', 'doku_dango', 'reiki_beam', 'shizuku_uchi'] },
+  tsundora: { species: 'tsundora', ability: 'sheer_force', item: 'one_scarf', nature: 'ようき', evs: { hp: 4, atk: 252, spe: 252 }, moves: ['daijishin_crash', 'hyouga_otoshi', 'togari_iwa', 'ryuu_tosshin'] },
+  aogane_b: { species: 'aogane', ability: 'grassy_surge', item: 'moss', nature: 'わんぱく', evs: { hp: 244, atk: 12, def: 196, spd: 52, spe: 4 }, moves: ['wakaba_slash', 'kanazuchi_uchi', 'suitori_tane', 'mochimono_otoshi'] },
+  aogane_a: { species: 'aogane', ability: 'grassy_surge', item: 'super_belt', nature: 'いじっぱり', evs: { hp: 252, atk: 252, spd: 4 }, moves: ['wakaba_slash', 'taiboku_otoshi', 'kanazuchi_uchi', 'hirahira_gaeri'] },
+  shiroganezuru: { species: 'shiroganezuru', ability: 'iron_barbs', item: 'heavy_boots', nature: 'わんぱく', evs: { hp: 252, def: 252, spd: 4 }, moves: ['kachikochi_body', 'dosshiri_press', 'hane_tatamu', 'ukiishi_wana'] },
+  kumoei: { species: 'kumoei', ability: 'magic_guard', item: 'moss', nature: 'ずぶとい', evs: { hp: 252, def: 252, spd: 4 }, moves: ['fukai_kokyuu', 'fushigina_katamari', 'oonami_zabun', 'hane_tatamu'] },
+  akitsuyu: { species: 'akitsuyu', ability: 'steam_veil', item: 'battle_vest', nature: 'ひかえめ', evs: { hp: 252, def: 4, spa: 252 }, moves: ['yuge_bakuhatsu', 'kuroi_kiri_dama', 'reiki_beam', 'oonami_zabun'] },
+  gouriki: { species: 'gouriki', ability: 'contrary', item: 'resist_fairy', nature: 'ようき', evs: { hp: 12, atk: 244, def: 4, spd: 4, spe: 244 }, moves: ['zenryoku_randa', 'gyakufuu_kairiki', 'ukiishi_wana', 'dashinuki_attack'] },
+  kagurabi: { species: 'kagurabi', ability: 'magic_guard', item: 'battle_vest', nature: 'ひかえめ', evs: { hp: 252, def: 4, spa: 252 }, moves: ['obake_dama', 'tsukiakari_hou', 'shakunetsu_hou', 'kokoro_oonami'] },
+  bakugan_wp: { species: 'bakugan', ability: 'solid_rock', item: 'weakness_policy', nature: 'いじっぱり', evs: { hp: 252, atk: 252, spd: 4 }, moves: ['isami_mai', 'gake_kuzushi', 'hidaruma_tackle', 'ishitsubute_gatling'] },
+  bakugan_orb: { species: 'bakugan', ability: 'solid_rock', item: 'power_orb', nature: 'いじっぱり', evs: { hp: 252, atk: 252, spd: 4 }, moves: ['isami_mai', 'gake_kuzushi', 'hidaruma_tackle', 'ishitsubute_gatling'] },
+};
+const logMon = (key: string, i: number) => {
+  const s = LOG_SETS[key];
+  return monsterFromSet({ tier: 5, species: s.species, ability: s.ability, item: s.item, nature: s.nature, ev: 'HB', customEvs: s.evs, moves: [...s.moves] }, 50, 1, 300 + i);
+};
+const logBattle = (player: string[], enemy: string[], seed: number) => {
+  const p = player.map(logMon);
+  const e = enemy.map(logMon);
+  const b = new Battle({
+    player: p, enemy: e, kind: 'trainer', playerName: 'P', trainerName: 'E', aiLevel: 4, rng: seededRng(seed),
+    previewRoster: [p.map((m) => m.species), e.map((m) => m.species)],
+  });
+  b.start();
+  return b;
+};
+const foeUse = (evs: ReturnType<Battle['submit']>) =>
+  (evs.find((e) => e.t === 'use' && (e as { side?: number }).side === 1) as { move?: string } | undefined)?.move ?? 'switch';
+
+describe('AI レベル 4: 実戦ログ由来の 回帰', () => {
+  it('自分の 定数ダメージ（やどりぎ・どく）を 回復の 収支に 入れる', () => {
+    const b = logBattle(['kurageno_d'], ['shiroganezuru'], 1);
+    const c = b.sides[1].active!;
+    const hp = c.stats.hp;
+    expect(aiTacticalInternals.residualLossOf(b, c)).toBe(0);
+    c.v.leechSeed = true;
+    expect(aiTacticalInternals.residualLossOf(b, c)).toBe(Math.floor(hp / 8));
+    c.mon.status = 'psn';
+    expect(aiTacticalInternals.residualLossOf(b, c)).toBe(Math.floor(hp / 8) * 2);
+    c.ability = 'magic_guard';
+    expect(aiTacticalInternals.residualLossOf(b, c)).toBe(0);
+  });
+
+  it('やどりぎを 受けた はねやすめ連打で HP が 増えないなら、何ターンも 続けない（dsc_g3_0015 T10-14）', () => {
+    for (const seed of [1, 2, 3]) {
+      const b = logBattle(['kurageno_d', 'tsundora', 'aogane_b'], ['shiroganezuru', 'kumoei', 'akitsuyu'], seed);
+      b.sides[1].party[2].hp = 0;
+      const e = b.sides[1].active!;
+      e.v.leechSeed = true;
+      e.mon.hp = 114;
+      e.boosts.def = 4;
+      b.sides[0].hazards.rocks = true;
+      let run = 0;
+      let maxRun = 0;
+      for (let t = 0; t < 6 && !b.ended && b.sides[0].active?.mon.species === 'kurageno'; t++) {
+        if (b.sides[1].active!.mon.species !== 'shiroganezuru') break;
+        const used = foeUse(b.submit({ kind: 'move', slot: 0 }));
+        run = used === 'hane_tatamu' ? run + 1 : 0;
+        maxRun = Math.max(maxRun, run);
+      }
+      // 修正前は 5 連続（ログと 同じ）。HP が 動かないと わかった 時点で 打ち切る
+      expect(maxRun).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('物理しか ない 相手への とくぼう上昇は ほとんど 価値に 数えない', () => {
+    const b = logBattle(['aogane_b'], ['kumoei'], 1);
+    const kumoei = b.sides[1].active!;
+    const aogane = b.sides[0].active!;
+    const share = aiTacticalInternals.physShareOf(aogane.mon.moves.map((s) => MOVES[s.id]));
+    expect(share).toBe(1);
+    const w = aiTacticalInternals.boostWeights(kumoei, share);
+    expect(w.spd).toBeLessThan(0.2);
+    expect(w.def).toBeGreaterThan(0.9);
+    expect(w.spa).toBe(1); // ふしぎなかたまり（特殊）を 持つので とくこうは 役に立つ
+    expect(w.atk).toBeLessThan(0.2);
+  });
+
+  it('じゃくてんほけんが 見えている 相手に、倒しきれない 効果ばつぐんを 撃つ コストを 数える（dsc_g1_0266 T4）', () => {
+    const b = logBattle(['bakugan_wp', 'kurageno_c'], ['kurageno_c', 'bakugan_orb'], 1);
+    b.sides[0].lightScreen = 4; // ログでは にじいろのとばり（とくしゅ半減の かべ）が あった
+    const wpBefore = aiTacticalInternals.weaknessPolicyCostFor(b, 1, 'moudoku_shio');
+    b.revealItem(b.player, 'weakness_policy');
+    const wpKnown = aiTacticalInternals.weaknessPolicyCostFor(b, 1, 'moudoku_shio');
+    // ばつぐんで ない 技には コストが かからない
+    expect(aiTacticalInternals.weaknessPolicyCostFor(b, 1, 'doku_dango')).toBe(0);
+    expect(wpBefore).toBeGreaterThan(0.1); // 未判明でも バクガンの ほけん採用率から 見積もる
+    expect(wpKnown).toBeGreaterThan(wpBefore);
+    expect(wpKnown).toBeGreaterThan(0.4);
+  });
+
+  it('同じ 対面で 相手が 前に 交代した 先を 覚え、無効になる 技を 撃たない（ld_stan_11 T1/T3）', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const b = logBattle(['gouriki', 'kurageno_c', 'aogane_a'], ['kurageno_d', 'kagurabi', 'gouriki'], seed);
+      b.submit({ kind: 'switch', to: 2 }); // ゴウリキ → アオガネ（どく無効）
+      b.submit({ kind: 'switch', to: 0 }); // アオガネ → ゴウリキ
+      b.sides[0].party[0].hp = 104;
+      // 3 ターン目: 再び アオガネへ 引く。前の ターンに 同じ 対面で 引いたのを 覚えて いれば、どくだんごは えらばない
+      const used = foeUse(b.submit({ kind: 'switch', to: 2 }));
+      expect(used).not.toBe('doku_dango');
+    }
   });
 });
 
